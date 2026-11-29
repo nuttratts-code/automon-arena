@@ -50,6 +50,10 @@ Each step = a few views (buttons that change what the stage shows) + auto checks
 - ＋ `volume` ปริมาตรคงที่ — body pixel count change between frames > 8 % (ค่าเสนอ) = warn (squash/stretch keeps volume).
 - 👁 เคลื่อนเป็นโค้ง · หู/หางหยุดช้ากว่าตัว (overlap) · จังหวะช้า-เร็วตรงท่าหลัก (slow in/out) · first + last frame = ★ (V2.7).
 
+## Fix helper (owner K1, turn 9) — "เสนอ → ดูก่อน → กดรับ"
+- Only for outline cleanup: `corner` (remove the extra L-corner pixel when the line stays joined — set 298 rule) + `speck` (remove floating pixels). Shown as blinking proposed pixels; owner accepts one by one or all; saved as a new round like the pixel editor today (old picture kept).
+- Jaggies (`jaggy`) and inner AA: mark only, no proposal (shape changes / intentional jaggies / blur risk at 56 px). Outer AA: never (rule set 298 + unknown arena ground). AA on the black outline: never (set 298 B).
+
 ## Not checked on purpose (rules win — pixel-art-tips.md last table)
 Selective / coloured outline (set 298 B pure black) · hue shifting (G1) · dithering (none at 56 px) · CRT look.
 
