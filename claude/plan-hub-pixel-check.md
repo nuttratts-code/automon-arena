@@ -54,6 +54,13 @@ Each step = a few views (buttons that change what the stage shows) + auto checks
 - Only for outline cleanup: `corner` (remove the extra L-corner pixel when the line stays joined — set 298 rule) + `speck` (remove floating pixels). Shown as blinking proposed pixels; owner accepts one by one or all; saved as a new round like the pixel editor today (old picture kept).
 - Jaggies (`jaggy`) and inner AA: mark only, no proposal (shape changes / intentional jaggies / blur risk at 56 px). Outer AA: never (rule set 298 + unknown arena ground). AA on the black outline: never (set 298 B).
 
+## More fix helpers (owner L, turn 10 — picked L1 + L4 + L6 + L7; same propose → preview → accept, ★ colours only)
+- **L1 `merge`** วัสดุกลืนกัน → propose shifting the whole armour (or body) ramp one step lighter/darker inside its own ★ ramp until the two materials' mid L* differ ≥ 8; whole-sprite preview before accept.
+- **L4 `twin`** สีคล้ายกัน → propose merging the two colours into the more used one.
+- **L6 `orphan`** เม็ดเดี่ยว → propose the majority neighbour colour per point (owner rejects eyes / glints).
+- **L7 `flicker`** (frames) → A→B→A pixel goes back to A.
+- Not picked (mark only for now): L2 pillow fix (lit-side edge +1 step) · L3 inner black lines → darkest shade of the neighbouring material (needs a set 298 rule check: outline vs inner lines) · L5 experimental full relight (height from silhouette + top-left light → ramp shades; set 309 fake-gradient test changed 44 px).
+
 ## Not checked on purpose (rules win — pixel-art-tips.md last table)
 Selective / coloured outline (set 298 B pure black) · hue shifting (G1) · dithering (none at 56 px) · CRT look.
 
