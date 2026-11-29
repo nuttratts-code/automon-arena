@@ -1,0 +1,9 @@
+Do not run any commands or read files. Use your image generation tool to make 1 image.
+
+Context: an original creature auto-battler game. Image 1 is our own creature: a 56x56 pixel sprite (shown enlarged) of a stocky armoured rhino-like steel brawler, side view facing right, low and heavy. Image 2 is the artist's own black line drawing, used ONLY as the line style target.
+
+Task: redraw the creature of image 1 as clean black line art in the line style of image 2.
+- Pure black lines on a plain white background. No colour, no fill, no shading, no grey.
+- Add inner lines like image 2 does: muscle groups, the riveted armour plates on the back and shoulders, the spikes along the spine, the big front horn and the small horn, overlapping legs, the short tail, and the face (eye, brow, nostril, mouth closed).
+- KEEP the exact silhouette, pose and proportions of image 1: same head size, same leg positions, same part positions and sizes. Do not add or remove any part, no extra props or background.
+- Square image, the creature placed and framed exactly like image 1 (same position and size inside the square).
