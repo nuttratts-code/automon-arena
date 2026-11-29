@@ -1819,6 +1819,7 @@ async function pixelEditor(it, r, opt = {}) {
   const swapSw = h('button', { class: 'switch', role: 'switch', title: 'สำหรับเมาส์/ทัชแพดที่คลิกขวาไม่สะดวก', onclick: () => { swapBtn = !swapBtn; try { localStorage.setItem('pxedSwap2', swapBtn ? '1' : '0'); } catch { /* storage off */ } syncUi(); } }, h('span', { class: 'knob' }), 'สลับปุ่ม: คลิกขวา = ใส่สี');
   const toolSeg = h('span', { class: 'seg' }, [['pen', 'ดินสอ'], ['fill', 'ถังเท'], ['rect', 'เลือก ▭'], ['lasso', 'เลือกวาดเอง']].map(([k, l]) => h('button', { 'data-k': k, onclick: () => setTool(k) }, l)));
   const gridSw = h('button', { class: 'switch', role: 'switch', onclick: () => { grid = !grid; syncUi(); paint(); } }, h('span', { class: 'knob' }), 'เส้นตาราง');
+  const greySw = h('button', { class: 'switch grey-sw' + (greyOn ? ' is-on' : ''), role: 'switch', 'aria-checked': String(greyOn), title: 'ดูภาพและช่องสีเป็นขาวดำ (ระบายยังใช้สีจริง)', onclick: toggleGrey }, h('span', { class: 'knob' }), 'ขาวดำ');
   const saveB = h('button', { class: 'primary', onclick: () => saveEdit() }, 'บันทึกและใช้เลย');
   const copyB = h('button', { title: 'Ctrl+C', onclick: () => copySel() }, 'คัดลอก'), cutB = h('button', { title: 'Ctrl+X', onclick: () => cutSel() }, 'ตัด');
   const pasteB = h('button', { title: 'Ctrl+V', onclick: () => paste() }, 'วาง'), delB = h('button', { title: 'Delete', onclick: () => delSel() }, 'ลบที่เลือก');
@@ -2322,7 +2323,7 @@ async function pixelEditor(it, r, opt = {}) {
           h('div', { class: 'lbl' }, 'สีที่ใช้'), h('div', { class: 'row nowrap' }, curSw, curTxt, colIn),
           h('div', { class: 'row nowrap' }, h('span', { class: 'lbl' }, 'สีที่เพิ่มเอง'), h('span', { class: 'sp' }), addBtn), addBox, myPal,
           h('div', { class: 'lbl' }, 'สีในภาพ'), pal,
-          h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'ซูม'), zEl, zoomBtns, gridSw),
+          h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'ซูม'), zEl, zoomBtns, gridSw, greySw),
           h('div', { class: 'row' }, undoB, redoB, posEl),
           h('div', { class: 'lbl' }, 'พื้นหลัง'), bgSeg, swapSw),
         h('div', { class: 'pxed-col' },
@@ -2864,6 +2865,15 @@ function applyOld() {
 }
 $('oldBtn').addEventListener('click', () => { showOld = !showOld; try { localStorage.setItem('hubShowOld', showOld ? '1' : '0'); } catch { /* storage off */ } applyOld(); render(); });
 applyOld();
+// Grey view (owner set 309 B1 C1): whole page shows pictures + swatches in greyscale to check light and shadow; per browser, never written to hub.json.
+let greyOn = false; try { greyOn = localStorage.getItem('hubGrey') === '1'; } catch { /* storage off */ }
+function applyGrey() {
+  for (const b of [$('greyBtn'), ...document.querySelectorAll('.grey-sw')]) { b.classList.toggle('is-on', greyOn); b.setAttribute('aria-checked', String(greyOn)); }
+  document.documentElement.classList.toggle('grey', greyOn);
+}
+function toggleGrey() { greyOn = !greyOn; try { localStorage.setItem('hubGrey', greyOn ? '1' : '0'); } catch { /* storage off */ } applyGrey(); }
+$('greyBtn').addEventListener('click', toggleGrey); // also the switch inside the pixel editor (the dialog covers the header)
+applyGrey();
 document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => { ui.tab = b.dataset.tab; if (ui.tab === 'chars' || ui.tab === 'other') { const it = hub.items[ui.item]; if (it && (it.kind !== 'character') !== (ui.tab === 'other')) ui.item = null; } render(); }));
 $('search').addEventListener('input', (e) => { ui.railQ = e.target.value; renderRail(); });
 $('boardBtn').addEventListener('click', () => { ui.item = null; render(); });
