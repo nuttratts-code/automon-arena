@@ -4,9 +4,36 @@ import fs from 'fs';
 import vm from 'vm';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import zlib from 'zlib';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PXC = vm.runInNewContext(fs.readFileSync(path.join(HERE, '..', 'check.js'), 'utf8') + ';PXC', {});
 const D = PXC.ds;
+// tiny PNG reader (8-bit RGB / RGBA / palette, not interlaced) — enough for the hub stills
+function readPng(buf) {
+  let p = 8, W = 0, H = 0, ct = 0, plte = null, trns = null; const idat = [];
+  while (p < buf.length) {
+    const n = buf.readUInt32BE(p), t = buf.toString('latin1', p + 4, p + 8), c = buf.subarray(p + 8, p + 8 + n); p += 12 + n;
+    if (t === 'IHDR') { W = c.readUInt32BE(0); H = c.readUInt32BE(4); ct = c[9]; if (c[8] !== 8 || c[12]) throw new Error('png: 8-bit, not interlaced only'); }
+    else if (t === 'PLTE') plte = c; else if (t === 'tRNS') trns = c; else if (t === 'IDAT') idat.push(c); else if (t === 'IEND') break;
+  }
+  const bpp = { 2: 3, 6: 4, 3: 1, 0: 1, 4: 2 }[ct], raw = zlib.inflateSync(Buffer.concat(idat)), st = W * bpp, px = Buffer.alloc(H * st);
+  for (let y = 0; y < H; y++) {
+    const f = raw[y * (st + 1)], row = raw.subarray(y * (st + 1) + 1, (y + 1) * (st + 1));
+    for (let x = 0; x < st; x++) {
+      const a = x >= bpp ? px[y * st + x - bpp] : 0, b = y ? px[(y - 1) * st + x] : 0, c = x >= bpp && y ? px[(y - 1) * st + x - bpp] : 0;
+      const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+      px[y * st + x] = (row[x] + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f]) & 255;
+    }
+  }
+  const d = new Uint8ClampedArray(W * H * 4);
+  for (let i = 0; i < W * H; i++) {
+    if (ct === 6) d.set(px.subarray(i * 4, i * 4 + 4), i * 4);
+    else if (ct === 2) { d.set(px.subarray(i * 3, i * 3 + 3), i * 4); d[i * 4 + 3] = 255; }
+    else if (ct === 3) { const k = px[i]; d.set(plte.subarray(k * 3, k * 3 + 3), i * 4); d[i * 4 + 3] = trns && k < trns.length ? trns[k] : 255; }
+    else { const g = px[i * (ct === 4 ? 2 : 1)]; d.set([g, g, g, ct === 4 ? px[i * 2 + 1] : 255], i * 4); }
+  }
+  return { d, W, H };
+}
 let pass = 0, fail = 0;
 const check = (name, ok, info = '') => { if (ok) pass++; else fail++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (info !== '' ? `  [${info}]` : '')); };
 
@@ -51,6 +78,31 @@ function star() {
   check('2-px inner line thinned to 1 px', inner === 6, inner);
   let colours = new Set(); for (let i = 0; i < o.length; i += 4) if (o[i + 3]) colours.add(o[i] + ',' + o[i + 1] + ',' + o[i + 2]);
   check('lines are pure black only', colours.size === 1 && colours.has('0,0,0'));
+}
+// --- step 1 levels (set 313 G1): colour borders + slider stops
+{
+  const s = star(), o0 = D.lines(s.d, 24, 24), oI = D.lines(s.d, 24, 24, Infinity), all = D.lines(s.d, 24, 24, 0);
+  const at = (o, x, y) => o[(y * 24 + x) * 4 + 3] === 255;
+  check('no threshold = black lines only (old step 1)', o0.every((v, i) => v === oI[i]));
+  check('colour border drawn on the darker side', at(all, 5, 7) && !at(all, 5, 6) && !at(o0, 5, 7));
+  s.put(6, 15, [220, 60, 60]); // one red pixel inside the dark blue (away from the tone border at y 12) = a tiny floating ring
+  const ring = (o) => [[5, 15], [7, 15], [6, 14], [6, 16]].some(([x, y]) => at(o, x, y));
+  check('floating bit kept with minlen 0, dropped with minlen 10', ring(D.lines(s.d, 24, 24, 0, 0)) && !ring(D.lines(s.d, 24, 24, 0, 10)));
+  const st = D.lineStops(star().d, 24, 24), cnt = (o) => o.filter((v, i) => i % 4 === 3 && v).length;
+  check('stops go น้อย → มาก (more lines each stop, none the same)', st.length >= 2 && st.every((x, i) => !i || x.n > st[i - 1].n), st.map((x) => x.n).join());
+  check('lowest stop already adds colour borders', st[0].n > cnt(o0), `${cnt(o0)} → ${st[0].n}`);
+  check('red/blue hue gap counts more than a same-hue step', D.pairContrast([200, 60, 60], [60, 60, 200]) > D.pairContrast([70, 90, 150], [110, 140, 190]));
+}
+// SF-3 form 3 ★ (the set 313 tuning picture): owner file, git-ignored → checked only where it exists (the owner's PC), skipped on CI
+{
+  const f = path.join(HERE, '..', '..', '..', 'art', 'hub', 'files', 'SF-3', 'still_f3_2026-11-22_d76bc3f4.png');
+  if (!fs.existsSync(f)) console.log('SKIP SF-3 f3 line counts (no owner file here)');
+  else {
+    const { d, W, H } = readPng(fs.readFileSync(f)), st = D.lineStops(d, W, H), n0 = D.lines(d, W, H).filter((v, i) => i % 4 === 3 && v).length;
+    const noisy = D.lines(d, W, H, 0.0001, 2).filter((v, i) => i % 4 === 3 && v).length; // the sample's noisy "มาก"
+    check('SF-3 f3 line counts per stop (set 313 retune)', [n0, ...st.map((x) => x.n)].join() === '402,445,470,493,494,558', [n0, ...st.map((x) => x.n)].join());
+    check('SF-3 f3 top stop stays below the noisy level', st.at(-1).n < noisy, `${st.at(-1).n} < ${noisy}`);
+  }
 }
 // --- step 2a: clean
 {

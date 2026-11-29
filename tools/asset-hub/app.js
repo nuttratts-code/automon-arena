@@ -139,7 +139,7 @@ async function api(path, opts = {}) {
   return j;
 }
 // big save notice (owner D1, set 247): green "✓ saved" at the bottom centre for 1.5 s after every write; a failure stays red until closed
-const FLASH_TH = { '/api/frames': 'เริ่มทำเฟรมแล้ว', '/api/export': 'ส่งเข้า Godot แล้ว', '/api/star': 'บันทึกแล้ว · ใช้อันนี้' };
+const FLASH_TH = { '/api/sketch': 'ส่งให้ GPT ร่างแล้ว', '/api/sketchstyle': 'เปลี่ยนภาพแบบเส้นแล้ว', '/api/frames': 'เริ่มทำเฟรมแล้ว', '/api/export': 'ส่งเข้า Godot แล้ว', '/api/star': 'บันทึกแล้ว · ใช้อันนี้' };
 function saveFlash(msg, bad) {
   let el = $('saveFlash');
   if (!el) { el = h('div', { id: 'saveFlash', role: 'status', 'aria-live': 'polite' }); document.body.append(el); }
@@ -1778,7 +1778,8 @@ async function pixelEditor(it, r, opt = {}) {
   }
   const compose = () => (layers ? composeL(layers) : data);
   let swapBtn = false; try { swapBtn = localStorage.getItem('pxedSwap2') === '1'; } catch { /* storage off */ }
-  const fitZ = (mx = 16) => Math.max(2, Math.min(mx, Math.floor(Math.min((window.innerWidth * 0.96 - (window.innerWidth >= 1500 ? 1010 : window.innerWidth > 1100 ? 690 : 360)) / W, (window.innerHeight * 0.92 - 150) / H)))); // minus the side menu + ทำตามขั้น columns
+  const skW0 = () => { try { return it.kind === 'character' && window.innerWidth > 900 && localStorage.getItem('pxedSketch') !== '0' ? 240 : 0; } catch { return 0; } }; // set 313 H1: room for the sketch box
+  const fitZ = (mx = 16) => Math.max(2, Math.min(mx, Math.floor(Math.min((window.innerWidth * 0.96 - (window.innerWidth >= 1500 ? 1010 : window.innerWidth > 1100 ? 690 : 360) - skW0()) / W, (window.innerHeight * 0.92 - 150) / H)))); // minus the side menu + ทำตามขั้น columns
   let z = fitZ();
   const cv = h('canvas', { class: 'pxed-cv', tabindex: 0, 'aria-label': 'ตัวแก้พิกเซล คลิกซ้ายใส่สี คลิกขวาลบ กด Space ค้างแล้วคลิกเพื่อดูดสี' });
   const hex = (c) => '#' + c.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('');
@@ -2273,9 +2274,9 @@ async function pixelEditor(it, r, opt = {}) {
   const offPick = () => { if (picking) { picking = false; syncUi(); paint(); } };
   document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKey); window.addEventListener('blur', offPick);
   const dlg = $('dlg');
-  function cleanup() { clearTimeout(propT); prop = null; clearTimeout(playT); playT = -1; clearTimeout(bigT); bigK = -1; document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', offPick); dlg.classList.remove('pxed-dlg'); dlg.removeEventListener('cancel', onCancel); }
+  function cleanup() { clearTimeout(propT); prop = null; clearTimeout(skT); clearTimeout(playT); playT = -1; clearTimeout(bigT); bigK = -1; document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', offPick); dlg.classList.remove('pxed-dlg'); dlg.removeEventListener('cancel', onCancel); }
   function close(force) { if (!force && mainDirty() && !confirm('ยังไม่ได้บันทึก ปิดแล้วงานที่แก้จะหาย ปิดเลยไหม')) return; cleanup(); dlg.close(); }
-  function onCancel(e) { e.preventDefault(); if (prop) { propCancel(); return; } if (bigK >= 0) { bigStop(); return; } if (float) { cancelFloat(); return; } if (sel) { setSel(null); paint(); return; } if (cur === 'piece') { switchTo('main'); return; } close(); } // Esc: drop the floating piece, then the selection, then leave the piece tab, then close (asks when there are changes)
+  function onCancel(e) { e.preventDefault(); if (!skBig.hidden) { skBig.hidden = true; return; } if (prop) { propCancel(); return; } if (bigK >= 0) { bigStop(); return; } if (float) { cancelFloat(); return; } if (sel) { setSel(null); paint(); return; } if (cur === 'piece') { switchTo('main'); return; } close(); } // Esc: drop the floating piece, then the selection, then leave the piece tab, then close (asks when there are changes)
   async function saveEdit() {
     saveB.disabled = true;
     switchTo('main'); // the piece tab is never saved by itself
@@ -2334,7 +2335,7 @@ async function pixelEditor(it, r, opt = {}) {
   // Program actions propose → blink on the stage → accept (one undo step); only ★ colours + one extra selout shade. Save as usual = new round + `dstep`.
   const DSX = PXC.ds, LX = mirX ? -0.55 : 0.55; // light from top-front in what the screen shows (a mirrored file gets it from the other side)
   const DS = [
-    { n: 1, short: 'เส้น', name: 'แปลงเป็นเส้น', hint: 'โปรแกรมวาดเส้นดำจากภาพ ★ (ขอบนอก + เส้นด้านในหนา 1 เม็ด) แทนภาพที่แก้อยู่ แล้วแก้หรือเติมเส้นเองด้วยดินสอ' },
+    { n: 1, short: 'เส้น', name: 'แปลงเป็นเส้น', hint: 'โปรแกรมวาดเส้นดำจากภาพ ★ (ขอบนอก + เส้นด้านใน + ขอบระหว่างสีที่ต่างกันชัด หนา 1 เม็ด) แทนภาพที่แก้อยู่ เลื่อนปุ่มน้อย ↔ มาก ดูเส้นกะพริบบนภาพ กดรับ แล้วแก้หรือเติมเส้นเองด้วยดินสอ' },
     { n: 2, short: 'เก็บเส้น', name: 'เก็บเส้น', hint: 'กดครั้งเดียว: ลบเม็ดลอยและเม็ดมุมซ้อน (เส้นหนาเป็นมุม L) ทันที แล้วชี้จุดที่เส้นหยักทีละจุด รับหรือข้ามเอง บางจุดตั้งใจให้หยัก เช่น คิ้ว เขา' },
     { n: 3, short: 'สีพื้น', name: 'ลงสีพื้น', hint: 'เทสีเรียบทีละส่วนด้วยถังเท ใช้สีกลาง (ช่องมีกรอบ) ของแต่ละกลุ่มสี ยังไม่ต้องลงเงา' },
     { n: 4, short: 'เงา', name: 'ลงเงา', hint: 'แสงมาจากด้านบน-หน้า ดูลูกบอลเป็นแบบ: เข้ม กลาง สว่าง จุดสว่าง และเงาตกพื้น กด "ลอกเงาจากภาพเดิม" เพื่อได้ร่างเงาจากภาพ ★ แล้วแก้ต่อเอง' },
@@ -2349,9 +2350,75 @@ async function pixelEditor(it, r, opt = {}) {
   const dsTitle = h('h5', {}), dsCount = h('span', { class: 'small dim' }), dsHint = h('p', { class: 'small ds-hint' }), dsAct = h('div', { class: 'ds-act' }), dsExtra = h('div', { class: 'ds-extra' });
   const dsMsg = h('p', { class: 'small ds-msg', hidden: true }), dsProp = h('div', { class: 'ds-prop', hidden: true, role: 'group', 'aria-label': 'ข้อเสนอ' }), dsNav = h('div', { class: 'row nowrap ds-nav' });
   const ghostSw = h('button', { class: 'switch', role: 'switch', title: 'ภาพนิ่ง ★ จางๆ ข้างหลังภาพที่แก้ ใช้ดูเป็นแบบ (ไม่ถูกบันทึก)', onclick: () => { ghost = !ghost; dsDraw(); paint(); } }, h('span', { class: 'knob' }), 'ภาพ ★ จางๆ ข้างหลัง');
+  // ---- set 313 H1 + D2: line sketch box beside the picture in every step (full-size picture, never pixel-scaled) + "ร่างด้วย GPT"
+  // sketch = newest `sketch` round of this form (by gpt or the owner's upload); shown facing like the ★ layer (hub flip); click = big view
+  const isChar = it.kind === 'character', skForm = r.form || 1;
+  let skOn = true; try { skOn = localStorage.getItem('pxedSketch') !== '0'; } catch { /* storage off */ }
+  let sk = { can: false, why: 'กำลังเช็กว่าเครื่องนี้มี Codex ไหม…', job: {} }, skT = 0;
+  const skOf = () => it.rounds.filter((x) => x.slot === 'sketch' && !x.archived && (x.form || 1) === skForm && isImage(x.file)).sort((a, b) => String(a.t || '').localeCompare(String(b.t || ''))).pop() || null;
+  const skImg = h('img', { class: 'pxed-skimg' + (mirX ? ' flipx' : ''), alt: 'ภาพร่างเส้น' }), skBigImg = h('img', { class: 'pxed-skbigimg' + (mirX ? ' flipx' : ''), alt: 'ภาพร่างเส้น ขยาย' });
+  const skBig = h('div', { class: 'pxed-skbig', hidden: true, role: 'dialog', 'aria-label': 'ภาพร่างเส้น ขยาย · คลิกหรือ Esc = ปิด', onclick: () => { skBig.hidden = true; } }, skBigImg);
+  const skEmpty = h('p', { class: 'small pxed-skempty' }, 'ยังไม่มีภาพร่างของร่างนี้ · กด "ร่างด้วย GPT" หรืออัปโหลดภาพร่างเอง');
+  const skPaper = h('button', { class: 'pxed-skpaper', title: 'คลิก = ดูภาพใหญ่', onclick: () => { if (!skOf()) return; skBigImg.src = skImg.src; skBig.hidden = false; } }, skImg, skEmpty);
+  const skInfo = h('p', { class: 'small dim pxed-skinfo' }), skState = h('p', { class: 'small pxed-skstate', role: 'status' });
+  const skFile = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: true, onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) skUpload(f); } });
+  const skStyleFile = h('input', { type: 'file', accept: 'image/png', hidden: true, onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) skStyle(f); } });
+  const skGptB = h('button', { class: 'primary', onclick: () => skGpt() }, 'ร่างด้วย GPT');
+  const skBox = h('aside', { class: 'pxed-sk', 'aria-label': 'ภาพร่างเส้น', hidden: !isChar || !skOn },
+    h('div', { class: 'row nowrap pxed-skhead' }, h('h4', {}, 'ภาพร่างเส้น'), h('span', { class: 'sp' }), h('button', { class: 'ghost', title: 'ซ่อนกล่องนี้ (เปิดอีกครั้งที่สวิตช์ในแผงทำตามขั้น)', 'aria-label': 'ซ่อนภาพร่าง', onclick: () => skSet(false) }, '✕')),
+    skPaper, skInfo, skState,
+    h('div', { class: 'row pxed-skacts' }, skGptB, h('button', { onclick: () => skFile.click() }, 'อัปโหลดภาพร่าง'), skFile),
+    h('button', { class: 'ghost small pxed-skstyle', title: 'ภาพเส้นของคุณที่ส่งไปพร้อมภาพ ★ ให้ GPT เลียนแบบลายเส้น (PNG)', onclick: () => skStyleFile.click() }, 'เปลี่ยนภาพแบบลายเส้น'), skStyleFile);
+  const skSw = h('button', { class: 'switch', role: 'switch', hidden: !isChar, title: 'กล่องภาพร่างเส้นข้างภาพที่แก้ (จำไว้ทุกครั้งที่เปิด)', onclick: () => skSet(!skOn) }, h('span', { class: 'knob' }), 'ภาพร่างเส้นข้างภาพ');
+  function skSet(on) { skOn = on; try { localStorage.setItem('pxedSketch', on ? '1' : '0'); } catch { /* storage off */ } skDraw(); }
+  function skDraw() {
+    skBox.hidden = !isChar || !skOn;
+    skSw.classList.toggle('is-on', skOn); skSw.setAttribute('aria-checked', String(skOn));
+    const s = skOf(), run = sk.job.state === 'run', mine = sk.job.item === it.id && sk.job.form === skForm;
+    if (s) { const u = fileUrl(s.file); if (skImg.getAttribute('src') !== u) skImg.src = u; }
+    skImg.hidden = !s; skEmpty.hidden = !!s;
+    skInfo.textContent = s ? `${s.by === 'gpt' ? 'GPT' : 'อัปโหลดเอง'} · ${fmtDate(s.t)} · ร่าง ${skForm}` : '';
+    skState.textContent = run ? (mine ? `GPT กำลังทำ: ${sk.job.step || ''}` : `GPT กำลังร่างให้ ${sk.job.item} อยู่ รอให้เสร็จก่อน`) : sk.job.state === 'error' && mine ? 'ร่างไม่สำเร็จ: ' + sk.job.msg : !sk.can ? sk.why : '';
+    skState.classList.toggle('bad', !run && sk.job.state === 'error' && mine);
+    skGptB.disabled = !sk.can || run;
+    skGptB.title = sk.can ? `ส่งภาพ ★ ร่าง ${skForm} + ภาพแบบลายเส้นไป OpenAI (Codex ${sk.ver}) · ใช้โควตา ChatGPT` : sk.why;
+  }
+  async function skPoll() {
+    clearTimeout(skT);
+    if (!dlg.open || !skBox.isConnected) return;
+    const was = sk.job.state;
+    try { sk = await api('/api/sketch'); } catch { sk = { can: false, why: 'เช็ก Codex ไม่ได้ (เซิร์ฟเวอร์คลังงานรุ่นเก่า? ปิดแล้วเปิด npm run assets ใหม่)', job: {} }; }
+    if (was === 'run' && sk.job.state === 'done' && sk.job.item === it.id) { await skMerge(sk.job.round); toast('GPT ร่างเส้นเสร็จแล้ว'); }
+    skDraw();
+    if (sk.job.state === 'run') skT = setTimeout(skPoll, 2000);
+  }
+  async function skMerge(rid) { // add the new round to this editor's item without replacing the page data (keeps `it` and unsaved edits)
+    try {
+      const fresh = await api('/api/hub'), nr = fresh.items[it.id]?.rounds.find((x) => x.id === rid);
+      if (nr && !it.rounds.some((x) => x.id === rid)) it.rounds.push(nr);
+      if (fresh.settings) hub.settings.sketchStyle = fresh.settings.sketchStyle;
+      hub.rev = fresh.rev;
+    } catch (e) { toast('โหลดภาพร่างไม่ได้: ' + e.message); }
+  }
+  async function skGpt() {
+    if (!confirm(`ส่งภาพไป OpenAI · ใช้โควตา ChatGPT\n\nภาพที่ส่ง: ภาพนิ่ง ★ ร่าง ${skForm} ของ ${it.id} (ขยาย ×16 บนพื้นขาว) + ภาพแบบลายเส้นของคุณ\nใช้เวลาราว 2–4 นาที ระหว่างนั้นแก้ภาพต่อได้\n\nส่งเลยไหม?`)) return;
+    try { sk.job = await api(`/api/sketch?item=${encodeURIComponent(it.id)}&form=${skForm}`, { method: 'POST' }); } catch (e) { toast(e.message); return; }
+    skDraw(); skT = setTimeout(skPoll, 2000);
+  }
+  async function skUpload(f) {
+    const q = new URLSearchParams({ item: it.id, slot: 'sketch', name: f.name, form: String(skForm) });
+    try { const fresh = await api('/api/upload?' + q, { method: 'POST', body: f }); const nr = fresh.items[it.id].rounds.at(-1); if (nr && !it.rounds.some((x) => x.id === nr.id)) it.rounds.push(nr); hub.rev = fresh.rev; }
+    catch (e) { toast('อัปโหลดไม่ได้: ' + e.message); return; }
+    toast('เก็บภาพร่างแล้ว'); skDraw();
+  }
+  async function skStyle(f) {
+    try { const fresh = await api('/api/sketchstyle', { method: 'POST', body: f }); hub.settings.sketchStyle = fresh.settings.sketchStyle; hub.rev = fresh.rev; }
+    catch (e) { toast('เปลี่ยนภาพแบบไม่ได้: ' + e.message); return; }
+    toast('เปลี่ยนภาพแบบลายเส้นแล้ว · ใช้กับการร่างด้วย GPT ครั้งถัดไป');
+  }
   const dsBox = h('aside', { class: 'pxed-ds', 'aria-label': 'ทำตามขั้น' },
     h('div', { class: 'row nowrap ds-top' }, h('h4', {}, 'ทำตามขั้น'), h('span', { class: 'sp' }), dsCount),
-    dsTabs, h('div', { class: 'ds-body' }, dsTitle, dsHint, dsMsg, dsAct, dsProp, dsExtra), ghostSw, dsNav);
+    dsTabs, h('div', { class: 'ds-body' }, dsTitle, dsHint, dsMsg, dsAct, dsProp, dsExtra), ghostSw, skSw, dsNav);
   function sumOf(dd) { let s = (fi + 1) * 7919; for (let i = 0; i < dd.length; i++) s = (s * 31 + dd[i]) | 0; return s + ':' + W + 'x' + H; }
   async function dsStar() { // the ★ still of this form (art-style V2.7: its colours are the only ones the helpers use)
     try {
@@ -2432,7 +2499,7 @@ async function pixelEditor(it, r, opt = {}) {
   const whole = (ms) => (ms.length ? [{ x: ms[0].x, y: ms[0].y, set: ms }] : []);
   const jagText = (p) => (p.kind === 'nub' ? 'เม็ดนูนบนเส้นตรง → ย้ายกลับเข้าแนวเส้น' : `ช่วงเส้น ${p.runs} ไม่สม่ำเสมอ` + (p.set.length ? ' → เสนอจัดช่วงใหม่' : ' · แก้อัตโนมัติไม่ได้ แก้เองด้วยดินสอหรือกดข้าม'));
   const ACT = {
-    1: [['แปลงเป็นเส้น', () => { const im = dsReady('star'); if (!im) return; propOpen('เส้นจากภาพ ★ แทนภาพที่แก้อยู่', whole(DSX.diffMoves(im.data, DSX.lines(starPx, W, H), W, H)), { none: 'ภาพนี้เป็นเส้นจากภาพ ★ อยู่แล้ว', after: () => { ghost = true; } }); }]],
+    1: [['แปลงเป็นเส้น', () => lnPropose()]],
     2: [['เก็บเส้น', () => {
       const im = dsReady(); if (!im) return;
       const c = DSX.clean(im.data, W, H); if (c.moves.length) applyMoves(c.moves);
@@ -2447,7 +2514,27 @@ async function pixelEditor(it, r, opt = {}) {
       ['ใส่จุดสว่างจากภาพเดิม', () => { const im = dsReady('star'); if (!im || !R) return; propOpen('จุดสว่างที่สุดของภาพ ★ (ตา จมูก ประกาย)', whole(DSX.highlights(im.data, starPx, W, H, R)), { none: 'จุดสว่างตรงกับภาพ ★ แล้ว' }); }]],
   };
   const swatch = (c, mid) => h('button', { class: 'pxed-sw' + (mid ? ' ds-mid' : ''), title: hex(c) + (mid ? ' · สีกลาง (สีพื้นที่แนะนำ)' : ''), 'aria-label': 'สี ' + hex(c) + (mid ? ' สีกลาง' : ''), style: `--sw:${hex(c)}`, onclick: () => setColour([c[0], c[1], c[2], 255]) });
+  // set 313 G1: step 1 line slider น้อย → มาก (stops = PXC.ds.lineStops, default น้อย); moving it re-proposes at once (blinks), รับ = one undo step
+  let lnStops = null, lnLv = 0;
+  const lnTxt = h('span', { class: 'small dim ds-lnval' });
+  const lnIn = h('input', { type: 'range', min: '0', max: '0', step: '1', value: '0', class: 'ds-lnrange', 'aria-label': 'จำนวนเส้น น้อย ถึง มาก',
+    oninput: (e) => { lnLv = Number(e.target.value) || 0; lnShow(); lnPropose(true); } });
+  function lnShow() {
+    const n = lnStops ? lnStops.length : 0; lnIn.max = String(Math.max(0, n - 1)); lnIn.value = String(lnLv); lnIn.disabled = !n || cur !== 'main';
+    lnTxt.textContent = n ? `ระดับ ${lnLv + 1}/${n} · เส้น ${lnStops[lnLv].n} เม็ด` : 'ต้องมีภาพ ★ ขนาดเท่าภาพนี้';
+  }
+  function lnPropose(quiet) {
+    const im = dsReady('star'); if (!im) return;
+    if (!lnStops) { lnStops = DSX.lineStops(starPx, W, H); lnLv = Math.min(lnLv, lnStops.length - 1); lnShow(); }
+    const s = lnStops[lnLv];
+    propOpen(`เส้นจากภาพ ★ ระดับ ${lnLv + 1}/${lnStops.length} แทนภาพที่แก้อยู่`, whole(DSX.diffMoves(im.data, s.d, W, H)), { none: quiet ? 'ระดับนี้ตรงกับภาพที่แก้อยู่แล้ว' : 'ภาพนี้เป็นเส้นระดับนี้อยู่แล้ว', after: () => { ghost = true; } });
+  }
   function dsExtraFor(n) {
+    if (n === 1) {
+      if (starPx && !lnStops) { lnStops = DSX.lineStops(starPx, W0, H0); lnLv = 0; }
+      lnShow();
+      return [h('div', { class: 'lbl' }, 'จำนวนเส้น'), h('div', { class: 'ds-ln' }, h('span', { class: 'small' }, 'น้อย'), lnIn, h('span', { class: 'small' }, 'มาก')), lnTxt];
+    }
     if (!R) return [];
     if (n === 3) return [h('div', { class: 'lbl' }, 'กลุ่มสีจากภาพ ★ (มืด → สว่าง)'), ...R.map((rp) => h('div', { class: 'ds-ramp' }, ...rp.tones.map((c, j) => swatch(c, j === rp.mid))))];
     if (n === 4) {
@@ -2470,7 +2557,8 @@ async function pixelEditor(it, r, opt = {}) {
     const msg = cur !== 'main' ? 'ทำตามขั้นได้เฉพาะภาพจริง (กลับไปแท็บภาพจริง)' : (needStar && !starPx) || (needR && !R) ? starMsg : '';
     dsMsg.textContent = msg; dsMsg.hidden = !msg;
     dsAct.replaceChildren(...ACT[dsStep].map(([l, fn], k) => h('button', { class: k ? '' : 'primary', disabled: !!prop || cur !== 'main', onclick: fn }, l)));
-    if (dsExtraN !== dsStep * 10 + (R ? 1 : 0)) { dsExtraN = dsStep * 10 + (R ? 1 : 0); dsExtra.replaceChildren(...dsExtraFor(dsStep)); }
+    if (dsExtraN !== dsStep * 10 + (R ? 1 : 0) + (starPx ? 2 : 0)) { dsExtraN = dsStep * 10 + (R ? 1 : 0) + (starPx ? 2 : 0); dsExtra.replaceChildren(...dsExtraFor(dsStep)); }
+    if (dsStep === 1) lnShow();
     dsProp.hidden = !prop;
     if (prop) {
       const left = openPts().length, p = prop.pts[prop.i], fix = prop.pts.filter((q, k) => !prop.skip.has(k) && q.set.length).length;
@@ -2489,7 +2577,7 @@ async function pixelEditor(it, r, opt = {}) {
   $('dlgBody').replaceChildren(
     h('div', { class: 'row' }, titleEl, h('span', { class: 'small dim' }, 'หันตามที่เห็นในขั้นภาพนิ่ง · บันทึกเป็นรอบใหม่ ภาพเดิมยังอยู่'), h('span', { class: 'sp' }), saveB, closeB),
     h('div', { class: 'pxed' },
-      h('div', { class: 'pxed-main' }, frBar, tabSeg, stageEl),
+      h('div', { class: 'pxed-main' }, frBar, tabSeg, h('div', { class: 'pxed-stagerow' }, stageEl, skBox)),
       h('div', { class: 'pxed-side' }, // wide screens: 2 columns side by side (paint | pieces); narrower: one column, painting first
         h('div', { class: 'pxed-col' }, playBox, pieceBar, modeEl,
           h('div', { class: 'lbl' }, 'เครื่องมือ'), toolSeg,
@@ -2502,10 +2590,10 @@ async function pixelEditor(it, r, opt = {}) {
         h('div', { class: 'pxed-col' },
           h('div', { class: 'lbl' }, 'ส่วนที่เลือก'), h('div', { class: 'row pxed-selrow' }, copyB, cutB, pasteB, delB, noneB), floatRow,
           editSw, editBox, lyrBox)),
-      dsBox));
+      dsBox), skBig);
   dlg.classList.add('pxed-dlg'); dlg.addEventListener('cancel', onCancel);
   palette(); myPalette(); { const f = pal.querySelector('.pxed-sw'); if (f) f.click(); } syncUi(); paint();
-  dsDraw(); dsStar();
+  dsDraw(); dsStar(); skDraw(); if (isChar) setTimeout(skPoll, 0); // after showModal (skPoll stops when the dialog is closed)
   dlg.showModal(); cv.focus(); if (fr) tick();
 }
 
