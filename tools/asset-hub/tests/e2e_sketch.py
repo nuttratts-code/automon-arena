@@ -24,12 +24,16 @@ with sync_playwright() as p:
         pg.on("dialog", lambda d: d.accept())  # the GPT confirm (fake Codex on the test server)
         pg.goto(BASE + "/"); wait(pg, 1200)
         pg.evaluate("try{localStorage.setItem('hubGrey','0');localStorage.removeItem('pxedSketch')}catch{}; greyOn=false; applyGrey()")
-        pg.evaluate("(async()=>{const it=hub.items['SF-3'];const r=usedPic(it,3);delete r.dstep;await pixelEditor(it,r)})()"); wait(pg, 1500)
+        pg.evaluate("(async()=>{const it=hub.items['SF-3'];it.rounds=it.rounds.filter(x=>x.slot!=='sketch');const r=usedPic(it,3);delete r.dstep;await pixelEditor(it,r)})()")  # page copy only: owner sketches exist since set 315, the test needs the empty box first; wait(pg, 1500)
         box, sw = pg.locator(".pxed-sk"), pg.locator(".pxed-ds .switch", has_text="ภาพร่างเส้นข้างภาพ")
         check(f"{tag} sketch box on by default + its switch on", box.is_visible() and sw.get_attribute("aria-checked") == "true")
         if tag != "phone":
             sb, cb = box.bounding_box(), pg.locator(".pxed-stage").bounding_box()
             check(f"{tag} box sits beside the picture (same row, right of the stage)", sb and cb and sb["x"] >= cb["x"] + cb["width"] - 1 and abs(sb["y"] - cb["y"]) < 40, (sb, cb))
+        # set 315 (owner A1): the edit area must stay big (a 280 px canvas at 1600 slipped through set 313) + fit with no scroll when opened
+        cvb, stg = pg.locator(".pxed-cv").bounding_box(), pg.evaluate("(()=>{const s=document.querySelector('.pxed-stage');return [s.scrollWidth-s.clientWidth,s.scrollHeight-s.clientHeight]})()")
+        need = {"desk": 500, "mid": 200, "phone": 250}[tag]
+        check(f"{tag} edit area big enough (canvas >= {need} px) and fits without scrolling", cvb and cvb["width"] >= need and stg[0] <= 0 and stg[1] <= 0, (cvb and round(cvb["width"]), stg))
         if tag == "desk":
             # ---- G1: step 1 slider
             rng = pg.locator(".ds-lnrange")

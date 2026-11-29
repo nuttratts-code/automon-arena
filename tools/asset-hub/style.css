@@ -388,12 +388,9 @@ h3.rgroup { margin: 16px 0 6px; font-size: 15px; display: flex; align-items: bas
 .pxed-col { display: flex; flex-direction: column; gap: 8px; }
 .pxed-mrot + input[type=range] { width: 100%; }
 .pxed-side .seg button[aria-label] { min-width: 32px; }
-@media (min-width: 1500px) {
-  .pxed { grid-template-columns: minmax(0, 1fr) 600px; }
-  .pxed-side { flex-direction: row; gap: 16px; overflow: hidden; }
-  .pxed-col { flex: 1; min-width: 0; overflow-y: auto; padding-right: 2px; }
-  .pxed-col + .pxed-col { border-left: 1px solid var(--line); padding-left: 14px; }
-}
+/* set 315 (owner A1): tools + layers stay ONE column at every width, so the picture column keeps the free width (two side columns left a 280 px canvas at 1600 px) */
+.pxed-col { display: flex; flex-direction: column; gap: 8px; }
+.pxed-col + .pxed-col { border-top: 1px solid var(--line); padding-top: 10px; }
 .gap-tools { gap: 6px; flex-wrap: wrap; }
 /* owner set 258: concept + idle briefs (Thai, owner ticks before Claude generates) */
 .briefs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -490,7 +487,7 @@ button.pxi[aria-pressed="true"] .mk { color: #ff8a8a; }
 html.grey :is(img, canvas, video, .stage, .sw, .pxed-sw, .pxed-cur, .pxed-dot, input[type="color"]) { filter: grayscale(1); }
 /* set 312 "ทำตามขั้น" (Derek Yu basics order, plan-hub-derek-steps.md) = third column of the pixel editor; the ขาวดำ switch is back in the zoom row */
 .pxed { grid-template-columns: minmax(0, 1fr) 290px 300px; }
-@media (min-width: 1500px) { .pxed { grid-template-columns: minmax(0, 1fr) 600px 330px; } }
+@media (min-width: 1500px) { .pxed { grid-template-columns: minmax(0, 1fr) 300px 330px; } }
 @media (max-width: 1100px) { .pxed { grid-template-columns: minmax(0, 1fr) 290px; } .pxed-ds { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 10px; } }
 @media (max-width: 900px) { /* phone / narrow: one column that scrolls as a whole (stage, tools, then ทำตามขั้น) */
   .pxed { display: flex; flex-direction: column; overflow-y: auto; }
