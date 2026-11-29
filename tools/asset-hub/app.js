@@ -2342,7 +2342,8 @@ async function pixelEditor(it, r, opt = {}) {
     { n: 6, short: 'selout', name: 'Selout', hint: 'เส้นด้านในเป็นสีเข้มของส่วนนั้น ขอบนอกฝั่งที่โดนแสงเป็นสีเข้มสุดของส่วนนั้น ด้านหลังและด้านล่างคงดำ แล้วใส่จุดสว่างจากภาพเดิม (ตา จมูก ประกาย)' },
   ];
   const okStep = (v) => Number.isInteger(v) && v >= 1 && v <= DS.length;
-  let dsStep = okStep(r.dstep) ? r.dstep : 1, dsTouched = false, ghost = okStep(r.dstep), starPx = null, starCv = null, R = null, starMsg = 'กำลังเปิดภาพ ★…';
+  let dsStep = okStep(r.dstep) ? r.dstep : 1, dsTouched = okStep(r.dstep), // touched = a ทำตามขั้น round (opened from one, or a program action / the bucket button used) → saved unstarred
+    ghost = okStep(r.dstep), starPx = null, starCv = null, R = null, starMsg = 'กำลังเปิดภาพ ★…';
   const W0 = W, H0 = H; // the real picture's size (the piece tab swaps W/H)
   const dsTabs = h('div', { class: 'ds-steps', role: 'tablist', 'aria-label': 'ขั้น' });
   const dsTitle = h('h4', {}), dsCount = h('span', { class: 'small dim' }), dsHint = h('p', { class: 'small ds-hint' }), dsAct = h('div', { class: 'ds-act' }), dsExtra = h('div', { class: 'ds-extra' });
@@ -2376,7 +2377,7 @@ async function pixelEditor(it, r, opt = {}) {
     if (need === 'ramps' && !R) { toast(starMsg || 'ยังไม่มีกลุ่มสีจากภาพ ★'); return null; }
     return compose();
   }
-  function dsGo(n) { dsStep = n; dsTouched = true; propCancel(true); dsDraw(); paint(); }
+  function dsGo(n) { dsStep = n; propCancel(true); dsDraw(); paint(); }
   // proposals: pts = [{x, y, set: moves}] · per = point by point (yellow ring = point in focus) · all = "รับทั้งหมด" allowed · redo = list again after a point is taken
   function propOpen(text, pts, o = {}) {
     if (!pts.length || !pts.some((p) => p.set.length || o.per)) { toast(o.none || 'ไม่มีจุดให้แก้'); dsDraw(); return; }
