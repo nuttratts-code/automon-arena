@@ -1779,7 +1779,7 @@ async function pixelEditor(it, r, opt = {}) {
   const compose = () => (layers ? composeL(layers) : data);
   let swapBtn = false; try { swapBtn = localStorage.getItem('pxedSwap2') === '1'; } catch { /* storage off */ }
   const skW0 = () => { try { return it.kind === 'character' && window.innerWidth > 900 && localStorage.getItem('pxedSketch') !== '0' ? 240 : 0; } catch { return 0; } }; // set 313 H1: room for the sketch box
-  const fitZ = (mx = 16) => Math.max(2, Math.min(mx, Math.floor(Math.min((window.innerWidth * 0.96 - (window.innerWidth >= 1500 ? 1010 : window.innerWidth > 1100 ? 690 : 360) - skW0()) / W, (window.innerHeight * 0.92 - 150) / H)))); // minus the side menu + ทำตามขั้น columns
+  const fitZ = (mx = 16) => Math.max(2, Math.min(mx, Math.floor(Math.min((window.innerWidth * 0.96 - (window.innerWidth >= 1500 ? 720 : window.innerWidth > 1100 ? 690 : 360) - skW0()) / W, (window.innerHeight * 0.92 - 150) / H)))); // minus the side menu (one column since set 315) + ทำตามขั้น columns
   let z = fitZ();
   const cv = h('canvas', { class: 'pxed-cv', tabindex: 0, 'aria-label': 'ตัวแก้พิกเซล คลิกซ้ายใส่สี คลิกขวาลบ กด Space ค้างแล้วคลิกเพื่อดูดสี' });
   const hex = (c) => '#' + c.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('');
@@ -2595,6 +2595,11 @@ async function pixelEditor(it, r, opt = {}) {
   palette(); myPalette(); { const f = pal.querySelector('.pxed-sw'); if (f) f.click(); } syncUi(); paint();
   dsDraw(); dsStar(); skDraw(); if (isChar) setTimeout(skPoll, 0); // after showModal (skPoll stops when the dialog is closed)
   dlg.showModal(); cv.focus(); if (fr) tick();
+  requestAnimationFrame(() => { // set 315 (owner A1): fit the zoom to the REAL picture box now it is laid out (fitZ above is only a guess from the window size)
+    const st = stageEl, cs = getComputedStyle(st), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4, padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 4;
+    const nz = Math.min(16, Math.floor(Math.min((st.clientWidth - padX) / W, (st.clientHeight - padY) / H)));
+    if (dlg.open && nz >= 2 && nz !== z) { z = nz; syncUi(); paint(); }
+  });
 }
 
 // ---------- queue / library / new item ----------
