@@ -1763,8 +1763,8 @@ async function pixelEditor(it, r, opt = {}) {
   let colour = [0, 0, 0, 255], tool = 'pen', grid = true, picking = false, dirty = false, stroke = null, hover = null, lastDown = 0;
   // selection (owner set 248 A1: rectangle + freehand lasso, Shift adds) and a floating piece (paste / dragged-out copy) that is placed with Enter
   let sel = null, selEdges = null, rectD = null, lassoD = null, float = null, fdrag = null;
-  // set 310 step check state: stage view · red marks of the pressed row · open fix proposal (blinking)
-  let chkView = 'rgb', chkPts = null, prop = null, propOn = true, chkT = 0, propT = 0;
+  // set 312 ทำตามขั้น: open program proposal (blinking on the stage)
+  let prop = null, propOn = true, propT = 0;
   // owner set 248 round 5 (A1 + B1): every copy opens a 2nd tab with just the copied piece; edit it there, then it floats onto the real picture
   const docs = { main: {}, piece: null }; let cur = 'main';
   // owner set 253 (B: keep layers until saved · C1): every placed piece becomes its own layer on the real picture; tools edit the chosen layer;
@@ -1778,7 +1778,7 @@ async function pixelEditor(it, r, opt = {}) {
   }
   const compose = () => (layers ? composeL(layers) : data);
   let swapBtn = false; try { swapBtn = localStorage.getItem('pxedSwap2') === '1'; } catch { /* storage off */ }
-  const fitZ = (mx = 16) => Math.max(2, Math.min(mx, Math.floor(Math.min((window.innerWidth * 0.96 - (window.innerWidth >= 1500 ? 1010 : window.innerWidth > 1100 ? 690 : 360)) / W, (window.innerHeight * 0.92 - 150) / H)))); // set 310: minus the side menu + step-check columns
+  const fitZ = (mx = 16) => Math.max(2, Math.min(mx, Math.floor(Math.min((window.innerWidth * 0.96 - (window.innerWidth >= 1500 ? 1010 : window.innerWidth > 1100 ? 690 : 360)) / W, (window.innerHeight * 0.92 - 150) / H)))); // minus the side menu + ทำตามขั้น columns
   let z = fitZ();
   const cv = h('canvas', { class: 'pxed-cv', tabindex: 0, 'aria-label': 'ตัวแก้พิกเซล คลิกซ้ายใส่สี คลิกขวาลบ กด Space ค้างแล้วคลิกเพื่อดูดสี' });
   const hex = (c) => '#' + c.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('');
@@ -1983,7 +1983,6 @@ async function pixelEditor(it, r, opt = {}) {
     stageEl.style.background = bc || ''; stageEl.classList.toggle('plain', !!bc);
     bgSeg.querySelectorAll('button').forEach((b) => { const on = b.dataset.k === bgK; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     swapSw.classList.toggle('is-on', swapBtn); swapSw.setAttribute('aria-checked', String(swapBtn));
-    cv.classList.toggle('flipx', isMir()); // set 310: the กลับข้าง view flips the shown picture; drawing still lands on the right pixel
     modeEl.classList.toggle('picking', picking); cv.classList.toggle('picking', picking); cv.classList.toggle('selecting', isSel() || !!float);
     for (const b of [copyB, cutB, delB, noneB]) b.disabled = !sel;
     pasteB.disabled = !pxClip; floatRow.hidden = !float;
@@ -2009,31 +2008,24 @@ async function pixelEditor(it, r, opt = {}) {
     g.clearRect(0, 0, cv.width, cv.height);
     if (bigK >= 0) { sg.putImageData(frameImg(bigK), 0, 0); g.drawImage(src, 0, 0, W * z, H * z); return; }
     if (fr && onion && cur === 'main') { sg.putImageData(frameImg((fi - 1 + nFr) % nFr), 0, 0); g.globalAlpha = 0.3; g.drawImage(src, 0, 0, W * z, H * z); g.globalAlpha = 1; } // previous frame, faint
-    { // set 310: step-check views change only what is shown (grey · blur = squint · silhouette · outline only · flat colours); editing uses the real pixels
-      const base = compose(), vw = cur === 'main' && ['sil', 'grey', 'blur', 'ol', 'flat'].includes(chkView) ? chkView : null;
-      sg.putImageData(vw ? new ImageData(PXC.view(vw, base.data, W, H), W, H) : base, 0, 0);
-      if (vw === 'blur') g.filter = `blur(${Math.max(1, Math.round(z * 1.2))}px)`;
-      g.drawImage(src, 0, 0, W * z, H * z); g.filter = 'none';
-    }
+    const base = compose();
+    if (ghost && starCv && cur === 'main' && W === starCv.width && H === starCv.height) { g.globalAlpha = 0.3; g.drawImage(starCv, 0, 0, W * z, H * z); g.globalAlpha = 1; } // set 312: the ★ still, faint, behind the picture (never saved)
+    sg.putImageData(base, 0, 0); g.drawImage(src, 0, 0, W * z, H * z);
     if (grid && z >= 4) {
       g.strokeStyle = bgK === 'white' || bgK === 'green' ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.14)'; g.lineWidth = 1; g.beginPath();
       for (let x = 1; x < W; x++) { g.moveTo(x * z + 0.5, 0); g.lineTo(x * z + 0.5, H * z); }
       for (let y = 1; y < H; y++) { g.moveTo(0, y * z + 0.5); g.lineTo(W * z, y * z + 0.5); }
       g.stroke();
     }
-    if (prop && cur === 'main') { // set 310: proposed pixels blink between the proposal and the picture; cyan box = the point in focus
-      const per = propPer(), greyV = ['grey', 'blur'].includes(chkView);
-      prop.moves.forEach((m, k) => {
+    if (prop && cur === 'main' && sumOf(base.data) !== prop.base) { prop = null; clearTimeout(propT); dsDraw(); } // the picture changed under the proposal → it is out of date
+    if (prop && cur === 'main') { // set 312: proposed pixels blink between the proposal and the picture; cyan box = other points · yellow ring = the point in focus · orange = no automatic fix
+      prop.pts.forEach((p, k) => {
         if (prop.skip.has(k)) return;
-        if (propOn) { if (m.to[3]) { const v = greyV ? Math.round(PXC.lum(m.to[0], m.to[1], m.to[2]) * 255) : null; g.fillStyle = greyV ? `rgb(${v},${v},${v})` : `rgb(${m.to[0]},${m.to[1]},${m.to[2]})`; g.fillRect(m.x * z, m.y * z, z, z); } else g.clearRect(m.x * z, m.y * z, z, z); }
-        if (!prop.whole && !(per && k === prop.i)) { g.strokeStyle = '#4de1ff'; g.lineWidth = 1.5; g.strokeRect(m.x * z + 1, m.y * z + 1, z - 2, z - 2); }
+        if (propOn) for (const m of p.set) { if (m.to[3]) { g.fillStyle = `rgb(${m.to[0]},${m.to[1]},${m.to[2]})`; g.fillRect(m.x * z, m.y * z, z, z); } else g.clearRect(m.x * z, m.y * z, z, z); }
+        if (prop.per && k !== prop.i) { g.strokeStyle = p.set.length ? '#4de1ff' : '#ff9a3c'; g.lineWidth = 1.5; g.strokeRect(p.x * z + 1, p.y * z + 1, z - 2, z - 2); }
       });
-      const f = per && prop.moves[prop.i]; // the point in focus: a thick yellow ring outside the pixel, easy to find among the others
+      const f = prop.per && prop.pts[prop.i];
       if (f) { const o = Math.max(3, z * 0.4); g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeRect(f.x * z - o, f.y * z - o, z + o * 2, z + o * 2); g.lineWidth = 2; g.strokeStyle = '#ffd34d'; g.strokeRect(f.x * z - o, f.y * z - o, z + o * 2, z + o * 2); }
-    } else if (chkPts && cur === 'main') { // set 310: red boxes of the pressed check row
-      g.fillStyle = 'rgba(255,42,42,.28)'; g.strokeStyle = '#ff2a2a'; g.lineWidth = Math.max(2, Math.round(z / 5));
-      const pad = Math.max(1, z * 0.15);
-      for (const [x, y] of chkPts) { g.fillRect(x * z, y * z, z, z); g.strokeRect(x * z - pad, y * z - pad, z + pad * 2, z + pad * 2); }
     }
     if (float) { // the floating piece over the picture
       const t = document.createElement('canvas'); t.width = float.w; t.height = float.h; t.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(float.d), float.w, float.h), 0, 0);
@@ -2049,10 +2041,9 @@ async function pixelEditor(it, r, opt = {}) {
       g.strokeStyle = picking ? '#ff5ad1' : '#fff'; g.lineWidth = 2; g.strokeRect(hover[0] * z + 1, hover[1] * z + 1, z - 2, z - 2);
       g.strokeStyle = '#000'; g.lineWidth = 1; g.strokeRect(hover[0] * z - 0.5, hover[1] * z - 0.5, z + 1, z + 1);
     }
-    chkSoon(); // set 310: re-check after a change (debounced; skipped when the pixels did not change)
   }
   const mirX = mirrorOf(r); if (mirX) cv.classList.add('flipx'); // shown facing right like everywhere else; the file itself is not mirrored
-  const isMir = () => mirX !== (chkView === 'flip'); // set 310: the กลับข้าง view
+  const isMir = () => mirX;
   const at = (e) => { const rc = cv.getBoundingClientRect(); const x = Math.floor((isMir() ? rc.right - e.clientX : e.clientX - rc.left) / rc.width * W), y = Math.floor((e.clientY - rc.top) / rc.height * H); return x >= 0 && y >= 0 && x < W && y < H ? [x, y] : null; };
   const px = (x, y) => (y * W + x) * 4;
   function setPx(x, y, c) { const i = px(x, y); data.data[i] = c[0]; data.data[i + 1] = c[1]; data.data[i + 2] = c[2]; data.data[i + 3] = c[3]; }
@@ -2282,7 +2273,7 @@ async function pixelEditor(it, r, opt = {}) {
   const offPick = () => { if (picking) { picking = false; syncUi(); paint(); } };
   document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKey); window.addEventListener('blur', offPick);
   const dlg = $('dlg');
-  function cleanup() { clearTimeout(chkT); clearTimeout(propT); prop = null; clearTimeout(playT); playT = -1; clearTimeout(bigT); bigK = -1; document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', offPick); dlg.classList.remove('pxed-dlg'); dlg.removeEventListener('cancel', onCancel); }
+  function cleanup() { clearTimeout(propT); prop = null; clearTimeout(playT); playT = -1; clearTimeout(bigT); bigK = -1; document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', offPick); dlg.classList.remove('pxed-dlg'); dlg.removeEventListener('cancel', onCancel); }
   function close(force) { if (!force && mainDirty() && !confirm('ยังไม่ได้บันทึก ปิดแล้วงานที่แก้จะหาย ปิดเลยไหม')) return; cleanup(); dlg.close(); }
   function onCancel(e) { e.preventDefault(); if (prop) { propCancel(); return; } if (bigK >= 0) { bigStop(); return; } if (float) { cancelFloat(); return; } if (sel) { setSel(null); paint(); return; } if (cur === 'piece') { switchTo('main'); return; } close(); } // Esc: drop the floating piece, then the selection, then leave the piece tab, then close (asks when there are changes)
   async function saveEdit() {
@@ -2303,11 +2294,12 @@ async function pixelEditor(it, r, opt = {}) {
       if (it.kind === 'character') q.set('form', String(r.form || ui.form));
       if (r.slot === 'cut' && r.from) q.set('from', r.from);
       if (r.move) q.set('move', r.move);
+      if (dsTouched) q.set('nostar', '1'); // set 312: a ทำตามขั้น round is never starred for the owner, so the ★ still stays the reference
       hub = await api('/api/upload?' + q, { method: 'POST', body: blob });
       const nr = hub.items[it.id].rounds.at(-1);
       if (nr && fr) nr.meta = { ...r.meta }; // same frames layout, ms and ไป-กลับ
-      if (nr) { nr.note = (fr ? `แก้พิกเซลเฟรม ${doneFr.join(', ')} บนเว็บ จาก ` : 'แก้พิกเซลบนเว็บ จาก ') + fmtDate(r.t); if (r.flip) nr.flip = true; if (r.iconPad) { nr.iconPad = r.iconPad; if (r.iconOpen) nr.iconOpen = r.iconOpen; if (r.iconN) nr.iconN = r.iconN; } await save(); ui.sel = r.slot === 'cut' || r.slot === 'icon' ? ui.sel : nr.id; }
-      dirty = false; toast('บันทึกแล้ว ใช้ภาพนี้แทนแล้ว (ภาพเดิมยังอยู่ในรายการ กด "ใช้รอบนี้" เพื่อกลับไปใช้)'); close(true); render();
+      if (nr) { if (dsTouched) nr.dstep = dsStep; nr.note = (fr ? `แก้พิกเซลเฟรม ${doneFr.join(', ')} บนเว็บ จาก ` : dsTouched ? `ทำตามขั้น ถึงขั้น ${dsStep} จาก ` : 'แก้พิกเซลบนเว็บ จาก ') + fmtDate(r.t); if (r.flip) nr.flip = true; if (r.iconPad) { nr.iconPad = r.iconPad; if (r.iconOpen) nr.iconOpen = r.iconOpen; if (r.iconN) nr.iconN = r.iconN; } await save(); ui.sel = r.slot === 'cut' || r.slot === 'icon' ? ui.sel : nr.id; }
+      dirty = false; toast(dsTouched ? `บันทึกเป็นรอบใหม่แล้ว (ขั้น ${dsStep}/6 · ยังไม่ติดดาว ภาพ ★ เดิมยังเป็นแบบ) เปิดรอบนี้เพื่อทำขั้นต่อ` : 'บันทึกแล้ว ใช้ภาพนี้แทนแล้ว (ภาพเดิมยังอยู่ในรายการ กด "ใช้รอบนี้" เพื่อกลับไปใช้)'); close(true); render();
     } catch (e) { toast('บันทึกไม่ได้: ' + e.message); saveB.disabled = false; }
   }
   function zoomTo(nz) { // keep the middle of what you were looking at in the middle
@@ -2337,62 +2329,62 @@ async function pixelEditor(it, r, opt = {}) {
     if (playOn) { playStep++; playT = setTimeout(tick, holdMs(Math.max(30, r.meta.ms || 150), (playStep - 1) % seq.length)); }
   }
   const zoomBtns = h('span', { class: 'seg' }, h('button', { 'aria-label': 'ซูมออก', onclick: () => zoomTo(z - 1) }, '−'), h('button', { 'aria-label': 'ซูมเข้า', onclick: () => zoomTo(z + 1) }, '+'));
-  // ---- set 310 step check "ตรวจตามขั้นตอน" (claude/plan-hub-pixel-check.md · owner I1 J1: panel under the ขาวดำ switch · K1 + L1 L4 L6 L7 fix helpers
-  // = propose → preview (blink) → accept, ★ colours only · A1 owner ticks saved per round (r.checks) · B2 PMD-calibrated (check.js T) · C1 editor only ·
-  // D1 an accepted fix goes into the picture being edited (undo works), the owner saves as usual = new round)
-  const CHK_LV = { bad: 'ต้องแก้', warn: 'ควรดู', ok: 'ผ่าน', info: 'ข้อมูล' }, CHK_RANK = { info: -1, ok: 0, warn: 1, bad: 2 };
-  let chkStep = 1, chkRes = null, chkSum = null, chkMark = null, starHex = null;
-  const isFr = !!fr;
-  const chkSteps = () => PXC.STEPS.filter((s) => !s.frames || isFr);
-  const chkBar = h('div', { class: 'chk-steps', role: 'tablist', 'aria-label': 'ขั้นตรวจ' });
-  const chkDone = h('span', { class: 'small dim' }), chkHint = h('p', { class: 'small dim chk-hint' }), chkViews = h('span', { class: 'seg chk-views', role: 'group', 'aria-label': 'มุมมอง' });
-  const chkPrev = h('div', { class: 'chk-prev', hidden: true }), chkList = h('div', { class: 'chk-list' }), chkProp = h('div', { class: 'chk-prop', hidden: true, role: 'group', 'aria-label': 'ข้อเสนอแก้' });
-  const chkTicks = h('div', { class: 'chk-ticks' }), chkNav = h('div', { class: 'row nowrap chk-nav' });
-  const chkBox = h('aside', { class: 'pxed-chk', 'aria-label': 'ตรวจตามขั้นตอน' }, greySw,
-    h('div', { class: 'row nowrap chk-head' }, h('h4', {}, 'ตรวจตามขั้นตอน'), h('span', { class: 'sp' }), chkDone),
-    chkBar, chkHint, chkViews, chkPrev,
-    h('div', { class: 'lbl' }, 'โปรแกรมตรวจให้'), chkList, chkProp,
-    h('div', { class: 'lbl' }, 'ใช้ตาดูเอง (ติ๊กเมื่อโอเค)'), chkTicks,
-    h('div', { class: 'small chk-legend' }, ...['ok', 'warn', 'bad', 'info'].map((l) => h('span', {}, h('i', { class: 'chk-dot ' + l }), CHK_LV[l]))), chkNav);
-  const ticks = () => (r.checks && typeof r.checks === 'object' && !Array.isArray(r.checks) ? r.checks : {});
-  const stepDone = (s) => s.ticks.every(([k]) => ticks()[s.n + '.' + k]);
-  function setTick(id, on) { const t = { ...ticks() }; if (on) t[id] = true; else delete t[id]; if (Object.keys(t).length) r.checks = t; else delete r.checks; saveSoon(); chkDraw(); }
-  function chkFrames() { return Array.from({ length: nFr }, (_, k) => { const f = frameImg(k); return { d: f.data, W: f.width, H: f.height }; }); }
-  function chkSumOf(dd) { let s = (fi + 1) * 7919; for (let i = 0; i < dd.length; i++) s = (s * 31 + dd[i]) | 0; return s + ':' + W + 'x' + H; }
-  function chkSoon() { clearTimeout(chkT); chkT = setTimeout(chkRun, 250); }
-  function chkRun() {
-    if (cur !== 'main' || bigK >= 0) return; // the piece tab and the big player keep the last result
-    const im = compose(), s = chkSumOf(im.data);
-    if (s === chkSum && chkRes) return;
-    chkSum = s;
-    if (prop && s !== prop.base) { prop = null; clearTimeout(propT); } // the picture changed under the proposal → it is out of date
-    const opt = { star: starHex }; if (isFr) { opt.frames = chkFrames(); opt.fi = fi; }
-    try { chkRes = PXC.stepCheck(im.data, W, H, opt); } catch (e) { chkRes = { pixel: false, issues: [{ text: 'ตรวจไม่ได้: ' + e.message }] }; }
-    if (chkMark) { const i = chkRes.pixel && chkRes.issues.find((x) => x.key + x.step === chkMark); chkPts = i && i.pts.length ? i.pts : null; if (!chkPts) chkMark = null; }
-    chkDraw(); paint();
-  }
-  async function chkStar() { // the ★ still of this form: the colours every fix helper may use (art-style V2.7)
+  // ---- set 312 "ทำตามขั้น" (claude/plan-hub-derek-steps.md · Derek Yu basics order; replaces the set 310 step check): third column of the editor.
+  // Every step works on the picture being edited; the ★ still of this form is only the reference (line art · colour ramps · light and dark).
+  // Program actions propose → blink on the stage → accept (one undo step); only ★ colours + one extra selout shade. Save as usual = new round + `dstep`.
+  const DSX = PXC.ds, LX = mirX ? -0.55 : 0.55; // light from top-front in what the screen shows (a mirrored file gets it from the other side)
+  const DS = [
+    { n: 1, short: 'เส้น', name: 'แปลงเป็นเส้น', hint: 'โปรแกรมวาดเส้นดำจากภาพ ★ (ขอบนอก + เส้นด้านในหนา 1 เม็ด) แทนภาพที่แก้อยู่ แล้วแก้หรือเติมเส้นเองด้วยดินสอ' },
+    { n: 2, short: 'เก็บเส้น', name: 'เก็บเส้น', hint: 'กดครั้งเดียว: ลบเม็ดลอยและเม็ดมุมซ้อน (เส้นหนาเป็นมุม L) ทันที แล้วชี้จุดที่เส้นหยักทีละจุด รับหรือข้ามเอง บางจุดตั้งใจให้หยัก เช่น คิ้ว เขา' },
+    { n: 3, short: 'สีพื้น', name: 'ลงสีพื้น', hint: 'เทสีเรียบทีละส่วนด้วยถังเท ใช้สีกลาง (ช่องมีกรอบ) ของแต่ละกลุ่มสี ยังไม่ต้องลงเงา' },
+    { n: 4, short: 'เงา', name: 'ลงเงา', hint: 'แสงมาจากด้านบน-หน้า ดูลูกบอลเป็นแบบ: เข้ม กลาง สว่าง จุดสว่าง และเงาตกพื้น กด "ลอกเงาจากภาพเดิม" เพื่อได้ร่างเงาจากภาพ ★ แล้วแก้ต่อเอง' },
+    { n: 5, short: 'AA', name: 'AA ในตัว', hint: 'มุมด้านในที่เส้นหักเป็นมุม: ใส่สีเข้มขึ้น 1 ขั้นตรงมุมให้เส้นดูนุ่ม ไม่ทำที่ขอบนอก เพราะไม่รู้ว่าพื้นหลังสีอะไร' },
+    { n: 6, short: 'selout', name: 'Selout', hint: 'เส้นด้านในเป็นสีเข้มของส่วนนั้น ขอบนอกฝั่งที่โดนแสงเป็นสีเข้มสุดของส่วนนั้น ด้านหลังและด้านล่างคงดำ แล้วใส่จุดสว่างจากภาพเดิม (ตา จมูก ประกาย)' },
+  ];
+  const okStep = (v) => Number.isInteger(v) && v >= 1 && v <= DS.length;
+  let dsStep = okStep(r.dstep) ? r.dstep : 1, dsTouched = false, ghost = okStep(r.dstep), starPx = null, starCv = null, R = null, starMsg = 'กำลังเปิดภาพ ★…';
+  const W0 = W, H0 = H; // the real picture's size (the piece tab swaps W/H)
+  const dsTabs = h('div', { class: 'ds-steps', role: 'tablist', 'aria-label': 'ขั้น' });
+  const dsTitle = h('h4', {}), dsCount = h('span', { class: 'small dim' }), dsHint = h('p', { class: 'small ds-hint' }), dsAct = h('div', { class: 'ds-act' }), dsExtra = h('div', { class: 'ds-extra' });
+  const dsMsg = h('p', { class: 'small ds-msg', hidden: true }), dsProp = h('div', { class: 'ds-prop', hidden: true, role: 'group', 'aria-label': 'ข้อเสนอ' }), dsNav = h('div', { class: 'row nowrap ds-nav' });
+  const ghostSw = h('button', { class: 'switch', role: 'switch', title: 'ภาพนิ่ง ★ จางๆ ข้างหลังภาพที่แก้ ใช้ดูเป็นแบบ (ไม่ถูกบันทึก)', onclick: () => { ghost = !ghost; dsDraw(); paint(); } }, h('span', { class: 'knob' }), 'ภาพ ★ จางๆ ข้างหลัง');
+  const dsBox = h('aside', { class: 'pxed-ds', 'aria-label': 'ทำตามขั้น' },
+    h('div', { class: 'row nowrap ds-top' }, h('h3', {}, 'ทำตามขั้น'), h('span', { class: 'sp' }), dsCount),
+    dsTabs, h('div', { class: 'ds-body' }, dsTitle, dsHint, dsMsg, dsAct, dsProp, dsExtra), ghostSw, dsNav);
+  function sumOf(dd) { let s = (fi + 1) * 7919; for (let i = 0; i < dd.length; i++) s = (s * 31 + dd[i]) | 0; return s + ':' + W + 'x' + H; }
+  async function dsStar() { // the ★ still of this form (art-style V2.7: its colours are the only ones the helpers use)
     try {
       const sp = it.kind === 'character' ? usedPic(it, r.form || 1) : null;
-      if (sp && isImage(sp.file)) { const si = await loadImg(sp.file); const a = PXC.analyse(pxPixels(si, 0, 0, si.naturalWidth, si.naturalHeight, false), si.naturalWidth, si.naturalHeight); starHex = a.pixel && a.k === 1 ? a.palette.map((p) => p.hex) : null; }
-    } catch { starHex = null; }
-    chkSum = null; chkRun();
+      if (!sp || !isImage(sp.file)) starMsg = 'ร่างนี้ยังไม่มีภาพนิ่ง ★ ขั้นที่ใช้ภาพ ★ จึงยังกดไม่ได้';
+      else {
+        const si = await loadImg(sp.file), sw = si.naturalWidth, sh = si.naturalHeight;
+        if (sw * sh > 256 * 256) starMsg = `ภาพ ★ ${sw}×${sh} ไม่ใช่ภาพพิกเซล ใช้เป็นแบบไม่ได้`;
+        else {
+          const px = pxPixels(si, 0, 0, sw, sh, false); R = DSX.ramps(px, sw, sh);
+          if (sw === W0 && sh === H0) { starPx = px; starCv = document.createElement('canvas'); starCv.width = sw; starCv.height = sh; starCv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), sw, sh), 0, 0); starMsg = ''; }
+          else starMsg = `ภาพ ★ ${sw}×${sh} ไม่เท่าภาพนี้ ${W0}×${H0} ใช้ได้แค่กลุ่มสี (ขั้น 3–6 ส่วนที่ไม่ลอกจากภาพเดิม)`;
+        }
+      }
+    } catch { starMsg = 'เปิดภาพ ★ ไม่ได้'; }
+    dsDraw(); paint();
   }
-  function chkGo(n) { chkStep = n; const st = PXC.STEPS.find((s) => s.n === n); chkView = st.views[0][0]; chkMark = null; chkPts = null; propCancel(true); syncUi(); chkDraw(); paint(); }
-  function setView(k) { chkView = k; syncUi(); chkDraw(); paint(); }
-  function propPer() { return !!prop && !prop.whole && prop.key !== 'near'; } // point-by-point accept (corner · speck · orphan · flicker)
-  function propBlink() { clearTimeout(propT); if (!prop) return; propOn = !propOn; paint(); propT = setTimeout(propBlink, 450); }
-  function propCancel(quiet) { if (!prop) return; prop = null; clearTimeout(propT); if (!quiet) { chkDraw(); paint(); } }
-  function chkPropose(key) {
-    if (cur !== 'main') { toast('กลับไปหน้าภาพจริงก่อน'); return; }
+  function dsReady(need) { // 'star' = same-size ★ pixels · 'ramps' = ★ colour groups
+    if (cur !== 'main') { toast('กลับไปแท็บภาพจริงก่อน'); return null; }
     if (bigK >= 0) bigStop();
-    commitFloat(); setSel(null);
-    const im = compose(), opt = { star: starHex }; if (isFr) { opt.frames = chkFrames(); opt.fi = fi; }
-    const p = PXC.propose(key, im.data, W, H, opt);
-    if (!p || !p.moves.length) { toast(p ? p.text : 'ไม่มีอะไรให้เสนอ'); return; }
-    prop = { key, ...p, i: 0, skip: new Set(), base: chkSumOf(im.data) }; chkMark = null; chkPts = null; propOn = true;
-    chkDraw(); propBlink();
+    commitFloat(); setSel(null); propCancel(true);
+    if (need === 'star' && !starPx) { toast(starMsg || 'ยังไม่มีภาพ ★'); return null; }
+    if (need === 'ramps' && !R) { toast(starMsg || 'ยังไม่มีกลุ่มสีจากภาพ ★'); return null; }
+    return compose();
   }
+  function dsGo(n) { dsStep = n; dsTouched = true; propCancel(true); dsDraw(); paint(); }
+  // proposals: pts = [{x, y, set: moves}] · per = point by point (yellow ring = point in focus) · all = "รับทั้งหมด" allowed · redo = list again after a point is taken
+  function propOpen(text, pts, o = {}) {
+    if (!pts.length || !pts.some((p) => p.set.length || o.per)) { toast(o.none || 'ไม่มีจุดให้แก้'); dsDraw(); return; }
+    prop = { text, pts, per: !!o.per, all: o.all !== false, redo: o.redo || null, after: o.after || null, i: 0, skip: new Set(), base: sumOf(compose().data) };
+    propOn = true; dsDraw(); propBlink(); if (prop.per) propGo(0);
+  }
+  function propBlink() { clearTimeout(propT); if (!prop) return; propOn = !propOn; paint(); propT = setTimeout(propBlink, 450); }
+  function propCancel(quiet) { if (!prop) return; prop = null; clearTimeout(propT); if (!quiet) { dsDraw(); paint(); } }
   function applyMoves(ms) { // into the picture being edited, one undo step; layers: the visible pixel on top changes, a removal clears every visible layer
     if (!ms.length) return;
     snapshot();
@@ -2403,83 +2395,95 @@ async function pixelEditor(it, r, opt = {}) {
       let L = layers[act]; for (let k = layers.length - 1; k >= 0; k--) if (layers[k].vis && layers[k].data.data[i + 3]) { L = layers[k]; break; }
       L.data.data.set(m.to, i);
     }
-    dirty = true; palette(); syncUi();
+    dirty = true; dsTouched = true; palette(); syncUi();
   }
+  const openPts = () => prop.pts.map((p, k) => k).filter((k) => !prop.skip.has(k));
   function propNext(from, dir) { // the next point that is not skipped (dir 0 = this one if it is free)
-    const n = prop.moves.length;
+    const n = prop.pts.length;
     for (let s = 0; s < n; s++) { const k = (((from + (dir ? dir * (s + 1) : s)) % n) + n) % n; if (!prop.skip.has(k)) return k; }
     return from;
   }
-  function propAccept(which) { // 'all' = every point not skipped · 'one' = the point in focus
+  function propAccept(which) { // 'all' = every open point that has a fix · 'one' = the point in focus
     if (!prop) return;
-    if (which === 'all' && prop.key === 'orphan') return; // one point at a time (texture)
-    const left = prop.moves.map((m, k) => [m, k]).filter(([, k]) => !prop.skip.has(k));
-    const take = which === 'one' ? left.filter(([, k]) => k === prop.i) : left;
-    applyMoves(take.map(([m]) => m));
-    if (which === 'one' && take.length) {
-      const gone = take[0][1];
-      prop.moves.splice(gone, 1); prop.skip = new Set([...prop.skip].map((k) => (k > gone ? k - 1 : k)));
-      if (prop.moves.length <= prop.skip.size) prop = null;
-      else { prop.i = propNext(Math.min(gone, prop.moves.length - 1), 0); prop.base = chkSumOf(compose().data); }
+    const take = (which === 'one' ? [prop.i] : openPts()).filter((k) => !prop.skip.has(k) && prop.pts[k].set.length);
+    if (!take.length) return;
+    applyMoves(take.flatMap((k) => prop.pts[k].set));
+    const after = prop.after;
+    if (which === 'one' && prop.per) {
+      const gone = take[0], skipXY = new Set([...prop.skip].map((k) => prop.pts[k].x + ',' + prop.pts[k].y));
+      if (prop.redo) { prop.pts = prop.redo(compose()); prop.skip = new Set(prop.pts.map((p, k) => (skipXY.has(p.x + ',' + p.y) ? k : -1)).filter((k) => k >= 0)); }
+      else { prop.pts.splice(gone, 1); prop.skip = new Set([...prop.skip].map((k) => (k > gone ? k - 1 : k))); }
+      if (!openPts().length) prop = null;
+      else { prop.i = propNext(Math.min(gone, prop.pts.length - 1), 0); prop.base = sumOf(compose().data); }
     } else prop = null;
-    toast(which === 'one' ? 'รับจุดนี้แล้ว (ย้อนได้ด้วย Ctrl+Z)' : `รับแล้ว ${take.length} จุด · ยังไม่บันทึก กด "บันทึกและใช้เลย" เมื่อพอใจ`);
+    if (after) after();
+    toast(which === 'one' ? 'รับจุดนี้แล้ว (ย้อนได้ด้วย Ctrl+Z)' : `รับแล้ว · ยังไม่บันทึก กด "บันทึกและใช้เลย" เมื่อพอใจ`);
     if (!prop) clearTimeout(propT);
-    paint(); chkDraw();
+    paint(); dsDraw();
   }
-  function propSkip() { if (!prop) return; prop.skip.add(prop.i); if (prop.skip.size >= prop.moves.length) { propCancel(); return; } prop.i = propNext(prop.i, 1); chkDraw(); paint(); }
+  function propSkip() { if (!prop) return; prop.skip.add(prop.i); if (!openPts().length) { propCancel(); return; } prop.i = propNext(prop.i, 1); dsDraw(); paint(); }
   function propGo(dir) {
-    if (!prop) return; prop.i = propNext(prop.i, dir); chkDraw(); paint();
-    const m = prop.moves[prop.i], st = stageEl; if (!m) return;
+    if (!prop) return; prop.i = propNext(prop.i, dir); dsDraw(); paint();
+    const m = prop.pts[prop.i], st = stageEl; if (!m) return;
     const sx = (isMir() ? W - 1 - m.x : m.x) * z, sy = m.y * z;
     if (sx < st.scrollLeft || sx > st.scrollLeft + st.clientWidth - z || sy < st.scrollTop || sy > st.scrollTop + st.clientHeight - z) st.scrollTo(sx - st.clientWidth / 2, sy - st.clientHeight / 2);
   }
-  function chkRow(i) {
-    const id = i.key + i.step, can = i.pts && i.pts.length > 0, on = chkMark === id;
-    const b = h(can ? 'button' : 'div', { class: 'chk-row ' + i.lvl + (on ? ' on' : ''), ...(can ? { 'aria-pressed': String(on), title: 'กด = กรอบแดงจุดนี้บนภาพ · กดอีกครั้ง = ซ่อน' } : {}) },
-      h('i', { class: 'chk-dot ' + i.lvl, title: CHK_LV[i.lvl] }), h('span', { class: 'tx' }, i.text), i.lvl !== 'ok' && i.val != null && i.val !== '' ? h('span', { class: 'val' }, String(i.val)) : null); // the number only where it helps (not on a pass)
-    if (can) b.onclick = () => { propCancel(true); chkMark = on ? null : id; chkPts = on ? null : i.pts; chkDraw(); paint(); };
-    if (!i.fix) return b;
-    return h('div', { class: 'chk-rowwrap' }, b, h('button', { class: 'chk-fix', title: 'เสนอวิธีแก้ ดูก่อนบนภาพ แล้วค่อยกดรับ (ใช้สีของภาพนิ่ง ★ เท่านั้น)', onclick: () => chkPropose(i.key) }, 'เสนอแก้: ' + i.fix));
-  }
-  function chkPreview() { // 1× / 2× at real size (arena ground for the arena view)
-    const on = (chkView === 'one' || chkView === 'arena') && cur === 'main'; chkPrev.hidden = !on; if (!on) return;
-    const im = compose(), t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').putImageData(im, 0, 0);
-    const mk = (k) => { const c = h('canvas', { width: W, height: H, class: 'px' + (isMir() ? ' flipx' : '') }); c.getContext('2d').drawImage(t, 0, 0); c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; return c; };
-    chkPrev.style.backgroundImage = chkView === 'arena' ? `url("${fileUrl(hub.settings.arenaBg || TEAM_BG)}")` : '';
-    chkPrev.classList.toggle('arena', chkView === 'arena');
-    chkPrev.replaceChildren(h('figure', {}, mk(1), h('figcaption', {}, '1×')), h('figure', {}, mk(2), h('figcaption', {}, '2×')));
-  }
-  function chkDraw() {
-    const res = chkRes, all = chkSteps(); if (!all.some((s) => s.n === chkStep)) chkStep = 1;
-    const st = PXC.STEPS.find((s) => s.n === chkStep);
-    const issOf = (n) => (res && res.pixel ? res.issues.filter((i) => i.step === n) : []);
-    const worst = (n) => issOf(n).reduce((a, i) => (CHK_RANK[i.lvl] > CHK_RANK[a] ? i.lvl : a), 'info');
-    chkBar.replaceChildren(...PXC.STEPS.map((s) => {
-      const off = s.frames && !isFr, w = off ? 'off' : worst(s.n), on = s.n === chkStep;
-      return h('button', { class: 'chk-step' + (on ? ' on' : '') + (!off && stepDone(s) ? ' done' : ''), role: 'tab', 'aria-selected': String(on), disabled: off, title: off ? 'ข้อนี้ใช้กับชุดเฟรมเท่านั้น' : `ขั้น ${s.n} ${s.name}${stepDone(s) ? ' · ติ๊กครบแล้ว' : ''}`, onclick: () => chkGo(s.n) },
-        h('b', {}, String(s.n)), h('i', { class: 'chk-dot ' + w }), h('span', {}, s.name));
-    }));
-    chkDone.textContent = `ตรวจแล้ว ${all.filter(stepDone).length}/${all.length}`;
-    chkHint.textContent = `ขั้น ${st.n} ${st.name} · ${st.hint}`;
-    chkViews.replaceChildren(...st.views.map(([k, l]) => h('button', { class: chkView === k ? 'on' : '', 'aria-pressed': String(chkView === k), onclick: () => setView(k) }, l)));
-    chkPreview();
-    if (cur !== 'main') chkList.replaceChildren(h('p', { class: 'small dim' }, 'ตรวจเฉพาะภาพจริง (กลับไปแท็บภาพจริง)'));
-    else if (!res) chkList.replaceChildren(h('p', { class: 'small dim' }, 'กำลังตรวจ…'));
-    else if (!res.pixel) chkList.replaceChildren(h('p', { class: 'small warn' }, (res.issues[0] && res.issues[0].text) || 'ตรวจไม่ได้'));
-    else { const list = issOf(st.n).slice().sort((a, b) => CHK_RANK[b.lvl] - CHK_RANK[a.lvl]); chkList.replaceChildren(...(list.length ? list.map(chkRow) : [h('p', { class: 'small dim' }, 'ขั้นนี้ไม่มีข้อที่โปรแกรมตรวจได้')])); }
-    chkProp.hidden = !prop;
-    if (prop) {
-      const left = prop.moves.length - prop.skip.size, per = propPer();
-      chkProp.replaceChildren(...[h('b', {}, 'ข้อเสนอ: ' + prop.text),
-        h('span', { class: 'small dim' }, `${left} จุด กะพริบบนภาพ (สีที่เสนอ ↔ ภาพตอนนี้)${per ? ` · จุดที่ ${prop.i + 1}/${prop.moves.length} = กรอบเหลือง` : ''} · ภาพยังไม่เปลี่ยนจนกว่าจะกดรับ`),
-        per ? h('div', { class: 'row chk-proprow' }, h('button', { 'aria-label': 'จุดก่อน', onclick: () => propGo(-1) }, '‹'), h('button', { 'aria-label': 'จุดถัดไป', onclick: () => propGo(1) }, '›'),
-          h('button', { onclick: () => propAccept('one') }, 'รับจุดนี้'), h('button', { class: 'ghost', onclick: () => propSkip() }, 'ข้ามจุดนี้')) : null,
-        // single pixels are texture (set 298 PMD calibration, README): the orphan helper is one point at a time, never all at once
-        h('div', { class: 'row chk-proprow' }, prop.key === 'orphan' ? null : h('button', { class: 'primary', onclick: () => propAccept('all') }, per && prop.skip.size ? `รับที่เหลือ ${left} จุด` : `รับทั้งหมด ${left} จุด`), h('button', { class: 'ghost', title: 'Esc', onclick: () => propCancel() }, prop.key === 'orphan' ? 'เสร็จ' : 'ยกเลิก'))].filter(Boolean)); // replaceChildren would print a null as text
+  const whole = (ms) => (ms.length ? [{ x: ms[0].x, y: ms[0].y, set: ms }] : []);
+  const jagText = (p) => (p.kind === 'nub' ? 'เม็ดนูนบนเส้นตรง → ย้ายกลับเข้าแนวเส้น' : `ช่วงเส้น ${p.runs} ไม่สม่ำเสมอ` + (p.set.length ? ' → เสนอจัดช่วงใหม่' : ' · แก้อัตโนมัติไม่ได้ แก้เองด้วยดินสอหรือกดข้าม'));
+  const ACT = {
+    1: [['แปลงเป็นเส้น', () => { const im = dsReady('star'); if (!im) return; propOpen('เส้นจากภาพ ★ แทนภาพที่แก้อยู่', whole(DSX.diffMoves(im.data, DSX.lines(starPx, W, H), W, H)), { none: 'ภาพนี้เป็นเส้นจากภาพ ★ อยู่แล้ว', after: () => { ghost = true; } }); }]],
+    2: [['เก็บเส้น', () => {
+      const im = dsReady(); if (!im) return;
+      const c = DSX.clean(im.data, W, H); if (c.moves.length) applyMoves(c.moves);
+      const J = DSX.jaggies(compose().data, W, H);
+      toast(`ลบเม็ดลอย ${c.speck} · เม็ดมุมซ้อน ${c.corner} (ย้อนได้ Ctrl+Z) · เส้นหยัก ${J.length} จุด`);
+      if (J.length) propOpen(`เส้นหยัก ${J.length} จุด`, J, { per: true, all: false, redo: (img) => DSX.jaggies(img.data, W, H) }); else { paint(); dsDraw(); }
+    }]],
+    3: [['ใช้ถังเท', () => { if (cur !== 'main') { toast('กลับไปแท็บภาพจริงก่อน'); return; } setTool('fill'); syncUi(); dsTouched = true; toast('ถังเท: คลิกในช่องที่ล้อมด้วยเส้น'); }]],
+    4: [['ลอกเงาจากภาพเดิม', () => { const im = dsReady('star'); if (!im || !R) return; propOpen('ร่างเงาจากภาพ ★ (แต่ละเม็ดใช้เฉดของกลุ่มสีตัวเอง)', whole(DSX.copyShade(im.data, starPx, W, H, R)), { none: 'ยังไม่มีสีพื้นให้ลงเงา (ทำขั้น 3 ก่อน) หรือเงาตรงกับภาพเดิมแล้ว' }); }]],
+    5: [['หามุมให้ AA', () => { const im = dsReady('ramps'); if (!im) return; propOpen('มุมด้านใน: สีเข้มขึ้น 1 ขั้น', DSX.aa(im.data, W, H, R), { per: true, none: 'ไม่พบมุมด้านในที่ใส่ AA ได้' }); }]],
+    6: [['ร่าง selout', () => { const im = dsReady('ramps'); if (!im) return; propOpen('เส้นด้านในเป็นสีเข้มของส่วนนั้น · ขอบฝั่งโดนแสงเป็นสีเข้มสุด', whole(DSX.selout(im.data, W, H, R, LX)), { none: 'ไม่มีเส้นดำติดกับสีของภาพ ★ (ทำขั้น 3–4 ก่อน)' }); }],
+      ['ใส่จุดสว่างจากภาพเดิม', () => { const im = dsReady('star'); if (!im || !R) return; propOpen('จุดสว่างที่สุดของภาพ ★ (ตา จมูก ประกาย)', whole(DSX.highlights(im.data, starPx, W, H, R)), { none: 'จุดสว่างตรงกับภาพ ★ แล้ว' }); }]],
+  };
+  const swatch = (c, mid) => h('button', { class: 'pxed-sw' + (mid ? ' ds-mid' : ''), title: hex(c) + (mid ? ' · สีกลาง (สีพื้นที่แนะนำ)' : ''), 'aria-label': 'สี ' + hex(c) + (mid ? ' สีกลาง' : ''), style: `--sw:${hex(c)}`, onclick: () => setColour([c[0], c[1], c[2], 255]) });
+  function dsExtraFor(n) {
+    if (!R) return [];
+    if (n === 3) return [h('div', { class: 'lbl' }, 'กลุ่มสีจากภาพ ★ (มืด → สว่าง)'), ...R.map((rp) => h('div', { class: 'ds-ramp' }, ...rp.tones.map((c, j) => swatch(c, j === rp.mid))))];
+    if (n === 4) {
+      return [h('div', { class: 'lbl' }, 'ลูกบอลแบบ (ลูกละกลุ่มสี)'), h('div', { class: 'ds-balls' }, ...R.map((rp) => {
+        const b = DSX.ball(rp, 7, 0.55), c = h('canvas', { width: b.W, height: b.H, class: 'ds-ball', 'aria-label': 'ลูกบอลลงเงา' });
+        c.getContext('2d').putImageData(new ImageData(b.d, b.W, b.H), 0, 0); return c;
+      })), h('div', { class: 'lbl' }, 'เฉดของแต่ละกลุ่ม + เฉดเข้มพิเศษสำหรับ selout (ขีดซ้าย)'),
+      ...R.map((rp) => h('div', { class: 'ds-ramp' }, h('span', { class: 'ds-extra-sw' }, swatch(rp.extra, false)), ...rp.tones.map((c) => swatch(c, false))))];
     }
-    chkTicks.replaceChildren(...st.ticks.map(([k, l]) => { const id = st.n + '.' + k; return h('label', { class: 'chk-tick' }, h('input', { type: 'checkbox', checked: !!ticks()[id], onchange: (e) => setTick(id, e.target.checked) }), h('span', {}, l)); }));
-    const ix = all.findIndex((s) => s.n === chkStep), pv = all[ix - 1], nx = all[ix + 1];
-    chkNav.replaceChildren(...[pv ? h('button', { onclick: () => chkGo(pv.n) }, `‹ ขั้น ${pv.n} ${pv.name}`) : h('span', {}), h('span', { class: 'sp' }), nx ? h('button', { onclick: () => chkGo(nx.n) }, `ขั้น ${nx.n} ${nx.name} ›`) : null].filter(Boolean));
+    if (n === 6) return [h('div', { class: 'lbl' }, 'เฉดเข้มพิเศษ (เส้นด้านใน)'), h('div', { class: 'ds-ramp' }, ...R.map((rp) => swatch(rp.extra, false)))];
+    return [];
+  }
+  let dsExtraN = 0;
+  function dsDraw() {
+    const st = DS[dsStep - 1];
+    dsTabs.replaceChildren(...DS.map((s) => { const on = s.n === dsStep; return h('button', { class: 'ds-step' + (on ? ' on' : ''), role: 'tab', 'aria-selected': String(on), title: `ขั้น ${s.n} ${s.name}`, onclick: () => dsGo(s.n) }, h('b', {}, String(s.n)), h('span', {}, s.short)); }));
+    dsCount.textContent = `ขั้น ${dsStep}/${DS.length}`;
+    dsTitle.textContent = `${st.n}. ${st.name}`; dsHint.textContent = st.hint;
+    const needStar = dsStep === 1 || dsStep === 4 || dsStep === 6, needR = dsStep >= 3;
+    const msg = cur !== 'main' ? 'ทำตามขั้นได้เฉพาะภาพจริง (กลับไปแท็บภาพจริง)' : (needStar && !starPx) || (needR && !R) ? starMsg : '';
+    dsMsg.textContent = msg; dsMsg.hidden = !msg;
+    dsAct.replaceChildren(...ACT[dsStep].map(([l, fn], k) => h('button', { class: k ? '' : 'primary', disabled: !!prop || cur !== 'main', onclick: fn }, l)));
+    if (dsExtraN !== dsStep * 10 + (R ? 1 : 0)) { dsExtraN = dsStep * 10 + (R ? 1 : 0); dsExtra.replaceChildren(...dsExtraFor(dsStep)); }
+    dsProp.hidden = !prop;
+    if (prop) {
+      const left = openPts().length, p = prop.pts[prop.i], fix = prop.pts.filter((q, k) => !prop.skip.has(k) && q.set.length).length;
+      dsProp.replaceChildren(...[h('b', {}, prop.text),
+        h('span', { class: 'small dim' }, prop.per ? `จุดที่ ${prop.i + 1}/${prop.pts.length} = กรอบเหลือง · เหลือ ${left} จุด · กะพริบ = หลังรับ ↔ ตอนนี้` : `${prop.pts[0].set.length} เม็ด กะพริบบนภาพ (หลังรับ ↔ ตอนนี้) · ภาพยังไม่เปลี่ยนจนกว่าจะกดรับ`),
+        prop.per && p && p.kind ? h('span', { class: 'small' }, jagText(p)) : null,
+        prop.per ? h('div', { class: 'row ds-proprow' }, h('button', { 'aria-label': 'จุดก่อน', onclick: () => propGo(-1) }, '‹'), h('button', { 'aria-label': 'จุดถัดไป', onclick: () => propGo(1) }, '›'),
+          h('button', { class: 'primary', disabled: !(p && p.set.length), onclick: () => propAccept('one') }, 'รับจุดนี้'), h('button', { class: 'ghost', onclick: () => propSkip() }, 'ข้าม')) : null,
+        h('div', { class: 'row ds-proprow' }, prop.per && !prop.all ? null : h('button', { class: prop.per ? '' : 'primary', onclick: () => propAccept('all') }, prop.per ? `รับทั้งหมด ${fix} จุด` : 'รับ'),
+          h('button', { class: 'ghost', title: 'Esc', onclick: () => propCancel() }, prop.per ? 'เสร็จ' : 'ยกเลิก'))].filter(Boolean)); // replaceChildren would print a null as text
+    }
+    ghostSw.hidden = !starCv; ghostSw.classList.toggle('is-on', ghost); ghostSw.setAttribute('aria-checked', String(ghost));
+    const pv = DS[dsStep - 2], nx = DS[dsStep];
+    dsNav.replaceChildren(...[pv ? h('button', { onclick: () => dsGo(pv.n) }, `‹ ${pv.n}. ${pv.name}`) : h('span', {}), h('span', { class: 'sp' }), nx ? h('button', { onclick: () => dsGo(nx.n) }, `${nx.n}. ${nx.name} ›`) : null].filter(Boolean));
   }
   $('dlgBody').replaceChildren(
     h('div', { class: 'row' }, titleEl, h('span', { class: 'small dim' }, 'หันตามที่เห็นในขั้นภาพนิ่ง · บันทึกเป็นรอบใหม่ ภาพเดิมยังอยู่'), h('span', { class: 'sp' }), saveB, closeB),
@@ -2491,16 +2495,16 @@ async function pixelEditor(it, r, opt = {}) {
           h('div', { class: 'lbl' }, 'สีที่ใช้'), h('div', { class: 'row nowrap' }, curSw, curTxt, colIn),
           h('div', { class: 'row nowrap' }, h('span', { class: 'lbl' }, 'สีที่เพิ่มเอง'), h('span', { class: 'sp' }), addBtn), addBox, myPal,
           h('div', { class: 'lbl' }, 'สีในภาพ'), pal,
-          h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'ซูม'), zEl, zoomBtns, gridSw),
+          h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'ซูม'), zEl, zoomBtns, gridSw, greySw),
           h('div', { class: 'row' }, undoB, redoB, posEl),
           h('div', { class: 'lbl' }, 'พื้นหลัง'), bgSeg, swapSw),
         h('div', { class: 'pxed-col' },
           h('div', { class: 'lbl' }, 'ส่วนที่เลือก'), h('div', { class: 'row pxed-selrow' }, copyB, cutB, pasteB, delB, noneB), floatRow,
           editSw, editBox, lyrBox)),
-      chkBox));
+      dsBox));
   dlg.classList.add('pxed-dlg'); dlg.addEventListener('cancel', onCancel);
   palette(); myPalette(); { const f = pal.querySelector('.pxed-sw'); if (f) f.click(); } syncUi(); paint();
-  chkDraw(); chkStar();
+  dsDraw(); dsStar();
   dlg.showModal(); cv.focus(); if (fr) tick();
 }
 
