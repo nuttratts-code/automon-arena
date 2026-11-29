@@ -32,7 +32,7 @@ Stop first if the handoff Relay says `บาลานซ์: กำลังป�
 
 ## E. Gate → merge → publish
 12–13. **Merge through skill `merge-code`** (set 211 A — this step used to merge on its own and skipped the security grep, code review and the CI check): its setup → gate ONCE → merge (no user OK needed) → CI green. Heavy jobs still one at a time in the background. FAIL → stop, tell the user (HARD RULE 5; false FAIL → publish.md §9.3). merge-code ends with close-out — run step 14–16 below first.
-14. Publish: run the `publish-pages` skill (game + Balance Room so page defaults = game values; check page if tests changed). Publishing = a stop point: tell the user first.
+14. Publish: run the `publish-pages` skill — the Balance Room so page defaults = game values (+ the check page if tests changed); the web game page stays v132 unless the owner orders it (owner set 319 B1, publish.md E1). Publishing = a stop point: tell the user first.
 15. Owner account: clear config/main (chars/tribes {}, bump rev + savedAt, appliedAt/appliedNote).
 
 ## F. Tell the user (Thai)
