@@ -21,6 +21,12 @@ Set 309 audit (sprite_audit.py): all pass, 49 specks (glints). Claude's eye note
 5. Owner finishes in the hub editor → ★. Idle (PixMiniMax) only after the new ★ (first + last frame = ★).
 6. Owner verdict → if useful: write the flow as a section in claude/workflow/chatgpt.md + one pointer line in char-idle SKILL.md (ripple line). If not: note why here, drop.
 
+## Pilot run 1 (PC chat 29 Nov)
+- **Owner change (turn 2):** skip the tick step — GPT scans AND picks the fixes itself, ONE call draws 4 variants, owner picks (replaces steps 2–3 split; brief = automon-scratch/set309/brief.txt).
+- Result: Codex 1 call (~2 min) → 4 images 1254² that kept the 56 grid exactly (bbox 1,10–54,49 = input). Back to 56: cell-median sample (inner 50 % of each 22.4 px cell) → magenta out → palette = ★ 10 + ≤ 4 k-means new shades (dist > 28) → `../snap56.py` in scratch. All alpha/float PASS; 3–4 new shades each (A2).
+- Changed px vs tablet: armour plates 414 · face/jaw 92 · legs split 265 · combined 511. Files order ≠ GPT's numbering (mtime order) → label by eye. Sheet: automon-scratch/set309/compare.png.
+- ⚠ Codex CLI on PC is 0.172.0, chatgpt.md pins 0.169.0 → owner OK needed.
+
 ## Risks to watch
 GPT output is fake pixel (soft edges, uneven pixel size) → detail loss after snap · GPT drifts to its own creature / a famous archetype (reject) · GPT moves pixels it was not asked to touch (diff mask in the side-by-side).
 
