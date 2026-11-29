@@ -3,15 +3,21 @@
 Owner idea: GPT scans a PixelLab still, understands the parts, fixes it (proportion, anatomy, light) → owner finishes by hand → ★.
 Owner picks: **F2** Claude runs GPT through Codex CLI (PC chat only, claude/workflow/chatgpt.md) · **G1** colours stay the ★ still's (art-style V2.7) · **H1** stays pixel art in the WN-1 style (no painted / realistic drift, V2.5) · **I1** pilot on ONE creature first, write the permanent flow only after.
 
+## Owner picks, PC chat 29 Nov (widen F2–I1)
+- **A2** GPT may add up to 4 NEW shades, only as light/shadow ramp steps of existing ★ colours (widens G1; palette snap targets ★ + those ≤ 4 shades; art-style V2.7 idle palette then = the new ★).
+- **B1** "realistic" = correct anatomy, one light direction, readable shapes — still pixel art in the WN-1 style (H1 kept).
+- **C1** proportions may change a little (outline may move) but feet position + overall size stay (hub shadow3 feet 0.4776/0.8839, 56×56).
+- **D1** pilot runs in this PC chat.
+
 ## Pilot target
-HL-1 Steerhino form 3. Source = hub tablet artifact (https://claude.ai/artifact/JuP4Jgm4HEpPNPWksVzrDS) db `edits` doc key HL-1_f3 → asset c038da68be9b8141d9d46996dadac6a8 (owner edit 28 Nov, 6 px off ★ fc43796430e9c2abd354f5ac966566a1) · or on the PC art/hub/files/HL-1/still_f3_2026-11-24_0fb0d836.png. 56×56, 10 colours.
+HL-1 Steerhino form 3. Source = hub tablet artifact (https://claude.ai/artifact/JuP4Jgm4HEpPNPWksVzrDS) db `edits` doc key HL-1_f3 → asset c038da68be9b8141d9d46996dadac6a8 (owner edit 28 Nov, 6 px off ★ fc43796430e9c2abd354f5ac966566a1) · or on the PC ★ = art/hub/files/HL-1/still_f3_2026-11-24_e2dc8fde.png (0fb0d836 is form 1; fixed 29 Nov PC chat). 56×56, 10 colours.
 Set 309 audit (sprite_audit.py): all pass, 49 specks (glints). Claude's eye notes: legs read as one block (little negative space between the 4 legs), many inner black plate lines make it busy; no pillow shading, no banding.
 
 ## Steps (pilot)
 1. Sample sheet first (owner rule, chatgpt.md §Painted UI pieces 1): ★ at 8× NEAREST + the 4-panel audit sheet + the planned brief in short Thai points → owner edits → ONE scan call.
 2. **Scan call** (text only, `codex exec -s read-only`, attach the 8× still): "Do not run any commands or read files. Original creature for our own game. List its body parts (head, horn, eyes, legs ×N, tail, armour…) with where they are, then list what reads wrong or unclear (anatomy, merged limbs, unclear shapes, light direction). No redesign ideas." → Claude translates to a Thai list → owner ticks what to fix (AskUserQuestion).
-3. **Fix call** (image_generation, attach the 8× still on flat magenta #FF00FF): fix ONLY the ticked items · same pose, facing, size, silhouette outline · pixel art, same chunky pixel size as the input, hard edges, no anti-aliasing, no blur, no new colours, dark outline kept, light from top-left · 2 attempts.
-4. Back to 56 px: grid snap (`.claude/skills/char-idle/snap.py`, block = 8) → palette snap to the ★ colours (G1; same as the hub ⬆ นำรูปเข้า step) → `sprite_audit.py --ref <★>` → side-by-side before/after at 8× for the owner.
+3. **Fix call** (image_generation, attach the 8× still on flat magenta #FF00FF): fix ONLY the ticked items · same pose, facing, size, silhouette outline · pixel art, same chunky pixel size as the input, hard edges, no anti-aliasing, no blur, ≤ 4 new shades only as ramp steps of existing colours (A2), proportions may shift a little but feet + size fixed (C1), dark outline kept, light from top-left · 2 attempts.
+4. Back to 56 px: grid snap (`.claude/skills/char-idle/snap.py`, block = 8) → palette snap to the ★ colours + ≤ 4 kept new ramp shades (A2; same as the hub ⬆ นำรูปเข้า step) → `sprite_audit.py --ref <★>` → side-by-side before/after at 8× for the owner.
 5. Owner finishes in the hub editor → ★. Idle (PixMiniMax) only after the new ★ (first + last frame = ★).
 6. Owner verdict → if useful: write the flow as a section in claude/workflow/chatgpt.md + one pointer line in char-idle SKILL.md (ripple line). If not: note why here, drop.
 
