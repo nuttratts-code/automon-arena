@@ -485,3 +485,6 @@ button.pxi[aria-pressed="true"] .mk { color: #ff8a8a; }
 .pxpal .sw { width: 18px; height: 18px; border-radius: 3px; border: 1px solid #0006; }
 .pxpal .sw.ol { outline: 2px solid var(--ink); outline-offset: 1px; }
 .replyimg { display: block; max-width: 100%; max-height: 420px; image-rendering: pixelated; margin-top: 8px; border-radius: var(--r); border: 1px solid var(--line); }
+
+/* grey view (owner set 309 B1 C1): value check only — pictures, canvases and colour swatches shown in greyscale, painting still uses real colours, files unchanged */
+html.grey :is(img, canvas, video, .stage, .sw, .pxed-sw, .pxed-cur, .pxed-dot, input[type="color"]) { filter: grayscale(1); }
