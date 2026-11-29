@@ -32,6 +32,12 @@ Set 309 audit (sprite_audit.py): all pass, 49 specks (glints). Claude's eye note
 - 1 Codex call → 4 images (soft painted · cel + outline · sticker thick line · metal rim-light render); all read clearly (4 legs, head, eye, horns). Faces smile — HL-1 brief says calm, mouth closed. Files: automon-scratch/set309/cartoon/c1–c4.png (keyed) + cartoon_compare.png.
 - Possible next: chosen concept → PixelLab still ref (char-idle) or owner pixel finish; any switch of the game's art style = rule-change, not this set.
 
+## Pilot run 3 — grey value study (PC chat 29 Nov, owner turns 4–5)
+- Owner: cartoon "ไม่สวย" → back to the original; check light/shadow in greyscale first, colour later. Value study (L*): 38 % of body pixels pure black; armour #3A6EA5 (L 45) ≈ body #47676F (L 42) → merge in grey; light scattered, no top-left mass.
+- GPT (owner A2): 1 call, grey + colour ref → 4 grey variants, silhouette kept exactly (0 px diff). Colour back = `../grey2col.py` in scratch: material per pixel from the original (body ramp 5 · armour ramp 4 · black; black inner lines take the neighbours' material), shade = nearest L* in that ramp, outer outline stays black → only the ★ colours, no new shades.
+- Files order ≠ GPT numbering → labelled A–D by eye. Sheet: automon-scratch/set309/grey/grey_compare.png.
+- This grey → recolour step looks like the reusable core of the flow (colours stay ★ by construction).
+
 ## Risks to watch
 GPT output is fake pixel (soft edges, uneven pixel size) → detail loss after snap · GPT drifts to its own creature / a famous archetype (reject) · GPT moves pixels it was not asked to touch (diff mask in the side-by-side).
 
