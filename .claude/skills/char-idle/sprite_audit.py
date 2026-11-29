@@ -2,7 +2,7 @@
 # sprite_audit.py (set 309, owner B1: cut-down from an owner-pasted draft) - pixel QA for PixelLab / hub sprites.
 # run: python -I sprite_audit.py <frame.png> [more.png ...] [--ref <star_still.png>] [--tol 0] [--sheet-dir <dir>] [--scale 6]
 # Checks: 1 partial alpha (0<a<255) FAIL · 2 floating 1x1 pixels (no 8-neighbour) FAIL · 3 colours not in the ★ still FAIL
-#         4 isolated 1x1 colour specks WARN (eyes / glints are fine) · 5 4-panel sheet: colour · black silhouette (+1x) · grey value · defects
+#         4 isolated 1x1 colour specks INFO only (owner D1 set 309: glints are normal) · 5 4-panel sheet: colour · black silhouette (+1x) · grey value · defects
 # Dropped on purpose (our creatures carry a dark outline, set 260): pillow-shading / muddy-shadow / 1px-spike checks -> judge by eye on panel 3.
 import argparse, sys
 from pathlib import Path
@@ -70,7 +70,7 @@ def audit(path, ref, tol, sheet_dir, k):
             if dy or dx: same |= pp[1 + dy:1 + dy + h, 1 + dx:1 + dx + w] == pk
     m['speck'] = op & ~same & ~m['float']
     n = int(m['speck'].sum())
-    res.append(('WARN', f'1x1 colour specks {n} (eyes/glints ok?): {coords(m["speck"])}') if n else ('PASS', 'no 1x1 specks'))
+    res.append(('INFO', f'1x1 colour specks {n} (cyan on panel 4; glints are normal, HL-1 f3 = 49)'))
     m['offpal'] = np.zeros((h, w), bool)
     cols = np.unique(a[..., :3][op], axis=0)
     if ref:
