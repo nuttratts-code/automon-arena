@@ -2346,11 +2346,11 @@ async function pixelEditor(it, r, opt = {}) {
     ghost = okStep(r.dstep), starPx = null, starCv = null, R = null, starMsg = 'กำลังเปิดภาพ ★…';
   const W0 = W, H0 = H; // the real picture's size (the piece tab swaps W/H)
   const dsTabs = h('div', { class: 'ds-steps', role: 'tablist', 'aria-label': 'ขั้น' });
-  const dsTitle = h('h4', {}), dsCount = h('span', { class: 'small dim' }), dsHint = h('p', { class: 'small ds-hint' }), dsAct = h('div', { class: 'ds-act' }), dsExtra = h('div', { class: 'ds-extra' });
+  const dsTitle = h('h5', {}), dsCount = h('span', { class: 'small dim' }), dsHint = h('p', { class: 'small ds-hint' }), dsAct = h('div', { class: 'ds-act' }), dsExtra = h('div', { class: 'ds-extra' });
   const dsMsg = h('p', { class: 'small ds-msg', hidden: true }), dsProp = h('div', { class: 'ds-prop', hidden: true, role: 'group', 'aria-label': 'ข้อเสนอ' }), dsNav = h('div', { class: 'row nowrap ds-nav' });
   const ghostSw = h('button', { class: 'switch', role: 'switch', title: 'ภาพนิ่ง ★ จางๆ ข้างหลังภาพที่แก้ ใช้ดูเป็นแบบ (ไม่ถูกบันทึก)', onclick: () => { ghost = !ghost; dsDraw(); paint(); } }, h('span', { class: 'knob' }), 'ภาพ ★ จางๆ ข้างหลัง');
   const dsBox = h('aside', { class: 'pxed-ds', 'aria-label': 'ทำตามขั้น' },
-    h('div', { class: 'row nowrap ds-top' }, h('h3', {}, 'ทำตามขั้น'), h('span', { class: 'sp' }), dsCount),
+    h('div', { class: 'row nowrap ds-top' }, h('h4', {}, 'ทำตามขั้น'), h('span', { class: 'sp' }), dsCount),
     dsTabs, h('div', { class: 'ds-body' }, dsTitle, dsHint, dsMsg, dsAct, dsProp, dsExtra), ghostSw, dsNav);
   function sumOf(dd) { let s = (fi + 1) * 7919; for (let i = 0; i < dd.length; i++) s = (s * 31 + dd[i]) | 0; return s + ':' + W + 'x' + H; }
   async function dsStar() { // the ★ still of this form (art-style V2.7: its colours are the only ones the helpers use)
