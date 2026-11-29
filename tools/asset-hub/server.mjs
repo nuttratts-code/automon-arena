@@ -174,6 +174,7 @@ export function validateHub(h) {
       if (!SLOTS.includes(r.slot)) err.push(`${id}: bad slot ${r.slot}`);
       if (typeof r.file !== 'string' || !/^(hub|lib)\//.test(r.file) || r.file.includes('..')) err.push(`${id}: bad file ${r.file}`);
       if (r.flip != null && typeof r.flip !== 'boolean') err.push(`${id}: flip must be true/false`);
+      if (r.checks != null && (typeof r.checks !== 'object' || Array.isArray(r.checks) || Object.entries(r.checks).some(([k, v]) => !/^[1-6]\.[a-z]{2,12}$/.test(k) || v !== true))) err.push(`${id}: checks must be {'step.tick': true}`); // set 310 A1: owner ticks of the step check, per round
     }
     if (it.thumb != null && (typeof it.thumb !== 'string' || !ID_RE.test(it.thumb))) err.push(`${id}: bad thumb`);
     if (it.name != null && (typeof it.name !== 'string' || [...it.name].length > NAME_MAX)) err.push(`${id}: name must be text, at most ${NAME_MAX} characters`);
