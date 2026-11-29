@@ -8,7 +8,7 @@ Claude asks OpenAI ChatGPT (owner's ChatGPT Plus) through **Codex CLI**, same ro
 - Gemini and ChatGPT both on one topic only when the owner asks (cost + noise).
 
 ## How (Windows PC only)
-- Installed: `npm i -g @openai/codex@0.169.0` (pinned, ≥ 2 weeks old at install; upgrade only with the owner's OK, same rule). Signed in with the owner's ChatGPT account (`codex login status` → "Logged in using ChatGPT"). No API key.
+- Installed: `npm i -g @openai/codex@0.172.0` (pinned; was 0.169.0, owner OK'd 0.172.0 in set 309 B1, 29 Nov; upgrade only with the owner's OK, same rule). Signed in with the owner's ChatGPT account (`codex login status` → "Logged in using ChatGPT"). No API key.
 - Run from an EMPTY scratchpad folder, never from the repo, read-only, no saved session:
   `cd <scratchpad>/codex-empty && codex exec --skip-git-repo-check --ephemeral -s read-only -i <shot.png> -o <scratchpad>/codex-out.txt "Do not run any commands or read files. <question>" < /dev/null`
 - Answer = the `-o` file. Model + tokens = lines after `model:` / `tokens used` in stdout; tell the owner both in one line. First test (27 Nov): model `gpt-6.2-sol`, ~6k tokens with one 2 MB shot.

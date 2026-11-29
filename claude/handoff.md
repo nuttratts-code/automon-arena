@@ -27,6 +27,7 @@ Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open W
 ## Pending bundle ("งานรอรวม")
 - **.gitignore (set 304 B1):** add `godot/tools/idle_preview/*.import` (local Godot import files show up untracked; set 285 had to drop committed ones, 11a3b3b) — ride with the next code set.
 - **Mid-December (set 250 T2; dates set 304 X1: 4 / 14 / 21 Dec):** if plan-godot-migration step 8 (3D scene) is not done → warn the owner: itch.io (step 9) is part of the 31 Dec MVP1.5 target; the build from set 203 can go up as a Draft.
+- **Asset hub e2e_hide.py (set 309 C2):** 42/43 on the test copy, "team: frames play" fails; guess = art/library files not copied to the test copy (404), unconfirmed → find-cause next time the hub files are open.
 - CI: GitHub Actions warns that a pinned action still runs on Node 20 → bump the action versions at the next code merge (set 249).
 - MVP1 = done (web game v132, steps 1–6 · set 193 B1). MVP1.5 = Godot move (step 7, same scope) · target 31 Dec 2026 = Godot plays like the web game (plan P4) + on itch.io, art P5 not counted (set 193 C1) · plan-godot-migration.md: P0–P3 step 6 done set 195 (all core logic exact vs JS), step 7 screens: 7a–7f + 3D arena (sets 196–207) + prep redesign set 212 on main.
 - Optional: remove the `simSummary` table fold (kept in ชุด 37) — only if user asks.

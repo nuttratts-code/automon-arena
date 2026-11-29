@@ -25,7 +25,7 @@ Set 309 audit (sprite_audit.py): all pass, 49 specks (glints). Claude's eye note
 - **Owner change (turn 2):** skip the tick step — GPT scans AND picks the fixes itself, ONE call draws 4 variants, owner picks (replaces steps 2–3 split; brief = automon-scratch/set309/brief.txt).
 - Result: Codex 1 call (~2 min) → 4 images 1254² that kept the 56 grid exactly (bbox 1,10–54,49 = input). Back to 56: cell-median sample (inner 50 % of each 22.4 px cell) → magenta out → palette = ★ 10 + ≤ 4 k-means new shades (dist > 28) → `../snap56.py` in scratch. All alpha/float PASS; 3–4 new shades each (A2).
 - Changed px vs tablet: armour plates 414 · face/jaw 92 · legs split 265 · combined 511. Files order ≠ GPT's numbering (mtime order) → label by eye. Sheet: automon-scratch/set309/compare.png.
-- ⚠ Codex CLI on PC is 0.172.0, chatgpt.md pins 0.169.0 → owner OK needed.
+- Codex CLI on PC is 0.172.0 → owner B1 (29 Nov): keep it, chatgpt.md now pins 0.172.0.
 
 ## Pilot run 2 — cartoon concept (PC chat 29 Nov, owner turn 3)
 - Owner: run 1 pixel fixes "ไม่สวย" → asked GPT to turn the pixel still into a cartoon. Conflict flagged (art-style V2.5 pixel / route P retired) → owner **A1** concept reference only (game stays pixel) · **B3** 4 styles · **C1** tablet still as input.
