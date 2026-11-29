@@ -523,3 +523,25 @@ html.grey :is(img, canvas, video, .stage, .sw, .pxed-sw, .pxed-cur, .pxed-dot, i
 .pxed-ds .switch { align-self: flex-start; }
 .ds-nav { margin-top: auto; padding-top: 6px; border-top: 1px solid var(--line); }
 .ds-nav button { font-size: 13px; }
+/* set 313 G1: step 1 line slider (น้อย → มาก) · H1: line sketch box beside the picture = a white "paper" sheet next to the dark stage */
+.ds-ln { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+.ds-lnrange { width: 100%; accent-color: #8cc8ff; min-height: 28px; }
+.ds-lnval { margin-top: -4px; }
+.pxed-stagerow { display: flex; gap: 10px; flex: 1; min-height: 0; }
+.pxed-stagerow .pxed-stage { flex: 1; min-width: 0; }
+.pxed-sk { flex: 0 0 clamp(220px, 30%, 420px); display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
+.pxed-sk[hidden], .pxed-skbig[hidden], .pxed-skimg[hidden], .pxed-skempty[hidden] { display: none; }
+.pxed-skhead h4 { margin: 0; font-size: 15px; }
+.pxed-skhead button { min-width: 32px; min-height: 32px; padding: 0 6px; }
+.pxed-skpaper { display: grid; place-items: center; padding: 8px; background: #fbfaf7; border: 1px solid #d9d5cc; border-radius: 6px; box-shadow: 0 1px 0 #0003; cursor: zoom-in; aspect-ratio: 1; width: 100%; flex: none; }
+.pxed-skpaper:hover { border-color: #8cc8ff; }
+.pxed-skimg { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pxed-skempty { color: #5b5f66; margin: 0; padding: 12px; text-align: center; line-height: 1.5; }
+.pxed-skinfo, .pxed-skstate { margin: 0; }
+.pxed-skstate.bad { color: var(--warn); }
+.pxed-skacts { gap: 6px; flex-wrap: wrap; }
+.pxed-skstyle { align-self: flex-start; font-size: 13px; }
+.pxed-skbig { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #000c; cursor: zoom-out; padding: 3vh 3vw; }
+.pxed-skbigimg { max-width: 94vw; max-height: 94vh; background: #fbfaf7; border-radius: 6px; }
+@media (max-width: 1100px) { .pxed-sk { flex-basis: clamp(200px, 34%, 340px); } }
+@media (max-width: 900px) { .pxed-stagerow { flex-direction: column; flex: none; } .pxed-stagerow .pxed-stage { flex: none; height: 56vh; } .pxed-sk { flex: none; overflow: visible; } .pxed-skpaper { max-width: 360px; } }

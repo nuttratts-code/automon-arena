@@ -31,6 +31,10 @@ Hand-tuned StyleBox colours never match a painted target (5 rounds r43–r47); G
 5. Godot (sample): `Image.load_from_file` + mipmaps + LINEAR_WITH_MIPMAPS; `_three` (3-slice by height) for buttons, `_nine` for boxes (r43.gd). At ทำจริง: imported texture, PROVENANCE row "AI (owner accepted risk, set 219 D)", credits.
 6. Shoot PC + phone, crop target / before / after side by side, send with SendUserFile. Small fixes (a rule line, colours) = PIL/code, no GPT (r49c).
 
+## Hub button "ร่างด้วย GPT" (set 313 D2)
+- The asset hub runs Codex itself for one job: a full-size line sketch of the ★ still (pixel editor → sketch box beside the picture). Same pinned Codex (0.172.0, `CODEX_PIN` in tools/asset-hub/server.mjs — bump it there only with the owner's OK), same flags as above, brief fixed in server code (`SKETCH_BRIEF`), inputs = ★ still ×16 on white + the owner's line-style picture (`art/hub/sketch_style.png`, or the one the owner set with "เปลี่ยนภาพแบบลายเส้น"). ~8k tokens of the owner's quota, 2–4 min. Guards + exception: claude/workflow/security.md part 2.
+- Claude never presses it for the owner on the real hub without asking (it spends the owner's quota and sends pictures out); tests use the fake Codex.
+
 ## Safety (HARD RULE 9)
 - Send only the question + the shots it needs: no keys, tokens, private links, owner personal data, whole docs or code. Anything sent goes to OpenAI.
 - Never `--dangerously-bypass-approvals-and-sandbox`, never `-s workspace-write` / `danger-full-access`, never `--full-auto`, never run in the repo or with `--add-dir`.

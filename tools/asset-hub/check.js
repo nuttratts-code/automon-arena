@@ -282,11 +282,10 @@ const PXC = (() => {
   }
   const diffMoves = (d, o, W, H) => { const ms = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = pxAt(d, W, x, y), b = pxAt(o, W, x, y); if (!same(a, b) && (a[3] || b[3])) ms.push({ x, y, to: b }); } return ms; };
 
-  // step 1: line art from the ★ still = silhouette edge (solid px with an empty 4-neighbour) + black inner lines thinned to 1 px (Zhang-Suen)
-  function lines(star, W, H) {
-    const S = (x, y) => x >= 0 && y >= 0 && x < W && y < H && star[(y * W + x) * 4 + 3] > 0;
-    const g = new Uint8Array(W * H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isLine(pxAt(star, W, x, y))) g[y * W + x] = 1;
+  // step 1: line art from the ★ still = silhouette edge (solid px with an empty 4-neighbour) + black inner lines thinned to 1 px (Zhang-Suen).
+  // set 313 G1 (claude/plan-set313.md · prototype claude/preview-set313/lines.py): + borders between two colours whose contrast is at least
+  // `thr` (line on the darker side), floating bits shorter than `minlen` that do not touch the outline dropped. thr = Infinity = black lines only.
+  function thinG(g, W, H) { // Zhang-Suen on a 0/1 grid, in place
     const G = (x, y) => (x >= 0 && y >= 0 && x < W && y < H ? g[y * W + x] : 0);
     for (let ch = true; ch;) {
       ch = false;
@@ -306,12 +305,61 @@ const PXC = (() => {
         ch = ch || rm.length > 0;
       }
     }
-    const o = new Uint8ClampedArray(W * H * 4);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (!S(x, y)) continue;
-      if (g[y * W + x] || N4.some(([dx, dy]) => !S(x + dx, y + dy))) o[(y * W + x) * 4 + 3] = 255; // black = 0,0,0
+    return g;
+  }
+  const lum6 = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]; // lines.py lightness (0..255)
+  function pairContrast(a, b) { // |Δ lightness| + 2 × hue gap weighted by the paler saturation (lines.py)
+    const A = hsv(a[0], a[1], a[2]), B = hsv(b[0], b[1], b[2]), dh = Math.min(Math.abs(A[0] - B[0]), 360 - Math.abs(A[0] - B[0])) / 360;
+    return Math.abs(lum6(a) - lum6(b)) / 255 + 2 * dh * Math.max(Math.min(A[1], B[1]), 0.15);
+  }
+  function pairsOf(star, W, H, fn) { // every right / down neighbour pair of two different non-line colours
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      const x2 = x + dx, y2 = y + dy; if (x2 >= W || y2 >= H) continue;
+      const a = pxAt(star, W, x, y), b = pxAt(star, W, x2, y2);
+      if (!a[3] || !b[3] || isLine(a) || isLine(b) || ckey(a) === ckey(b)) continue;
+      fn(a, b, x, y, x2, y2);
     }
+  }
+  function lines(star, W, H, thr = Infinity, minlen = 0) {
+    const S = (x, y) => x >= 0 && y >= 0 && x < W && y < H && star[(y * W + x) * 4 + 3] > 0;
+    const g = new Uint8Array(W * H), edge = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (isLine(pxAt(star, W, x, y))) g[y * W + x] = 1;
+      if (S(x, y) && N4.some(([dx, dy]) => !S(x + dx, y + dy))) edge[y * W + x] = 1;
+    }
+    if (thr < Infinity) pairsOf(star, W, H, (a, b, x, y, x2, y2) => { if (pairContrast(a, b) >= thr) g[lum6(a) <= lum6(b) ? y * W + x : y2 * W + x2] = 1; });
+    thinG(g, W, H);
+    const L = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) L[i] = g[i] | edge[i];
+    if (minlen > 0) { // drop small floating bits (8-connected) that do not touch the outline
+      const seen = new Uint8Array(W * H);
+      for (let s0 = 0; s0 < W * H; s0++) {
+        if (!L[s0] || seen[s0]) continue;
+        const comp = [], st = [s0]; let touch = false; seen[s0] = 1;
+        while (st.length) {
+          const i = st.pop(), cx = i % W, cy = (i / W) | 0; comp.push(i); if (edge[i]) touch = true;
+          for (const [dx, dy] of RING) { const nx = cx + dx, ny = cy + dy, j = ny * W + nx; if (nx >= 0 && ny >= 0 && nx < W && ny < H && L[j] && !seen[j]) { seen[j] = 1; st.push(j); } }
+        }
+        if (!touch && comp.length < minlen) for (const i of comp) L[i] = 0;
+      }
+    }
+    const o = new Uint8ClampedArray(W * H * 4);
+    for (let i = 0; i < W * H; i++) if (L[i]) o[i * 4 + 3] = 255; // black = 0,0,0
     return o;
+  }
+  // slider stops น้อย → มาก for step 1 (set 313 G1): contrast quantiles of the still's own colour pairs; stops that draw the same lines are merged.
+  // Retuned on SF-3 f3: the lowest stop already adds the main inner borders, the top stop stays below the shade-tone noise.
+  const LINE_STOPS = [[0.5, 4], [0.42, 4], [0.34, 3], [0.26, 3], [0.2, 3]]; // [quantile, minlen] (ค่าเสนอ)
+  function lineStops(star, W, H) {
+    const seen = new Set(), cs = [];
+    pairsOf(star, W, H, (a, b) => { const k = Math.min(ckey(a), ckey(b)) + ':' + Math.max(ckey(a), ckey(b)); if (!seen.has(k)) { seen.add(k); cs.push(pairContrast(a, b)); } });
+    cs.sort((p, q) => p - q);
+    const out = [], sig = new Set();
+    for (const [qf, minlen] of LINE_STOPS) {
+      const thr = cs.length ? cs[Math.min(cs.length - 1, Math.floor(qf * cs.length))] : Infinity, o = lines(star, W, H, thr, minlen);
+      let n = 0, hsh = 0; for (let i = 3; i < o.length; i += 4) if (o[i]) { n++; hsh = (hsh * 31 + i) | 0; }
+      if (sig.has(hsh)) continue; sig.add(hsh); out.push({ thr, minlen, n, d: o });
+    }
+    return out;
   }
   // line mask of a picture: solid near-black pixels
   function lineMask(d, W, H) { const m = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) if (isLine([d[i * 4], d[i * 4 + 1], d[i * 4 + 2], d[i * 4 + 3]])) m[i] = 1; return m; }
@@ -498,7 +546,7 @@ const PXC = (() => {
     }
     return { d: o, W, H };
   }
-  const ds = { ramps, rampOf, lines, clean, jaggies, jagAt, copyShade, aa, selout, highlights, ball, diffMoves, isLine };
+  const ds = { ramps, rampOf, lines, lineStops, pairContrast, clean, jaggies, jagAt, copyShade, aa, selout, highlights, ball, diffMoves, isLine };
   return { analyse, analyseFrames, lum, hex, families, ds, T };
 })();
 if (typeof module !== 'undefined') module.exports = PXC;
