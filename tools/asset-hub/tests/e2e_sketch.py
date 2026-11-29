@@ -24,7 +24,8 @@ with sync_playwright() as p:
         pg.on("dialog", lambda d: d.accept())  # the GPT confirm (fake Codex on the test server)
         pg.goto(BASE + "/"); wait(pg, 1200)
         pg.evaluate("try{localStorage.setItem('hubGrey','0');localStorage.removeItem('pxedSketch')}catch{}; greyOn=false; applyGrey()")
-        pg.evaluate("(async()=>{const it=hub.items['SF-3'];it.rounds=it.rounds.filter(x=>x.slot!=='sketch');const r=usedPic(it,3);delete r.dstep;await pixelEditor(it,r)})()")  # page copy only: owner sketches exist since set 315, the test needs the empty box first; wait(pg, 1500)
+        pg.evaluate("(async()=>{const it=hub.items['SF-3'];it.rounds=it.rounds.filter(x=>x.slot!=='sketch');const r=usedPic(it,3);delete r.dstep;await pixelEditor(it,r)})()")  # page copy only: owner sketches exist since set 315, the test needs the empty box first
+        wait(pg, 1500)  # set 317: was inside the comment above, so it never ran
         box, sw = pg.locator(".pxed-sk"), pg.locator(".pxed-ds .switch", has_text="ภาพร่างเส้นข้างภาพ")
         check(f"{tag} sketch box on by default + its switch on", box.is_visible() and sw.get_attribute("aria-checked") == "true")
         if tag != "phone":
