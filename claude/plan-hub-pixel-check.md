@@ -2,6 +2,8 @@
 
 Owner order (turn 6): use the pixel-art tips (claude/pixel-art-tips.md) to design a step-by-step checker on the PC asset hub; the hub checks what a program can really check, the rest is a human tick list ("ไม่ต้องฝืน"). Owner picks: **I1** design only this round (code next round, after the owner OKs this plan + the mock) · **J1** a panel in the pixel editor, next to the ขาวดำ switch.
 
+**Built set 310 (owner picks A1 ticks saved per round · B2 PMD calibration now · C1 editor only · D1 accept = into the picture, save as usual).** As built: legs = info only (PMD p25 = 0); orphan helper one point at a time (no accept-all, set 298 texture rule); step 6 = flicker · feet · volume (newcol for the frame being edited sits in step 3); merge warns below PMD p10 3.2, its helper aims for ≥ 8. Details: tools/asset-hub/README.md "Step check" · calibration claude/ref-idle-timing-size.md §4b.
+
 ## What already exists (reuse, do not rebuild)
 - `tools/asset-hub/check.js` (set 296/298, calibrated on the PMD reference): `edge` (outline closed / light gaps) · `olblack` (outline pure black) · `corner` (L-corner doubles) · `speck` (floating px) · `orphan` (single odd px, warn > PMD p90) · `value` (lightness spread) · `grey` (shadow made by plain grey) · `light` (light from below) · frames: `flicker` · `feet` · `newcol` (colour not in ★).
 - app.js pixel editor (`pixelEditor`, set 309 `ขาวดำ` switch) + look-at views `pxView` (grey · silhouette · real size) + red boxes over the picture (`pts`).

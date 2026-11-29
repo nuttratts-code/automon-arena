@@ -4,6 +4,9 @@
 // Thresholds are first guesses (ค่าเสนอ) tuned on the 48×48 PixelLab stills of set 258–283.
 const PXC = (() => {
   const MAX = 256; // bigger pictures are not pixel sprites (painted / video stills) unless they are a clean ×N blow-up
+  // set 310 step-check thresholds — owner B2: calibrated on 978 PMD reference idles (frame 1, side row; claude/ref-idle-timing-size.md §4b):
+  // warn above PMD p90 (thin1: p99, p90 = 0) · merge: warn below PMD p10, the fix helper aims for ≥ mergeFix (plan L1) · legs: info only (PMD p25 = 0 → not a defect signal)
+  const T = { thin1: 1.2, jaggy: 4.0, merge: 3.2, mergeFix: 8, pillow: 0.035, band: 6.5, black: 17.4, volume: 0.12, starExtra: 4 };
   const lum = (r, g, b) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
   function hsv(r, g, b) {
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
@@ -226,8 +229,273 @@ const PXC = (() => {
         out.push({ lvl: 'warn', key: 'newcol', text: `มี ${newCol.size} สีที่ภาพนิ่ง ★ ไม่มี (${[...newCol.keys()].slice(0, 5).join(', ')}${newCol.size > 5 ? ' …' : ''}) ชุดสีท่ายืนควรมาจากภาพนิ่ง · เฟรม ${mf.map((f) => f + 1).join(', ')}`, pts: marks[mf[0]] || [], frames: marks });
       } else out.push({ lvl: 'ok', key: 'newcol', text: 'ทุกสีมาจากภาพนิ่ง ★', pts: [], frames: {} });
     }
+    // set 310: volume — body pixel count per frame vs frame 1 (squash / stretch keeps the volume)
+    const vol = frames.map((fr) => { let n = 0; for (let i = 3; i < fr.d.length; i += 4) if (fr.d[i] >= 128) n++; return n; });
+    const vch = vol.map((v) => (vol[0] ? Math.abs(v - vol[0]) / vol[0] : 0)), vmax = Math.max(...vch), vbad = vch.map((v, f) => (v > T.volume ? f : -1)).filter((f) => f >= 0);
+    out.push(vmax > T.volume ? { lvl: 'warn', key: 'volume', text: `ขนาดตัวเปลี่ยน ${Math.round(vmax * 100)}% ระหว่างเฟรม (เกิน ${Math.round(T.volume * 100)}%) ตัวดูพองยุบ · เฟรม ${vbad.map((f) => f + 1).join(', ')}`, pts: [], frames: {}, val: Math.round(vmax * 100) + '%' }
+      : { lvl: 'ok', key: 'volume', text: `ขนาดตัวคงที่ (เปลี่ยนสูงสุด ${Math.round(vmax * 100)}%)`, pts: [], frames: {}, val: Math.round(vmax * 100) + '%' });
     return { per, issues: out, palette: per[0].palette, outline: per[0].outline, W, H, k: per[0].k };
   }
-  return { analyse, analyseFrames, lum, hex };
+  // ---------- set 310: step check "ตรวจตามขั้นตอน" (claude/plan-hub-pixel-check.md · owner I1 J1 K1 L1 L4 L6 L7 · A1 B2 C1 D1) ----------
+  // geometry of one picture: solid = alpha 255 · dist = steps from see-through (1 = edge pixel) · olK = outline colour (most common edge colour)
+  function geo(d, W, H) {
+    const N = W * H, sol = new Uint8Array(N), K = new Int32Array(N).fill(-1), dist = new Int16Array(N);
+    let body = 0;
+    for (let i = 0; i < N; i++) if (d[i * 4 + 3] === 255) { sol[i] = 1; body++; K[i] = (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]; }
+    const q = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (sol[i] && (x === 0 || y === 0 || x === W - 1 || y === H - 1 || !sol[i - 1] || !sol[i + 1] || !sol[i - W] || !sol[i + W])) { dist[i] = 1; q.push(i); }
+    }
+    for (let k = 0; k < q.length; k++) {
+      const i = q[k], x = i % W, y = (i / W) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const j = yy * W + xx; if (sol[j] && !dist[j]) { dist[j] = dist[i] + 1; q.push(j); }
+      }
+    }
+    const cnt = new Map(), ec = new Map();
+    for (let i = 0; i < N; i++) if (sol[i]) { cnt.set(K[i], (cnt.get(K[i]) || 0) + 1); if (dist[i] === 1) ec.set(K[i], (ec.get(K[i]) || 0) + 1); }
+    const olK = ec.size ? [...ec].sort((a, b) => b[1] - a[1])[0][0] : -1;
+    const col = new Map([...cnt].map(([k, n]) => { const c = [k >> 16, (k >> 8) & 255, k & 255]; return [k, { k, c, n, hex: hex(c), L: lum(...c), lab: lab(...c), hsv: hsv(...c) }]; }));
+    return { W, H, N, sol, K, dist, body, olK, col, edgeN: [...ec.values()].reduce((a, b) => a + b, 0) };
+  }
+  // colour families ("materials"): hue clusters of the body colours (outline left out); near-greys are one family
+  function families(cols, olK) {
+    const grey = [], hued = [];
+    for (const p of cols) { if (p.k === olK) continue; (p.hsv[1] < 0.15 || p.hsv[2] < 0.15 ? grey : hued).push(p); }
+    hued.sort((a, b) => a.hsv[0] - b.hsv[0]);
+    const cl = [];
+    for (const p of hued) { const last = cl[cl.length - 1]; if (last && p.hsv[0] - last[last.length - 1].hsv[0] <= 28) last.push(p); else cl.push([p]); }
+    if (cl.length > 1 && cl[0][0].hsv[0] + 360 - cl[cl.length - 1][cl[cl.length - 1].length - 1].hsv[0] <= 28) cl[0] = cl.pop().concat(cl[0]);
+    if (grey.length) cl.push(grey);
+    return cl.map((ps) => {
+      const n = ps.reduce((a, p) => a + p.n, 0), byL = ps.slice().sort((a, b) => a.lab[0] - b.lab[0]);
+      let acc = 0, mid = byL[0]; for (const p of byL) { acc += p.n; if (acc >= n / 2) { mid = p; break; } }
+      return { cols: byL, keys: new Set(ps.map((p) => p.k)), n, midL: mid.lab[0], mid };
+    });
+  }
+  // raw numbers of the new checks (also read by the PMD calibration script, set 310 B2)
+  function metrics(d, W, H) {
+    const G = geo(d, W, H), { sol, K, dist, body, olK } = G;
+    if (!body) return null;
+    const S = (x, y) => x >= 0 && y >= 0 && x < W && y < H && sol[y * W + x] === 1;
+    const out = { body, ncol: G.col.size };
+    // thin1: 1-pixel strands (tip 11 chunky pixels): ≥ 2 pixels in a row with both side neighbours see-through
+    const tv = (x, y) => S(x, y) && !S(x - 1, y) && !S(x + 1, y), th = (x, y) => S(x, y) && !S(x, y - 1) && !S(x, y + 1);
+    const thin = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ((tv(x, y) && (tv(x, y - 1) || tv(x, y + 1))) || (th(x, y) && (th(x - 1, y) || th(x + 1, y)))) thin.push([x, y]);
+    out.thin1 = { v: thin.length / body * 100, pts: thin };
+    // legs: bottom 30 % of the body — share of rows that have a see-through gap between two body parts
+    let y0 = H, y1 = -1; for (let i = 0; i < G.N; i++) if (sol[i]) { const y = (i / W) | 0; y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const bandH = Math.max(2, Math.round((y1 - y0 + 1) * 0.3)), noGap = []; let gapRows = 0;
+    for (let y = y1 - bandH + 1; y <= y1; y++) {
+      let seg = 0, prev = false; for (let x = 0; x < W; x++) { const s = S(x, y); if (s && !prev) seg++; prev = s; }
+      if (seg >= 2) gapRows++; else for (let x = 0; x < W; x++) if (S(x, y)) noGap.push([x, y]);
+    }
+    out.legs = { v: gapRows / bandH, pts: noGap };
+    // jaggy: the 4 outer profiles; a run on a 1-px staircase that is ≥ 2 shorter / longer than both neighbours (3-1-3, 1-3-1) = a bump in the line
+    const jag = new Set(); let jagN = 0;
+    const prof = (len, get, toXY) => {
+      const runs = []; let cur = null;
+      for (let t = 0; t < len; t++) { const p = get(t); if (p < 0) { cur = null; continue; } if (cur && cur.p === p && cur.e === t - 1) cur.e = t; else { cur = { s: t, e: t, p }; runs.push(cur); } }
+      for (let k = 1; k < runs.length - 1; k++) {
+        const a = runs[k - 1], b = runs[k], c = runs[k + 1];
+        if (a.e + 1 !== b.s || b.e + 1 !== c.s) continue;
+        const s1 = b.p - a.p, s2 = c.p - b.p; if (Math.abs(s1) !== 1 || s1 !== s2) continue;
+        const la = a.e - a.s + 1, lb = b.e - b.s + 1, lc = c.e - c.s + 1;
+        if (lb <= Math.min(la, lc) - 2 || lb >= Math.max(la, lc) + 2) { jagN++; for (let t = b.s; t <= b.e; t++) jag.add(toXY(t, b.p).join(',')); }
+      }
+    };
+    const top = (x) => { for (let y = 0; y < H; y++) if (S(x, y)) return y; return -1; }, bot = (x) => { for (let y = H - 1; y >= 0; y--) if (S(x, y)) return y; return -1; };
+    const lef = (y) => { for (let x = 0; x < W; x++) if (S(x, y)) return x; return -1; }, rig = (y) => { for (let x = W - 1; x >= 0; x--) if (S(x, y)) return x; return -1; };
+    prof(W, top, (t, p) => [t, p]); prof(W, bot, (t, p) => [t, p]); prof(H, lef, (t, p) => [p, t]); prof(H, rig, (t, p) => [p, t]);
+    out.jaggy = { v: jagN / Math.max(1, G.edgeN) * 100, n: jagN, pts: [...jag].map((s) => s.split(',').map(Number)) };
+    // materials that merge in the grey view: touching families (each ≥ 6 % of the body) whose middle L* differ little
+    const fam = families([...G.col.values()], olK).filter((f) => f.n >= body * 0.06);
+    const famOf = new Map(); fam.forEach((f, fi) => f.keys.forEach((k) => famOf.set(k, fi)));
+    const touch = new Map();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x; if (!sol[i]) continue; const a = famOf.get(K[i]); if (a == null) continue;
+      for (const j of [x + 1 < W ? i + 1 : -1, y + 1 < H ? i + W : -1]) { if (j < 0 || !sol[j]) continue; const b = famOf.get(K[j]); if (b == null || b === a) continue; const kk = Math.min(a, b) * 64 + Math.max(a, b); touch.set(kk, (touch.get(kk) || 0) + 1); }
+    }
+    let best = null;
+    for (const [kk, n] of touch) { if (n < 3) continue; const a = fam[(kk / 64) | 0], b = fam[kk % 64], dL = Math.abs(a.midL - b.midL); if (!best || dL < best.dL) best = { dL, a, b }; }
+    if (best) { const sm = best.a.n <= best.b.n ? best.a : best.b, pts = []; for (let i = 0; i < G.N; i++) if (sol[i] && sm.keys.has(K[i])) pts.push([i % W, (i / W) | 0]); out.merge = { v: best.dL, pts, a: best.a, b: best.b }; }
+    else out.merge = { v: null, pts: [] };
+    out.fams = fam.length;
+    // pillow shading: the ring just inside the outline is darker than the middle on EVERY side (top, right, bottom, left)
+    let maxD = 0, cx = 0, cy = 0; for (let i = 0; i < G.N; i++) if (sol[i]) { maxD = Math.max(maxD, dist[i]); cx += i % W; cy += (i / W) | 0; }
+    cx /= body; cy /= body;
+    const Lp = (i) => G.col.get(K[i]).L;
+    out.pillow = { v: null, pts: [] };
+    if (maxD >= 5) {
+      const cMin = Math.max(4, Math.ceil(maxD * 0.5)), side = [[0, 0], [0, 0], [0, 0], [0, 0]], ring = []; let cs = 0, cn = 0;
+      for (let i = 0; i < G.N; i++) {
+        if (!sol[i] || K[i] === olK) continue;
+        if (dist[i] >= cMin) { cs += Lp(i); cn++; } else if (dist[i] === 2 || dist[i] === 3) {
+          const ang = Math.atan2(((i / W) | 0) - cy, (i % W) - cx) * 180 / Math.PI, s = ang < -135 || ang >= 135 ? 3 : ang < -45 ? 0 : ang < 45 ? 1 : 2; // 0 top · 1 right · 2 bottom · 3 left
+          side[s][0] += Lp(i); side[s][1]++; ring.push([i % W, (i / W) | 0]);
+        }
+      }
+      const sides = side.map(([s, n]) => (n >= 3 && cn ? cs / cn - s / n : null));
+      if (!sides.some((v) => v == null)) out.pillow = { v: Math.min(...sides), sides, pts: ring };
+    }
+    // banding: a 1-px shade that hugs the outline (ring 2) in one colour for ≥ 6 px, different from everything just inside it
+    const cand = new Uint8Array(G.N); let ring2 = 0;
+    for (let i = 0; i < G.N; i++) {
+      if (!sol[i] || dist[i] !== 2) continue; ring2++;
+      if (K[i] === olK) continue;
+      const x = i % W, y = (i / W) | 0; let inN = 0, diff = 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const j = yy * W + xx; if (dist[j] === 3) { inN++; if (K[j] !== K[i]) diff++; } }
+      if (inN && diff === inN) cand[i] = 1;
+    }
+    const seen = new Uint8Array(G.N), band = [];
+    for (let i = 0; i < G.N; i++) {
+      if (!cand[i] || seen[i]) continue;
+      const comp = [i]; seen[i] = 1;
+      for (let k = 0; k < comp.length; k++) { const j = comp[k], x = j % W, y = (j / W) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const m = yy * W + xx; if (cand[m] && !seen[m] && K[m] === K[i]) { seen[m] = 1; comp.push(m); } } }
+      if (comp.length >= 6) for (const j of comp) band.push([j % W, (j / W) | 0]);
+    }
+    out.band = { v: ring2 ? band.length / ring2 * 100 : 0, pts: band };
+    // black inside the body: outline-colour pixels that are not on the edge (share of the body, %)
+    const blk = []; for (let i = 0; i < G.N; i++) if (sol[i] && dist[i] >= 2 && K[i] === olK) blk.push([i % W, (i / W) | 0]);
+    out.black = { v: blk.length / body * 100, pts: blk };
+    return out;
+  }
+  const STEPS = [
+    { n: 1, name: 'ทรง', hint: 'ดูเงาดำก่อน: อ่านออกไหมว่าตัวอะไร ทรงมีบุคลิกไหม', views: [['sil', 'เงาดำ'], ['one', 'ขนาดจริง 1×'], ['flip', 'กลับข้าง'], ['rgb', 'ภาพจริง']], keys: ['thin1', 'legs'],
+      ticks: [['readable', 'อ่านออกว่าเป็นตัวอะไรจากเงาดำอย่างเดียว'], ['shape', 'ทรงหลักมีบุคลิก (เหลี่ยม/กลม/แหลม ชัด)'], ['gaps', 'ช่องว่างระหว่างขา หาง หัว ชัด']] },
+    { n: 2, name: 'ขอบ', hint: 'เส้นขอบดำสนิทเส้นเดียว ไม่หนาเป็นหยัก ไม่สะดุด', views: [['ol', 'เส้นขอบอย่างเดียว'], ['rgb', 'ภาพจริง']], keys: ['edge', 'olblack', 'corner', 'speck', 'semi', 'jaggy'],
+      ticks: [['jagok', 'เส้นสะดุดที่เหลือตั้งใจไว้ (คิ้ว เขา)'], ['inner', 'เส้นในตัวไม่รกเกิน']] },
+    { n: 3, name: 'สี', hint: 'ดูเป็นสีแบน: แต่ละสีมีหน้าที่ สีมาจากภาพนิ่ง ★', views: [['flat', 'สีแบน'], ['rgb', 'ภาพจริง']], keys: ['count', 'near', 'newcol'],
+      ticks: [['role', 'แต่ละสีมีหน้าที่ชัด'], ['dull', 'ไม่ใช้สีทื่อ (เขียวล้วน เทาล้วน)'], ['accent', 'สีสดใช้เฉพาะจุดเด่น']] },
+    { n: 4, name: 'แสงเงา', hint: 'ดูความสว่างก่อนสี (ขาวดำ / หรี่ตา)', views: [['grey', 'ขาวดำ'], ['blur', 'หรี่ตา'], ['rgb', 'ภาพจริง']], keys: ['value', 'light', 'grey', 'merge', 'pillow', 'band', 'black'],
+      ticks: [['volume', 'ดูเป็นก้อนมีปริมาตร ไม่แบน'], ['onelight', 'แสงมาทางเดียว (บนซ้าย)'], ['material', 'อ่านวัสดุออก (เกราะมันวาว ผิวด้าน)']] },
+    { n: 5, name: 'เก็บงาน', hint: 'กลับข้าง + ขนาดจริงบนพื้นลาน แล้วพักสายตาก่อนดูอีกรอบ', views: [['flip', 'กลับข้าง'], ['arena', 'ขนาดจริงบนพื้นลาน'], ['rgb', 'ภาพจริง']], keys: ['orphan', 'speck'],
+      ticks: [['hilite', 'ไฮไลต์อยู่ถูกที่'], ['detail', 'รายละเอียดไม่บังทรงใหญ่'], ['flipok', 'กลับข้างแล้วสัดส่วนยังดี'], ['rest', 'พักแล้วกลับมาดูอีกรอบ']] },
+    { n: 6, name: 'ท่าขยับ', hint: 'เฉพาะชุดเฟรม: กดเล่นแล้วดู', views: [['rgb', 'ภาพจริง']], keys: ['flicker', 'feet', 'volume'], frames: true,
+      ticks: [['arc', 'เคลื่อนเป็นโค้ง'], ['overlap', 'หู/หางหยุดช้ากว่าตัว'], ['ease', 'จังหวะช้า-เร็วตรงท่าหลัก'], ['ends', 'เฟรมแรก + เฟรมสุดท้าย = ภาพนิ่ง ★']] },
+  ];
+  const FIXES = { corner: 'ลบเม็ดมุม', speck: 'ลบเม็ดลอย', near: 'รวมสีคู่เหมือน', orphan: 'เปลี่ยนเป็นสีรอบข้าง', merge: 'เลื่อนเฉดวัสดุ', flicker: 'คืนสีเฟรมก่อน' };
+  const hexRgb = (x) => [parseInt(x.slice(1, 3), 16), parseInt(x.slice(3, 5), 16), parseInt(x.slice(5, 7), 16)];
+  // one picture (or the frame being edited) → issues tagged with their step. opt: { star: ['#hex', …] colours of the ★ still, frames: [{d, W, H}] with edits, fi }
+  function stepCheck(d, W, H, opt = {}) {
+    const A = analyse(d, W, H);
+    if (!A.pixel) return { pixel: false, issues: A.issues };
+    const iss = A.issues.map((i) => ({ ...i }));
+    const add = (lvl, key, text, pts, val) => iss.push({ lvl, key, text, pts: pts || [], val });
+    const M = A.k === 1 ? metrics(d, W, H) : null;
+    if (M) {
+      const r1 = (v) => String(Math.round(v * 10) / 10);
+      add(M.thin1.v > T.thin1 ? 'warn' : 'ok', 'thin1', M.thin1.pts.length ? `ส่วนยื่นบาง 1 เม็ด ${M.thin1.pts.length} เม็ด${M.thin1.v > T.thin1 ? ' เยอะ ตอนย่อจะหายหรือกระพริบ ทำให้หนา 2 เม็ด' : ' (น้อย รับได้)'}` : 'ไม่มีส่วนยื่นบาง 1 เม็ด', M.thin1.pts, M.thin1.pts.length ? r1(M.thin1.v) + '/100' : '');
+      add('info', 'legs', M.legs.v ? `ส่วนล่าง ${Math.round(M.legs.v * 100)}% ของแถวเห็นช่องระหว่างขา (ข้อมูล ไม่ตัดสิน: งานต้นแบบก็มีแบบติดกัน)` : 'ส่วนล่างไม่เห็นช่องระหว่างขาเลย (ข้อมูล ไม่ตัดสิน: ตัวไม่มีขา/หันหน้าก็เป็นแบบนี้)', M.legs.pts, Math.round(M.legs.v * 100) + '%');
+      add(M.jaggy.v > T.jaggy ? 'warn' : 'ok', 'jaggy', M.jaggy.n ? `เส้นขอบสะดุด ${M.jaggy.n} จุด (ขั้นบันไดยาว-สั้น-ยาว)${M.jaggy.v > T.jaggy ? ' เส้นโค้งดูไม่เนียน' : ' (น้อย รับได้)'}` : 'เส้นขอบไม่สะดุด', M.jaggy.pts, M.jaggy.n ? r1(M.jaggy.v) + '/100' : '');
+      if (M.merge.v != null) add(M.merge.v < T.merge ? 'warn' : 'ok', 'merge', M.merge.v < T.merge ? `วัสดุกลืนกันในขาวดำ: ${M.merge.a.mid.hex} ≈ ${M.merge.b.mid.hex} (สว่างต่างกันแค่ ${Math.round(M.merge.v)})` : 'วัสดุแต่ละส่วนสว่างต่างกันพอ', M.merge.v < T.merge ? M.merge.pts : [], 'ΔL ' + Math.round(M.merge.v));
+      if (M.pillow.v != null) add(M.pillow.v > T.pillow ? 'warn' : 'ok', 'pillow', M.pillow.v > T.pillow ? 'เงาหมอน: ขอบด้านในมืดทุกด้านเท่าๆ กัน ดูแบนเหมือนหมอน ให้ด้านที่โดนแสงสว่าง' : 'ไม่มีเงาหมอน', M.pillow.v > T.pillow ? M.pillow.pts : [], r1(M.pillow.v * 100));
+      add(M.band.v > T.band ? 'warn' : 'ok', 'band', M.band.v > T.band ? 'เงาเป็นแถบขนานเส้นขอบ (ดูเป็นวงซ้อน) ให้เงาหนาบางตามรูปทรง' : 'ไม่มีเงาเป็นแถบขนาน', M.band.pts, Math.round(M.band.v) + '%');
+      add(M.black.v > T.black ? 'warn' : 'ok', 'black', M.black.v > T.black ? `สีดำในตัวเยอะ ${Math.round(M.black.v)}% ภาพดูมืดและเลอะ ใช้เฉดเข้มของวัสดุแทนดำ` : `สีดำในตัว ${Math.round(M.black.v)}%`, M.black.v > T.black ? M.black.pts : [], Math.round(M.black.v) + '%');
+    }
+    // colours vs the ★ still (art-style V2.7 · owner A2: at most ★ count + 4)
+    if (opt.star && opt.star.length && A.k === 1) {
+      const allow = opt.star.map((x) => lab(...hexRgb(x))), newK = new Set(), pts = [];
+      for (const p of A.palette) if (!allow.some((a) => dE(a, lab(...p.c)) < 4)) newK.add(p.hex);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i + 3] === 255 && newK.has(hex([d[i], d[i + 1], d[i + 2]]))) pts.push([x, y]); }
+      add(newK.size ? 'warn' : 'ok', 'newcol', newK.size ? `มี ${newK.size} สีที่ภาพนิ่ง ★ ไม่มี (${[...newK].slice(0, 4).join(', ')}${newK.size > 4 ? ' …' : ''})` : 'ทุกสีมาจากภาพนิ่ง ★', pts);
+      const ci = iss.find((i) => i.key === 'count');
+      if (ci && ci.lvl === 'ok' && A.palette.length > opt.star.length + T.starExtra) { ci.lvl = 'warn'; ci.text = `ใช้ ${A.palette.length} สี มากกว่าภาพนิ่ง ★ (${opt.star.length} สี) เกิน ${T.starExtra}`; }
+    }
+    for (const i of iss) i.step = (STEPS.find((s) => s.keys.includes(i.key)) || { n: 0 }).n;
+    // frames (step 6): the whole sheet with the edits; marks = the frame being edited
+    if (opt.frames && opt.frames.length > 1) {
+      const F = analyseFrames(opt.frames, null);
+      for (const i of F.issues) if (STEPS[5].keys.includes(i.key)) iss.push({ ...i, step: 6, pts: (i.frames && i.frames[opt.fi]) || [] });
+    }
+    const sp = iss.find((i) => i.key === 'speck'); if (sp) iss.push({ ...sp, step: 5 }); // listed under outline and finish
+    for (const i of iss) if (FIXES[i.key] && i.pts.length) i.fix = FIXES[i.key];
+    return { pixel: true, W: A.W, H: A.H, k: A.k, palette: A.palette, outline: A.outline, issues: iss.filter((i) => i.step) };
+  }
+  // fix helpers (owner K1 + L1 L4 L6 L7): propose pixel changes only, never apply → { text, moves: [{x, y, to: [r, g, b, a]}], whole }
+  // ★ colours only: a proposal never brings in a colour that is not in the ★ still (or the picture itself when no ★ is known); removal = see-through
+  function propose(key, d, W, H, opt = {}) {
+    const A = analyse(d, W, H); if (!A.pixel || A.k !== 1) return null;
+    const at = (x, y) => { const i = (y * W + x) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; };
+    const iss = (k) => A.issues.find((i) => i.key === k);
+    const starLab = opt.star && opt.star.length ? opt.star.map((x) => ({ hex: x, c: hexRgb(x), lab: lab(...hexRgb(x)) })) : null;
+    const inStar = (c) => !starLab || starLab.some((s) => dE(s.lab, lab(c[0], c[1], c[2])) < 4);
+    if (key === 'corner' || key === 'speck') { const i = iss(key); return { text: key === 'corner' ? 'ลบเม็ดมุมตัว L (เส้นยังต่อกัน)' : 'ลบเม็ดที่ลอยหลุดจากตัว', moves: (i ? i.pts : []).map(([x, y]) => ({ x, y, to: [0, 0, 0, 0] })) }; }
+    if (key === 'orphan') {
+      const i = iss('orphan'), moves = [];
+      for (const [x, y] of i ? i.pts : []) {
+        const n = new Map();
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const c = at(xx, yy); if (c[3] !== 255 || !inStar(c)) continue; const k = c.join(','); n.set(k, (n.get(k) || 0) + 1); }
+        const top = [...n].sort((a, b) => b[1] - a[1])[0]; if (top) moves.push({ x, y, to: top[0].split(',').map(Number) });
+      }
+      return { text: 'เม็ดเดี่ยวเปลี่ยนเป็นสีที่รอบข้างใช้มากสุด (ตา/ประกายที่ตั้งใจ กดข้าม)', moves };
+    }
+    if (key === 'near') {
+      const pal = A.palette.map((p) => ({ ...p, lab: lab(...p.c) })), map = new Map(), pairs = [];
+      for (let i = 0; i < pal.length; i++) for (let j = i + 1; j < pal.length; j++) { const e = dE(pal[i].lab, pal[j].lab); if (e < 7) pairs.push([e, pal[i], pal[j]]); }
+      pairs.sort((a, b) => a[0] - b[0]);
+      for (const [, a, b] of pairs) {
+        if (map.has(a.hex) || map.has(b.hex)) continue;
+        const sa = inStar(a.c), sb = inStar(b.c);
+        const [keep, drop] = sa !== sb ? (sa ? [a, b] : [b, a]) : a.n >= b.n ? [a, b] : [b, a];
+        map.set(drop.hex, keep.c);
+      }
+      const moves = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = at(x, y); if (c[3] !== 255) continue; const to = map.get(hex(c)); if (to) moves.push({ x, y, to: [...to, 255] }); }
+      return { text: `รวมสีที่ตาแยกไม่ออก ${map.size} คู่ เป็นสีที่ใช้มากกว่า (หรือสีของ ★)`, moves };
+    }
+    if (key === 'merge') {
+      if (!starLab) return { text: 'ไม่มีภาพนิ่ง ★ ของร่างนี้ เลยเสนอเฉดไม่ได้', moves: [] };
+      const M = metrics(d, W, H); if (!M || M.merge.v == null || M.merge.v >= T.mergeFix) return { text: 'วัสดุสว่างต่างกันพอแล้ว', moves: [] };
+      // shift the smaller material when the ★ has a ramp for it, else the other one
+      const sCols = starLab.map((s) => ({ k: (s.c[0] << 16) | (s.c[1] << 8) | s.c[2], c: s.c, n: 1, hex: s.hex, lab: s.lab, hsv: hsv(...s.c) }));
+      const sFam = families(sCols, 0);
+      const rampOf = (mat) => { // the ★ ramp of a material = the ★ colour family closest to most of its colours (dark → light)
+        const score = (f) => mat.cols.filter((p) => f.cols.some((q) => dE(q.lab, p.lab) < 10)).length;
+        const f = sFam.slice().sort((a, b) => score(b) - score(a))[0];
+        return f && f.cols.length >= 2 && score(f) ? f : null;
+      };
+      const small = M.merge.a.n <= M.merge.b.n ? M.merge.a : M.merge.b, big = small === M.merge.a ? M.merge.b : M.merge.a;
+      const sm = rampOf(small) ? small : big, other = sm === small ? big : small, ramp = rampOf(sm);
+      if (!ramp) return { text: 'ภาพนิ่ง ★ ไม่มีเฉดของวัสดุนี้พอ', moves: [] };
+      const R = ramp.cols;
+      const nearI = (p) => { let bi = 0, be = 1e9; R.forEach((q, i) => { const e = dE(q.lab, p.lab); if (e < be) { be = e; bi = i; } }); return bi; };
+      let best = null;
+      for (const dir of [1, -1]) for (let k = 1; k <= 3; k++) {
+        const remap = new Map(sm.cols.map((p) => [p.hex, R[Math.max(0, Math.min(R.length - 1, nearI(p) + dir * k))]]));
+        const byL = sm.cols.map((p) => ({ n: p.n, L: remap.get(p.hex).lab[0] })).sort((a, b) => a.L - b.L);
+        let acc = 0, mid = byL[0].L; for (const p of byL) { acc += p.n; if (acc >= sm.n / 2) { mid = p.L; break; } }
+        const dL = Math.abs(mid - other.midL), ok = dL >= T.mergeFix;
+        if (!best || (ok && (!best.ok || k < best.k)) || (!ok && !best.ok && dL > best.dL)) best = { dir, k, dL, ok, remap };
+      }
+      const moves = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = at(x, y); if (c[3] !== 255) continue; const t = best.remap.get(hex(c)); if (t && t.hex !== hex(c)) moves.push({ x, y, to: [...t.c, 255] }); }
+      return { whole: true, text: `เลื่อนวัสดุ ${sm.mid.hex} ${best.dir > 0 ? 'สว่างขึ้น' : 'เข้มลง'} ${best.k} ขั้นในเฉดของ ★ → สว่างต่างกัน ${Math.round(best.dL)}${best.ok ? '' : ` (ยังไม่ถึง ${T.mergeFix}: เฉดใน ★ ไม่พอ)`}`, moves };
+    }
+    if (key === 'flicker') {
+      const fr = opt.frames, fi = opt.fi; if (!fr || fr.length < 3) return { text: 'ใช้กับชุดเฟรมเท่านั้น', moves: [] };
+      const F = analyseFrames(fr, null), i = F.issues.find((x) => x.key === 'flicker'), pts = (i && i.frames && i.frames[fi]) || [];
+      const prev = fr[(fi - 1 + fr.length) % fr.length].d;
+      return { text: 'เม็ดกระพริบในเฟรมนี้กลับเป็นสีเดียวกับเฟรมก่อน', moves: pts.map(([x, y]) => { const j = (y * W + x) * 4; return { x, y, to: [prev[j], prev[j + 1], prev[j + 2], prev[j + 3]] }; }) };
+    }
+    return null;
+  }
+  // look-at views for the stage (pure: RGBA in → RGBA out) · flat = every colour family drawn in its middle colour · ol = outline on grey
+  function view(mode, d, W, H) {
+    const o = new Uint8ClampedArray(d);
+    if (mode === 'sil') { for (let i = 0; i < o.length; i += 4) if (o[i + 3]) { o[i] = o[i + 1] = o[i + 2] = 16; o[i + 3] = 255; } }
+    else if (mode === 'grey' || mode === 'blur') { for (let i = 0; i < o.length; i += 4) { const v = Math.round(lum(o[i], o[i + 1], o[i + 2]) * 255); o[i] = o[i + 1] = o[i + 2] = v; } }
+    else if (mode === 'ol' || mode === 'flat') {
+      const G = geo(d, W, H);
+      if (mode === 'ol') { for (let i = 0; i < G.N; i++) if (G.sol[i] && G.K[i] !== G.olK) o[i * 4] = o[i * 4 + 1] = o[i * 4 + 2] = 150; }
+      else {
+        const map = new Map(); for (const f of families([...G.col.values()], G.olK)) for (const k of f.keys) map.set(k, f.mid.c);
+        for (let i = 0; i < G.N; i++) { const c = G.sol[i] && map.get(G.K[i]); if (c) { o[i * 4] = c[0]; o[i * 4 + 1] = c[1]; o[i * 4 + 2] = c[2]; } }
+      }
+    }
+    return o;
+  }
+  return { analyse, analyseFrames, lum, hex, metrics, families, stepCheck, propose, view, STEPS, FIXES, T };
 })();
 if (typeof module !== 'undefined') module.exports = PXC;
