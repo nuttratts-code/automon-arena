@@ -170,13 +170,13 @@ function codexCmd() { // [exe, leading args] or null — codex.exe / codex on PA
   }
   return null;
 }
-async function codexState() { // cached for the server's life (restart the hub after installing Codex)
-  if (codexInfo) return codexInfo;
+async function codexState() { // success cached for the server's life; a failure is checked again after 60 s (set 317: one slow `codex --version` no longer turns the button off until restart)
+  if (codexInfo && (codexInfo.can || Date.now() - codexInfo.t < 60000)) return codexInfo;
   const c = codexCmd();
-  if (!c) return (codexInfo = { can: false, why: 'ไม่พบโปรแกรม Codex ในเครื่องนี้ (ปุ่มนี้ใช้ได้บน PC ที่ติดตั้ง Codex เท่านั้น)' });
+  if (!c) return (codexInfo = { can: false, t: Date.now(), why: 'ไม่พบโปรแกรม Codex ในเครื่องนี้ (ปุ่มนี้ใช้ได้บน PC ที่ติดตั้ง Codex เท่านั้น)' });
   const r = await runCmd(c[0], [...c[1], '--version'], { ms: 20000 });
   const v = (/(\d+\.\d+\.\d+)/.exec(r.out) || [])[1] || '';
-  if (v !== CODEX_PIN) return (codexInfo = { can: false, why: v ? `Codex รุ่น ${v} ไม่ใช่รุ่นที่ตกลงไว้ (${CODEX_PIN}) · เปลี่ยนรุ่นต้องให้เจ้าของโอเคก่อน` : 'เรียก Codex ไม่ได้' });
+  if (v !== CODEX_PIN) return (codexInfo = { can: false, t: Date.now(), why: v ? `Codex รุ่น ${v} ไม่ใช่รุ่นที่ตกลงไว้ (${CODEX_PIN}) · เปลี่ยนรุ่นต้องให้เจ้าของโอเคก่อน` : 'เรียก Codex ไม่ได้' });
   return (codexInfo = { can: true, why: '', ver: v, cmd: c });
 }
 export function pngInfo(buf) { // null unless a real PNG within the limits
@@ -569,6 +569,8 @@ function readJsonLine(l) { try { return JSON.parse(l); } catch { return null; } 
 // ---------- server ----------
 async function handle(req, res) {
   const u = new URL(req.url, 'http://127.0.0.1');
+  // set 317: only our own host names (DNS rebinding: a web page re-pointing its own name at 127.0.0.1 could otherwise read hub.json + art through the GETs)
+  if (req.headers.host !== `127.0.0.1:${PORT}` && req.headers.host !== `localhost:${PORT}`) return send(res, 403, { error: 'host' });
   // only our own page may call the API (blocks other sites in the same browser from writing files)
   if (req.method !== 'GET' && req.headers.origin && req.headers.origin !== `http://127.0.0.1:${PORT}` && req.headers.origin !== `http://localhost:${PORT}`) return send(res, 403, { error: 'origin' });
   if (req.method === 'GET' && PAGE[u.pathname]) return sendFile(req, res, path.join(HERE, PAGE[u.pathname]));

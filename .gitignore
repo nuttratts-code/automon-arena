@@ -26,3 +26,5 @@ godot/addons/.godot_mcp_toolkit_recovery/
 # set 240: asset hub uploads = local working files (starred rounds are copied into art/library)
 art/hub/files/
 art/hub/hub.json.tmp
+# set 304 B1 / set 317: local Godot import files of the idle preview tool
+godot/tools/idle_preview/*.import
