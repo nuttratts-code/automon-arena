@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://data/ui_shop/gem_mute.png" id="1_gem"]
+
+[node name="OddsItem" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Gem" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(11, 11)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("1_gem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pct" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"OddsMute"
+text = "0%"
+vertical_alignment = 1

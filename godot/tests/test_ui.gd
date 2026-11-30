@@ -975,45 +975,68 @@ func test_drag_one_hover() -> String:
 	_cleanup()
 	return "ok" if bad == "" else bad
 
-# set 207 (user B2): the prep layout lives in scenes/prep_layout.tscn (owner edits it in the Godot editor);
-# the app loads it, and a part the owner deleted only disappears (stand-in), the screen still renders and plays
+# set 207 (user B2) · set 323 (owner G1 + A1): the prep layout lives ONLY in scenes/prep_layout.tscn + the shop theme (owner edits
+# them in the Godot editor); code never moves the shop parts, there is no reset tool / code layout, and a part the owner deleted only
+# disappears (stand-in), the screen still renders and plays
 func test_prep_layout_scene() -> String:
 	var ps: Variant = load("res://scenes/prep_layout.tscn")
 	if not ps is PackedScene:
-		return "scenes/prep_layout.tscn must exist (tools/make_prep_layout.gd)"
-	var src := FileAccess.get_file_as_string("res://scenes/prep_layout.tscn")
-	if src.contains("FontFile") or src.contains("ImageTexture") or src.contains("font_color"):
-		return "the layout scene must not store fonts, icons or colours (light/dark come from metas)"
+		return "scenes/prep_layout.tscn must exist"
+	if FileAccess.file_exists("res://tools/make_prep_layout.gd"):
+		return "the scene-overwriting reset tool stays deleted (set 323 A1)"
+	var Prep: GDScript = load("res://scripts/ui/prep.gd")
+	var tmp: Control = Prep.new()
+	var code_lay := tmp.has_method("build_layout") or tmp.has_method("_space321")
+	tmp.free()
+	if code_lay:
+		return "prep.gd must not lay the screen out in code (build_layout / _space321)"
 	var app := _app_tmp()
 	app.start_new_run(4242)
+	_board_one(app)
+	app.prep.render()
+	var lay: Control = app.prep.get_node("Layout")
 	var bad := ""
-	for nm in ["Top", "Field", "Tray", "HudButtons", "Bench", "ShopOdds", "Reroll", "Dock", "Shop", "Fight", "TribeRow"]:
+	if not (lay.theme is Theme) or not lay.theme.resource_path.ends_with("shop_theme.tres"):
+		bad = "the layout root carries data/ui_shop/shop_theme.tres"
+	for nm in ["Top", "Field", "Tray", "HudButtons", "Bench", "ShopOdds", "Reroll", "Lock", "Dock", "Shop", "Fight", "TribeRow",
+			"ShopPlate", "OddsTag", "BenchTray", "Info", "ChipGold", "ChipWins", "ChipHearts", "HudTitle"]:
 		if bad == "" and app.prep.find_child(nm, true, false) == null:
 			bad = "the loaded layout lost %s" % nm
-	# set 208 (user B1): the owner drags every part — none may sit inside an auto row (a Container locks position + size)
-	for nm in ["HudTitle", "ChipHearts", "ChipGold", "HudButtons", "MsgBar", "Bench", "ShopOdds", "Reroll", "Dock", "Fight", "TribeRow"]:
+	# set 208 (user B1): the owner drags every big part — none may sit inside an auto row (a Container locks position + size)
+	for nm in ["Info", "ChipGold", "HudButtons", "MsgBar", "Bench", "ShopOdds", "Reroll", "Lock", "Dock", "Fight", "TribeRow"]:
 		var n: Node = app.prep.find_child(nm, true, false)
 		if bad == "" and n != null and n.get_parent() is Container:
 			bad = "%s sits in an auto row (%s) — the owner cannot drag it" % [nm, n.get_parent().name]
-	if bad == "" and app.prep.chip_gold.get_theme_color("font_color") != TH.c("gold-ink"):
-		bad = "metas must colour the labels (gold chip)"
+	# after render the shop parts keep exactly the offsets saved in the scene (G1: code fills data only)
+	var ref: Control = (ps as PackedScene).instantiate()
+	for path in ["Top/ShopPlate", "Top/OddsTag", "Top/ChipGold", "Top/Reroll", "Top/Reroll/Row", "Top/Lock", "Top/Dock",
+			"Tray/BenchTray", "Tray/Bench", "Tray/Info", "Tray/Fight", "Tray/Fight/FightTitle"]: # TribeRow grows with the tribe count
+		var a := lay.get_node_or_null(path) as Control
+		var b := ref.get_node_or_null(path) as Control
+		if bad == "" and (a == null or b == null):
+			bad = "%s missing" % path
+		elif bad == "":
+			for side in ["offset_left", "offset_top", "offset_right", "offset_bottom"]:
+				if absf(float(a.get(side)) - float(b.get(side))) > 0.001:
+					bad = "code moved %s (%s %s → %s)" % [path, side, b.get(side), a.get(side)]
+					break
+	ref.free()
 	# a copy with parts deleted
-	var Prep := load("res://scripts/ui/prep.gd")
 	var p2: Control = Prep.new()
-	var lay: Control = p2.build_layout()
-	for nm in ["Reroll", "TribeRow", "ShopOdds", "DiffBtn"]:
-		var n: Node = lay.find_child(nm, true, false)
+	var lay2: Control = (ps as PackedScene).instantiate()
+	for nm in ["Reroll", "TribeRow", "ShopOdds", "DiffBtn", "Lock"]:
+		var n: Node = lay2.find_child(nm, true, false)
 		n.get_parent().remove_child(n)
 		n.free()
 	p2.app = app
-	p2.add_child(lay)
-	p2._style_tree(lay)
-	p2._bind(lay)
+	p2.add_child(lay2)
+	p2._style_tree(lay2)
+	p2._bind(lay2)
 	p2.card = load("res://scripts/ui/unit_card.gd").new()
 	p2.add_child(p2.card)
 	p2._build_menu()
 	p2.render()
-	if bad == "" and (p2.btn_reroll.get_parent() != null or p2.tribe_btn.get_parent() != null):
+	if bad == "" and (p2.btn_reroll.get_parent() != null or p2.tribe_btn.get_parent() != null or p2.btn_lock.get_parent() != null):
 		bad = "deleted parts get stand-ins outside the tree"
 	if bad == "" and p2.cells.size() != 6 + 5 + 5:
 		bad = "cells are still made without those parts (%d)" % p2.cells.size()
@@ -1168,7 +1191,7 @@ func test_rims_drag_only() -> String:
 	return "ok" if bad == "" else bad
 
 # set 213 (R1+R2): next-round gold on the gold chip · "drop here to sell +N" over the shop only while an own unit is dragged ·
-# reroll as wide as Fight · HUD buttons = Kenney pixel icon + number · plate ledge on glass buttons
+# HUD buttons = Kenney pixel icon + number · set 323: reroll / lock / Fight = painted frames (NineFrame) from the theme pieces
 func test_prep_set213_parts() -> String:
 	var app := _app_tmp()
 	app.start_new_run(4242)
@@ -1187,8 +1210,13 @@ func test_prep_set213_parts() -> String:
 		p.drag_ended()
 		if bad == "" and p.sell_hint.visible:
 			bad = "sell hint hides after the drag"
-	if bad == "" and p.btn_reroll.size.x != p.btn_fight.size.x and p.btn_reroll.get_combined_minimum_size().x <= p.btn_fight.size.x:
-		bad = "reroll width %s must equal fight width %s" % [p.btn_reroll.size.x, p.btn_fight.size.x]
+	if bad == "":
+		for path in ["Reroll/Frame", "Lock/Frame", "Fight/Frame"]:
+			var f := p.find_child(path.get_slice("/", 0), true, false)
+			var fr: Node = f.get_node_or_null(path.get_slice("/", 1)) if f != null else null
+			if not (fr is NineFrame) or (fr as NineFrame).texture == null:
+				bad = "%s must be a painted NineFrame with its picture" % path
+				break
 	if bad == "":
 		for k in ["rune", "enemy", "legend", "atk", "hp", "cd"]:
 			if TH.uicon(k) == null:
@@ -1196,67 +1224,86 @@ func test_prep_set213_parts() -> String:
 				break
 	if bad == "" and (p.btn_runes.icon == null or p.btn_runes.text.contains(TH.ui_text("rune"))):
 		bad = "rune button = icon + number (the word moves to the tooltip)"
-	if bad == "":
-		var sb: Variant = p.btn_reroll.get_theme_stylebox("normal")
-		if not (sb is StyleBoxFlat) or (sb as StyleBoxFlat).border_width_bottom <= (sb as StyleBoxFlat).border_width_top:
-			bad = "glass buttons need the plate ledge (bottom border thicker than top)"
 	app.queue_free()
 	_cleanup()
 	return "ok" if bad == "" else bad
 
-# set 212 (note 4): tapping the padlock on a shop card locks / unlocks that slot (no card) · a tap elsewhere opens the card
-func test_shop_padlock_tap() -> String:
+# set 323 (sample r36h B1): the Lock button locks / unlocks the whole shop; the padlock picture follows the shop state on every
+# render (note 300 bug: it went stale) · a locked card gets the gold ring · lock_tapped still toggles one slot
+func test_shop_lock_all() -> String:
 	var app := _app_tmp()
 	app.start_new_run(4242)
 	app.prep.render()
-	var cell: Control = app.prep.cells["s_1"]
+	var p: Control = app.prep
 	var bad := ""
-	var lk: Control = cell.find_child("LockTap", true, false)
-	if lk == null or cell.find_child("Stats", true, false) == null:
-		bad = "a shop card has a padlock + the stats row"
-	elif lk.custom_minimum_size.x < 24.0 or lk.custom_minimum_size.y < 24.0:
-		bad = "the padlock tap zone is at least 24 px"
+	var open_t: String = p.lock_icon.texture.resource_path
+	if not open_t.ends_with("icon_lock_open.png"):
+		bad = "a fresh shop shows the open padlock (%s)" % open_t
 	if bad == "":
-		app.prep.lock_tapped({"at": "shop", "i": 1.0})
-		if not bool(app.P["shop"][1].get("locked", false)):
-			bad = "padlock tap must lock the slot"
-		elif app.prep.card.visible:
-			bad = "padlock tap must not open the card"
-		elif String(app.prep.cells["s_1"].find_child("LockTap", true, false).kind) != "lock":
-			bad = "a locked card shows the closed padlock"
+		p.btn_lock.pressed.emit()
+		for s in app.P["shop"]:
+			if s.get("id") != null and not bool(s.get("locked", false)):
+				bad = "the Lock button locks every card"
+		if bad == "" and not p.lock_icon.texture.resource_path.ends_with("icon_lock.png"):
+			bad = "all locked → closed padlock"
 	if bad == "":
-		app.prep.lock_tapped({"at": "shop", "i": 1.0})
+		var cell: Control = p.cells["s_1"]
+		var sb: Variant = cell.get_theme_stylebox("panel")
+		if not (sb is StyleBoxFlat) or (sb as StyleBoxFlat).border_width_top < 2:
+			bad = "a locked card gets the gold ring"
+	if bad == "":
+		p.btn_lock.pressed.emit()
+		for s in app.P["shop"]:
+			if bool(s.get("locked", false)):
+				bad = "a second press unlocks every card"
+	if bad == "":
+		app.do_lock(0) # locked from elsewhere (card button) → render refreshes the picture
+		for i in range(1, app.P["shop"].size()):
+			if app.P["shop"][i].get("id") != null:
+				app.do_lock(i)
+		p.render()
+		if not p.lock_icon.texture.resource_path.ends_with("icon_lock.png"):
+			bad = "render must refresh the padlock picture"
+	if bad == "":
+		p.lock_tapped({"at": "shop", "i": 1.0})
 		if bool(app.P["shop"][1].get("locked", false)):
-			bad = "a second tap unlocks"
+			bad = "lock_tapped toggles that one slot"
 	app.queue_free()
 	_cleanup()
 	return "ok" if bad == "" else bad
 
-# set 212: tribe chip row = only tribes on the team, "count/next step" (RULES.tribeSteps) · bench row = name + tribes/stars, no picture badge
+# set 212 · set 323 (sample r36h): tribe column = one painted row per tribe on the team (coin + count), reached tribes first, a divider,
+# then the not-yet-reached ones greyed · bench = 5 sockets: "+" when empty, hub picture + stars when filled
 func test_tribe_row_bench_list() -> String:
 	var app := _app_tmp()
 	app.start_new_run(4242)
 	var bad := ""
 	app.prep.render()
 	if app.prep.tribe_btn.visible:
-		bad = "no units → no tribe chips"
+		bad = "no units → no tribe rows"
 	_board_one(app)
 	app.prep.render()
-	var chips: Array = app.prep.tribe_chips.get_children()
-	if bad == "" and (not app.prep.tribe_btn.visible or chips.is_empty()):
-		bad = "a unit on the board shows its tribe chip"
+	var rows: Array = app.prep.tribe_chips.get_children()
+	if bad == "" and (not app.prep.tribe_btn.visible or rows.is_empty()):
+		bad = "a unit on the board shows its tribe row"
 	if bad == "":
-		var l: Label = chips[0].find_child("Count", true, false)
-		if l == null or l.text != "1/%s" % app.prep._n(R.RULES()["tribeSteps"][0]):
-			bad = "chip text = count/next step (got %s)" % (l.text if l != null else "none")
+		var l: Label = rows[0].get_node_or_null("Row/Count")
+		if l == null or l.text != "1" or not str(rows[0].name).begins_with("R_"):
+			bad = "row = R_<tribe> with the count (got %s)" % (l.text if l != null else "none")
+		elif rows[0].get_node_or_null("Row/Coin") == null or (rows[0].get_node("Row/Coin") as TextureRect).texture == null:
+			bad = "row shows the tribe coin"
 	if bad == "" and (app.prep.next_step(99.0) != float(R.RULES()["tribeSteps"][-1])):
 		bad = "past the top step the next step stays the top step"
-	if bad == "" and not (app.prep.bench_row is VBoxContainer):
-		bad = "the bench is a vertical list (set 212 note 1)"
+	if bad == "" and not (app.prep.bench_row is HBoxContainer):
+		bad = "the bench is one row of sockets (set 323)"
+	var s0: Control = app.prep.cells["n_0"].get_node_or_null("BenchSocket")
+	if bad == "" and (s0 == null or not s0.get_node("PlusH").visible or s0.get_node("Pic").visible):
+		bad = "an empty bench socket shows the plus"
 	app.do_buy(1, null) # slot 0 was bought by _board_one
-	var row: Control = app.prep.cells["n_0"].find_child("BenchRow", true, false)
-	if bad == "" and (row == null or row.find_child("TribesStars", true, false) == null or row.find_child("Name", true, false) == null):
-		bad = "a bench row holds the picture, the name and the tribe shapes + stars"
+	s0 = app.prep.cells["n_0"].get_node_or_null("BenchSocket")
+	if bad == "" and (s0 == null or s0.get_node("PlusH").visible or not s0.get_node("Pic").visible
+			or (s0.get_node("Pic") as PicBox).texture == null or (s0.get_node("Level") as Control).get_child_count() == 0):
+		bad = "a filled socket shows the picture + stars"
 	app.queue_free()
 	_cleanup()
 	return "ok" if bad == "" else bad
