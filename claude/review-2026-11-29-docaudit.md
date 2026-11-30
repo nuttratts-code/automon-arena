@@ -7,6 +7,7 @@ Owner picks (set 318): A1 all 4 groups · B1 4 read-only subagents · C1 provabl
 Legend: **FACT** = provable, fix without asking (C1) · **DEC** = owner decides · **[317]** = file owned by the running set 317 cloud sweep (tools/asset-hub, .github, .gitignore, claude/handoff.md) → only after it closes · **[319?]** = probably already fixed on the set 319 branch → diff it first, don't redo.
 
 ## 0. Done so far
+- **Set 318 cont. (30 Nov):** set 319 branch merged into main a95d717 · owner picks: **B1 every DEC = A1 (recheck each before applying; stop + ask if a recheck fails)** · **C1 split: this chat = M items, group 1, group 4, [317] items, weekly-review recipe; next chat = group 2 (Thai game docs) + group 3 (art/UI/plans) + F1 unread** · **D1 S301-owner-target.webp lives only on the owner's PC**.
 - ✔ shop-merge-rules V12.8 (code path `src/core/shop.js`, shop-lv3 review link → archive/reviews) · plan-godot-migration (plan-set196 link → archive) → main c45b3fb.
 
 ## 1. Mechanical checks (main chat)
