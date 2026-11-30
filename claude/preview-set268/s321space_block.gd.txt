@@ -1,0 +1,84 @@
+
+func _sp321() -> bool:   # set 321 note 310: spacing pattern on (env S321SPACE=0 = note-309 layout)
+    return OS.get_environment("S321SPACE") != "0" and OS.get_environment("S302R43") == "1"
+
+func _o321(n: Control, d: Vector4) -> void:   # offsets = first-seen offsets + d (l, t, r, b), safe to call every render
+    if n == null:
+        return
+    if not n.has_meta("o321"):
+        n.set_meta("o321", Vector4(n.offset_left, n.offset_top, n.offset_right, n.offset_bottom))
+    var o: Vector4 = n.get_meta("o321")
+    n.offset_left = o.x + d.x
+    n.offset_top = o.y + d.y
+    n.offset_right = o.z + d.z
+    n.offset_bottom = o.w + d.w
+
+func _space321() -> void:   # set 321 note 310 (owner A2 · B2 · C2): M 12 screen edge · G 12 between groups · S 6 inside a group · P 8 frame line -> content; numbers from S321-measure-sheet (visible frame lines, UI units)
+    if not _sp321():
+        return
+    var lk := find_child("Lock299", true, false) as Control
+    if lk == null:
+        return
+    var top := lk.get_parent() as Control
+    var DX := 28.55   # plate narrower (cards gap 15.8 -> 6, pads -> 8): shift so it stays centred (B2)
+    var rr := top.get_node_or_null("Reroll") as Control
+    _mv299(rr, top, 0.5, -392.0 + DX, -190.0 + DX, 28.3, 65.6)   # visible 41.8..75.8 (S 6 under the gold row)
+    _mv299(lk, top, 0.5, -392.0 + DX, -190.0 + DX, 68.2, 96.5)   # visible 81.8..106.8 = card bottom, P 8 to the plate line
+    var gt := top.get_node_or_null("Gold321") as Control
+    if gt != null: _mv299(gt, top, 0.5, -384.3 + DX, -198.1 + DX, 5.4, 31.4)   # ink P 8 under the plate line, coin on the button text line
+    var gd := top.get_node_or_null("Gut302") as Control
+    if gd != null: _mv299(gd, top, 0.5, -183.7 + DX, -182.7 + DX, 10.7, 94.8)   # divider: P 8 each side
+    var dk := top.get_node_or_null("Dock") as Control
+    if dk != null: _mv299(dk, top, 0.5, -181.5 + DX, 342.5 + DX, 5.0, 101.0)   # plate top on M 12
+    if shop_row != null: shop_row.add_theme_constant_override("separation", -4)   # visible card gap 5.8 (cards draw 4.8 / 5.0 inside their cells)
+    var so := top.get_node_or_null("ShopOdds") as Control
+    if so != null: _mv299(so, top, 0.5, -360.1, -170.1, 96.4, 128.4)   # Lv tag follows the plate's new bottom, content centred
+    if rr != null:
+        _o321(rr.get_node_or_null("Left39p") as Control, Vector4(-2.8, 0, -2.8, 0))   # text P 8
+        _o321(rr.get_node_or_null("Col") as Control, Vector4(37, 0, 0, 0))   # icon column = widest icon + 2 P, right edge
+    for ch in lk.get_children():
+        if ch is CenterContainer: _o321(ch as Control, Vector4(37, 0, 0, 0))
+        elif ch.name == "Ico299L": _o321(ch as Control, Vector4(-2.8, 0, -2.8, 0))
+    # tribe column: left on M, G 12 under the Lv tag, rows S 6, row text P 8
+    if tribe_btn != null and odds_btn != null and tribe_btn.is_inside_tree() and OS.get_environment("S321TRIBE") != "0":
+        tribe_chips.add_theme_constant_override("v_separation", 4)
+        for r in tribe_chips.get_children():
+            if r is MarginContainer:
+                (r as MarginContainer).add_theme_constant_override("margin_left", 9)
+                (r as MarginContainer).add_theme_constant_override("margin_right", 8)
+                if r.get_child_count() > 0 and r.get_child(0) is HBoxContainer:
+                    (r.get_child(0) as HBoxContainer).add_theme_constant_override("separation", 2)
+            elif r is Control and (r as Control).custom_minimum_size.x == 40.0:
+                (r as Control).custom_minimum_size.y = 10.0   # divider: S 6 each side of the diamond
+        tribe_chips.reset_size()
+        var want := tribe_chips.get_combined_minimum_size()
+        tribe_btn.size = Vector2(maxf(want.x, 30.0), maxf(30.0, want.y))
+        tribe_btn.global_position = Vector2(10.6, odds_btn.get_global_rect().end.y - 9.3 + 11.8)
+    # round box: left + bottom on M, content centred, P 8
+    var inf := find_child("Info299", true, false) as Control
+    if inf != null:
+        var w := inf.offset_right - inf.offset_left
+        var h := inf.offset_bottom - inf.offset_top
+        inf.offset_left = 5.7
+        inf.offset_right = 5.7 + w
+        inf.offset_bottom = 133.25
+        inf.offset_top = 133.25 - h
+        for c in inf.get_children():
+            if c.get("mode") == "pl39p":
+                var cc := c as Control
+                cc.offset_left = -11.4
+                cc.offset_right = 8.4
+                cc.offset_top = -6.65
+                cc.offset_bottom = 7.35
+                cc.queue_redraw()
+    # Fight: right + bottom on M, swords + label centred (r43.fight +5.8)
+    if btn_fight != null:
+        _o321(btn_fight, Vector4(2.5, -0.3, 2.5, -0.3))
+        _o321(btn_fight.get_node_or_null("FightTitle") as Control, Vector4(5.8, 0, 5.8, 0))
+    # bench: tray bottom on M, sockets S 6, centred between the round box and Fight (C2)
+    if bench_row != null and inf != null and btn_fight != null:
+        bench_row.add_theme_constant_override("separation", 4)
+        var trc := bench_row.get_parent() as Control
+        var cx := (inf.get_global_rect().end.x + 7.4 + btn_fight.get_global_rect().position.x - 0.9) * 0.5
+        var c0 := trc.global_position.x + trc.size.x * 0.5
+        _mv299(bench_row, trc, 0.5, cx - 200.0 - c0, cx + 200.0 - c0, 62.7, 128.7)
