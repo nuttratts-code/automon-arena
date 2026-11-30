@@ -96,7 +96,7 @@ func test_export_preset_ships_data() -> String:
 	for need in ["data/*.json", "data/fonts/*.ttf", "data/fonts/*.txt"]:
 		if not inc.contains(need):
 			return "include_filter lacks " + need
-	for need in ["tests/*", "tools/*", "*.md"]:
+	for need in ["tests/*", "tools/*", "*.md", "addons/ui_ruler/*"]: # set 324: the editor-only UI ruler never ships
 		if not exc.contains(need):
 			return "exclude_filter lacks " + need
 	if cfg.get_value("preset.0", "platform", "") != "Web" or cfg.get_value("preset.0.options", "variant/thread_support", true) != false:
