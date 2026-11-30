@@ -1,0 +1,11 @@
+Do not run any commands or read files.
+This is my own original game (creature auto-battler). Use your image generation tool to make 2 separate images (two attempts of the same request).
+
+Each image = ONE matched PAIR of padlock icons side by side, same scale, same body: LEFT = CLOSED padlock, RIGHT = OPEN padlock.
+- Style = FLAT, like the small padlock icon on the attached lock button (reference 1): pale warm gold / beige-gold, only 2-3 flat tones (a lighter top band, a slightly darker lower part), no glossy highlights, no shine streaks, no scratches or texture, no gradients that look 3D. Simple clean shapes, a thin dark brown outline, a simple dark keyhole.
+- Readable when shown very small (about 28 px tall) on a dark navy button.
+- Body: rounded rectangle, a bit wider than tall, same in both icons.
+- CLOSED: both legs of the shackle go into the body.
+- OPEN: the shackle is lifted clearly up and its right leg is out of the body with a clear gap, so "unlocked" reads at a glance at small size. Leg ends rounded.
+- Front view, centred, plenty of margin around each icon, no text, no drop shadow, no glow, no background scene, flat solid magenta #FF00FF background.
+Reference images: (1) the target screen's lock button — copy the flat look and colour of its padlock icon, (2) our previous glossy padlock — keep its proportions only, NOT its glossy style.
