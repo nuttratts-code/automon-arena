@@ -122,4 +122,5 @@ Doc-follows-code options change no game values; anything that changes code/value
 2. Recheck + apply the FACT items outside [317] files (version +0.1 per changed versioned doc · ripple grep · `ripple:` line).
 3. F1: read the important unread parts (group lists above).
 4. Ask the DEC items (A/B, max 4 per AskUserQuestion call) → apply; this file → DECIDED → claude/archive/reviews/ + reviews.md row.
+6. Owner A2 (set 318 close-out skill check): add a short "full doc audit" recipe to .claude/skills/weekly-review/SKILL.md §2 — 4 groups (rules/workflow · Thai game docs vs code · art/UI/plans · reviews + READMEs) · report = FACT vs DEC per item + "unread" list · subagents cost ~1.1M tokens and hit the 5-hour account limit in set 318 → prefer inline over 2 chats. Do it AFTER folding in the set 319 branch (it edits skills too).
 5. After set 317 closes: the [317] items (handoff Doc versions + Open decisions + trim leftovers, asset-hub README BEL + check count, tests.yml text).
