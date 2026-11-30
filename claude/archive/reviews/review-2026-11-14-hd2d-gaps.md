@@ -1,5 +1,7 @@
 # Review 2026-11-14 — battle-scene look: gaps vs the HD-2D reference, in phases
 
+**Status: CLOSED set 318 G4-03 — superseded by the r36/r38 arena (art-style set 236), tilt-shift dropped (V2.4), idle = PixelLab (V2.7); the ideas live in claude/workflow/art-look-ref.md §9.**
+
 Sources: skill hd-2d-ref (references/automon-comparison.md, numbers from the reference game demo, [DATA]/[INFER]/[APPROX] labels there) · skill art-look §1 checklist + §2 rules · claude/art-style.md §2/§8 · sample branch ccr-882ceb4b-0ewtk1 at 8fd4575 (set 217 R21: stage3d.gd, s217_hd2d.gd, s217_far_fit.gd, s217_grass.gd, battle_view.gd). Nothing in this file is decided; each phase goes through its own skill (rule-change / ui-preview / ui-work / art-look gates).
 
 Summary: camera and framing are already close to the reference (scene width at the board ~16–17 m both). Biggest gaps: ① sprites read as paper (unlit `shaded = false`, placeholder 32×32 one frame) ② no depth (flat ground hides the sky, far cards stuck to the camera) ③ almost no battle motion/VFX (only floating numbers, stage.flash, card nudge).

@@ -6,6 +6,8 @@ description: Claude measures balance (วัดบาลานซ์ / วัด
 
 > Rules: claude/workflow/measure.md (§00 §0 §12 §6 §11) + botteams.md §13 — they win if anything differs (description trimmed set 219 A1).
 
+**Dormant since set 167 (CLAUDE.md topic table):** run only on the owner's order or for a skill-mechanic change that hits characters in use; normally the owner measures in the Balance Room → skill `balance-import`.
+
 1. **Blocked?** handoff `บาลานซ์: กำลังปรับ` → do not measure; log it as "รอวัด". Stop.
 2. **Permission (§12):** ask the user before every measurement, together with the set's other questions (rule A1). Exceptions that need no permission: tests, ui_smoke, non-simulating data checks. Publishing character values = permission to measure first; never publish unmeasured character values.
 3. **Tuning round (only if the user orders tuning):** `cd src && node lab/formula.mjs <round> 12000 4242 - ID,ID` → `node tools/apply-tune.mjs ID,ID` → repeat until on target. One 12,000 round per problem; outliers / near-limit = user intent unless told otherwise (list names only).

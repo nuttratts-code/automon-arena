@@ -60,21 +60,23 @@ with sync_playwright() as p:
     # ---- feet mode
     fb = pg.locator(".insp button", has_text="ปรับจุดเท้า"); fb.click(); pg.wait_for_timeout(300)
     check("feet mode on", pg.locator(".insp button", has_text="เสร็จ").count() == 1)
-    sh0 = hub()["items"][SID].get("shadow")
+    # set 311: the feet live under the key of the slot's form (owner set 267: ร่าง 3 -> shadow3; the live team may be all ร่าง 3)
+    SHK = "shadow3" if (hub()["settings"]["team"].get("forms") or [1, 1])[1] == 3 else "shadow"
+    sh0 = hub()["items"][SID].get(SHK)
     a = slot_pt(1, 60); drag(a, [a[0], a[1] + 10]); wait()
-    sh1 = hub()["items"][SID].get("shadow")
+    sh1 = hub()["items"][SID].get(SHK)
     still = [r for r in hub()["items"][SID]["rounds"] if r["star"] and r["slot"] in ("still",)]
-    check("feet drag writes shadow.feet", sh1 and sh1.get("feet") != (sh0 or {}).get("feet"), (sh0 and sh0.get("feet"), sh1 and sh1.get("feet")))
+    check("feet drag writes shadow.feet (form key)", sh1 and sh1.get("feet") != (sh0 or {}).get("feet"), (sh0 and sh0.get("feet"), sh1 and sh1.get("feet")))
     check("feet re-points shadow at the still/cut", sh1 and sh1.get("round") is not None, sh1 and sh1.get("round"))
     fy1 = sh1["feet"][1]
     pg.keyboard.press("ArrowUp"); wait()
-    check("arrow in feet mode moves feet", hub()["items"][SID]["shadow"]["feet"][1] != fy1)
+    check("arrow in feet mode moves feet", hub()["items"][SID][SHK]["feet"][1] != fy1)
     pg.screenshot(path=f"{OUT}/v2_feet.png")
     pg.keyboard.press("Control+z"); wait(); pg.keyboard.press("Control+z"); wait()
-    check("undo feet", (hub()["items"][SID].get("shadow") or {}).get("feet") == (sh0 or {}).get("feet"))
+    check("undo feet", (hub()["items"][SID].get(SHK) or {}).get("feet") == (sh0 or {}).get("feet"))
     pg.locator(".insp button", has_text="เสร็จ").click() if pg.locator(".insp button", has_text="เสร็จ").count() else None
     pg.locator(".insp button", has_text="หาจุดเท้าอัตโนมัติ").click(); wait()
-    check("auto feet sets value", (hub()["items"][SID].get("shadow") or {}).get("feet") is not None)
+    check("auto feet sets value", (hub()["items"][SID].get(SHK) or {}).get("feet") is not None)
     # shadow tab still opens fine with the new feet
     pg.evaluate("ui.tab='chars'; ui.step='shadow'; openItem('"+SID+"')"); pg.wait_for_timeout(1500)
     check("shadow tab renders", pg.locator(".shadow-ed canvas").count() >= 1)
@@ -166,7 +168,9 @@ with sync_playwright() as p:
     check("icon box offers pixel edit", pg.locator(".iconbox button", has_text="แก้พิกเซล").is_visible())
     # set 255: frame gaps on the icon in use (no new file)
     pg.locator(".iconbox button", has_text="แต่งกรอบ").click(); pg.wait_for_timeout(600)
-    cur0 = [r for r in hub()["items"]["WN-1"]["rounds"] if r["slot"] == "icon" and r.get("star")][0]
+    # set 311: one ★ icon per form; the gap editor edits the icon of the form on screen (ui.form), not the first ★ in the list
+    uf = pg.evaluate("ui.form")
+    cur0 = [r for r in hub()["items"]["WN-1"]["rounds"] if r["slot"] == "icon" and r.get("star") and (r.get("form") or 1) == uf][0]
     cb = pg.locator("#dlg .icon-cv").bounding_box()
     pg.mouse.move(cb["x"] + cb["width"] * 0.62, cb["y"] + cb["height"] * 0.66); pg.mouse.down()
     pg.mouse.move(cb["x"] + cb["width"] * 0.66, cb["y"] + cb["height"] * 0.62, steps=3); pg.mouse.move(cb["x"] + cb["width"] * 0.70, cb["y"] + cb["height"] * 0.58, steps=3); pg.mouse.up(); pg.wait_for_timeout(200)

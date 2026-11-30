@@ -1,6 +1,6 @@
 # art-look reference (moved out of the skill body set 220 E1 — read only when the step needs it)
 
-V1.1 · 19 Nov 2026 (set 250 K1: §8e–8h moved here) · V1.0 · 13 Nov 2026 (set 220 E1). Section numbers match skill art-look.
+V1.2 · 30 Nov 2026 (set 318 doc audit: review links → archive) · V1.1 · 19 Nov 2026 (set 250 K1: §8e–8h moved here) · V1.0 · 13 Nov 2026 (set 220 E1). Section numbers match skill art-look.
 
 ### 8b. Camera / formation / far-layer lessons (set 217 R5–R14 + P1, moved from ui-preview §8 set 219 E1)
 - **Horizon math:** the camera sees from PITCH−FOV/2 to PITCH+FOV/2 below level (FOV 26 → ±13°). PITCH > 13° = no horizon on screen, so far paintings stand where the view meets the ground. Fit far cards to the LIVE camera every frame (`scripts/ui/s217_far_fit.gd`: sky fills the view, hills keep their shape with the bottom on the ground line) instead of placing them in the world; crop any big foreground meadow off the far picture (the 3D ground is the foreground).
@@ -27,11 +27,11 @@ V1.1 · 19 Nov 2026 (set 250 K1: §8e–8h moved here) · V1.0 · 13 Nov 2026 (s
 - Famitsu talk summary (lighting on pixel art, 2D/2.5D/3D tiering, selective sharpness): https://www.famitsu.com/news/201906/07169244.html
 - Trademark and criticism: https://en.wikipedia.org/wiki/HD-2D
 - Godot 4.7 renderer feature table, SpriteBase3D, CameraAttributesPractical: https://docs.godotengine.org/en/4.7/tutorials/rendering/renderers.html · https://docs.godotengine.org/en/latest/classes/class_spritebase3d.html · https://docs.godotengine.org/en/latest/classes/class_cameraattributespractical.html
-- Earlier project research: claude/review-2026-11-10-brainstorm-art-workflow.md
+- Earlier project research: claude/archive/reviews/review-2026-11-10-brainstorm-art-workflow.md
 - Verified set 214: a shadowed sun is 3–5× too bright in Compatibility (sRGB-space shadow pass) → stage sun has shadows off; any real cast shadow needs a re-test first (claude/preview-set214/notes.md).
 - Not verified: Alpha-cut Discard casting shadows in Compatibility; screen-texture mipmaps in the web export; SSAO cost on phones. Test each in step 2 before building on it.
 
-## 9. Outside references — ideas to use (set 221, 14 Nov 2026; full notes: claude/review-2026-11-14-meowa-template.md, review-2026-11-14-lumina.md, end of review-2026-11-14-hd2d-gaps.md)
+## 9. Outside references — ideas to use (set 221, 14 Nov 2026; full notes: claude/archive/reviews/review-2026-11-14-meowa-template.md, review-2026-11-14-lumina.md, end of review-2026-11-14-hd2d-gaps.md)
 Licences: Meowa HD2D template + SimpleHD2D = NO licence (ideas only, never files or numbers) · Luminati (gitlab stubborn-hug/lumina, three.js) = MIT (close ports need credit + owner OK). Each idea goes through its phase's normal gate.
 - **Blur (player complaint #1, "everything off-centre is blurred"):** keep the sharp band wide and pixel-exact (no mip sampling inside it), with a gradual edge ramp. Never blur unit sprites.
 - **Bloom:** threshold + soft knee + a brightness clamp so single hot pixels can't flicker. Bloom only on emissive accents (runes, VFX); no whole-screen bloom.

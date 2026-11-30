@@ -1,12 +1,12 @@
 # Automon Arena backlog (parked work)
 
-V2.3 · 19 Nov 2026 · set 252 Repo hygiene row done (removed) · V2.2 · set 251 rows (Undecided + Repo hygiene) · V2.1 · 12 Nov 2026 · art tools section · V2.0 31 Oct set 64 boss phases · not opened until an item is picked up · current focus is in handoff "Next" · open balance issues live in pending.md, not here · older versions: git log
+V2.4 · 30 Nov 2026 (set 318 doc audit: CI wording, stage mode shipped) · V2.3 · 19 Nov 2026 · set 252 Repo hygiene row done (removed) · V2.2 · set 251 rows (Undecided + Repo hygiene) · V2.1 · 12 Nov 2026 · art tools section · V2.0 31 Oct set 64 boss phases · not opened until an item is picked up · current focus is in handoff "Next" · open balance issues live in pending.md, not here · older versions: git log
 
 ## Gameplay / pacing
 - Match length and run pacing (set 181: user decided to KEEP current values and the rule "long matches are not a problem" — overtime 180 s every round; reopen only if the user asks): goal is "the longer you play, the longer you survive", but measured runs keep getting shorter (longest at the start of a run) · reach sandstorm in 9–70% of rounds (target < 5%) · plan "halve HP + defence" was cancelled by the user on 24 Oct · no solution chosen yet
 - Values accumulating across runs / matches: measure with runlen/simRun · accumulating skills PL-3 PT-3 WY-3 HL-4 HL-5 WN-1 WN-2 SF-4 charge · permanent abilities have no cap · permanent % values stack additively
 
-## Stage mode (demo) — user decisions 28 Oct, design in progress
+## Stage mode (demo) — user decisions 28 Oct (shipped in web v132; kept as history)
 - Purpose: public demo; play data (plays collection) of real player teams feeds Ghost Battle (MVP2). Validate rows before use (validateBotTeams); tell players the game records teams.
 - Structure: fixed enemy teams (normal monsters) stage by stage · before each stage the player picks 1 of 3 difficulties, each with a different reward · every 5 stages a random boss
 - Hearts: same as now (loss = −1 heart, 10 hearts)
@@ -43,7 +43,7 @@ V2.3 · 19 Nov 2026 · set 252 Repo hygiene row done (removed) · V2.2 · set 25
 
 ## Platform (decided 27 Oct)
 - Move code/docs to GitHub: done 27 Oct · Jules part cancelled by user 28 Oct
-- GitHub Action running build + tests automatically: DONE 28 Oct (`.github/workflows/tests.yml`, runs on every push; ui_smoke/measure stay local)
+- GitHub Action running build + tests automatically: DONE 28 Oct (`.github/workflows/tests.yml`, runs on every push to main that changes code; ui_smoke/measure stay local)
 
 ## Hard tasks to retry with a new model (set 150, habit 6)
 - When a new Claude model comes out, pick the hardest item here and retry it; add any task Claude tried and could not finish.

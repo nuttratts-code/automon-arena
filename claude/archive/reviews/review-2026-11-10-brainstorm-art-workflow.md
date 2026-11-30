@@ -1,5 +1,7 @@
 # Brainstorm — art workflow (backgrounds + characters) — 10 Nov 2026 (set: chat after 179)
 
+**Status: CLOSED set 318 G4-06 — the art workflow was decided piece by piece (art/library set 221, hub set 240, skills char-idle + asset-3d); this draft plan is history.**
+
 Size A2 (5 simulated experts × 2 rounds, same model — diversity from role/bias/evidence only) · goal B2 (ranked tips).
 **Question:** how to lay out folders, steps, tools and hardware to reach the owner's look (pixel characters in a lit 3D diorama, tilt-shift) with a no-code owner + Claude as coder. Success = consistent, original, game-ready art without pro skills.
 **Caveat:** the owner's reference video (youtu.be/v6jEeB2M2SU) could NOT be opened (proxy 403, no search hit) → its real look is UNVERIFIED; plan assumes HD-2D-like (matches build-plan.md l.11-14 + art-style.md).

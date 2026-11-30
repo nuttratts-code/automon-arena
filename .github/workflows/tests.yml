@@ -15,6 +15,7 @@ on:
       - '**/*.md'
   workflow_dispatch:
 
+# set 317: actions on their Node 24 majors (checkout/setup-node/setup-python/upload-artifact v6, cache v5) — GitHub warned that the v4/v5 pins still ran on Node 20 (set 249 bundle)
 permissions:
   contents: read
 
@@ -26,11 +27,11 @@ jobs:
     env:
       PLAYWRIGHT_BROWSERS_PATH: /home/runner/pw-browsers
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22 # set 180: same major as the cloud chats (was 20 → "passes in chat, fails in CI" risk)
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Install playwright + chromium
@@ -43,7 +44,7 @@ jobs:
       # Set 178: on failure keep the full ui_smoke output + screenshots (the log tail cut off the failing step in sets 149/175b)
       - name: Upload ui_smoke output on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ui-smoke-shots
           path: /tmp/automon-shots
@@ -57,8 +58,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Golden fixtures (JS reference)
@@ -90,12 +91,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Cache export templates
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.local/share/godot/export_templates
           key: godot-web-templates-${{ hashFiles('godot/tools/get_godot.sh') }}
@@ -115,7 +116,7 @@ jobs:
         run: timeout 600 python3 -I godot/tools/web_check.py build/web /tmp/automon-godot-web
       - name: Upload screenshots on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: godot-web-shots
           path: /tmp/automon-godot-web

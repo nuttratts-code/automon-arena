@@ -30,7 +30,7 @@ fi
 # Set 250 daily brief: once per day per PC (stamp in the git dir, never committed) → skill daily-brief.
 gd=$(git rev-parse --git-common-dir 2>/dev/null); today=$(date +%F 2>/dev/null)
 if [ -n "$gd" ] && [ -n "$today" ] && [ "$(cat "$gd/automon-daily" 2>/dev/null)" != "$today" ]; then
-  echo "🌅 DAILY: first chat today ($today) → run skill daily-brief after the Relay, before proposing work"
+  echo "🌅 DAILY: first chat today ($today) → run skill daily-brief after the Relay, before proposing work (PC; cloud session: only if the owner asks — chat-start 5b)"
   echo "$today" > "$gd/automon-daily" 2>/dev/null
 fi
 echo "=== current branch: $(git branch --show-current 2>/dev/null) ==="

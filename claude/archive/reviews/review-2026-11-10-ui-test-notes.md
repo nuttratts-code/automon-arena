@@ -1,4 +1,6 @@
 # UI test notes — set 187 (10 Nov 2026)
+
+**Status: CLOSED set 318 G4-04 — items checked in Godot (plan-godot-migration step 7 ✅ set 202); the live Godot UI list is claude/ui-todo-godot.md.**
 The user tests the game UI (published game v131) and reports issues one by one. Claude only RECORDS them here (no code).
 
 **Set 189 C1 (user, 10 Nov): web UI is frozen — every UI item here (not only animations) is built in Godot, not on the web page.** This file is now the Godot UI list (plan: claude/plan-godot-migration.md step P4/P5). Exception: a bug that makes the game unplayable or crash is still fixed on the web page (skill find-cause; merge gate HARD RULE 3).
