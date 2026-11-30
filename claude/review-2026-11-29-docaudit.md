@@ -119,6 +119,7 @@ Doc-follows-code options change no game values; anything that changes code/value
 - Unread (F1): ui-patterns.md 392–458 · pixel-art-tips.md · ref-idle-timing-size.md · creature-animals.md · ui-todo-godot.md · claude/workflow/ui.md + skills ui-patterns / ui-preview / ui-work (check 4) · build-plan:12 tail · old creature IDs check (set 285).
 
 ## 6. Next chat (set 318 continues)
+**Done 30 Nov (chat 2):** steps 1, 2 (groups M, 1, 4 + [317] items), 4 for groups 1/4 (all DEC = A1, owner B1), 5, 6 → commits a95d717 728a887 cccec4f 17978f0. Group 1/4 leftovers: G4-22 row-cut / status-word cleanup in reviews.md (low, archive rows — skipped) · code-side items → handoff งานรอรวม. M2 = no action (descriptions are < 400 characters; the earlier count was bytes). **Chat 3 (next):** group 2 + group 3 FACT items, their DEC items = A1 already (owner B1; recheck each, stop + ask only if a recheck fails), F1 unread parts of groups 2–3, then this file → DECIDED → archive/reviews + reviews.md row.
 1. Fold in set 319: diff `ccr-11498444-fw2j0b` 381b4baf vs main → check it against the [319?] items above → merge to main (docs only, owner A2 in set 319).
 2. Recheck + apply the FACT items outside [317] files (version +0.1 per changed versioned doc · ripple grep · `ripple:` line).
 3. F1: read the important unread parts (group lists above).
