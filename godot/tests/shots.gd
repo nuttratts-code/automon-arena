@@ -49,6 +49,12 @@ func _initialize() -> void:
 	app.history_file = "user://shots-history.json"
 	app.runcodes_file = "user://shots-runcodes.json"
 	app.prefs_file = "user://shots-prefs.json"
+	if args.has("--late"): # set 325 step 8: only the late-team battle shots (fast re-shoot)
+		await _late_battle()
+		_cleanup()
+		print("SHOTS: done ", tag, " viewport ", ws)
+		quit()
+		return
 	app.start_new_run(4242)
 	await _shot("prep")
 	app.do_buy(0, null)
@@ -267,9 +273,13 @@ func _initialize() -> void:
 	app.screen = "runEnd"
 	app.render()
 	await _shot("runend-won")
+	app.run_end.show_details(true) # set 325 step 8: the details sheet (EndMore) · top and scrolled down
+	await _frames()
+	await _shot("runend-won-details")
 	app.run_end.get_node("Scroll").scroll_vertical = 100000
 	await _shot("runend-won-bottom")
 	app.run_end.get_node("Scroll").scroll_vertical = 0
+	app.run_end.show_details(false)
 	app.clip_ok = false
 	app.copy_run_code()
 	await _frames()
@@ -297,11 +307,51 @@ func _initialize() -> void:
 	app.boot()
 	await _shot("resume")
 	app.P["over"] = false
+	await _late_battle()
+	_cleanup()
+	print("SHOTS: done ", tag, " viewport ", ws)
+	quit()
+
+func _cleanup() -> void:
 	for f in ["shots-save.json", "shots-runlog.json", "shots-replays.json", "shots-history.json", "shots-runlog_prev.json", "shots-replays_prev.json", "shots-runcodes.json", "shots-prefs.json"]:
 		if FileAccess.file_exists("user://" + f):
 			DirAccess.remove_absolute("user://" + f)
-	print("SHOTS: done ", tag, " viewport ", ws)
-	quit()
+
+# set 325 step 8: a late round with a full armour (HL) + burn (PL) team, so the team boards and unit chips show numbers
+# (armour on the bars, burn on the foes) · live details of a tapped unit on both sides
+func _late_battle() -> void:
+	app.zoom_s = 0.0
+	app.start_new_run(4244)
+	var team := [["HL-3", 3.0], ["HL-2", 3.0], ["HL-6", 2.0], ["PL-6", 3.0], ["PL-4", 2.0], ["PL-8", 2.0]]
+	var uid := 500.0
+	for n in team.size():
+		app.P["board"][n / 2][n % 2] = {"uid": uid, "id": team[n][0], "level": team[n][1], "perm": {"hp": 20.0}, "paid": 3.0}
+		uid += 1.0
+	app.P["uid"] = uid
+	app.P["round"] = 12.0
+	app.P["wins"] = 7.0
+	app.screen = "prep"
+	app.render()
+	await _frames()
+	app.set_speed(1, false)
+	app._on_fight()
+	await _frames()
+	app.battle.view.advance(6000.0)
+	await _frames()
+	await _shot("late-battle")
+	for v in app.battle.view.units.values():
+		if v["side"] == 0 and float(v.get("armor", 0.0)) > 0.0:
+			app.battle._on_unit_tapped(v["uid"])
+			break
+	await _shot("late-live-you")
+	for v in app.battle.view.units.values():
+		if v["side"] == 1:
+			app.battle._on_unit_tapped(v["uid"])
+			break
+	await _shot("late-live-foe")
+	app.battle.unpick()
+	app.battle.skip_now()
+	await _frames()
 
 # set 205: the real timed camera move both ways (prep → battle → prep) · prints MOVE CHECK: PASS / FAIL <why>
 func _move_check() -> void:
