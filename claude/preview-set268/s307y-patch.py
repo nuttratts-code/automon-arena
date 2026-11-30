@@ -1,7 +1,7 @@
 # set 307 y (owner, 30 Nov): "fit the tribe icon and the coin to the slot" = the dark name strip on the card top.
 # Picks A1 = 3 levels to compare · B1 = the usual compare sheet. Replaces round x (badge up) when on.
 # Strip = card_frame*.png src rows 18..70 (dark inside), mapped through the 9-slice (m 30, scale fsc).
-# S307FIT (env): 0 / unset = round w2 as is · 1 = icon + coin as tall as the strip · 2 = 1 unit gap · 3 = 2 units gap.
+# S307FIT (env): unset = 1 (owner pick Y1, 30 Nov) · 0 = round w2 as is · 1 = icon + coin as tall as the strip · 2 = 1 unit gap · 3 = 2 units gap.
 # Icon keeps its left edge (3.5 units in), coin keeps its right edge; both centred on the strip; price size follows the coin.
 # Usage: python s307y-patch.py <g286>   (after s307x; backup r43.gd.s307y)
 import sys, os, shutil
@@ -12,7 +12,7 @@ T = "\t"
 reps = [
     (T*1 + 'var bh := roundf(r.size.y * 0.20)\n',
      T*1 + 'var bh := roundf(r.size.y * 0.20)\n'
-     + T*1 + 'var fit307 := int(OS.get_environment("S307FIT")) if OS.get_environment("S307FIT") != "" else 0   # set 307 y: icon + coin fit the name strip\n'
+     + T*1 + 'var fit307 := int(OS.get_environment("S307FIT")) if OS.get_environment("S307FIT") != "" else 1   # set 307 y: icon + coin fit the name strip · owner pick Y1 = 1\n'
      + T*1 + 'var st307 := 18.0 * fsc   # strip top (src row 18, inside the 9-slice top band)\n'
      + T*1 + 'var sb307 := 30.0 * fsc + (70.0 - 30.0) / (364.0 - 60.0) * (r.size.y - 60.0 * fsc)   # strip bottom (src row 70, stretched band)\n'
      + T*1 + 'var sz307 := sb307 - st307 - 2.0 * float(maxi(fit307 - 1, 0))\n'),
