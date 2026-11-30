@@ -1134,8 +1134,8 @@ func test_stage3d() -> String:
 		bad = "one board unit = one sprite in the prep group (got %d)" % app.stage.count("prep")
 	elif app.prep.cells["b_0_0"].find_child("Mon", true, false) != null or app.prep.cells["b_0_0"].find_child("TextureRect", true, false) != null:
 		bad = "a board cell draws nothing of its own (set 212: the sprite + its 3D foot marks are the unit)"
-	elif app.stage.unit("prep", "b_0_0")["spr"].find_child("FootStars", false, false) == null or app.stage.unit("prep", "b_0_0")["spr"].find_child("FootTribe", false, false) == null:
-		bad = "a prep sprite carries its tribe shape + stars at its feet (set 212 note 14)"
+	elif (app.stage.unit("prep", "b_0_0")["spr"].find_child("FootStars", false, false) != null) != app.stage.FLOOR_MARKS:
+		bad = "foot stars + tribe shape follow FLOOR_MARKS (set 325 B1: off = flat ground)"
 	elif app.prep.cells["n_0"].stage_slot.size() != 0:
 		bad = "bench cells stay 2D (no stage slot)"
 	if bad == "":
@@ -1146,8 +1146,8 @@ func test_stage3d() -> String:
 		if app.size.x > 4.0 and c0.get_global_rect().position.distance_to(want.position) > 1.0:
 			bad = "the board cell must sit on its projected slot rect"
 	if bad == "": # set 207 P1: prep pose = only your half; the enemy tiles rise in with the dolly
-		if app.stage.foe_tiles.size() != 12 or app.stage.foe_tiles.any(func(it): return it[0].visible):
-			bad = "at the prep pose the 6 enemy rims + 6 tiles must be hidden (%d)" % app.stage.foe_tiles.size()
+		if app.stage.foe_tiles.size() != (12 if app.stage.FLOOR_MARKS else 6) or app.stage.foe_tiles.any(func(it): return it[0].visible):
+			bad = "at the prep pose the 6 enemy rims (+ 6 tiles when FLOOR_MARKS) must be hidden (%d)" % app.stage.foe_tiles.size()
 		app.stage.set_k(1.0)
 		if bad == "" and app.stage.foe_tiles.any(func(it): return absf(it[0].position.y - float(it[1])) > 0.0001 or it[0].visible == it[0].name.begins_with("Rim")):
 			bad = "at the battle pose the enemy tiles stand in place (their rims stay hidden until a state lights them, set 212 C1)"
@@ -1161,6 +1161,36 @@ func test_stage3d() -> String:
 		elif app.stage.shown != "battle":
 			bad = "the battle screen shows the battle group"
 	app.queue_free()
+	return "ok" if bad == "" else bad
+
+# set 325 (plan-set325 step 2): the code numbers = the r38 arena scene (GameCam + 12 Slots markers); prep lens fits PREP_BAND
+func test_stage_r38() -> String:
+	var ST := load("res://scripts/ui/stage3d.gd")
+	if not ResourceLoader.exists(ST.ARENA):
+		return "the r38 arena scene must exist (%s)" % ST.ARENA
+	var ar: Node3D = (load(ST.ARENA) as PackedScene).instantiate()
+	var bad := ""
+	var gc := ar.get_node_or_null("GameCam") as Camera3D
+	if gc == null:
+		bad = "the arena keeps its GameCam (editor helper)"
+	elif gc.position.distance_to(ST.BATTLE_POS) > 0.001 or absf(gc.fov - ST.FOV) > 0.001 or absf(rad_to_deg(-gc.rotation.x) - ST.PITCH) > 0.01:
+		bad = "GameCam must match BATTLE_POS / FOV / PITCH (%s fov %s pitch %s)" % [str(gc.position), str(gc.fov), str(rad_to_deg(-gc.rotation.x))]
+	for s in 2:
+		for row in 3:
+			for lane in 2:
+				var m := ar.get_node_or_null("Slots/S%d_%d_%d" % [s, row, lane]) as Node3D
+				if bad == "" and (m == null or m.position.distance_to(ST.slot_pos(s, row, lane)) > 0.001):
+					bad = "slot marker S%d_%d_%d must sit on slot_pos" % [s, row, lane]
+	ar.free()
+	if bad == "":
+		var vp := Vector2(854, 480)
+		var pl: Array = ST.prep_lens(vp)
+		var r: Rect2 = ST.rect_of(ST.side_points([0]), Transform3D(ST.cam_basis(), pl[0]), vp, pl[1], pl[2])
+		var tgt := Rect2(ST.PREP_BAND.position * vp, ST.PREP_BAND.size * vp)
+		# the crop is clamped inside the battle view (no card edge, same as the v47 sample), so the half may sit left of the band
+		var fill := absf(r.size.x - tgt.size.x) <= 2.0 or absf(r.size.y - tgt.size.y) <= 2.0
+		if float(pl[1]) < 1.0 or not fill or not Rect2(Vector2.ZERO, vp).encloses(r):
+			bad = "the prep lens must zoom in, fill PREP_BAND on one axis and stay on screen: %s band %s (x%s)" % [str(r), str(tgt), str(pl[1])]
 	return "ok" if bad == "" else bad
 
 # set 212 (note 12 + C1): tile rims hidden at rest, all own-side rims while a unit is dragged, a lit rim always shows

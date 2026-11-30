@@ -13,12 +13,20 @@ const TH := preload("res://scripts/ui/theme.gd")
 const UV := preload("res://scripts/ui/unit_view.gd")
 const SHAPE := preload("res://scripts/ui/shape.gd")
 
-const PITCH := 40.0 # degrees the camera looks down (angle A)
-const FOV := 34.0 # vertical field of view, degrees
-const SPR_H := 1.7 # every unit stands this tall (world units)
+# set 325 (r38 port, plan-set325 step 2): numbers = the r38 arena scene (art/arena_r38/arena_r38.tscn GameCam + Slots markers;
+# test_stage_r38 checks they still match). Pre-325: PITCH 40 · FOV 34 · SPR_H 1.7 · COL_X 1.35/3.35/5.35 · LANE_Z ±1.4.
+const PITCH := 8.5 # degrees the camera looks down (angle A) = GameCam
+const FOV := 19.2 # vertical field of view, degrees = GameCam
+const SPR_H := 2.0 # every unit stands this tall (world units)
 const TILE := 1.8
-const COL_X := [1.35, 3.35, 5.35] # row 0 front … 2 back: distance from the midline
-const LANE_Z := [-1.4, 1.4] # lane 0 = far line (top of the screen), lane 1 = near line
+const COL_X := [1.8, 4.2, 6.6] # row 0 front … 2 back: distance from the midline
+const LANE_Z := [-5.2, 3.2] # lane 0 = far line (top of the screen), lane 1 = near line
+const FAR_SHIFT := 1.2 # the far lane stands this much further from the midline (staggered: nobody hides anybody)
+const ARENA := "res://art/arena_r38/arena_r38.tscn"
+const BATTLE_POS := Vector3(0.0, 6.8, 29.4) # battle pose = GameCam spot (the arena is composed for this one view)
+const PREP_DOLLY := 0.5 # v47 D1 (owner set 324 B1): prep = dolly this share of the way to the full zoom, a lens crop does the rest
+const PREP_BAND := Rect2(0.15, 0.27, 0.70, 0.50) # fractions of the view: your half fills this band in the prep pose (v47 sample)
+const FLOOR_MARKS := false # owner set 325 B1: flat ground — no idle rune rings, foot stars, tribe marks or rarity rings
 
 signal moved # the camera changed: the screens put their cells on the new projected rects
 
@@ -46,7 +54,7 @@ static func key(side: int, row: int, lane: int) -> String:
 	return "%d:%d:%d" % [side, row, lane]
 
 static func slot_pos(side: int, row: int, lane: int) -> Vector3:
-	return Vector3((-1.0 if side == 0 else 1.0) * float(COL_X[row]), 0.0, float(LANE_Z[lane]))
+	return Vector3((-1.0 if side == 0 else 1.0) * (float(COL_X[row]) + (FAR_SHIFT if lane == 0 else 0.0)), 0.0, float(LANE_Z[lane]))
 
 static func cam_basis() -> Basis:
 	return Basis.from_euler(Vector3(deg_to_rad(-PITCH), 0.0, 0.0))
@@ -55,13 +63,15 @@ static func lean() -> Vector3: # a sprite's up direction: leaned back so the qua
 	var p := deg_to_rad(PITCH)
 	return Vector3(0.0, cos(p), -sin(p))
 
-static func project(p: Vector3, xf: Transform3D, size: Vector2) -> Vector2:
+# lens (set 325, v47): ls = zoom of a frustum crop centred on lc (screen point of the plain view) — 1 = no crop
+static func project(p: Vector3, xf: Transform3D, size: Vector2, ls: float = 1.0, lc: Vector2 = Vector2.ZERO) -> Vector2:
 	var q := xf.affine_inverse() * p
 	var z := maxf(0.001, -q.z)
 	var f := 1.0 / tan(deg_to_rad(FOV) / 2.0)
 	var x := q.x / z * f / (size.x / maxf(1.0, size.y))
 	var y := q.y / z * f
-	return Vector2((x + 1.0) / 2.0 * size.x, (1.0 - y) / 2.0 * size.y)
+	var o := Vector2((x + 1.0) / 2.0 * size.x, (1.0 - y) / 2.0 * size.y)
+	return o if absf(ls - 1.0) < 0.000001 else size / 2.0 + (o - lc) * ls
 
 # the tile corners + the head of a unit standing on it: the rect that holds both on screen
 static func slot_points(side: int, row: int, lane: int) -> Array:
@@ -79,11 +89,35 @@ static func side_points(sides: Array) -> Array:
 				out.append_array(slot_points(s, row, lane))
 	return out
 
-static func rect_of(points: Array, xf: Transform3D, size: Vector2) -> Rect2:
-	var r := Rect2(project(points[0], xf, size), Vector2.ZERO)
+static func rect_of(points: Array, xf: Transform3D, size: Vector2, ls: float = 1.0, lc: Vector2 = Vector2.ZERO) -> Rect2:
+	var r := Rect2(project(points[0], xf, size, ls, lc), Vector2.ZERO)
 	for p in points:
-		r = r.expand(project(p, xf, size))
+		r = r.expand(project(p, xf, size, ls, lc))
 	return r
+
+# set 325 (v47 D1): the prep pose = dolly PREP_DOLLY of the way from the battle spot to the full zoom on your half, then a
+# lens crop (frustum offset) so your half fills PREP_BAND. Returns [camera origin, lens zoom, lens centre].
+static func prep_lens(size: Vector2) -> Array:
+	var b := cam_basis()
+	var pts := side_points([0])
+	var tgt := Rect2(PREP_BAND.position * size, PREP_BAND.size * size)
+	var full: Transform3D = fit_pose(pts, tgt, size)
+	var org := BATTLE_POS.lerp(full.origin, PREP_DOLLY)
+	var r := rect_of(pts, Transform3D(b, org), size)
+	if r.size.x < 1.0 or r.size.y < 1.0:
+		return [org, 1.0, size / 2.0]
+	var s := minf(tgt.size.x / r.size.x, tgt.size.y / r.size.y)
+	var c := r.get_center() + (size / 2.0 - tgt.get_center()) / s
+	var hw := size / (2.0 * s)
+	c = Vector2(clampf(c.x, hw.x, size.x - hw.x), clampf(c.y, hw.y, size.y - hw.y)) # the crop stays inside the battle view (no card edge)
+	return [org, s, c]
+
+# lens at the move share amt (1 = full prep crop, 0 = plain battle view): even zoom speed, the centre slides with it
+static func lens_at(amt: float, s_full: float, c_full: Vector2, size: Vector2) -> Array:
+	if amt <= 0.0001 or absf(s_full - 1.0) < 0.000001:
+		return [1.0, size / 2.0]
+	var s := pow(s_full, amt)
+	return [s, size / 2.0 + (c_full - size / 2.0) * ((1.0 - 1.0 / s) / (1.0 - 1.0 / s_full))]
 
 # a camera with the fixed angle placed so the points just fit inside target (centred): dolly + slide, no turning
 static func fit_pose(points: Array, target: Rect2, size: Vector2) -> Transform3D:
@@ -196,7 +230,8 @@ const RING_W := 0.09
 var scene_loaded := false
 
 func _floor(dark: bool) -> void:
-	scene_loaded = _scene(dark)
+	arena_loaded = _arena()
+	scene_loaded = arena_loaded or _scene(dark)
 	if not scene_loaded:
 		_code_floor(dark)
 	rim_idle = Color("#4fd0ff") if dark else Color("#5bd3e6")
@@ -205,8 +240,10 @@ func _floor(dark: bool) -> void:
 			for lane in 2:
 				var c := slot_pos(s, row, lane)
 				var rk := key(s, row, lane)
-				# the carved rune ring that always shows (owner B1: round rings like the target picture)
-				var t1 := _ring(RING_R, RING_W, c + Vector3(0, 0.04, 0), _mat(rim_idle.darkened(0.25), 0.55 if dark else 0.35), "Tile" + rk.replace(":", "_"))
+				# the carved rune ring that always shows (owner B1: round rings like the target picture) — off since set 325 B1
+				var t1: MeshInstance3D = null
+				if FLOOR_MARKS:
+					t1 = _ring(RING_R, RING_W, c + Vector3(0, 0.04, 0), _mat(rim_idle.darkened(0.25), 0.55 if dark else 0.35), "Tile" + rk.replace(":", "_"))
 				# the lit ring: shows while dragging or when a state lights the slot (tint)
 				var rm := _mat(rim_idle, 0.25)
 				var r1 := _ring(RING_R + 0.05, RING_W * 2.0, c + Vector3(0, 0.05, 0), rm, "Rim" + rk.replace(":", "_"))
@@ -216,7 +253,8 @@ func _floor(dark: bool) -> void:
 				r1.visible = false
 				if s == 1:
 					foe_tiles.append([r1, r1.position.y])
-					foe_tiles.append([t1, t1.position.y])
+					if t1 != null:
+						foe_tiles.append([t1, t1.position.y])
 	if not scene_loaded: # the scene's plaza picture has its own midline
 		_box(Vector3(0.08, 0.04, 5.2), Vector3(0, 0.02, 0), _mat(Color("#cfc3a8") if dark else Color("#efe6d0"), 0.1), "Mid")
 
@@ -235,6 +273,55 @@ func _ring(r: float, w: float, at: Vector3, m: Material, nm: String) -> MeshInst
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	return mi
+
+# set 325 (plan-set325 step 2): the r38 arena (baked sample scene, owner AI art). Env + Sun come from the scene; the picture
+# cards that rode on GameCam move to the world at the battle spot (owner set 239: FF way, fixed in the world); GameCam,
+# Guides and Slots are editor helpers (Slots = the same numbers as COL_X/LANE_Z/FAR_SHIFT, test_stage_r38 checks).
+var arena: Node3D = null
+var arena_loaded := false
+var arena_post := {} # the HD-2D screen pass values baked in the scene (meta "post") — app.gd hands them to the pass
+
+func _arena() -> bool:
+	if not ResourceLoader.exists(ARENA):
+		return false
+	var ps: Variant = ResourceLoader.load(ARENA)
+	if not (ps is PackedScene):
+		return false
+	var ar: Node3D = (ps as PackedScene).instantiate()
+	ar.name = "Arena"
+	arena = ar
+	arena_post = ar.get_meta("post", {})
+	var en := ar.get_node_or_null("Env") as WorldEnvironment
+	if en != null:
+		env_node.environment = en.environment
+		ar.remove_child(en)
+		en.free()
+	var bs := ar.get_node_or_null("Sun") as DirectionalLight3D
+	if bs != null:
+		for pr in ["transform", "light_color", "light_energy", "light_indirect_energy", "shadow_enabled"]:
+			sun.set(pr, bs.get(pr))
+		ar.remove_child(bs)
+		bs.free()
+	var gc := ar.get_node_or_null("GameCam") as Camera3D
+	if gc != null: # the arena root sits at the origin: card transform in the world = GameCam pose * local
+		var gx := Transform3D(cam_basis(), BATTLE_POS)
+		for ch in gc.get_children():
+			if ch is Node3D:
+				var g: Transform3D = gx * (ch as Node3D).transform
+				gc.remove_child(ch)
+				ar.add_child(ch)
+				(ch as Node3D).transform = g
+		ar.remove_child(gc)
+		gc.free()
+	for nm in ["Guides", "Slots"]:
+		var n := ar.get_node_or_null(nm) as Node3D
+		if n != null:
+			n.visible = false
+	var s2 := ar.get_node_or_null("MatteS2") as Node3D # owner set 239: one picture card (S3) carries everything, no S2
+	if s2 != null:
+		s2.visible = false
+	add_child(ar)
+	return true
 
 func _scene(dark: bool) -> bool:
 	if not ResourceLoader.exists(SCENE):
@@ -310,16 +397,40 @@ func refit(size: Vector2, prep_target: Variant, battle_target: Variant) -> void:
 	if size.x < 4.0 or size.y < 4.0:
 		return
 	vp = size
-	if prep_target is Rect2:
-		pose_prep = fit_pose(side_points([0]), prep_target, size)
-	if battle_target is Rect2:
-		pose_battle = fit_pose(side_points([0, 1]), battle_target, size)
+	# set 325: fixed r38 views — battle = the GameCam spot, prep = v47 D1 (dolly + lens crop on PREP_BAND); the app's
+	# field rects (prep_target / battle_target) no longer move the camera (the arena is painted for this one view)
+	pose_battle = Transform3D(cam_basis(), BATTLE_POS)
+	var pl := prep_lens(size)
+	pose_prep = Transform3D(cam_basis(), pl[0])
+	lens_full_s = pl[1]
+	lens_full_c = pl[2]
 	set_k(k)
+
+var lens_full_s := 1.0 # prep crop zoom (k = 0)
+var lens_full_c := Vector2(427, 240)
+
+func lens_now() -> Array: # [zoom, centre] at the current k
+	return lens_at(1.0 - k, lens_full_s, lens_full_c, vp)
+
+func _apply_lens() -> void:
+	if cam == null:
+		return
+	var l := lens_now()
+	var s: float = l[0]
+	if absf(s - 1.0) < 0.000001:
+		cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+		return
+	var c: Vector2 = l[1]
+	var hh := 2.0 * cam.near * tan(deg_to_rad(cam.fov) / 2.0)
+	cam.projection = Camera3D.PROJECTION_FRUSTUM
+	cam.size = hh / s
+	cam.frustum_offset = Vector2((c.x / vp.x - 0.5) * hh * vp.x / vp.y, -(c.y / vp.y - 0.5) * hh)
 
 func set_k(v: float) -> void:
 	k = clampf(v, 0.0, 1.0)
 	if cam != null:
 		cam.transform = lerp_pose(pose_prep, pose_battle, k)
+		_apply_lens()
 	_foe_rise()
 	moved.emit()
 
@@ -340,11 +451,13 @@ func pose() -> Transform3D:
 # the screen rect (app canvas space) of a slot at the current camera — trimmed to 84 % of its width so the labels
 # of neighbouring tiles keep a gap (the fit still uses the full points)
 func slot_rect(side: int, row: int, lane: int) -> Rect2:
-	var r := rect_of(slot_points(side, row, lane), pose(), vp)
+	var l := lens_now()
+	var r := rect_of(slot_points(side, row, lane), pose(), vp, l[0], l[1])
 	return r.grow_individual(-r.size.x * 0.08, 0.0, -r.size.x * 0.08, 0.0)
 
 func on_screen(p: Vector3) -> Vector2:
-	return project(p, pose(), vp)
+	var l := lens_now()
+	return project(p, pose(), vp, l[0], l[1])
 
 # ---------- floor marks ----------
 func tint(side: int, row: int, lane: int, col: Variant) -> void:
@@ -525,7 +638,7 @@ func add_unit(group: String, u: Dictionary) -> void:
 	add_child(sh)
 	var ring: MeshInstance3D = null
 	var rt := UV.rarity_token(c)
-	if rt != "": # rarity = a thin coloured ring on the tile around the feet (it was a 2D ring before set 206)
+	if rt != "" and FLOOR_MARKS: # rarity = a thin coloured ring on the tile around the feet (it was a 2D ring before set 206)
 		ring = MeshInstance3D.new()
 		var tm := TorusMesh.new()
 		tm.inner_radius = 0.62
@@ -536,7 +649,7 @@ func add_unit(group: String, u: Dictionary) -> void:
 		ring.position = feet + Vector3(0, 0.07, 0)
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(ring)
-	if u.has("level") and not big: # set 212 (notes 14/16/18): tribe shape + stars at the feet, children of the sprite (depth-tested)
+	if u.has("level") and not big and FLOOR_MARKS: # set 212 (notes 14/16/18): tribe shape + stars at the feet, children of the sprite (depth-tested)
 		foot_marks(s, c, int(u["level"]), tall)
 	var vis := shown == group
 	s.visible = vis
