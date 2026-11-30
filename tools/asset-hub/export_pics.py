@@ -4,6 +4,9 @@
 # facing comes from godot/data/unit_shadows.json "mirror" = the hub export, applied at run time).
 # usage (repo root): python -I tools/asset-hub/export_pics.py [<hub folder, default art/hub>] [<out, default godot/data/units>]
 # Prints "export_pics: n pictures (hub rev R)". Writes only <ID>.png files whose bytes changed; removes none.
+# Set 325 (r38 port, owner C1): also the arena picture per character -> godot/data/units_stage/<ID>.png + units_stage.json:
+# the starred form-1 idle frames sheet (else the newest), else the used still UNCROPPED — the exact picture the hub shadow
+# feet + team size were set on (so the game can apply them). json = {v, units: {ID: {n, ms, pingpong, fw, fh}}} (n 1 = still).
 import io
 import json
 import os
@@ -28,6 +31,53 @@ def used_pic(it, form=1):
         cuts = [r for r in rs if r.get("slot") == "cut" and r.get("from") == still.get("id")]
         return cuts[-1] if cuts else still
     return rs[-1] if rs else None
+
+
+def used_frames(it, form=1):
+    rs = [r for r in it.get("rounds", []) if r.get("slot") == "frames" and not r.get("archived") and (r.get("form") or 1) == form and (r.get("move") or "idle") == "idle"]
+    rs.sort(key=lambda r: str(r.get("t") or ""))
+    st = [r for r in rs if r.get("star")]
+    return st[-1] if st else (rs[-1] if rs else None)
+
+
+def _write(dst, im):
+    buf = io.BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    if not os.path.exists(dst) or open(dst, "rb").read() != buf.getvalue():
+        open(dst, "wb").write(buf.getvalue())
+
+
+def export_stage(hub, d, out_dir, out_json):
+    os.makedirs(out_dir, exist_ok=True)
+    meta = {}
+    for cid, it in sorted(d.get("items", {}).items()):
+        if it.get("kind") != "character" or not ID_RE.match(cid):
+            continue
+        fr = used_frames(it, 1)
+        r = fr or used_pic(it, 1)
+        if r is None:
+            continue
+        f = str(r.get("file") or "")
+        if not FILE_RE.match(f):
+            print("WARN", cid, "bad file path", f)
+            continue
+        im = Image.open(os.path.join(hub, "files", f[len("hub/"):])).convert("RGBA")
+        m = {"n": 1, "ms": 150, "pingpong": False, "fw": im.width, "fh": im.height}
+        if fr is not None:
+            fm = fr.get("meta") or {}
+            n = int(fm.get("n") or 1)
+            fw, fh = int(fm.get("fw") or 0), int(fm.get("fh") or 0)
+            if n < 1 or n > 64 or fw <= 0 or fh <= 0 or int(fm.get("rows") or 1) != 1 or fw * n > im.width or fh > im.height:
+                print("WARN", cid, "frames meta does not fit the sheet", fm)
+                continue
+            im = im.crop((0, 0, fw * n, fh))
+            m = {"n": n, "ms": int(min(2000, max(20, int(fm.get("ms") or 150)))), "pingpong": bool(fm.get("pingpong")), "fw": fw, "fh": fh}
+        _write(os.path.join(out_dir, cid + ".png"), im)
+        meta[cid] = m
+    body = json.dumps({"v": 1, "note": "tools/asset-hub/export_pics.py (set 325): arena picture per character = starred idle sheet (one row, n frames of fw x fh) or the uncropped still (n 1)", "units": meta}, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+    if not os.path.exists(out_json) or open(out_json, encoding="utf-8").read() != body:
+        open(out_json, "w", encoding="utf-8", newline="\n").write(body)
+    print("export_pics: %d arena pictures (%d idle sheets)" % (len(meta), sum(1 for v in meta.values() if v["n"] > 1)))
 
 
 def main():
@@ -58,6 +108,8 @@ def main():
             open(dst, "wb").write(buf.getvalue())
         n += 1
     print("export_pics: %d pictures (hub rev %s)" % (n, d.get("rev")))
+    gd = os.path.dirname(os.path.normpath(out))  # godot/data
+    export_stage(hub, d, os.path.join(gd, "units_stage"), os.path.join(gd, "units_stage.json"))
 
 
 if __name__ == "__main__":

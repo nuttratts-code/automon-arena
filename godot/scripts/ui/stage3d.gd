@@ -24,6 +24,7 @@ const LANE_Z := [-5.2, 3.2] # lane 0 = far line (top of the screen), lane 1 = ne
 const FAR_SHIFT := 1.2 # the far lane stands this much further from the midline (staggered: nobody hides anybody)
 const ARENA := "res://art/arena_r38/arena_r38.tscn"
 const ArenaFx := preload("res://scripts/ui/arena_fx.gd")
+const UNIT_SHADOW := "res://art/arena_r38/shader/s239_unitshadow.gdshader"
 const BATTLE_POS := Vector3(0.0, 6.8, 29.4) # battle pose = GameCam spot (the arena is composed for this one view)
 const PREP_DOLLY := 0.5 # v47 D1 (owner set 324 B1): prep = dolly this share of the way to the full zoom, a lens crop does the rest
 const PREP_BAND := Rect2(0.15, 0.27, 0.70, 0.50) # fractions of the view: your half fills this band in the prep pose (v47 sample)
@@ -512,7 +513,19 @@ func _rim_show(rk: String) -> void:
 # oval = one blob under the feet (tile units) · feet = the picture point that stands on the slot (fraction, y down),
 # applied only when the unit texture has the size the owner set it on · cast = sun-shadow numbers for the r38 port.
 const SHADOW_FILE := "res://data/unit_shadows.json"
-const SHADOW_DEF := {"feet": Vector2(0.5, 1.0), "size": Vector2i.ZERO, "dx": 0.0, "dy": 0.0, "w": 0.8, "h": 0.45, "a": 0.0, "len": 1.0, "str": 0.5}
+const SHADOW_DEF := {"feet": Vector2(0.5, 1.0), "size": Vector2i.ZERO, "dx": 0.0, "dy": 0.0, "w": 0.8, "h": 0.45, "a": 0.0, "len": 1.0, "str": 0.5, "ox": 0.0, "oy": 0.0, "blur": 0.3, "mirror": false, "k": 0.0}
+# set 325 step 4 (owner C1, look = the set 239 sample v44 + s268 hub feet): arena pictures = data/units_stage (export_pics.py:
+# starred idle sheet or the uncropped still = the picture the hub feet + size were set on) · size: hub team k = screen px per
+# picture px at the battle camera when the view is 1061 px tall · sun shadow = the sprite silhouette cast on the ground.
+const STAGE_PICS := "res://data/units_stage/%s.png"
+const STAGE_META := "res://data/units_stage.json"
+const K_VIEW_H := 1061.0
+const USHADOW := Vector3(0.5, 1.4, 0.15) # sample USHADOW: strength (x hub str / 0.5), max length (x unit height), lift
+const LIT := Color(0.97, 0.96, 0.93) # sample: sprites a touch warm-dim under the sun
+const IDLE_HOLD := 3.0 # art-style V2.9 (set 298 C2): the first frame of an idle loop shows 3 x ms
+static var _stage_meta := {}
+static var _sun_ground := Vector2.ZERO # hub "sun" = ground direction [x, z] the cast shadow goes
+static var _sil := {} # cid -> frame-1 texture (shadow silhouette)
 static var _shadows := {}
 static var _shadow_lift := 0.065
 static var _shadows_loaded := false
@@ -529,11 +542,18 @@ static func load_shadows(d: Variant = null) -> void: # d = parsed JSON (tests pa
 	if not (d is Dictionary) or not (d.get("units") is Dictionary):
 		return
 	_shadow_lift = _fnum(d.get("lift"), 0.0, 0.5, 0.065)
+	var sg: Variant = d.get("sun")
+	_sun_ground = Vector2(_fnum(sg[0], -1.0, 1.0, 0.0), _fnum(sg[1], -1.0, 1.0, 0.0)) if sg is Array and sg.size() == 2 else Vector2.ZERO
+	var sc: Dictionary = d.get("scale") if d.get("scale") is Dictionary else {}
 	for id in d["units"]:
 		var u: Variant = d["units"][id]
 		if not (id is String) or id.length() > 40 or not (u is Dictionary):
 			continue
 		var s := SHADOW_DEF.duplicate()
+		s["mirror"] = u.get("mirror") == true
+		var kv: Variant = sc.get(id)
+		if kv is Dictionary:
+			s["k"] = _fnum(kv.get("k"), 0.0, 32.0, 0.0)
 		var f: Variant = u.get("feet")
 		if f is Array and f.size() == 2:
 			s["feet"] = Vector2(_fnum(f[0], 0.0, 1.0, 0.5), _fnum(f[1], 0.0, 1.0, 1.0))
@@ -551,6 +571,9 @@ static func load_shadows(d: Variant = null) -> void: # d = parsed JSON (tests pa
 		if c is Dictionary:
 			s["len"] = _fnum(c.get("len"), 0.0, 2.0, 1.0)
 			s["str"] = _fnum(c.get("str"), 0.0, 1.0, 0.5)
+			s["ox"] = _fnum(c.get("ox"), -2.0, 2.0, 0.0)
+			s["oy"] = _fnum(c.get("oy"), -2.0, 2.0, 0.0)
+			s["blur"] = _fnum(c.get("blur"), 0.0, 2.0, 0.3)
 		_shadows[id] = s
 
 static func unit_shadow(id: String) -> Dictionary:
@@ -566,6 +589,45 @@ static func feet_shift(s: Dictionary, tex_size: Vector2i, tall: float, flip: boo
 	var f: Vector2 = s["feet"]
 	var x := (0.5 - f.x) * wide * (-1.0 if flip else 1.0)
 	return Vector3(x, 0, 0) - lean() * ((1.0 - f.y) * tall)
+
+static func stage_meta(id: String) -> Dictionary: # {n, ms, pingpong, fw, fh} of data/units_stage/<id>.png, {} = none
+	if not _stage_meta.has("_loaded"):
+		_stage_meta = {"_loaded": true}
+		var d: Variant = TH._json(STAGE_META)
+		if d is Dictionary and d.get("units") is Dictionary:
+			for k in d["units"]:
+				var m: Variant = d["units"][k]
+				if k is String and k.length() <= 40 and m is Dictionary:
+					_stage_meta[k] = {"n": int(_fnum(m.get("n"), 1.0, 64.0, 1.0)), "ms": _fnum(m.get("ms"), 20.0, 2000.0, 150.0), "pingpong": m.get("pingpong") == true, "fw": int(_fnum(m.get("fw"), 1.0, 1024.0, 1.0)), "fh": int(_fnum(m.get("fh"), 1.0, 1024.0, 1.0))}
+	return _stage_meta.get(id, {})
+
+static func wpp() -> float: # world size of one screen px at the board centre in the battle view, 1061 px tall
+	var d0 := (Vector3.ZERO - BATTLE_POS).dot(-cam_basis().z)
+	return 2.0 * d0 * tan(deg_to_rad(FOV) / 2.0) / K_VIEW_H
+
+# idle frame at time t (s): hub order 1..n (ping-pong 1..n..2), first frame held IDLE_HOLD x ms (same as the hub players)
+static func idle_frame(n: int, ms: float, pingpong: bool, t: float) -> int:
+	if n <= 1:
+		return 0
+	var seq: Array = range(n)
+	if pingpong and n > 2:
+		seq += range(n - 2, 0, -1)
+	var step := ms / 1000.0
+	var total := step * (float(seq.size()) - 1.0 + IDLE_HOLD)
+	var x := fposmod(t, total) - step * IDLE_HOLD
+	if x < 0.0:
+		return 0
+	return int(seq[mini(seq.size() - 1, 1 + int(floor(x / step)))])
+
+static func sun_dir(sun_node: DirectionalLight3D) -> Array: # [ground direction (unit, xz), reach (ground per height)]
+	var sd := Vector3(0.55, -0.72, -0.42).normalized()
+	if sun_node != null:
+		sd = -sun_node.transform.basis.z
+	var g := Vector3(sd.x, 0.0, sd.z)
+	var reach := g.length() / maxf(0.15, -sd.y)
+	if _sun_ground.length() > 0.01: # the hub's shared sun direction wins (it was set on the r38 arena)
+		g = Vector3(_sun_ground.x, 0.0, _sun_ground.y)
+	return [g.normalized(), reach]
 
 static func blob_tex() -> Texture2D:
 	var g := Gradient.new()
@@ -615,23 +677,43 @@ func add_unit(group: String, u: Dictionary) -> void:
 	if u.get("at") is Vector3:
 		feet = u["at"]
 	var tall := SPR_H * (1.5 if big else 1.0)
-	var tex := TH.art("unit", str(c.get("id")))
+	var cid := str(c.get("id"))
+	var us := unit_shadow(cid) # set 240: per-creature feet + oval from the asset hub
+	var sm9 := stage_meta(cid)
+	var tex: Texture2D = null
+	var fsize := Vector2i.ZERO # one frame of the picture
+	if not sm9.is_empty() and ResourceLoader.exists(STAGE_PICS % cid):
+		tex = load(STAGE_PICS % cid)
+		fsize = Vector2i(int(sm9["fw"]), int(sm9["fh"]))
+		if tex != null and (tex.get_width() != fsize.x * int(sm9["n"]) or tex.get_height() != fsize.y):
+			tex = null # sheet and meta disagree: fall back
+	if tex == null:
+		sm9 = {}
+		fsize = Vector2i.ZERO
+		tex = TH.art("unit", cid)
 	if tex == null:
 		var sp: Array = TH.TRIBE_SHAPE.get(c.get("tribe"), ["square", "mute"])
 		tex = shape_tex(TH.c(sp[1]))
 	var s := Sprite3D.new()
 	s.name = "U%s" % str(u["id"])
 	s.texture = tex
-	s.pixel_size = tall / float(maxi(1, tex.get_height()))
+	if fsize == Vector2i.ZERO:
+		fsize = Vector2i(tex.get_width(), tex.get_height())
+	if int(sm9.get("n", 1)) > 1:
+		s.hframes = int(sm9["n"])
+	s.pixel_size = tall / float(maxi(1, fsize.y))
+	if not sm9.is_empty() and float(us["k"]) > 0.0: # hub team size: k screen px per picture px in the battle view
+		s.pixel_size = wpp() * float(us["k"]) * (1.5 if big else 1.0)
+		tall = s.pixel_size * float(fsize.y)
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	s.shaded = false
 	s.double_sided = true
-	s.flip_h = side == 1 # the sprites face right (art-style §2): the enemy turns to face you
+	s.flip_h = (side == 1) != bool(us["mirror"]) # the sprites face right (art-style §2): the enemy turns to face you · hub flip
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	s.rotation = Vector3(deg_to_rad(-PITCH), 0, 0)
-	var us := unit_shadow(str(c.get("id"))) # set 240: per-creature feet + oval from the asset hub
-	var home := feet + lean() * (tall / 2.0) + Vector3(0, 0.05, 0) + feet_shift(us, Vector2i(tex.get_width(), tex.get_height()), tall, side == 1)
+	s.modulate = LIT
+	var home := feet + lean() * (tall / 2.0) + Vector3(0, 0.05, 0) + feet_shift(us, fsize, tall, s.flip_h)
 	s.position = home
 	add_child(s)
 	var sh := MeshInstance3D.new()
@@ -648,6 +730,8 @@ func add_unit(group: String, u: Dictionary) -> void:
 	var odx := float(us["dx"]) * TILE * (-1.0 if side == 1 else 1.0) # the enemy faces the other way: mirror the oval offset
 	sh.position = feet + Vector3(odx, _shadow_lift, float(us["dy"]) * TILE)
 	add_child(sh)
+	if arena_loaded and not sm9.is_empty():
+		_sun_shadow(sh, s, cid, us, fsize, feet)
 	var ring: MeshInstance3D = null
 	var rt := UV.rarity_token(c)
 	if rt != "" and FLOOR_MARKS: # rarity = a thin coloured ring on the tile around the feet (it was a 2D ring before set 206)
@@ -668,7 +752,62 @@ func add_unit(group: String, u: Dictionary) -> void:
 	sh.visible = vis
 	if ring != null:
 		ring.visible = vis
-	groups[group][u["id"]] = {"spr": s, "shadow": sh, "ring": ring, "home": home, "side": side}
+	groups[group][u["id"]] = {"spr": s, "shadow": sh, "ring": ring, "home": home, "side": side, "cid": cid}
+	if s.hframes > 1:
+		s.set_meta("idle", [int(sm9["n"]), float(sm9["ms"]), bool(sm9["pingpong"]), float(absi(hash(str(u["id"]))) % 1000) / 1000.0 * 1.2])
+
+# the unit's silhouette laid on the ground away from the sun (sample v44, s239_unitshadow): child of the blob, follows it
+func _sun_shadow(blob: MeshInstance3D, s: Sprite3D, cid: String, us: Dictionary, fsize: Vector2i, feet: Vector3) -> void:
+	if not _sil.has(cid):
+		var t: Texture2D = s.texture
+		if s.hframes > 1:
+			var im := t.get_image()
+			if im == null:
+				return
+			if im.is_compressed():
+				im.decompress()
+			t = ImageTexture.create_from_image(im.get_region(Rect2i(0, 0, fsize.x, fsize.y)))
+		_sil[cid] = t
+	var stex: Texture2D = _sil[cid]
+	var tall := float(fsize.y) * s.pixel_size
+	var wide := float(fsize.x) * s.pixel_size
+	var sdr: Array = sun_dir(sun)
+	var g2: Vector3 = sdr[0]
+	var f: Vector2 = us["feet"]
+	var mi := MeshInstance3D.new()
+	mi.name = "SunShadow"
+	var q := QuadMesh.new()
+	q.size = Vector2(1.0, 1.0)
+	mi.mesh = q
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.extra_cull_margin = 8.0
+	var m := ShaderMaterial.new()
+	m.shader = load(UNIT_SHADOW)
+	m.set_shader_parameter("tex", stex)
+	m.set_shader_parameter("flip", 1.0 if s.flip_h else 0.0)
+	m.set_shader_parameter("feet_v", f.y)
+	m.set_shader_parameter("feet_u", f.x)
+	m.set_shader_parameter("blur_px", float(us["blur"]) * 0.12 * float(fsize.y))
+	m.set_shader_parameter("tex_px", Vector2(fsize))
+	m.set_shader_parameter("width", wide)
+	m.set_shader_parameter("strength", USHADOW.x * float(us["str"]) / 0.5)
+	m.set_shader_parameter("dir", g2 * tall * f.y * minf(float(sdr[1]), USHADOW.y) * float(us["len"]))
+	mi.material_override = m
+	var at := feet + Vector3(float(us["ox"]) * TILE * (-1.0 if s.flip_h else 1.0), USHADOW.z, float(us["oy"]) * TILE)
+	mi.position = at - blob.position # the blob carries the hub oval offset; the cast starts at the feet
+	blob.add_child(mi)
+
+var _clock := 0.0
+func _process(delta: float) -> void: # idle frames of the units on show
+	if not is_visible_in_tree():
+		return
+	_clock += delta
+	var g: Dictionary = groups.get(shown, {})
+	for id in g.keys():
+		var s: Sprite3D = g[id]["spr"]
+		if is_instance_valid(s) and s.has_meta("idle"):
+			var a: Array = s.get_meta("idle")
+			s.frame = idle_frame(int(a[0]), float(a[1]), bool(a[2]), _clock + float(a[3]))
 
 # set 212 foot marks (prep units pass "level"; battle units do not — they show HP bars): tribe shape (main tribe, dark outline)
 # then gold stars, centred under the sprite at its feet. They are children of the sprite and depth-tested, so a unit standing
@@ -768,13 +907,13 @@ func set_down(group: String, id: Variant, down: bool) -> void:
 	if v == null:
 		return
 	# alpha-cut sprites vanish below half alpha: a fallen unit is darkened instead of faded
-	v["spr"].modulate = Color(0.32, 0.32, 0.36) if down else Color.WHITE
+	v["spr"].modulate = Color(0.32, 0.32, 0.36) if down else LIT
 	v["shadow"].visible = not down and shown == group
 
 func shade(group: String, id: Variant, dim: bool) -> void: # tribe highlight: the other units step back
 	var v: Variant = unit(group, id)
 	if v != null:
-		v["spr"].modulate = Color(0.45, 0.45, 0.5) if dim else Color.WHITE
+		v["spr"].modulate = Color(0.45, 0.45, 0.5) if dim else LIT
 
 # a short step toward the target and back (the 2D card lunges with it)
 func lunge(group: String, id: Variant, to_id: Variant, sec: float) -> void:
@@ -797,8 +936,8 @@ func flash(group: String, id: Variant) -> void: # a skill fired
 	if v == null or not is_inside_tree():
 		return
 	var s: Sprite3D = v["spr"]
-	if s.modulate != Color.WHITE:
+	if s.modulate != LIT:
 		return
 	var tw := s.create_tween()
 	tw.tween_property(s, "modulate", Color(1.6, 1.6, 1.3), 0.08)
-	tw.tween_property(s, "modulate", Color.WHITE, 0.25)
+	tw.tween_property(s, "modulate", LIT, 0.25)

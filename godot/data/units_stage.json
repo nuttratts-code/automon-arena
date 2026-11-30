@@ -1,0 +1,342 @@
+{
+ "note": "tools/asset-hub/export_pics.py (set 325): arena picture per character = starred idle sheet (one row, n frames of fw x fh) or the uncropped still (n 1)",
+ "units": {
+  "HL-1": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "HL-2": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "HL-3": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "HL-4": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "HL-5": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "HL-6": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "HL-7": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "HL-8": {
+   "fh": 64,
+   "fw": 64,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PL-1": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "PL-2": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PL-3": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "PL-4": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PL-5": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PL-6": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PL-7": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PL-8": {
+   "fh": 64,
+   "fw": 64,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PT-1": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "PT-2": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "PT-3": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PT-4": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PT-5": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PT-6": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PT-7": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "PT-8": {
+   "fh": 64,
+   "fw": 64,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "SF-1": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "SF-2": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "SF-3": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "SF-4": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "SF-5": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "SF-6": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "SF-7": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "SF-8": {
+   "fh": 64,
+   "fw": 64,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WN-1": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "WN-2": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "WN-3": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WN-4": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WN-5": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WN-6": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WN-7": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WN-8": {
+   "fh": 64,
+   "fw": 64,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WY-1": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "WY-2": {
+   "fh": 62,
+   "fw": 72,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false
+  },
+  "WY-3": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WY-4": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WY-5": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WY-6": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WY-7": {
+   "fh": 48,
+   "fw": 48,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "WY-8": {
+   "fh": 64,
+   "fw": 64,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  }
+ },
+ "v": 1
+}

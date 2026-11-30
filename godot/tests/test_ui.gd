@@ -949,7 +949,7 @@ func test_drag_one_hover() -> String:
 	var data := {"ref": from}
 	prep.drag_started(from)
 	var spr: Variant = app.stage.unit("prep", "b_0_0")
-	if spr == null or spr["spr"].modulate == Color.WHITE:
+	if spr == null or spr["spr"].modulate == load("res://scripts/ui/stage3d.gd").LIT:
 		bad = "the picked-up unit's sprite must dim while dragging"
 	var a: Control = prep.cells["b_1_0"]
 	var b: Control = prep.cells["b_2_1"]
@@ -966,7 +966,7 @@ func test_drag_one_hover() -> String:
 		if b.drop_ok:
 			bad = "leaving the cell (pointer elsewhere) must clear its drop ok"
 	prep.drag_ended()
-	if bad == "" and spr != null and spr["spr"].modulate != Color.WHITE:
+	if bad == "" and spr != null and spr["spr"].modulate != load("res://scripts/ui/stage3d.gd").LIT:
 		bad = "a cancelled drag must undim the sprite"
 	for k in prep.cells:
 		if bad == "" and prep.cells[k].drop_ok:
@@ -1191,6 +1191,40 @@ func test_stage_r38() -> String:
 		var fill := absf(r.size.x - tgt.size.x) <= 2.0 or absf(r.size.y - tgt.size.y) <= 2.0
 		if float(pl[1]) < 1.0 or not fill or not Rect2(Vector2.ZERO, vp).encloses(r):
 			bad = "the prep lens must zoom in, fill PREP_BAND on one axis and stay on screen: %s band %s (x%s)" % [str(r), str(tgt), str(pl[1])]
+	return "ok" if bad == "" else bad
+
+# set 325 step 4 (owner C1 + hub rule set 268): arena units use the hub picture, size k, flip, feet, idle order + first-frame hold
+func test_stage_hub_units() -> String:
+	var ST := load("res://scripts/ui/stage3d.gd")
+	# idle order: 8 frames x 150 ms, frame 1 held 3 x ms; ping-pong 1..n..2
+	var seq := []
+	for i in 12:
+		seq.append(ST.idle_frame(8, 150.0, false, 0.001 + 0.15 * i))
+	if seq != [0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 0, 0]:
+		return "idle order with the first-frame hold: %s" % str(seq)
+	var pp := []
+	for i in 9:
+		pp.append(ST.idle_frame(4, 100.0, true, 0.001 + 0.1 * i))
+	if pp != [0, 0, 0, 1, 2, 3, 2, 1, 0]:
+		return "ping-pong order: %s" % str(pp)
+	var st: Node3D = ST.new()
+	st.build()
+	var bad := ""
+	for cid in ["HL-1", "HL-3"]:
+		var m: Dictionary = ST.stage_meta(cid)
+		var us: Dictionary = ST.unit_shadow(cid)
+		if m.is_empty() or float(us["k"]) <= 0.0:
+			bad = "%s needs an arena picture + hub size (units_stage.json / unit_shadows.json scale)" % cid
+			break
+		st.add_unit("battle", {"id": cid, "side": 1, "row": 0, "lane": 0, "c": {"id": cid, "tribe": ""}})
+		var s: Sprite3D = st.unit("battle", cid)["spr"]
+		if s.hframes != int(m["n"]) or absf(s.pixel_size - ST.wpp() * float(us["k"])) > 0.000001:
+			bad = "%s: frames %d (want %d) pixel %f (want %f)" % [cid, s.hframes, int(m["n"]), s.pixel_size, ST.wpp() * float(us["k"])]
+		elif s.flip_h != (true != bool(us["mirror"])):
+			bad = "%s: the enemy faces left unless the hub flip is on" % cid
+		elif st.arena_loaded and st.unit("battle", cid)["shadow"].get_node_or_null("SunShadow") == null:
+			bad = "%s: a sun shadow must lie under the unit on the r38 arena" % cid
+	st.free()
 	return "ok" if bad == "" else bad
 
 # set 212 (note 12 + C1): tile rims hidden at rest, all own-side rims while a unit is dragged, a lit rim always shows
