@@ -15,6 +15,12 @@ const Cell := preload("res://scripts/ui/slot_cell.gd")
 const Card := preload("res://scripts/ui/unit_card.gd")
 const ARENA := preload("res://scripts/ui/arena.gd")
 const ST3D := preload("res://scripts/ui/stage3d.gd")
+const SHOP_CARD := preload("res://scenes/shop_card.tscn") # set 323: shop card (frames, picture, coins, pills) — layout lives in the scene
+const SOCKET := preload("res://scenes/bench_socket.tscn") # set 323: bench socket
+const TRIBE_ROW := preload("res://scenes/tribe_row.tscn") # set 323: one row of the tribe column
+const TRIBE_DIV := preload("res://scenes/tribe_divider.tscn") # set 323: line between reached / not reached tribes
+const ODDS_ITEM := preload("res://scenes/odds_item.tscn") # set 323: gem + % of one rarity on the Lv tag
+const GREY := preload("res://data/ui_shop/grey.gdshader")
 
 signal fight
 signal open_runes
@@ -37,6 +43,7 @@ var _sel_mt := {} # 7f2: merge targets of the unit / shop card whose card is ope
 var hud_title: Label
 var chip_hearts: Label
 var chip_gold: Label
+var chip_wins: Label # set 323: trophy + wins in the round box
 var next_gold: Label # set 213 (C)
 var btn_runes: Button
 var btn_hi: Button
@@ -47,7 +54,7 @@ var msg_label: Label
 var board_grid: Control # set 206: plain holder, cells placed by place_cells()
 var col_labels: Array = []
 var tribe_btn: Button # set 212 (notes 2/11): row of round tribe chips (shape + count/next step) at the field's top-left; tap = tribe popup
-var tribe_chips: GridContainer # one row; 3 columns at the field's top-right on a short window (_fit_bench)
+var tribe_chips: GridContainer # set 323: one column of tribe rows (scenes/tribe_row.tscn)
 var bench_row: BoxContainer # set 212 (notes 1/10/19): a vertical list of 5 rows
 var dock: PanelContainer
 var shop_row: HBoxContainer
@@ -55,6 +62,10 @@ var sell_hint: PanelContainer # set 213 (C)
 var sell_text: Label
 var _lay: Control # the layout root (safe-area insets go on it)
 var btn_reroll: Button
+var reroll_coin: Control # set 323: coin before the reroll price (hidden while rerolls are free)
+var btn_lock: Button # set 323 (sample r36h B1): lock / unlock the whole shop
+var lock_icon: TextureRect
+var odds_lv: Label
 var reroll_t: Label
 var odds_btn: Button # set 207 P4: shop odds line (rarity dot + %), tap = shop popup (user C1)
 var odds_row: HBoxContainer
@@ -81,8 +92,10 @@ func setup(a: Control) -> void:
 		var ps: Variant = load(LAYOUT)
 		if ps is PackedScene:
 			lay = (ps as PackedScene).instantiate() as Control
-	if lay == null:
-		lay = build_layout()
+	if lay == null: # set 323 (owner A1): the scene is the only layout; a missing scene = empty screen with stand-ins (tests catch it)
+		push_error("prep: " + LAYOUT + " missing")
+		lay = Control.new()
+		lay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(lay)
 	_lay = lay
 	_style_tree(lay)
@@ -141,15 +154,6 @@ static func glass_btn(b: Button) -> void:
 		TH.ledge(s, st == "pressed") # set 213 (H1): a plate on the table like the Fight button (hard ledge, never a soft shadow)
 		b.add_theme_stylebox_override(st, s)
 
-static func _lbl(text: String, px: int, ink: String, fkey: String = "body") -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", px)
-	l.set_meta("ink", ink)
-	if fkey != "body":
-		l.set_meta("font", fkey)
-	return l
-
 func _style_tree(n: Node) -> void:
 	if n is Control:
 		var c := n as Control
@@ -181,283 +185,6 @@ func _apply_sty(c: Control, sty: String) -> void:
 	elif sty == "floor_label" and not c.has_theme_stylebox_override("normal"):
 		c.add_theme_stylebox_override("normal", TH.box(glass(TH.c("panel")), Color(0, 0, 0, 0), 6, 0, 6, 0))
 
-# ---------- the default layout (also what tools/make_prep_layout.gd saves as the scene) ----------
-# Root = free canvas: Top (top bar + message line) · Field (the window onto the 3D board + tribe column) · Tray (bench + shop).
-# set 208 (user B1): the blocks AND their parts are free boxes (plain Control, no auto rows) — the owner drags any part in the
-# Godot editor. Anchors keep each part glued to its edge (left parts left, right parts right, wide parts stretch with the window).
-# Only lists the code fills stay auto rows: HudButtons (buttons that hide/show), Bench / Shop cells, TribeList, the insides of a chip / reroll.
-func build_layout() -> Control:
-	var root := Control.new()
-	root.name = "Layout"
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var top := Control.new()
-	top.name = "Top"
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	top.offset_left = EDGE_X # set 213 (A1): outer margin 8 → 16 sides / 12 top+bottom (+ phone safe area on the root, _apply_safe)
-	top.offset_right = -EDGE_X
-	top.offset_top = EDGE_Y
-	top.offset_bottom = EDGE_Y + 40 + 5 + 24
-	_build_hud(top)
-	var msg := _build_msg()
-	_place(msg, 0, 1, 0, 0, 45, 69)
-	top.add_child(msg)
-	root.add_child(top)
-	var f := _build_field()
-	f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	f.offset_left = EDGE_X
-	f.offset_right = -EDGE_X
-	f.offset_top = FIELD_TOP # set 212 (note 6): bigger arena — the field starts under the top bar (the message line floats over it)
-	f.offset_bottom = -(EDGE_Y + TRAY_H - FIELD_INTO_TRAY)
-	root.add_child(f)
-	var tray := _build_tray()
-	tray.name = "Tray"
-	tray.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	tray.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	tray.offset_left = EDGE_X
-	tray.offset_right = -EDGE_X
-	tray.offset_bottom = -EDGE_Y
-	tray.offset_top = -(EDGE_Y + TRAY_H)
-	root.add_child(tray)
-	return root
-
-func _chip(nm: String, bg: String, ink: String, art: String) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.name = nm
-	p.set_meta("sty", "chip:" + bg)
-	var h := HBoxContainer.new()
-	h.name = "Row"
-	h.add_theme_constant_override("separation", 6)
-	var ic := TextureRect.new()
-	ic.name = "Icon"
-	ic.set_meta("art", "ui/" + art)
-	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ic.custom_minimum_size = Vector2(20, 20)
-	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(ic)
-	var l := _lbl("0", 20, ink, "display")
-	l.name = "Value"
-	h.add_child(l)
-	p.add_child(h)
-	return p
-
-func _hudbtn(text: String, nm: String) -> Button:
-	var b := Button.new()
-	b.name = nm
-	b.text = text
-	b.custom_minimum_size = Vector2(0, 36)
-	b.set_meta("sty", "glass_btn")
-	return b
-
-# set 208: a free box at fixed edges · anchors al/ar (0 = left edge, 1 = right edge) + offsets, top/bottom from the block's top
-static func _place(c: Control, al: float, ar: float, ol: float, orr: float, ot: float, ob: float) -> void:
-	c.layout_mode = 1
-	c.anchor_left = al
-	c.anchor_right = ar
-	c.anchor_top = 0.0
-	c.anchor_bottom = 0.0
-	c.offset_left = ol
-	c.offset_right = orr
-	c.offset_top = ot
-	c.offset_bottom = ob
-
-# set 208: top bar parts sit free in Top: title · hearts · gold on the left, the button group glued to the right
-func _build_hud(top: Control) -> void:
-	var t := _lbl("", 14, "ink", "display")
-	t.name = "HudTitle"
-	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	t.clip_text = true
-	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_place(t, 0, 0, 0, 170, 0, 40)
-	top.add_child(t)
-	var hp := _chip("ChipHearts", "heart-bg", "heart-ink", "heart")
-	_place(hp, 0, 0, 178, 248, 2, 38)
-	top.add_child(hp)
-	var gd := _chip("ChipGold", "gold-bg", "gold-ink", "gold")
-	var ng := _lbl("", 14, "gold-ink") # set 213 (C): base income of the next round; the chip's tooltip says the rest
-	ng.name = "NextGold"
-	ng.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	gd.get_node("Row").add_child(ng)
-	_place(gd, 0, 0, 256, 384, 2, 38)
-	top.add_child(gd)
-	var h := HBoxContainer.new() # buttons hide / show by state, so this one group keeps its auto row (drag the group)
-	h.name = "HudButtons"
-	h.alignment = BoxContainer.ALIGNMENT_END
-	h.add_theme_constant_override("separation", 8)
-	_place(h, 1, 1, -360, 0, 2, 38)
-	h.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	top.add_child(h)
-	var hb := _hudbtn("", "HiBar")
-	hb.visible = false
-	h.add_child(hb)
-	h.add_child(_hudbtn("", "RuneBtn"))
-	var rp := _hudbtn("", "ReplayBtn")
-	rp.visible = false
-	h.add_child(rp)
-	h.add_child(_hudbtn("", "DiffBtn"))
-	var lg := _hudbtn("?", "LegendBtn")
-	lg.custom_minimum_size.x = 36
-	h.add_child(lg)
-	var mb := _hudbtn("⋯", "MenuBtn")
-	mb.custom_minimum_size.x = 36
-	h.add_child(mb)
-
-func _build_msg() -> Control:
-	var bar := PanelContainer.new()
-	bar.name = "MsgBar"
-	bar.custom_minimum_size.y = 24
-	var l := _lbl("", 13, "ink")
-	l.name = "Msg"
-	l.clip_text = true
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bar.add_child(l)
-	return bar
-
-# set 206: the field is a window onto the 3D arena (app.stage): no box, the board cells sit on the camera's projected slot rects
-func _build_field() -> Control:
-	var f := Control.new()
-	f.name = "Field"
-	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var b := Control.new()
-	b.name = "Board"
-	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	f.add_child(b)
-	# set 207 P6: column labels lie on the near tiles' front edge, shown only while a unit is dragged (text editable in the scene)
-	for t in [["ColBack", "col_back"], ["ColMid", "col_mid"], ["ColFront", "col_front"]]:
-		var l := _lbl(TH.ui_text(t[1]), 13, "ink", "body_b")
-		l.name = t[0]
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.set_meta("sty", "floor_label")
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.visible = false
-		b.add_child(l)
-	# set 212 (notes 2/11): tribe chips in a row at the field's top-left, 12 px under its top edge = shape in a round chip +
-	# count/next step under it (yellow = step reached) · only tribes on the team · tap = tribe popup (no box: the chips are the look)
-	var tb := Button.new()
-	tb.name = "TribeRow"
-	tb.flat = true
-	tb.focus_mode = Control.FOCUS_NONE
-	tb.tooltip_text = TH.ui_text("tribe")
-	_place(tb, 0, 0, 0, 40, 12, 12 + TRIBE_ROW_H)
-	var tl := GridContainer.new()
-	tl.name = "TribeChips"
-	tl.columns = 99
-	tl.add_theme_constant_override("h_separation", 6)
-	tl.add_theme_constant_override("v_separation", 4)
-	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tb.add_child(tl)
-	f.add_child(tb)
-	return f
-
-# set 207: P7/E1 no bench label or count · P3/B1 reroll = icon + price / "ฟรี n" · P4/C1 odds line, tap = shop popup · P5/D2 fight = title only
-# set 208 (user B1): every part is a free box in the Tray block (the bench / shop cells inside stay auto rows)
-# set 212 (set 208 notes): bench = a 5-row list on the left, reaching up beside the arena (the owner's set 208 box) · shop cards
-# fixed width, centred (dock ±282) and taller (dock top 40) · odds line centred above them · reroll bottom-left · fight bottom-right
-func _build_tray() -> Control:
-	var rows := Control.new()
-	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var y2 := TRAY_H - SHOP_H # top of reroll / fight
-	var bench := VBoxContainer.new()
-	bench.name = "Bench"
-	bench.add_theme_constant_override("separation", 4)
-	_place(bench, 0, 0, 0, BENCH_W, BENCH_TOP, BENCH_BOTTOM)
-	rows.add_child(bench)
-	var ob := Button.new()
-	ob.name = "ShopOdds"
-	ob.flat = true
-	ob.custom_minimum_size.y = ODDS_H
-	ob.tooltip_text = TH.ui_text("odds")
-	var orow := HBoxContainer.new()
-	orow.name = "OddsRow"
-	orow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	orow.alignment = BoxContainer.ALIGNMENT_CENTER
-	orow.add_theme_constant_override("separation", 10)
-	orow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ob.add_child(orow)
-	_place(ob, 0.5, 0.5, -170, 170, DOCK_TOP - ODDS_H + 4, DOCK_TOP)
-	rows.add_child(ob)
-	var rr := Button.new()
-	rr.name = "Reroll"
-	rr.tooltip_text = TH.ui_text("reroll")
-	rr.set_meta("sty", "glass_btn")
-	var rv := VBoxContainer.new()
-	rv.name = "Col"
-	rv.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	rv.alignment = BoxContainer.ALIGNMENT_CENTER
-	rv.add_theme_constant_override("separation", 2)
-	rv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ic := SHAPE.make("reroll", "ink", 26)
-	ic.name = "RerollIcon"
-	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	rv.add_child(ic)
-	var rt := _lbl("", 14, "gold-ink", "display")
-	rt.name = "RerollCost"
-	rt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rv.add_child(rt)
-	rr.add_child(rv)
-	_place(rr, 0, 0, 0, FIGHT_W, y2, y2 + SHOP_H) # set 213: reroll as wide as Fight → the centred shop row has equal gaps
-	rows.add_child(rr)
-	var dk := PanelContainer.new()
-	dk.name = "Dock"
-	var shop := HBoxContainer.new()
-	shop.name = "Shop"
-	shop.alignment = BoxContainer.ALIGNMENT_CENTER
-	shop.add_theme_constant_override("separation", 6)
-	dk.add_child(shop)
-	var sh := PanelContainer.new() # set 213 (C): "drop here to sell +N", shown only while an own unit is dragged
-	sh.name = "SellHint"
-	sh.visible = false
-	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sh.set_meta("sty", "sell_hint")
-	var sl := _lbl("", 16, "bad", "display")
-	sl.name = "SellText"
-	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	sh.add_child(sl)
-	dk.add_child(sh)
-	_place(dk, 0.5, 0.5, -DOCK_HALF, DOCK_HALF, DOCK_TOP, TRAY_H)
-	rows.add_child(dk)
-	var fb := Button.new()
-	fb.name = "Fight"
-	fb.set_meta("sty", "primary")
-	var ft := _lbl("", 18, "on-accent", "display")
-	ft.name = "FightTitle"
-	ft.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ft.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ft.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	ft.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ft.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fb.add_child(ft)
-	_place(fb, 1, 1, -FIGHT_W, 0, y2, y2 + SHOP_H)
-	fb.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	rows.add_child(fb)
-	return rows
-
-const TRAY_H := 138.0 # Tray block height (reroll / fight row = its bottom SHOP_H)
-const SHOP_H := 76.0
-const FIGHT_W := 96.0 # reroll + fight width (set 213)
-const ODDS_H := 32.0 # ≥ 24 px on the smallest phone (667×375 shows it at 0.78×)
-const EDGE_X := 16.0 # set 213 (A1): outer margin, sides
-const EDGE_Y := 12.0 # set 213 (A1): outer margin, top + bottom
-const FIELD_TOP := 48.0
-const FIELD_INTO_TRAY := -2.0 # set 213: the field ends 2 above the Tray (was 6 into it)
-const BENCH_W := 150.0
-const BENCH_TOP := -212.0 # bench box (Tray coordinates) = the owner's set 208 box: 5 rows of ~45 beside the arena
-const BENCH_BOTTOM := 32.0 # set 213: 5 rows need ~241 → the old box (236) spilled row 5 onto the first shop card
-const BENCH_PX := 42.0 # bench picture = shop picture (note 19)
-const SHOP_W := 104.0 # fixed shop card width (note 4)
-const SHOP_PX := 42.0
-const DOCK_HALF := 282.0 # dock = ±282 around the centre (5 cards + gaps)
-const DOCK_TOP := 40.0 # note 15: taller cards (room for the stats row)
-const TRIBE_ROW_H := 52.0
-const LOCK_TAP := 32.0 # padlock tap zone on a shop card (≥ 24 px at 667×375 = 0.78×)
-
 # ---------- bind: find each part by name; a part the owner deleted gets a stand-in that is never shown ----------
 var _spare: Array = [] # stand-ins (not in the tree; freed with the screen)
 
@@ -477,6 +204,7 @@ func _bind(lay: Control) -> void:
 	board_grid = _part(lay, "Board", "Control")
 	hud_title = _part(lay, "HudTitle", "Label")
 	chip_hearts = _part(_part(lay, "ChipHearts", "Control"), "Value", "Label")
+	chip_wins = _part(_part(lay, "ChipWins", "Control"), "Value", "Label")
 	chip_gold = _part(_part(lay, "ChipGold", "Control"), "Value", "Label")
 	next_gold = _part(_part(lay, "ChipGold", "Control"), "NextGold", "Label")
 	btn_hi = _part(lay, "HiBar", "Button")
@@ -494,6 +222,10 @@ func _bind(lay: Control) -> void:
 	odds_row = _part(lay, "OddsRow", "HBoxContainer")
 	btn_reroll = _part(lay, "Reroll", "Button")
 	reroll_t = _part(lay, "RerollCost", "Label")
+	reroll_coin = _part(btn_reroll, "Coin", "TextureRect")
+	btn_lock = _part(lay, "Lock", "Button")
+	lock_icon = _part(btn_lock, "LockIcon", "TextureRect")
+	odds_lv = _part(lay, "OddsLv", "Label")
 	dock = _part(lay, "Dock", "PanelContainer")
 	shop_row = _part(lay, "Shop", "HBoxContainer")
 	sell_hint = _part(lay, "SellHint", "PanelContainer")
@@ -523,6 +255,7 @@ func _bind(lay: Control) -> void:
 	tribe_btn.pressed.connect(func() -> void: open_tribes.emit())
 	odds_btn.pressed.connect(func() -> void: app.open_shop_pop())
 	btn_reroll.pressed.connect(func() -> void: app.do_reroll())
+	btn_lock.pressed.connect(_lock_all)
 	btn_fight.pressed.connect(func() -> void: fight.emit())
 	_msg_style(false)
 	msg_label.visible = false
@@ -546,7 +279,7 @@ func _bind(lay: Control) -> void:
 		bench_row.add_child(c)
 	for i in int(R.RULES()["shop"]["slots"]):
 		var c := _new_cell({"at": "shop", "i": float(i)})
-		c.custom_minimum_size.x = SHOP_W
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL # set 323: card width = Dock width / slots (the scene decides)
 		c.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		shop_row.add_child(c)
 
@@ -562,40 +295,11 @@ func _apply_safe() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and bench_row != null:
-		_fit_bench.call_deferred()
 		_apply_safe()
 	if what == NOTIFICATION_PREDELETE:
 		for s in _spare:
 			if is_instance_valid(s) and s.get_parent() == null:
 				s.free()
-
-# set 212: a short window (400-high base, app._on_resize) leaves less height than the owner's tall bench box needs, so the bench
-# would run into the tribe chip row → the chip row moves to the field's top-right (the strip beside the centred board mirrors
-# the bench) as a 3-column grid; a taller window puts it back where the scene has it. The row's box counts even while hidden.
-const SHORT_COLS := 3
-func _fit_bench() -> void:
-	if bench_row == null or tribe_btn == null or not bench_row.is_inside_tree() or not tribe_btn.is_inside_tree():
-		return
-	if not tribe_btn.has_meta("own"):
-		tribe_btn.set_meta("own", [tribe_btn.anchor_left, tribe_btn.anchor_right, tribe_btn.offset_left, tribe_btn.offset_right, tribe_btn.offset_top, tribe_btn.offset_bottom])
-	var own: Array = tribe_btn.get_meta("own")
-	tribe_btn.anchor_left = own[0]
-	tribe_btn.anchor_right = own[1]
-	tribe_btn.offset_left = own[2]
-	tribe_btn.offset_right = own[3]
-	tribe_btn.offset_top = own[4]
-	tribe_btn.offset_bottom = own[5] # the scene's box decides (content may be shorter / longer)
-	tribe_chips.columns = 99
-	var t := tribe_btn.get_global_rect()
-	var b := bench_row.get_global_rect()
-	if t.position.x < b.end.x and t.end.x > b.position.x and b.position.y < t.end.y + 2.0 and b.end.y > t.position.y:
-		tribe_chips.columns = SHORT_COLS
-		var w := maxf(tribe_chips.get_combined_minimum_size().x, 30.0)
-		tribe_btn.anchor_left = 1.0
-		tribe_btn.anchor_right = 1.0
-		tribe_btn.offset_left = -w
-		tribe_btn.offset_right = 0.0
-		tribe_btn.offset_bottom = tribe_btn.offset_top + maxf(30.0, tribe_chips.get_combined_minimum_size().y)
 
 # room the board leaves on BOTH sides (app.board_targets; set 212 note 6: the board stays centred) = clear of the bench when the
 # bench reaches up beside the field at its left edge · by position, not content: the board must not jump when a unit is bought
@@ -619,43 +323,40 @@ static func next_step(n: float) -> float:
 			return float(x)
 	return float(ts[-1])
 
+# set 323 (sample set 321 C2): one column down the screen's left edge — reached tribes first (gold count), a gold divider, then
+# the rest (grey coin). Rows / divider = scenes/tribe_row.tscn + tribe_divider.tscn; the column box follows its rows.
 func _fill_tribe_row(counts: Dictionary, steps: Dictionary, have: Array) -> void:
 	for ch in tribe_chips.get_children():
 		tribe_chips.remove_child(ch)
 		ch.queue_free()
 	tribe_btn.visible = not have.is_empty()
-	for t in have:
-		var col := VBoxContainer.new()
-		col.name = "T_" + str(t)
-		col.add_theme_constant_override("separation", 1)
-		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var sp: Array = TH.TRIBE_SHAPE.get(t, ["square", "mute"])
-		var ring := PanelContainer.new()
-		ring.custom_minimum_size = Vector2(30, 30)
-		ring.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ring.add_theme_stylebox_override("panel", TH.box(Color(TH.c("panel"), GLASS), TH.c(sp[1]), 15, 2, 0, 0, false))
-		var sh := SHAPE.make(sp[0], sp[1], 16)
-		sh.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		sh.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		ring.add_child(sh)
-		col.add_child(ring)
-		var on := float(steps.get(t, 0)) > 0.0
-		var l := TH.label("%s/%s" % [_n(counts[t]), _n(next_step(float(counts[t])))], 13, "ink", "body_b")
-		l.name = "Count"
-		l.add_theme_color_override("font_color", STEP_ON if on else STEP_OFF)
-		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-		l.add_theme_constant_override("outline_size", 4)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_child(l)
-		tribe_chips.add_child(col)
+	tribe_chips.columns = 1
+	var on_l := have.filter(func(t): return float(steps.get(t, 0)) > 0.0)
+	var off_l := have.filter(func(t): return float(steps.get(t, 0)) <= 0.0)
+	for li in 2:
+		if li == 1 and not on_l.is_empty() and not off_l.is_empty():
+			tribe_chips.add_child(TRIBE_DIV.instantiate())
+		for t in (on_l if li == 0 else off_l):
+			var on := li == 0
+			var row: Control = TRIBE_ROW.instantiate()
+			row.name = "R_" + str(t)
+			tribe_chips.add_child(row)
+			var k: String = (load("res://scripts/ui/shop_card.gd") as GDScript).TRIBE_FILE.get(t, "steel")
+			var coin := row.get_node("Row/Coin") as TextureRect
+			coin.texture = load("res://data/ui_shop/badge_coin_%s.png" % k)
+			(row.get_node("Row/Coin/Glyph") as TextureRect).texture = load("res://data/ui_shop/glyph_%s.png" % k)
+			var n := row.get_node("Row/Count") as Label
+			n.text = _n(counts[t])
+			if not on:
+				var mt := ShaderMaterial.new()
+				mt.shader = GREY
+				coin.material = mt
+				(row.get_node("Row/Coin/Glyph") as TextureRect).self_modulate = Color(0.72, 0.72, 0.74)
+				(row.get_node("Frame") as NineFrame).tint = Color(0.8, 0.8, 0.8)
+				n.theme_type_variation = &"TribeCountOff"
 	tribe_chips.reset_size()
 	var want := tribe_chips.get_combined_minimum_size()
 	tribe_btn.size = Vector2(maxf(want.x, 30.0), maxf(30.0, want.y))
-	if tribe_btn.anchor_left == 1.0: # short window: keep the grid glued to the right edge
-		tribe_btn.offset_left = -tribe_btn.size.x
-		tribe_btn.offset_right = 0.0
 
 # set 206: every board cell on its projected slot rect (called whenever the camera moves or the field resizes)
 func place_cells() -> void:
@@ -682,26 +383,25 @@ func _show_col_labels(on: bool) -> void:
 	for l in col_labels:
 		l.visible = on
 
+const ODDS_VAR := {"mute": "OddsMute", "r-unc": "OddsUnc", "r-rare": "OddsRare", "r-epic": "OddsEpic", "r-legend": "OddsLegend"}
 const RAR_TOK := {"ธรรมดา": "mute", "ไม่ธรรมดา": "r-unc", "หายาก": "r-rare", "หายากมาก": "r-epic", "ตำนาน": "r-legend"}
 
-func _fill_odds(lv: float) -> void:
+func _fill_odds(lv: float) -> void: # set 323 (sample r36h E1 + set 307): "Lv.n | ◆% ◆% …" every rarity, 0 % too
+	odds_lv.text = "Lv.%d" % int(lv)
 	for ch in odds_row.get_children():
-		odds_row.remove_child(ch)
-		ch.queue_free()
+		if ch.name.begins_with("Odds_"):
+			odds_row.remove_child(ch)
+			ch.queue_free()
 	var odds := SH.odds_at(lv)
 	for r in odds:
-		if float(odds[r]) <= 0.0:
-			continue
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 3)
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var dot := SHAPE.make("circle", RAR_TOK.get(r, "mute"), 10)
-		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(dot)
-		var l := TH.label(_n(odds[r]) + "%", 13, RAR_TOK.get(r, "mute"), "body_b")
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		h.add_child(l)
-		odds_row.add_child(h)
+		var tok: String = RAR_TOK.get(r, "mute")
+		var it: Control = ODDS_ITEM.instantiate()
+		it.name = "Odds_" + tok
+		odds_row.add_child(it)
+		(it.get_node("Gem") as TextureRect).texture = load("res://data/ui_shop/gem_%s.png" % tok)
+		var l := it.get_node("Pct") as Label
+		l.text = _n(odds[r]) + "%"
+		l.theme_type_variation = StringName(ODDS_VAR.get(tok, "OddsMute"))
 
 func _build_menu() -> void:
 	menu = PanelContainer.new()
@@ -1086,12 +786,13 @@ func render() -> void:
 				_sel_mt[_key(t)] = true
 	var S: Dictionary = R.RULES()["shop"]
 	var rb: Variant = app.run_boss_at()
-	hud_title.text = TH.ui_text("round_boss" if rb != null else "round", {"n": _n(st["round"])}) + " · " + (TH.ui_text("wins_extra", {"w": _n(st["wins"])}) if bool(st["extra"]) else TH.ui_text("wins", {"w": _n(st["wins"]), "t": _n(S["winsToFinish"])}))
+	hud_title.text = TH.ui_text("round_boss" if rb != null else "round", {"n": _n(st["round"])}) # set 323: round · trophy wins · heart hearts
+	chip_wins.text = _n(st["wins"]) if bool(st["extra"]) else "%s/%s" % [_n(st["wins"]), _n(S["winsToFinish"])]
 	chip_hearts.text = _n(st["hearts"])
 	chip_gold.text = _n(st["gold"])
 	var inc := _n(SH.base_income_at(float(st["round"]) + 1.0))
 	next_gold.text = TH.ui_text("g_next_gold", {"g": inc})
-	var gchip := chip_gold.get_parent().get_parent() as Control
+	var gchip := chip_gold.get_parent() as Control
 	if gchip != null:
 		gchip.tooltip_text = TH.ui_text("g_next_gold_tip", {"g": inc, "b": _n(S["winBonus"])})
 	# set 212: tribe chip row (shape + count/next step, reached = yellow) · rune button: count + warning when a held rune does nothing
@@ -1117,6 +818,8 @@ func render() -> void:
 	# shop tray (set 207 P3/B1 · P4/C1)
 	var free: float = float(st["rn"]["free"])
 	reroll_t.text = TH.ui_text("g_reroll_free", {"n": _n(free)}) if free > 0.0 else _n(S["rerollCost"])
+	reroll_coin.visible = free <= 0.0
+	_lock_look() # set 323 (note 300 bug): the padlock follows the shop on every render, not only on press
 	btn_reroll.disabled = (free <= 0.0 and float(st["gold"]) < float(S["rerollCost"])) or bool(st["over"])
 	_fill_odds(SH.shop_lv_of(st))
 	for i in st["shop"].size():
@@ -1131,6 +834,7 @@ func render() -> void:
 	fight_t.text = TH.ui_text("fight_confirm") if app.confirm_empty or app.confirm_runes else TH.ui_text("fight_boss") if rb != null else TH.ui_text("fight")
 	btn_fight.disabled = bool(st["over"])
 	btn_fight.modulate = Color(1, 1, 1, 0.7) if entries.is_empty() else Color.WHITE
+	btn_lock.disabled = bool(st["over"])
 	if card.visible:
 		_refresh_card()
 
@@ -1142,7 +846,16 @@ func _clear(cell: Control) -> void:
 # board cell = no drawing of its own (set 212 note 14: tribe + stars are 3D marks at the unit's feet, stage3d) · bench row =
 # picture 42 left (no badge, no stars) · name, under it tribe shapes (main first) left + stars right (notes 1/10/19) · no "+ถาวร" (note 13)
 func _fill_unit(cell: Control, ref: Dictionary) -> void:
-	_clear(cell)
+	var sock: Control = null
+	if ref["at"] == "bench": # set 323: every bench cell holds a socket (scenes/bench_socket.tscn): "+" when empty, picture + stars when filled
+		sock = cell.get_node_or_null("BenchSocket")
+		if sock == null:
+			sock = SOCKET.instantiate()
+			cell.add_child(sock)
+	for ch in cell.get_children():
+		if ch != sock:
+			cell.remove_child(ch)
+			ch.queue_free()
 	var u: Variant = unit_at(ref)
 	cell.picked = sel != null and u != null and sel.has("uid") and float(sel["uid"]) == float(u["uid"])
 	cell.mergeable = _sel_mt.has(_key(ref))
@@ -1153,35 +866,10 @@ func _fill_unit(cell: Control, ref: Dictionary) -> void:
 		ts.append_array(c0["extraTribes"])
 		cell.hi = 1 if ts.has(hi_tribe) else -1
 	cell.look(u != null)
+	if sock != null:
+		_fill_socket(sock, u)
 	if u == null:
 		return
-	var c: Dictionary = app.cm[u["id"]]
-	if ref["at"] == "bench":
-		var h := HBoxContainer.new()
-		h.name = "BenchRow"
-		h.add_theme_constant_override("separation", 12)
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		h.offset_left = 3
-		h.offset_right = -6
-		var mon := UV.make(c, 0, BENCH_PX, false)
-		mon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(mon)
-		var col := VBoxContainer.new()
-		col.alignment = BoxContainer.ALIGNMENT_CENTER
-		col.add_theme_constant_override("separation", 0)
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var nm := TH.label(str(c["name"]), 13, "ink")
-		nm.name = "Name"
-		nm.clip_text = true # long names end in "…" (full name on the card)
-		nm.set_meta("trim_ok", true) # tests/shots.gd audit: agreed trim (set 208 notes "Open")
-		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_child(nm)
-		col.add_child(UV.tribes_stars(c, int(u["level"]), 11.0, true))
-		h.add_child(col)
-		cell.add_child(h)
 	var ov := Control.new()
 	ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1196,6 +884,26 @@ func _fill_unit(cell: Control, ref: Dictionary) -> void:
 		rm.offset_right = -3
 		rm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ov.add_child(rm)
+
+func _fill_socket(sock: Control, u: Variant) -> void:
+	var empty := u == null
+	sock.get_node("PlusH").visible = empty
+	sock.get_node("PlusV").visible = empty
+	var pic := sock.get_node("Pic") as PicBox
+	pic.visible = not empty
+	var lv := sock.get_node("Level") as HBoxContainer
+	lv.visible = not empty
+	for ch in lv.get_children():
+		lv.remove_child(ch)
+		ch.queue_free()
+	if empty:
+		return
+	var SC: GDScript = load("res://scripts/ui/shop_card.gd")
+	pic.texture = SC.unit_pic(str(u["id"]))
+	pic.flip_h = SC.mirror_of(str(u["id"]))
+	var stl := UV.stars(int(u["level"]), 9)
+	stl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lv.add_child(stl)
 
 # set 206: the board units as sprites on the stage (group "prep"), dimmed like their cells when a tribe is highlighted
 func _stage_units() -> void:
@@ -1216,21 +924,34 @@ func _stage_units() -> void:
 # set 207 P9 (user G2) → set 212 (notes 4/15/17): fixed card, nothing moves with state — tribe shapes stacked on the left (main
 # first) · picture 42 (no badge) · padlock top-right (gold closed = locked, grey open; tap = lock / unlock) · stats row (level-1
 # attack · HP · cooldown) · name bottom-left · price bottom-right. Own a copy → yellowish card · buying it completes a star-up → "อัปดาว" top centre.
+# set 323 (sample set 321 eq11, owner C1): the painted card of scenes/shop_card.tscn — tribe body, rarity frame, hub picture,
+# tribe coins, name, coin + price (red when you cannot pay), stat pills. A sold slot shows "ขายแล้ว". States (locked, picked,
+# merge target, drop) = a coloured ring from slot_cell.look(). Buying it completes a star-up → "อัปดาว" on the top edge.
 func _fill_shop(cell: Control, i: int) -> void:
-	_clear(cell)
+	var cn: Control = cell.get_node_or_null("ShopCard")
+	if cn == null:
+		cn = SHOP_CARD.instantiate()
+		cell.add_child(cn)
+	for ch in cell.get_children():
+		if ch != cn:
+			cell.remove_child(ch)
+			ch.queue_free()
 	var s: Dictionary = P()["shop"][i]
 	var id: Variant = s.get("id")
 	cell.picked = sel != null and sel.has("at") and int(sel["i"]) == i and sel.get("id") == id and id != null
 	cell.hi = 0
 	cell.owned = false
 	if id == null:
+		cn.visible = false
 		cell.look(false, true)
 		var l := TH.label(TH.ui_text("sold"), 13, "mute")
+		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(l)
 		return
+	cn.visible = true
 	var c: Dictionary = app.cm[id]
 	var locked := bool(s.get("locked", false))
 	var cant := float(c["price"]) > float(P()["gold"])
@@ -1239,73 +960,41 @@ func _fill_shop(cell: Control, i: int) -> void:
 	var ready := lv1 > 0 and float(lv1) >= merge_need(id) - 1.0
 	cell.owned = mine.size() > 0
 	cell.look(true, true, locked, cant)
-	var v := VBoxContainer.new()
-	v.name = "ShopCard"
-	v.add_theme_constant_override("separation", 1)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var top := HBoxContainer.new()
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tr := VBoxContainer.new()
-	tr.name = "Tribes"
-	tr.add_theme_constant_override("separation", 3)
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ts := [c["tribe"]]
-	ts.append_array(c["extraTribes"])
-	for t in ts:
-		var sp: Array = TH.TRIBE_SHAPE.get(t, ["square", "mute"])
-		tr.add_child(SHAPE.make(sp[0], sp[1], 12))
-	top.add_child(tr)
-	var mon := UV.make(c, 0, SHOP_PX, false)
-	mon.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
-	top.add_child(mon)
-	var pad := Control.new() # keeps the picture centred against the tribe column (the padlock sits over this corner)
-	pad.custom_minimum_size = Vector2(12, 0)
-	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_child(pad)
-	v.add_child(top)
-	var gap := Control.new()
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(gap)
-	v.add_child(stats_row(c, 1, 14))
-	var bot := HBoxContainer.new()
-	bot.add_theme_constant_override("separation", 3)
-	bot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var nm := TH.label(str(c["name"]), 13, "ink")
-	nm.name = "Name"
-	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nm.clip_text = true
-	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bot.add_child(nm)
-	var pr := TH.label(_n(c["price"]), 14, "gold-ink", "display")
-	pr.name = "Price"
-	pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bot.add_child(pr)
-	v.add_child(bot)
-	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	cell.add_child(v)
-	var ov := Control.new()
-	ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	cell.add_child(ov)
-	# padlock: slot_cell turns a tap inside this zone into lock / unlock (lock_tapped) instead of opening the card
-	var lk := SHAPE.make("lock" if locked else "unlock", "gold" if locked else "mute", LOCK_TAP)
-	lk.name = "LockTap"
-	lk.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	lk.offset_left = -LOCK_TAP + 4
-	lk.offset_right = 4
-	lk.offset_top = -4
-	lk.offset_bottom = LOCK_TAP - 4
-	ov.add_child(lk)
-	if ready:
-		var rib := TH.label(TH.ui_text("g_upstar"), 13, "on-accent", "body_b")
-		rib.name = "UpStar"
-		rib.add_theme_stylebox_override("normal", TH.box(TH.c("gold"), TH.c("gold"), 6, 0, 5, 0))
-		rib.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rib.set_anchors_preset(Control.PRESET_CENTER_TOP)
-		rib.position = Vector2(-rib.get_combined_minimum_size().x / 2.0, -8)
-		ov.add_child(rib)
+	cn.fill(c, card_vals(c, 1), cant, cell.owned, ready)
+
+# stat values a card shows at a level (1–3): HP · ATK · hits · burn · shock · armour / heal per hit (0 = not shown)
+static func card_vals(c: Dictionary, level: int) -> Dictionary:
+	var li := clampi(level, 1, 3) - 1
+	var out := {}
+	for pr in [["hp", "hp"], ["atk", "atk"], ["multi", "multi"], ["burn", "burn"], ["shock", "shock"], ["armor", "armorHit"], ["heal", "healHit"]]:
+		var a: Variant = c.get(pr[1])
+		out[pr[0]] = float(a[li]) if a is Array and (a as Array).size() > li and a[li] != null else (float(a) if a is float or a is int else 0.0)
+	return out
+
+# ---------- lock the whole shop (set 323, sample r36h B1: one button; the per-slot lock state stays the game's) ----------
+func lock_all_on() -> bool: # every card in the shop is locked (an empty shop counts as unlocked)
+	if app == null or not (app.P is Dictionary) or app.P.is_empty():
+		return false
+	var any := false
+	for s in P()["shop"]:
+		if s.get("id") != null:
+			any = true
+			if not bool(s.get("locked", false)):
+				return false
+	return any
+
+func _lock_all() -> void:
+	if app == null or not (app.P is Dictionary) or app.P.is_empty():
+		return
+	var on := lock_all_on()
+	for i in P()["shop"].size():
+		var s: Dictionary = P()["shop"][i]
+		if s.get("id") != null and bool(s.get("locked", false)) == on:
+			app.do_lock(i)
+	_lock_look()
+
+func _lock_look() -> void:
+	lock_icon.texture = load("res://data/ui_shop/icon_lock.png" if lock_all_on() else "res://data/ui_shop/icon_lock_open.png")
 
 # padlock tapped on a shop card (slot_cell) — same command as the card's lock button
 func lock_tapped(ref: Dictionary) -> void:
@@ -1314,27 +1003,3 @@ func lock_tapped(ref: Dictionary) -> void:
 	app.do_lock(int(ref["i"]))
 	if card.visible:
 		_refresh_card()
-
-# set 212 (note 15): attack · HP · cooldown at that level — icons drawn in code (shape.gd), cooldown in seconds (".0" dropped)
-const STAT_TOK := {"atk": "n-burn", "hp": "hp", "cd": "accent"}
-func stats_row(c: Dictionary, level: int, fs: int) -> HBoxContainer:
-	var li := clampi(level, 1, 3) - 1
-	var row := HBoxContainer.new()
-	row.name = "Stats"
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 7)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var cd: String = ("%.1f" % (float(c["cdMs"][li]) / 1000.0)).trim_suffix(".0")
-	for it in [["atk", _n(c["atk"][li])], ["hp", _n(c["hp"][li])], ["cd", cd]]:
-		var g := HBoxContainer.new()
-		g.name = "S_" + str(it[0])
-		g.add_theme_constant_override("separation", 2)
-		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var ic := SHAPE.make(it[0], STAT_TOK[it[0]], 12)
-		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		g.add_child(ic)
-		var nl := TH.label(it[1], fs, "ink", "body_b")
-		nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		g.add_child(nl)
-		row.add_child(g)
-	return row
