@@ -602,7 +602,7 @@ func test_run_end() -> String:
 		app._on_next()
 		if bad == "" and (app.screen != "runEnd" or not app.run_end.visible or app.battle.visible or app.prep.visible):
 			bad = "the run end screen did not open"
-		elif bad == "" and app.run_end.title.text != TH.ui_text("end_lost"):
+		elif bad == "" and app.run_end.title.text != TH.ui_text("g_end_lost"):
 			bad = "run end title: " + app.run_end.title.text
 		elif bad == "" and app.run_end.btn_extra.visible:
 			bad = "extra matches offered on a lost run"
@@ -656,7 +656,7 @@ func test_run_end() -> String:
 		SV.store_text(app.history_file, SV.js_json(SV.push_history([], SV.history_entry(app.P, app.stats, app.clear_at))))
 		app.screen = "runEnd"
 		app.render()
-		if app.run_end.title.text != TH.ui_text("end_won", {"n": R.js_num(float(S["winsToFinish"]))}) or not app.run_end.btn_extra.visible or not app.run_end.extra_hint.visible:
+		if app.run_end.title.text != TH.ui_text("g_end_won", {"n": R.js_num(float(S["winsToFinish"]))}) or not app.run_end.btn_extra.visible or not app.run_end.extra_hint.visible:
 			bad = "a cleared run must offer extra matches (title %s)" % app.run_end.title.text
 		else:
 			app.run_end.extra.emit()

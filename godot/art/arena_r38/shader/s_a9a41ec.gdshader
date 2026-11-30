@@ -1,5 +1,5 @@
 // s233 sample (own code): rolling ground around the plaza. Height th() = shelf at the plaza rim + positive-only mounds
-// further out + the old plateau drop (r 20-45). th() is mirrored in tests/s226.gd _s233_th() - change both.
+// further out + the old plateau drop (r 20-45). th() is mirrored in the set 226 sample script (automon-scratch g286) _s233_th() - change both.
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
@@ -27,10 +27,10 @@ uniform float vroll = 0.0; // s233 R12: rolling hills filling the valley floor (
 uniform float hill3 = 0.0; // middle ridge at dr 140
 uniform float clump_amt = 0.0; // s233 R15 B2: dark/light grass clumps (meadow not a lawn)
 uniform vec3 grade = vec3(1.0); // s233 R15 B2: shared colour grade
-uniform float meadow = 0.0; // s237 A1: real meadow layout (owner AI picture): lake basin far back, left rock ridge, right hills, mountains. th237() mirrors tests/s226.gd _s237_th() - change both.
+uniform float meadow = 0.0; // s237 A1: real meadow layout (owner AI picture): lake basin far back, left rock ridge, right hills, mountains. th237() mirrors the set 226 sample script (automon-scratch g286) _s237_th() - change both.
 uniform float shore_y = -5.2;
 uniform float mt_k = 1.0; // s237: terrain mountain scale (mtk)
-uniform float rdg = 1.0; // s238: left rock ridge scale (owner crossed it out -> 0). twin: _s238_rdg in s226.gd
+uniform float rdg = 1.0; // s238: left rock ridge scale (owner crossed it out -> 0). twin: _s238_rdg in the set 226 sample script
 uniform float hrc = 0.0; // s238: owner crossed out the right land behind the lake -> right hills end at z -185..-215. twin: _s238_hrc
 uniform float lkz = 0.0; // s238: lake + far plain shift in z (negative = further back). twin: _s238_lk
 varying float slope;

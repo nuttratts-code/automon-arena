@@ -190,7 +190,7 @@ func _rune_btn(nm: String) -> Button:
 func _build_top(hud: HBoxContainer, cp: PanelContainer) -> void:
 	var sb := Button.new()
 	sb.name = "SpeedCycle"
-	sb.tooltip_text = TH.ui_text("b_speed_tip")
+	sb.tooltip_text = TH.ui_text("g_speed_tip")
 	sb.pressed.connect(_cycle_speed)
 	speed_btns[0] = sb
 	btn_stop = Button.new()

@@ -133,7 +133,7 @@ func setup(a: Control) -> void:
 	small.add_child(btn_code)
 	btn_more = Button.new()
 	btn_more.name = "EndMore"
-	btn_more.text = TH.ui_text("end_more")
+	btn_more.text = TH.ui_text("g_end_more")
 	_line_btn(btn_more, 40)
 	btn_more.pressed.connect(func() -> void: show_details(not details.visible))
 	small.add_child(btn_more)
@@ -216,7 +216,7 @@ func setup(a: Control) -> void:
 
 func show_details(on: bool) -> void:
 	details.visible = on
-	btn_more.text = TH.ui_text("end_less" if on else "end_more")
+	btn_more.text = TH.ui_text("g_end_less" if on else "g_end_more")
 
 func _tile(num: String, lab: String, col: String) -> PanelContainer:
 	var p := PanelContainer.new()
@@ -251,14 +251,14 @@ func render() -> void:
 	var can_extra := won and not is_extra and float(P["hearts"]) > 0.0 and float(P["round"]) < last
 	var all_rounds := float(P["hearts"]) > 0.0 and float(P["round"]) >= last
 	title.text = TH.ui_text("end_all", {"n": _n(P["round"])}) if all_rounds else TH.ui_text("end_extra_done", {"n": _n(P["wins"])}) if is_extra \
-		else TH.ui_text("end_won", {"n": _n(S["winsToFinish"])}) if won else TH.ui_text("end_lost")
+		else TH.ui_text("g_end_won", {"n": _n(S["winsToFinish"])}) if won else TH.ui_text("g_end_lost")
 	title.add_theme_color_override("font_color", TH.c("ok" if won or all_rounds else "bad"))
-	summary.text = TH.ui_text("end_sum", {"w": _n(P["wins"]), "n": _n(S["winsToFinish"]), "h": _n(P["hearts"]), "m": _n(S["hearts"]), "r": _n(P["round"])}) \
+	summary.text = TH.ui_text("g_end_sum", {"w": _n(P["wins"]), "n": _n(S["winsToFinish"]), "h": _n(P["hearts"]), "m": _n(S["hearts"]), "r": _n(P["round"])}) \
 		+ (TH.ui_text("r_dummy", {"n": _n(app.dummy_dmg)}) if app.dummy_dmg > 0.0 else "")
 	btn_extra.visible = can_extra
 	player.text = TH.ui_text("player", {"n": app.player_name if app.player_name != "" else TH.ui_text("no_name")})
 	extra_hint.visible = can_extra
-	extra_hint.text = TH.ui_text("end_extra_warn", {"p": _n(float(R.js_i32(RB.RUN_STAGE()["settings"].get("foeExtraPct")))), "l": _n(last)})
+	extra_hint.text = TH.ui_text("g_end_extra_warn", {"p": _n(float(R.js_i32(RB.RUN_STAGE()["settings"].get("foeExtraPct")))), "l": _n(last)})
 	# one main plate: extra matches first when offered, else a new run (the extra button hides, new run takes the plate)
 	for k in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
 		btn_new.remove_theme_stylebox_override(k)
@@ -276,9 +276,9 @@ func render() -> void:
 	show_details(false)
 	var st: Dictionary = app.stats
 	_clear(stat_row)
-	stat_row.add_child(_tile(_n(st["w"]), TH.ui_text("end_n_w"), "ok"))
-	stat_row.add_child(_tile(_n(st["l"]), TH.ui_text("end_n_l"), "bad"))
-	stat_row.add_child(_tile(_n(st["best"]), TH.ui_text("end_n_best"), "ink"))
+	stat_row.add_child(_tile(_n(st["w"]), TH.ui_text("g_end_n_w"), "ok"))
+	stat_row.add_child(_tile(_n(st["l"]), TH.ui_text("g_end_n_l"), "bad"))
+	stat_row.add_child(_tile(_n(st["best"]), TH.ui_text("g_end_n_best"), "ink"))
 	var ranked: Array = (st["dmg"] as Dictionary).keys()
 	ranked.sort_custom(func(a, b): return float(st["dmg"][a]) > float(st["dmg"][b]))
 	_clear(mvp_row)
@@ -291,8 +291,8 @@ func render() -> void:
 			mvp_row.add_child(mon)
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", -2)
-		v.add_child(TH.label(TH.ui_text("end_mvp"), 13, "mute"))
-		v.add_child(TH.label(TH.ui_text("end_mvp_v", {"n": str(c["name"]) if c is Dictionary else str(ranked[0]), "v": _k(st["dmg"][ranked[0]])}), 15, "ink", "body_b"))
+		v.add_child(TH.label(TH.ui_text("g_end_mvp"), 13, "mute"))
+		v.add_child(TH.label(TH.ui_text("g_end_mvp_v", {"n": str(c["name"]) if c is Dictionary else str(ranked[0]), "v": _k(st["dmg"][ranked[0]])}), 15, "ink", "body_b"))
 		mvp_row.add_child(v)
 	# run stats
 	_clear(stats_box)
