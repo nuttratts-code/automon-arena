@@ -1,5 +1,7 @@
 # Plan set 313: hub step 1 line slider + GPT line-sketch box + hub GPT button (29 Nov 2026)
 
+**Result (set 318 doc audit):** merged to main 7522f73 (set 313, gate + CI green); steps 7–8 were done by that merge but never ticked → plan closed, moved to claude/archive/.
+
 Sample (done, owner OK): `claude/hub-sketch-313:claude/preview-set313/` holds `lines.py` (colour-edge line art),
 `gpt_pixel.py`, `SF-3f3_sheet.png` (levels), `gpt_SF-3f3_compare.png`, `gpt_SF-3f3_raw.png` (GPT full sketch),
 and `owner_boar_style.png` (the OWNER'S OWN line drawing = style ref, OK to send to GPT). First GPT run: model gpt-6.2-sol,

@@ -1,5 +1,7 @@
 # Plan set 285 — renumber creatures by rarity (owner R1 + T1, 23 Nov; answers A1 B2 C1 D1)
 
+**Result (set 318, owner A1):** renumber done (set 285) → moved to claude/archive/; still the old→new ID map other docs point to.
+
 Map old→new (only these move; every -1 stays): HL 7→6 8→7 6→8 · PL 3→2 2→3 7→4 4→5 8→6 5→7 6→8 · PT/WN/WY 7→4 4→5 5→6 8→7 6→8 · SF 3→2 2→3 7→4 4→5 5→6 8→7 6→8.
 Checked: each tribe map is a permutation; new order = rarity order, same rarity keeps old order (scratch check.mjs).
 Method: ONE regex pass per file `\b(HL|PL|PT|SF|WN|WY)-([1-8])\b` → map lookup (a swap never chains: each hit is mapped once from the original text). Files/folders named by ID: two-step rename via a temp name.

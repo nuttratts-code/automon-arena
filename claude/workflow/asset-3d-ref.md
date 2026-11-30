@@ -1,8 +1,9 @@
 # asset-3d reference (moved out of the skill body set 220 E1)
 
-V1.0 · 13 Nov 2026 (set 220 E1). Section numbers match skill asset-3d.
+V1.1 · 30 Nov 2026 (set 318: r6 → r38 banner in §8) · V1.0 · 13 Nov 2026 (set 220 E1). Section numbers match skill asset-3d.
 
 ## 8. Owner dresses the arena by hand (owner pick 13 Nov: Godot for placing, Blender for shaping)
+> **Set 318:** the rows below name the retired r6 scene (`arena_dressing_r6.tscn`, sample branch only). The arena is r38 (`arena_r38.tscn` in the scratch copy, edited in place by plan-set238 6d; port to godot/ = plan-set236 step 4, by 14 Dec) — ask the owner which scene before giving these steps.
 When the owner wants to arrange the scene themselves, point to **Godot** (give these steps in Thai):
 | job | where |
 |---|---|

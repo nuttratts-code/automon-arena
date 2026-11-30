@@ -1,7 +1,7 @@
 # Pixel art tips — combined summary (set 309, 29 Nov 2026, owner G1 H1)
 
 Sources (paraphrased, no copied text): Saultoons YouTube playlist — "The Ultimate Pixel Art Tutorial" (lfR7Qj04-UA), "Pixel Art Character Design Tutorial" (vXm5VjZA4Ys), "How I Made Shiny 3D Pixel Art" (cSoicq0WJqU), "12 Animation Principles" (vwk5UA927Ok) · Derek Yu "Pixel Art Tutorial: Basics" + "Common Mistakes" (derekyu.com/makegames/pixelart.html, pixelart2.html).
-Use: open when making / judging a creature still or idle (char-idle) and when changing the hub "ทำตามขั้น" panel (claude/plan-hub-derek-steps.md · tools/asset-hub/README.md; the set 310 step check it replaced: claude/archive/plan-hub-pixel-check.md).
+Use: open when making / judging a creature still or idle (char-idle) and when changing the hub "ทำตามขั้น" panel (claude/archive/plan-hub-derek-steps.md · tools/asset-hub/README.md; the set 310 step check it replaced: claude/archive/plan-hub-pixel-check.md).
 Not a rule file: where a tip clashes with a decided rule, the rule wins (column "ours").
 
 ## The order both sources agree on

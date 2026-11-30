@@ -1,5 +1,7 @@
 # Plan set 309 — GPT pre-fix pass for creature stills (owner 29 Nov 2026)
 
+**Result (set 318 chat 4, owner A1 30 Nov):** set 309 DONE (archive/relay/relay-2026-11-20-hub.md, "Set 309 … DONE" line). Owner verdict: run 1 pixel fix + run 2 cartoon = "ไม่สวย"; the grey value pass (run 3) worked best. `value_recolour.py` stayed on branch ccr-8aa8906a-853sgx (not on main). Follow-ups went to claude/pixel-art-tips.md + the hub step check (set 310). Moved to claude/archive/.
+
 Owner idea: GPT scans a PixelLab still, understands the parts, fixes it (proportion, anatomy, light) → owner finishes by hand → ★.
 Owner picks: **F2** Claude runs GPT through Codex CLI (PC chat only, claude/workflow/chatgpt.md) · **G1** colours stay the ★ still's (art-style V2.7) · **H1** stays pixel art in the WN-1 style (no painted / realistic drift, V2.5) · **I1** pilot on ONE creature first, write the permanent flow only after.
 
