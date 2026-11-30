@@ -70,6 +70,14 @@
    "licence_file": "res://data/fonts/OFL-IBMPlexMono.txt"
   },
   {
+   "id": "ai_art",
+   "title": "ภาพที่ทำด้วย AI",
+   "lines": [
+    "ภาพตัวละครทำด้วย PixelLab (pixellab.ai) ตามแบบของผู้สร้าง",
+    "กรอบ ปุ่ม และการ์ดหน้าร้านทำด้วย OpenAI ChatGPT ตามแบบของผู้สร้าง"
+   ]
+  },
+  {
    "id": "dcss",
    "title": "ภาพชั่วคราว",
    "lines": [
