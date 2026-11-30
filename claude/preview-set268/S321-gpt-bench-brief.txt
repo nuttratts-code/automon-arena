@@ -1,0 +1,18 @@
+Do not run any commands or read files.
+This is my own original game (creature auto-battler). Use your image generation tool to make 4 separate images.
+
+Two EMPTY UI pieces for the bench row at the bottom of the game screen, front view, crisp painted game-UI style matching the attached reference (dark slate socket, gold trim, stone-grey tray).
+
+Images 1 and 2 = ONE bench SOCKET (two attempts):
+- Nearly square, aspect about 1.1 : 1 (a bit wider than tall), EMPTY: no plus sign, no text, no icon, no creature.
+- Shape = our motif: a chamfered rectangle with ONLY the top-left corner and the bottom-right corner cut at 45 degrees (small cut, about 12 % of the height); the top-right and bottom-left corners square.
+- Trim as the reference: a thin bright gold outer line, a thin dark groove, then a thin gold inner line, faint bevel (light from the top-left).
+- Inside: dark slate #1c2a30 to #151f23, recessed (a soft inner shadow under the top edge), very subtle vertical gradient, almost flat so it can be stretched as a 9-slice.
+
+Images 3 and 4 = the long TRAY behind a row of 6 sockets (two attempts):
+- Wide horizontal strip, aspect about 6 : 1, EMPTY: no sockets drawn on it.
+- Same corner motif: ONLY top-left and bottom-right cut at 45 degrees (small cut), the other two corners square.
+- Look of the reference tray: worn stone-grey / dark olive metal frame with a lighter raised rim and a faint bevel, inside slightly darker and almost flat so it can be stretched as a 9-slice.
+
+All 4: no drop shadow, no glow outside the piece, no background scene, flat solid magenta #FF00FF background around the piece.
+Reference images: the target screen's bench row (whole row) and one socket enlarged. Copy only their look (colours, trim, bevel, tray material), not their corners: use our corner rule above.
