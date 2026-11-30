@@ -27,7 +27,8 @@ V1.3 · 30 Nov 2026 (set 318 doc audit: r6 .blend gone) · V1.2 · 17 Nov 2026 (
 
 ## 5. Screens (sets 196–208)
 - Renderer = gl_compatibility (the only one that runs in browsers); base viewport 854×480.
-- godot/scenes/prep_layout.tscn belongs to the owner: code binds parts by name, a deleted part just disappears, colours / fonts / icons come from metas. `tools/make_prep_layout.gd` resets it and overwrites the owner's edits — never run it without asking.
+- godot/scenes/prep_layout.tscn belongs to the owner: code binds parts by name, a deleted part just disappears. Shop parts (set 323) take fonts / sizes / colours from godot/data/ui_shop/shop_theme.tres; older parts still use metas (`_style_tree`). The scene is the ONLY layout source: `tools/make_prep_layout.gd` + the code fallback layout were deleted (set 323 A1) — revert with git, never regenerate the scene. Owner guide (Thai): claude/guide-shop-editor.md.
+- **NineFrame trap (set 323):** NinePatchRect / StyleBoxTexture draw corners at texture size and Controls snap to whole UI units → painted frames use `scripts/ui/nine_frame.gd` (@tool: corner_scale, fractional grow_*). Hiding a container child to measure re-lays out the row — use `modulate.a = 0`. Ink-centring check: godot/tools/measure/ (flat_shot.gd + measure_ink.py).
 - A part the owner should drag must not sit inside a Container (containers lock position; there is a test). Only code-filled lists stay rows.
 - Children of a PanelContainer ignore anchors — use alignment or spacers. Changing a node's type in the scene also needs the `_part(lay, name, type)` call changed.
 
@@ -37,7 +38,6 @@ V1.3 · 30 Nov 2026 (set 318 doc audit: r6 .blend gone) · V1.2 · 17 Nov 2026 (
 - A new dev-only folder or addon → add it to `exclude_filter` in godot/export_presets.cfg in the same commit (security.md part 4).
 - Engine: pinned 4.7.2 via godot/tools/get_godot.sh (cloud) or the console exe on the owner's PC; run from the repo root with `--path godot`.
 - **Compatibility light trap (set 214):** a DirectionalLight3D with `shadow_enabled` is added in sRGB space in gl_compatibility → 3–5× too bright (white floor). Keep shadows off on the stage sun (blob shadows instead); exp fog counts from the camera — use `FOG_MODE_DEPTH`; `ambient_light_energy` does nothing with `AMBIENT_SOURCE_SKY`. Evidence: claude/preview-set214/notes.md.
-- **tools/make_prep_layout.gd trap (set 213):** it regenerates every node unique_id and drops the scene uid → re-map the old ids by script after running it.
 - **Import trap (set 215, CI #915 red):** a fresh checkout has no `.godot/imported`, so `load()` of any png/glb fails under `-s res://tests/run.gd` until `--headless --path godot --import` has run (the godot CI job now imports first). Code that loads art must fall back when it is missing (stage3d `_scene()` → `_code_floor()`).
 - **Arena scene (set 215; source .blend DELETED 16 Nov, owner B2 — r6 plaza frozen, arena is r38):** `godot/art/arena/runeplaza.glb` + `plaza.png` are made by `blender -b art/scene/runeplaza-v5.blend --python art/blender/export_godot.py -- <dir>` then `python -I art/blender/plaza_clean.py <dir> godot/art/arena/plaza.png` (~1 min, ~1.5 GB RAM; close other heavy apps). The .blend is gone, so the r6 plaza cannot be rebuilt (commands kept as history); the live arena is r38.
 - .tscn order (set 216): a node block must come after its parent's block; reparenting a node by editing `parent=` alone, with the parent defined later in the file, drops the node without an error.
