@@ -33,6 +33,7 @@ Put this first in the report (≤ 15 lines). Numbers are estimates from git — 
   Cloud clones are shallow (set 218 I1: 58 commits) → first `git fetch -q --shallow-since="$(date -d '8 days ago' +%F)" origin main`.
   `B=$(git rev-list -1 --before='7 days ago' origin/main); [ -n "$B" ] || B=$(git rev-list --max-parents=0 origin/main | tail -1); git diff --stat $B origin/main -- CLAUDE.md claude/workflow* claude/ops-rules.md .claude/skills`
   (the fallback is the first commit, for when the history is younger than 7 days). A full deep audit of everything only when the user asks for it.
+- **Full doc audit recipe (set 318, owner A2):** 4 groups — ① rules & workflow (CLAUDE.md, workflow/*, skills, hooks) · ② Thai game docs vs code (combat/tribe/shop-merge/build-plan vs src/core) · ③ art / UI / plans (art-style, ui-patterns, plan-*.md, *-ref.md) · ④ old reviews + READMEs. Report `claude/review-YYYY-MM-DD-docaudit.md`: every item = FACT (provable → fix without asking) or DEC (owner picks A/B), with file:line + evidence, plus an "unread" list per group. Run it inline across 2 chats (one or two groups each) — set 318 used 4 subagents: ~1.1M tokens and the account 5-hour limit cut them short. Re-check each item before fixing; fold in any parallel docs branch first.
 
 ## 3. Audit checklist (each point found a real problem in sets 152–153)
 1. **Same rule in several places** → drift. Grep the key phrases (gate, publish, close-out, 🔒, CI, AMCFG1, merge, measure) across the docs; the full text should live in one place and the others only point to it.
