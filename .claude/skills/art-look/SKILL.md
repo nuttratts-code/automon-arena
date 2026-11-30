@@ -93,7 +93,7 @@ Don't: change renderer · use DOF/volumetric nodes (silently ignored in Compatib
 
 ### 8c. Arena sample shots on the owner's PC (set 226, owner A2 — 7 rounds, 2 traps)
 1. Sample branch in a scratchpad worktree (never switch the main folder). Copy `godot/` → `<scratch>/g`, delete `<g>/.godot`, drop the `MCPRuntimeServer` line from `<g>/project.godot`, `sed` `const FOV := 26.0` → `19.2` in `scripts/ui/stage3d.gd`.
-2. `python -I claude/preview-set217/p1-patch-depth.py <g>` → `p1t-patch-tune.py <g>`; sheets to `<g>/tests/s225/`; `s226.gd.txt` → `<g>/tests/s226.gd`.
+2. (files on branch `ccr-882ceb4b-0ewtk1`, folder claude/preview-set217/ — take them with `git show`) `python -I claude/preview-set217/p1-patch-depth.py <g>` → `p1t-patch-tune.py <g>`; sheets to `<g>/tests/s225/`; `s226.gd.txt` → `<g>/tests/s226.gd`.
 3. Every new picture (sheet, card) goes in BEFORE `Godot_v4.7.2-stable_win64_console.exe --headless --path <g> --import` — a file added after the import does not load and fails silently (trap 1).
 4. Shot: console exe `--rendering-driver opengl3 --audio-driver Dummy --path <g> --resolution 1920x1080 -s res://tests/s226.gd -- --out <dir> --look G <args>` (current args: last "Current pick" line of preview-set217/notes.md s226). Wrap it in a small `shot.sh <name> <look> [args]` in the scratchpad.
 5. Placing things by screen position: `project_ray_*` and the visible rect are the 854×480 base here — compute rays from `cam.fov` + `cam.global_transform.basis` (trap 2); test a hidden object by colouring it red and counting red pixels.

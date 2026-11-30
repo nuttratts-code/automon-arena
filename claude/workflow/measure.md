@@ -1,6 +1,6 @@
 # workflow · measuring balance (always ask permission first)
 
-V1.32 · 10 Nov 2026 (set 178: econ55/charstat on runPlayStats) · V1.31 · 8 Nov 2026 (set 158: points to skill measure-balance) · V1.30 · 8 Nov 2026 (set 153: econ55/charstat gap logged · check ① scope) · V1.29 · 8 Nov 2026 (set 152: handoff item numbers → Relay block) · V1.28 · 8 Nov 2026 (set 151 review W5: run-playing tools share runPlayStats) · V1.27 · 27 Oct 2026 (translated to English) · split from workflow.md V1.21 · older versions: git log
+V1.33 · 30 Nov 2026 (set 318 doc audit: Relay carries the balance line) · V1.32 · 10 Nov 2026 (set 178: econ55/charstat on runPlayStats) · V1.31 · 8 Nov 2026 (set 158: points to skill measure-balance) · V1.30 · 8 Nov 2026 (set 153: econ55/charstat gap logged · check ① scope) · V1.29 · 8 Nov 2026 (set 152: handoff item numbers → Relay block) · V1.28 · 8 Nov 2026 (set 151 review W5: run-playing tools share runPlayStats) · V1.27 · 27 Oct 2026 (translated to English) · split from workflow.md V1.21 · older versions: git log
 
 Step-by-step runbook: skill `.claude/skills/measure-balance/SKILL.md` (set 158). This file holds the rules and wins if they differ; when a rule here changes, update the skill in the same commit.
 
@@ -25,7 +25,7 @@ Step-by-step runbook: skill `.claude/skills/measure-balance/SKILL.md` (set 158).
 - **Editing/adding skill mechanics without changing character values** (e.g. a new skill effect in the Balance Room skill editor): publish after all tests + ui_smoke pass, no measuring · if the changed mechanic affects skills used by characters → tell the user and ask permission to measure first
 - **Proving a changed mechanic does not affect characters in use** (V1.10 · used in set 17): check out the old commit into another folder (`git worktree add ../old <commit>`), then run 3,000 random-team matches with the same seed on old and new, comparing result signatures (winner, time, HP, every unit's damage) · identical in every match = no effect, no measuring needed · different = tell the user and ask permission to measure · this is not a win-rate measurement so no permission is needed
 - No permission needed for: fast tests (tests/run.js) · ui_smoke · non-simulating data checks (stacking skills without cooldown · zero values · instant down on enemies)
-- The handoff Relay block must start with the line "บาลานซ์: กำลังปรับ" or "บาลานซ์: เสร็จแล้ว" · กำลังปรับ = do not import config/main and do not measure until the user says done
+- The handoff Relay block carries the line "บาลานซ์: กำลังปรับ" or "บาลานซ์: เสร็จแล้ว" · กำลังปรับ = do not import config/main and do not measure until the user says done
 - The user's draft is kept in the Balance Room (DRAFT_KEY) and survives a new chat, so no need to publish midway
 
 ## 6. Measuring balance (faster since 22 Oct · ask permission first, section 12)

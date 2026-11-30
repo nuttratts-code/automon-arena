@@ -1,6 +1,6 @@
 # workflow · publish and test the pages
 
-V1.34 · 14 Nov 2026 (set 221: §10 step 4 public-text trademark check) · V1.33 · 11 Nov 2026 (set 203: §10 itch.io web build) · V1.32 · 8 Nov 2026 (set 157: points to skill publish-pages) · V1.31 · 8 Nov 2026 (set 153: CI rule G1, gate text points to CLAUDE.md) · V1.30 · 8 Nov 2026 (set 152 workflow audit: §3 = Artifact tool procedure, CI check before publish) · V1.29 · 8 Nov 2026 (set 151 review: W1 false-FAIL rerun 9.3 · W10 bug test 9.1a) · V1.28 · 31 Oct 2026 (3 rewritten for the mcp artifact tools + gate first; 9 level 2 = gate) · older versions: git log
+V1.35 · 30 Nov 2026 (set 318 doc audit: PC CI route) · V1.34 · 14 Nov 2026 (set 221: §10 step 4 public-text trademark check) · V1.33 · 11 Nov 2026 (set 203: §10 itch.io web build) · V1.32 · 8 Nov 2026 (set 157: points to skill publish-pages) · V1.31 · 8 Nov 2026 (set 153: CI rule G1, gate text points to CLAUDE.md) · V1.30 · 8 Nov 2026 (set 152 workflow audit: §3 = Artifact tool procedure, CI check before publish) · V1.29 · 8 Nov 2026 (set 151 review: W1 false-FAIL rerun 9.3 · W10 bug test 9.1a) · V1.28 · 31 Oct 2026 (3 rewritten for the mcp artifact tools + gate first; 9 level 2 = gate) · older versions: git log
 
 Step-by-step runbook: skill `.claude/skills/publish-pages/SKILL.md` (set 155). This file holds the rules and wins if they differ; when a rule here changes, update the skill in the same commit.
 
@@ -8,7 +8,7 @@ Step-by-step runbook: skill `.claude/skills/publish-pages/SKILL.md` (set 155). T
 - **Gate first:** CLAUDE.md HARD RULE 3 (publish gate: latest main, GATE: PASS on that exact commit).
 - **Who publishes (set 152, = relay.md "Publish workflow"):** `Artifact read` the Links URL. Header says "writer" → this chat publishes. "not found" / not writer → do not publish; write "publish pending" in the Relay block and give the user the paste-message from relay.md.
 - **How (Artifact tool):** publish with `file_path` = the built page (build writes game.html · balance.html · system-check.html into src/) and `url` = the Links URL, `label` = set name. Never create a new artifact (link changes, Balance Room data is lost). A conflict = someone published in between → read the live version, compare, merge, publish again.
-- Before publishing, the newest GitHub Actions run on main for a commit that changed code must be green, and no code changed after it (docs-only pushes have no run; set 153 G1; check with the GitHub MCP actions tools).
+- Before publishing, the newest GitHub Actions run on main for a commit that changed code must be green, and no code changed after it (docs-only pushes have no run; set 153 G1; check: cloud = GitHub MCP actions tools · PC = skill ci-check, gh first).
 - Do not read the whole HTML page.
 - After publishing: update the Relay block on main (version + time + GATE PASS) so git always matches the published pages.
 
