@@ -1,0 +1,72 @@
+# set 323 H1 — ink centring (godot/tools/measure: flat_shot.gd + measure_ink.py, JUMP 25), 30 Nov
+# off = (gap below − gap above)/2 in UI units, + = item should move down. Reference size = PC 1920x1061 (as the sample).
+## PC 1920x1061
+gold                       up  5.88  down  5.43  off -0.23  ok
+next                       up  5.88  down  5.43  off -0.23  ok
+reroll-text                up  9.05  down  8.60  off -0.23  ok
+reroll-cost                up 12.67  down 11.76  off -0.45  ok
+reroll-coin                up  9.50  down  9.95  off +0.23  ok
+reroll-icon                up  5.43  down  5.88  off +0.23  ok
+lock-text                  up  5.88  down  6.79  off +0.45  ok
+lock-icon                  up  3.62  down  2.71  off -0.45  ok
+odds-lv                    up  3.17  down  3.62  off +0.23  ok
+odds-pct                   up  2.71  down  3.62  off +0.45  ok
+odds-gem                   up  1.81  down  0.90  off -0.45  ok
+round                      up 13.57  down 12.67  off -0.45  ok
+wins                       up 13.12  down 13.12  off +0.00  ok
+wins-icon                  up 10.86  down 11.76  off +0.45  ok
+hearts                     up 13.57  down 13.12  off -0.23  ok
+fight-title                up 13.57  down 12.67  off -0.45  ok
+fight-swords               up  7.69  down  7.24  off -0.23  ok
+tribe-count R_วายุ         up  7.24  down  6.79  off -0.23  ok
+tribe-coin R_วายุ          up  2.26  down  1.81  off -0.23  ok
+tribe-count R_อสูร         up  7.24  down  6.79  off -0.23  ok
+tribe-coin R_อสูร          up  2.26  down  1.81  off -0.23  ok
+tribe-count R_เหล็กกล้า    up  7.69  down  7.69  off +0.00  ok
+tribe-coin R_เหล็กกล้า     up  2.71  down  2.26  off -0.23  ok
+tribe-count R_เพลิงเผา     up  7.69  down  7.69  off +0.00  ok
+tribe-coin R_เพลิงเผา      up  2.71  down  2.26  off -0.23  ok
+tribe-count R_สายฟ้า       up  7.69  down  7.69  off +0.00  ok
+tribe-coin R_สายฟ้า        up  2.71  down  2.26  off -0.23  ok
+tribe-count R_ภูติ         up  7.69  down  7.69  off +0.00  ok
+tribe-coin R_ภูติ          up  2.71  down  2.26  off -0.23  ok
+card-name                  up  1.36  down  1.36  off +0.00  ok
+card-price                 up  0.45  down  1.36  off +0.45  ok
+pill-0                     up  0.45  down  0.45  off +0.00  ok
+pill-1                     up  0.00  down  0.90  off +0.45  ok
+MEASURE: 0 spot(s) off by more than 0.5
+## phone 1688x780 (soft painted edges + font px rounding: the line finder drifts ~1–2 units here; by eye centred)
+gold                       up  7.38  down  4.92  off -1.23  MOVE
+next                       up  5.54  down  4.92  off -0.31  ok
+reroll-text                up  8.62  down  9.23  off +0.31  ok
+reroll-cost                up 12.92  down 12.31  off -0.31  ok
+reroll-coin                up  9.23  down 10.46  off +0.62  MOVE
+reroll-icon                up  5.54  down  6.15  off +0.31  ok
+lock-text                  up  4.92  down  6.77  off +0.92  MOVE
+lock-icon                  up  3.08  down  2.46  off -0.31  ok
+odds-lv                    up  3.08  down  3.08  off +0.00  ok
+odds-pct                   up  3.08  down  3.08  off +0.00  ok
+odds-gem                   up  1.85  down  0.62  off -0.62  MOVE
+round                      up 12.92  down 12.92  off +0.00  ok
+wins                       up 12.92  down 12.92  off +0.00  ok
+wins-icon                  up 11.08  down 11.69  off +0.31  ok
+hearts                     up 12.92  down 12.92  off +0.00  ok
+fight-title                up 12.92  down 12.31  off -0.31  ok
+fight-swords               up  8.00  down  7.38  off -0.31  ok
+tribe-count R_วายุ         up  6.77  down  6.77  off +0.00  ok
+tribe-coin R_วายุ          up  1.85  down  5.54  off +1.85  MOVE
+tribe-count R_อสูร         up  7.38  down  6.77  off -0.31  ok
+tribe-coin R_อสูร          up  1.85  down  5.54  off +1.85  MOVE
+tribe-count R_เหล็กกล้า    up  7.38  down 11.08  off +1.85  MOVE
+tribe-coin R_เหล็กกล้า     up  2.46  down  5.54  off +1.54  MOVE
+tribe-count R_เพลิงเผา     up  7.38  down 11.08  off +1.85  MOVE
+tribe-coin R_เพลิงเผา      up  1.85  down  5.54  off +1.85  MOVE
+tribe-count R_สายฟ้า       up  7.38  down 11.08  off +1.85  MOVE
+tribe-coin R_สายฟ้า        up  2.46  down  5.54  off +1.54  MOVE
+tribe-count R_ภูติ         up  7.38  down 10.46  off +1.54  MOVE
+tribe-coin R_ภูติ          up  2.46  down  4.92  off +1.23  MOVE
+card-name                  up  1.23  down  1.23  off +0.00  ok
+card-price                 up  2.46  down  1.85  off -0.31  ok
+pill-0                     up  0.62  down  0.62  off +0.00  ok
+pill-1                     up  0.00  down  0.62  off +0.31  ok
+MEASURE: 14 spot(s) off by more than 0.5

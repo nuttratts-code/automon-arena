@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=7 format=3]
+[gd_resource type="Theme" load_steps=10 format=3]
 
 [ext_resource type="FontFile" path="res://data/fonts/Mitr-Medium.ttf" id="1_mitr"]
 [ext_resource type="FontFile" path="res://data/fonts/IBMPlexSansThai-SemiBold.ttf" id="2_plexb"]
@@ -8,6 +8,18 @@ base_font = ExtResource("1_mitr")
 opentype_features = {
 1953396077: 1
 }
+
+[sub_resource type="FontVariation" id="FontVariation_goldup"]
+base_font = ExtResource("2_plexb")
+spacing_top = -2
+
+[sub_resource type="FontVariation" id="FontVariation_oddsup"]
+base_font = ExtResource("2_plexb")
+spacing_bottom = 2
+
+[sub_resource type="FontVariation" id="FontVariation_rerollup"]
+base_font = ExtResource("1_mitr")
+spacing_bottom = 2
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
 
@@ -52,7 +64,7 @@ ShopTitle/fonts/font = ExtResource("1_mitr")
 ShopTitle/font_sizes/font_size = 15
 ShopGold/base_type = &"Label"
 ShopGold/colors/font_color = Color(1, 0.8314, 0.4824, 1)
-ShopGold/fonts/font = ExtResource("2_plexb")
+ShopGold/fonts/font = SubResource("FontVariation_goldup")
 ShopGold/font_sizes/font_size = 15
 ShopNext/base_type = &"Label"
 ShopNext/colors/font_color = Color(0.93, 0.88, 0.76, 1)
@@ -60,10 +72,10 @@ ShopNext/fonts/font = ExtResource("2_plexb")
 ShopNext/font_sizes/font_size = 12
 OddsLv/base_type = &"Label"
 OddsLv/colors/font_color = Color(0.9373, 0.9098, 0.8627, 1)
-OddsLv/fonts/font = ExtResource("2_plexb")
+OddsLv/fonts/font = SubResource("FontVariation_oddsup")
 OddsLv/font_sizes/font_size = 9
 OddsPct/base_type = &"Label"
-OddsPct/fonts/font = ExtResource("2_plexb")
+OddsPct/fonts/font = SubResource("FontVariation_oddsup")
 OddsPct/font_sizes/font_size = 9
 HudBig/base_type = &"Label"
 HudBig/fonts/font = ExtResource("1_mitr")
@@ -122,3 +134,5 @@ RerollCost/base_type = &"Label"
 RerollCost/colors/font_color = Color(0.9412, 0.7843, 0.3765, 1)
 RerollCost/fonts/font = ExtResource("1_mitr")
 RerollCost/font_sizes/font_size = 14
+RerollName/base_type = &"ShopTitle"
+RerollName/fonts/font = SubResource("FontVariation_rerollup")
