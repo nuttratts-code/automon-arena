@@ -29,9 +29,11 @@ const RunEnd := preload("res://scripts/ui/run_end.gd")
 const Resume := preload("res://scripts/ui/resume.gd")
 const Arena := preload("res://scripts/ui/arena.gd")
 const Stage3D := preload("res://scripts/ui/stage3d.gd")
+const ArenaPost := preload("res://scripts/ui/arena_post.gd")
 const CH := preload("res://scripts/characters.gd")
 var prefs_file := "user://prefs.json" # tests point it at their own file
 
+var post: ColorRect = null # set 325: HD-2D screen pass (arena_post.gd), shown with the stage
 var chars: Array = []
 var cm: Dictionary = {}
 var P: Variant = null # run state (shop.gd new_run shape) · null before the first run
@@ -102,6 +104,10 @@ func build() -> void:
 	stage.build()
 	add_child(stage)
 	stage.moved.connect(_place_cells)
+	if stage.arena_loaded: # set 325: HD-2D screen pass over the r38 arena, under every screen
+		post = ArenaPost.new()
+		post.setup(stage.arena_post)
+		add_child(post)
 	world = Arena.new()
 	world.app = self
 	add_child(world) # under every screen: it draws only while the camera moves
@@ -1039,6 +1045,8 @@ func _sync_stage() -> void:
 	var on := prep.visible or battle.visible
 	bg.visible = not on
 	stage.visible = on
+	if post != null:
+		post.visible = on
 	if not world.moving:
 		stage.show_group("battle" if battle.visible and not prep.visible else "prep")
 		stage.set_k(1.0 if battle.visible and not prep.visible else 0.0)

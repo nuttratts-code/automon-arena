@@ -23,6 +23,7 @@ const COL_X := [1.8, 4.2, 6.6] # row 0 front … 2 back: distance from the midli
 const LANE_Z := [-5.2, 3.2] # lane 0 = far line (top of the screen), lane 1 = near line
 const FAR_SHIFT := 1.2 # the far lane stands this much further from the midline (staggered: nobody hides anybody)
 const ARENA := "res://art/arena_r38/arena_r38.tscn"
+const ArenaFx := preload("res://scripts/ui/arena_fx.gd")
 const BATTLE_POS := Vector3(0.0, 6.8, 29.4) # battle pose = GameCam spot (the arena is composed for this one view)
 const PREP_DOLLY := 0.5 # v47 D1 (owner set 324 B1): prep = dolly this share of the way to the full zoom, a lens crop does the rest
 const PREP_BAND := Rect2(0.15, 0.27, 0.70, 0.50) # fractions of the view: your half fills this band in the prep pose (v47 sample)
@@ -279,6 +280,7 @@ func _ring(r: float, w: float, at: Vector3, m: Material, nm: String) -> MeshInst
 # Guides and Slots are editor helpers (Slots = the same numbers as COL_X/LANE_Z/FAR_SHIFT, test_stage_r38 checks).
 var arena: Node3D = null
 var arena_loaded := false
+var fx: Node3D = null # ArenaFx (r38 only)
 var arena_post := {} # the HD-2D screen pass values baked in the scene (meta "post") — app.gd hands them to the pass
 
 func _arena() -> bool:
@@ -303,11 +305,16 @@ func _arena() -> bool:
 		ar.remove_child(bs)
 		bs.free()
 	var gc := ar.get_node_or_null("GameCam") as Camera3D
+	var gx := Transform3D(cam_basis(), BATTLE_POS)
+	fx = ArenaFx.new() # set 325 step 3: the live look (picture v43, water, sky, sway, petals, birds, shafts)
+	fx.name = "ArenaFx"
+	if gc != null:
+		fx.setup_cards(gc) # water + sky sheets are made in GameCam space, then travel with the cards
 	if gc != null: # the arena root sits at the origin: card transform in the world = GameCam pose * local
-		var gx := Transform3D(cam_basis(), BATTLE_POS)
 		for ch in gc.get_children():
 			if ch is Node3D:
 				var g: Transform3D = gx * (ch as Node3D).transform
+				ch.owner = null # no scene-owner warning on the move
 				gc.remove_child(ch)
 				ar.add_child(ch)
 				(ch as Node3D).transform = g
@@ -321,6 +328,8 @@ func _arena() -> bool:
 	if s2 != null:
 		s2.visible = false
 	add_child(ar)
+	add_child(fx)
+	fx.setup_world(ar, gx)
 	return true
 
 func _scene(dark: bool) -> bool:
@@ -427,7 +436,10 @@ func _apply_lens() -> void:
 	cam.frustum_offset = Vector2((c.x / vp.x - 0.5) * hh * vp.x / vp.y, -(c.y / vp.y - 0.5) * hh)
 
 func set_k(v: float) -> void:
+	var was := k
 	k = clampf(v, 0.0, 1.0)
+	if fx != null and was <= 0.0 and k > 0.0:
+		fx.burst() # set 325: the flock bursts out of the bushes as the camera leaves prep for a fight
 	if cam != null:
 		cam.transform = lerp_pose(pose_prep, pose_battle, k)
 		_apply_lens()
