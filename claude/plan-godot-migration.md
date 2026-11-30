@@ -9,7 +9,7 @@ Status: **P0 steps 1–2 + P1 steps 3–4 + P2 step 5 + P3 step 6 done (sets 190
 - Pages: game (artifact, run.template.html + game/run/*), Balance Room (lab/balance/*), check page, runlog viewer — all share the JS core via build.mjs.
 - Data paths: Balance Room db `config/main` → AMCFG1 → cfgdiff → `core/*-user.js`; game db `runlogs/*` + ARUN1 run codes → Balance Room ดูผล → ผู้เล่นจริง.
 - Godot look test: branch `claude/bold-fermi-jaq4an` `art/godot-test/` (Godot 4.7; runs headless in the cloud container with lavapipe + xvfb — proven set 135).
-- UI items for Godot: `claude/review-2026-11-10-ui-test-notes.md` (set 187 notes + 2 carried items + anim specs).
+- UI items for Godot: `claude/ui-todo-godot.md` (live list; the set 187 notes + anim specs are in claude/archive/reviews/review-2026-11-10-ui-test-notes.md).
 
 ## 1. Decisions for the user (recommended first)
 - **G1 Game logic in Godot**

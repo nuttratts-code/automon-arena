@@ -1,5 +1,7 @@
 # Review 2026-11-14 — Luminati (gitlab stubborn-hug/lumina) vs the set 217 arena (ideas only)
 
+**Status: decided (reference) set 318 G4-07 — every takeaway is in claude/workflow/art-look-ref.md §9.**
+
 Source: gitlab.com/stubborn-hug/lumina. It is an HD-2D engine for three.js r186 (plain JS, WebGL 2), MIT licence (© 2026 Luminati), 5 commits, last commit 5 Nov 2026. Every asset is generated in code at runtime. I made a shallow clone in the scratchpad and read only docs/architecture/RENDER_PIPELINE.md §1, §5, §7, §8.1–8.3, plus one screenshot (cinderwatch-ruins-fight). The docs total ~490 KB, so the rest is unread.
 
 **Licence:** MIT allows reuse with credit. But it is three.js/JavaScript, so nothing drops into Godot as it is. Any port is our own GDScript/shader written from the ideas. If a formula is ported closely, record source + licence + credit (HARD RULE 9 part 2) and get the owner's OK first.

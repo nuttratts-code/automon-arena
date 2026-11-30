@@ -5,7 +5,7 @@ Checked: each tribe map is a permutation; new order = rarity order, same rarity 
 Method: ONE regex pass per file `\b(HL|PL|PT|SF|WN|WY)-([1-8])\b` → map lookup (a swap never chains: each hit is mapped once from the original text). Files/folders named by ID: two-step rename via a temp name.
 AMCFG1 rev 58 (savedAt 9 Nov) — cfgdiff MATCH (no differing cell). Note: rev did not move, so no new 💾 since 9 Nov.
 
-Owner answers: A1 history files keep old IDs + header note (archive/, measure-log, review-*, preview-set*/, bosstune/, charstat, prompts-set228, mockups) · B2 old saves / drafts converted on load · C1 owner's uncommitted hub edits committed first · D1 Claude rewrites Balance Room db (rev+1) + publishes the Balance Room; game page NOT published (frozen set 189).
+Owner answers: A1 history files keep old IDs + header note (archive/, measure-log, review-*, preview-set*/, archive/bosstune/, charstat, prompts-set228, mockups) · B2 old saves / drafts converted on load · C1 owner's uncommitted hub edits committed first · D1 Claude rewrites Balance Room db (rev+1) + publishes the Balance Room; game page NOT published (frozen set 189).
 
 Side effects known up front:
 - dataHash includes chars → hash changes. botdata.js: IDs remapped + hash set to the new hash (teams identity-preserving, no botgen run).

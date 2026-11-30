@@ -1,5 +1,7 @@
 # Review 2026-11-14 — HD2D-template-meowa vs the set 217 arena (ideas only)
 
+**Status: decided (reference) set 318 G4-07 — every takeaway is in claude/workflow/art-look-ref.md §9.**
+
 Status (claude/reviews.md row): open (ideas only) · status line added set 304 G1.
 
 Source: github.com/Meowa-AI/HD2D-template-meowa (Godot 4.6, last commit 29 Jul 2026, 13 stars), shallow clone in scratchpad, read: scripts/HD2D.gd, HD2DEnvironment.gd, HD2DStage.gd, WebCompatibility.gd, CloudShadows.gd, AnimatedBillboard.gd, shaders/windblown.gdshader, grass_blade.gdshader, project.godot.

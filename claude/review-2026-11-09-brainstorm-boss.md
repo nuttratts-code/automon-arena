@@ -71,7 +71,7 @@ A Dana — systems designer (clean formulas, one curve) · B Kai — boss encoun
 - A1 (recommended) "curve + baseline first": #1 shared curve + #2 tribe baseline read-out + #4 weak cap/global default. Small code (stage.js bossMult, Balance Room fields, bossrun report), knobs ~300 → ~150 at once (curve knobs gone), then measure. Rule change → skill `rule-change`; values → `balance-import` (HARD RULE 6).
 - A2 "A1 + kit cleanup": also #3 (≤ 3 rules, phases add) and rewrite the 6 kits around one signature rule each (Kai's drafts as a starting point). Knobs → ~30–40. Bigger: C-17 doc + Balance Room + re-measure all bosses.
 - A3 "full Heat system": A2 + #6 shared modifier ladder for k3+/extra + #5 calibrator. Most dynamic, most code; calibrator needs approval as a new tool.
-- Side effects: retiring mult10/endlessPct changes k2/k3 strength of every boss → re-measure; Balance Room config/main.stage holds old boss fields (set 167 B1 stale-stage cleanup still pending); C-17.5 rule list doc changes for A2/A3.
+- Side effects: retiring mult10/endlessPct changes k2/k3 strength of every boss → re-measure; Balance Room config/main.stage holds old boss fields (set 167 B1 stale-stage cleanup — done set 172); C-17.5 rule list doc changes for A2/A3.
 
 ## Cost used
 5 experts × 2 rounds (sonnet), 6 web searches.

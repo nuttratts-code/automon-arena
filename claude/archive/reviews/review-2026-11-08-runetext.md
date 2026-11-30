@@ -1,4 +1,6 @@
 # Rune text rewrite (8 Nov 2026) — DRAFT, NOT applied, waiting for the user
+
+**Status: APPLIED set 145 (main ad9d54c, game v116) · decided, archived set 318 G4-02. Rune NAMES stay open in claude/review-2026-11-08-runenames.md (owner set 251).**
 User ask: rewrite every rune text shorter, same method as skill text (set 142), must match how the code works.
 Method (mirrors skillLine): `<who>: <effect>` for always-on runes · `<when> → <who> <effect>` for triggered runes · stat words = the exact words skillLine prints (ดาเมจตีที่ทำ, ไฟต่อฮิต, ช็อตต่อฮิต, ได้เกราะ … ของ HP สูงสุด, มึนงง …) · who: ตัวที่ใส่ / แถวหน้า / ทั้งทีม / เผ่าX / ศัตรูทุกตัว · game = short; Balance Room adds the last column in (...) (SKILL_TEXT.full).
 Draft generator: one template per effect (stat = 1 template for all RUNE_EFFECTS, special = 1 per RUNE_SPECIAL key incl. effects no built-in rune uses: allyDownDmg, regenLow, armorShare, hpToArmorHit).

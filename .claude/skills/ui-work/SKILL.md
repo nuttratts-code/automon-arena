@@ -6,7 +6,7 @@ description: Any change the owner SEES (หน้า / แท็บ / ปุ่�
 
 > Rules: claude/workflow/ui.md — they win if anything differs (description trimmed set 219 A1).
 
-**Game page UI frozen (set 189 C1, claude/workflow/ui.md):** a game-page UI request → record it in claude/review-2026-11-10-ui-test-notes.md for Godot, no code; only unplayable/crash bugs are fixed (skill find-cause). Other pages are not frozen.
+**Game page UI frozen (set 189 C1, claude/workflow/ui.md):** a game-page UI request → record it in claude/ui-todo-godot.md for Godot, no code; only unplayable/crash bugs are fixed (skill find-cause). Other pages are not frozen.
 
 Counts as UI: any change to src/game/** markup/CSS/view code, src/lab/balance/** (css, js that builds DOM, body.html), *.template.html, runlog viewer, or a new artifact page · Godot screens (godot/scenes/**, godot/scripts/ui/** — step 4e; the 3D battle look itself = skill art-look) · asset hub pages (tools/asset-hub/*.html, *.js, style.css — shots on the hub page, sets 313–315 used 1600 · 1100 · 390, + its e2e suites, tools/asset-hub/README.md). A new tab/table/column/button of numbers IS UI.
 
