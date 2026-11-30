@@ -1,0 +1,9 @@
+Do not run any commands or read files.
+This is my own original game (creature auto-battler). Use your image generation tool to make 2 separate images (two attempts of the same request).
+
+Each image = ONE matched PAIR of small game icons side by side, same scale and same style: LEFT = a TROPHY cup (wins counter), RIGHT = a HEART (lives counter).
+- Style = match the attached gold coin (reference 1) exactly: the same painted look, the same warm gold tones and soft highlight, the same dark brown outline weight, the same lighting from the top-left. The two new icons must look like they come from the same set as that coin.
+- Trophy: a simple classic cup with two handles, short stem and a small base, gold like the coin.
+- Heart: a plump rounded heart, rich red with the same kind of soft highlight and dark outline as the coin.
+- Readable when shown very small (about 24 px tall) on a dark navy panel. Simple clean shapes, no fine detail.
+- Front view, centred, plenty of margin around each icon, no text, no numbers, no drop shadow, no glow, no background scene, flat solid magenta #FF00FF background.
