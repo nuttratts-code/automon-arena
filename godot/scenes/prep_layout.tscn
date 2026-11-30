@@ -92,9 +92,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -356.59
-offset_top = 2.85
+offset_top = 0.05
 offset_right = -170.39
-offset_bottom = 28.85
+offset_bottom = 26.05
 theme_override_constants/separation = 4
 
 [node name="Icon" type="TextureRect" parent="Top/ChipGold"]

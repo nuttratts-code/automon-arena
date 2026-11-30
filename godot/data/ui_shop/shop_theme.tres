@@ -29,7 +29,7 @@ spacing_bottom = 2
 
 [sub_resource type="FontVariation" id="FontVariation_goldup"]
 base_font = ExtResource("2_plexb")
-spacing_top = -2
+spacing_top = 2
 
 [resource]
 default_font = ExtResource("2_plexb")
