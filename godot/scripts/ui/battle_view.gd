@@ -8,6 +8,7 @@ extends Control
 const TH := preload("res://scripts/ui/theme.gd")
 const UV := preload("res://scripts/ui/unit_view.gd")
 const R := preload("res://scripts/rules.gd")
+const FIELD_2D_OFF := true # set 325 (sample s217/s286): no 2D HP box / numbers / chips / damage numbers on the field — battle_team.gd draws the unit bars + badges
 
 signal time_changed(ms: float)
 signal log_line(text: String)
@@ -106,7 +107,7 @@ func _cell_style(cell: PanelContainer, filled: bool, skilling: bool, is_picked: 
 		bw = 3
 	# set 206: no box on the arena; a skill / picked unit lights its tile's rune rim and gets a thin frame
 	var lit := skilling or is_picked
-	var st := TH.box(Color(0, 0, 0, 0), Color(line, 0.9) if lit else Color(0, 0, 0, 0), 10, bw if lit else 0, 3, 3)
+	var st := TH.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 10, 0, 3, 3) # s286r35c: the 2D cell frame floated off the units on the v47 camera
 	st.draw_center = false
 	cell.add_theme_stylebox_override("panel", st)
 	if stage != null:
@@ -158,6 +159,7 @@ func _add_unit(u: Dictionary) -> Dictionary:
 	chips.add_theme_stylebox_override("normal", TH.box(Color(TH.c("panel"), 0.82), Color(0, 0, 0, 0), 5, 0, 3, 0))
 	card.add_child(chips)
 	cell.add_child(card)
+	card.visible = not FIELD_2D_OFF
 	_cell_style(cell, true, false, picked != null and int(picked) == v["uid"])
 	v["card"] = card
 	v["cell"] = cell
@@ -281,6 +283,8 @@ func _paint(v: Dictionary) -> void:
 
 # ---------- floats ----------
 func _float(v: Dictionary, text: String, cls: String) -> void:
+	if FIELD_2D_OFF:
+		return
 	if fast or not v.has("cell"):
 		return
 	var cell: Control = v["cell"]
@@ -350,9 +354,18 @@ func apply(e: Dictionary) -> void:
 				st = st.duplicate()
 				st.merge(e["s"], true)
 				v["stat"] = st
+		"cdl": # s268r32 sample: real cooldown left per unit
+			var m: Dictionary = e.get("m", {})
+			for kk in m:
+				var cu: Variant = units.get(int(kk))
+				if cu != null:
+					cu["cdl"] = float(m[kk]); cu["cdlT"] = float(e["t"])
+					var sm: Dictionary = e.get("s", {}) # s286r35
+					cu["stunL"] = float(sm.get(kk, 0.0)); cu["stunT"] = float(e["t"])
 		"set":
 			var a: Variant = units.get(int(e["who"]))
 			if a != null:
+				a["lastAct"] = float(e["t"])
 				var hits: Variant = e.get("hits")
 				if R.is_int(hits) and float(hits) >= 1.0 and float(hits) != a["multi"]:
 					a["multi"] = float(hits)
@@ -573,5 +586,7 @@ class HpBar extends Control:
 		var r := Rect2(Vector2.ZERO, size)
 		draw_rect(r, under)
 		draw_rect(Rect2(0, 0, size.x * frac, size.y), fill)
+		draw_rect(Rect2(0, 0, size.x * frac, 1), fill.lightened(0.35))
+		draw_rect(r, Color(0.50, 0.56, 0.62), false, 1.0)
 		if armor_frac > 0.0:
 			draw_rect(Rect2(0, 0, size.x * armor_frac, 3), Color(0.43, 0.5, 0.57))

@@ -155,6 +155,9 @@ static func ledge(s: StyleBoxFlat, pressed: bool) -> void:
 # set 213 (R2): small pixel icons from data/ui_icons (Kenney Board Game Icons 1.1, CC0 — credits.json "kenney"),
 # resampled to the sprites' pixel size: rune / enemy / legend = plain 24 px silhouettes, atk / hp / cd = 20 px with outline
 static var _uicons := {}
+# set 325 battle screen (sample s268 R23): the dark ink every battle overlay draws its plates and outlines with
+const R23_INK := Color("#16202a")
+
 static func uicon(key: String) -> Texture2D:
 	if not _uicons.has(key):
 		var path := "res://data/ui_icons/%s.png" % key

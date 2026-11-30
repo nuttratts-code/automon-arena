@@ -7,6 +7,9 @@
 # Set 325 (r38 port, owner C1): also the arena picture per character -> godot/data/units_stage/<ID>.png + units_stage.json:
 # the starred form-1 idle frames sheet (else the newest), else the used still UNCROPPED — the exact picture the hub shadow
 # feet + team size were set on (so the game can apply them). json = {v, units: {ID: {n, ms, pingpong, fw, fh}}} (n 1 = still).
+# Set 325 step 5: the starred form-1 icon (diamond crop, hub "icon" slot) -> godot/data/units_icon/<ID>.png + units_icon.json
+# {v, units: {ID: {n, pad, open}}} (n = diamond size, pad = frame-gap margin, open = [[t0, t1]…] gaps, README §icon).
+# Characters without a starred icon get none (the battle screen then shows a crop of the arena picture).
 import io
 import json
 import os
@@ -80,6 +83,39 @@ def export_stage(hub, d, out_dir, out_json):
     print("export_pics: %d arena pictures (%d idle sheets)" % (len(meta), sum(1 for v in meta.values() if v["n"] > 1)))
 
 
+def export_icons(hub, d, out_dir, out_json):
+    os.makedirs(out_dir, exist_ok=True)
+    meta = {}
+    for cid, it in sorted(d.get("items", {}).items()):
+        if it.get("kind") != "character" or not ID_RE.match(cid):
+            continue
+        rs = [r for r in it.get("rounds", []) if r.get("slot") == "icon" and r.get("star") and not r.get("archived") and (r.get("form") or 1) == 1]
+        rs.sort(key=lambda r: str(r.get("t") or ""))
+        if not rs:
+            continue
+        r = rs[-1]
+        f = str(r.get("file") or "")
+        if not FILE_RE.match(f):
+            print("WARN", cid, "bad icon path", f)
+            continue
+        im = Image.open(os.path.join(hub, "files", f[len("hub/"):])).convert("RGBA")
+        n = int(r.get("iconN") or im.width)
+        pad = int(r.get("iconPad") or 0)
+        if n < 4 or n > 256 or pad < 0 or n + 2 * pad != im.width or im.width != im.height:
+            print("WARN", cid, "icon size does not match its round", im.size, n, pad)
+            continue
+        op = []
+        for g in r.get("iconOpen") or []:
+            if isinstance(g, list) and len(g) == 2 and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in g):
+                op.append([round(float(g[0]), 4), round(float(g[1]), 4)])
+        _write(os.path.join(out_dir, cid + ".png"), im)
+        meta[cid] = {"n": n, "pad": pad, "open": op}
+    body = json.dumps({"v": 1, "note": "tools/asset-hub/export_pics.py (set 325): starred form-1 hub icon per character (n = diamond px, pad = gap margin, open = frame gaps)", "units": meta}, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+    if not os.path.exists(out_json) or open(out_json, encoding="utf-8").read() != body:
+        open(out_json, "w", encoding="utf-8", newline="\n").write(body)
+    print("export_pics: %d icons" % len(meta))
+
+
 def main():
     hub = sys.argv[1] if len(sys.argv) > 1 else "art/hub"
     out = sys.argv[2] if len(sys.argv) > 2 else "godot/data/units"
@@ -110,6 +146,7 @@ def main():
     print("export_pics: %d pictures (hub rev %s)" % (n, d.get("rev")))
     gd = os.path.dirname(os.path.normpath(out))  # godot/data
     export_stage(hub, d, os.path.join(gd, "units_stage"), os.path.join(gd, "units_stage.json"))
+    export_icons(hub, d, os.path.join(gd, "units_icon"), os.path.join(gd, "units_icon.json"))
 
 
 if __name__ == "__main__":

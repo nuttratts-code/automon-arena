@@ -1,5 +1,5 @@
 # Set 198 (plan-set196 7c): the battle screen = web #battle: title + clock · the field (battle_view.gd) · rune counts · dock
-# (speed 1–16 · ticker · stop · skip · auto-skip). Set 199 (7d): the full result card (chips, messages, recap, replay / match
+# (set 325: clock · pause · speed cycle at the top-right; no skip). Set 199 (7d): the full result card (chips, messages, recap, replay / match
 # details / next) and the live details of a tapped unit (live.gd). Display only: the match was decided and applied to the run
 # state before this screen opens (set 22 rule), so closing the app mid-fight still counts it.
 extends Control
@@ -13,7 +13,6 @@ signal next_pressed
 signal replay_pressed
 signal details_pressed
 signal speed_changed(v: int)
-signal auto_skip_changed(on: bool)
 
 const SPEEDS := [1, 2, 4, 8, 16]
 
@@ -21,12 +20,8 @@ var app: Control
 var view: Control
 var title: Label
 var clock: Label
-var tick: Label
-var tick2: Label
 var tick_cur := ""
 var btn_stop: Button
-var btn_skip: Button
-var chk_auto: CheckBox
 var speed_btns := {}
 var rn_l: Button
 var rn_r: Button
@@ -82,26 +77,32 @@ func setup(a: Control) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 5)
 	m.add_child(v)
-	# top: title · clock · replay tag
+	# top (set 325, sample s321eq11 / s297 r35u10 "p"): clock · pause · fast-forward at the top-right; no opponent title
+	# (owner C1) and no timeline. The replay tag shows top-left only while watching a replay.
 	var hud := HBoxContainer.new()
 	hud.name = "Hud"
-	hud.custom_minimum_size.y = 36
+	hud.custom_minimum_size.y = 60
 	hud.add_theme_constant_override("separation", 10)
-	title = TH.label("", 15, "ink", "display")
+	title = TH.label("", 13, "ink", "body_b") # kept for the result card / logs; not on the battle screen (owner C1)
 	title.name = "Title"
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hud.add_child(title)
 	replay_tag = TH.label(TH.ui_text("watching_replay"), 13, "accent", "body_b")
 	replay_tag.name = "ReplayTag"
-	replay_tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	replay_tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	hud.add_child(replay_tag)
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud.add_child(sp)
+	var cp := PanelContainer.new()
+	cp.name = "ClockPlate"
+	var cpb := StyleBoxEmpty.new()
+	cpb.content_margin_right = 12
+	cp.add_theme_stylebox_override("panel", cpb)
+	cp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	clock = TH.label(TH.ui_text("t_sec", {"t": "0.0"}), 15, "ink", "mono")
 	clock.name = "Clock"
-	clock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hud.add_child(clock)
+	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	clock.custom_minimum_size.x = 64
+	clock.add_theme_color_override("font_color", Color("#eef3f6"))
+	clock.add_theme_color_override("font_outline_color", Color("#16202a", 0.85))
+	clock.add_theme_constant_override("outline_size", 5)
+	cp.add_child(clock)
 	var tv := VBoxContainer.new() # set 205: hud + rune row slide in from the top after the arena move
 	tv.add_theme_constant_override("separation", 5)
 	tv.add_child(hud)
@@ -141,8 +142,8 @@ func setup(a: Control) -> void:
 	f.add_child(view)
 	field = f
 	v.add_child(f)
-	var dv := VBoxContainer.new() # set 205: the dock slides up from the bottom after the arena move
-	dv.add_child(_build_dock())
+	var dv := VBoxContainer.new() # set 205: the (empty) bottom tray still slides with the arena move
+	_build_top(hud, cp)
 	tray_hold = ARENA.hold(dv, "Tray")
 	v.add_child(tray_hold)
 	# 7d: live details of a tapped unit, floating over the half of the field the unit is NOT on
@@ -159,6 +160,22 @@ func slide(p: float) -> void:
 	ARENA.slide(top_hold, -p * (top_hold.size.y + 16.0))
 	ARENA.slide(tray_hold, p * (tray_hold.size.y + 16.0))
 
+
+var _team: Control = null # battle_team.gd: bars + badges under every unit, team panels, picked-unit details
+func _process(_d: float) -> void:
+	if _team == null:
+		_team = load("res://scripts/ui/battle_team.gd").new()
+		_team.name = "TeamPanel"
+		add_child(_team)
+		move_child(_team, live.get_index()) # under the live pane and the result card
+		_team.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_team.view = view
+	_team.stage = app.stage
+
+func _cycle_speed() -> void:
+	var i := SPEEDS.find(int(app.speed))
+	speed_changed.emit(SPEEDS[(i + 1) % SPEEDS.size()])
+
 func _rune_btn(nm: String) -> Button:
 	var b := Button.new()
 	b.name = nm
@@ -168,58 +185,45 @@ func _rune_btn(nm: String) -> Button:
 	b.visible = false
 	return b
 
-func _build_dock() -> Control:
-	var d := PanelContainer.new()
-	d.name = "Dock"
-	d.custom_minimum_size.y = 52
-	d.add_theme_stylebox_override("panel", TH.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 10, 0, 2, 2))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	d.add_child(h)
-	for sp in SPEEDS:
-		var b := Button.new()
-		b.name = "Speed%d" % sp
-		b.text = "%d×" % sp
-		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(44, 44)
-		b.pressed.connect(func() -> void: speed_changed.emit(sp))
-		h.add_child(b)
-		speed_btns[sp] = b
-	var tb := VBoxContainer.new()
-	tb.name = "Ticker"
-	tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tb.alignment = BoxContainer.ALIGNMENT_CENTER
-	tb.add_theme_constant_override("separation", 0)
-	tick = TH.label("", 13, "ink")
-	tick.name = "Tick"
-	tick2 = TH.label("", 13, "mute")
-	tick2.name = "Tick2"
-	for l in [tick, tick2]:
-		l.clip_text = true
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		tb.add_child(l)
-	h.add_child(tb)
+# clock + pause + fast-forward (tap = next speed 1 → 2 → 4 → 8 → 16) as white icons, grouped at the top-right edge.
+# No skip / auto-skip (owner set 325 B2: the sample has none; a match plays to its end, up to 16×).
+func _build_top(hud: HBoxContainer, cp: PanelContainer) -> void:
+	var sb := Button.new()
+	sb.name = "SpeedCycle"
+	sb.tooltip_text = TH.ui_text("b_speed_tip")
+	sb.pressed.connect(_cycle_speed)
+	speed_btns[0] = sb
 	btn_stop = Button.new()
 	btn_stop.name = "Stop"
 	btn_stop.toggle_mode = true
-	btn_stop.custom_minimum_size = Vector2(84, 44)
-	btn_stop.text = TH.ui_text("b_stop")
+	btn_stop.tooltip_text = TH.ui_text("b_stop")
 	btn_stop.pressed.connect(_on_stop)
-	h.add_child(btn_stop)
-	btn_skip = Button.new()
-	btn_skip.name = "Skip"
-	btn_skip.custom_minimum_size = Vector2(96, 44)
-	btn_skip.text = TH.ui_text("b_skip")
-	btn_skip.pressed.connect(skip_now)
-	h.add_child(btn_skip)
-	chk_auto = CheckBox.new()
-	chk_auto.name = "AutoSkip"
-	chk_auto.text = TH.ui_text("b_auto")
-	chk_auto.add_theme_font_size_override("font_size", 13)
-	chk_auto.tooltip_text = TH.ui_text("b_auto_tip")
-	chk_auto.toggled.connect(func(on: bool) -> void: auto_skip_changed.emit(on))
-	h.add_child(chk_auto)
-	return d
+	var none := StyleBoxEmpty.new()
+	for pair in [[btn_stop, "pause"], [sb, "ff"]]:
+		var b: Button = pair[0]
+		b.custom_minimum_size = Vector2(54, 54)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		for st in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
+			b.add_theme_stylebox_override(st, none)
+		var ic: Control = load("res://scripts/ui/battle_icon.gd").new()
+		ic.kind = pair[1]
+		ic.set("white", true)
+		b.add_child(ic)
+		_icons[pair[1]] = ic
+	var grp := HBoxContainer.new()
+	grp.name = "TopGroup"
+	grp.add_theme_constant_override("separation", -14) # the buttons carry ~10 px empty sides around the icon
+	grp.modulate.a = 0.75
+	for nd in [cp, btn_stop, sb]:
+		grp.add_child(nd)
+	var spc := Control.new()
+	spc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(spc)
+	grp.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	hud.add_child(grp)
+
+var _icons := {}
 
 func _chip(bg: String, ink: String, art: String, nm: String) -> Array:
 	var p := PanelContainer.new()
@@ -339,16 +343,12 @@ func start(res: Dictionary, charmap: Dictionary, title_text: String, runes: Arra
 	replay_tag.visible = as_replay
 	title.text = title_text
 	tick_cur = title_text
-	tick.text = title_text
-	tick2.text = ""
 	btn_stop.set_pressed_no_signal(false)
-	btn_stop.text = TH.ui_text("b_stop")
 	clock.text = TH.ui_text("t_sec", {"t": "0.0"})
 	view.speed = float(app.speed)
 	view.load_result(res, charmap)
 	_place_runes(runes)
 	set_speed_ui(app.speed)
-	chk_auto.set_pressed_no_signal(app.auto_skip)
 	view.play()
 
 # "ดูรีเพลย์" on the result card: this match again right away (display only) with the same title and rune marks
@@ -357,25 +357,24 @@ func replay_again() -> void:
 
 func set_speed_ui(v: int) -> void:
 	view.speed = float(v)
-	for sp in speed_btns:
-		speed_btns[sp].set_pressed_no_signal(sp == v)
+	if _icons.has("ff"):
+		_icons["ff"].speed = v
 
 func _on_stop() -> void:
 	if view.result == null or view.is_ended:
 		btn_stop.set_pressed_no_signal(false)
 		return
+	if _icons.has("pause"):
+		_icons["pause"].paused = view.playing
 	if view.playing:
 		view.pause()
-		btn_stop.text = TH.ui_text("b_go")
 		btn_stop.set_pressed_no_signal(true)
 	else:
-		btn_stop.text = TH.ui_text("b_stop")
 		btn_stop.set_pressed_no_signal(false)
 		view.play()
 
 func skip_now() -> void:
 	btn_stop.set_pressed_no_signal(false)
-	btn_stop.text = TH.ui_text("b_stop")
 	if view.result != null and not view.is_ended:
 		view.skip()
 
@@ -386,59 +385,34 @@ func _on_time(ms: float) -> void:
 
 # ---------- live details of a tapped unit (web bPick / renderBInfo) ----------
 func _on_unit_tapped(uid: int) -> void:
-	if uid < 0 or (view.picked != null and int(view.picked) == uid):
-		unpick() # the same unit again, or an empty cell = back to the field
+	if uid < 0:   # s299 r35z12: the same unit again keeps it picked; empty = back to the field
+		unpick()
 		return
 	view.set_picked(uid)
+	if _team != null:
+		_team._pick(uid) # the details show in the team board (battle_team.gd)
 	_show_live()
 
 func unpick() -> void:
 	if view.picked != null:
 		view.set_picked(null)
+	if _team != null:
+		_team.picked = -1
 	live.visible = false
 	live.uid = null
 
+# set 325 (sample s299 r35z11): the old live pane is off; the picked unit's details are drawn by battle_team.gd
 func _show_live() -> void:
-	if view.picked == null or view.result == null:
-		return
-	_live_at = Time.get_ticks_msec()
-	var v: Variant = view.units.get(int(view.picked))
-	var names: Array = []
-	if v != null:
-		names = slot_runes.get("%d:%d:%d" % [v["side"], v["row"], v["lane"]], [])
-	live.fill(view, view.picked, names)
-	if live.uid != null and view.picked != null and int(live.uid) != int(view.picked):
-		view.set_picked(live.uid)
-	# the pane covers the other side's half (your unit → right half), between the top bar and the dock
-	var side := int(v["side"]) if v != null else 0
-	var w := minf(400.0, size.x * 0.48)
-	live.position = Vector2(size.x - w - 10.0 if side == 0 else 10.0, 44.0)
-	var max_h := maxf(120.0, size.y - 44.0 - 66.0)
-	live.size = Vector2(w, minf(max_h, live.size.y) if live.size.y > 60.0 else max_h)
-	live.fit(max_h)
-	_fit_live_later(max_h)
+	live.visible = false
 
 # the wrapped text height is only known after the containers were laid out at the new width (two frames)
-func _fit_live_later(max_h: float) -> void:
-	if not is_inside_tree():
-		return
-	for k in 2:
-		await get_tree().process_frame
-		if live.visible:
-			live.fit(max_h)
-
 func _on_log(line: String) -> void:
-	# web: the newest event shown on the first line, the one before it dimmed below
-	if tick_cur != "":
-		tick2.text = tick_cur
-	tick_cur = line
-	tick.text = line
+	tick_cur = line # the newest event line (no ticker on screen since set 325; kept for tests / logs)
 
 func _finished() -> void:
 	if live.visible:
 		_show_live()
 	btn_stop.set_pressed_no_signal(false)
-	btn_stop.text = TH.ui_text("b_stop")
 	app.on_battle_finished()
 
 # d = {title, win (0 you · 1 enemy · 2 draw), sub, chips: null | {hearts, wins, gold ("" = hidden)}, msgs: [text], next_line, next_text}

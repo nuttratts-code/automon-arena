@@ -47,7 +47,6 @@ var log_file := "user://runlog.json"
 var msgs: Array = [] # newest first, max 5 (web msgs)
 var confirm_empty := false # 7c: "ยืนยันสู้" two-step fight button
 var speed := 4 # battle speed 1/2/4/8/16 · web default 4× · remembered in prefs.json
-var auto_skip := false # every match jumps to its result (user pick set 198 B1: off by default)
 var replays: Array = [] # this run's match replays (web replays) · saved to replays_file after every match
 var replay_mode: Variant = null # {back, x} while a stored replay is shown (display only)
 var pending_end: Variant = null # {r, w} of the match on screen: applied to the run already, shown at its end
@@ -134,7 +133,6 @@ func build() -> void:
 	battle.next_pressed.connect(_on_next)
 	battle.replay_pressed.connect(_on_replay_this)
 	battle.speed_changed.connect(set_speed)
-	battle.auto_skip_changed.connect(set_auto_skip)
 	battle.details_pressed.connect(func() -> void: popups.open("mx"))
 	run_end = RunEnd.new()
 	add_child(run_end)
@@ -465,7 +463,7 @@ func _on_name(nm: String) -> void:
 	else:
 		boot()
 
-# prefs.json = {name, speed, autoSkip} · text only, parsed + checked (HARD RULE 9 ③) · a bad file = defaults
+# prefs.json = {name, speed} (autoSkip of older files is ignored: no auto-skip since set 325 B2) · text only, parsed + checked (HARD RULE 9 ③) · a bad file = defaults
 func _load_prefs() -> void:
 	var s: Variant = SV.load_text(prefs_file, 10000)
 	var d: Variant = JSON.parse_string(s) if s is String else null
@@ -476,10 +474,9 @@ func _load_prefs() -> void:
 		if sp is float or sp is int:
 			if [1, 2, 4, 8, 16].has(int(sp)):
 				speed = int(sp)
-		auto_skip = d.get("autoSkip") == true
 
 func _save_prefs() -> void:
-	SV.store_text(prefs_file, JSON.stringify({"name": player_name, "speed": speed, "autoSkip": auto_skip}))
+	SV.store_text(prefs_file, JSON.stringify({"name": player_name, "speed": speed}))
 
 func set_speed(v: int, save: bool = true) -> void:
 	if not [1, 2, 4, 8, 16].has(v):
@@ -488,13 +485,6 @@ func set_speed(v: int, save: bool = true) -> void:
 	battle.set_speed_ui(v)
 	if save:
 		_save_prefs()
-
-func set_auto_skip(on: bool, save: bool = true) -> void:
-	auto_skip = on
-	if save:
-		_save_prefs()
-	if on and screen == "battle" and battle.view.result != null and not battle.view.is_ended and replay_mode == null:
-		battle.skip_now()
 
 func _keep_prev(cur: String, prev: String, marker: String) -> void:
 	var t: Variant = SV.load_text(cur)
@@ -590,7 +580,7 @@ func show_result_of(team_a: Array, team_b: Variant, result: Dictionary, runes: A
 	var fo := foe_units(team_b, d, round, fn, fs)
 	if ps.has("error") or fo.has("error"):
 		return result
-	var r := _sim(ps, fo, {"detail": true, "live": true})
+	var r := _sim(ps, fo, {"detail": true, "live": true, "cdlog": true}) # cdlog: unit bars on the battle screen (set 325)
 	return r if R.js_seq(r["winner"], result["winner"]) and float(r["timeMs"]) == float(result["timeMs"]) else result
 
 func _on_fight() -> void:
@@ -729,16 +719,10 @@ func _show_battle(res: Dictionary, charmap: Dictionary, title: String, runes: Ar
 			sl["%d:%s" % [i, k]] = d["slot"][k]
 		full.append({"team": d["team"], "slot": sl})
 	battle.start(res, charmap, title, full, as_replay)
-	var go := func() -> void:
-		if auto_skip and not as_replay:
-			battle.skip_now()
 	if move:
 		battle.view.pause() # the fight plays once the camera has arrived
 		world.to_battle(func() -> void:
-			battle.view.play()
-			go.call())
-	else:
-		go.call()
+			battle.view.play())
 
 func _can_move() -> bool:
 	return zoom_s > 0.0 and is_inside_tree() and not world.moving

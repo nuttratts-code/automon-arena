@@ -76,6 +76,7 @@ var opts: Dictionary
 var log_on := true
 var detail_on := false
 var live_on := false
+var cdl_on := false # Godot only (set 325 battle screen): "cdl" event = time left of every unit each tick; display hook, JS has none, golden never sets it
 var events: Array = []
 var t := 0.0
 var mute_log := false
@@ -1785,6 +1786,7 @@ func _run(team_a: Array, team_b: Array, o: Dictionary) -> Dictionary:
 	log_on = o.get("log") != false
 	detail_on = log_on and _t(o.get("detail"))
 	live_on = log_on and _t(o.get("live"))
+	cdl_on = detail_on and _t(o.get("cdlog"))
 	storm_at = R.stormStartMs
 
 	var side := 0
@@ -1951,6 +1953,13 @@ func _run(team_a: Array, team_b: Array, o: Dictionary) -> Dictionary:
 
 	# ---------- tick loop ----------
 	while true:
+		if cdl_on: # set 325: cooldown + stun left per living unit (the battle screen's bars); no effect on the fight
+			var cdl := {}
+			var stl := {}
+			for f in F:
+				if _up(f) and f.cdLeft < 1.0e9: cdl[str(f.uid)] = f.cdLeft + f.stunLeft
+				if _up(f) and f.stunLeft > 0.0: stl[str(f.uid)] = f.stunLeft
+			_log("cdl", {"m": cdl, "s": stl})
 		t += R.tickMs
 		if BOSS != null:
 			BOSS.barBreak = false

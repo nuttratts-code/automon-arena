@@ -375,23 +375,25 @@ func test_fight_flow() -> String:
 	return "ok" if bad == "" else bad
 
 # skip jumps to the result · auto-skip = every match opens already finished · speed + auto-skip are remembered
-func test_fight_skip_prefs() -> String:
+func test_fight_prefs() -> String: # set 325 B2: no auto-skip; the speed is remembered, an old autoSkip in prefs is ignored
 	var old: Variant = SV.load_text("user://prefs.json") # the test writes the real prefs file: put it back afterwards
+	SV.store_text("user://prefs.json", JSON.stringify({"name": "", "speed": 4, "autoSkip": true}))
 	var app := _app_tmp()
 	app.start_new_run(777)
 	_board_one(app)
-	app.set_auto_skip(true)
 	app.set_speed(16)
 	app._on_fight()
 	var bad := ""
-	if not app.battle.view.is_ended or not app.battle.result_box.visible:
-		bad = "auto-skip must open the match already finished"
-	else:
+	if app.battle.view.is_ended or app.battle.result_box.visible:
+		bad = "a match must play from the start (no auto-skip since set 325)"
+	if bad == "":
+		app.battle.skip_now()
 		bad = _hp_match(app, app.battle.view.result)
 	if bad == "":
 		app._load_prefs()
-		if app.speed != 16 or not app.auto_skip:
-			bad = "speed / auto-skip were not remembered (%s %s)" % [app.speed, app.auto_skip]
+		var d: Variant = JSON.parse_string(str(SV.load_text("user://prefs.json")))
+		if app.speed != 16 or not d is Dictionary or d.has("autoSkip"):
+			bad = "speed was not remembered or autoSkip still saved (%s %s)" % [app.speed, d]
 	if bad == "":
 		app._on_next()
 		if app.screen != "prep" and not bool(app.P.get("over", false)):
@@ -535,43 +537,37 @@ func test_result_card_details() -> String:
 	return "ok" if bad == "" else bad
 
 # tapping a unit in the fight opens its live details (state on the picture + start stats) · the same unit again / an empty cell closes it
-func test_live_pane() -> String:
+func test_unit_details() -> String: # set 325: a tapped unit's details show in the team board (battle_team.gd), not the old pane
 	var app := _app_tmp()
 	app.start_new_run(4242)
 	_board_one(app)
 	app.set_speed(1, false)
 	app._on_fight()
 	app.battle.view.advance(2500.0)
+	app.battle._process(0.0) # makes the team board
 	var bad := ""
 	var mine: Variant = null
 	for v in app.battle.view.units.values():
 		if v["side"] == 0:
 			mine = v
+	var team: Control = app.battle._team
 	if mine == null:
 		bad = "no unit of yours on the picture"
+	elif team == null:
+		bad = "no team board on the battle screen"
+	elif not mine.has("cdl"):
+		bad = "the shown match carries no cooldown events (cdlog)"
 	if bad == "":
 		app.battle._on_unit_tapped(mine["uid"])
-		var ttl := _find_all(app.battle.live, "LiveTitle", [])
-		if not app.battle.live.visible or app.battle.view.picked == null:
-			bad = "tap did not open the live pane"
-		elif ttl.size() != 1 or not (ttl[0] as Label).text.contains(str(app.cm[mine["id"]]["name"])):
-			bad = "live pane title does not name the unit"
-		elif _find_all(app.battle.live, "LiveStats", []).size() != 1:
-			bad = "live pane has no stats (the shown match must carry live stats)"
-		elif not _find_all(app.battle.live, "LiveNow", [])[0].get_child(0).get_child(1).text.begins_with(str(int(maxf(0.0, mine["hp"])))):
-			bad = "live HP is not the picture's HP"
-	if bad == "":
-		app.battle.skip_now() # the end of the match repaints the pane
-		if app.battle.live.shown_ver != app.battle.view.ver:
-			bad = "the live pane was not repainted at the end of the match"
+		if app.battle.live.visible or app.battle.view.picked == null or team.picked != int(mine["uid"]):
+			bad = "tap must pick the unit in the team board (old pane stays shut)"
 	if bad == "":
 		app.battle._on_unit_tapped(mine["uid"])
-		if app.battle.live.visible or app.battle.view.picked != null:
-			bad = "tapping the same unit again must close the pane"
-		app.battle._on_unit_tapped(mine["uid"])
+		if team.picked != int(mine["uid"]):
+			bad = "tapping the same unit again keeps it picked (s299 r35z12)"
 		app.battle._on_unit_tapped(-1)
-		if bad == "" and app.battle.live.visible:
-			bad = "tapping an empty cell must close the pane"
+		if bad == "" and (team.picked != -1 or app.battle.view.picked != null):
+			bad = "tapping an empty cell must close the details"
 	app.queue_free()
 	_cleanup()
 	return "ok" if bad == "" else bad
@@ -1066,8 +1062,8 @@ func test_arena_move() -> String:
 	elif app.prep.top_hold.name != "Top" or app.prep.tray_hold.name != "Tray" or app.prep.find_child("Board", true, false) == null \
 			or app.prep.find_child("Bench", true, false) == null or app.prep.find_child("Dock", true, false) == null or app.prep.field.name != "Field":
 		bad = "prep lost a named part (Top/Tray/Board/Bench/Dock/Field)"
-	elif app.battle.field.name != "Field" or app.battle.top_hold.find_child("Clock", true, false) == null or app.battle.tray_hold.find_child("Skip", true, false) == null:
-		bad = "battle lost a named part (Field / Clock in Top / Skip in Tray)"
+	elif app.battle.field.name != "Field" or app.battle.top_hold.find_child("Clock", true, false) == null or app.battle.top_hold.find_child("SpeedCycle", true, false) == null or app.battle.find_child("Skip", true, false) != null:
+		bad = "battle lost a named part (Field / Clock + SpeedCycle in Top; no Skip since set 325 B2)"
 	app.queue_free()
 	return "ok" if bad == "" else bad
 
