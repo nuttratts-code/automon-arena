@@ -1,5 +1,7 @@
 # Plan — hub "ทำตามขั้น" panel (Derek Yu basics order) replaces the set 310 step check (set 312, 29 Nov 2026)
 
+**Result (set 318 doc audit):** merged to main 4acbe62 (set 312) → plan closed (steps never ticked), moved to claude/archive/.
+
 Owner verdict on the set 310 "ตรวจตามขั้นตอน" panel: hard to use, no use → rebuild around the WORKFLOW of
 Derek Yu "Pixel Art Tutorial: Basics" (derekyu.com/makegames/pixelart.html; paraphrased in claude/pixel-art-tips.md).
 Our stills already have lines + colour (PixelLab), so the owner re-makes a creature step by step from its ★ still.
