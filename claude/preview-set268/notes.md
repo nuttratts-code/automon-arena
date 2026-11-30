@@ -504,3 +504,6 @@ Rebuild adds → s321hud3-patch.py.
 
 308. (set 321, left column fit, 30 Nov, pending owner look) Owner on note 307: "fit it better, too much room on top" -> asked A1 / A2, answer (Other): "only the reroll button grows, bigger than lock". `s321hud4-patch.py <g286>` (after s321hud3; backup prep.gd.s321hud4): gold row 5..22 (up to the plate top) · reroll 24..63 (39 tall) · lock unchanged 66..95.5 (29.5). Shots s302_s321hud4_<pc|ph>, no SCRIPT ERROR (2). Sheet `S321-hud4-compare.py` -> S321-hud4-left.png (before = note 307 / after) + S321-hud4-full-<pc|ph>.png.
 Rebuild adds → s321hud4-patch.py.
+
+309. (set 321, gold row centred, 30 Nov, pending owner look) Owner: "move the gold row to the middle, between the top edge and the button". Measured note-308 PC shot (UI x2.25): glyph body 22 px under the plate line, 9 px over the reroll top -> `s321hud5-patch.py <g286>` (after s321hud4; backup prep.gd.s321hud5): gold row 5..22 -> 2..19. Shots s302_s321hud5_<pc|ph>, no SCRIPT ERROR (2). Sheet `S321-hud5-compare.py` -> S321-hud5-left.png + S321-hud5-full-<pc|ph>.png.
+Rebuild adds → s321hud5-patch.py.
