@@ -86,6 +86,11 @@ func _initialize() -> void:
 	app.P["rn"]["bag"]["T1"] = 1.0
 	app.render()
 	await _shot("prep-late")
+	app.prep._lock_all() # set 325 step 8: whole shop locked → the button reads ปลดล็อก
+	await _shot("prep-locked")
+	app.prep._lock_all()
+	app.P["shop"][3]["locked"] = true
+	app.render()
 	app.prep.tapped({"at": "shop", "i": 2.0}, app.prep.cells["s_2"])
 	await _frames()
 	await _shot("card-shop")

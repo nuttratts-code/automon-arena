@@ -69,6 +69,7 @@ var odds_lv: Label
 var reroll_t: Label
 var odds_btn: Button # set 207 P4: shop odds line (rarity dot + %), tap = shop popup (user C1)
 var odds_row: HBoxContainer
+var odds_tag: Control # set 325 step 8 (owner B1): the Lv tag's plate, widened once to fit the longest line
 var btn_fight: Button
 var fight_t: Label
 var card: Card
@@ -220,6 +221,7 @@ func _bind(lay: Control) -> void:
 	bench_row = _part(lay, "Bench", "BoxContainer")
 	odds_btn = _part(lay, "ShopOdds", "Button")
 	odds_row = _part(lay, "OddsRow", "HBoxContainer")
+	odds_tag = _part(lay, "OddsTag", "Control")
 	btn_reroll = _part(lay, "Reroll", "Button")
 	reroll_t = _part(lay, "RerollCost", "Label")
 	reroll_coin = _part(btn_reroll, "Coin", "TextureRect")
@@ -402,6 +404,22 @@ func _fill_odds(lv: float) -> void: # set 323 (sample r36h E1 + set 307): "Lv.n 
 		var l := it.get_node("Pct") as Label
 		l.text = _n(odds[r]) + "%"
 		l.theme_type_variation = StringName(ODDS_VAR.get(tok, "OddsMute"))
+		l.custom_minimum_size.x = _txt_w(l, "100%") # set 325 step 8 (owner B1): every slot as wide as "100%"
+	odds_lv.custom_minimum_size.x = _txt_w(odds_lv, "Lv.88")
+	_fit_odds_tag()
+
+static func _txt_w(l: Label, t: String) -> float:
+	return l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+
+# set 325 step 8 (owner B1): the tag keeps one width at every shop level — the longest line (Lv.88 + five "100%") + margins;
+# never narrower than the scene's own width
+func _fit_odds_tag() -> void:
+	if not odds_btn.has_meta("w0"):
+		odds_btn.set_meta("w0", odds_btn.offset_right - odds_btn.offset_left)
+	var w := maxf(float(odds_btn.get_meta("w0")), odds_row.get_combined_minimum_size().x + 16.0)
+	for n: Control in [odds_btn, odds_tag]:
+		if n != null:
+			n.offset_right = n.offset_left + w
 
 func _build_menu() -> void:
 	menu = PanelContainer.new()
@@ -925,8 +943,8 @@ func _stage_units() -> void:
 # first) · picture 42 (no badge) · padlock top-right (gold closed = locked, grey open; tap = lock / unlock) · stats row (level-1
 # attack · HP · cooldown) · name bottom-left · price bottom-right. Own a copy → yellowish card · buying it completes a star-up → "อัปดาว" top centre.
 # set 323 (sample set 321 eq11, owner C1): the painted card of scenes/shop_card.tscn — tribe body, rarity frame, hub picture,
-# tribe coins, name, coin + price (red when you cannot pay), stat pills. A sold slot shows "ขายแล้ว". States (locked, picked,
-# merge target, drop) = a coloured ring from slot_cell.look(). Buying it completes a star-up → "อัปดาว" on the top edge.
+# tribe coins, name, coin + price (red when you cannot pay), stat pills. A sold slot = an empty frame (set 325 A1). States (merge
+# target, drop) = a coloured ring from slot_cell.look(); no ring for picked / locked (set 325 D4). Buying it completes a star-up → "อัปดาว" on the top edge.
 func _fill_shop(cell: Control, i: int) -> void:
 	var cn: Control = cell.get_node_or_null("ShopCard")
 	if cn == null:
@@ -938,28 +956,27 @@ func _fill_shop(cell: Control, i: int) -> void:
 			ch.queue_free()
 	var s: Dictionary = P()["shop"][i]
 	var id: Variant = s.get("id")
-	cell.picked = sel != null and sel.has("at") and int(sel["i"]) == i and sel.get("id") == id and id != null
+	cell.picked = false # set 325 step 8 (owner D4): a picked shop card draws no ring (the card sheet shows the pick)
 	cell.hi = 0
 	cell.owned = false
-	if id == null:
+	if id == null: # set 325 step 8 (owner A1): a bought slot = an empty dark frame, no text
 		cn.visible = false
 		cell.look(false, true)
-		var l := TH.label(TH.ui_text("sold"), 13, "mute")
-		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cell.add_child(l)
+		var e := Panel.new()
+		e.name = "EmptySlot"
+		e.add_theme_stylebox_override("panel", TH.box(Color(0, 0, 0, 0.32), TH.c("arena-line"), 10, 2, 0, 0))
+		e.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		e.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(e)
 		return
 	cn.visible = true
 	var c: Dictionary = app.cm[id]
-	var locked := bool(s.get("locked", false))
 	var cant := float(c["price"]) > float(P()["gold"])
 	var mine := SH.all_units(P()).filter(func(x): return x["u"]["id"] == id)
 	var lv1 := mine.filter(func(x): return float(x["u"]["level"]) == 1.0).size()
 	var ready := lv1 > 0 and float(lv1) >= merge_need(id) - 1.0
 	cell.owned = mine.size() > 0
-	cell.look(true, true, locked, cant)
+	cell.look(true, true, false, cant) # set 325 step 8 (owner D4): no gold lock ring on shop cards either
 	cn.fill(c, card_vals(c, 1), cant, cell.owned, ready)
 
 # stat values a card shows at a level (1–3): HP · ATK · hits · burn · shock · armour / heal per hit (0 = not shown)
@@ -994,7 +1011,11 @@ func _lock_all() -> void:
 	_lock_look()
 
 func _lock_look() -> void:
-	lock_icon.texture = load("res://data/ui_shop/icon_lock.png" if lock_all_on() else "res://data/ui_shop/icon_lock_open.png")
+	var on := lock_all_on()
+	lock_icon.texture = load("res://data/ui_shop/icon_lock.png" if on else "res://data/ui_shop/icon_lock_open.png")
+	var lt := btn_lock.get_node_or_null("LockText") as Label
+	if lt != null: # set 325 step 8 (owner C1): locked shop → the button reads ปลดล็อก
+		lt.text = TH.ui_text("unlock" if on else "lock")
 
 # padlock tapped on a shop card (slot_cell) — same command as the card's lock button
 func lock_tapped(ref: Dictionary) -> void:
