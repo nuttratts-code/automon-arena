@@ -155,8 +155,42 @@ static func ledge(s: StyleBoxFlat, pressed: bool) -> void:
 # set 213 (R2): small pixel icons from data/ui_icons (Kenney Board Game Icons 1.1, CC0 — credits.json "kenney"),
 # resampled to the sprites' pixel size: rune / enemy / legend = plain 24 px silhouettes, atk / hp / cd = 20 px with outline
 static var _uicons := {}
-# set 325 battle screen (sample s268 R23): the dark ink every battle overlay draws its plates and outlines with
+# set 325 battle + run end screens (sample s268 R23/R24): dark ink for overlays, own-side blue for the main plate.
+# These helpers are used by those screens only; the global theme (shop screen, set 323) is unchanged.
 const R23_INK := Color("#16202a")
+const R23_OWN := Color("#1f4f86")
+
+# a fading band instead of a plate: darkest at frm, half by mid_at, clear at the far end (0..1 box space)
+static func band(col: Color, a: float, frm: Vector2, to: Vector2, pad_x: int = 12, pad_y: int = 7, mid: float = 0.5, mid_at: float = 0.3, radial: bool = false) -> StyleBoxTexture:
+	var g := Gradient.new()
+	g.set_color(0, Color(col, a))
+	g.set_color(1, Color(col, 0.0))
+	g.add_point(mid_at, Color(col, a * mid))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 128
+	gt.height = 128
+	gt.fill_from = frm
+	gt.fill_to = to
+	if radial: # corner glow: radius = one box side, so the far edges are clear
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_to = frm + (to - frm).normalized() * 1.35
+	var sb := StyleBoxTexture.new()
+	sb.texture = gt
+	sb.content_margin_left = pad_x
+	sb.content_margin_right = pad_x
+	sb.content_margin_top = pad_y
+	sb.content_margin_bottom = pad_y
+	return sb
+
+static func clear_box(pad_x: int = 12, pad_y: int = 7) -> StyleBoxFlat:
+	return box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 2, 0, pad_x, pad_y)
+
+static func line_box(pad_x: int = 12, pad_y: int = 7) -> StyleBoxFlat: # no plate, a white line under the text
+	var sb := clear_box(pad_x, pad_y)
+	sb.border_width_bottom = 2
+	sb.border_color = Color(1, 1, 1, 0.45)
+	return sb
 
 static func uicon(key: String) -> Texture2D:
 	if not _uicons.has(key):

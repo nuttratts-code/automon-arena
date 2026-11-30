@@ -143,6 +143,7 @@ func build() -> void:
 	run_end.copy_code.connect(copy_run_code)
 	run_end.watch.connect(watch_replay)
 	run_end.rename.connect(func() -> void: ask_name(func() -> void: render()))
+	run_end.visibility_changed.connect(_sync_stage) # set 325: the run end sheet lies over the 3D arena
 	resume_scr = Resume.new()
 	resume_scr.visible = false
 	resume_scr.go.connect(_on_resume_go)
@@ -1024,16 +1025,24 @@ func _on_resize() -> void:
 		render()
 
 # ---------- set 206: the 3D arena ----------
-# the flat background hides while the arena shows (prep or battle on screen); other screens keep it
+# the flat background hides while the arena shows (prep, battle or the run end on screen); other screens keep it.
+# Run end (set 325, sample s321eq11): the last fight's teams stay in their battle pose; with no fight on the stage (a run
+# that ended in an earlier session) the final board stands in the prep pose.
 func _sync_stage() -> void:
-	var on := prep.visible or battle.visible
+	var end_only := run_end.visible and not prep.visible and not battle.visible
+	var on := prep.visible or battle.visible or run_end.visible
 	bg.visible = not on
 	stage.visible = on
 	if post != null:
 		post.visible = on
 	if not world.moving:
-		stage.show_group("battle" if battle.visible and not prep.visible else "prep")
-		stage.set_k(1.0 if battle.visible and not prep.visible else 0.0)
+		var fight: bool = battle.visible and not prep.visible
+		if end_only:
+			fight = not (stage.groups.get("battle", {}) as Dictionary).is_empty()
+			if not fight:
+				prep.render() # puts the final board on the stage's prep group (prep itself stays hidden)
+		stage.show_group("battle" if fight else "prep")
+		stage.set_k(1.0 if fight else 0.0)
 
 # where the board must sit on screen: prep = your half inside the prep field (below the column labels) · battle = both halves in the battle field
 func board_targets() -> Array:

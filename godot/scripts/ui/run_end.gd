@@ -1,6 +1,8 @@
-# Set 199 (plan-set196 7d): the run end screen (web #runEnd / renderRunEnd): how the run ended · actions right under it
-# (extra matches when offered · new run · copy the run code) · final team laid out like the board · run stats ·
-# run history on this device · this run's replays. Text only (labels), nothing computed here but the layout.
+# Set 199 (plan-set196 7d): the run end screen (web #runEnd / renderRunEnd). Set 325 (sample s216 R1–R3 / s321eq11 9_runend,
+# owner D1): a dark sheet on the left over the 3D arena (the last fight's teams stay on it) — outcome · 3 numbers (wins, losses,
+# best streak) · the run's top unit · extra-match warning · copy code + "stats · replays" · player name; the main button sits
+# bottom-right where Fight lives (extra matches when offered, else new run, the other choice above it). Stats, this run's
+# replays and the run history on this device open as a second sheet on the right. No final-team cards (the team is on the arena).
 extends Control
 
 const TH := preload("res://scripts/ui/theme.gd")
@@ -23,7 +25,11 @@ var extra_hint: Label
 var btn_extra: Button
 var btn_new: Button
 var btn_code: Button
-var team: GridContainer
+var btn_more: Button
+var stat_row: HBoxContainer
+var mvp_row: HBoxContainer
+var details: ScrollContainer
+var sheet: PanelContainer
 var stats_box: VBoxContainer
 var hist_box: VBoxContainer
 var rep_box: VBoxContainer
@@ -37,80 +43,105 @@ static func _n(x: Variant) -> String:
 func _h3(t: String) -> Label:
 	return TH.label(t, 15, "ink", "display_b")
 
+static func _k(x: Variant) -> String: # 18234 -> "18,234"
+	var t := str(int(float(x)))
+	var o := ""
+	while t.length() > 3:
+		o = "," + t.right(3) + o
+		t = t.left(t.length() - 3)
+	return t + o
+
 func _wrap(t: String, col: String = "ink") -> Label:
 	var l := TH.label(t, 13, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
+# a sheet hanging from the left (outcome) or right (details) edge: dark at that edge, clear towards the arena
+func _sheet_box(right: bool) -> StyleBox:
+	var sb := TH.band(TH.R23_INK, 0.88, Vector2(1, 0.5) if right else Vector2(0, 0.5), Vector2(0, 0.5) if right else Vector2(1, 0.5), 16, 12, 0.8, 0.6)
+	sb.content_margin_top = 30
+	sb.content_margin_bottom = 30
+	sb.content_margin_left = 120 if right else 36
+	sb.content_margin_right = 36 if right else 120
+	return sb
+
+# sample R4/R23 button looks, set on these buttons only (the global theme stays as the shop screen uses it)
+func _line_btn(b: Button, h: float) -> void:
+	b.custom_minimum_size = Vector2(0, h)
+	for st in ["normal", "focus", "disabled"]:
+		b.add_theme_stylebox_override(st, TH.line_box())
+	for st in ["hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, TH.band(TH.R23_INK, 0.55, Vector2(0.5, 1), Vector2(0.5, 0), 12, 7))
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(k, Color("#eef3f6"))
+	b.add_theme_color_override("font_outline_color", Color(TH.R23_INK, 0.8))
+	b.add_theme_constant_override("outline_size", 4)
+
+func _main_btn(b: Button) -> void:
+	b.custom_minimum_size = Vector2(0, 56)
+	for st in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, TH.band(TH.R23_OWN, 1.0 if st == "pressed" else 0.95, Vector2(1, 1), Vector2(0, 0), 12, 7, 0.8, 0.5, true))
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(k, Color("#eef3f6"))
+	b.add_theme_font_override("font", TH.font("display_b"))
+	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_color_override("font_outline_color", Color(TH.R23_INK, 0.8))
+	b.add_theme_constant_override("outline_size", 4)
+
 func setup(a: Control) -> void:
 	app = a
 	name = "RunEnd"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var sc := ScrollContainer.new()
-	sc.name = "Scroll"
-	sc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(sc)
-	var m := MarginContainer.new()
-	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for k in ["left", "right"]:
-		m.add_theme_constant_override("margin_" + k, 14)
-	for k in ["top", "bottom"]:
-		m.add_theme_constant_override("margin_" + k, 10)
-	sc.add_child(m)
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 18)
-	m.add_child(cols)
-	# left: outcome + actions + final team
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet = PanelContainer.new()
+	sheet.name = "EndSheet"
+	sheet.anchor_right = 0.56
+	sheet.anchor_bottom = 1.0
+	sheet.add_theme_stylebox_override("panel", _sheet_box(false))
+	add_child(sheet)
 	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.15
 	left.add_theme_constant_override("separation", 6)
-	cols.add_child(left)
-	title = TH.label("", 24, "ink", "display_b")
+	sheet.add_child(left)
+	title = TH.label("", 30, "ok", "display_b")
 	title.name = "EndTitle"
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left.add_child(title)
 	summary = _wrap("", "mute")
 	summary.name = "EndSummary"
 	left.add_child(summary)
+	stat_row = HBoxContainer.new() # 3 numbers, each with its word
+	stat_row.name = "EndNums"
+	stat_row.add_theme_constant_override("separation", 6)
+	left.add_child(stat_row)
+	mvp_row = HBoxContainer.new() # the run's top damage dealer
+	mvp_row.name = "EndMvp"
+	mvp_row.add_theme_constant_override("separation", 8)
+	left.add_child(mvp_row)
 	extra_hint = _wrap("", "bad")
 	extra_hint.name = "EndExtraHint"
 	left.add_child(extra_hint)
-	var acts := HFlowContainer.new()
-	acts.name = "EndActs"
-	acts.add_theme_constant_override("h_separation", 8)
-	acts.add_theme_constant_override("v_separation", 6)
-	btn_extra = Button.new()
-	btn_extra.name = "EndExtra"
-	btn_extra.text = TH.ui_text("end_extra")
-	btn_extra.custom_minimum_size = Vector2(0, 44)
-	TH.primary(btn_extra)
-	btn_extra.pressed.connect(func() -> void: extra.emit())
-	acts.add_child(btn_extra)
-	btn_new = Button.new()
-	btn_new.name = "EndNew"
-	btn_new.text = TH.ui_text("end_new")
-	btn_new.custom_minimum_size = Vector2(0, 44)
-	btn_new.pressed.connect(func() -> void: new_run.emit())
-	acts.add_child(btn_new)
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(sp)
+	var small := HBoxContainer.new()
+	small.add_theme_constant_override("separation", 6)
 	btn_code = Button.new()
 	btn_code.name = "EndCode"
 	btn_code.text = TH.ui_text("code_copy")
-	btn_code.custom_minimum_size = Vector2(0, 44)
+	_line_btn(btn_code, 40)
 	btn_code.pressed.connect(func() -> void: copy_code.emit())
-	acts.add_child(btn_code)
-	left.add_child(acts)
+	small.add_child(btn_code)
+	btn_more = Button.new()
+	btn_more.name = "EndMore"
+	btn_more.text = TH.ui_text("end_more")
+	_line_btn(btn_more, 40)
+	btn_more.pressed.connect(func() -> void: show_details(not details.visible))
+	small.add_child(btn_more)
+	left.add_child(small)
 	code_msg = _wrap(TH.ui_text("end_code_hint"), "mute")
 	code_msg.name = "EndCodeMsg"
+	code_msg.visible = false # shows after a copy (say_code)
 	left.add_child(code_msg)
-	left.add_child(_h3(TH.ui_text("end_team")))
-	team = GridContainer.new()
-	team.name = "EndTeam"
-	team.columns = 3
-	team.add_theme_constant_override("h_separation", 6)
-	team.add_theme_constant_override("v_separation", 6)
-	left.add_child(team)
 	var prow := HBoxContainer.new()
 	prow.add_theme_constant_override("separation", 8)
 	player = TH.label("", 13, "mute")
@@ -120,21 +151,59 @@ func setup(a: Control) -> void:
 	var rn := Button.new()
 	rn.name = "EndRename"
 	rn.text = TH.ui_text("rename")
+	rn.flat = true
+	rn.add_theme_font_size_override("font_size", 13)
+	rn.add_theme_color_override("font_color", TH.c("accent"))
 	rn.pressed.connect(func() -> void: rename.emit())
 	prow.add_child(rn)
 	left.add_child(prow)
-	# right: stats · history · replays
+	# bottom-right: the main plate (play on) with the other choice above it
+	var acts := VBoxContainer.new()
+	acts.name = "EndActs"
+	acts.anchor_left = 1.0
+	acts.anchor_right = 1.0
+	acts.anchor_top = 1.0
+	acts.anchor_bottom = 1.0
+	acts.offset_left = -236
+	acts.offset_right = -16
+	acts.offset_top = -120
+	acts.offset_bottom = -14
+	acts.alignment = BoxContainer.ALIGNMENT_END
+	acts.add_theme_constant_override("separation", 8)
+	add_child(acts)
+	btn_new = Button.new()
+	btn_new.name = "EndNew"
+	btn_new.text = TH.ui_text("end_new")
+	btn_new.pressed.connect(func() -> void: new_run.emit())
+	acts.add_child(btn_new)
+	btn_extra = Button.new()
+	btn_extra.name = "EndExtra"
+	btn_extra.text = TH.ui_text("end_extra")
+	_main_btn(btn_extra)
+	btn_extra.pressed.connect(func() -> void: extra.emit())
+	acts.add_child(btn_extra)
+	# details sheet (stats · replays · history), opened by EndMore, over the right half
+	details = ScrollContainer.new()
+	details.name = "Scroll"
+	details.anchor_left = 0.48
+	details.anchor_right = 1.0
+	details.anchor_bottom = 1.0
+	details.offset_bottom = -140
+	details.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	details.add_theme_stylebox_override("panel", _sheet_box(true))
+	details.visible = false
+	add_child(details)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 5)
-	cols.add_child(right)
+	details.add_child(right)
 	right.add_child(_h3(TH.ui_text("end_stats")))
 	stats_box = VBoxContainer.new()
 	stats_box.name = "EndStats"
-	stats_box.add_theme_constant_override("separation", 1)
 	right.add_child(stats_box)
-	right.add_child(_h3(TH.ui_text("rep_title", {"n": "0"})))
-	right.get_child(right.get_child_count() - 1).name = "EndRepTitle"
+	var rt := _h3(TH.ui_text("rep_title", {"n": "0"}))
+	rt.name = "EndRepTitle"
+	right.add_child(rt)
 	rep_box = VBoxContainer.new()
 	rep_box.name = "EndReplays"
 	rep_box.add_theme_constant_override("separation", 3)
@@ -145,6 +214,25 @@ func setup(a: Control) -> void:
 	hist_box.add_theme_constant_override("separation", 2)
 	right.add_child(hist_box)
 
+func show_details(on: bool) -> void:
+	details.visible = on
+	btn_more.text = TH.ui_text("end_less" if on else "end_more")
+
+func _tile(num: String, lab: String, col: String) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.add_theme_stylebox_override("panel", TH.clear_box(8, 4))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -4)
+	var n := TH.label(num, 26, col, "display_b")
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(n)
+	var l := TH.label(lab, 13, "mute")
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(l)
+	p.add_child(v)
+	return p
+
 func _clear(b: Node) -> void:
 	for c in b.get_children():
 		b.remove_child(c)
@@ -153,23 +241,6 @@ func _clear(b: Node) -> void:
 func _name_of(id: Variant) -> String:
 	var c: Variant = app.cm.get(id)
 	return "%s %s" % [id, c["name"]] if c is Dictionary else str(id)
-
-# web permText(): "พลังโจมตี +4" · "เริ่มแมตช์ลดคูลดาวน์ 1.5 วิ" · "HP +20%" · "ไฟที่ติดไม่ลด"
-func _perm_text(k: String, v: float) -> String:
-	var pt: Dictionary = TH.labels()["tables"]["PERM_TH"]
-	var t := str(pt.get(k, k))
-	if k == "burnNoDecay":
-		return t
-	if k == "cdStart" or k == "cdMs":
-		return "%s %s %s" % [t, _n(v / 1000.0), TH.ui_text("sec")]
-	if t.ends_with("%"):
-		var head := t.left(t.length() - 1)
-		var sg := "+"
-		if head.ends_with("+") or head.ends_with("−"):
-			sg = head.right(1)
-			head = head.left(head.length() - 1)
-		return "%s %s%s%%" % [head.strip_edges(false, true), sg, _n(v)]
-	return "%s +%s" % [t, _n(v)]
 
 func render() -> void:
 	var P: Dictionary = app.P
@@ -181,74 +252,53 @@ func render() -> void:
 	var all_rounds := float(P["hearts"]) > 0.0 and float(P["round"]) >= last
 	title.text = TH.ui_text("end_all", {"n": _n(P["round"])}) if all_rounds else TH.ui_text("end_extra_done", {"n": _n(P["wins"])}) if is_extra \
 		else TH.ui_text("end_won", {"n": _n(S["winsToFinish"])}) if won else TH.ui_text("end_lost")
+	title.add_theme_color_override("font_color", TH.c("ok" if won or all_rounds else "bad"))
 	summary.text = TH.ui_text("end_sum", {"w": _n(P["wins"]), "n": _n(S["winsToFinish"]), "h": _n(P["hearts"]), "m": _n(S["hearts"]), "r": _n(P["round"])}) \
 		+ (TH.ui_text("r_dummy", {"n": _n(app.dummy_dmg)}) if app.dummy_dmg > 0.0 else "")
 	btn_extra.visible = can_extra
 	player.text = TH.ui_text("player", {"n": app.player_name if app.player_name != "" else TH.ui_text("no_name")})
 	extra_hint.visible = can_extra
 	extra_hint.text = TH.ui_text("end_extra_warn", {"p": _n(float(R.js_i32(RB.RUN_STAGE()["settings"].get("foeExtraPct")))), "l": _n(last)})
-	# one main button: extra matches first when offered
-	for k in ["normal", "hover", "pressed", "disabled"]:
+	# one main plate: extra matches first when offered, else a new run (the extra button hides, new run takes the plate)
+	for k in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
 		btn_new.remove_theme_stylebox_override(k)
-	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_outline_color"]:
 		btn_new.remove_theme_color_override(k)
-	if not can_extra:
-		TH.primary(btn_new)
+	btn_new.remove_theme_font_override("font")
+	btn_new.remove_theme_font_size_override("font_size")
+	if can_extra:
+		_line_btn(btn_new, 44)
+	else:
+		_main_btn(btn_new)
 	code_msg.text = TH.ui_text("end_code_hint")
 	code_msg.add_theme_color_override("font_color", TH.c("mute"))
-	# final team as pictures, laid out like the board (back · mid · front × 2 lanes)
-	_clear(team)
-	if SH.board_units(P).is_empty():
-		team.columns = 1
-		team.add_child(TH.label(TH.ui_text("end_no_team"), 13, "mute"))
-	else:
-		team.columns = 3
-		for lane in 2:
-			for row in [2, 1, 0]:
-				var u: Variant = P["board"][row][lane]
-				var card := PanelContainer.new()
-				card.name = "ECard"
-				card.custom_minimum_size = Vector2(118, 58)
-				card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				card.add_theme_stylebox_override("panel", TH.box(TH.c("card") if u != null else Color(0, 0, 0, 0), TH.c("line"), 10, 1, 6, 4))
-				if u != null:
-					var c: Variant = app.cm.get(u["id"])
-					var cv := VBoxContainer.new()
-					cv.add_theme_constant_override("separation", 1)
-					var h := HBoxContainer.new()
-					h.add_theme_constant_override("separation", 6)
-					if c is Dictionary:
-						var mon := UV.make(c, int(u["level"]), 36)
-						mon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-						h.add_child(mon)
-					var v := VBoxContainer.new()
-					v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					v.add_theme_constant_override("separation", 0)
-					var nm := TH.label(str(c["name"]) if c is Dictionary else str(u["id"]), 13, "ink", "body_b")
-					nm.clip_text = true
-					nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-					v.add_child(nm)
-					v.add_child(TH.label(TH.ui_text("end_unit", {"id": str(u["id"]), "l": _n(u["level"])}), 13, "mute"))
-					h.add_child(v)
-					cv.add_child(h)
-					var perm := []
-					for k in (u["perm"] as Dictionary):
-						if float(u["perm"][k]) > 0.0:
-							perm.append(_perm_text(k, float(u["perm"][k])))
-					if not perm.is_empty(): # under the picture, the card's full width
-						var pl := TH.label(TH.ui_text("end_perm", {"l": " · ".join(PackedStringArray(perm))}), 13, "gold")
-						pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-						cv.add_child(pl)
-					card.add_child(cv)
-				team.add_child(card)
+	code_msg.visible = false
+	show_details(false)
+	var st: Dictionary = app.stats
+	_clear(stat_row)
+	stat_row.add_child(_tile(_n(st["w"]), TH.ui_text("end_n_w"), "ok"))
+	stat_row.add_child(_tile(_n(st["l"]), TH.ui_text("end_n_l"), "bad"))
+	stat_row.add_child(_tile(_n(st["best"]), TH.ui_text("end_n_best"), "ink"))
+	var ranked: Array = (st["dmg"] as Dictionary).keys()
+	ranked.sort_custom(func(a, b): return float(st["dmg"][a]) > float(st["dmg"][b]))
+	_clear(mvp_row)
+	mvp_row.visible = not ranked.is_empty()
+	if not ranked.is_empty():
+		var c: Variant = app.cm.get(ranked[0])
+		if c is Dictionary:
+			var mon := UV.make(c, 1, 56)
+			mon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			mvp_row.add_child(mon)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", -2)
+		v.add_child(TH.label(TH.ui_text("end_mvp"), 13, "mute"))
+		v.add_child(TH.label(TH.ui_text("end_mvp_v", {"n": str(c["name"]) if c is Dictionary else str(ranked[0]), "v": _k(st["dmg"][ranked[0]])}), 15, "ink", "body_b"))
+		mvp_row.add_child(v)
 	# run stats
 	_clear(stats_box)
-	var st: Dictionary = app.stats
 	var avg := float(st["timeMs"]) / float(st["matches"]) / 1000.0 if float(st["matches"]) > 0.0 else 0.0
 	var lines := [TH.ui_text("end_st1", {"m": _n(st["matches"]), "w": _n(st["w"]), "d": _n(st["d"]), "l": _n(st["l"])}),
 		TH.ui_text("end_st2", {"b": _n(st["best"]), "a": "%.1f" % avg})]
-	var ranked: Array = (st["dmg"] as Dictionary).keys()
-	ranked.sort_custom(func(a, b): return float(st["dmg"][a]) > float(st["dmg"][b]))
 	if ranked.is_empty():
 		lines.append(TH.ui_text("end_nodmg"))
 	else:
@@ -258,7 +308,7 @@ func render() -> void:
 	for t in lines:
 		stats_box.add_child(_wrap("• " + t))
 	# replays of this run
-	(get_node("Scroll").find_child("EndRepTitle", true, false) as Label).text = TH.ui_text("rep_title", {"n": str(app.replays.size())})
+	(details.find_child("EndRepTitle", true, false) as Label).text = TH.ui_text("rep_title", {"n": str(app.replays.size())})
 	_clear(rep_box)
 	if app.replays.is_empty():
 		rep_box.add_child(TH.label(TH.ui_text("rep_none"), 13, "mute"))
@@ -294,5 +344,6 @@ func render() -> void:
 		hist_box.add_child(_wrap(line))
 
 func say_code(t: String, err: bool = false) -> void:
+	code_msg.visible = true
 	code_msg.text = t
 	code_msg.add_theme_color_override("font_color", TH.c("bad" if err else "ok"))
