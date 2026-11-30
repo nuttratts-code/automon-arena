@@ -964,10 +964,22 @@ func _fill_shop(cell: Control, i: int) -> void:
 		cell.look(false, true)
 		var e := Panel.new()
 		e.name = "EmptySlot"
-		e.add_theme_stylebox_override("panel", TH.box(Color(0, 0, 0, 0.32), TH.c("arena-line"), 10, 2, 0, 0))
+		var est := TH.box(Color(0, 0, 0, 0.32), TH.c("arena-line"), 10, 2, 0, 0)
+		est.corner_radius_top_right = 0 # house shape (ui-patterns V1.9 §6): cut top-left + bottom-right only
+		est.corner_radius_bottom_left = 0
+		e.add_theme_stylebox_override("panel", est)
 		e.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var cr := cn.get_node("Card") as Control # owner: the empty frame = the painted card's own size (shop_card.tscn Card inset)
+		e.offset_left = cr.offset_left + 1.0 # + the painted frame's own soft edge (measured on the 1920 shot)
+		e.offset_top = cr.offset_top + 1.5
+		e.offset_right = cr.offset_right - 1.0
+		e.offset_bottom = cr.offset_bottom - 1.5
 		e.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cell.add_child(e)
+		var wrap := Control.new() # the cell is a container (it would stretch the frame over the whole cell)
+		wrap.name = "EmptyWrap"
+		wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wrap.add_child(e)
+		cell.add_child(wrap)
 		return
 	cn.visible = true
 	var c: Dictionary = app.cm[id]
