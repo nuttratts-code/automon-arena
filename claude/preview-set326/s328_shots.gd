@@ -115,6 +115,17 @@ func _initialize() -> void:
 		pic.anchor_left = 0.0
 		pic.offset_left = 4.96
 		pic.queue_redraw()
+	for row in 3:
+		for lane in 2:
+			var u: Variant = app.P["board"][row][lane]
+			if u != null: print("S328U board ", row, " ", lane, " ", u["id"], " ", app.cm[u["id"]]["name"], " L", u["level"], " ", JSON.stringify(app.prep.card_vals(app.cm[u["id"]], int(u["level"]))))
+	for bi in 5:
+		var u: Variant = app.P["bench"][bi]
+		if u != null: print("S328U bench ", bi, " ", u["id"], " ", app.cm[u["id"]]["name"], " L", u["level"], " ", JSON.stringify(app.prep.card_vals(app.cm[u["id"]], int(u["level"]))))
+	for ck in app.prep.cells:
+		var cc: Control = app.prep.cells[ck]
+		var gr := cc.get_global_rect()
+		print("S328C ", ck, " ", gr.position, " ", gr.size, " ", get_root().size)
 	await process_frame
 	await _shot("s328-h3")
 	quit()
