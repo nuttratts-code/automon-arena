@@ -105,7 +105,7 @@ func _initialize() -> void:
 	for cn in cards:
 		if not cn.visible: continue
 		var cd: Control = cn.get_node("Card")
-		for nn in ["UpStar", "Owned", "Badge2", "Frame"]:
+		for nn in ["UpStar", "Owned", "Badge2", "Badge", "Pills"]:
 			cd.get_node(nn).visible = false
 		var nm: Label = cd.get_node("Name")
 		if nm.has_meta("x0"): nm.offset_left = float(nm.get_meta("x0"))
@@ -114,7 +114,7 @@ func _initialize() -> void:
 		pr.offset_right -= 13.0
 		pr.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		var body: Control = cd.get_node("Body")
-		var bc := _avg(body.texture).darkened(0.35)
+		var bc := Color(0.106, 0.125, 0.165) # H2 owner B1: one neutral dark for every card
 		body.visible = false
 		var flat := ColorRect.new()
 		flat.color = bc
@@ -134,7 +134,7 @@ func _initialize() -> void:
 			p.add_child(pc)
 			p.move_child(pc, 0)
 	await process_frame
-	await _shot("s328-hidden")
+	await _shot("s328-h2")
 	quit()
 	return
 	app.prep.modulate = Color(1,1,1,0)
