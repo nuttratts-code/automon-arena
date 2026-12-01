@@ -6,7 +6,7 @@ from PIL import Image, ImageChops
 
 OUT = sys.argv[1]; R = json.load(open(os.path.join(OUT, 'rects.json')))
 s, WL, CL = R['s'], R['WL'], R['CL']; RECT = R['rects']
-TOL, EQ = 1.0 * s, 0.5 * s      # ±1 bu positions · ±0.5 bu equalities (§14.0)
+TOL, EQ = 1.0 * s, max(0.5 * s, 2.0)   # ±1 bu positions · equalities ±0.5 bu, never below ±2 px (spec v5 §14.0)
 
 def edges(eid):
     im = Image.open(os.path.join(OUT, 'layers', eid + '.png')).convert('RGB')

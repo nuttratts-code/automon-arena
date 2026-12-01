@@ -50,8 +50,8 @@ BL 468[Z6 round box]        [Z4 BENCH TRAY on CL]          [Z7 FIGHT on ER]
 | Z2 Board | 6 tiles + units (3D), drop targets | 3D camera | y 116 … 391 band kept clear of HUD | — |
 | Z3 Tribes panel | active tribes first, rule, inactive dimmed (max 6 tribes) | left, EL | 49 × (10 + rows × 26 − 6 + 7), from y 116 = SB + 12 (owner, set 327, OQ-5); pad 5 (L1) | ≤ 2 % |
 | Z4 Bench tray | 5 sockets (owner, set 327, OQ-6) | bottom, CL, BL | 309 × 65 (pad 5, L1) | 4.8 % |
-| Z5 Info plate | book = runes · skull % = enemy strength · note = log/menu (assumed) (owner, set 327, OQ-4) | right of Z1, under SB | 111 × 20 | 0.5 % |
-| Z8 Toast | message, centred, width = text (owner, set 327, OQ-9) | CL, under SB | ≤ 500 × 20 at y 110 | contextual |
+| Z5 Info plate | book = runes · skull % = enemy strength · note = log/menu (assumed) (owner, set 327, OQ-4) | right of Z1, under SB | 132 × 20 (set 328) | 0.5 % |
+| Z8 Toast | message, centred, width = text (owner, set 327, OQ-9) | CL, under SB | ≤ 458 × 20 at y 110 (set 328) | contextual |
 | Z6 Round box | รอบ n · trophy w/10 · heart h | bottom-left, EL, BL | 189 × 30 | 1.4 % |
 | Z7 Fight | main action | bottom-right, ER, BL | 152 × 48 | 1.7 % |
 | Overlays | card sheet, popups, toast | see shop-screen §5 | — | contextual |

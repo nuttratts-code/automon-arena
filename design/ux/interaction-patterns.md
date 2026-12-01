@@ -89,7 +89,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 
 ### IP-16 Toast
 - One line in the message bar, joined with " · ". Normal 2.6 s, error 3.5 s (error style). A new message replaces the old one. Opening a card sheet hides it.
-- **Place (owner, set 327, OQ-9):** centred on CL just under the shop (y 110…130 bu), width = text + 16 bu, max 500, on a dark plate (plate.png chip) so text over the 3D scene keeps ≥ 4.5:1 — replaces the build's full-width strip.
+- **Place (owner, set 327, OQ-9):** centred on CL just under the shop (y 110…130 bu), width = text + 16 bu, max 458 (set 328), on a dark plate (plate.png chip) so text over the 3D scene keeps ≥ 4.5:1 — replaces the build's full-width strip.
 
 ### IP-17 Drag feedback set
 - Ghost: the creature at 48 bu, 85 % opacity, drawn a little above the finger (−24, −29).
@@ -99,7 +99,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 - End: everything restored; a cancelled drag restores the source opacity.
 
 ### IP-18 HUD utility buttons
-- Runes (count · "not worn n" warning), foe strength % / boss name, replays (hidden until a match was played), legend "?", menu "⋯" (new run two-step within 3 s, log, rename, credits). On the info plate under the shop's right end (owner, set 327, OQ-4): book = runes held · skull % = enemy strength · note = log/menu (assumed). Each icon is its own tap cell (37 × 20 bu). Where "?" legend lives is still to confirm (shop-screen R-3).
+- Runes (count · "not worn n" warning), foe strength % / boss name, replays (hidden until a match was played), legend "?", menu "⋯" (new run two-step within 3 s, log, rename, credits). On the info plate under the shop's right end (owner, set 327, OQ-4): book = runes held · skull % = enemy strength · note = log/menu (assumed). Each icon is its own tap cell (44 × 20 bu, set 328). The "?" legend lives in the note/menu (owner, set 328, R-3).
 
 ### IP-19 Tap-then-tap (NEW — owner, set 327, OQ-10; rule S-6 "แตะเลือกแล้วแตะปลายทาง")
 - **Trigger:** tap a source, then tap a destination. Same results as the matching drag (IP-05/06/07), so touch players never need to drag (AX-6).

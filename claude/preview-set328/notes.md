@@ -6,6 +6,7 @@ Method: PIL over the real r38 prep shot (base = set 326 no-UI shot), every rect 
 ## Rebuild
 1. Godot copy `automon-scratch/gui326` + base shots `automon-scratch/out/s326ui/1920x1061-prep-late{,-noui}.png` (set 326 notes, steps 1–3).
 2. `python claude/preview-set328/s328_r1.py ../gui326 <out>` → R1-main / R1-overlay / R1-v-latch / R1-v-legend / R1-v-lift + layers/ (each element alone on #ff00ff) + rects.json (~1 min).
+2b. R2: `python claude/preview-set328/s328_r2.py ../gui326 <out>` (spec v5).
 3. `python claude/preview-set328/s328_measure.py <out>` → measure.md (spec §14.0 edge scan, AC-01…AC-10).
 
 ## Round 1 (1 Dec) — owner picks before drawing: A1 main states · B1 one mode (C1 dark panels; light mode later) · C1 PIL mocks for missing pieces
@@ -28,6 +29,24 @@ Method: PIL over the real r38 prep shot (base = set 326 no-UI shot), every rect 
 | G8 | Card name 54.5 bu: "Bhameleon" needs the §13 shrink (worked as written). | ok (grid held) |
 
 ### Owner corrections round 1 — type (grid wrong/missing · taste)
+**0 corrections** (owner, set 328: "ไม่มี"). Picks only (choices the spec left open, not corrections): R-1 V3 latch bottom-left · R-3 V1 "?" in the menu · R-4 V2 lift 2 bu. Owner asked to fix G1–G7 in the spec and draw R2 (D1).
+
+## Round 2 (1 Dec) — spec v5 (design/ux/shop-screen.md; ripple: hud.md Z5/Z8, interaction-patterns.md toast + info cells)
+- Spec v5 fixes: G1 draw order written · G2 latch → bottom-left (R-1) · G3 price/coin rule · G4 missing numbers written (pills 12/14, button pad 8, odds gaps, E12 gaps) · G5 E9 cells 44 bu (plate 132, x CL+238; toast max 458) · G7 equality tolerance ≥ ±2 px · R-3 / R-4 into §16 · G6 → new owner question R-8 (socket gold rim).
+- Script: `s328_r2.py` (copy of r1 with the v5 numbers; defaults latch V3, lift on) → R2-main / R2-overlay; measure with the same `s328_measure.py` (tolerance updated).
+- Measure: **149 / 149 PASS**. AI tells: **1** (nested boxes), unchanged.
+- Found while drawing R2 (Claude) — type:
+  | # | Finding | Type |
+  |---|---|---|
+  | G9 | Price slot fixed at the width of "88" left a wide gap between the coin and a 1-digit price → coin now follows the price ink. | grid wrong |
+  | G10 | Name slot 48.2 bu equalled "Bhameleon" at the 9 bu floor (48.24) → ellipsis; slot widened to 48.7 (name ends 1.5 before the coin). | grid wrong (rounding slack) |
+
+### Owner corrections round 2 — type
 (waiting for the owner)
 
-### Open in this round: R-1 latch (V1 spec / V2 12×13 / V3 bottom-left) · R-3 "?" (V1 in menu / V2 4th cell) · R-4 lift 2 bu (V1 none / V2 lift)
+### Trial tally so far
+| Round | Owner corrections (grid / taste) | Claude-found spec gaps | Placement measure |
+|---|---|---|---|
+| R1 | 0 / 0 (+3 open picks) | 7 (G1–G7) | 147 / 149 (2 = pixel rounding) |
+| R2 | waiting | 2 (G9, G10) | 149 / 149 |
+Compare: sets 307→326 shop loop = many owner rounds mostly on placement (eq1…eq11).
