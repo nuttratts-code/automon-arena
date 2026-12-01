@@ -1,0 +1,13 @@
+# Minimal CCGS config for the team-ui trial (set 327, branch claude/try-team-ui only).
+schema_version: 1
+engine:
+  name: godot
+  version: "4.7"
+  language: gdscript
+specialists:
+  ui: godot-specialist
+platform:
+  targets: [pc, web, mobile-landscape]
+  input: [mouse, touch]
+  primary_input: touch
+code_root: godot
