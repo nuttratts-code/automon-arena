@@ -58,7 +58,7 @@ BL 468[Z6 round box]        [Z4 BENCH TRAY on CL]          [Z7 FIGHT on ER]
 Total persistent ≈ 27 % (over the 25 % aim by ~2 %; mostly Z1 — flagged, not changed: Z1 height is an owner pick).
 
 ## 5. HUD States by Context
-Prep: all zones. Fight: Z1, Z3, Z4 slide out (existing `slide(p)`); Z6 stays (status strip DO 25). Card sheet open: board stays visible (sheet beside the tapped item).
+Prep: all zones. Fight: Z1, Z3, Z4 slide out (existing `slide(p)`); Z6 stays (status strip DO 25). Card sheet open: board stays visible (shop card → sheet under the shop; own unit → sheet above it; shop-screen E14 / §5.8, set 328).
 
 ## 9. Platform Adaptation
 PC first (owner, set 327, OQ-1): one layout scaled by s for 1920×1061 and 1366×768. Edge-anchored zones follow EL/ER, centred zones follow CL. Phone layout DEFERRED — not decided.
@@ -74,4 +74,4 @@ Tolerances and the measuring method live in ONE place: design/ux/shop-screen.md 
 - No HUD rect intersects another at the required sizes.
 
 ## 13. Open Questions
-OQ-1…OQ-10, H1, I1 answered (set 327). Phone layout DEFERRED. Remaining: design/ux/shop-screen.md §15.1 R-1…R-7 and assumptions §15.2.
+OQ-1…OQ-10, H1, I1 answered (set 327). Phone layout DEFERRED. Remaining: design/ux/shop-screen.md §15.1 (R-2, R-8, R-9; R-1/R-3/R-4/R-7 answered set 328) and assumptions §15.2.

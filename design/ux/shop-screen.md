@@ -2,7 +2,7 @@
 
 > **Template:** ux-spec (3A)
 > **Author:** ux-designer (CCGS /team-ui trial)
-> **Status:** draft v5, 1 Dec 2026 (set 328: R1 sample findings G1–G7 + owner R-1 V3 · R-3 menu · R-4 lift). Earlier: v4, 1 Dec 2026. The owner answered OQ-1…OQ-10, H1, I1, K1, L1 and M1 (set 327). This version fixes the round 1 and round 2 ux-review findings (production/ui/shop-screen/ux-review.md).
+> **Status:** draft v6, 1 Dec 2026 (set 328: shop-part gap check — card sheet E14 sub-grid §5.8, sheet placement under the shop, tap-outside keeps a shop selection, one disabled look, rough motion §10, bench-full drag hint, 2-step sell for 2★+, R-7 closed; owner answers S1…S6). Earlier: v5, 1 Dec 2026 (R1 findings G1–G7 + owner R-1 V3 · R-3 menu · R-4 lift); v4, 1 Dec 2026. The owner answered OQ-1…OQ-10, H1, I1, K1, L1 and M1 (set 327). This version fixes the round 1 and round 2 ux-review findings (production/ui/shop-screen/ux-review.md).
 > **Scope (owner, set 327, OQ-1): PC first.** Required sizes: 1920×1061 (reference) and 1366×768. Phone columns stay as reference only, marked **DEFERRED — phone layout not decided (owner, OQ-1)**. Phone Basic+ failures are a DEFERRED list (§12.3), not blockers.
 > **Base (owner C1):** the set 325 step 8 build (`automon-scratch/r38port`) plus the set 326 R1 sample picks (`claude/preview-set326/R1-new.png`).
 > **Related:** design/ux/hud.md · design/ux/interaction-patterns.md (IP-xx) · design/accessibility-requirements.md (AX-xx) · claude/shop-merge-rules.md S-1…S-3, S-6, S-7, S-11 · claude/ui-patterns.md §2–§4, §9–§11.
@@ -115,7 +115,7 @@ y468 └──────────────────── 189×30 ─
 | E15b | **Board merge badge (K1):** [badge_merge] (ASSET-5) as a 2D overlay above a merge-ready unit | **head point H** = screen projection of the unit's hub feet point, moved up by the drawn sprite height (hub `scale3` × opaque height of the ★ frame, fixed per creature; not per animation frame) | 12 × 12 | badge bottom edge 2 bu above H (centre y = H − 8 bu), centred on H in x; does not bob (AX-9); clamped so the badge top stays ≥ 116 (board band top) (A-19) | — |
 | E12 | Round box (`Tray/Info`): "รอบ n" (HudBig 18) · [divider] · [icon_trophy] w/10 · [icon_heart] h. Pad 8; gap 6 each side of the divider (1 × 21); icons 16 × 14, icon → number 3, number → next icon 8. | bottom-left → EL, BL | 189 × 30 | x 12…201, y 438…468 | BL edge 12 |
 | E13 | Fight (`Tray/Fight`, [fight_btn]): [swords] on the left, "เริ่มสู้" (FightTitle 18) | bottom-right → ER, BL | 152 × 48 | x W_L−164…W_L−12, y 420…468 | BL edge 12 |
-| E14 | Card sheet (`unit_card.gd`) | beside the tapped item, on the side with more room (inferred from `_place_card`) | w = min(330, W_L − 24) | centre y = item centre, clamped 12 from screen edges | 12 to item |
+| E14 | Card sheet (`unit_card.gd`), inner grid §5.8 | **shop card: under the shop**, centred on the tapped card in x · **own unit (bench / board): above the unit**, centred on it in x (owner, set 328, S1) | w 330 (P and A) · h = content, max 261 | shop: top y 136 (6 under E8/E9's bottom 130) · own unit: bottom = unit top − 12, top ≥ 136; if it does not fit above → beside the unit on the side with more room · x clamped to EL…ER | 12 to the unit · 6 under E9 |
 
 **Free space check (bu, W_L 854 = size P):**
 - E12 right edge (201) → E11 left edge (272.5): 71.5.
@@ -203,6 +203,24 @@ Default corner shape = cut top-left + bottom-right. Square only where the owner 
 | Owned mark | 4 × 4, bottom-right inset 5, gold | — |
 | Latch | E4L, only when locked | new (OQ-3) |
 
+### 5.8 Card sheet sub-grid (E14, relative to the sheet; owner, set 328, S1 — rough, shop part first)
+Frame = [plate] 9-slice, main cut (TL + BR), same dark C1 tint as E1, `grow` 0. Replaces the build's StyleBox panel + shadow (AC-31). Content = the build's content (`unit_card.gd`), laid on this grid. Inner pad 8 (A2). Inner width 314.
+| Part | Position / size (bu) | Content (as built) |
+|---|---|---|
+| H Header | x 8…322, y 8…56 (48 high) | — |
+| H1 Picture | x 8…56, 48 × 48 box | creature: hub ★ frame, scale + mirror; feet at box bottom − 4 |
+| H2 Name line | x 64…322, top y 10, CardName 15 (Mitr) | "id name" + gap 6 + rarity (13, rarity colour). §13 overflow |
+| H3 Tribe line | x 64…322, top y 30, 13 mute, wraps to ≤ 2 lines | [disc] 11 + tribe (+ extra tribes) · row hint |
+| K Skills | x 8…322, from y 62 (header + 6); 13, one block per skill group, gap 4 | skill text at the viewed level; a group that does not apply at that level = mute |
+| L Lv tabs | 8 under the last skill line; 3 tabs, each (314 − 8) / 3 = 102 × 22, gap 4 | [btn_lock] 3-slice; "Lv1…Lv3" (+ "ตอนนี้" on an own unit's level); the viewed tab = lighter tint (+ text bold), not colour alone |
+| M Stats | 6 under L; 4 columns of 78.5 × 16, row gap 2 | name (13 mute) · value (13 bold) · (+perm) gold · (±rune) purple; zero burn/shock/armor/heal hidden; startArmor cell last |
+| M2 Colour key | 4 under M, only when a bracket shows; 13 | "(+n) = ถาวร" gold · "(±n) = รูน" purple |
+| N Actions | 8 under M / M2, height 24, bottom pad 8 | left: "คำศัพท์" flat text (accent). Right-aligned, gap 6, painted [btn_lock] 3-slice, inner pad 8: **shop** = [ล็อก / ปลดล็อก] · [ซื้อ+รวม n] (only if buy-merge ok) · [ซื้อ n] · **own** = merge hint (13 mute, wraps) · [ขาย n] (red #ff8f86) |
+| Height | 8 + 48 + 6 + skills + 8 + 22 + 6 + stats (+ key) + 8 + 24 + 8; **max 261** (= 403 − 6 − 136). Taller → the skills block (K) scrolls; header, tabs, stats and actions stay | — |
+- Disabled buttons (buy when gold < price, buy-merge likewise) use the one disabled look (S16). The buy label stays "ซื้อ n (มี g)" as built.
+- Sell on a 2★ or 3★ unit = two taps (S17). The sheet stays open between them.
+- Text sizes: 13 bu = 20.8 px at P, 15 bu = 24.0 px: above the AX-2 floor.
+
 ### 5.7 Information Hierarchy (squint test)
 1 board and creatures · 2 Fight · 3 card pictures and prices · 4 gold · 5 reroll / lock · 6 tribes · 7 round box · 8 odds row and info plate.
 
@@ -214,18 +232,20 @@ Default corner shape = cut top-left + bottom-right. Square only where the owner 
 | S0 Loading | resume | Nothing is drawn until the state has loaded (A-17). |
 | S1 Round 1 | new run | Gold 10. Lv.1 with odds 100/0/0/0/0. 5 sockets show "+". Tribes panel not drawn while it has no rows (A-8). Fight at 70 % until a unit is on the board. |
 | S2 Late game | Lv.11+ | Up to 6 tribe rows (panel bottom 116 + 10 + 156 − 6 + 7 = 283 < 403). 5 non-zero odds. Legends (gold rarity frame, price 15). |
-| S3 Bench full | 5 sockets filled | Buy (IP-03/05/19) → error toast, no charge. Buy+merge (IP-04/06) still allowed. Dragging onto the shop shows the refund (IP-08). |
+| S3 Bench full | 5 sockets filled | Buy (IP-03/05/19) → error toast, no charge. Buy+merge (IP-04/06) still allowed. Dragging onto the shop shows the refund (IP-08). **Dragging / selecting a shop card while the bench is full (owner, set 328, S6):** only cells that can take it light up — empty board tiles (green) and matching Lv1 units (gold + badge); the full bench gets no ring, so the player sees the problem before dropping. |
 | S4 Cannot afford | price > gold | Red price + [coin_empty] (E4C). Card NOT faded (owner set 320 A1). Still tappable. Buying → error toast. |
 | S5 Locked | IP-11/12 | [latch] on each locked card. Lock reads ปลดล็อก with the closed padlock when every card is locked. |
 | S6 Bought slot | after a buy | E5 = socket art at card size, cut TL/BR, no text. |
 | S7 Merge-ready (shop) | buying this card completes a star-up | gold "อัปดาว" tag (E6) |
 | S8 Dragging | IP-17 | Ghost and faint source. Bench targets: **drop-ok = plain [ring], green** · **merge target = [ring], gold, + [badge_merge]** (I1). Board targets: **drop-ok = green rim tint** · **merge target = gold rim tint + [badge_merge] above the head (E15b)** (K1). Sell hint plate in the dock; the dock gets the [ring] in red (A-13). |
 | S9 Selected (IP-19 first tap) | IP-19 | Source on the bench = [ring] in gold, no badge, 1.1 bu stroke. Source on the board = gold rim tint, no badge (K1). Destinations lit as in S8. |
-| S10 Card sheet open | IP-01 | Sheet beside the item. |
+| S10 Card sheet open | IP-01 | Sheet at E14 (§5.8): under the shop for a shop card, above an own unit. Toast hidden while it is open (IP-16). A shop card stays selected (IP-19) while the sheet is open; its destinations are lit as in S8. |
 | S11 Message / error | any command | Toast on its dark plate, centred under the shop. Normal 2.6 s, error 3.5 s. |
 | S12 Empty-board confirm | first tap of IP-15 | Fight label → confirm text. |
 | S13 Boss round | round 5 / 10 / 15 | Round box shows "บอส". Fight shows "สู้บอส: name" (S-10). |
-| S14 Run over | over | Reroll, Lock and Fight disabled. |
+| S14 Run over | over | Reroll, Lock and Fight in the disabled look (S16); Fight glow off. |
+| S16 Disabled (one look) | reroll with gold < cost and no free reroll · buy / buy-merge with gold < price · run over | The whole button (piece + text + icon) at **50 % opacity**; Fight's glow off. Still tappable: a tap shows the reason as an error toast (e.g. เงินไม่พอ). Not colour alone: the label stays and the toast says why (owner, set 328, S3). |
+| S17 Sell confirm | sell (sheet button) on a 2★ or 3★ unit | First tap: the button reads "ยืนยันขาย n"; second tap sells. Tap elsewhere / 3 s → back to "ขาย n". Same two-step as IP-15 (no dialog). Drag-to-sell (IP-08) stays one step (owner, set 328, S6). |
 | S15 Free rerolls | rune | Reroll shows the free count; coin hidden. |
 | Light / dark | mode | One look in both; both shots are checked. |
 
@@ -276,7 +296,12 @@ Every value is owned by game logic. The UI only reads it.
 - Prep ↔ fight: Z1 slides up, Z3 left, Z4 down (existing slide).
 - Press answer < 100 ms. Panels 0.15–0.22 s ease-out.
 - Only Fight may loop (when ready), at ≤ 3 visible changes per second (AX-7).
-- Gold tick + floating "−n" (ui-patterns §10 M4): not built yet (inferred).
+- **Shop motion, rough (owner, set 328, S4; values to tune at build, none > 0.22 s):**
+  - Gold change: the number ticks to the new value over 0.15 s; a floating "−n" / "+n" rises 6 bu above the gold and fades in 0.15 s.
+  - Reroll: each new card slides in from 6 bu above + fades in, 0.15 s, 0.04 s stagger left → right. Locked cards do not move.
+  - Buy: the card fades into the E5 bought slot in 0.15 s (E5 never moves, AC-47); the creature fades in at its slot.
+  - Sell: the unit fades out 0.12 s; gold ticks up with "+n".
+  - Sheet: opens with fade + 4 bu slide toward its place, 0.15 s; closes 0.1 s.
 
 ## 11. Input Method Completeness
 - [x] Touch: every action.
@@ -391,6 +416,10 @@ Text of 9–13 bu renders 6.2–10.6 px on B/C/D · E3b/E3c 15–18 px tall · E
 - [ ] AC-46 IP-15: an empty board needs a second tap, with the confirm label in between.
 - [ ] AC-47 Targets do not move while the player aims: buying leaves E5 in place, and cards never shift.
 - [ ] AC-48 Press feedback appears < 100 ms after the tap at P. The Fight loop is ≤ 3 changes per second.
+- [ ] AC-49 Card sheet (§5.8): shop card → top at y 136, centred on the card, x inside EL…ER; own unit → above it with a 12 gap. Frame is the [plate] piece (no StyleBox). Height ≤ 261; taller content scrolls in the skills block only.
+- [ ] AC-50 IP-19 with the sheet open: tap a lit slot → buy there; tap elsewhere → sheet closes, selection and lit slots stay; tap elsewhere again → cancel.
+- [ ] AC-51 Disabled look (S16) = 50 % opacity on piece + text + icon, Fight glow off; a tap shows the reason toast and changes nothing.
+- [ ] AC-52 Bench full: dragging or selecting a shop card lights only empty board tiles and matching Lv1 units; no bench ring. Sheet sell on 2★/3★ needs two taps (S17); drag-sell stays one step.
 
 ---
 
@@ -400,7 +429,8 @@ OQ-1…OQ-10, H1, I1, K1, L1 and M1 are answered (set 327) and moved to §16. R-
 ### 15.1 Questions for the owner — first sample round
 - **R-2** IP-19 means info on your own units takes a second tap. Is that acceptable after a play-through?
 - **R-8** (set 328 G6) bench_socket.png has a gold rim, but E11a says "recessed, no gold"; the gold selected / merge ring reads weakly against it. Repaint the socket without gold, or keep it and make the ring stronger?
-- **R-7** S-6 says the shop screen shows next round's level. Today it appears only in the odds popup (IP-13). Does the popup count?
+- ~~R-7~~ answered: the odds popup counts (owner, set 328, S5) → §16.
+- **R-9** Light mode: no light palette exists, but AC-37 / AC-38b ask for light + dark shots. Design a light palette, or one dark look in both modes? (parked by the owner: shop behaviour first, set 328)
 
 ### 15.2 Assumptions (tracked; each is a "decide and inform" item unless the owner objects)
 - **A-1** Safe-area insets = 0 on the PC sizes.
@@ -417,7 +447,7 @@ OQ-1…OQ-10, H1, I1, K1, L1 and M1 are answered (set 327) and moved to §16. R-
 - **A-12** One ring texture, tinted per state (gold / green / red).
 - **A-13** The sell-over dock uses the ring in red; the sell-hint text is the non-colour signal.
 - **A-14** The name bar colour for the contrast estimate is ≈ #1b2633 (measure it on R1).
-- **A-15** The card sheet opens on the side with more room (as built).
+- ~~A-15~~ replaced: sheet under the shop for a shop card, above an own unit (owner, set 328, S1; E14).
 - **A-16** The 3D board tile rims are arena material, not 2D lines, so they are outside AC-31 (their tint rule is K1).
 - **A-17** On resume, the screen appears only after the state has loaded.
 - **A-18** An unknown shop id is shown as an empty slot and logged.
@@ -443,6 +473,13 @@ OQ-1…OQ-10, H1, I1, K1, L1 and M1 are answered (set 327) and moved to §16. R-
 - The merge-ready ring carries a small star + up-arrow badge on top. The drop-ok ring is plain (owner, set 327, I1).
 
 **Set 328 answers (R1 sample)**
+- Shop part, rough spec first; the rest of the screen is close to done (owner, set 328).
+- S1 Card sheet: shop card → under the shop, centred on the card; own unit → above it; painted [plate] frame, content as built (§5.8).
+- S2 Shop card selected + sheet open: a tap on a lit slot buys there; a tap anywhere else closes the sheet but KEEPS the selection; a second tap elsewhere cancels (IP-19).
+- S3 Disabled = 50 % opacity, glow off, tap shows the reason (S16).
+- S4 Shop motion written roughly now (§10).
+- S5 R-7: the odds popup (IP-13: shop level, next round's level, odds table) counts as "the shop shows next round's level".
+- S6 Bench-full drag/selection lights only usable cells (S3); selling a 2★/3★ from the sheet is two taps (S17).
 - Latch = 9 × 10 bu at the card's bottom-left, inset 5, outside the picture box (owner, set 328, R-1 V3).
 - The "?" legend lives in the ⋯ / note menu; the info plate keeps 3 cells (owner, set 328, R-3 V1).
 - Selected unit (bench and board) is lifted 2 bu; its ring / rim tint stays in place (owner, set 328, R-4 V2).

@@ -39,13 +39,14 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 
 ### IP-01 Tap to inspect
 - **Trigger:** tap on a cell that holds a thing (`tapped(ref, node)`).
-- **Feedback:** card sheet (`unit_card.gd`) opens beside the item on the side with more room, width min(330, W_L − 24) bu, vertically centred on the item, clamped 12 bu from the screen edges, 12 bu gap (spec E14; the build's 8 / 10 / screen − 16 are replaced to match A2). Selected unit: on the bench = gold ring piece; on the board = gold tint of the 3D tile rim (no glow). Shop card gets **no** ring (set 325 D4). Merge targets: bench = gold ring + badge; board = gold rim tint + badge above the unit's head (IP-17, owner set 327 K1).
+- **Feedback:** card sheet (`unit_card.gd`, painted [plate] frame) opens at spec E14 / §5.8 (owner, set 328, S1): **shop card → under the shop** (top y 136 bu), centred on the card in x · **own unit → above it**, 12 bu gap, top ≥ 136 (no room → beside, on the side with more room); width 330 bu, x clamped to the 12 bu edge lines. The build's `_place_card` (beside, 8 / 10 / screen − 16) is replaced. Selected unit: on the bench = gold ring piece; on the board = gold tint of the 3D tile rim (no glow). Shop card gets **no** ring (set 325 D4). Merge targets: bench = gold ring + badge; board = gold rim tint + badge above the unit's head (IP-17, owner set 327 K1).
 - **States:** closed · open (one at a time; tapping another item swaps the sheet).
 - **Touch/mouse:** identical. **Never buys** (ui-patterns §10 I3).
 - **Changed by IP-19 (set 327):** for an own unit (bench/board) the first tap now SELECTS; the sheet opens on a second tap on the same unit. For a shop card the first tap still opens the sheet (and selects the card for IP-19).
 
 ### IP-02 Dismiss
 - Tap outside the sheet and not on another filled cell → sheet closes, selection cleared. Tap on an empty cell also closes. Starting a drag closes it.
+- **Exception — shop card selected (owner, set 328, S2):** a tap on a lit destination buys there (IP-19); a tap anywhere else closes the sheet but keeps the selection and the lit slots (so slots that were under the sheet can be tapped); the next tap elsewhere cancels.
 
 ### IP-03 Buy from card sheet
 - Buys into the first free bench slot (S-6). Card leaves the shop → bought slot (empty recessed frame). Gold number updates. Bench full → error toast, nothing spent (inferred text; S-2 rule "sell before buying").
@@ -63,13 +64,14 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 - Empty cell = move. Different unit = swap. Same id + same level = merge if a third copy exists anywhere (result stays on the target cell); else message, no merge (S-6). Board full still allows merge.
 
 ### IP-08 Drag own unit → shop strip = sell
-- While an owned unit is dragged, the shop dock shows the **sell hint** on a dark plate (red text, Mitr 16 bu: `g_sell_hint` with the refund, contrast ≥ 3:1) and, when the pointer is over the dock, the painted ring piece in red tint around the card area (owner, set 327, H1; replaces the code-drawn StyleBox outline). Drop = sell. No confirm (cheap, reversible by re-buy — §9 C3; 3★ sell confirm is NOT in the build — see gaps).
+- While an owned unit is dragged, the shop dock shows the **sell hint** on a dark plate (red text, Mitr 16 bu: `g_sell_hint` with the refund, contrast ≥ 3:1) and, when the pointer is over the dock, the painted ring piece in red tint around the card area (owner, set 327, H1; replaces the code-drawn StyleBox outline). Drop = sell. No confirm on drag (owner, set 328, S6: the drag itself is the deliberate act).
 
 ### IP-09 Sell from card sheet
 - Button label carries the refund ("ขาย n"). Same result as IP-08.
+- **2★ / 3★ unit (owner, set 328, S6):** two taps — the first changes the label to "ยืนยันขาย n", the second sells; tap elsewhere or 3 s → back. Same two-step as IP-15, no dialog (shop-screen S17).
 
 ### IP-10 Reroll
-- Tap → new cards in all unlocked slots (S-6). Price on the button (coin + 1); free rerolls show their count instead and hide the coin. Disabled when gold < cost and no free reroll, or the run is over.
+- Tap → new cards in all unlocked slots (S-6). Price on the button (coin + 1); free rerolls show their count instead and hide the coin. Disabled when gold < cost and no free reroll, or the run is over — disabled look = 50 % opacity, still tappable, the tap shows the reason toast (owner, set 328, S3; shop-screen S16).
 
 ### IP-11 Lock / unlock whole shop
 - Tap → if every card is locked, unlock all; else lock all. Label reads **ล็อก** / **ปลดล็อก**; padlock icon open/closed. Locked cards survive reroll and the next round.
@@ -79,7 +81,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 - **Feedback (owner, set 327, OQ-3):** a locked card shows a small painted latch piece on its frame (ASSET-1); no ring, not colour alone. The latch is a mark, not a tap target (assumed).
 
 ### IP-13 Odds popup
-- The Lv/odds row is a flat button → `open_shop_pop()` (shop level, next level, odds table).
+- The Lv/odds row is a flat button → `open_shop_pop()` (shop level, next round's level, odds table). This popup is how the shop shows next round's level (S-6; owner, set 328, S5 = R-7 closed). Its layout is specced later with the other popups.
 
 ### IP-14 Tribes popup
 - The whole tribes panel is one flat button → tribe popup. Rows themselves are not separate targets (whole-parent rule, §9 A8).
@@ -96,6 +98,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 - Source: stays in place at 35 % opacity (board source: 3D sprite dimmed).
 - Targets (owner, set 327, H1 + I1): all rings are ONE painted 9-slice piece (spec ASSET-4, stroke 1.1 bu, 1 bu outside the target edge), tinted per state — never StyleBox borders. **Merge target = gold ring + star/up-arrow badge** (ASSET-5) · **drop-ok** (the one accepting cell under the pointer, one at a time) = **plain green ring** · selected source = plain gold ring. Merge vs drop differ by shape (badge), not colour only.
 - Board (owner, set 327, K1): no 2D ring. The existing 3D tile rim is **tinted** per state — selected gold · drop-ok green · merge-ready gold — a tint of the rim material, never an emission/bloom halo (only Fight glows). A merge-ready board unit also gets the painted star + up-arrow badge (ASSET-5) floating above its head: anchor = head point H (screen projection of the hub feet point moved up by hub `scale3` × the ★ frame's opaque height), badge 12 × 12 bu, bottom edge 2 bu above H, centred on H, top clamped ≥ 116 bu, no bobbing (spec E15b). Column labels and tile rims show only during a drag or an IP-19 selection.
+- **Bench full + shop card (owner, set 328, S6):** while a shop card is dragged or selected and the bench is full, only usable cells light (empty board tiles green, matching Lv1 units gold + badge); the bench gets no ring.
 - End: everything restored; a cancelled drag restores the source opacity.
 
 ### IP-18 HUD utility buttons
@@ -104,20 +107,20 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 ### IP-19 Tap-then-tap (NEW — owner, set 327, OQ-10; rule S-6 "แตะเลือกแล้วแตะปลายทาง")
 - **Trigger:** tap a source, then tap a destination. Same results as the matching drag (IP-05/06/07), so touch players never need to drag (AX-6).
 - **Own unit (bench/board):** tap 1 = select (bench: gold ring · board: gold rim tint). Valid destinations are lit exactly as in IP-17: drop-ok = plain green ring (bench) / green rim tint (board); merge = gold ring + badge (bench) / gold rim tint + head badge (board). Tap 2 on: empty cell → move · other unit → swap · same kind + level → merge (third copy needed anywhere, else message, no merge) · the same unit → open the card sheet (IP-01) · anywhere else → cancel.
-- **Shop card:** tap 1 = sheet + card selected. Tap on: empty socket/tile → buy into that slot · matching Lv1 unit → buy + merge (IP-06 rules) · other unit → error toast, no charge · elsewhere → cancel.
+- **Shop card:** tap 1 = sheet + card selected. Tap on: empty socket/tile → buy into that slot · matching Lv1 unit → buy + merge (IP-06 rules) · other unit → error toast, no charge · elsewhere → first tap closes the sheet and keeps the selection, a second tap elsewhere cancels (owner, set 328, S2).
 - **States:** idle · selected (one source at a time) · done/cancelled. Starting a drag clears the selection.
 - **Touch/mouse:** identical. No timer, no long-press.
 
 ## Animation Standards (from ui-patterns §2 DO 40, §10 M1–M4; mostly not yet in the build)
-Press answer < 100 ms (sink 2 bu on Fight) · panels 0.15–0.22 s ease-out · cards slide in with 30–50 ms stagger · gold ticks over ~150 ms with a floating "−n" (inferred: not built) · at most one looping motion (Fight when ready).
+Press answer < 100 ms (sink 2 bu on Fight) · panels 0.15–0.22 s ease-out · cards slide in with 30–50 ms stagger · gold ticks over ~150 ms with a floating "−n" (rough values written in shop-screen §10, owner set 328 S4; not built) · at most one looping motion (Fight when ready).
 
 ## Sound Standards
 (inferred) none wired on the prep screen yet; §10 M6 press/release pair is the target.
 
 ## Gaps & Patterns Needed (rule says yes, build says no)
 1. ~~Tap-to-move~~ → now IP-19 (owner, set 327, OQ-10); still to build in Godot.
-2. **3★ / costly sell confirm or undo** (§9 C3): none.
-3. **Bench-full buy feedback** on drag: drop rejected with toast only (inferred); no pre-drag hint.
+2. ~~3★ / costly sell confirm~~ → sheet sell on 2★/3★ = two taps (owner, set 328, S6, IP-09); drag-sell stays one step.
+3. ~~Bench-full buy feedback~~ → only usable cells light (owner, set 328, S6, IP-17).
 4. ~~Locked-card mark~~ → latch piece (owner, set 327, OQ-3, IP-12); asset still to paint.
 5. **Info takes two taps for own units** under IP-19 (shop-screen R-2) — confirm in play-through.
 

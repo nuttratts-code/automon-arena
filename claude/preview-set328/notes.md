@@ -42,11 +42,24 @@ Method: PIL over the real r38 prep shot (base = set 326 no-UI shot), every rect 
   | G10 | Name slot 48.2 bu equalled "Bhameleon" at the 9 bu floor (48.24) → ellipsis; slot widened to 48.7 (name ends 1.5 before the coin). | grid wrong (rounding slack) |
 
 ### Owner corrections round 2 — type
-(waiting for the owner)
+**0 corrections.** Owner redirected (set 328): "rough spec, shop behaviour first; the rest is close — is the shop part complete?" → no R3 drawing yet.
+
+## Spec v6 (1 Dec) — shop-part gap check (no sample)
+Gaps Claude found in the shop BEHAVIOUR (grid had positions, not these rules) — type:
+| # | Gap | Owner answer | Type |
+|---|---|---|---|
+| G11 | Card sheet E14: no inner layout; built placement (beside) covers other shop cards; frame = StyleBox (AC-31) | S1 under the shop / above own unit, [plate] frame, §5.8 bu table | grid missing |
+| G12 | Sheet open + shop card selected, destination under the sheet | S2 tap outside closes sheet, keeps selection | grid missing |
+| G13 | No disabled look (reroll / buy / run over) | S3 50 % opacity, glow off, tap shows reason | grid missing |
+| G14 | Buy / reroll / sell motion "not built, inferred" | S4 rough values in §10 | grid missing |
+| G15 | R-7 next-round level only in the odds popup | S5 popup counts | open item closed |
+| G16 | Bench-full drag gives no hint; no sell confirm | S6 light only usable cells; sheet sell 2★/3★ = two taps | grid missing |
+Parked by the owner (not shop behaviour): R-8 socket gold rim · R-9 light mode · R-2 after play. R3 drawing waits for the owner's look at v6.
 
 ### Trial tally so far
 | Round | Owner corrections (grid / taste) | Claude-found spec gaps | Placement measure |
 |---|---|---|---|
 | R1 | 0 / 0 (+3 open picks) | 7 (G1–G7) | 147 / 149 (2 = pixel rounding) |
-| R2 | waiting | 2 (G9, G10) | 149 / 149 |
+| R2 | 0 / 0 | 2 (G9, G10) | 149 / 149 |
+| v6 (no sample) | 0 / 0 (owner answered 6 behaviour gaps) | 6 (G11–G16) | — |
 Compare: sets 307→326 shop loop = many owner rounds mostly on placement (eq1…eq11).
