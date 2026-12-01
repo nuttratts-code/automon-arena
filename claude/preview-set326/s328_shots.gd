@@ -101,40 +101,22 @@ func _initialize() -> void:
 			if idt == str(app.cm[id]["name"]):
 				cn.fill(app.cm[id], vw[id], true, id == "PL-7", id == "PL-7")
 	await _shot("s327-maxcards")
-	# set 328 round 1: owner A1 = hide every problem part that can be hidden (sample only)
+	# set 328 round 3 (H3): owner = painted body back (A1) · price + coin gone (B1) · name + picture centred (C1)
 	for cn in cards:
 		if not cn.visible: continue
 		var cd: Control = cn.get_node("Card")
-		for nn in ["UpStar", "Owned", "Badge2", "Badge", "Pills"]:
+		for nn in ["UpStar", "Owned", "Badge2", "Badge", "Pills", "Coin", "Price"]:
 			cd.get_node(nn).visible = false
 		var nm: Label = cd.get_node("Name")
-		if nm.has_meta("x0"): nm.offset_left = float(nm.get_meta("x0"))
-		var pr: Label = cd.get_node("Price")
-		pr.offset_left -= 13.0
-		pr.offset_right -= 13.0
-		pr.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		var body: Control = cd.get_node("Body")
-		var bc := Color(0.106, 0.125, 0.165) # H2 owner B1: one neutral dark for every card
-		body.visible = false
-		var flat := ColorRect.new()
-		flat.color = bc
-		flat.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		flat.set_anchors_preset(Control.PRESET_FULL_RECT)
-		flat.offset_left = body.offset_left; flat.offset_top = body.offset_top
-		flat.offset_right = body.offset_right; flat.offset_bottom = body.offset_bottom
-		cd.add_child(flat)
-		cd.move_child(flat, body.get_index() + 1)
-		for p in cd.get_node("Pills").get_children():
-			var fr: Control = p.get_node("Frame")
-			var pc := ColorRect.new()
-			pc.color = _avg(fr.texture)
-			pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			pc.set_anchors_preset(Control.PRESET_FULL_RECT)
-			fr.visible = false
-			p.add_child(pc)
-			p.move_child(pc, 0)
+		nm.offset_left = 6.0
+		nm.offset_right = -6.0
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var pic: Control = cd.get_node("Pic")
+		pic.anchor_left = 0.0
+		pic.offset_left = 4.96
+		pic.queue_redraw()
 	await process_frame
-	await _shot("s328-h2")
+	await _shot("s328-h3")
 	quit()
 	return
 	app.prep.modulate = Color(1,1,1,0)

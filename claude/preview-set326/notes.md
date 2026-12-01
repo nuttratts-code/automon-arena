@@ -104,3 +104,8 @@ Seen: cards read calmer; points 1 (half) · 3 · 4 · 5 · 6 · 7 · 8 hidden. S
 Owner asked why the frame was a problem (answer: point 7 = two colour systems, frame too thin to read, dual tribe shows only the first; hiding it also loses rarity) → "เอากรอบกลับมา แล้วปิดพื้นหลัง ปิดตราเผ่า ปิดค่าพลัง" → A1 hide all stat pills · B1 one neutral dark body (0.106, 0.125, 0.165) on every card.
 Patch = H1 with Frame kept, Badge + Badge2 + Pills hidden, body ColorRect = the neutral dark; shot `s328-h2` (`s328_shots.gd` now holds the H2 version).
 Seen: rarity frame now reads clearly (blue / purple / white) with no tribe colour fighting it; the picture still sits right (the old pill column space is empty); the name keeps its old left gap where the coin was; Bhameleon name still touches the price.
+
+## H3 painted body back, no price, centred (set 328 round 3, 1 Dec) — `H3-centred.png` (H2 · H3)
+Owner: "เอาพื้นหลังเดิมกลับมา เอาราคาออกไปด้วย และขยับตำแหน่งชื่อกับตัวละครให้พอดี" → A1 painted C1 body (mist kept) · B1 price number + coin hidden · C1 name and picture both centred.
+Patch (`s328_shots.gd` now = H3): hide UpStar, Owned, Badge, Badge2, Pills, Coin, Price; Name offsets 6 / −6 + centre align; Pic anchor_left 0 + offset_left 4.96 (= its right margin). Rarity frame kept. Shot `s328-h3`.
+Seen: card = rarity frame + tribe body + centred creature + centred name; nothing else. Not shown now: price, tribe coins, stats, owned / locked / upstar.
