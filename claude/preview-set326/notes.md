@@ -94,3 +94,8 @@ Owner: "เอาอัปดาวออก" (unclear: from the shot or from th
 8. States invisible: locked shows nothing (set 325 D4); owned = tiny yellow square.
 9. Proportions: big name vs small pills; fixed pill column eats the left side (empty with few pills, crowds the picture with 4).
 Claude's advice: start with 1 + 2 (they set every pill's look).
+
+## H1 hide the problem parts (set 328 round 1, 1 Dec) — `H1-hidden-compare.png` (top = C1, bottom = H1)
+Owner: "ลองปิดจุดที่เป็นปัญหาออกไปก่อน" → A1 hide every part that can be hidden · B1 real render from the scratch copy (gui327; no game code change).
+Patch: `s328_shots.gd` (= gui327 tests/shots.gd; after `s327-maxcards` it hides UpStar, Owned, Badge2, rarity Frame on every visible shop card, swaps the painted body (mist glow) for a flat ColorRect = body mean colour darkened 35 %, swaps each pill frame for a flat ColorRect = its mean colour (no texture, no gloss), moves Price 13 px left so the coin sits right of the number; shot `s328-hidden`). Run: `<Godot 4.7.2 console> --rendering-driver opengl3 --audio-driver Dummy --path automon-scratch/gui327 --resolution 1920x1061 -s res://tests/shots.gd -- --out out/s328`, crop (850,32,1785,248) ×2.
+Seen: cards read calmer; points 1 (half) · 3 · 4 · 5 · 6 · 7 · 8 hidden. Still open: 2 colour-only pills · 9 proportions · pills are now flat rectangles (no style yet) · long name + price touch (Bhameleon 3) · owned/locked/upstar/2nd tribe now show nothing.
