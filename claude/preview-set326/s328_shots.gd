@@ -101,19 +101,43 @@ func _initialize() -> void:
 			if idt == str(app.cm[id]["name"]):
 				cn.fill(app.cm[id], vw[id], true, id == "PL-7", id == "PL-7")
 	await _shot("s327-maxcards")
-	# set 328 round 3 (H3): owner = painted body back (A1) · price + coin gone (B1) · name + picture centred (C1)
+	# set 328 round 5 (H4): owner = name bottom-left + price bottom-right (A1) · top bar gone, picture taller (B1) · shop only (C1)
 	for cn in cards:
 		if not cn.visible: continue
 		var cd: Control = cn.get_node("Card")
-		for nn in ["UpStar", "Owned", "Badge2", "Badge", "Pills", "Coin", "Price"]:
+		for nn in ["UpStar", "Owned", "Badge2", "Badge", "Pills"]:
 			cd.get_node(nn).visible = false
+		var fr: Control = cd.get_node("Frame")
+		var img: Image = fr.texture.get_image()
+		img.rotate_180() # name band to the bottom; cut corners stay top-left + bottom-right
+		fr.texture = ImageTexture.create_from_image(img)
 		var nm: Label = cd.get_node("Name")
-		nm.offset_left = 6.0
-		nm.offset_right = -6.0
-		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nm.anchor_top = 1.0; nm.anchor_bottom = 1.0
+		nm.offset_top = -17.0; nm.offset_bottom = -1.0
+		nm.offset_left = 7.0; nm.offset_right = -24.0
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		nm.add_theme_font_size_override("font_size", 10)
+		var coin: Control = cd.get_node("Coin")
+		coin.anchor_top = 1.0; coin.anchor_bottom = 1.0
+		coin.offset_top = -14.6; coin.offset_bottom = -3.4
+		var pr: Label = cd.get_node("Price")
+		pr.anchor_top = 1.0; pr.anchor_bottom = 1.0
+		pr.offset_top = -17.0; pr.offset_bottom = -1.0
+		pr.offset_left = -40.0; pr.offset_right = -18.5
+		pr.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var body: Control = cd.get_node("Body")
+		var bi: Image = body.texture.get_image()
+		if bi.is_compressed(): bi.decompress()
+		var used := bi.get_used_rect() # painted body leaves the old name-band rows empty → crop them, stretch back
+		var bw := bi.get_width(); var bh := bi.get_height()
+		bi = bi.get_region(Rect2i(0, used.position.y, bw, bh - used.position.y))
+		bi.resize(bw, bh)
+		body.texture = ImageTexture.create_from_image(bi)
 		var pic: Control = cd.get_node("Pic")
 		pic.anchor_left = 0.0
 		pic.offset_left = 4.96
+		pic.offset_top = 8.0
+		pic.offset_bottom = -22.0
 		pic.queue_redraw()
 	for row in 3:
 		for lane in 2:
@@ -127,7 +151,7 @@ func _initialize() -> void:
 		var gr := cc.get_global_rect()
 		print("S328C ", ck, " ", gr.position, " ", gr.size, " ", get_root().size)
 	await process_frame
-	await _shot("s328-h3")
+	await _shot("s328-h4")
 	quit()
 	return
 	app.prep.modulate = Color(1,1,1,0)

@@ -117,3 +117,8 @@ Variants: A dark plate per stat, coloured icon + white number · B one plate wit
 Seen: field chips at real size are small (~10 base px tall); bench chips overlap the level star; E is hard to read on the bright arena floor.
 
 Owner pick (1 Dec): **D** (matte colour chips + white icon + number).
+
+## H4 name + price at the bottom, chips D (set 328 round 5, 1 Dec) — `H4-D.png`
+Owner (with a reference crop: name bottom-left, price bottom-right, chips just above): A1 name left + price right (price back) · B1 top bar gone, picture taller · C1 name on shop cards only.
+Patch (`s328_shots.gd` = H4): frame texture rotated 180° (name band to the bottom, cut corners stay top-left + bottom-right) · body texture: empty old-band rows cropped (get_used_rect) and stretched back · Name bottom-left 10 px font · Coin + Price bottom-right · Pic offsets top 8 / bottom −22. Chips: `BASE=s328-h4 SHOP_DY=54 ONLY=D python s328_chips.py <gui327> <out>`.
+Seen: price red = cannot pay (gold 3) reads at once; 4-chip rows (Windtoise, Phoecock) are wider than the picture box and touch the frame edges; bench chips still overlap the star.

@@ -7,7 +7,10 @@ from PIL import Image, ImageDraw, ImageFont
 G = sys.argv[1].rstrip('/') + '/'
 OUT = sys.argv[2]
 K = 1920 / 854
-base = Image.open(G + 'out/s328/1920x1061-s328-h3.png').convert('RGBA')
+import os
+base = Image.open(G + 'out/s328/1920x1061-%s.png' % os.environ.get('BASE', 's328-h3')).convert('RGBA')
+SHOP_DY = float(os.environ.get('SHOP_DY', '30'))
+ONLY = os.environ.get('ONLY', '')
 FNUM = G + 'data/fonts/Mitr-SemiBold.ttf'
 FTH = G + 'data/fonts/IBMPlexSansThai-SemiBold.ttf'
 ORDER = ["hp", "atk", "multi", "burn", "shock", "armor", "heal"]
@@ -148,7 +151,7 @@ def draw_all(fn, pos):
     for i in range(1, 5):
         x, y, w, h = r((282.21 + 103 * i, 17.0, 107.0, 92.0))
         items = vals_list(SHOP[i])
-        if pos == "feet": fn(im, x + w / 2, y + h - 30, items, 22)
+        if pos == "feet": fn(im, x + w / 2, y + h - SHOP_DY, items, 22)
     for i in range(5):
         x, y, w, h = r((280.77 + 67 * i, 394.09, 63.0, 66.0))
         fn(im, x + w / 2, y + h - 27, vals_list(BENCH[i]), 19)
@@ -160,6 +163,7 @@ def draw_all(fn, pos):
 rows = []
 f_t = font(34, th=True)
 for tag, label, fn in STYLES:
+    if ONLY and tag not in ONLY: continue
     im = draw_all(fn, "feet")
     shop = im.crop((850, 32, 1785, 248))
     bench = im.crop((610, 860, 1380, 1040))
