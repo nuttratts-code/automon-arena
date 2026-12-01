@@ -115,3 +115,5 @@ Owner sent an outside reference (small stat chips under each creature, same chip
 Base = H3 real shot; chips drawn by PIL `s328_chips.py <gui327> <out.png>` with real card_vals (s328_shots.gd prints S328U values + S328C cell rects, base 854×480 ×2.248). Icons = the battle-screen set data/ui_icons/r35d (Kenney CC0) + hp.png heart; colours = battle ICON_COL (+ red heart) or current pill hues (C, D).
 Variants: A dark plate per stat, coloured icon + white number · B one plate with dividers · C matte colour chips, number only · D colour chips + white icon · E no plate, icon + outlined number · F HP + attack main plate, other stats as small tags above.
 Seen: field chips at real size are small (~10 base px tall); bench chips overlap the level star; E is hard to read on the bright arena floor.
+
+Owner pick (1 Dec): **D** (matte colour chips + white icon + number).
