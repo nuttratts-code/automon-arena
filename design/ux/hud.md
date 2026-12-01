@@ -35,7 +35,7 @@ Spacing A2 (LOCKED): screen edge 12 · group gap 12 · same-type gap 6 · inner 
 ### 3.1b Zone diagram (bu, 1920×1061 logical 868.6 × 480)
 ```
 TL 12 ┌────────────────── Z1 SHOP STRIP (centred on CL, 740 × 92) ──────────────────┐
-      │ [gold · next] [สุ่มใหม่ ◎1  ⟳] [ล็อก 🔒] [Lv odds]  │ card card card card card │
+      │ [coin gold · next] [btn_reroll] [btn_lock] [Lv gem odds] │ card card card card card │
 SB 104└───────────────────────────────────────────────────────────────[Z5 info plate]┘
   Z3  ┌─┐                                                         
  tribe│ │            Z2 BOARD / ARENA (3D, untouched by HUD)       
@@ -48,14 +48,14 @@ BL 468[Z6 round box]        [Z4 BENCH TRAY on CL]          [Z7 FIGHT on ER]
 |---|---|---|---|---|
 | Z1 Shop strip | gold, next income, reroll, lock, Lv + odds, 5 cards | top, CL | 740 × 92 at TL | 16.3 % |
 | Z2 Board | 6 tiles + units (3D), drop targets | 3D camera | y 116 … 391 band kept clear of HUD | — |
-| Z3 Tribes panel | active tribes first, rule, inactive dimmed | left, EL | 49 × (rows × 26 + pad) from y 116 = SB + 12 (owner, set 327, OQ-5) | ≤ 2.5 % |
-| Z4 Bench tray | 5 sockets (owner, set 327, OQ-6) | bottom, CL, BL | 309 × 65 | 4.8 % |
+| Z3 Tribes panel | active tribes first, rule, inactive dimmed (max 6 tribes) | left, EL | 55 × (16 + rows × 26 − 6 + 7), from y 116 = SB + 12 (owner, set 327, OQ-5); pad 8 (A2, R-5) | ≤ 2.3 % |
+| Z4 Bench tray | 5 sockets (owner, set 327, OQ-6) | bottom, CL, BL | 315 × 71 (pad 8, A2, R-5) | 5.4 % |
 | Z5 Info plate | book = runes · skull % = enemy strength · note = log/menu (assumed) (owner, set 327, OQ-4) | right of Z1, under SB | 111 × 20 | 0.5 % |
 | Z8 Toast | message, centred, width = text (owner, set 327, OQ-9) | CL, under SB | ≤ 500 × 20 at y 110 | contextual |
 | Z6 Round box | รอบ n · trophy w/10 · heart h | bottom-left, EL, BL | 189 × 30 | 1.4 % |
 | Z7 Fight | main action | bottom-right, ER, BL | 152 × 48 | 1.7 % |
 | Overlays | card sheet, popups, toast | see shop-screen §5 | — | contextual |
-Total persistent ≈ 27 % (over the 25 % aim by ~2 %; mostly Z1 — flagged, not changed: Z1 height is an owner pick).
+Total persistent ≈ 28 % (over the 25 % aim by ~3 %; mostly Z1 — flagged, not changed: Z1 height is an owner pick).
 
 ## 5. HUD States by Context
 Prep: all zones. Fight: Z1, Z3, Z4 slide out (existing `slide(p)`); Z6 stays (status strip DO 25). Card sheet open: board stays visible (sheet beside the tapped item).
@@ -67,10 +67,11 @@ PC first (owner, set 327, OQ-1): one layout scaled by s for 1920×1061 and 1366�
 Per design/accessibility-requirements.md (Basic+), required at PC sizes. Floors at 1366×768: tap 15 bu (24 px), aim 27.5 bu (44 px); text 6.3 bu (10 px). Phone floors (DEFERRED): tap 29.5–34.9 bu, text 12.3–14.6 bu.
 
 ## 12. Acceptance Criteria (HUD level)
+Tolerances and the measuring method live in ONE place: design/ux/shop-screen.md §14.0 (positions ±1 bu, equalities ±0.5 bu, measured by pixel scan of visible painted edges). This page uses the same values:
 - Every visible painted edge lies on a named line or a stated gap from a neighbour (±1 bu).
-- Bottom edges of Z4, Z6, Z7 equal (BL) within 1 screen px at 1920×1061 and 1366×768.
-- Z1, Z4 and Z8 centres equal CL within 1 screen px.
+- Bottom edges of Z4, Z6, Z7 equal BL (±0.5 bu) at 1920×1061 and 1366×768.
+- Z1, Z4 and Z8 centres equal CL (±0.5 bu).
 - No HUD rect intersects another at the required sizes.
 
 ## 13. Open Questions
-OQ-1…OQ-10 answered (set 327). Phone layout DEFERRED. Remaining small items: design/ux/shop-screen.md §15 R-1…R-4.
+OQ-1…OQ-10, H1, I1 answered (set 327). Phone layout DEFERRED. Remaining: design/ux/shop-screen.md §15.1 R-1…R-7 and assumptions §15.2.

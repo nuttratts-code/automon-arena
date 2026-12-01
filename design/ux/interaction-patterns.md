@@ -39,7 +39,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 
 ### IP-01 Tap to inspect
 - **Trigger:** tap on a cell that holds a thing (`tapped(ref, node)`).
-- **Feedback:** card sheet (`unit_card.gd`, width min(330, screen − 16) bu) opens beside the item; for a shop card it prefers above, but the shop is at the top so it lands at the side, vertically centred on the card, clamped 8 bu from the edges, 10 bu gap. Bench/board unit gets the "picked" ring (`sel` colour, 3 bu). Shop card gets **no** ring (set 325 D4). Merge targets of the inspected unit get the gold ring (3 bu).
+- **Feedback:** card sheet (`unit_card.gd`) opens beside the item on the side with more room, width min(330, W_L − 24) bu, vertically centred on the item, clamped 12 bu from the screen edges, 12 bu gap (spec E14; the build's 8 / 10 / screen − 16 are replaced to match A2). Bench/board unit gets the selected ring; shop card gets **no** ring (set 325 D4). Merge targets get the merge ring + badge (IP-17).
 - **States:** closed · open (one at a time; tapping another item swaps the sheet).
 - **Touch/mouse:** identical. **Never buys** (ui-patterns §10 I3).
 - **Changed by IP-19 (set 327):** for an own unit (bench/board) the first tap now SELECTS; the sheet opens on a second tap on the same unit. For a shop card the first tap still opens the sheet (and selects the card for IP-19).
@@ -63,7 +63,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 - Empty cell = move. Different unit = swap. Same id + same level = merge if a third copy exists anywhere (result stays on the target cell); else message, no merge (S-6). Board full still allows merge.
 
 ### IP-08 Drag own unit → shop strip = sell
-- While an owned unit is dragged, the shop dock shows the **sell hint** (text in `bad` colour, Mitr 16 bu: `g_sell_hint` with the refund) and the dock outline turns red when the pointer is over it. Drop = sell. No confirm (cheap, reversible by re-buy — §9 C3; 3★ sell confirm is NOT in the build — see gaps).
+- While an owned unit is dragged, the shop dock shows the **sell hint** on a dark plate (red text, Mitr 16 bu: `g_sell_hint` with the refund, contrast ≥ 3:1) and, when the pointer is over the dock, the painted ring piece in red tint around the card area (owner, set 327, H1; replaces the code-drawn StyleBox outline). Drop = sell. No confirm (cheap, reversible by re-buy — §9 C3; 3★ sell confirm is NOT in the build — see gaps).
 
 ### IP-09 Sell from card sheet
 - Button label carries the refund ("ขาย n"). Same result as IP-08.
@@ -89,12 +89,12 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 
 ### IP-16 Toast
 - One line in the message bar, joined with " · ". Normal 2.6 s, error 3.5 s (error style). A new message replaces the old one. Opening a card sheet hides it.
-- **Place (owner, set 327, OQ-9):** centred on CL just under the shop (y 110…130 bu), width = text + 16 bu, max 500 — replaces the build's full-width strip.
+- **Place (owner, set 327, OQ-9):** centred on CL just under the shop (y 110…130 bu), width = text + 16 bu, max 500, on a dark plate (plate.png chip) so text over the 3D scene keeps ≥ 4.5:1 — replaces the build's full-width strip.
 
 ### IP-17 Drag feedback set
 - Ghost: the creature at 48 bu, 85 % opacity, drawn a little above the finger (−24, −29).
 - Source: stays in place at 35 % opacity (board source: 3D sprite dimmed).
-- Targets: merge targets gold ring 3 bu; the one cell under the pointer that accepts = green ring 3 bu (only one at a time); board tiles light their rune rim instead of a 2D ring; board column labels and tile rims show only during a drag.
+- Targets (owner, set 327, H1 + I1): all rings are ONE painted 9-slice piece (spec ASSET-4, stroke 1.1 bu, 1 bu outside the target edge), tinted per state — never StyleBox borders. **Merge target = gold ring + star/up-arrow badge** (ASSET-5) · **drop-ok** (the one accepting cell under the pointer, one at a time) = **plain green ring** · selected source = plain gold ring. Merge vs drop differ by shape (badge), not colour only. Board tiles light their 3D rune rim instead of a 2D ring (arena material, spec A-16); column labels and tile rims show only during a drag.
 - End: everything restored; a cancelled drag restores the source opacity.
 
 ### IP-18 HUD utility buttons

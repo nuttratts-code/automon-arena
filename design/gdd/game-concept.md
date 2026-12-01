@@ -22,10 +22,11 @@ A run ends at 10 wins or 0 hearts (5 hearts at start); bosses at rounds 5 · 10 
 |---|---|
 | Engine | Godot 4.7, GDScript (MVP1.5 port of the web game v132) |
 | Targets | PC (Windows) · web · phone in LANDSCAPE |
-| Primary input | Touch (tap, drag). Mouse equal. No gamepad, keyboard nav not required |
+| Input | Touch + mouse (tap, drag, tap-then-tap). Keyboard navigation not required. No gamepad |
 | Base canvas | 854×480, stretch `canvas_items`, aspect `expand` (godot/project.godot) |
 | Reference shot | 1920×1061 (owner's sample size) |
-| Phone checks | 844×390 · 740×330 · 667×375 (+ 1366×768 laptop) |
+| Required now (prep/shop screen) | **PC first**: 1920×1061 + 1366×768 (owner, set 327, OQ-1) |
+| Phone checks | 844×390 · 740×330 · 667×375 — **DEFERRED for the prep/shop screen**: phone layout not decided (owner, set 327, OQ-1) |
 
 ## Audience
 Players who like short, readable strategy sessions on phone or PC; comfortable with merge/auto-battler basics; Thai-language UI (Latin creature names). Single player, offline.

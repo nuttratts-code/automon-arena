@@ -6,7 +6,9 @@
 A run is ~10–20 rounds. Every round passes through the prep/shop screen, so the player sees it 10–20 times per run. It must be instantly readable on the 1st visit and fast on the 15th.
 
 ## Target Player Archetype
-Knows the merge-3 idea from other auto-battlers (inferred), plays in short sessions, often on a phone held in landscape with two thumbs at the bottom corners. Reads Thai UI; creature names are Latin.
+Knows the merge-3 idea from other auto-battlers (inferred), plays in short sessions. Reads Thai UI; creature names are Latin.
+- **For the prep/shop screen now: PC first** (1920×1061, 1366×768; mouse, and touch on touch-screen PCs) — owner, set 327, OQ-1.
+- Phone in landscape (two thumbs at the bottom corners) stays a target of the game but its prep layout is **DEFERRED** (not decided); the phone pass gets its own journey check.
 
 ## Journey Phases (condensed to what matters for prep)
 

@@ -3,6 +3,8 @@
 > Status: draft v2 (CCGS /team-ui trial, 1 Dec 2026; owner answers set 327). Owner decision D1: tier = Basic+, built from existing rules (claude/ui-patterns.md §9 A1–A12, §10 T1/T3, CLAUDE.md owner rules). Nothing here is new policy; it restates those rules as checkable items.
 > **Scope now (owner, set 327, OQ-1): PC first** — checks are required at 1920×1061 and 1366×768. Phone sizes (844×390, 740×330, 667×375) are **DEFERRED — phone layout not decided**; their failures are listed below, not blockers.
 
+> **Input:** touch + mouse. **Keyboard navigation not required (touch + mouse)** — no Tab focus order, no keyboard-only path is checked; gamepad not required. (Enter/Space = tap on a cell exists as a bonus only.)
+
 ## Accessibility Tier Definition
 **Basic+** = the Game Accessibility Guidelines basic tier cut to our input (tap/drag only, no voice), plus three project additions: Thai line height, tap alternative for every drag, and a hard per-size text floor.
 
@@ -23,7 +25,7 @@
 | AX-7 | No element flashes > 3 times / s; no large saturated-red flash. | Frame capture | — |
 | AX-8 | Tappable things look tappable; plain text/icons are never secretly tappable. | Visual review | — |
 | AX-9 | Targets stay still while the player may aim. | Play-through | — |
-| AX-10 | Contrast: small text ≥ 4.5:1, big text/icons ≥ 3:1; text over the 3D scene has a plate or 1 px dark outline. | Sample pixels | — |
+| AX-10 | Contrast: small text ≥ 4.5:1, large text (≥ 24 px regular) and non-text marks ≥ 3:1; text over the 3D scene has a plate or 1 px dark outline. Per-pair targets for the shop (red price on all 6 tribe cards, sell hint, toast on its dark plate, odds %, rings): design/ux/shop-screen.md §12.2. | Sample pixels on light + dark shots at 1366×768 | — |
 | AX-11 | Price/gold digits use tabular figures. | Visual | — |
 | AX-12 | Settings are remembered between sessions. | Restart test | — |
 
@@ -33,6 +35,9 @@
 | Locked card had no signal (D4) | painted latch on the card (OQ-3) → AX-3 pass |
 | Cannot afford = red price only | red price + empty-coin mark (OQ-7) → AX-3 pass |
 | No tap-to-move in Godot | tap-then-tap move/place/merge, IP-19 (OQ-10) → AX-6 pass |
+| Merge vs drop ring = colour only | merge ring carries a star/up-arrow badge, drop ring plain (owner, set 327, I1) → AX-3 pass |
+| Rings drawn by code | painted ring piece (owner, set 327, H1); selected edge = 1.1 bu stroke |
+| Contrast not specified | AX-10 per-pair targets in shop-screen §12.2; toast on a dark plate |
 | Odds row 10 bu tall (16 px at 1366) | tap rect extended to the plate edge, 19 bu = 30 px (spec E3d) → AX-1 pass |
 | Lock / reroll / info plate size | 22 bu = 35 px, info cells 20 bu = 32 px at 1366 → AX-1 pass |
 
@@ -60,7 +65,7 @@ Remapping (no keyboard/gamepad input), screen reader, subtitles (no voiced lines
 |---|---|---|---|---|
 | Shop cards | pass | pass | latch, empty coin, owned mark: pass | sheet + IP-19: pass |
 | Reroll / Lock | pass | pass | Lock text changes: pass | n/a |
-| Bench sockets | pass | stars exempt | selected = gold edge (open: R-4) | IP-19: pass |
+| Bench sockets | pass | stars exempt | merge = ring + badge, drop = plain ring: pass · selected vs drop on a filled cell (open: R-4) | IP-19: pass |
 | Fight | pass | pass | n/a | n/a |
 | Tribes panel | pass (one button) | pass | disc glyph + order: pass | n/a |
 
