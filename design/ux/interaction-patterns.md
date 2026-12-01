@@ -39,7 +39,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 
 ### IP-01 Tap to inspect
 - **Trigger:** tap on a cell that holds a thing (`tapped(ref, node)`).
-- **Feedback:** card sheet (`unit_card.gd`) opens beside the item on the side with more room, width min(330, W_L − 24) bu, vertically centred on the item, clamped 12 bu from the screen edges, 12 bu gap (spec E14; the build's 8 / 10 / screen − 16 are replaced to match A2). Bench/board unit gets the selected ring; shop card gets **no** ring (set 325 D4). Merge targets get the merge ring + badge (IP-17).
+- **Feedback:** card sheet (`unit_card.gd`) opens beside the item on the side with more room, width min(330, W_L − 24) bu, vertically centred on the item, clamped 12 bu from the screen edges, 12 bu gap (spec E14; the build's 8 / 10 / screen − 16 are replaced to match A2). Selected unit: on the bench = gold ring piece; on the board = gold tint of the 3D tile rim (no glow). Shop card gets **no** ring (set 325 D4). Merge targets: bench = gold ring + badge; board = gold rim tint + badge above the unit's head (IP-17, owner set 327 K1).
 - **States:** closed · open (one at a time; tapping another item swaps the sheet).
 - **Touch/mouse:** identical. **Never buys** (ui-patterns §10 I3).
 - **Changed by IP-19 (set 327):** for an own unit (bench/board) the first tap now SELECTS; the sheet opens on a second tap on the same unit. For a shop card the first tap still opens the sheet (and selects the card for IP-19).
@@ -94,7 +94,8 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 ### IP-17 Drag feedback set
 - Ghost: the creature at 48 bu, 85 % opacity, drawn a little above the finger (−24, −29).
 - Source: stays in place at 35 % opacity (board source: 3D sprite dimmed).
-- Targets (owner, set 327, H1 + I1): all rings are ONE painted 9-slice piece (spec ASSET-4, stroke 1.1 bu, 1 bu outside the target edge), tinted per state — never StyleBox borders. **Merge target = gold ring + star/up-arrow badge** (ASSET-5) · **drop-ok** (the one accepting cell under the pointer, one at a time) = **plain green ring** · selected source = plain gold ring. Merge vs drop differ by shape (badge), not colour only. Board tiles light their 3D rune rim instead of a 2D ring (arena material, spec A-16); column labels and tile rims show only during a drag.
+- Targets (owner, set 327, H1 + I1): all rings are ONE painted 9-slice piece (spec ASSET-4, stroke 1.1 bu, 1 bu outside the target edge), tinted per state — never StyleBox borders. **Merge target = gold ring + star/up-arrow badge** (ASSET-5) · **drop-ok** (the one accepting cell under the pointer, one at a time) = **plain green ring** · selected source = plain gold ring. Merge vs drop differ by shape (badge), not colour only.
+- Board (owner, set 327, K1): no 2D ring. The existing 3D tile rim is **tinted** per state — selected gold · drop-ok green · merge-ready gold — a tint of the rim material, never an emission/bloom halo (only Fight glows). A merge-ready board unit also gets the painted star + up-arrow badge (ASSET-5) floating above its head: anchor = head point H (screen projection of the hub feet point moved up by hub `scale3` × the ★ frame's opaque height), badge 12 × 12 bu, bottom edge 2 bu above H, centred on H, top clamped ≥ 116 bu, no bobbing (spec E15b). Column labels and tile rims show only during a drag or an IP-19 selection.
 - End: everything restored; a cancelled drag restores the source opacity.
 
 ### IP-18 HUD utility buttons
@@ -102,7 +103,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 
 ### IP-19 Tap-then-tap (NEW — owner, set 327, OQ-10; rule S-6 "แตะเลือกแล้วแตะปลายทาง")
 - **Trigger:** tap a source, then tap a destination. Same results as the matching drag (IP-05/06/07), so touch players never need to drag (AX-6).
-- **Own unit (bench/board):** tap 1 = select (picked ring; valid destinations lit like a drag: empty = drop ring, merge = gold ring). Tap 2 on: empty cell → move · other unit → swap · same kind + level → merge (third copy needed anywhere, else message, no merge) · the same unit → open the card sheet (IP-01) · anywhere else → cancel.
+- **Own unit (bench/board):** tap 1 = select (bench: gold ring · board: gold rim tint). Valid destinations are lit exactly as in IP-17: drop-ok = plain green ring (bench) / green rim tint (board); merge = gold ring + badge (bench) / gold rim tint + head badge (board). Tap 2 on: empty cell → move · other unit → swap · same kind + level → merge (third copy needed anywhere, else message, no merge) · the same unit → open the card sheet (IP-01) · anywhere else → cancel.
 - **Shop card:** tap 1 = sheet + card selected. Tap on: empty socket/tile → buy into that slot · matching Lv1 unit → buy + merge (IP-06 rules) · other unit → error toast, no charge · elsewhere → cancel.
 - **States:** idle · selected (one source at a time) · done/cancelled. Starting a drag clears the selection.
 - **Touch/mouse:** identical. No timer, no long-press.

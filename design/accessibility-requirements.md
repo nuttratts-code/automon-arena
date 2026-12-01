@@ -37,7 +37,8 @@
 | No tap-to-move in Godot | tap-then-tap move/place/merge, IP-19 (OQ-10) → AX-6 pass |
 | Merge vs drop ring = colour only | merge ring carries a star/up-arrow badge, drop ring plain (owner, set 327, I1) → AX-3 pass |
 | Rings drawn by code | painted ring piece (owner, set 327, H1); selected edge = 1.1 bu stroke |
-| Contrast not specified | AX-10 per-pair targets in shop-screen §12.2; toast on a dark plate |
+| Contrast not specified | AX-10 per-pair targets in shop-screen §12.2; toast on a dark plate; one lighter red (#ff8f86 class) in both modes, #b3261e retired on the shop (owner, set 327) |
+| Board merge vs drop undefined | 3D tile rim tint per state + merge badge above the unit's head (owner, set 327, K1) → AX-3 pass on the board |
 | Odds row 10 bu tall (16 px at 1366) | tap rect extended to the plate edge, 19 bu = 30 px (spec E3d) → AX-1 pass |
 | Lock / reroll / info plate size | 22 bu = 35 px, info cells 20 bu = 32 px at 1366 → AX-1 pass |
 
@@ -65,7 +66,7 @@ Remapping (no keyboard/gamepad input), screen reader, subtitles (no voiced lines
 |---|---|---|---|---|
 | Shop cards | pass | pass | latch, empty coin, owned mark: pass | sheet + IP-19: pass |
 | Reroll / Lock | pass | pass | Lock text changes: pass | n/a |
-| Bench sockets | pass | stars exempt | merge = ring + badge, drop = plain ring: pass · selected vs drop on a filled cell (open: R-4) | IP-19: pass |
+| Bench sockets | pass | stars exempt | merge = badge, drop = no badge, on bench (ring) and board (rim tint + head badge, K1): pass · selected vs drop on a filled cell (open: R-4) | IP-19: pass |
 | Fight | pass | pass | n/a | n/a |
 | Tribes panel | pass (one button) | pass | disc glyph + order: pass | n/a |
 

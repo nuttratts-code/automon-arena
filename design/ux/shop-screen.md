@@ -2,7 +2,7 @@
 
 > **Template:** ux-spec (3A)
 > **Author:** ux-designer (CCGS /team-ui trial)
-> **Status:** draft v3, 1 Dec 2026. The owner answered OQ-1…OQ-10 and H1/I1 (set 327). This version fixes the ux-review NEEDS REVISION findings (production/ui/shop-screen/ux-review.md).
+> **Status:** draft v4, 1 Dec 2026. The owner answered OQ-1…OQ-10, H1, I1, K1, L1 and M1 (set 327). This version fixes the round 1 and round 2 ux-review findings (production/ui/shop-screen/ux-review.md).
 > **Scope (owner, set 327, OQ-1): PC first.** Required sizes: 1920×1061 (reference) and 1366×768. Phone columns stay as reference only, marked **DEFERRED — phone layout not decided (owner, OQ-1)**. Phone Basic+ failures are a DEFERRED list (§12.3), not blockers.
 > **Base (owner C1):** the set 325 step 8 build (`automon-scratch/r38port`) plus the set 326 R1 sample picks (`claude/preview-set326/R1-new.png`).
 > **Related:** design/ux/hud.md · design/ux/interaction-patterns.md (IP-xx) · design/accessibility-requirements.md (AX-xx) · claude/shop-merge-rules.md S-1…S-3, S-6, S-7, S-11 · claude/ui-patterns.md §2–§4, §9–§11.
@@ -56,7 +56,7 @@ Popups opened from prep: unit card sheet, tribes, odds, runes, legend, menu.
 | C 740×330 | 0.6875 | 1076.4 | 538.2 | DEFERRED (OQ-1) |
 | D 667×375 | 0.7810 | 854.0 | 427.0 | DEFERRED (OQ-1) |
 
-All positions in this spec are **visible painted edges**: the first pixel of the piece with alpha > 50 %. How they are measured: §14.0.
+All positions in this spec are **visible painted edges**. A visible edge is the first screen pixel, scanning inward, whose colour differs from the flat debug background by an RGB distance > 48 (Euclidean, 0–255 per channel). How they are measured: §14.0.
 
 ### 5.1 ASCII Wireframe (bu, size A; names in [ ] are piece/icon files in godot/data/ui_shop/)
 ```
@@ -66,13 +66,13 @@ y12  ┌────────────────────────
      │E3c [btn_lock]   ล็อก     [icon_lock_open]     ┆ │82  │                                  │
      │E3d Lv.12 [gem]10% [gem]20% …                 ┆ └────┘ … └────┘                          │
 y104 └────────────────────[E8 toast on plate chip, centred on CL, width = text]──┬─E9 info 111×20─┤
-y116 ┌E10 [plate] 55 wide┐                                                         └────────────────┘
-     │ [disc] 2          │
-     │ [disc] 2          │          Z2  BOARD (3D) — no HUD inside y 116…391
+y116 ┌E10 [plate] 49 wide┐                                                         └────────────────┘
+     │ [disc] 2          │                 [badge_merge]  ← E15b above a merge-ready unit's head
+     │ [disc] 2          │          Z2  BOARD (3D): units on tiles, E15a tile rim tint per state
      │ [divider]         │
      │ [disc] 1          │
      └───────────────────┘
-y397                     ┌──── E11 BENCH TRAY [bench_tray] 315×71, centred on CL ────┐
+y403                     ┌──── E11 BENCH TRAY [bench_tray] 309×65, centred on CL, pad 5 ┐
 y420                     │ [bench_socket]×5  55×55  gap 6                            │  ┌E13 [fight_btn] 152×48┐
 y438 ┌E12 [plate] รอบ 12 [divider] [icon_trophy]7/10 [icon_heart]5┐                   │  │ [swords] เริ่มสู้      │
 y468 └──────────────────── 189×30 ─────────────────────┘└────────────────────────────┘  └──────────────────────┘ ← BL
@@ -80,19 +80,19 @@ y468 └──────────────────── 189×30 ─
 ```
 
 ### 5.2 PLACEMENT GRID
-**Inner pads:**
-- Shop plate = **5 bu**. This is the LOCKED exception to A2 (owner, set 327, OQ-2). It applies **only to E1**.
-- Every other plate uses the A2 pad of **8 bu**: tribes panel E10, bench tray E11, round box E12, info plate E9, toast plate E8.
-- Whether to extend the 5 bu exception to E10/E11 to match R1 is R-5 (§15.1).
+**Inner pads (LOCKED):**
+- **5 bu** for the shop plate E1, the tribes panel E10 and the bench tray E11. This is the LOCKED exception to the A2 pad of 8 (owner, set 327, OQ-2 + L1).
+- The 4 bu gaps inside the shop's left column (E3a→E3b, E3c→E3d) are also allowed (L1).
+- **E8 toast, E9 info plate, E12 round box:** horizontal pad 8 (E9 = three edge-to-edge 37 × 20 tap cells, no pad). Their height is fixed by the table below; text inside is centred vertically by ink.
 
 | # | Element (node in r38 build) | Anchor → line | Size (bu) | Position (bu) | Gap to neighbour |
 |---|---|---|---|---|---|
 | E1 | Shop plate (`Top/ShopPlate`) | top-centre → TL, CL | 740 × 92 | x CL−370…CL+370, y 12…104 | TL edge 12 |
 | E2 | Shop content box | inside E1 | 730 × 82 | inset 5 | pad 5 |
 | E3 | Control column | left of E2 | 202 × 82 | x CL−365…CL−163 | gutter 24 to E4 |
-| E3a | Gold row: [coin] + gold (ShopGold 15), left; "รอบหน้า +n" (ShopNext 12), right-aligned | top of E3 | 202 × 14 | y 17…31 | 4 to E3b (R-5) |
+| E3a | Gold row: [coin] + gold (ShopGold 15), left; "รอบหน้า +n" (ShopNext 12), right-aligned | top of E3 | 202 × 14 | y 17…31 | 4 to E3b (L1) |
 | E3b | Reroll (`Top/Reroll`, [btn_reroll], 3-slice). Left: label + [coin] + cost. Right: [icon_reroll], matte. | E3 | 202 × 22 | y 35…57 | 6 to E3c |
-| E3c | Lock (`Top/Lock`, [btn_lock]). Left: "ล็อก" / "ปลดล็อก". Right: [icon_lock_open] / [icon_lock]. Width fits "ปลดล็อก". | E3 | 202 × 22 | y 63…85 | 4 to E3d (R-5) |
+| E3c | Lock (`Top/Lock`, [btn_lock]). Left: "ล็อก" / "ปลดล็อก". Right: [icon_lock_open] / [icon_lock]. Width fits "ปลดล็อก". | E3 | 202 × 22 | y 63…85 | 4 to E3d (L1) |
 | E3d | Lv + odds row (`Top/ShopOdds`). "Lv.n" + 5 × ([gem] + %). Each % slot is as wide as "100%"; the Lv slot is as wide as "Lv.88". | E3 bottom | ≤ 202 × 10 visible; **tap rect y 85…104** | y 89…99 | pad 5 |
 | E3e | Gutter divider, painted ([divider], ASSET-7) | centre of the 24 bu gutter | 1 × 70 | x CL−151, y 23…93 | 12 each side |
 | E4 | Shop card k = 0…4 (`Top/Dock/Shop`, shop_card.tscn) | E2 right | 96 × 82 | x CL−139+102·k, y 17…99 | 6 between cards |
@@ -103,23 +103,25 @@ y468 └──────────────────── 189×30 ─
 | E7 | Sell hint, on a dark plate (`sell_hint`) while an owned unit is dragged | centred on the 5-card area | text (SellText 16) + 8 pad | centre x CL+113, centre y 58 | — |
 | E8 | Toast (`Top/MsgBar`) on a **dark plate**: [plate] chip at half cut, same tint as E1 | top-centre → CL, under SB | width = text + 16 (pad 8), max 500; height 20 | centre x CL, y 110…130 | 6 under SB · ≥ 9 to E9 |
 | E9 | Info plate, 3 tap cells of 37 × 20: book = runes held · skull % = enemy strength · note = log/menu (A-6) | right-aligned to E1's right edge, under SB | 111 × 20 | x CL+259…CL+370, y 110…130 | 6 under SB |
-| E10 | Tribes panel (`Field/TribeRow`). Active rows first, then a rule, then inactive rows dimmed. | left → EL | 55 × (16 + rows·26 − 6, + 7 if there is a rule) | x 12…67, top y 116 | 12 under SB |
-| E10a | Tribe row: flat [disc] 18 + count (TribeCount 14) | inside E10 | 39 × 20 | row k top = 124 + 26·k (+ 7 after the rule) | 6 between rows |
+| E10 | Tribes panel (`Field/TribeRow`). Active rows first, then a rule, then inactive rows dimmed. | left → EL | 49 × (10 + rows·26 − 6, + 7 if there is a rule) | x 12…61, top y 116 | 12 under SB |
+| E10a | Tribe row: flat [disc] 18 + count (TribeCount 14) | inside E10 (pad 5) | 39 × 20 | row k top = 121 + 26·k (+ 7 after the rule) | 6 between rows |
 | E10b | Active / inactive rule ([divider]) | between the two groups | 39 × 1 | 3 below the last active row | 3 + 3 |
-| E11 | Bench tray (`Tray/BenchTray`), 5 sockets | bottom-centre → BL, CL | 315 × 71 | x CL−157.5…CL+157.5, y 397…468 | BL edge 12 |
-| E11a | Bench socket k = 0…4 ([bench_socket]). Recessed, no gold. | inside E11 (pad 8) | 55 × 55 | x CL−149.5+61·k, y 405…460 | 6 between sockets |
+| E11 | Bench tray (`Tray/BenchTray`), 5 sockets | bottom-centre → BL, CL | 309 × 65 | x CL−154.5…CL+154.5, y 403…468 | BL edge 12 |
+| E11a | Bench socket k = 0…4 ([bench_socket]). Recessed, no gold. | inside E11 (pad 5) | 55 × 55 | x CL−149.5+61·k, y 408…463 | 6 between sockets |
 | E11b | Creature in socket | socket centre | fits a 45 × 41 box (hub scale + mirror) | centred in x; feet at socket bottom − 13 (A-7) | — |
-| E11c | Star row in socket | socket bottom | 9 bu stars | centre y = 452 (socket bottom − 8) in every socket | — |
-| E11d | State ring on a socket ([ring], ASSET-4): selected / drop-ok / merge-ready (+ [badge_merge], ASSET-5) | socket edge, grown by 1 bu | 57 × 57, stroke 1.1 bu | socket rect ± 1 | — |
+| E11c | Star row in socket | socket bottom | 9 bu stars | centre y = 455 (socket bottom − 8) in every socket | — |
+| E11d | State ring on a socket ([ring], ASSET-4): selected / drop-ok / merge-ready (+ [badge_merge] centred on the ring's top edge) | socket edge, grown by 1 bu | 57 × 57, stroke 1.1 bu | x socket ± 1, y 407…464 | — |
+| E15a | **Board unit state (owner, set 327, K1):** the existing 3D tile rim (`stage.tint`) tinted per state: selected = gold · drop-ok = green · merge-ready = gold. A colour tint of the rim material only, **no emission / bloom / halo** (only Fight glows). | the unit's 3D tile | tile as built | — | — |
+| E15b | **Board merge badge (K1):** [badge_merge] (ASSET-5) as a 2D overlay above a merge-ready unit | **head point H** = screen projection of the unit's hub feet point, moved up by the drawn sprite height (hub `scale3` × opaque height of the ★ frame, fixed per creature; not per animation frame) | 12 × 12 | badge bottom edge 2 bu above H (centre y = H − 8 bu), centred on H in x; does not bob (AX-9); clamped so the badge top stays ≥ 116 (board band top) (A-19) | — |
 | E12 | Round box (`Tray/Info`): "รอบ n" (HudBig 18) · [divider] · [icon_trophy] w/10 · [icon_heart] h | bottom-left → EL, BL | 189 × 30 | x 12…201, y 438…468 | BL edge 12 |
 | E13 | Fight (`Tray/Fight`, [fight_btn]): [swords] on the left, "เริ่มสู้" (FightTitle 18) | bottom-right → ER, BL | 152 × 48 | x W_L−164…W_L−12, y 420…468 | BL edge 12 |
 | E14 | Card sheet (`unit_card.gd`) | beside the tapped item, on the side with more room (inferred from `_place_card`) | w = min(330, W_L − 24) | centre y = item centre, clamped 12 from screen edges | 12 to item |
 
 **Free space check (bu, W_L 854 = size P):**
-- E12 right edge (201) → E11 left edge (269.5): 68.5.
-- E11 right edge (584.5) → E13 left edge (690): 105.5.
-- E10 (x ≤ 67) starts below SB, so it does not overlap E1 (left edge 57).
-- If balance-import ever makes the bench 6 sockets (S-7 proposal), the tray becomes 376 wide and still fits: gaps 38 and 75.
+- E12 right edge (201) → E11 left edge (272.5): 71.5.
+- E11 right edge (581.5) → E13 left edge (690): 108.5.
+- E10 (x ≤ 61) starts below SB, so it does not overlap E1 (left edge 57).
+- If balance-import ever makes the bench 6 sockets (S-7 proposal), the tray becomes 370 wide and still fits: gaps 41 and 78.
 
 ### 5.3 Screen-px table (visible edges: x-left…x-right / y-top…y-bottom)
 | # | A 1920×1061 | P 1366×768 | B 844×390 (DEFERRED) | C 740×330 (DEFERRED) | D 667×375 (DEFERRED) |
@@ -133,9 +135,10 @@ y468 └──────────────────── 189×30 ─
 | E4 y | 37.6…218.8 | 27.2…158.4 | 13.8…80.4 | 11.7…68.1 | 13.3…77.3 |
 | E8 / E9 y | 243.1…287.3 | 176.0…207.9 | 89.4…105.6 | 75.6…89.4 | 85.9…101.5 |
 | E9 x | 1532.5…1777.8 | 1097.3…1274.8 | 632.4…722.6 | 548.1…624.4 | 535.8…622.5 |
-| E10 x / top | 26.5…148.1 / 256.4 | 19.2…107.2 / 185.5 | 9.8…54.4 / 94.3 | 8.3…46.1 / 79.8 | 9.4…52.3 / 90.6 |
-| E11 | 611.8…1308.1 / 877.5…1034.5 | 431.1…934.9 / 635.0…748.6 | 294.0…550.0 / 322.6…380.3 | 261.7…478.3 / 272.9…321.8 | 210.5…456.5 / 310.1…365.5 |
-| E11a socket (y) | 121.6 (895.2…1016.8) | 88.0 (647.8…735.8) | 44.7 | 37.8 | 43.0 |
+| E10 x / top | 26.5…134.8 / 256.4 | 19.2…97.6 / 185.5 | 9.8…49.6 / 94.3 | 8.3…41.9 / 79.8 | 9.4…47.6 / 90.6 |
+| E11 | 618.5…1301.5 / 890.8…1034.5 | 435.9…930.1 / 644.6…748.6 | 296.5…547.5 / 327.4…380.3 | 263.8…476.2 / 277.1…321.8 | 212.8…454.2 / 314.7…365.5 |
+| E11a socket (y) | 121.6 (901.8…1023.4) | 88.0 (652.6…740.6) | 44.7 | 37.8 | 43.0 |
+| E15b badge | 26.5 × 26.5, bottom edge 4.4 px above H | 19.2 × 19.2, bottom edge 3.2 px above H | — | — | — |
 | E12 | 26.5…444.3 / 968.2…1034.5 | 19.2…321.5 / 700.6…748.6 | 9.8…163.3 / 355.9…380.3 | 8.3…138.2 / 301.1…321.8 | 9.4…157.0 / 342.1…365.5 |
 | E13 | 1557.4…1893.4 / 928.4…1034.5 | 1103.7…1346.8 / 671.8…748.6 | 710.8…834.3 / 341.3…380.3 | 627.3…731.8 / 288.8…321.8 | 538.9…657.6 / 328.0…365.5 |
 
@@ -145,15 +148,19 @@ y468 └──────────────────── 189×30 ─
 | E1 | 143…1778 / 30…232 | 142.1…1777.8 / 26.5…229.9 | x ✓ · top ✗ −3.5 · bottom ✓ −2.1 |
 | E4 | 648… / 40…220, 213 × 180 | 652.7… / 37.6…218.8, 212.2 × 181.3 | size ✓ · left ✗ +4.7 · top ✗ −2.4 · bottom ✓ |
 | E9 | 1532…1778 / 247…290 | 1532.5…1777.8 / 243.1…287.3 | x ✓ · top ✗ −3.9 · bottom ✗ −2.7 |
-| E10 | 30…138 / top 302 | 26.5…148.1 / 256.4 | left ✗ −3.5 · right ✗ +10.1 (pad 8) · top ✗ −45.6 (owner OQ-5) |
-| E11 | 613…1307 / 883…1030 | 611.8…1308.1 / 877.5…1034.5 | x ✓ · top ✗ −5.5 · bottom ✗ +4.5 |
+| E10 | 30…138 / top 302 | 26.5…134.8 / 256.4 | left ✗ −3.5 · right ✗ −3.2 · top ✗ −45.6 (owner OQ-5) |
+| E11 | 613…1307 / 883…1030 | 618.5…1301.5 / 890.8…1034.5 | left ✗ +5.5 · right ✗ −5.5 (tray 11 px narrower: socket gap snapped to 6) · top ✗ +7.8 · bottom ✗ +4.5 |
 | E12 | 30…447 / 963…1030 | 26.5…444.3 / 968.2…1034.5 | left ✗ −3.5 · right ✗ −2.7 · top ✗ +5.2 · bottom ✗ +4.5 |
 | E13 | 1555…1890 / 925…1030 | 1557.4…1893.4 / 928.4…1034.5 | left ✗ +2.4 · right ✗ +3.4 · top ✗ +3.4 · bottom ✗ +4.5 |
 
-What the owner will see:
-- The whole bottom row moves **down 4.5 px**. In R1 the bottom edges sit 31 px above the screen bottom; the R1 caption says 28 px; the spec's 12 bu edge gives 26.5 px. This is R-6.
-- The left and right edges move out about 3 px to the 12 bu edge line.
-- The tribes panel moves up (owner OQ-5) and gets wider (pad 8, R-5).
+What the owner will see in the next sample (every ✗ above):
+- The whole bottom row moves **down 4.5 px** to the 12 bu bottom margin = 26.5 px (owner, set 327, M1, LOCKED). R1 measured 31 px; the R1 caption said 28 px.
+- The bench tray is 11 px narrower (5.5 px each side) and its top moves down 7.8 px.
+- The shop cards move **right 4.7 px** (and up 2.4 px).
+- The info plate moves **up 3.9 px** (bottom up 2.7 px).
+- The shop plate top moves up 3.5 px.
+- The left and right edges move out about 3 px to the 12 bu edge line (round box, Fight, tribes panel).
+- The tribes panel moves up 45.6 px (owner OQ-5).
 
 ### 5.4 Text sizes (bu → screen px). AX-2 floor = 10 px. Required at A and P.
 | Style | bu | A | P | B / C / D (DEFERRED) |
@@ -169,7 +176,7 @@ What the owner will see:
 | HudBig/Wins/Hearts, FightTitle | 18 | 39.8 | 28.8 | 14.6 / 12.4 / 14.1 |
 
 ### 5.5 Painted pieces and `grow`
-Visible edge = node rect grown by `grow` = `nine_frame.frame_rect()`. This holds only if the texture has no transparent margin. The alpha scan in §14.0 confirms it once per texture (A-2).
+Visible edge = node rect grown by `grow` = `nine_frame.frame_rect()`. This holds only if the texture has no transparent margin. The colour-distance scan in §14.0 confirms it once per texture (A-2).
 
 The build's per-side nudges are deleted and the rect is moved instead. Examples of the nudges: plate L 9.08 / T 5.2 / R 2.87 / B 5.0; tray 9.81 / 10 / 10.18 / 10.11; odds tag 4.93 / 8 / 2.72 / −9.3.
 
@@ -206,14 +213,14 @@ Default corner shape = cut top-left + bottom-right. Square only where the owner 
 |---|---|---|
 | S0 Loading | resume | Nothing is drawn until the state has loaded (A-17). |
 | S1 Round 1 | new run | Gold 10. Lv.1 with odds 100/0/0/0/0. 5 sockets show "+". Tribes panel not drawn while it has no rows (A-8). Fight at 70 % until a unit is on the board. |
-| S2 Late game | Lv.11+ | Up to 6 tribe rows (panel bottom 116 + 16 + 156 − 6 + 7 = 289 < 397). 5 non-zero odds. Legends (gold rarity frame, price 15). |
+| S2 Late game | Lv.11+ | Up to 6 tribe rows (panel bottom 116 + 10 + 156 − 6 + 7 = 283 < 403). 5 non-zero odds. Legends (gold rarity frame, price 15). |
 | S3 Bench full | 5 sockets filled | Buy (IP-03/05/19) → error toast, no charge. Buy+merge (IP-04/06) still allowed. Dragging onto the shop shows the refund (IP-08). |
 | S4 Cannot afford | price > gold | Red price + [coin_empty] (E4C). Card NOT faded (owner set 320 A1). Still tappable. Buying → error toast. |
 | S5 Locked | IP-11/12 | [latch] on each locked card. Lock reads ปลดล็อก with the closed padlock when every card is locked. |
 | S6 Bought slot | after a buy | E5 = socket art at card size, cut TL/BR, no text. |
 | S7 Merge-ready (shop) | buying this card completes a star-up | gold "อัปดาว" tag (E6) |
-| S8 Dragging | IP-17 | Ghost and faint source. Target rings: **drop-ok = plain [ring], green** · **merge target = [ring], gold, + [badge_merge]** (owner, set 327, I1). Tile rims on the 3D board. Sell hint plate in the dock; the dock gets the [ring] in red (A-13). |
-| S9 Selected (IP-19 first tap) | IP-19 | Source = [ring] in gold, no badge, 1.1 bu stroke. Destinations lit as in S8. |
+| S8 Dragging | IP-17 | Ghost and faint source. Bench targets: **drop-ok = plain [ring], green** · **merge target = [ring], gold, + [badge_merge]** (I1). Board targets: **drop-ok = green rim tint** · **merge target = gold rim tint + [badge_merge] above the head (E15b)** (K1). Sell hint plate in the dock; the dock gets the [ring] in red (A-13). |
+| S9 Selected (IP-19 first tap) | IP-19 | Source on the bench = [ring] in gold, no badge, 1.1 bu stroke. Source on the board = gold rim tint, no badge (K1). Destinations lit as in S8. |
 | S10 Card sheet open | IP-01 | Sheet beside the item. |
 | S11 Message / error | any command | Toast on its dark plate, centred under the shop. Normal 2.6 s, error 3.5 s. |
 | S12 Empty-board confirm | first tap of IP-15 | Fight label → confirm text. |
@@ -284,7 +291,7 @@ Every value is owned by game logic. The UI only reads it.
 - **AX-2 text:** every style ≥ 14.4 px at P ✓.
 - **AX-3 not colour alone:**
   - tribe = disc glyph · rarity = frame + price figure · owned = mark · locked = latch · cannot afford = empty coin: all ✓
-  - merge target vs drop-ok = badge vs plain ring ✓ (I1)
+  - merge target vs drop-ok = badge vs no badge ✓, on the bench (ring, I1) and on the board (rim tint + head badge, K1)
   - selected = gold ring with no badge, always on the source unit. Selected vs drop-ok on a filled cell differ by colour + context only (R-4).
 - **AX-5:** Lock width fixed to "ปลดล็อก". Thai labels that clip need a rect ≥ 1.3 × font size.
 - **AX-6:** IP-19 covers every drag.
@@ -295,7 +302,7 @@ Targets: small text ≥ 4.5:1; large text (≥ 24 px regular at P) and non-text 
 
 | Pair | Size at P | Target | Note |
 |---|---|---|---|
-| Red price on the card name bar, over each tribe body: steel #6e7d8c · fire #d9542b · bolt #d6a11a · wind #2f9c7b · spirit #7d62c6 · fiend #a92f48 (light-mode values; dark-mode values in colours.json) | 14.4 px | **≥ 4.5:1 on all 6** | The R1 name bar is dark (≈ #1b2633, A-14). "bad" dark #ff8f86 on it ≈ 6.9:1 passes. "bad" light #b3261e on it ≈ 2.3:1 fails. So the shop uses the light-red tone in both modes (proposed; fire and fiend bodies are the risk if the bar lets the body show through). |
+| Red price on the card name bar, over each tribe body: steel #6e7d8c · fire #d9542b · bolt #d6a11a · wind #2f9c7b · spirit #7d62c6 · fiend #a92f48 (light-mode values; dark-mode values in colours.json) | 14.4 px | **≥ 4.5:1 on all 6** | **LOCKED (owner, set 327): one lighter red in both modes** (the #ff8f86 class); #b3261e is retired on the shop. On the dark name bar (≈ #1b2633, A-14) #ff8f86 ≈ 6.9:1; #b3261e would be ≈ 2.3:1. Fire and fiend bodies are the risk if the bar lets the body show through — AC-38b measures it. |
 | White card name on the name bar | 17.6 px | ≥ 4.5:1 | — |
 | Stat pill numbers on pill colours | 16 px | ≥ 4.5:1 | — |
 | Odds % in rarity colours on the plate | 14.4 px | ≥ 4.5:1 | common grey and rare blue are most at risk |
@@ -321,7 +328,7 @@ Text of 9–13 bu renders 6.2–10.6 px on B/C/D · E3b/E3c 15–18 px tall · E
 
 ### 14.0 Method and tolerance (the only tolerance table; hud.md points here)
 - **Shots:** sizes A and P. States S1, S2, S4, S5, S6, S8, S9. Light and dark mode.
-- **Primary measurement:** pixel scan of the visible painted edges (alpha > 50 %). A debug-only flat background colour is put behind the UI, never shipped (HARD RULE 9 ④). Compare with §5.3.
+- **Primary measurement:** pixel scan of the visible painted edges. A debug-only flat background (#ff00ff, never shipped, HARD RULE 9 ④) replaces the 3D scene. The edge = the first pixel whose RGB distance from that background is > 48 (§5.0). Compare with §5.3. Board items (E15) are measured on a normal shot.
 - **Secondary measurement:** dump `frame_rect()` (nine_frame.gd) and Label font sizes. A disagreement with the scan means that texture's `grow` is wrong (A-2).
 - **Who checks:** the next sample is rendered from the same §5 numbers, so the sample and the build go through the same check.
 
@@ -338,10 +345,11 @@ Text of 9–13 bu renders 6.2–10.6 px on B/C/D · E3b/E3c 15–18 px tall · E
 - [ ] AC-03 E11, E12 and E13 all have their bottom edge on BL.
 - [ ] AC-04 E1 top = TL. E12 left = EL. E13 right = ER. E10 left = EL.
 - [ ] AC-05 The 5 E4 cards are identical in size, with 6 bu gaps. The shop plate pad is 5 bu on all 4 sides.
-- [ ] AC-06 The 5 sockets are identical, with 6 bu gaps and the E11 pad at 8. The star-row centre is at y 452 in every socket.
+- [ ] AC-06 The 5 sockets are identical, with 6 bu gaps and the E11 pad at 5. The star-row centre is at y 455 in every socket.
 - [ ] AC-07 E3b and E3c are the same size. The E3 rows sit at the §5.2 y values. The E3d tap rect spans y 85…104.
 - [ ] AC-08 E9's right edge = E1's right edge. E8 and E9 tops = SB + 6. E8 is centred on CL, with width = text + 16 bu (max 500).
-- [ ] AC-09 E10 top = 116, with an 8 bu pad and a 26 bu row pitch.
+- [ ] AC-09 E10 top = 116, with a 5 bu pad and a 26 bu row pitch.
+- [ ] AC-09b E15b: the merge badge is 12 × 12 bu, centred on the head point H in x, bottom edge 2 bu above H, top ≥ 116; it stays still while the unit idles.
 - [ ] AC-10 No two HUD rects intersect. Nothing sits inside the board band y 116…391 except E8, E9, E10 and overlays.
 - [ ] AC-11 Every nine_frame `grow` equals the §5.5 value on all 4 sides. No hand-tuned decimals remain in prep_layout.tscn.
 - [ ] AC-12 One grid at every size: no per-size offsets in code.
@@ -354,7 +362,7 @@ Text of 9–13 bu renders 6.2–10.6 px on B/C/D · E3b/E3c 15–18 px tall · E
 - [ ] AC-24 Long texts follow the §13 overflow rule (test with the longest creature name, the longest boss name and a 60-character toast).
 
 ### Look (anti-"AI-made")
-- [ ] AC-30 Only E13 Fight glows. The reroll icon is matte (today's cyan icon fails).
+- [ ] AC-30 Only E13 Fight glows. The reroll icon is matte (today's cyan icon fails). The board tile-rim states are a tint with no emission, bloom or halo (K1).
 - [ ] AC-31 No code-drawn lines anywhere. Not allowed: ColorRect lines (`Gut`, `OddsDiv`, `Div`), StyleBox borders (bought-slot Panel, slot_cell rings, dock outline). Every ring and divider is a §17 piece. The 3D tile rims are arena material and are outside this check (A-16).
 - [ ] AC-32 Fonts: Mitr for titles, gold, HUD and Fight. IBM Plex Sans Thai SemiBold for names and numbers. Tabular figures for prices and gold.
 - [ ] AC-33 Text is centred by visible ink, within ±0.5 bu.
@@ -362,7 +370,7 @@ Text of 9–13 bu renders 6.2–10.6 px on B/C/D · E3b/E3c 15–18 px tall · E
 - [ ] AC-35 Tribes: one panel, flat discs, active first, a thin painted rule, inactive dimmed. Trophy and heart one tone, no gloss.
 - [ ] AC-36 Every creature uses ALL hub settings. Socket sprites fit 45 × 41 bu.
 - [ ] AC-37 Light and dark shots both pass AC-30…AC-35.
-- [ ] AC-38 In a greyscale shot, these are still tellable: locked (latch), cannot afford (empty coin), owned (mark), merge target (badge) vs drop-ok (plain).
+- [ ] AC-38 In a greyscale shot, these are still tellable: locked (latch), cannot afford (empty coin), owned (mark), merge target (badge) vs drop-ok (no badge) — on the bench AND on the board.
 - [ ] AC-38b Sampled contrast meets every §12.2 target on both the light and the dark shot.
 - [ ] AC-39 E5 uses bench_socket.png as a 9-slice at exactly the E4 body rect. Latch, empty coin, rings, badge and dividers are §17 textures.
 - [ ] AC-39b **AI-tell count:** walk the ui-patterns §4 table on the final light and dark shots. **Pass = ≤ 2 tells per shot.** Owner-picked items are excluded (Fight glow, any other LOCKED §16 item). List every tell found.
@@ -387,41 +395,44 @@ Text of 9–13 bu renders 6.2–10.6 px on B/C/D · E3b/E3c 15–18 px tall · E
 ---
 
 ## 15. OPEN ITEMS
-OQ-1…OQ-10, H1 and I1 are answered (set 327) and moved to §16.
+OQ-1…OQ-10, H1, I1, K1, L1 and M1 are answered (set 327) and moved to §16. R-5 (pads) = L1 and R-6 (bottom margin) = M1 are closed.
 
-### 15.1 Questions for the owner
-- **R-1** Latch place and size (E4L): settle in the first sample round.
+### 15.1 Questions for the owner — first sample round
+- **R-1** Latch place and size (E4L).
 - **R-2** IP-19 means info on your own units takes a second tap. Is that acceptable after a play-through?
 - **R-3** Where does the "?" legend live: in the ⋯ menu, or as a fourth info cell?
-- **R-4** Selected (gold ring) vs drop-ok (green ring) on a filled cell differ by colour + context only. Add a 2 bu lift to the selected item?
-- **R-5** Pads outside A2. Extend the 5 bu exception to E10/E11 so they match R1 (the tribes panel then goes back to 49 wide and the tray to 65 tall)? Allow the 4 bu gaps inside E3 (they are needed to fit 82 bu)? Until answered, E10/E11 use 8.
-- **R-6** Bottom margin: the spec uses 12 bu (26.5 px at A); the R1 caption says 28 px; R1 measures 31 px. The bottom row moves 4.5 px. Keep 12 bu?
+- **R-4** Selected (gold) vs drop-ok (green) on a filled cell differ by colour + context only, on the bench (ring) and the board (rim tint). Add a 2 bu lift to the selected item?
 - **R-7** S-6 says the shop screen shows next round's level. Today it appears only in the odds popup (IP-13). Does the popup count?
 
 ### 15.2 Assumptions (tracked; each is a "decide and inform" item unless the owner objects)
-1. **A-1** Safe-area insets = 0 on the PC sizes.
-2. **A-2** Initial `grow` = 0 for plate, tray, reroll/lock and the toast chip. Confirm with one alpha scan per texture.
-3. **A-3** Latch size 9 × 10 bu, top-right of the card, 18 bu below the top (= R-1).
-4. **A-4** The latch is a mark, not a tap target (locking goes through the sheet or the Lock button).
-5. ~~A-5 toast plate~~: now decided (dark plate, E8).
-6. **A-6** Info "note" icon = log/menu.
-6. **A-7** Creature feet sit at socket bottom − 13 bu.
-7. **A-8** The tribes panel is not drawn while it has no rows (round 1).
-8. **A-9** Gold shows up to 3 digits.
-9. **A-10** Dividers are painted strips cut from plate.png's inner line (ASSET-7).
-10. **A-11** Rings sit 1 bu outside the target edge. The merge badge is centred on the ring's top edge.
-11. **A-12** One ring texture, tinted per state (gold / green / red).
-12. **A-13** The sell-over dock uses the ring in red; the sell-hint text is the non-colour signal.
-13. **A-14** The name bar colour for the contrast estimate is ≈ #1b2633 (measure it on R1).
-14. **A-15** The card sheet opens on the side with more room (as built).
-15. **A-16** The 3D board tile rims are arena material, not 2D lines, so they are outside AC-31.
-16. **A-17** On resume, the screen appears only after the state has loaded.
-17. **A-18** An unknown shop id is shown as an empty slot and logged.
+- **A-1** Safe-area insets = 0 on the PC sizes.
+- **A-2** Initial `grow` = 0 for plate, tray, reroll/lock and the toast chip. Confirm with one colour-distance scan per texture.
+- **A-3** Latch size 9 × 10 bu, top-right of the card, 18 bu below the top (= R-1).
+- **A-4** The latch is a mark, not a tap target (locking goes through the sheet or the Lock button).
+- ~~A-5 toast plate~~: decided (dark plate, E8).
+- **A-6** Info "note" icon = log/menu.
+- **A-7** Creature feet sit at socket bottom − 13 bu.
+- **A-8** The tribes panel is not drawn while it has no rows (round 1).
+- **A-9** Gold shows up to 3 digits.
+- **A-10** Dividers are painted strips cut from plate.png's inner line (ASSET-7).
+- **A-11** Bench rings sit 1 bu outside the target edge. The bench merge badge is centred on the ring's top edge.
+- **A-12** One ring texture, tinted per state (gold / green / red).
+- **A-13** The sell-over dock uses the ring in red; the sell-hint text is the non-colour signal.
+- **A-14** The name bar colour for the contrast estimate is ≈ #1b2633 (measure it on R1).
+- **A-15** The card sheet opens on the side with more room (as built).
+- **A-16** The 3D board tile rims are arena material, not 2D lines, so they are outside AC-31 (their tint rule is K1).
+- **A-17** On resume, the screen appears only after the state has loaded.
+- **A-18** An unknown shop id is shown as an empty slot and logged.
+- **A-19** Board badge (E15b): 2 bu gap above the head point; head point from the ★ frame's opaque height × hub `scale3`; clamp top ≥ 116.
+- **A-20** Edge threshold for the scan = RGB distance 48 from a #ff00ff debug background.
 
 ## 16. LOCKED decisions (never change without the owner)
 **Set 327 answers**
 - PC first: 1920×1061 + 1366×768 are required. Phone columns are kept but DEFERRED; phone failures are a DEFERRED list (owner, set 327, OQ-1).
-- Shop plate inner pad = 5 bu, an exception to A2's 8, for the **shop plate E1 only** (owner, set 327, OQ-2).
+- Inner pad = 5 bu, an exception to A2's 8, for **the shop plate E1, the tribes panel E10 and the bench tray E11**; the 4 bu gaps inside the shop's left column are allowed (owner, set 327, OQ-2 + L1).
+- Bottom margin = 12 bu (26.5 px at 1920×1061); the bottom row moves 4.5 px down from R1 (owner, set 327, M1).
+- One lighter red (#ff8f86 class) for price / sell hint / errors on the shop in both light and dark mode; #b3261e retired on the shop (owner, set 327).
+- Board units show state by the existing 3D tile rim tinted per state (selected / drop-ok / merge-ready) — a tint, not a glow halo; merge-ready adds the painted star + up-arrow badge floating above the unit's head (E15b) (owner, set 327, K1).
 - Locked card = small painted latch; no ring; not colour alone (owner, set 327, OQ-3).
 - Info plate under the shop's right end: book = runes · skull % = enemy strength · note = log/menu (A-6) (owner, set 327, OQ-4).
 - Tribes panel top = 12 bu under the shop = y 116 (owner, set 327, OQ-5).
@@ -437,7 +448,7 @@ OQ-1…OQ-10, H1 and I1 are answered (set 327) and moved to §16.
 - Shop as built (set 323, eq11): painted 9-slice pieces with corner scale (godot/data/ui_shop/, nine_frame.gd): main plate · Lv/odds tag · bench tray · sockets · card body (tribe colour) + rarity frame · 3-slice pills and Fight.
 - Card: tribe coin left of the name; coin + price on the right (red when unaffordable); creature picture in the right 3/4 with feet on the body glow; stat pills in a left column (hp atk multi burn shock armor heal); owned = small gold mark; star-up = gold "อัปดาว" tag. The set 323 "locked = gold ring" is replaced by the latch (OQ-3).
 - Fonts: Mitr + IBM Plex Sans Thai SemiBold (tabular price figures). Text centred by visible ink. One look in light and dark.
-- Spacing A2: screen edge 12 · group gap 12 · same-type gap 6 · inner pad 8 (bu). Shop plate pad 5 (OQ-2).
+- Spacing A2: screen edge 12 · group gap 12 · same-type gap 6 · inner pad 8 (bu). Pad 5 for shop plate, tribes panel, bench tray (OQ-2 + L1).
 - Set 325 step 8: bought slot = empty frame at card size, cut TL/BR, no "ขายแล้ว" text; Lv tag one width (Lv.88 + five 100%); the lock button reads ปลดล็อก when locked; no picked/lock ring on shop cards (D4).
 - Set 326 R1 (palette C1, Fight B1):
   - Shop plate: 204 px tall at 1061; edges kept; Lv + odds row inside it.
@@ -445,7 +456,7 @@ OQ-1…OQ-10, H1 and I1 are answered (set 327) and moved to §16.
   - Bought slots are recessed sockets.
   - Card body: tribe picture at 45 % colour and 62 % brightness; square name bar and stat tags.
   - Tribes panel: one panel, flat discs, active first, a thin rule, inactive dimmed.
-  - Bottom row: one baseline (margin → R-6).
+  - Bottom row: one baseline, 12 bu margin (M1).
   - Bench: centred; recessed sockets, no gold; selected socket edge 2.5 px at 1920 = **1.1 bu** painted ring stroke.
   - Sprites fit 100 × 90 px at 1920 = 45 × 41 bu, with the hub mirror; stars in the same spot in every socket.
   - Trophy and heart one tone, no gloss.
@@ -461,6 +472,6 @@ OQ-1…OQ-10, H1 and I1 are answered (set 327) and moved to §16.
 | ASSET-2 | [coin_empty]: cannot-afford mark | plain, 44 × 44 px source | 11 × 11 → 24 × 24 / 18 × 18 | NEW. Same outline as coin.png, hollow centre. |
 | ASSET-3 | Bought slot | REUSE bench_socket.png, 9-slice margin 34 px, corner_scale 0.24 (as built) | 96 × 82 card rect | No new art. Check that the cut matches the card's cut. |
 | ASSET-4 | [ring]: state ring (selected / drop-ok / merge / sell-over) | 9-slice, **96 × 96 px source, margin 32 px, corner_scale 0.25** → corner 8 bu; stroke 4.4 px source → **1.1 bu**; outer cut TL/BR; light grey so it can be tinted (A-12) | socket 57 × 57 · card 98 × 84 · dock 506 × 84 (target + 1 bu each side); stroke 2.4 px at A / 1.8 px at P | NEW. One texture, tints: gold (selected, merge), green (drop-ok), red (sell-over, A-13). `grow` 0. |
-| ASSET-5 | [badge_merge]: star + up arrow, sits on the merge ring | plain, 48 × 48 px source | 12 × 12 → 26.5 / 19.2 px | NEW. Centred on the ring's top edge (A-11). Passes the silhouette test. This shape is what tells merge from drop-ok (I1). |
+| ASSET-5 | [badge_merge]: star + up arrow, sits on the merge ring | plain, 48 × 48 px source | 12 × 12 → 26.5 / 19.2 px | NEW. Bench: centred on the ring's top edge (A-11). Board: floating above the unit's head (E15b, K1). Passes the silhouette test. This shape is what tells merge from drop-ok (I1, K1). |
 | ASSET-6 | Toast / sell-hint plate | REUSE plate.png, chip cut (half the main cut) | E8: (text + 16) × 20 · E7: (text + 16) × 24 | No new art. Dark tint as E1. |
 | ASSET-7 | [divider]: painted strips for E3e, E10b and the E12 rule | 1 bu wide strip cut from plate.png's inner line (A-10) | 1 × 70 · 39 × 1 · 1 × 21 | Replaces the `Gut`, `OddsDiv` and `Div` ColorRects (AC-31). |
