@@ -1,131 +1,124 @@
-## UX Review: Prep / Shop screen (หน้าร้านค้า)
+> **Round 1 (2026-12-01, spec v2): NEEDS REVISION.** 4 blocking issues: Data Requirements had no source, owner or null rule; AX-10 contrast was missing and merge vs drop rings differed by colour only; AC-31 banned code-drawn rings but no ring art was listed; visible-edge measurement was undefined because the `grow` values were missing.
+> 9 advisory issues: R1 ✓ marks broke the spec's own tolerance, unbounded texts, pads and gaps outside A2, screen-px values, IP-01 drift, AC-41 pointed to another file, no performance check, next-round level, untracked assumptions.
+> Round 2 below reviews spec v3 (commit 7e08e922) and the support docs revised with it.
+
+## UX Review — Round 2: Prep / Shop screen (หน้าร้านค้า)
 **Date**: 2026-12-01
 **Reviewer**: ux-review skill (CCGS /team-ui trial, set 327)
-**Document**: design/ux/shop-screen.md (draft v2)
-**Checklist**: 3A (UX Spec). The file has no `> **Template**:` line, so 3A was assumed from the file name (not `hud.md` / `interaction-patterns.md`).
-**Platform Target**: PC first, 1920×1061 (reference) + 1366×768 (owner, set 327, OQ-1). Phone sizes DEFERRED, not reviewed as blockers.
-**Input methods used for the review**: touch + mouse (`project.yaml` `platform.input: [mouse, touch]`, technical-preferences "Input Methods: Mouse, Touch"). Keyboard and gamepad not required (see CONCERN C-1).
-**Accessibility Tier**: Basic+ (committed in design/accessibility-requirements.md, owner D1).
-**Rules source for alignment**: no GDD with a "UI Requirements" section exists; checked against claude/shop-merge-rules.md S-1, S-2, S-3, S-6, S-11 (the game's source of truth).
+**Document**: design/ux/shop-screen.md (draft v3) + design/ux/hud.md, design/ux/interaction-patterns.md, design/accessibility-requirements.md, design/gdd/game-concept.md, design/player-journey.md
+**Checklist**: 3A, from the new `> **Template:** ux-spec (3A)` line.
+**Platform Target**: PC first, 1920×1061 + 1366×768 (owner, set 327, OQ-1). The phone sizes are DEFERRED and do not count as defects.
+**Input methods**: touch + mouse. The spec, the accessibility doc and game-concept now all say "keyboard navigation not required"; gamepad is not required either.
+**Accessibility Tier**: Basic+ (committed).
+**Rules source**: claude/shop-merge-rules.md S-1, S-2, S-3, S-6, S-11. No GDD has a UI Requirements section.
 
-Owner LOCKED decisions (§16) were not treated as defects. Where a locked decision carries a risk it is noted as such.
-
----
-
-### Completeness: 12/15 sections present (3 partial)
-- [x] Document header — Status, Platform/scope, Base, Related. Author is only implied ("ux-designer" inside the Status line). Advisory.
-- [x] Purpose & Player Need — player-side ("turns gold into a stronger team"); no literal "arrives wanting to ___" line, but the goal is clear.
-- [x] Player Context on Arrival — round 1 and late-game cases, untimed.
-- [x] Navigation Position
-- [x] Entry & Exit Points — popups (card sheet, tribes, odds, runes, legend) are listed in §3 but not as exit/return rows in §4. Advisory.
-- [x] Layout Specification — wireframe, numbered placement grid E1…E14, screen-px table, text table, painted-piece table, card sub-grid, hierarchy. Very strong.
-- [~] States & Variants — empty (S1), populated (S2), error (S11), timers (toast 3.5 s) present. No loading state (resume / load save → what shows before data arrives?). Advisory.
-- [x] Interaction Map — touch + mouse, every target mapped to an IP id.
-- [ ] **Data Requirements — PARTIAL: a flat list only. No source system, owner, update trigger or null handling per element.** (Issue 1, BLOCKING)
-- [~] Events Fired — list present, but not mapped one-to-one to player actions; no null explanation for actions with no event (IP-19 select / cancel, sheet open / close, hover). Advisory.
-- [x] Transitions & Animations — prep ↔ fight enter/exit, press < 100 ms, panel timing.
-- [~] Input Method Completeness — one line, no ticked block per method; every drag has a tap path (good). Advisory.
-- [x] Accessibility Requirements — §12.1 per AX item, §12.2 DEFERRED list. AX-10 missing (Issue 2).
-- [x] Localization — fixed-width slots named. Unbounded texts not covered (Issue 6).
-- [x] Acceptance Criteria — 33 criteria (AC-01…AC-44).
+Owner LOCKED decisions (§16, including the new H1 painted rings and I1 merge badge) are not treated as defects. Open items R-1…R-7 are listed and isolated, so they count as fine.
 
 ---
 
-### Quality Issues: 13 found (4 BLOCKING, 9 ADVISORY)
+### Round 1 issues: status
+| # | Round 1 issue | Round 2 |
+|---|---|---|
+| 1 | Data Requirements (BLOCKING) | **Fixed.** §8 table gives source, owner, trigger and the empty display for 15 elements; UI owns nothing. §9 maps actions to events, with a no-event row. |
+| 2 | AX-10 contrast + colour-only rings (BLOCKING) | **Fixed for the bench and shop.** §12.2 gives a per-pair contrast table, toast and sell hint sit on dark plates, AC-38b checks contrast, and the merge badge I1 separates merge from drop. **Still open on the board (new Issue N1).** |
+| 3 | Ring art vs AC-31 (BLOCKING) | **Fixed.** ASSET-4 ring (9-slice, margin, corner_scale, 1.1 bu stroke, tints) and ASSET-5 badge are listed; AC-31 and AC-39 name them; owner H1 is LOCKED. |
+| 4 | `grow` / visible-edge measurement (BLOCKING) | **Fixed.** §5.5 gives a number per piece type (0 / −0.79 / −1.5 / +2). §14.0 uses a pixel scan on a flat debug background as the main check and a `frame_rect()` dump as the second; any mismatch means `grow` is wrong (A-2). |
+| 5 | R1 ✓ outside tolerance | **Fixed.** The R1 table marks ✓/✗ with deltas against ±1 bu; the bottom-row move is R-6. |
+| 6 | Unbounded texts | **Fixed.** §13 overflow rule (shrink to the AX-2 floor, then ellipsis); card name, Fight and toast limits; AC-24. |
+| 7 | Pads and gaps outside A2 | **Fixed / isolated.** E10 and E11 now use pad 8, and the arithmetic checks out. The 4 bu gaps and the option to extend the 5 bu pad are R-5. |
+| 8 | Screen-px values | **Fixed.** Selected edge = 1.1 bu painted stroke. |
+| 9 | IP-01 drift | **Fixed** in interaction-patterns IP-01. One stale line remains (A-R2-3). |
+| 10 | AC-41 needed another doc | **Fixed.** AC-41…AC-46 are standalone. |
+| 11 | No performance criterion | **Fixed.** AC-48: press feedback < 100 ms, Fight loop ≤ 3/s. |
+| 12 | Next-round level | **Isolated** as R-7. |
+| 13 | Untracked assumptions | **Fixed.** A-1…A-18 are numbered in §15.2. |
 
-1. **Data Requirements have no source, owner, trigger or null rule** [BLOCKING]
-   - What's wrong: §8 is a one-line list. A builder cannot tell which script/state owns gold, odds, tribe counts, foe %, runes held, or what the UI shows when a value is missing (e.g. foe % before the foe is picked, runes 0, free rerolls 0, hub data missing for a creature).
-   - Where: §8.
-   - Fix: a table — element · source (game state / prep.gd field / hub json) · owner (never "UI") · update trigger (round start, buy, sell, reroll, lock, merge, rune change) · null display. Most rows are already known from the r38 build; this is a write-down, not a redesign.
+### Completeness: 15/15 sections present
+Header (Template, Author, Status, Scope) · Purpose ("arrives wanting to…") · Context · Navigation · Entry/Exit with popup return · Layout · States, now including S0 loading · Interaction Map · Data table · Events table · Transitions · Input checklist · Accessibility incl. contrast · Localization with limits · 40+ acceptance criteria.
 
-2. **Contrast (AX-10) is not specified or tested; merge vs drop ring is colour-only (AX-3)** [BLOCKING]
-   - What's wrong: Basic+ commits AX-10 (small text ≥ 4.5:1, big ≥ 3:1, text over the 3D scene on a plate or 1 px dark outline). The spec never mentions it. Risky spots: red price (and the S4 "price red") on a tribe-coloured body at 45 % colour / 62 % brightness; E7 sell hint (red Mitr text in the dock); E8 toast (is it on a plate? not stated). Also IP-17 / S8 / S9: drop target = green ring, merge target = gold ring — same shape, colour only. AX-3 lists "merge target" as a decision-changing state, and AC-38 asks for it in greyscale, but the spec gives no non-colour difference to pass with.
-   - Where: §12.1, §6 S4/S8/S9, §14.
-   - Fix: add AX-10 lines for each text-on-colour pair + an AC "sampled contrast ≥ 4.5:1 / 3:1 on light and dark shots"; state E8/E7 plate or outline; give merge vs drop a shape difference (or record an owner exception).
-
-3. **AC-31 forbids code-drawn rings, but no ring pieces are in the asset list** [BLOCKING]
-   - What's wrong: AC-31 fails "state rings today" and "dock outline". The states still need: picked ring (S9), merge gold ring, drop green ring (S8/IP-17), selected socket 2.5 px edge, red dock outline (IP-08), board column labels / rims. §17 lists only latch, empty coin, bought slot, dividers. So the build cannot pass AC-31 without new art or an owner exception that does not exist yet — a hidden open item outside §15.
-   - Where: §14 AC-31, §17, interaction-patterns IP-08 / IP-17.
-   - Fix: add ASSET rows for each ring/outline (or one shared 9-slice ring piece in 2 tints + a shape mark), or ask the owner for a written exception; put the question in §15 as R-5.
-
-4. **Placement ACs are not measurable yet: visible-edge ↔ node-rect conversion is undefined** [BLOCKING]
-   - What's wrong: every §5.2/§5.3 number is a *visible painted edge* (§5.0), but the proposed check (§14 method) dumps node rects. The bridge is the nine_frame `grow` value, which §5.5 leaves as "one value, measured once (assumed equal on 4 sides)" — no number. Until those numbers exist, AC-01…AC-10 cannot be computed from a dump, and the ±2 px tolerance is smaller than the unknown grow offset. The layout dump tool itself is "(proposed)", not yet existing.
-   - Where: §5.5, §14 method, AC-01…AC-11.
-   - Fix: write the measured `grow` per piece type (plate, tray, socket, reroll/lock, card) into §5.5 now, and state "visible edge = rect + grow" in the method; or measure visible edges from the flat screenshot (pixel scan) instead of the dump, and say which.
-
-5. **R1 cross-check marks ✓ outside the spec's own tolerance** [ADVISORY]
-   - §5.3: E1 R1 y 30 vs 26.5 (Δ 3.5), E12 bottom 1030 vs 1034.5 (Δ 4.5), E13 bottom 1030 vs 1034.5 (Δ 4.5), E13 top Δ 3.4 — all marked ✓ while §14 tolerance is ±2 px at A. §16 says the bottom row is "28 px at 1061 … within tolerance", but the bottom edges measured are 31 px from the screen bottom. Either the build moves ~4 px (owner will see it move → a "why did it change" round) or the numbers are wrong. Fix: mark these Δ > 2 as "moves" like E10, and tell the owner before the next sample.
-
-6. **Unbounded texts in fixed boxes** [ADVISORY]
-   - S13 Fight label "สู้บอส: name" and S12 confirm text sit in the 152 × 48 bu Fight button (FightTitle 18 bu) with no max length or overflow rule; E4 card name (Latin, x 20…w−21.5 ≈ 54 bu at 11 bu) has no max characters or shrink/ellipsis rule; toast max 500 bu but no max characters. Fix: max chars + overflow behaviour (shrink to ≥ AX-2 floor, then ellipsis) for each.
-
-7. **Spacing values outside A2 without a stated exception** [ADVISORY — pain (b)]
-   - E3 column uses 4 bu gaps (E3a→E3b, E3c→E3d); A2 has 12 / 12 / 6 / 8 (+5 shop plate). E10 tribes panel and E11 bench tray use an inner pad of 5 (row 39 in 49; sockets inset 5) while the OQ-2 exception names only the shop plate. Fix: either extend the written exception (owner) or change to A2 values. Also E7 centre x CL+114 vs the card area centre CL+113 (card area CL−139…CL+365).
-
-8. **Screen-px values inside a bu system** [ADVISORY — pain (b)]
-   - Selected socket edge "2.5 px" (§6, §12.1, §16) and E11 R1 notes are in screen px; hud.md §2 says nothing is placed in screen px. At 1366×768 2.5 px is ~1.6 bu, at 1920 ~1.1 bu — the edge changes weight per size. Fix: state it in bu (e.g. 1.5 bu) or as a painted piece (ties to Issue 3).
-
-9. **Pattern library not updated for spec changes** [ADVISORY]
-   - E14 changes the card sheet to clamp 12 / gap 12 and width min(330, W_L−24); IP-01 still says clamp 8, gap 10, width min(330, screen−16). Same gesture must have one definition. Fix: update IP-01 (or flag it in the library's gaps list). IP-19 was correctly added as a new pattern.
-
-10. **AC-41 needs another document** [ADVISORY]
-    - "IP-01…IP-19 behave as written in interaction-patterns.md" — a tester must open a second file. AC-42 already shows the right form; do the same for IP-03/05/06/08/10/11/15 (one line each), or accept the cross-reference knowingly.
-
-11. **No performance criterion** [ADVISORY]
-    - §10 says press answer < 100 ms, but no AC checks it, and technical-preferences has no frame budget yet. Fix: AC "prep screen interactive ≤ N ms after round start; press feedback < 100 ms at 1366×768".
-
-12. **Next-round shop level not on the screen** [ADVISORY — rules]
-    - S-6: the shop screen shows shop level, next round's level and odds. E3d shows Lv + odds; next level appears only in the odds popup (IP-13). Acceptable if the owner agrees the popup counts; say so in the spec.
-
-13. **Assumed items outside §15** [ADVISORY — pain (c)]
-    - 12 "(assumed)" marks; §15 tracks 4 (R-1…R-4). Untracked: E11b feet at socket bottom −13, S1 tribes panel hidden with no rows, gold up to 3 digits, `grow` equal on 4 sides, divider reuse from plate.png, latch not a tap target (IP-12). Fix: list them as R-5…R-n or decide them (most are "small things: decide and inform").
+### Arithmetic re-check (size P, W_L 854)
+- E10: 8 + 39 + 8 = 55 ✓. Rows start at 116 + 8 = 124 ✓. Six rows end at 289, below the tray top at 397 ✓.
+- E11: tray CL ± 157.5; sockets at CL − 149.5 + 61k give pad 8 on both sides ✓. Vertical 397 + 8 = 405 … 460 + 8 = 468 ✓. Star row at 452 ✓.
+- Free gaps 68.5 / 105.5 ✓. A 6-socket tray (376) leaves 38 / 75 ✓.
+- Ring sizes: socket 57, card 98 × 84, dock 506 × 84. The card area CL − 139…CL + 365 is 504 wide ✓. Stroke 4.4 px × 0.25 = 1.1 bu ✓.
+- Screen-px spot checks: E10 right edge 148.1, E11 611.8 / 877.5, socket top 895.2 at A ✓.
 
 ---
 
-### GDD Alignment: ALIGNED (minor gap)
-- No GDD UI Requirements section exists; rules checked: S-1 untimed ✓ · S-2 bench full → sell first (S3 error toast) ✓, reroll ✓, lock across rounds ✓, sell refund formula (AC-43) ✓, 5 rarities (frame + price) ✓ · S-3 buy + merge with full bench (IP-04/06, S3) ✓, max Lv3 ✓ · S-6 first free slot or chosen slot ✓, reroll only unlocked ✓, empty-board confirm (S12/IP-15) ✓, tap-select then tap-destination (IP-19) ✓ · S-11 level-up toast on entry ✓.
-- Gap: S-6 "next round level" shown only in the popup (Issue 12).
-- Risk (not a defect): shop-merge-rules V12.7 carries a proposed bench 5 → 6 pending balance-import, while the owner locked 5 sockets (OQ-6). The spec already shows 6 still fits (gaps 41 / 78); keep that note.
-- No UI element changes game state without a rule behind it.
+### Quality Issues (round 2): 1 BLOCKING, 6 ADVISORY
 
-### Accessibility: GAPS
-- Target tier: Basic+ (PC sizes required).
-- AX-1 tap ≥ 24 px: pass at 1366×768 for every listed target (E3b/E3c 35.2, E3d 30.4, E9 32, cards/sockets/Fight ≥ 44). Checked against §5.2 numbers.
-- AX-2 text ≥ 10 px: pass (smallest 9 bu = 14.4 px at P). E7 sell hint "Mitr 16" is not in the §5.4 style table — add it.
-- AX-3 colour: latch, empty coin, owned mark, tribe disc pass on paper. **Merge vs drop ring colour-only (Issue 2).** Selected socket open (R-4). Owned mark 4 bu = 6.4 px at P is small; AC-38 greyscale shot will tell.
-- AX-4 / AX-9: covered by AC-10, AC-23, AC-44.
-- AX-5: covered (AC-22).
-- AX-6: covered (IP-19, §11).
-- **AX-7 flash: no limit stated for the Fight "ready" loop.** Advisory: add "Fight loop ≤ 3 changes/s".
-- **AX-10 contrast: not addressed (Issue 2).**
-- AX-11 tabular: AC-32 ✓. AX-12 settings remembered: not applicable to this screen (no settings here).
-- Phone failures: DEFERRED list (§12.2) — not counted, per owner OQ-1.
+**N1. Board units have no ring spec: merge vs drop and the selected state on the 3D board are undefined** [BLOCKING]
+- What's wrong: IP-01 says a "bench/board unit gets the selected ring". IP-19 lights merge targets on the bench *and* board. IP-17, however, says "board tiles light their 3D rune rim instead of a 2D ring". ASSET-4 gives ring sizes only for the socket, the card and the dock, and E11d covers sockets only. So on the board, where most merges happen:
+  - nothing says whether a 2D ring or badge is drawn;
+  - nothing gives its anchor or size;
+  - nothing gives a non-colour difference between merge target and drop-ok on a 3D rim.
+- Effects: AX-3 and AC-38 (greyscale merge vs drop) cannot be judged on the board. The builder would have to invent the placement, which is pain (b), and the owner would see it for the first time in the build, which is pain (d).
+- Where: §5.2 (no board row), §6 S8/S9, §17 ASSET-4/5, interaction-patterns IP-01 / IP-17 / IP-19.
+- Fix (one of): (a) state that the 3D tile rim carries the merge badge (ASSET-5) as a 2D overlay anchored to the unit's screen position, with a fixed offset in bu, and that the selected board unit uses the same rim in gold; or (b) list it as **R-8** for the owner. Either makes the item isolated.
 
-### Pattern Library: INCONSISTENCIES FOUND
-- All interactive components reference IP ids ✓; new pattern IP-19 flagged and added ✓.
-- IP-01 card sheet clamp/gap/width differs from E14 (Issue 9).
-- IP-08 red dock outline and IP-17 coloured rings conflict with AC-31 "no code-drawn lines" (Issue 3).
+**A-R2-1. "Every other plate uses pad 8" is not true vertically** [ADVISORY: pain (b)]
+- E8 toast: 20 bu tall with 13 bu text leaves 3.5 bu, not 8.
+- E9 info plate: 111 × 20 is filled edge to edge by three 37 × 20 cells.
+- E12 round box: 30 bu tall with 18 bu text leaves 6.
+- Fix: write "horizontal pad 8, text centred vertically by ink" for E8, E9 and E12, or list these heights under R-5.
+
+**A-R2-2. Pixel-scan threshold** [ADVISORY: pain (d)]
+- §5.0 and §14.0 define an edge as "alpha > 50 %", but a screenshot has no alpha. Fix: define the edge as the first pixel whose colour differs from the flat debug background by more than a stated ΔE or RGB distance.
+
+**A-R2-3. IP-19 text is stale** [ADVISORY]
+- interaction-patterns IP-19 still reads "merge = gold ring" with no badge. Update it to match IP-17 and I1.
+
+**A-R2-4. Red price tone is a proposal, not an assumption** [ADVISORY: pain (c)]
+- §12.2 proposes the light-red tone in both modes, which is needed to pass 4.5:1 on the dark name bar. The proposal is not tracked in §15.2. Add it as A-19 so it is either decided or seen.
+- The odds % rarity colours have no hex values, so their risk can only be found at AC-38b. Acceptable, but expect it there.
+
+**A-R2-5. The "what the owner will see" list is incomplete** [ADVISORY: pain (c)]
+- The R1 table shows two moves the list below it leaves out: cards move right by 4.7 px, and the info plate moves up by 3.9 px. Add both, so no move is a surprise in the sample.
+
+**A-R2-6. Cosmetic** [ADVISORY]
+- The §15.2 numbering repeats "6." (A-6 and A-7) and runs one behind from there.
+- AC-48 checks press feedback but not "screen interactive ≤ N ms after round start". This is optional, because there is no async load besides S0.
+
+### GDD Alignment: ALIGNED
+- S-1, S-2, S-3, S-6 and S-11 are all covered. The checks also exist as acceptance criteria now: AC-41, AC-43, AC-44, AC-45, AC-46.
+- The S-6 "next round level" point is R-7 (isolated).
+- Risk, not a defect: the shop-merge-rules V12.7 proposal for 6 bench sockets vs the owner lock at 5 (OQ-6). The 6-socket fit is still documented.
+
+### Accessibility: GAPS (one, on the board)
+- **Pass on paper:**
+  - AX-1 and AX-2 (re-checked at P);
+  - AX-3 for the shop and bench (latch, empty coin, mark, badge vs plain ring);
+  - AX-5, AX-6, AX-7 (Fight loop ≤ 3/s), AX-9 (AC-47), AX-11 (AC-32);
+  - AX-10 (targets stated, measured by AC-38b).
+- **Gap:** AX-3 on the 3D board (N1).
+- **Open owner item:** R-4, selected vs drop-ok on a filled cell, listed.
+- The phone list (§12.3) is DEFERRED and not counted.
+
+### Pattern Library: INCONSISTENCIES FOUND (minor)
+- IP-01, IP-08, IP-16 and IP-17 are updated to match the spec.
+- IP-19 is stale (A-R2-3).
+- The board-ring contradiction between IP-01 and IP-17 is N1.
 
 ---
 
-### Owner-pain check (does the spec make each pain testable?)
+### Owner-pain check (round 2)
 | Pain | Result | Why |
 |---|---|---|
-| (a) Looks AI-made | **Mostly testable** | Header cites ui-patterns §2–§4; AC-30 "only Fight glows" ✓, AC-31 painted pieces ✓, AC-32 fonts ✓, AC-34/35 measurable look values ✓, LOCKED painted-piece list ✓. Missing: no AC that counts the §4 tell list on the final shot (emoji icons — the wireframe still uses ⟳ 🔒 ◉ ⚔ glyphs as placeholders —, gradient text, glass/blur, equal spacing). Add one AC: "§4 tell count on light + dark shot = 0 (Fight glow exempt)". |
-| (b) Placement without system | **Mostly testable** | Every element E1…E14 has anchor + named line + size + gap, and the arithmetic checks out (E1, E3, E4, E9, E11, E12, E13 recomputed: all consistent at A and P). Holes: 4 bu gaps and pad 5 outside A2 (Issue 7), screen-px edge (Issue 8), E11b feet and E4L assumed, E14 "side of item" does not say which side wins. |
-| (c) Too many fix rounds | **Partial** | §15 has only 4 small, isolated items ✓. But Issue 3 (ring art vs AC-31), Issue 4 (grow numbers), Issue 5 (bottom row moves ~4 px) and 6+ untracked "(assumed)" marks (Issue 13) are each a likely extra round if found during the build instead of now. |
-| (d) Build ≠ sample | **Partial** | Method + tolerances (±2 px A, ±1.5 px P) and the "render the next sample from §5 numbers" rule are right. Not yet measurable: visible-edge vs rect conversion undefined (Issue 4); dump tool only proposed; R1 ✓ marks break the stated tolerance (Issue 5); tolerances vary across files (±1 px AC-02/03, ±2 px method, ±1 bu hud.md, ±0.5 bu AC-33) — pick one table. Look ACs AC-35/36 are qualitative. |
+| (a) Looks AI-made | **Testable** | Painted pieces only (§5.5, §17, LOCKED H1). AC-30 one glow. AC-31 no code lines, rings included. AC-32 fonts. AC-34/35 measurable look values. New AC-39b walks the ui-patterns §4 tell table on light + dark shots: pass = ≤ 2 tells, all listed. The wireframe now names piece files, not emoji. |
+| (b) Placement without system | **Testable, one hole** | Every bench/shop/HUD element has a line, size and gap, and the arithmetic is verified. Remaining hole: board-unit rings and badges (N1). Minor: vertical pads of E8, E9, E12 (A-R2-1). |
+| (c) Too many fix rounds | **Testable** | Owner questions are R-1…R-7, each small and isolated. Assumptions A-1…A-18 are tracked. Every R1 move is shown with its delta. Leftovers: N1 not yet listed, the red-tone proposal untracked (A-R2-4), two moves missing from the owner list (A-R2-5). |
+| (d) Build ≠ sample | **Testable** | One tolerance table: ±1 bu positions, ±0.5 bu equalities. One method: pixel scan, with a rect dump as cross-check. Numeric `grow` values. Sample and build are both rendered from §5. Only refinement: define the scan threshold in colour terms (A-R2-2). |
 
 ---
 
 ### Verdict: NEEDS REVISION
-**Blocking issues**: 4 — Data Requirements table (1) · AX-10 contrast + colour-only merge/drop ring (2) · ring/outline art vs AC-31 (3) · grow numbers / visible-edge measurement for the placement ACs (4).
-**Advisory issues**: 9 (Issues 5–13).
-**Dimensions not assessed**: 0 (GDD alignment checked against shop-merge-rules because no GDD UI Requirements section exists).
+**Blocking issues**: 1 — N1, the board-unit ring / merge badge / selected state is unspecified. AX-3 cannot be checked on the board, and IP-01 contradicts IP-17.
+**Advisory issues**: 6 (A-R2-1…A-R2-6).
+**Dimensions not assessed**: 0.
 
-Address the 4 blocking issues above, then re-run `/ux-review`. None of them asks to change a LOCKED owner decision; Issues 2 (shape for merge vs drop) and 3 (ring art or exception) need an owner answer, Issues 1 and 4 are write-downs from the existing build.
+This is a one-paragraph fix. Either specify how the board shows selected / drop-ok / merge (badge anchor + offset in bu, rim tint), or move it to §15.1 as R-8 for the owner. Either way the spec reaches APPROVED on the re-run, provided nothing else changes. All 4 round 1 blockers are resolved.
 
 ### CONCERNS
-- C-1 `project.yaml` lists `targets: [pc, web, mobile-landscape]`; the skill's derivation rule would then require keyboard navigation and Tab focus order. Not applied: `platform.input: [mouse, touch]`, technical-preferences and the owner say keyboard is not required. If the config is kept, set the rule explicitly to avoid a later review failing on it.
-- C-2 game-concept.md and player-journey.md still describe the phone as a primary target ("often on a phone held in landscape"); the spec is PC-first by owner OQ-1. Not a spec defect; the phone layout pass will need its own review.
-- C-3 hud.md total persistent HUD ≈ 27 % vs the 25 % aim (owner-picked Z1 height) — risk only, locked.
+- C-1 (round 1, now resolved in the docs): `project.yaml` `targets: pc` would still make the skill's derivation demand keyboard navigation. The spec, the accessibility doc and game-concept now say "not required (touch + mouse)", which closes it for this spec. Optionally set it in `project.yaml` too.
+- C-2: hud.md persistent HUD is now ≈ 28 % (was 27 %) against the 25 % aim, because pad 8 made E10 and E11 bigger. It depends on R-5: extending the 5 bu pad would bring it back down. Risk only.
+- C-3: R-6 (bottom row moves 4.5 px) and R-5 (pads) change visible positions against R1. Answer both before the next sample, or that sample will show the moves.
