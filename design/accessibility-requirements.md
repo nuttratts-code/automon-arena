@@ -1,56 +1,68 @@
 # Accessibility Requirements — tier "Basic+"
 
-> Status: draft (CCGS /team-ui trial, 1 Dec 2026). Owner decision D1: tier = Basic+, built from existing rules (claude/ui-patterns.md §9 A1–A12, §10 T1/T3, CLAUDE.md owner rules). Nothing here is new policy; it restates those rules as checkable items.
+> Status: draft v2 (CCGS /team-ui trial, 1 Dec 2026; owner answers set 327). Owner decision D1: tier = Basic+, built from existing rules (claude/ui-patterns.md §9 A1–A12, §10 T1/T3, CLAUDE.md owner rules). Nothing here is new policy; it restates those rules as checkable items.
+> **Scope now (owner, set 327, OQ-1): PC first** — checks are required at 1920×1061 and 1366×768. Phone sizes (844×390, 740×330, 667×375) are **DEFERRED — phone layout not decided**; their failures are listed below, not blockers.
 
 ## Accessibility Tier Definition
 **Basic+** = the Game Accessibility Guidelines basic tier cut to our input (tap/drag only, no voice), plus three project additions: Thai line height, tap alternative for every drag, and a hard per-size text floor.
 
 ## Units used in every check
 - `bu` = base unit of the 854×480 base canvas. `s = min(W/854, H/480)`. Screen px = bu × s.
-- s per check size: 1920×1061 = 2.210 · 1366×768 = 1.600 · 844×390 = 0.8125 · **740×330 = 0.6875 (worst)** · 667×375 = 0.781.
+- Required: 1920×1061 s = 2.210 · **1366×768 s = 1.600 (worst required)**.
+- DEFERRED: 844×390 s = 0.8125 · 740×330 s = 0.6875 · 667×375 s = 0.781.
 
 ## Criteria (each is pass/fail)
-| ID | Criterion | How to check | Floor in bu (worst size) |
+| ID | Criterion | How to check | Floor in bu at 1366×768 |
 |---|---|---|---|
-| AX-1 | Tap targets ≥ 24 screen px on every check size (hard). Aim 44 px for main actions (Fight, cards, sockets). A small part may rely on its whole parent being the target (§9 A8). | Node rect dump at each size | 24 px = 34.9 bu at 740×330 · 30.7 at 667×375 · 29.5 at 844×390 |
-| AX-2 | Text ≥ 10 screen px on the smallest phone. Star badges exempt. | Font size × s | 10 px = 14.6 bu at 740×330 · 12.8 at 667×375 · 12.3 at 844×390 |
-| AX-3 | Colour is never the only signal for a decision-changing state (tier, tribe, owned, locked, affordable, merge target, selected). A shape, mark, icon or number is always added. | Greyscale screenshot: every state still tellable | — |
-| AX-4 | Nothing off-screen, clipped, overlapping or page-scrolling on 1366×768, 844×390, 740×330, 667×375 (and 1920×1061). | Screenshot at each size, late-game state | — |
-| AX-5 | Thai text with hidden overflow has line height ≥ 1.3 × font size; test string "ที่ น้ำ ปู่ ญี่ปุ่น" shows no clipped marks. | Label rect height ÷ font size | — |
+| AX-1 | Tap targets ≥ 24 screen px (hard). Aim 44 px for main actions (Fight, cards, sockets). A small part may rely on its whole parent being the target (§9 A8). | Node rect dump | 24 px = 15 bu · 44 px = 27.5 bu |
+| AX-2 | Text ≥ 10 screen px. Star badges exempt. | Font size × s | 10 px = 6.3 bu |
+| AX-3 | Colour is never the only signal for a decision-changing state (tier, tribe, owned, locked, affordable, merge target, selected). | Greyscale screenshot | — |
+| AX-4 | Nothing off-screen, clipped, overlapping or page-scrolling on the required sizes. | Screenshot, late-game state | — |
+| AX-5 | Thai text with hidden overflow has line height ≥ 1.3 × font size; "ที่ น้ำ ปู่ ญี่ปุ่น" shows no clipped marks. | Label rect ÷ font size | — |
 | AX-6 | Every drag has a tap alternative (tap item → tap destination, or a card-sheet button). | Play-through without any drag | — |
-| AX-7 | No element flashes > 3 times / s; no large saturated-red flash. | Frame capture of hits/merge | — |
-| AX-8 | Tappable things look tappable (frame, plate, press state); plain text/icons are never secretly tappable. | Visual review | — |
-| AX-9 | Targets stay still while the player may aim (no reorder/resize during prep except after the player's own action). | Play-through | — |
-| AX-10 | Contrast: small text ≥ 4.5:1, big text/icons ≥ 3:1 against what is behind; text over the 3D scene has a plate or 1 px dark outline. | Sample pixels | — |
-| AX-11 | Price/gold digits use tabular figures (no jitter). | Visual | — |
-| AX-12 | Settings (speed, sound, later text size) are remembered between sessions. | Restart test | — |
+| AX-7 | No element flashes > 3 times / s; no large saturated-red flash. | Frame capture | — |
+| AX-8 | Tappable things look tappable; plain text/icons are never secretly tappable. | Visual review | — |
+| AX-9 | Targets stay still while the player may aim. | Play-through | — |
+| AX-10 | Contrast: small text ≥ 4.5:1, big text/icons ≥ 3:1; text over the 3D scene has a plate or 1 px dark outline. | Sample pixels | — |
+| AX-11 | Price/gold digits use tabular figures. | Visual | — |
+| AX-12 | Settings are remembered between sessions. | Restart test | — |
 
-## Known violations (build of set 323/325, before this spec)
-| Where | Now | Floor | Fails at |
-|---|---|---|---|
-| Card price, odds row (9 bu) | 7.0 px @667×375 · 6.2 px @740×330 | 10 px | all phones |
-| Stat pills (10 bu) | 7.8 / 6.9 px | 10 px | all phones |
-| Card name (11 bu) | 8.6 / 7.6 px | 10 px | all phones |
-| Lock button (29 bu tall; R1 ≈ 20) | 22.7 px @667×375 | 24 px | all phones |
-| Reroll button (38 bu; R1 ≈ 22) | R1 height = 15–18 px on phones | 24 px | all phones (R1) |
-| Info plate icons (R1 ≈ 20 bu) | 14–16 px | 24 px | all phones |
-| Owned mark (4 bu square) | 2.8–3.2 px | visible mark | all phones |
-| Locked card (D4: no ring) | no signal on the card | AX-3 | everywhere |
-| Unaffordable = red price only | colour only | AX-3 | everywhere |
-| Tap-to-move (S-6 "แตะเลือกแล้วแตะปลายทาง") | not in the Godot build — tapping another cell opens its card | AX-6 | everywhere |
-These are owner decisions to make (see design/ux/shop-screen.md OPEN QUESTIONS), not silent fixes.
+## How the set 327 answers close the old violations (PC)
+| Was | Now (owner, set 327) |
+|---|---|
+| Locked card had no signal (D4) | painted latch on the card (OQ-3) → AX-3 pass |
+| Cannot afford = red price only | red price + empty-coin mark (OQ-7) → AX-3 pass |
+| No tap-to-move in Godot | tap-then-tap move/place/merge, IP-19 (OQ-10) → AX-6 pass |
+| Odds row 10 bu tall (16 px at 1366) | tap rect extended to the plate edge, 19 bu = 30 px (spec E3d) → AX-1 pass |
+| Lock / reroll / info plate size | 22 bu = 35 px, info cells 20 bu = 32 px at 1366 → AX-1 pass |
+
+## DEFERRED — phone layout not decided (owner, set 327, OQ-1)
+Revisit with the phone layout; not blockers now.
+| Where | 844×390 · 740×330 · 667×375 | Floor |
+|---|---|---|
+| Card price, odds row (9 bu) | 7.3 · 6.2 · 7.0 px | 10 px |
+| Stat pills (10 bu) | 8.1 · 6.9 · 7.8 px | 10 px |
+| Card name, อัปดาว (11 bu) | 8.9 · 7.6 · 8.6 px | 10 px |
+| ShopNext (12 bu) | 9.8 · 8.3 · 9.4 px | 10 px |
+| Tribe count / reroll cost (14 bu) | ok · 9.6 · ok | 10 px |
+| Reroll / Lock (22 bu tall) | 17.9 · 15.1 · 17.2 px | 24 px |
+| Odds tap rect (19 bu) | 15.4 · 13.1 · 14.8 px | 24 px |
+| Info plate cells (20 bu) | 16.3 · 13.8 · 15.6 px | 24 px |
+| Owned mark (4 bu) | ≈ 3 px | visible mark |
+| Fight (48 bu) | 39 · 33 · 37.5 px | 44 px aim |
+Floors in bu for the phone layout: text 12.3 / 14.6 / 12.8 bu · tap 29.5 / 34.9 / 30.7 bu.
 
 ## Not in scope for Basic+ (intentional)
 Remapping (no keyboard/gamepad input), screen reader, subtitles (no voiced lines), colour-blind palettes (AX-3 covers the need), text-size setting (later, §9 A12).
 
-## Per-Feature Matrix (prep screen)
+## Per-Feature Matrix (prep screen, PC)
 | Feature | AX-1 | AX-2 | AX-3 | AX-6 |
 |---|---|---|---|---|
-| Shop cards | pass (card is the target) | fail on phones | locked/unaffordable fail | buy via card sheet: pass |
-| Reroll / Lock | fail on phones | Reroll 14 bu, Lock 15 bu: fail at 740×330 | Lock text changes: pass | n/a |
-| Bench sockets | pass (55 bu) | stars exempt | selected = gold edge + ? | move: fail (no tap-move) |
-| Fight | pass (48 bu; < 44 px aim on phones) | 18 bu: pass | n/a | n/a |
-| Tribes panel | pass (whole panel is one button) | count 14 bu: fails only at 740×330 | disc glyph + order: pass | n/a |
+| Shop cards | pass | pass | latch, empty coin, owned mark: pass | sheet + IP-19: pass |
+| Reroll / Lock | pass | pass | Lock text changes: pass | n/a |
+| Bench sockets | pass | stars exempt | selected = gold edge (open: R-4) | IP-19: pass |
+| Fight | pass | pass | n/a | n/a |
+| Tribes panel | pass (one button) | pass | disc glyph + order: pass | n/a |
 
 ## Open Questions
-- Should 740×330 be a required size or best-effort? It is the only size where AX-2 forces text ≥ 14.6 bu (≈ 32 px at 1920). See shop-screen OQ-1.
+- R-4 (shop-screen §15): is a 2.5 px gold edge enough as the selected-socket signal, or add a 2 bu lift?

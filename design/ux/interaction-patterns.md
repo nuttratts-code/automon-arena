@@ -33,6 +33,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 | IP-16 | Toast message | any command result / error | under shop |
 | IP-17 | Drag feedback set | any drag | all drag sources/targets |
 | IP-18 | HUD utility buttons | tap runes / foe / legend / menu | info plate / HUD row |
+| IP-19 | Tap-then-tap move / place / merge / buy-to-slot (NEW, owner, set 327, OQ-10) | tap source, then tap destination | bench, board, shop |
 
 ## Patterns
 
@@ -41,6 +42,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 - **Feedback:** card sheet (`unit_card.gd`, width min(330, screen − 16) bu) opens beside the item; for a shop card it prefers above, but the shop is at the top so it lands at the side, vertically centred on the card, clamped 8 bu from the edges, 10 bu gap. Bench/board unit gets the "picked" ring (`sel` colour, 3 bu). Shop card gets **no** ring (set 325 D4). Merge targets of the inspected unit get the gold ring (3 bu).
 - **States:** closed · open (one at a time; tapping another item swaps the sheet).
 - **Touch/mouse:** identical. **Never buys** (ui-patterns §10 I3).
+- **Changed by IP-19 (set 327):** for an own unit (bench/board) the first tap now SELECTS; the sheet opens on a second tap on the same unit. For a shop card the first tap still opens the sheet (and selects the card for IP-19).
 
 ### IP-02 Dismiss
 - Tap outside the sheet and not on another filled cell → sheet closes, selection cleared. Tap on an empty cell also closes. Starting a drag closes it.
@@ -74,6 +76,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 
 ### IP-12 Lock one card
 - Card sheet lock button toggles one slot; the sheet stays open. A shop-card padlock tap target (`LockTap`) is supported by `slot_cell.gd` but the set 323 card scene has no such node (inferred: per-card padlock removed).
+- **Feedback (owner, set 327, OQ-3):** a locked card shows a small painted latch piece on its frame (ASSET-1); no ring, not colour alone. The latch is a mark, not a tap target (assumed).
 
 ### IP-13 Odds popup
 - The Lv/odds row is a flat button → `open_shop_pop()` (shop level, next level, odds table).
@@ -86,6 +89,7 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 
 ### IP-16 Toast
 - One line in the message bar, joined with " · ". Normal 2.6 s, error 3.5 s (error style). A new message replaces the old one. Opening a card sheet hides it.
+- **Place (owner, set 327, OQ-9):** centred on CL just under the shop (y 110…130 bu), width = text + 16 bu, max 500 — replaces the build's full-width strip.
 
 ### IP-17 Drag feedback set
 - Ghost: the creature at 48 bu, 85 % opacity, drawn a little above the finger (−24, −29).
@@ -94,7 +98,14 @@ Specs reference patterns by id (IP-xx). A screen may not invent a new tap/drag b
 - End: everything restored; a cancelled drag restores the source opacity.
 
 ### IP-18 HUD utility buttons
-- Runes (count · "not worn n" warning), foe strength % / boss name, replays (hidden until a match was played), legend "?", menu "⋯" (new run two-step within 3 s, log, rename, credits). In R1 these appear as the info plate (book 1 · skull 100 % · note) under the shop's right end — mapping unverified (shop-screen OQ-4).
+- Runes (count · "not worn n" warning), foe strength % / boss name, replays (hidden until a match was played), legend "?", menu "⋯" (new run two-step within 3 s, log, rename, credits). On the info plate under the shop's right end (owner, set 327, OQ-4): book = runes held · skull % = enemy strength · note = log/menu (assumed). Each icon is its own tap cell (37 × 20 bu). Where "?" legend lives is still to confirm (shop-screen R-3).
+
+### IP-19 Tap-then-tap (NEW — owner, set 327, OQ-10; rule S-6 "แตะเลือกแล้วแตะปลายทาง")
+- **Trigger:** tap a source, then tap a destination. Same results as the matching drag (IP-05/06/07), so touch players never need to drag (AX-6).
+- **Own unit (bench/board):** tap 1 = select (picked ring; valid destinations lit like a drag: empty = drop ring, merge = gold ring). Tap 2 on: empty cell → move · other unit → swap · same kind + level → merge (third copy needed anywhere, else message, no merge) · the same unit → open the card sheet (IP-01) · anywhere else → cancel.
+- **Shop card:** tap 1 = sheet + card selected. Tap on: empty socket/tile → buy into that slot · matching Lv1 unit → buy + merge (IP-06 rules) · other unit → error toast, no charge · elsewhere → cancel.
+- **States:** idle · selected (one source at a time) · done/cancelled. Starting a drag clears the selection.
+- **Touch/mouse:** identical. No timer, no long-press.
 
 ## Animation Standards (from ui-patterns §2 DO 40, §10 M1–M4; mostly not yet in the build)
 Press answer < 100 ms (sink 2 bu on Fight) · panels 0.15–0.22 s ease-out · cards slide in with 30–50 ms stagger · gold ticks over ~150 ms with a floating "−n" (inferred: not built) · at most one looping motion (Fight when ready).
@@ -103,10 +114,11 @@ Press answer < 100 ms (sink 2 bu on Fight) · panels 0.15–0.22 s ease-out · c
 (inferred) none wired on the prep screen yet; §10 M6 press/release pair is the target.
 
 ## Gaps & Patterns Needed (rule says yes, build says no)
-1. **Tap-to-move** (S-6 "แตะเลือกแล้วแตะปลายทาง", Basic+ AX-6): tapping a unit then an empty/other cell does not move it — it opens/closes the sheet. Needed: IP-19 "select then tap destination" for move/swap/merge/place.
+1. ~~Tap-to-move~~ → now IP-19 (owner, set 327, OQ-10); still to build in Godot.
 2. **3★ / costly sell confirm or undo** (§9 C3): none.
 3. **Bench-full buy feedback** on drag: drop rejected with toast only (inferred); no pre-drag hint.
-4. **Locked-card mark** on the card face (AX-3) — removed in set 325 D4, see shop-screen OQ-3.
+4. ~~Locked-card mark~~ → latch piece (owner, set 327, OQ-3, IP-12); asset still to paint.
+5. **Info takes two taps for own units** under IP-19 (shop-screen R-2) — confirm in play-through.
 
 ## Open Questions
 See design/ux/shop-screen.md §15.

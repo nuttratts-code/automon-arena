@@ -10,13 +10,13 @@ The 3D arena and the team are the hero. HUD = quiet painted furniture on the fou
 - `s = min(W/854, H/480)`; screen px = bu × s; logical width `W_L = W/s`, logical height 480 (667×375: W_L 854, H_L 480.1).
 - Nothing is placed in screen px. Nothing is nudged per size. If a size fails, the fix is a rule change written here, never a one-off offset.
 
-| Check size | s | W_L (bu) | 1 bu = |
-|---|---|---|---|
-| 1920×1061 (reference) | 2.2104 | 868.6 | 2.21 px |
-| 1366×768 | 1.5995 | 854.0 | 1.60 px |
-| 844×390 | 0.8125 | 1038.8 | 0.81 px |
-| 740×330 | 0.6875 | 1076.4 | 0.69 px |
-| 667×375 | 0.7810 | 854.0 | 0.78 px |
+| Check size | s | W_L (bu) | 1 bu = | Status |
+|---|---|---|---|---|
+| 1920×1061 (reference) | 2.2104 | 868.6 | 2.21 px | required |
+| 1366×768 | 1.5995 | 854.0 | 1.60 px | required |
+| 844×390 | 0.8125 | 1038.8 | 0.81 px | DEFERRED — phone layout not decided (owner, set 327, OQ-1) |
+| 740×330 | 0.6875 | 1076.4 | 0.69 px | DEFERRED (OQ-1) |
+| 667×375 | 0.7810 | 854.0 | 0.78 px | DEFERRED (OQ-1) |
 
 ## 3. Layout Zones
 ### 3.1 Lines (named, used by every element)
@@ -30,7 +30,7 @@ The 3D arena and the team are the hero. HUD = quiet painted furniture on the fou
 | SB | y = 104 | shop plate bottom (TL + 92) |
 | safe | + `DisplayServer.get_display_safe_area()` inset is added to TL/BL/EL/ER (assumed 0 on the check sizes) |
 
-Spacing A2 (LOCKED): screen edge 12 · group gap 12 · same-type gap 6 · inner pad 8 (shop plate pad = OQ-2).
+Spacing A2 (LOCKED): screen edge 12 · group gap 12 · same-type gap 6 · inner pad 8. Exception (LOCKED, owner, set 327, OQ-2): shop plate inner pad 5.
 
 ### 3.1b Zone diagram (bu, 1920×1061 logical 868.6 × 480)
 ```
@@ -48,9 +48,10 @@ BL 468[Z6 round box]        [Z4 BENCH TRAY on CL]          [Z7 FIGHT on ER]
 |---|---|---|---|---|
 | Z1 Shop strip | gold, next income, reroll, lock, Lv + odds, 5 cards | top, CL | 740 × 92 at TL | 16.3 % |
 | Z2 Board | 6 tiles + units (3D), drop targets | 3D camera | y 116 … 391 band kept clear of HUD | — |
-| Z3 Tribes panel | active tribes first, rule, inactive dimmed | left, EL | 49 × (rows × 26 + pad) from y 116 (OQ-5) | ≤ 2.5 % |
-| Z4 Bench tray | 5 sockets (6 if S-7 value is imported) | bottom, CL, BL | 309 × 65 (n=5) · 370 × 65 (n=6) | 4.8 % |
-| Z5 Info plate | book 1 · skull 100 % · note (meaning = OQ-4) | right of Z1, under SB | 111 × 20 | 0.5 % |
+| Z3 Tribes panel | active tribes first, rule, inactive dimmed | left, EL | 49 × (rows × 26 + pad) from y 116 = SB + 12 (owner, set 327, OQ-5) | ≤ 2.5 % |
+| Z4 Bench tray | 5 sockets (owner, set 327, OQ-6) | bottom, CL, BL | 309 × 65 | 4.8 % |
+| Z5 Info plate | book = runes · skull % = enemy strength · note = log/menu (assumed) (owner, set 327, OQ-4) | right of Z1, under SB | 111 × 20 | 0.5 % |
+| Z8 Toast | message, centred, width = text (owner, set 327, OQ-9) | CL, under SB | ≤ 500 × 20 at y 110 | contextual |
 | Z6 Round box | รอบ n · trophy w/10 · heart h | bottom-left, EL, BL | 189 × 30 | 1.4 % |
 | Z7 Fight | main action | bottom-right, ER, BL | 152 × 48 | 1.7 % |
 | Overlays | card sheet, popups, toast | see shop-screen §5 | — | contextual |
@@ -60,16 +61,16 @@ Total persistent ≈ 27 % (over the 25 % aim by ~2 %; mostly Z1 — flagged, not
 Prep: all zones. Fight: Z1, Z3, Z4 slide out (existing `slide(p)`); Z6 stays (status strip DO 25). Card sheet open: board stays visible (sheet beside the tapped item).
 
 ## 9. Platform Adaptation
-One layout, scaled by s. Width grows on phones (W_L up to 1076) — extra width goes to the board; edge-anchored zones follow EL/ER, centred zones follow CL. Phone-only re-flow is undecided (shop-screen OQ-1).
+PC first (owner, set 327, OQ-1): one layout scaled by s for 1920×1061 and 1366×768. Edge-anchored zones follow EL/ER, centred zones follow CL. Phone layout DEFERRED — not decided.
 
 ## 10. Accessibility
-Per design/accessibility-requirements.md (Basic+). Floors in bu at the worst size: tap 34.9 bu (740×330) / 30.7 bu (667×375); text 14.6 bu / 12.8 bu.
+Per design/accessibility-requirements.md (Basic+), required at PC sizes. Floors at 1366×768: tap 15 bu (24 px), aim 27.5 bu (44 px); text 6.3 bu (10 px). Phone floors (DEFERRED): tap 29.5–34.9 bu, text 12.3–14.6 bu.
 
 ## 12. Acceptance Criteria (HUD level)
 - Every visible painted edge lies on a named line or a stated gap from a neighbour (±1 bu).
-- Bottom edges of Z4, Z6, Z7 equal (BL) within 1 screen px at every size.
-- Z1 and Z4 centres equal CL within 1 screen px.
-- No HUD rect intersects another at any check size.
+- Bottom edges of Z4, Z6, Z7 equal (BL) within 1 screen px at 1920×1061 and 1366×768.
+- Z1, Z4 and Z8 centres equal CL within 1 screen px.
+- No HUD rect intersects another at the required sizes.
 
 ## 13. Open Questions
-See design/ux/shop-screen.md §15 (OQ-1 phone floors, OQ-5 tribes panel top).
+OQ-1…OQ-10 answered (set 327). Phone layout DEFERRED. Remaining small items: design/ux/shop-screen.md §15 R-1…R-4.
