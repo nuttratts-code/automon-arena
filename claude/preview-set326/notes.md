@@ -80,3 +80,17 @@ Base = A1 C1 palette (gold rims) + L1 top-left light + F1 layout/FF ideas (selec
 Source: TFT deep study (claude/ui-patterns.md §1e, set 327). Owner picks: A1 gold = "can press" → rims on buttons only (reroll · lock · Fight); panels + cards silver hairline; selection keeps the gold-selected edge (FF rule) · A2 fade bands instead of boxes for the tribe rail (no panel; active row = lift band + tribe accent, inactive = shadow band) and the Lv + odds row (moved OUT of the shop to a band under it). Base B1 = today's V (C1 palette + L1 top-left light + FF ideas), not the bare game shot.
 - **Guesses:** panel alpha 0.78 (V2/V4 middle; owner has not picked a V) · Lv row moved under the shop (inside it, a band changes nothing) → leaves an empty strip under reroll/lock.
 - Tells: glow only Fight · cut motif everywhere = owner pick · critique not run. Contrast not re-measured for PA < 0.92.
+
+## C1 max-label shop cards + card critique (set 327, 1 Dec) — `C1-maxcards.png` · `C1-maxcards-zoom.png`
+Real Godot render (copy automon-scratch/gui327 = gui326 + tests/shots.gd patch after `prep-late`: gold 3, shop[1] = WY-6, shop[2] = PL-7 locked, then `ShopCard.fill(cm[id], vals, cant=true, owned/upstar = PL-7)` → shot `s327-maxcards`). Most labels in the roster (level 1, game.json): WY-6 Windtoise (wind + steel · hp 100 · atk 2 · multi ×2 · armor 5) and PL-7 Phoecock (fire + wind · hp · atk 10 · ×2 · burn 2).
+Owner: "เอาอัปดาวออก" (unclear: from the shot or from the game — not answered, game unchanged) → then "analyse the shop card point by point". Claude's list (owner to go through one point per round, next chat):
+1. Two styles mixed: crisp pixel creature vs smooth glossy painted pills + glowing mist body (also against set 326 matte).
+2. Pills mean by colour only, no icon ("×2" of what?) — §9 colour-only rule.
+3. Each pill has its own tiny texture (pulse line, slashes, flames) → noise over the number.
+4. อัปดาว tag covers the name; flat round-cornered yellow = off-style (owner wants it gone — where?).
+5. Second tribe coin half hidden behind the first.
+6. Price digits drawn over the coin; red on gold hard to read; "10" cramped.
+7. Two colour systems: body = tribe, thin frame = rarity (frame barely visible; dual tribe shows only the first).
+8. States invisible: locked shows nothing (set 325 D4); owned = tiny yellow square.
+9. Proportions: big name vs small pills; fixed pill column eats the left side (empty with few pills, crowds the picture with 4).
+Claude's advice: start with 1 + 2 (they set every pill's look).
