@@ -151,7 +151,7 @@ def draw_all(fn, pos):
     for i in range(1, 5):
         x, y, w, h = r((282.21 + 103 * i, 17.0, 107.0, 92.0))
         items = vals_list(SHOP[i])
-        if pos == "feet": fn(im, x + w / 2, y + h - SHOP_DY, items, 22)
+        if pos == "feet": fn(im, x - 2 + 212 / 2, y + h - SHOP_DY, items, 22)  # visible card = cell left − 2 px, 212 px wide (measured on the shot; the cell box is wider)
     for i in range(5):
         x, y, w, h = r((280.77 + 67 * i, 394.09, 63.0, 66.0))
         fn(im, x + w / 2, y + h - 27, vals_list(BENCH[i]), 19)
