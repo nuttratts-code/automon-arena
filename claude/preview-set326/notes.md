@@ -17,3 +17,66 @@ Source: the owner pasted an outside UI review (1 Dec 2026) and picked: base = sh
 - Trophy and heart are recoloured to one tone each (no gloss).
 - Variants: Fight B1 (owner target kept, thin edge) / B2 matte / B3 current · palette C1 tweak / C2 review hexes / C3 current.
 - PIL lines are mock only. At ทำจริง the frames become painted pieces (memory fix-outside-first).
+
+## A1 style sheet (1 Dec) — `A1-style-sheet.png` · `python s326_sheet.py <gui326> <out dir>` (same shots as R1)
+Owner picks before drawing: palette C1 · Fight B1 · A1 silver = metal · B1 HP green + attack red outside the 10 · C1 Fight keeps 4 cuts (DO 39) · D1 cuts panel 12 / button+card 8 / slot+chip 4, edges 2 normal / 3 selected. GPT second opinion (gpt-6.2-sol, ~9.6k tokens) agreed with A–D; owner took all its adds: secondary text #a7b0a7, bevel highlight #2d3d42, silver #8c999a, meaning-colour row (attack · life · can't-afford · tribe 6 · tier 4 from the old gems · Fight recipe), extra states (pressed · disabled/can't afford · lock on · inactive tribe; no hover = phone), contrast ≥ 4.5:1 on real ground, fixes for card frame / reroll halo / trophy+heart, GPT's page layout.
+- 10 slots: panel #17262b · button #223439 · gold #ad9660 · gold selected #d6be86 · text #ece7da · secondary #a7b0a7 · shadow #0d1618 · silver #8c999a · HP **#42724b** · main button #155077→#0a2238 (glow #6fe0ff).
+- Contrast fixes made by Claude (GPT rule "darken tags only if numerals miss"): HP tag #4c8256 → #42724b (3.7 → 4.55:1) · can't-afford price #d77a6e → #dc8478 (4.3 → 4.7:1). All 8 pairs ≥ 4.5:1 (panel 242/255 over the 98th-percentile bright stone and 5th-percentile dark ground).
+- Card: same matte recipe + gold edge as the controls (no cool frame), tribe disc in the name bar, tier = short mark on the bottom-right cut (no side stripe), HP/attack tags carry + / sword marks. Locked = gold latch plate at the bottom-left corner.
+- Icons flat 2-tone by splitting each drawing at its own mid tone (keeps inner shapes); still recoloured old icons — real redraw comes with the kit.
+- Fight cut = button size 8 (role rule), 4 corners. **Guess:** the owner may want a bigger cut on Fight.
+- Tells: glow only on Fight · same cut motif everywhere = owner pick (set 299) · critique not run (sheet, not a screen).
+- Next: owner OK on the sheet → paint the whole kit in ONE batch (memory show-sample-before-gpt: sample sheet + brief first) → Godot port.
+
+## P1 pixel UI test (1 Dec) — `P1-pixel-compare.png` · `python s326_pixel.py <gui326> <out dir>` (needs A1-style-sheet.png)
+Owner asked "can the UI go pixel?" → picked A1: pixel frames + icons, smooth Thai font (Mitr). Clashes with set 303 C2 (GPT-painted pieces) — the kit route changes if pixel wins (PixelLab / hand pixel instead of GPT paint).
+- Measured: creatures inside cards/sockets = 3 px per art pixel (38×26 sprites, integer fit); front-row arena creatures ≈ 6–7 px (perspective, back rows smaller).
+- Rows: smooth A1 · pixel 3 px · pixel 6 px, same on-screen sizes. Pixel rules used: edge 1 art px (selected 2) · stair cuts 4/3/2 art px · bevel = one light row top/left, one dark row bottom/right · Fight gradient in 5 flat bands, glow = solid cyan ring + dithered ring · icons auto-pixelated (real ones must be redrawn: reroll arrow becomes a ring at 9 px).
+- 6 px: icons lose their shape, and card sprites stay at 3 px, so two pixel sizes mix. 3 px matches the sprites inside the UI.
+
+## F1 shop style sheet — FF Resonance direction (1 Dec) — `F1-shop-sheet.png` + `F1-shop-mock.png` · `python s326_ff.py <gui326> <out dir>`
+Owner order: study FF Resonance UI in detail with GPT + Gemini, propose a plan, style sheet for the shop screen only. Picks: A1 pixel question paused (FF study decides) · B1 send real shots to GPT (8 screens from gameuidatabase id 2598 downloaded to the scratchpad, deleted after; never in the repo) · C1 sheet + shop mock + Thai plan.
+- Seen: shop home/buy/sell/confirm, battle HUD, party, equipment, battle result. Lessons: one translucent teal material, light bloom top-left, hierarchy by brightness + spacing (few boxes), selected row = brighter bar + marker, gold mostly for money, compare-while-browsing, scene kept visible, confirm modal = thin double frame over a dimmed screen.
+- GPT (gpt-6.2-sol, saw the shots) + Gemini (gemini-4-hydrogen-high, text only — the doc default gemini-3.8-flash-high no longer exists in agy; ~22k tokens) agree: smooth frames, not pixel · one material, no blur during prep · gold only for money / selection / Fight edge, structure in silver hairlines · compare in context (tribe rail "1 → 2", bench ★★ merge) · bigger type on phone.
+- Taken: palette cooler toward the Fight hue — panel #1a2f38 · button #263f49 · gold #c0a56d · gold selected #e5ca8b · text #f1eee5 · secondary #a9b8ba · shadow #0c171b · silver #8a9da3 · HP #4c9a6c (accent bar, number on the shadow base) · Fight unchanged. All 7 contrast pairs ≥ 4.5 on the 98th-percentile bright stone (panel 92 %).
+- Selection = gold-selected 2 px edge + left tab (GPT), not Gemini's cyan fill (keeps cyan for Fight). Card art stays tribe-tinted (darker, 40 % colour / 50 % brightness); Gemini's uniform dark well = open option.
+- Changes vs the A1 sheet (not yet approved): no gold edges on panels/cards; new hexes above; stat tags = dark base + colour bar.
+- Open: type sizes (GPT/Gemini want labels ≥ 22, names 26–32 at 1920) → measure on a real phone first; mock keeps R1 layout.
+- Tells: glow only Fight · cut motif everywhere = owner pick · critique not run.
+
+## Owner feedback on F1 (1 Dec): "งานมันเหมือน AI" → redesign together. NOT started (chat at 270k, HARD RULE 1).
+Claude's first read of why (to check with the owner in the next chat, not decided):
+- Every frame is code-drawn (PIL polygons, even hairlines, linear gradients) — memory "fix outside first: no code-drawn lines"; set 303 showed painted pieces beat hand-tuned shapes (claude/workflow/chatgpt.md "Painted UI pieces").
+- Same cut box + same glass on every element, equal gaps, tidy grid; the sheet's six identical title+subtitle boxes = "identical card grid" tell (ui-patterns §4).
+- No material story (no object the shop is made of), no ornament of our own, flat type ladder.
+Next chat plan: ui-patterns idea mode §8 (name what reads as AI with the owner first, by pointing at parts of F1-shop-mock) → 2–3 directions each from a named game + a "game object" material → sample sheet + brief → ONE GPT image round for painted pieces (memory show-sample-before-gpt) → mock on the r38 shot.
+Pending owner answers from this chat: pixel vs smooth (all three advisers said smooth) · F1 palette/gold rule not approved.
+
+## E4 material directions (1 Dec, new chat) — `E1-mock.png` · `E2-mock.png` · `E-compare.png` · `python s326_mat.py <gui326> <out dir>` (~80 s)
+Idea mode §8 round with the owner: every part of F1 reads as AI (shop band · cards · tribe rail + bench · Fight); why = B1 frames too clean / identical · B2 no material · B3 no ornament of our own (type was fine). Pixel vs smooth = decide after seeing a direction (C3). Material = Claude proposes (D4). Owner picked E4 (show E1 + E2 side by side) and F2 (keep 2-cut corners + Fight B1; colours follow the material; layout R1, HP/attack colours and 4.5:1 contrast kept).
+- E1 merchant stall — refs Hearthstone Battlegrounds (physical tavern UI) + Slay the Spire merchant (wares laid out, price under each). Wood wall of vertical planks + top beam; cards = light wood tags hanging on ropes from the beam, burnt name + burnt tribe brand, brass price plate; sold = sun-faded patch where the tag hung; wooden keys with brass corner caps; brass money plate; tribe rail = teal cloth banner on a rod, swallowtail foot, stitched hem; bench = shelf with cubby posts + front lip; HUD = nailed sign.
+- E2 rune-stone slabs — refs Octopath (world as menu ground) + Triangle Strategy (thin UI over the board). Body = the arena's own flagstone texture (art/arena_r38/tex/t_3307546288) tinted slate; carved rune band of our six tribe glyphs along the shop top; cards = lighter stone tablets with a carved name channel + enamel tribe disc; sold = empty carved recess; stone keys; tribe pillar with carved sockets (active = enamel inlay, inactive = bare carving); bench = carved sockets in a ledge.
+- Mock only: wood/cloth/brass are procedural noise, stone is the real arena texture; real pieces get painted by GPT after the pick. Critique not run · tells: glow only Fight · cut motif everywhere = owner pick (F2).
+- Owner after seeing E1/E2 (same chat): "กลับมาใช้แบบเดิม แค่ตั้งกฎแสงเงาให้ไปทิศทางเดียวกัน" → E1/E2 dropped. Picks: J1 base = F1 · K1 light from the top-left (matches art-style sprites + ui-patterns DO 11/33, no doc clash) · L1 every piece · M1 PIL mock + light sheet only, no GPT this round.
+
+## L1 one light rule on F1 (1 Dec) — `L1-shop-mock.png` + `L1-light-sheet.png` · `python s326_light.py <gui326> <out dir>` (~15 s; needs F1-shop-mock.png for the before crops; = s326_ff.py lines 1–239 + scratchpad patch, already applied in the saved file)
+Rule (light from the top-left, every piece):
+1. Raised rim 2-tone: each side shaded by how much its outward normal faces (-1,-1) — top, left, top-left cut bright · bottom, right, bottom-right cut dark · other diagonals mid tone (L2). Coloured rims (gold selected, merge green, Fight gold) follow it too: bottom-right side = 60 % of the colour.
+2. Drop shadow toward the bottom-right, offset by size: panel 4 · button/card 3 · small chip/disc 2 (F1 had straight-down shadows and a uniform dark halo).
+3. Surface lift: lightest at the top-left corner, darkest at the bottom-right (F1: top → bottom). Fight gradient too.
+4. Recesses (bench sockets, sold slot, stat tags): dark inner edge top-left, light lip bottom-right.
+5. Text + icons cast a 1 px shadow to the bottom-right.
+6. Only exception: Fight's cyan glow ring (B1) — self-lit, no direction.
+Tells: glow only Fight · cut motif everywhere = owner pick · critique not run. Not committed (this session runs in the shared checkout on claude/hub-pxed-wide).
+- Owner on L1: "ดูทึบไป FF ไม่ทึบขนาดนี้" → then "เอากลับไปเป็นเวอร์ชันขอบทอง แล้วเอาแนวคิด FF มาปรับใช้" → "ทำมาดูหลายๆ แบบ เดี๋ยวเลือก".
+
+## V gold-edge variants (1 Dec) — `V-compare.png` + `V-v1..v5.png` · `V=<tag> PA=<panel alpha> GP/GC/GB=1|0 BLOOM=<0..1> python s326_gold.py <gui326> <out dir>` (~15 s each)
+Base = A1 C1 palette (gold rims) + L1 top-left light + F1 layout/FF ideas (selected = brighter gold + left tab, tribe "1 → 2", bench ★★ merge). FF "gold only for money/selection" is dropped by the owner's gold-edge pick. Translucency only on big panels (shop band, tribe rail, bench tray, HUD); cards, buttons, sockets stay opaque for reading. **Guess:** "เวอร์ชันขอบทอง" = A1 sheet, not R1.
+- V1 PA 0.95, gold everywhere · V2 PA 0.78, gold everywhere · V3 PA 0.65 + top-left bloom 0.18, gold everywhere · V4 PA 0.78, gold only on big panels (cards/buttons silver) · V5 PA 0.70 + bloom, gold only on cards/buttons (panels silver).
+- Contrast not re-measured for PA < 0.92 (F1 rule ≥ 4.5 on the 98th-percentile bright stone) → measure after the owner picks.
+- Next: owner picks a V (or mixes) → sample sheet + brief → ONE GPT painted-pieces round (memory show-sample-before-gpt) → mock on r38. Chat closed at ~225k (HARD RULE 1).
+
+## R2 TFT ideas on V (set 327, 1 Dec) — `R2-tft.png` · `V=r2 PA=0.78 GP=0 GC=0 GB=1 python s327_r2.py <gui326> <out dir>` (= s326_gold.py + band() patch)
+Source: TFT deep study (claude/ui-patterns.md §1e, set 327). Owner picks: A1 gold = "can press" → rims on buttons only (reroll · lock · Fight); panels + cards silver hairline; selection keeps the gold-selected edge (FF rule) · A2 fade bands instead of boxes for the tribe rail (no panel; active row = lift band + tribe accent, inactive = shadow band) and the Lv + odds row (moved OUT of the shop to a band under it). Base B1 = today's V (C1 palette + L1 top-left light + FF ideas), not the bare game shot.
+- **Guesses:** panel alpha 0.78 (V2/V4 middle; owner has not picked a V) · Lv row moved under the shop (inside it, a band changes nothing) → leaves an empty strip under reroll/lock.
+- Tells: glow only Fight · cut motif everywhere = owner pick · critique not run. Contrast not re-measured for PA < 0.92.
