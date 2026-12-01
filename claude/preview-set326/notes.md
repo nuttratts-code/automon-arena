@@ -108,4 +108,4 @@ Seen: rarity frame now reads clearly (blue / purple / white) with no tribe colou
 ## H3 painted body back, no price, centred (set 328 round 3, 1 Dec) — `H3-centred.png` (H2 · H3)
 Owner: "เอาพื้นหลังเดิมกลับมา เอาราคาออกไปด้วย และขยับตำแหน่งชื่อกับตัวละครให้พอดี" → A1 painted C1 body (mist kept) · B1 price number + coin hidden · C1 name and picture both centred.
 Patch (`s328_shots.gd` now = H3): hide UpStar, Owned, Badge, Badge2, Pills, Coin, Price; Name offsets 6 / −6 + centre align; Pic anchor_left 0 + offset_left 4.96 (= its right margin). Rarity frame kept. Shot `s328-h3`.
-Seen: card = rarity frame + tribe body + centred creature + centred name; nothing else. Not shown now: price, tribe coins, stats, owned / locked / upstar.
+Seen: card = rarity frame + tribe body + centred creature + centred name; nothing else. Whole prep screen: `H3-full.png`. Not shown now: price, tribe coins, stats, owned / locked / upstar.
