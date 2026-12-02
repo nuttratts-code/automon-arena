@@ -8,7 +8,12 @@ cs=sorted(J['chips'],key=lambda c:c['icon'][0]); ci=0
 for i,c in enumerate(cs):
     if i and c['icon'][0]-cs[i-1]['num'][0]>30: ci+=1
     c['card']='s_%d'%ci
-DIG=[False]
+DIG=[False]; KIND=['']
+from collections import Counter
+def main_col(k):
+    im=Image.open(f'gui327/data/ui_icons/px12_{k}.png').convert('RGBA')
+    c=Counter(px[:3] for px in im.getdata() if px[3]>200 and sum(px[:3])>150); return c.most_common(1)[0][0]
+MAIN={'hp':(84,196,98),'atk':(232,74,80),'armor':(110,168,226),'heal':(70,190,150),'burn':(240,120,40),'shock':(240,200,50),'multi':(185,155,255)}
 DOT=7/12; P=round(DOT*S)   # screen px per dot (=2)
 CARDDARK={'s_0':(30,36,44),'s_1':(10,44,22),'s_2':(12,24,62),'s_3':(42,14,62),'s_4':(64,40,6)}
 def icon_mask(k):   # (fill RGBA img, solid mask incl outline) at 1px per dot
@@ -41,6 +46,16 @@ def shadow(im):
 def piece(im,variant,card):
     w,h=im.size; c=Image.new('RGBA',(w+3,h+3))
     if variant=='A4': im=recolor(im,CARDDARK[card])
+    if variant in ('C1','C2') and DIG[0]:
+        base=MAIN[KIND[0]]
+        if variant=='C1': base=tuple(int(v+(255-v)*0.45) for v in base)
+        low=tuple(int(v*0.78) for v in base)
+        im=im.copy(); px=im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                r,g,b,a=px[x,y]
+                if a>200 and (r,g,b)==(255,255,255): px[x,y]=base+(255,)
+                elif a>200 and (r,g,b)==(196,204,216): px[x,y]=low+(255,)
     if variant=='INV':
         im=im.copy(); px=im.load()
         for y in range(im.height):
@@ -66,18 +81,19 @@ def render(variant):
                 bd.line([(0,yy),(R-L,yy)],fill=(8,10,14,a))
             out.alpha_composite(band,(L,T))
     for ch in J['chips']:
+        KIND[0]=ch['kind']
         for DIG[0],im,(x,y) in [(False,icon_mask(ch['kind']),ch['icon']),(True,digits(ch['text']),(ch['num'][0],ch['num'][1]+(ch['num'][2]-11*DOT)/2))]:
             p=piece(im,variant,ch['card']); p=p.resize((p.width*P,p.height*P),Image.NEAREST)
             out.alpha_composite(p,(round(x*S)-P,round(y*S)-P))
     return out
 rows=[]
-for v in ['x','INV']:
+for v in ['x','C1','C2']:
     rows.append(render(v).crop((int(BG.width*0.33),int(BG.height*0.035),int(BG.width*0.93),int(BG.height*0.215))))
 W=rows[0].width; H=rows[0].height
-sheet=Image.new('RGBA',(W,H*2+10),(18,18,22,255))
+sheet=Image.new('RGBA',(W,H*3+20),(18,18,22,255))
 for i,r in enumerate(rows): sheet.alpha_composite(r,(0,i*(H+10)))
-sheet.save('main/claude/preview-set334/S334i-inverted.png')
-z=Image.new('RGBA',(1360,280),(18,18,22,255))
-for i in range(2):
+sheet.save('main/claude/preview-set334/S334j-statcolour.png')
+z=Image.new('RGBA',(1360,420),(18,18,22,255))
+for i in range(3):
     y=i*(H+10); z.alpha_composite(sheet.crop((360,y+200,1040,y+265)).resize((1360,130),Image.NEAREST),(0,i*140))
-z.save('main/claude/preview-set334/S334i-inverted-zoom.png'); print('ok')
+z.save('main/claude/preview-set334/S334j-statcolour-zoom.png'); print('ok')
