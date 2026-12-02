@@ -73,7 +73,7 @@ func _init() -> void:
 	await process_frame
 	if OS.get_environment("S335_LONG") != "": # set 335g: one 4-digit value to show the overflow past the plate
 		var ln: Control = b.get_node("Layout/Field/Board/UnitChips/Chips_b_2_0/Chip_hp/In/Num")
-		ln.set("text", "1200")
+		ln.set("text", "1.2K") # set 335h owner A1: values >= 1000 shown as 1.2K
 		ln.call("_rebuild")
 	var bc := _chips(b)
 	_print("board", bc, b)
