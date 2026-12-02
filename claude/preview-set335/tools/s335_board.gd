@@ -52,6 +52,8 @@ func _init() -> void:
 	hold.owner = s
 	for cell in UNITS:
 		var u: Array = UNITS[cell]
+		if cell == "b_2_0" and OS.get_environment("S335_LONG") != "": # set 335d: longest row case (HL-8 L3)
+			u = [174.0, 196.0, [["hp", "1200"], ["atk", "16"], ["armor", "80"]]]
 		var row := Control.new()
 		row.name = "Chips_" + cell
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -90,14 +92,18 @@ func _init() -> void:
 		var tw := x - GAP
 		row.position = Vector2(u[0] - tw * 0.5, u[1])
 		row.size = Vector2(tw, 9.6 * K)
+		print("S335ROW ", cell, " ", row.position.x + 16.0, " ", row.position.y + 48.0, " ", tw, " ", 9.6 * K)
 	await process_frame
 	var bg: CanvasItem = s.get_node("ArenaBg")
 	var bgv := bg.visible
 	bg.visible = true # part_bg.gd hides it when run as a script (no current_scene)
+	if OS.get_environment("S335_ALPHA") != "": # set 335d: chips only on a see-through picture (for PIL plate samples)
+		bg.visible = false
+		root.transparent_bg = true
 	await process_frame
 	await process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://out/s335"))
-	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://out/s335/p3_x%s.png" % str(K)))
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://out/s335/p3_x%s%s.png" % [str(K), "_alpha" if OS.get_environment("S335_ALPHA") != "" else ""]))
 	bg.visible = true # saved default (part_bg.gd decides at run time)
 	if OS.get_environment("S335_DRY") == "":
 		var ps := PackedScene.new()
