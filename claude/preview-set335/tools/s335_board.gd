@@ -62,9 +62,11 @@ func _init() -> void:
 			c.owner = s
 			_own(c, s)
 			var icon: TextureRect = c.get_node("In/IconBox/Icon")
-			icon.texture = load("res://data/ui_icons/px12_%s.png" % kind)
+			icon.texture = load("res://data/ui_icons/px12s_%s.png" % kind) # set 335b owner A1: soft drop shadow on the arena (shadowed 13x13 icons)
+			icon.size = Vector2(13, 13) * DOT
 			var num: Control = c.get_node("In/Num")
 			num.set("text", pl[1])
+			num.set("shadow", true) # set 335b owner A1
 			num.set("color", TONES[kind][0])
 			num.set("light", TONES[kind][1])
 			num.set("dark", TONES[kind][2])
