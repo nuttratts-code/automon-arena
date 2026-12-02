@@ -5,8 +5,12 @@ extends SceneTree
 # Backup: p3_board_popups.tscn.bak-s335. env S335_DRY=1 → only shot, no save.
 const P3 := "res://scenes/s333_parts/p3_board_popups.tscn"
 const P1 := "res://scenes/s333_parts/p1_shop.tscn"
-const DOT := 0.735
-const GAP := 4.0
+const DOT0 := 0.735
+const GAP0 := 4.0
+# set 335c: env S335_SCALE (owner: bigger digits to suit the characters; samples x1.5 / x2 / x2.5) scales dot, icon, gaps
+var K := float(OS.get_environment("S335_SCALE")) if OS.get_environment("S335_SCALE") != "" else 1.0
+var DOT := DOT0 * K
+var GAP := GAP0 * K
 const TONES := {
 	"hp": [Color(0.3294, 0.7686, 0.3843), Color8(150, 232, 140), Color8(38, 120, 56)],
 	"atk": [Color(0.9098, 0.2902, 0.3137), Color8(255, 170, 160), Color8(140, 30, 44)],
@@ -61,12 +65,17 @@ func _init() -> void:
 			row.add_child(c)
 			c.owner = s
 			_own(c, s)
+			for sub in ["In/IconBox", "In/IconBox/Icon", "In/Num"]:
+				var sn: Control = c.get_node(sub)
+				sn.position *= K
+				sn.size *= K
 			var icon: TextureRect = c.get_node("In/IconBox/Icon")
 			icon.texture = load("res://data/ui_icons/px12s_%s.png" % kind) # set 335b owner A1: soft drop shadow on the arena (shadowed 13x13 icons)
 			icon.size = Vector2(13, 13) * DOT
 			var num: Control = c.get_node("In/Num")
 			num.set("text", pl[1])
 			num.set("shadow", true) # set 335b owner A1
+			num.set("dot", DOT)
 			num.set("color", TONES[kind][0])
 			num.set("light", TONES[kind][1])
 			num.set("dark", TONES[kind][2])
@@ -76,11 +85,11 @@ func _init() -> void:
 			var w: float = num.position.x + nw
 			c.get_node("In").size.x = w
 			c.position = Vector2(x, 0)
-			c.size = Vector2(w, 9)
+			c.size = Vector2(w, 9 * K)
 			x += w + GAP
 		var tw := x - GAP
 		row.position = Vector2(u[0] - tw * 0.5, u[1])
-		row.size = Vector2(tw, 9.6)
+		row.size = Vector2(tw, 9.6 * K)
 	await process_frame
 	var bg: CanvasItem = s.get_node("ArenaBg")
 	var bgv := bg.visible
@@ -88,7 +97,7 @@ func _init() -> void:
 	await process_frame
 	await process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://out/s335"))
-	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://out/s335/p3.png"))
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://out/s335/p3_x%s.png" % str(K)))
 	bg.visible = true # saved default (part_bg.gd decides at run time)
 	if OS.get_environment("S335_DRY") == "":
 		var ps := PackedScene.new()
