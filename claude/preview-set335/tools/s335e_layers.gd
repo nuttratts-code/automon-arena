@@ -71,6 +71,10 @@ func _init() -> void:
 	var b: Control = load("res://scenes/s333_parts/p3_board_popups.tscn").instantiate()
 	root.add_child(b)
 	await process_frame
+	if OS.get_environment("S335_LONG") != "": # set 335g: one 4-digit value to show the overflow past the plate
+		var ln: Control = b.get_node("Layout/Field/Board/UnitChips/Chips_b_2_0/Chip_hp/In/Num")
+		ln.set("text", "1200")
+		ln.call("_rebuild")
 	var bc := _chips(b)
 	_print("board", bc, b)
 	_only_chips(b, bc)
