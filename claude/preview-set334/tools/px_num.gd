@@ -37,6 +37,25 @@ const SHADOW := Color(0, 0, 0, 110.0 / 255.0)
 		dot = v
 		_rebuild()
 
+## set 334m: inner shading. 0 = flat (bottom 2 rows x0.78) · 1 = H1 three bands (top 2 rows `light`, bottom 2 rows `dark`) · 2 = H2 bevel (stroke top/left edge `light`, bottom/right edge `dark`)
+@export_range(0, 2) var shade := 0:
+	set(v):
+		shade = v
+		queue_redraw()
+## soft drop shadow 1 dot down-right
+@export var shadow := true:
+	set(v):
+		shadow = v
+		queue_redraw()
+@export var light := Color(1, 1, 1, 0):
+	set(v):
+		light = v
+		queue_redraw()
+@export var dark := Color(0, 0, 0, 0):
+	set(v):
+		dark = v
+		queue_redraw()
+
 var _rows: PackedStringArray = []
 
 func _ready() -> void:
@@ -72,13 +91,29 @@ func _draw() -> void:
 	var oy := (size.y - 11 * dot) * 0.5
 	var o := Vector2(dot, oy + dot)
 	var d := Vector2(dot, dot)
-	for y in range(-1, 10):
-		for x in range(-1, w + 2):
-			if _on(x - 1, y - 1) or _edge(x - 1, y - 1):
-				draw_rect(Rect2(o + Vector2(x, y) * dot, d), SHADOW)
+	if shadow:
+		for y in range(-1, 10):
+			for x in range(-1, w + 2):
+				if _on(x - 1, y - 1) or _edge(x - 1, y - 1):
+					draw_rect(Rect2(o + Vector2(x, y) * dot, d), SHADOW)
 	for y in range(-1, 9):
 		for x in range(-1, w + 1):
 			if _on(x, y):
-				draw_rect(Rect2(o + Vector2(x, y) * dot, d), color if y < 6 else Color(color.r * 0.78, color.g * 0.78, color.b * 0.78, color.a))
+				draw_rect(Rect2(o + Vector2(x, y) * dot, d), _fill(x, y))
 			elif _edge(x, y):
 				draw_rect(Rect2(o + Vector2(x, y) * dot, d), LINE)
+
+
+func _fill(x: int, y: int) -> Color:
+	var lt := light if light.a > 0.0 else color.lerp(Color(1, 1, 1), 0.45)
+	var dk := dark if dark.a > 0.0 else Color(color.r * 0.55, color.g * 0.55, color.b * 0.55, color.a)
+	match shade:
+		1:
+			return lt if y < 2 else (dk if y >= 6 else color)
+		2:
+			if not _on(x, y + 1) or not _on(x + 1, y):
+				return dk
+			if not _on(x, y - 1) or not _on(x - 1, y):
+				return lt
+			return color
+	return color if y < 6 else Color(color.r * 0.78, color.g * 0.78, color.b * 0.78, color.a)
