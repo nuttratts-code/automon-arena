@@ -19,8 +19,6 @@ const G := {
 	"M": ["WW...WW", "WWW.WWW", "WWWWWWW", "WW.W.WW", "WW...WW", "WW...WW", "WW...WW", "WW...WW"],
 	".": ["..", "..", "..", "..", "..", "..", "WW", "WW"],
 }
-const FILL := Color(1, 1, 1)
-const FILL_LOW := Color8(196, 204, 216)
 const LINE := Color8(12, 16, 22)
 const SHADOW := Color(0, 0, 0, 110.0 / 255.0)
 
@@ -28,6 +26,11 @@ const SHADOW := Color(0, 0, 0, 110.0 / 255.0)
 	set(v):
 		text = v
 		_rebuild()
+## digit colour (set 334j owner A2: the icon's colour); the bottom 2 rows are drawn x0.78 darker
+@export var color := Color(1, 1, 1):
+	set(v):
+		color = v
+		queue_redraw()
 ## size of one pixel dot in scene units (0.5 = same dot as the px12 icons in the shop chips)
 @export var dot := 0.5:
 	set(v):
@@ -76,6 +79,6 @@ func _draw() -> void:
 	for y in range(-1, 9):
 		for x in range(-1, w + 1):
 			if _on(x, y):
-				draw_rect(Rect2(o + Vector2(x, y) * dot, d), FILL if y < 6 else FILL_LOW)
+				draw_rect(Rect2(o + Vector2(x, y) * dot, d), color if y < 6 else Color(color.r * 0.78, color.g * 0.78, color.b * 0.78, color.a))
 			elif _edge(x, y):
 				draw_rect(Rect2(o + Vector2(x, y) * dot, d), LINE)
