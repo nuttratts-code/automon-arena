@@ -6,6 +6,7 @@
 # Background <task-notification> prompts are not owner turns. Read-only. Never fails the prompt.
 # Set 292 (owner A1): also print the chat size (k tokens of the last call); >= 250k = close-out due (set 293: 300k · set 295 C2: 250k)
 # (measured 17-24 Nov: calls past 200k cost ~4.9M extra per chat vs ~2.6M for a new chat + close-out).
+# Set 340 B1: warn at >= 220k (last round), STOP at >= 250k (29 of 121 chats 26 Nov-3 Dec ran past 250k, max 350k).
 cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
 in=$(cat 2>/dev/null)
 py=$(command -v python || command -v python3)
@@ -22,7 +23,9 @@ echo "- EVERY owner order (each message, not only set start; owner rule set 299,
 echo "- Open the CLAUDE.md topic-table skill for this task BEFORE working (UI → ui-work · bug → find-cause · values → balance-import · code → merge-code)."
 echo "- HARD 3 gate before main · 5 cause before fix · 6 values need AMCFG1+cfgdiff · 8 ripple line · 9 security + secret grep."
 if [ "$k" -ge 250 ] 2>/dev/null; then
-  echo "⚠ HARD RULE 1: chat ${k}k tokens ≥ 250k (every call re-sends it) → finish the current step only, push, then run skill close-out and tell the owner in Thai to open a new chat. Do NOT start new work here."
+  echo "⛔ STOP — HARD RULE 1: chat ${k}k tokens ≥ 250k (every call re-sends it). Do NOT start this order or a new sample round here: push what is done, run skill close-out NOW and tell the owner in Thai to continue in a new chat (same set number). (set 340 B1: 29 of 121 chats ran to 350k)"
+elif [ "$k" -ge 220 ] 2>/dev/null; then
+  echo "⚠ HARD RULE 1: chat ${k}k tokens ≥ 220k → finish THIS round/step only, push, then close-out (limit 250k). Tell the owner in Thai in the header that this is the last round of this chat."
 elif [ "$n" -ge 15 ] 2>/dev/null; then
   echo "⚠ HARD RULE 1: turn $n ≥ 15 → finish the current step only, push, then run skill close-out and tell the owner in Thai to open a new chat. Do NOT start new work here."
 elif [ "$n" -ge 12 ] 2>/dev/null; then
