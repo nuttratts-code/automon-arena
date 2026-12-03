@@ -2,6 +2,7 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 340 · weekly review 3 Dec (rounds 1–3 + monthly rule test) · files/areas: claude/review-2026-12-03-weekly.md, then rule docs only after owner picks
 - **Set 339 OPEN (3 Dec, PC · sample only, no branch · no gate/publish · values unchanged).** gui327 p1_shop: odds tag back to thin r10 border (gem no longer spills), placed under the buttons (left = Reroll, Lv = ล็อก, right hugs %), OddsDiv = Gut line (α0.5). Rune แผงใหญ่ A2 sample 6–8 slots: icon-only reroll/lock + frames re-baked at 70 units. Notes claude/preview-set338/notes.md (last lines). **Next:** owner OK on s339-slots-A2c → real shop code.
 - **Set 338 OPEN (3 Dec, PC · sample only).** Master frame (shop plate r11 border) swept onto every shop frame except Fight; in Godot via s338_put.py (m338_* + Fill siblings). Notes + scripts claude/preview-set338/.
 - Sets 326–337 (shop sample loop: card frames, chips, part scenes s333_parts, plate 2-layer recipe) → full lines archive/relay/relay-2026-12-03-shop.md · recipe claude/preview-set337/notes.md.
