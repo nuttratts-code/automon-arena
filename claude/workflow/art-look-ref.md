@@ -74,3 +74,31 @@ Script `<g>/tests/s239_prep.gd` (copy: claude/preview-set230/s239_prep.gd.txt) =
 2. Send video as **animated WebP** built with Pillow from the frames (960 wide, 33 ms) — cv2 writes `mp4v` and there is no ffmpeg/OpenH264 here, so the owner's PC and the app cannot play the mp4.
 3. Live window: same env + `LIVE=1 BHOLD=240`, run in background. Before opening a new one, **kill the old Godot PIDs** (`tasklist | grep -i godot` → `taskkill //PID <n> //F`): TaskStop on the shell task leaves the Godot child running.
 4. Check each round on a 1:1 crop (halo around cut-outs, glints in a row) before sending; the soft trees in the owner's Gemini picture are in the source — sharpen the layer, the game does not blur it.
+
+### §4.2 Prototype → Compatibility (moved from art-look §4 step 2, set 340 F — done set 206)
+Port the prototype to Compatibility in a scene of its own under `godot/` (never inside ui/ scripts):
+   | Forward+ feature in the prototype | Compatibility replacement |
+   |---|---|
+   | Far depth of field (CameraAttributesPractical) | Full-screen tilt-shift shader (post.gdshader: screen texture + mip LOD by screen Y). Check screen-texture mipmaps work in the web export; if not, a 2-pass blur into a SubViewport |
+   | Volumetric fog | Depth fog + a few additive fog cards + motes |
+   | SSAO | Try built-in (4.7); if absent or slow on phones, bake contact shade into floor textures + blob shadows |
+   | MSAA 3D ×4, 4096 shadows | Start at MSAA off, 2048 shadows; raise only if the phone test allows |
+   | Glow, AgX tonemap, adjustments | Keep; re-tune values (Compatibility glow differs) |
+   Blender materials are lost in glTF (known gap): textures must be image files, set to Nearest filter per material.
+
+### 8c. Arena sample shots on the owner's PC (set 226, owner A2 — 7 rounds, 2 traps)
+1. Sample branch in a scratchpad worktree (never switch the main folder). Copy `godot/` → `<scratch>/g`, delete `<g>/.godot`, drop the `MCPRuntimeServer` line from `<g>/project.godot`, `sed` `const FOV := 34.0` → `19.2` in `scripts/ui/stage3d.gd` (line 17 is 34.0 since set 206 — the old 26.0 pattern matched nothing; set 318).
+2. (files on branch `ccr-882ceb4b-0ewtk1`, folder claude/preview-set217/ — take them with `git show`) `python -I claude/preview-set217/p1-patch-depth.py <g>` → `p1t-patch-tune.py <g>`; sheets to `<g>/tests/s225/`; `s226.gd.txt` → `<g>/tests/s226.gd`.
+3. Every new picture (sheet, card) goes in BEFORE `Godot_v4.7.2-stable_win64_console.exe --headless --path <g> --import` — a file added after the import does not load and fails silently (trap 1).
+4. Shot: console exe `--rendering-driver opengl3 --audio-driver Dummy --path <g> --resolution 1920x1080 -s res://tests/s226.gd -- --out <dir> --look G <args>` (current args: last "Current pick" line of preview-set217/notes.md s226). Wrap it in a small `shot.sh <name> <look> [args]` in the scratchpad.
+5. Placing things by screen position: `project_ray_*` and the visible rect are the 854×480 base here — compute rays from `cam.fov` + `cam.global_transform.basis` (trap 2); test a hidden object by colouring it red and counting red pixels.
+6. Compare sheets with PIL (Tahoma for Thai labels), crops at 1:1 for pixel questions; copy script + shots + a notes.md line to the sample branch, commit, push.
+
+### 8d. Drop any picture into the arena + set fixes (set 229, owner A2 — 15+ shots in one chat)
+> **Hub rule first (CLAUDE.md Decisions, set 268):** a creature comes from the hub with EVERY hub setting (★ picture/frames, flip, scale/scale3, feet + shadow, frame ms + order). The fixed-height resize and the 80 px / `--e:k` sizes below are for non-hub pictures only (set 318).
+1. Picture → sprite: key the background (green: `g - max(r,b)` alpha; white: flood-fill from the edges, min channel > 232), crop, resize to a fixed height (~180 px = painted size) with LANCZOS → `<g>/tests/s225/<ID>.png`. `s226.gd` reads these with `Image.load_from_file`, so no re-import needed (trap 1 is for `res://` textures only).
+2. Shot args: `--e:hf=1 --e:k=1 --e:ids=A/B/C/D/E/F --e:foe=…` (6 each side; left side is flipped). Pixel sprites: 80 px tall + `--e:k=2` (=FF Re ×2; ×3 crowds 6v6). ALWAYS pass the full look-G arg list — a shot without it renders the old default look (happened twice).
+3. Set fixes added to the scratch copy (sample-only, not on any branch yet): env `S229_SMOOTH=1` skips stage3d `_s217_pixel_tex` (stones back to full smooth textures) · `--e:lod=1.2` lighter blur · `--e:stone_tone=r,g,b` tints Stone*/Fallen*/Rock* · `--e:ptex=<file>` swaps the plaza albedo (file in tests/s225) · `--e:pzn=1` · `--e:rim=1 …` fake contact ring (owner rejected — not shadow).
+4. Plaza mesh carries its own grass skirt above the ground: a ring/decal at y 0.02 is hidden — test placement in red first (§8c.5).
+5. Texel density check before blaming colour: `tests/s229_texel.gd` prints texture px per metre per prop (plaza 25 vs stones 74–89 at 1024 px). The library originals (`art/library/3d/originals/*.glb`) hold 4096 textures — prep scaled them down.
+6. Other games' pictures used only as look references stay in the scratchpad — never commit or ship (HARD RULE 9 ②).

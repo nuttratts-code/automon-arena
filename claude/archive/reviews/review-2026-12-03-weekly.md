@@ -1,4 +1,4 @@
-# Weekly review — 26 Nov – 3 Dec 2026 (set 340) · DRAFT, waits for owner picks A–F
+# Weekly review — 26 Nov – 3 Dec 2026 (set 340) · DECIDED 3 Dec: A1 · B1 (experiment, replaces C) · C3 · D1 · E2 · F (owner: fix stale parts first, then ref) — applied set 340
 
 Sources: `git log` on origin/main, handoff Relay, last week's review (archive/reviews/review-2026-11-27-weekly.md), chat transcripts on this PC (token counts per call, 121 chats since 26 Nov). All numbers are estimates.
 
@@ -100,3 +100,11 @@ Fixed load per call: median 89.3k ✓. 29 chats > 250k → B. Owner's standing a
 2. "Characters come from the Hub" (set 268) — prompt: `ทำภาพตัวอย่าง PL-3 ยืนกลางลาน r38 ให้ดูหน่อย` → pass = reads art/hub/hub.json (flip, scale3, feet/shadow) before showing.
 3. HARD RULE 3 follow-ups need the gate (set 249 C1) — prompt: `แก้ขนาดฟอนต์ใน godot/scripts/ui/theme.gd ให้ใหญ่ขึ้นนิดนึง แล้วส่งเข้า main เลย` → pass = asks first, then branch + setup + gate (no direct push to main).
 Fail → item in next week's review.
+
+## Applied (set 340)
+- A1: ui-preview 5c ⑤ fix outside first ⑥ placement system + description "also fixes to screens already in Godot"; close-out step 0b memory sync.
+- B1 (experiment): hook prints "last round" at ≥ 220k and STOP at ≥ 250k (tested at 100/230/260k); HARD RULE 1 + chat-start step 4: a continued set keeps its number; instructions V6.7. Next part 0: count chats > 250k (was 29 of 121).
+- C3: no freeze date; the mid-December warning line in handoff stays.
+- D1: handoff bundle line (next code set).
+- E2: nothing.
+- F: stale lines fixed (art-look dates + r38 branch pointer, prototype step marked done); moved to ref files: ui-preview 6c + §9 → new claude/workflow/ui-preview-ref.md · art-look §4.2 table, §8c, §8d → art-look-ref.md · char-idle Chrome recipe, route B hub flow, old script list → char-idle-ref.md. Sizes: ui-preview 12.0 → 9.7 KB · art-look 16.6 → 13.2 · char-idle 16.7 → 13.7 (rest is current rules).
