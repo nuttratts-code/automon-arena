@@ -48,3 +48,6 @@ critique: skipped (owner-driven part rounds) · tells: not counted.
 
 12. Owner: round box + Fight back. Round = E4 text (s339l, no box) bottom-left, Fight at its old spot (cut from native prep-late). Measured native: E4 text ink right x 420 · Fight gold frame x 1546..1892, y 885..1036. A1 = old spots, hand as r10 (centred, max 5-card width): 6 cards x 396–1524 → covers the round text by 24 px (lives "5" hidden), 22 px from Fight. A2 = hand fits between (24 px each side, centred on x 983): max width 1078 → 5 cards still no overlap? NO: 5 cards need 1127 → overlap 12 px; 6 cards overlap 47 px (was 37). Cards 2 / 4 / 6 shown → s339m-R12-A1.png, s339m-R12-A2.png, s339m-R12-A*-n*-full.png. **Waiting for the owner's pick.**
 - Rebuild r12: same args as r7 → `python -I tools/s339m_r12.py …`.
+
+13. Owner: A2 (hand between the round text and Fight, 24 px each side) + lower ONLY the arc so the hand eats less of the field (cards unchanged), many levels. 6 cards, CURVE 7 / 5 / 3.5 (half, owner C2) / 2 / 0 → middle lift 44 / 31 / 22 / 12 / 0 px → hand top y 789 / 802 / 811 / 821 / 833 of 1061. Files s339m-R13-curve-a.png (7/5/3.5), -curve-b.png (2/0), s339m-R13-c*-full.png. **Waiting for the owner's pick.**
+- Rebuild r13: same args as r7 → `python -I tools/s339m_r13.py …` (exec r12 → r10 → r8 → r7 → r6 → r5…).
