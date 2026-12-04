@@ -13,11 +13,13 @@ Source shot: r38port/out/s339j4/1708x960-dark-prep-slots5.png (1708×960, dark) 
 3. Shop size (3-px art blocks → 4-px, crisp): A overflow · B sockets+tray ×1.35 (9-slice mock, tray x 420..1336 y 725..941, side gaps 34/33 = centred between round-box ink end 386 and Fight 1369) · C clipped → s339m-sheet3-shopsize.png. Owner: **B**, black rims only.
 4. B + stat chips + tribe emblem placed as on the shop card (emblem top-left +7, chips bottom-centre 8 px up, sprite feet 9 px into the chips, star top-right +9; chips/emblem cut from shop cards 1–2, emblem = white glyph + 1 px black) · 5 slots ×1.35 vs 6 slots ×1.10 (socket 132×139, tray x 422..1334 y 756..941, gaps 36/35) → s339m-sheet4-B-5vs6.png. **Waiting for the owner's look.**
 
+5. Owner: 6 slots = default for the samples, round box + Fight hidden (to see the space), no tribe emblem, units shop size → (a) socket = shop card size 194×168, shop step gap 12: tray x 217..1491 = 1274 px (75 % of the width), y 727..941 = 214 px (22 %) · (b) B socket 162×170: tray x 308..1400 = 1092 px (64 %), y 725..941 (22 %); tray centred on x 854 → s339m-sheet5-6slots-full.png. **Waiting for the owner's look** (next: where the round box + Fight go back with 6 slots).
+
 ## Open / to ask next chat
 - Bench 6 = ค่าเสนอ set 302 (shop-merge-rules S-7 line 55), NOT in the game: 6 slots needs its own balance-import set (HARD RULE 6) before ทำจริง.
 - 6 slots at shop-size units: Pangofan (140 px) is wider than the ×1.10 socket inner → sticks out a little.
 - B at ทำจริง: check the m338 socket/tray pieces 9-slice as cleanly as the mock (mock stretches the shot crop).
 - Mock-only artefacts: floor under the old tray = mirrored stone.
 
-Rebuild (scripts in tools/, E4 base from s339l): `RECOLOR=1 NODIVOL=1 DIVBLACK=1 python -I ../s339l/tools/s339l_e.py <shot> <out>` → `python -I tools/s339m_bench.py <shot> <out>/s339l-E4.png <out>` (r1) → `s339m_units.py … <1920 prep-bought>` (r2) → `s339m_big.py …` (r3) → `s339m_b6.py …` (r4). Scripts chain by exec and must sit in one folder.
+Rebuild (scripts in tools/, E4 base from s339l): `RECOLOR=1 NODIVOL=1 DIVBLACK=1 python -I ../s339l/tools/s339l_e.py <shot> <out>` → `python -I tools/s339m_bench.py <shot> <out>/s339l-E4.png <out>` (r1) → `s339m_units.py … <1920 prep-bought>` (r2) → `s339m_big.py …` (r3) → `s339m_b6.py …` (r4) → `s339m_r5.py …` (r5). Scripts chain by exec and must sit in one folder.
 critique: skipped (owner-driven part rounds) · tells: not counted.
