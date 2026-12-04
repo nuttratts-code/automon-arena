@@ -1,0 +1,15 @@
+Do not run any commands or read files. Use your image generation tool.
+
+Context: our own original creature auto-battler game, empty shop-card frame art that will be cut out and used directly in the engine.
+
+Image 1 = the correct GEOMETRY (1536x1024): 5 frames, each 460x400 px at (58,74) (538,74) (1018,74) (298,550) (778,550), rim exactly 8 px, 45-degree cuts only at top-left and bottom-right, bottom band with a straight 8 px separator line, flat pure green #00FF00 background and picture area.
+Image 2 = your previous repaint: the MATERIAL is right (bevelled metal rim, top-left highlight, bottom-right shade, glossy gradient band), but you made the rim about 15 px thick and grew every card 3-4 px outward. That is the only problem.
+
+Task: produce the Image-2 material on the Image-1 geometry.
+- The rim must stay 8 px thick, like Image 1. Fit the bevel inside those 8 px: 2 px bright highlight line on the outer top/left, mid tone in the middle, 1-2 px dark line on the inner edge. Do not add extra outer or inner lines that widen the rim.
+- The outer edge of every card must sit exactly on the Image-1 outer edge (do not grow outward). The inner edge must sit exactly on the Image-1 inner edge (do not grow inward).
+- Separator line above the band: also 8 px, same bevel.
+- Bottom band: rarity-colour gradient dark left to lighter right with a soft glossy sheen, as in Image 2.
+- Picture area and background: flat pure #00FF00, nothing else. No drop shadow, glow, sparkles, gems, text, icons, coins.
+- Same design for all five; only the colour changes (grey-white, mint green, sky blue, pink-purple, gold).
+Output exactly 1536x1024. Make 2 separate images (attempt A and attempt B).

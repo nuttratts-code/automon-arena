@@ -1,0 +1,16 @@
+Do not run any commands or read files. Use your image generation tool.
+
+Context: our own original creature auto-battler game. I need EMPTY shop-card frame art pieces that will be cut out and used directly in the game engine, so exact geometry matters more than anything.
+
+Image 1 = TEMPLATE (1536x1024). It shows exactly where each of the 5 card frames goes, its exact size and its rarity colour. Image 2 = the look we already picked (your earlier design): glossy slate card, coloured rim, filled bottom name band with a gradient. Paint the Image-2 look ONTO the Image-1 geometry.
+
+Hard rules (every card):
+1. Output exactly 1536x1024. Keep each card exactly where the template puts it: 460x400 px, positions (left,top) = (58,74) (538,74) (1018,74) (298,550) (778,550). Do not move, resize or rotate anything.
+2. Shape: chamfered rectangle, ONLY the top-left and bottom-right corners cut at 45 degrees, 30 px cut. Other two corners square and sharp.
+3. Outer rim: 8 px thick, same thickness on all four sides and along both cuts. Rim colour per card (left to right, top row then bottom): grey-white #d8dde3 (common), mint green #9ddfab (uncommon), sky blue #58c0f9 (rare), pink-purple #ff91ff (epic), gold #f6e848 (legendary). Slight metal shading on the rim is OK (light from the top-left), but keep the colour readable and the thickness exact.
+4. Bottom band: 64 px tall inside the rim at the bottom, separated from the picture area by a straight 8 px rim-coloured line (same thickness as the rim). Band fill = the rarity colour as a smooth gradient, dark on the left to lighter on the right. EMPTY: no text, no icons, no coin.
+5. Picture area (everything inside the rim above the band) = flat pure green #00FF00, completely empty, no gradient, no glow, no texture. Background outside the cards = the same flat pure green #00FF00.
+6. Left/right symmetric rim thickness, perfectly straight edges, crisp hard anti-aliased edges, no drop shadow, no outer glow, no sparkles, no gems, no ornaments sticking out of the shape.
+7. The five cards must be the same design, only the colour changes.
+
+Make 2 separate images (attempt A and attempt B), both following every rule above.

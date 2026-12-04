@@ -1,0 +1,21 @@
+Do not run any commands or read files. Use only the attached images.
+
+Context: my own ORIGINAL creature auto-battler (pixel-art creatures in a lit 3D arena, dark slate UI). Last round you made Image 1 (shop cards + stat chips, "compact single row"); I picked it as the direction. Now I need EMPTY UI PIECES in that style, plus a matching family of frames so every screen stays on one theme.
+
+Image 2 = blurred reference from ANOTHER game, idea only, do NOT copy it: look at the bottom band, a gradient in the rarity colour from DARK on the left to LIGHTER/brighter on the right, with a thin bright top line. Our cards must have that kind of left-dark to right-light gradient band (currently Image 1's bands are flat; fix that).
+
+HARD RULES for every piece:
+- Our motif: chamfered rectangle with ONLY the TOP-LEFT and BOTTOM-RIGHT corners cut; top-right and bottom-left corners are square. This applies to EVERYTHING, including the small stat chips (Image 1's chips have rounded corners: wrong, they broke the theme).
+- EMPTY pieces: no text, no numbers, no icons, no creatures, no coins.
+- Front view, crisp, flat colour, pixel-friendly. No glow, no drop shadow, no gloss, no heavy bevel/emboss.
+- Background: flat pure magenta #FF00FF everywhere around the pieces, with clear magenta gaps between pieces (I key it out).
+
+Make 3 separate images with your image generation tool:
+
+Image A, "shop card set": 5 empty shop card frames, one per rarity, same size, in a row: grey (common), green (uncommon), blue (rare), purple (epic), gold (legendary). Thin rarity-coloured edge, bottom band filled with the rarity colour as a dark-left to light-right gradient with a thin bright top line, inner picture area a neutral dark slate (I put a painted background + creature there). Below them: 7 empty stat chip capsules (TL + BR corners cut, dark outline) in these colours: green, red, purple, orange, yellow, blue, teal; show each colour in 3 sizes (large for shop card, medium for bench slot, small for battlefield).
+
+Image B, "frame family kit", same motif + same dark slate + thin edge language, neutral grey-silver edge, many sizes so I can use them across the game: small square icon frame, square bench/unit slot, wide header bar, large panel/window, tooltip box, wide button (normal + pressed), small tag/label pill, thin divider bar, a progress/HP bar frame. All empty.
+
+Image C, "assembled check": 3 shop cards using Image A pieces with placeholder pixel creatures, showing the chip wrap rule: chips sit just above the name band, under the creature's feet; the bottom chip row holds at most 4 chips; a 5th, 6th, 7th chip goes to a NEW row ABOVE (example: card 1 = 2 chips, card 2 = 4 chips, card 3 = 7 chips = 4 bottom + 3 above, centred). Text allowed only in Image C (name left in the band, price + coin right).
+
+Then in text: short bullets on the corner cut size you used at each scale and how the kit pieces should stretch (which parts are safe to stretch for 9-slice).
