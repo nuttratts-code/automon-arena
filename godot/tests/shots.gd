@@ -55,6 +55,21 @@ func _initialize() -> void:
 		print("SHOTS: done ", tag, " viewport ", ws)
 		quit()
 		return
+	if args.has("--slots"): # set 339 (owner A2c): rune แผงใหญ่ 6–8 shop slots → icon-only reroll / lock (fast re-shoot)
+		app.start_new_run(4242)
+		app.P["gold"] = 31.0
+		var base: Array = app.P["shop"].duplicate(true)
+		for n in [5, 6, 7, 8, 5]:
+			var sh: Array = []
+			for k in n:
+				sh.append((base[k % base.size()] as Dictionary).duplicate(true))
+			app.P["shop"] = sh
+			app.render()
+			await _shot("prep-slots%d" % n)
+		_cleanup()
+		print("SHOTS: done ", tag, " viewport ", ws)
+		quit()
+		return
 	app.start_new_run(4242)
 	await _shot("prep")
 	app.do_buy(0, null)

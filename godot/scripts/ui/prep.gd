@@ -70,6 +70,7 @@ var reroll_t: Label
 var odds_btn: Button # set 207 P4: shop odds line (rarity dot + %), tap = shop popup (user C1)
 var odds_row: HBoxContainer
 var odds_tag: Control # set 325 step 8 (owner B1): the Lv tag's plate, widened once to fit the longest line
+var odds_fill: Control # set 339: the tag's fill layer (2-layer recipe, set 337) — sized with odds_tag
 var btn_fight: Button
 var fight_t: Label
 var card: Card
@@ -222,6 +223,7 @@ func _bind(lay: Control) -> void:
 	odds_btn = _part(lay, "ShopOdds", "Button")
 	odds_row = _part(lay, "OddsRow", "HBoxContainer")
 	odds_tag = _part(lay, "OddsTag", "Control")
+	odds_fill = _part(lay, "OddsTagFill", "Control")
 	btn_reroll = _part(lay, "Reroll", "Button")
 	reroll_t = _part(lay, "RerollCost", "Label")
 	reroll_coin = _part(btn_reroll, "Coin", "TextureRect")
@@ -283,6 +285,7 @@ func _bind(lay: Control) -> void:
 		var c := _new_cell({"at": "shop", "i": float(i)})
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL # set 323: card width = Dock width / slots (the scene decides)
 		c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		c.resized.connect(_fit_card.bind(c)) # set 339: cards shrink evenly above 5 slots
 		shop_row.add_child(c)
 
 # set 213 (A1): phone notch / rounded corners → the whole layout moves in by the safe-area inset (0 on desktop / plain web)
@@ -417,7 +420,7 @@ func _fit_odds_tag() -> void:
 	if not odds_btn.has_meta("w0"):
 		odds_btn.set_meta("w0", odds_btn.offset_right - odds_btn.offset_left)
 	var w := maxf(float(odds_btn.get_meta("w0")), odds_row.get_combined_minimum_size().x + 16.0)
-	for n: Control in [odds_btn, odds_tag]:
+	for n: Control in [odds_btn, odds_tag, odds_fill]:
 		if n != null:
 			n.offset_right = n.offset_left + w
 
@@ -840,8 +843,11 @@ func render() -> void:
 	_lock_look() # set 323 (note 300 bug): the padlock follows the shop on every render, not only on press
 	btn_reroll.disabled = (free <= 0.0 and float(st["gold"]) < float(S["rerollCost"])) or bool(st["over"])
 	_fill_odds(SH.shop_lv_of(st))
+	_sync_shop(st["shop"].size())
 	for i in st["shop"].size():
 		_fill_shop(cells["s_%d" % i], i)
+	for c in shop_row.get_children():
+		_fit_card(c)
 	for row in 3:
 		for lane in 2:
 			_fill_unit(cells["b_%d_%d" % [row, lane]], {"at": "board", "row": float(row), "lane": float(lane)})
@@ -1024,7 +1030,11 @@ func _lock_all() -> void:
 
 func _lock_look() -> void:
 	var on := lock_all_on()
-	lock_icon.texture = load("res://data/ui_shop/icon_lock.png" if on else "res://data/ui_shop/icon_lock_open.png")
+	var tex: Texture2D = load("res://data/ui_shop/icon_lock_s336t.png" if on else "res://data/ui_shop/icon_lock_open_s336t.png") # set 339 (icons S336t)
+	lock_icon.texture = tex
+	var sh := lock_icon.get_node_or_null("Shadow") as TextureRect
+	if sh != null:
+		sh.texture = tex
 	var lt := btn_lock.get_node_or_null("LockText") as Label
 	if lt != null: # set 325 step 8 (owner C1): locked shop → the button reads ปลดล็อก
 		lt.text = TH.ui_text("unlock" if on else "lock")
@@ -1036,3 +1046,120 @@ func lock_tapped(ref: Dictionary) -> void:
 	app.do_lock(int(ref["i"]))
 	if card.visible:
 		_refresh_card()
+
+# ---------- set 339 (owner A2c, 4 Dec): rune แผงใหญ่ (T3) gives 6–8 shop slots ----------
+# one shop cell per shop entry (the rune can add cells mid-run) · above 5 slots reroll / lock turn icon-only (70 units, own 70-unit
+# frame bakes m339_*_icon_*), the gutter + dock move left, the cards fill the freed width and shrink evenly when they still do not fit
+# (6 = full size, 7 ≈ ×0.90, 8 ≈ ×0.79). The scene's own spots are kept as metas, so going back to ≤ 5 restores them.
+const ICON_W := 70.0
+const GUT_PAD := 6.49 # reroll right edge → gutter line (set 339 sample)
+const DOCK_PAD := 2.2 # gutter line → dock
+var _wide := -1 # -1 unknown · 0 normal · 1 icon-only
+
+func _sync_shop(n: int) -> void:
+	var have := shop_row.get_child_count()
+	for i in range(have, n):
+		var c := _new_cell({"at": "shop", "i": float(i)})
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		c.resized.connect(_fit_card.bind(c)) # the row sorts its cells later → fit again at the final size
+		shop_row.add_child(c)
+	for i in range(n, have):
+		var k := "s_%d" % i
+		var c: Control = cells.get(k)
+		cells.erase(k)
+		if c != null:
+			shop_row.remove_child(c)
+			c.queue_free()
+	_shop_mode(n > int(R.RULES()["shop"]["slots"]))
+	if _wide == 1: # header "3 +25" (the long caption does not fit 70 units); the render sets the long one first every time
+		next_gold.text = "+" + next_gold.text.get_slice("+", 1)
+
+static func _keep(n: Control, keys: Array) -> void:
+	if n.has_meta("s339"):
+		return
+	var m := {}
+	for k in keys:
+		m[k] = n.get(k)
+	n.set_meta("s339", m)
+
+static func _back(n: Control) -> void:
+	if n.has_meta("s339"):
+		var m: Dictionary = n.get_meta("s339")
+		for k in m:
+			n.set(k, m[k])
+
+func _shop_mode(icon_only: bool) -> void:
+	if _wide == int(icon_only):
+		return
+	_wide = int(icon_only)
+	var gut := top_hold.find_child("Gut", true, false) as Control
+	var sides := ["offset_left", "offset_right"]
+	var parts: Array = [[btn_reroll, sides], [btn_lock, sides], [dock, sides], [next_gold, sides]]
+	if gut != null:
+		parts.append([gut, sides])
+	for pr in [[btn_reroll, "RerollIcon"], [btn_lock, "LockIcon"]]:
+		var ic := (pr[0] as Node).get_node_or_null(str(pr[1])) as Control
+		if ic != null:
+			parts.append([ic, sides])
+	for pr in [[btn_reroll, "reroll"], [btn_lock, "lock"]]:
+		for f in ["Frame", "FrameFill"]:
+			var fr := (pr[0] as Node).get_node_or_null(f) as Control
+			if fr != null:
+				parts.append([fr, ["texture"]])
+	for pr in parts:
+		_keep(pr[0], pr[1])
+	for pr in parts:
+		_back(pr[0])
+	var row := btn_reroll.get_node_or_null("Row") as Control
+	var lt := btn_lock.get_node_or_null("LockText") as Control
+	var gap := chip_gold.get_parent().get_node_or_null("Gap") as Control # the spacer pushes the long caption right
+	for n in [row, lt, gap]:
+		if n != null:
+			n.visible = not icon_only
+	if not icon_only:
+		return
+	for pr in [[btn_reroll, "RerollIcon", "reroll"], [btn_lock, "LockIcon", "lock"]]:
+		var b: Control = pr[0]
+		b.offset_right = b.offset_left + ICON_W
+		var ic := b.get_node_or_null(str(pr[1])) as Control
+		if ic != null: # icon centred in the 70-unit frame (anchored to the right edge)
+			var hw := (ic.offset_right - ic.offset_left) / 2.0
+			ic.offset_left = -ICON_W / 2.0 - hw
+			ic.offset_right = -ICON_W / 2.0 + hw
+		for f in [["Frame", "border"], ["FrameFill", "fill"]]:
+			var fr := b.get_node_or_null(str(f[0])) as Control
+			if fr != null:
+				fr.set("texture", load("res://data/ui_shop/m339_%s_icon_%s.png" % [pr[2], f[1]]))
+	var gl := btn_reroll.offset_right + GUT_PAD
+	if gut != null:
+		gut.offset_left = gl
+		gut.offset_right = gl + 1.0
+	dock.offset_left = gl + DOCK_PAD
+
+# cards keep the 5-slot card size (cell of the scene's own dock) and shrink evenly only when they do not fit their cell.
+# The cell is a container (it resets its child's scale), so the scaling is done on ShopCard/Card inside it.
+func _fit_card(c: Control) -> void:
+	var cd := c.get_node_or_null("ShopCard/Card") as Control
+	if cd == null:
+		return
+	if not cd.has_meta("s339"):
+		cd.set_meta("s339", [cd.offset_left, cd.offset_top, cd.offset_right, cd.offset_bottom])
+	var o: Array = cd.get_meta("s339")
+	if _wide != 1 or not dock.has_meta("s339"):
+		cd.scale = Vector2.ONE
+		cd.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cd.offset_left = o[0]; cd.offset_top = o[1]; cd.offset_right = o[2]; cd.offset_bottom = o[3]
+		return
+	var m: Dictionary = dock.get_meta("s339")
+	var sep := float(shop_row.get_theme_constant("separation"))
+	var slots := float(R.RULES()["shop"]["slots"])
+	var cw := (float(m["offset_right"]) - float(m["offset_left"]) - 4.0 - (slots - 1.0) * sep) / slots # card cell at 5 slots
+	var h := c.size.y if c.size.y > 0.0 else 92.0
+	var f := clampf(c.size.x / cw, 0.1, 1.0)
+	var w := cw - float(o[0]) + float(o[2]) # the card inside its cell (scene insets kept)
+	var hh := h - float(o[1]) + float(o[3])
+	cd.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	cd.size = Vector2(w, hh)
+	cd.scale = Vector2(f, f)
+	cd.position = Vector2((c.size.x - w * f) / 2.0, (h - hh * f) / 2.0)

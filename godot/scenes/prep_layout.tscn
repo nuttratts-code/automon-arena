@@ -14,6 +14,17 @@
 [ext_resource type="Texture2D" path="res://data/ui_shop/icon_lock_open.png" id="12_ilock"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/icon_trophy.png" id="13_trophy"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/icon_heart.png" id="14_heart"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_shop_fill.png" id="20_spf"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_shop_border.png" id="21_spb"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_fill.png" id="22_sof"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_border.png" id="23_sob"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_reroll_fill.png" id="24_rrf"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_reroll_border.png" id="25_rrb"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_lock_fill.png" id="26_lkf"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_lock_border.png" id="27_lkb"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/coin_s336t.png" id="28_coin2"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/icon_reroll_s336t.png" id="29_irr2"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/icon_lock_open_s336t.png" id="30_ilk2"]
 
 [node name="Layout" type="Control"]
 layout_mode = 3
@@ -36,24 +47,82 @@ offset_bottom = 81.0
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="OddsTag" type="Control" parent="Top"]
+[node name="OddsClip" type="Control" parent="Top"]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 100.0
+offset_bottom = 160.0
+grow_horizontal = 2
+mouse_filter = 2
+metadata/note = "set 339: cuts the odds tag top that would show through the shop plate"
+
+[node name="OddsTagFill" type="Control" parent="Top/OddsClip"]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -360.22
-offset_top = 94.01
+offset_top = -5.99
 offset_right = -171.38
-offset_bottom = 126.01
+offset_bottom = 26.01
+grow_horizontal = 2
+mouse_filter = 2
 script = ExtResource("2_nine")
-texture = ExtResource("4_plate")
-margin_px = 80.0
-corner_scale = 0.08
-grow_left = 4.93
+texture = ExtResource("22_sof")
+margin_px = 29.0
+corner_scale = 0.22069
+grow_left = 4.07
 grow_top = 8.0
-grow_right = 2.72
+grow_right = -12.24
 grow_bottom = -9.3
-tint = Color(1, 1, 1, 0.97)
+tint = Color(1, 1, 1, 1)
+
+[node name="OddsTag" type="Control" parent="Top/OddsClip"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.22
+offset_top = -5.99
+offset_right = -171.38
+offset_bottom = 26.01
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("23_sob")
+margin_px = 29.0
+corner_scale = 0.22069
+grow_left = 4.07
+grow_top = 8.0
+grow_right = -12.24
+grow_bottom = -9.3
+tint = Color(1, 1, 1, 1)
+
+[node name="ShopPlateFill" type="Control" parent="Top"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -364.29
+offset_top = 3.0
+offset_right = 370.21
+offset_bottom = 99.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("20_spf")
+margin_px = 94.0
+corner_scale = 0.22128
+grow_left = 9.08
+grow_top = 5.2
+grow_right = 2.87
+grow_bottom = 5.0
+tint = Color(1, 1, 1, 1)
 
 [node name="ShopPlate" type="Control" parent="Top"]
 layout_mode = 1
@@ -65,14 +134,17 @@ offset_top = 3.0
 offset_right = 370.21
 offset_bottom = 99.0
 script = ExtResource("2_nine")
-texture = ExtResource("4_plate")
-margin_px = 80.0
-corner_scale = 0.26
+texture = ExtResource("21_spb")
+margin_px = 94.0
+corner_scale = 0.22128
 grow_left = 9.08
 grow_top = 5.2
 grow_right = 2.87
 grow_bottom = 5.0
-tint = Color(1, 1, 1, 0.9)
+tint = Color(1, 1, 1, 1)
+texture_filter = 4
+grow_horizontal = 2
+mouse_filter = 2
 
 [node name="Gut" type="ColorRect" parent="Top"]
 layout_mode = 1
@@ -96,13 +168,30 @@ offset_top = 0.05
 offset_right = -170.39
 offset_bottom = 26.05
 theme_override_constants/separation = 4
+mouse_filter = 1
 
 [node name="Icon" type="TextureRect" parent="Top/ChipGold"]
 custom_minimum_size = Vector2(16, 14)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("10_coin")
+texture = ExtResource("28_coin2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Shadow" type="TextureRect" parent="Top/ChipGold/Icon"]
+self_modulate = Color(0, 0.02, 0.06, 0.85)
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 1.0
+offset_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("28_coin2")
 expand_mode = 1
 stretch_mode = 5
 
@@ -136,15 +225,35 @@ offset_bottom = 62.75
 tooltip_text = "สุ่มใหม่"
 focus_mode = 0
 
+[node name="FrameFill" type="Control" parent="Top/Reroll"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("24_rrf")
+margin_px = 40.0
+corner_scale = 0.222222
+hover_gain = 1.12
+
 [node name="Frame" type="Control" parent="Top/Reroll"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("2_nine")
-texture = ExtResource("5_reroll")
-mode = 2
+texture = ExtResource("25_rrb")
 hover_gain = 1.12
+texture_filter = 4
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+margin_px = 40.0
+corner_scale = 0.222222
 
 [node name="Row" type="HBoxContainer" parent="Top/Reroll"]
 layout_mode = 1
@@ -170,7 +279,23 @@ custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("10_coin")
+texture = ExtResource("28_coin2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Shadow" type="TextureRect" parent="Top/Reroll/Row/Coin"]
+self_modulate = Color(0, 0.02, 0.06, 0.85)
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 1.0
+offset_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("28_coin2")
 expand_mode = 1
 stretch_mode = 5
 
@@ -185,13 +310,29 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -34.8
-offset_top = 4.23
-offset_right = -4.8
-offset_bottom = 34.23
+offset_left = -31.52
+offset_top = 5.65
+offset_right = -8.8
+offset_bottom = 32.07
 grow_horizontal = 0
 mouse_filter = 2
-texture = ExtResource("11_ireroll")
+texture = ExtResource("29_irr2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Shadow" type="TextureRect" parent="Top/Reroll/RerollIcon"]
+self_modulate = Color(0, 0.02, 0.06, 0.85)
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 1.0
+offset_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("29_irr2")
 expand_mode = 1
 stretch_mode = 5
 
@@ -207,15 +348,35 @@ offset_bottom = 94.56
 tooltip_text = "ล็อก"
 focus_mode = 0
 
+[node name="FrameFill" type="Control" parent="Top/Lock"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("26_lkf")
+margin_px = 40.0
+corner_scale = 0.222222
+hover_gain = 1.12
+
 [node name="Frame" type="Control" parent="Top/Lock"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("2_nine")
-texture = ExtResource("6_lock")
-mode = 2
+texture = ExtResource("27_lkb")
 hover_gain = 1.12
+texture_filter = 4
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+margin_px = 40.0
+corner_scale = 0.222222
 
 [node name="LockText" type="Label" parent="Top/Lock"]
 layout_mode = 1
@@ -232,13 +393,29 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -27.78
-offset_top = 4.1
-offset_right = -12.78
-offset_bottom = 24.1
+offset_left = -27.66
+offset_top = 4.55
+offset_right = -12.66
+offset_bottom = 24.55
 grow_horizontal = 0
 mouse_filter = 2
-texture = ExtResource("12_ilock")
+texture = ExtResource("30_ilk2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Shadow" type="TextureRect" parent="Top/Lock/LockIcon"]
+self_modulate = Color(0, 0.02, 0.06, 0.85)
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 1.0
+offset_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("30_ilk2")
 expand_mode = 1
 stretch_mode = 5
 
@@ -292,6 +469,8 @@ anchor_bottom = 1.0
 mouse_filter = 2
 theme_override_constants/separation = 3
 alignment = 1
+offset_left = -3.16
+offset_right = -3.16
 
 [node name="OddsLv" type="Label" parent="Top/ShopOdds/OddsRow"]
 layout_mode = 2
@@ -304,7 +483,7 @@ custom_minimum_size = Vector2(1, 9)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-color = Color(0.788, 0.643, 0.361, 1)
+color = Color(0.788, 0.643, 0.361, 0.5)
 
 [node name="HudButtons" type="HBoxContainer" parent="Top"]
 layout_mode = 1

@@ -1,35 +1,50 @@
 [gd_resource type="Theme" format=3 uid="uid://cma658q72lrjy"]
 
-[ext_resource type="FontFile" uid="uid://btdxo7j8kshkx" path="res://data/fonts/Mitr-Medium.ttf" id="1_mitr"]
 [ext_resource type="FontFile" uid="uid://dklw3bsfdcbg6" path="res://data/fonts/IBMPlexSansThai-SemiBold.ttf" id="2_plexb"]
+
+[sub_resource type="FontVariation" id="FontVariation_plexc"]
+base_font = ExtResource("2_plexb")
+spacing_top = 1
+spacing_bottom = -1
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
 [sub_resource type="FontVariation" id="FontVariation_tnum"]
-base_font = ExtResource("1_mitr")
+base_font = ExtResource("2_plexb")
 opentype_features = {
 1953396077: 1
 }
+spacing_top = 1
+spacing_bottom = -1
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fight"]
 content_margin_left = 44.0
 
+[sub_resource type="FontVariation" id="FontVariation_lockup"]
+base_font = ExtResource("2_plexb")
+spacing_top = 2
+
 [sub_resource type="FontVariation" id="FontVariation_oddsup"]
 base_font = ExtResource("2_plexb")
-spacing_bottom = 2
+spacing_top = 1
+spacing_bottom = 1
 
 [sub_resource type="FontVariation" id="FontVariation_rerollup"]
-base_font = ExtResource("1_mitr")
-
-[sub_resource type="FontVariation" id="FontVariation_lockup"]
-base_font = ExtResource("1_mitr")
-spacing_bottom = 2
+base_font = ExtResource("2_plexb")
+spacing_top = 1
+spacing_bottom = -1
 
 [sub_resource type="FontVariation" id="FontVariation_goldup"]
 base_font = ExtResource("2_plexb")
+spacing_top = 3
+spacing_bottom = -1
+
+[sub_resource type="FontVariation" id="FontVariation_plexc2"]
+base_font = ExtResource("2_plexb")
 spacing_top = 2
+spacing_bottom = -2
 
 [resource]
 default_font = ExtResource("2_plexb")
@@ -40,7 +55,7 @@ Button/colors/font_focus_color = Color(0.9608, 0.9569, 0.9294, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
 Button/colors/font_pressed_color = Color(1, 1, 1, 1)
 Button/font_sizes/font_size = 15
-Button/fonts/font = ExtResource("1_mitr")
+Button/fonts/font = SubResource("FontVariation_plexc")
 Button/styles/disabled = SubResource("StyleBoxEmpty_none")
 Button/styles/focus = SubResource("StyleBoxEmpty_focus")
 Button/styles/hover = SubResource("StyleBoxEmpty_none")
@@ -51,9 +66,9 @@ CardName/colors/font_color = Color(0.9569, 0.9451, 0.9176, 1)
 CardName/colors/font_shadow_color = Color(0, 0, 0, 0)
 CardName/constants/shadow_offset_y = 0
 CardName/font_sizes/font_size = 11
-CardName/fonts/font = ExtResource("2_plexb")
+CardName/fonts/font = SubResource("FontVariation_plexc")
 CardPrice/base_type = &"Label"
-CardPrice/colors/font_color = Color(1, 0.9725, 0.8784, 1)
+CardPrice/colors/font_color = Color(0.9608, 0.9569, 0.9294, 1)
 CardPrice/colors/font_outline_color = Color(0.16, 0.08, 0.01, 0.95)
 CardPrice/colors/font_shadow_color = Color(0, 0, 0, 0)
 CardPrice/constants/outline_size = 3
@@ -72,23 +87,25 @@ FightTitle/colors/font_color = Color(0.9647, 0.9843, 1, 1)
 FightTitle/colors/font_shadow_color = Color(0, 0.05, 0.12, 0.9)
 FightTitle/constants/shadow_offset_y = 2
 FightTitle/font_sizes/font_size = 18
-FightTitle/fonts/font = ExtResource("1_mitr")
+FightTitle/fonts/font = SubResource("FontVariation_plexc")
 HudBig/base_type = &"Label"
 HudBig/font_sizes/font_size = 18
-HudBig/fonts/font = ExtResource("1_mitr")
+HudBig/fonts/font = SubResource("FontVariation_plexc")
 HudHearts/base_type = &"Label"
 HudHearts/colors/font_color = Color(0.9608, 0.6392, 0.6902, 1)
 HudHearts/font_sizes/font_size = 18
-HudHearts/fonts/font = ExtResource("1_mitr")
+HudHearts/fonts/font = SubResource("FontVariation_plexc")
 HudWins/base_type = &"Label"
 HudWins/colors/font_color = Color(1, 0.8314, 0.4824, 1)
 HudWins/font_sizes/font_size = 18
-HudWins/fonts/font = ExtResource("1_mitr")
+HudWins/fonts/font = SubResource("FontVariation_plexc")
 Label/colors/font_color = Color(0.9608, 0.9569, 0.9294, 1)
 Label/colors/font_shadow_color = Color(0, 0.02, 0.06, 0.85)
 Label/constants/outline_size = 0
 Label/constants/shadow_offset_x = 0
 Label/constants/shadow_offset_y = 1
+LockName/base_type = &"ShopTitle"
+LockName/fonts/font = SubResource("FontVariation_lockup")
 OddsEpic/base_type = &"OddsPct"
 OddsEpic/colors/font_color = Color(0.7882, 0.6353, 0.949, 1)
 OddsLegend/base_type = &"OddsPct"
@@ -113,13 +130,11 @@ PillNum/colors/font_shadow_color = Color(0, 0, 0, 0)
 PillNum/constants/outline_size = 2
 PillNum/constants/shadow_offset_y = 0
 PillNum/font_sizes/font_size = 10
-PillNum/fonts/font = ExtResource("2_plexb")
-LockName/base_type = &"ShopTitle"
-LockName/fonts/font = SubResource("FontVariation_lockup")
+PillNum/fonts/font = SubResource("FontVariation_plexc")
 RerollCost/base_type = &"Label"
 RerollCost/colors/font_color = Color(0.9412, 0.7843, 0.3765, 1)
 RerollCost/font_sizes/font_size = 14
-RerollCost/fonts/font = ExtResource("1_mitr")
+RerollCost/fonts/font = SubResource("FontVariation_plexc")
 RerollName/base_type = &"ShopTitle"
 RerollName/fonts/font = SubResource("FontVariation_rerollup")
 ShopGold/base_type = &"Label"
@@ -129,15 +144,15 @@ ShopGold/fonts/font = SubResource("FontVariation_goldup")
 ShopNext/base_type = &"Label"
 ShopNext/colors/font_color = Color(0.93, 0.88, 0.76, 1)
 ShopNext/font_sizes/font_size = 12
-ShopNext/fonts/font = ExtResource("2_plexb")
+ShopNext/fonts/font = SubResource("FontVariation_plexc")
 ShopTitle/base_type = &"Label"
 ShopTitle/font_sizes/font_size = 15
-ShopTitle/fonts/font = ExtResource("1_mitr")
+ShopTitle/fonts/font = SubResource("FontVariation_plexc")
 TribeCount/base_type = &"Label"
 TribeCount/colors/font_color = Color(0.9412, 0.7843, 0.3765, 1)
 TribeCount/font_sizes/font_size = 14
-TribeCount/fonts/font = ExtResource("1_mitr")
+TribeCount/fonts/font = SubResource("FontVariation_plexc2")
 TribeCountOff/base_type = &"Label"
 TribeCountOff/colors/font_color = Color(0.78, 0.78, 0.8, 1)
 TribeCountOff/font_sizes/font_size = 14
-TribeCountOff/fonts/font = ExtResource("1_mitr")
+TribeCountOff/fonts/font = SubResource("FontVariation_plexc2")

@@ -1005,7 +1005,7 @@ func test_prep_layout_scene() -> String:
 			bad = "%s sits in an auto row (%s) — the owner cannot drag it" % [nm, n.get_parent().name]
 	# after render the shop parts keep exactly the offsets saved in the scene (G1: code fills data only)
 	var ref: Control = (ps as PackedScene).instantiate()
-	for path in ["Top/ShopPlate", "Top/OddsTag", "Top/ChipGold", "Top/Reroll", "Top/Reroll/Row", "Top/Lock", "Top/Dock",
+	for path in ["Top/ShopPlateFill", "Top/ShopPlate", "Top/OddsClip/OddsTagFill", "Top/OddsClip/OddsTag", "Top/ChipGold", "Top/Reroll", "Top/Reroll/Row", "Top/Lock", "Top/Dock",
 			"Tray/BenchTray", "Tray/Bench", "Tray/Info", "Tray/Fight", "Tray/Fight/FightTitle"]: # TribeRow grows with the tribe count
 		var a := lay.get_node_or_null(path) as Control
 		var b := ref.get_node_or_null(path) as Control
@@ -1297,20 +1297,20 @@ func test_shop_lock_all() -> String:
 	var p: Control = app.prep
 	var bad := ""
 	var open_t: String = p.lock_icon.texture.resource_path
-	if not open_t.ends_with("icon_lock_open.png"):
+	if not open_t.ends_with("icon_lock_open_s336t.png"):
 		bad = "a fresh shop shows the open padlock (%s)" % open_t
 	if bad == "":
 		p.btn_lock.pressed.emit()
 		for s in app.P["shop"]:
 			if s.get("id") != null and not bool(s.get("locked", false)):
 				bad = "the Lock button locks every card"
-		if bad == "" and not p.lock_icon.texture.resource_path.ends_with("icon_lock.png"):
+		if bad == "" and not p.lock_icon.texture.resource_path.ends_with("icon_lock_s336t.png"):
 			bad = "all locked → closed padlock"
 	if bad == "":
 		var cell: Control = p.cells["s_1"]
 		var sb: Variant = cell.get_theme_stylebox("panel")
-		if not (sb is StyleBoxFlat) or (sb as StyleBoxFlat).border_width_top < 2:
-			bad = "a locked card gets the gold ring"
+		if sb is StyleBoxFlat and (sb as StyleBoxFlat).border_width_top >= 2 and (sb as StyleBoxFlat).border_color.a > 0.0:
+			bad = "a locked shop card draws no ring (set 325 step 8, owner D4)"
 	if bad == "":
 		p.btn_lock.pressed.emit()
 		for s in app.P["shop"]:
@@ -1322,7 +1322,7 @@ func test_shop_lock_all() -> String:
 			if app.P["shop"][i].get("id") != null:
 				app.do_lock(i)
 		p.render()
-		if not p.lock_icon.texture.resource_path.ends_with("icon_lock.png"):
+		if not p.lock_icon.texture.resource_path.ends_with("icon_lock_s336t.png"):
 			bad = "render must refresh the padlock picture"
 	if bad == "":
 		p.lock_tapped({"at": "shop", "i": 1.0})
@@ -1384,4 +1384,42 @@ func test_data_no_dev_notes() -> String:
 		for k in tone[m]:
 			if not col[m].has(k) or not Color.html_is_valid(str(tone[m][k])):
 				return "tone.json %s.%s must override an existing colour token with a valid colour" % [m, k]
+	return "ok"
+
+# set 339 (owner A2c): rune แผงใหญ่ → 6–8 shop slots: one cell per entry, reroll / lock icon-only (70 units, 70-unit frame bakes),
+# cards shrink evenly from 7 slots; back to 5 → the scene's own spots and full-size cards return
+func test_shop_icon_only_above_5() -> String:
+	var app := _app_tmp()
+	app.start_new_run(4242)
+	var p: Control = app.prep
+	var base: Array = app.P["shop"].duplicate(true)
+	var rr: Control = p.btn_reroll
+	var w5 := rr.offset_right - rr.offset_left
+	var row := rr.get_node("Row") as Control
+	for n in [7, 5]:
+		var sh: Array = []
+		for k in n:
+			sh.append((base[k % base.size()] as Dictionary).duplicate(true))
+		app.P["shop"] = sh
+		p.render()
+		if p.shop_row.get_child_count() != n:
+			return "%d shop entries → %d cells" % [n, p.shop_row.get_child_count()]
+		var w := rr.offset_right - rr.offset_left
+		if n > 5:
+			if row.visible or absf(w - 70.0) > 0.01:
+				return "7 slots: reroll should be icon-only 70 units (row %s, width %s)" % [row.visible, w]
+			var fr: Variant = (rr.get_node("Frame") as Control).get("texture")
+			if fr == null or not str((fr as Texture2D).resource_path).ends_with("m339_reroll_icon_border.png"):
+				return "7 slots: reroll frame is not the 70-unit bake"
+			var c := p.shop_row.get_child(n - 1) as Control
+			c.size = Vector2(90, 92) # what the row gives a cell at 7 slots
+			var cd := c.get_node("ShopCard/Card") as Control
+			if cd.scale.x >= 1.0:
+				return "7 slots: the last card did not shrink (scale %s)" % cd.scale.x
+		else:
+			if not row.visible or absf(w - w5) > 0.01:
+				return "back to 5 slots: reroll did not get its scene width back (%s vs %s)" % [w, w5]
+			var cd := p.shop_row.get_child(0).get_node("ShopCard/Card") as Control
+			if cd.scale != Vector2.ONE:
+				return "back to 5 slots: card still scaled"
 	return "ok"
