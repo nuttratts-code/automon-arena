@@ -112,7 +112,8 @@ def divider(w):
     h = U(DIV); im = Image.new('RGBA', (w, h)); dr = ImageDraw.Draw(im)
     # r9: diamond removed; line only, kept inside the base strip (x 0 .. strip inner edge), both states
     cy = h // 2
-    dr.line([(0, cy), (U(PAD_L + EMB / 2) - U(1.6), cy)], fill=(214, 178, 100, 235), width=max(2, U(0.7)))
+    # r10: same as the shop gutter line Gut (gold 0.788,0.643,0.361 · alpha 0.5 · width 1 unit); 3-unit inset from the screen edge and the strip edge
+    dr.line([(U(3), cy), (U(PAD_L + EMB / 2) - U(3), cy)], fill=(201, 164, 92, 128), width=U(1))
     return im
 
 def build(tag):
@@ -146,9 +147,9 @@ def build(tag):
     small = col.resize((int(col.width * PX / SS), int(col.height * PX / SS)), Image.LANCZOS)
     shot.alpha_composite(small, (0, TOP))
     os.makedirs(OUT, exist_ok=True)
-    shot.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r9-%s-full.png' % tag))
+    shot.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r10-%s-full.png' % tag))
     z = shot.crop((0, 260, 480, 260 + 560)); z = z.resize((z.width * 2, z.height * 2), Image.LANCZOS)
-    z.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r9-%s-zoom.png' % tag))
+    z.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r10-%s-zoom.png' % tag))
 
 
 for t in ('closed', 'open'): build(t)
@@ -164,5 +165,5 @@ for r, (k, name, _) in enumerate(TRIBES):
     dr.text((20, 90 + r * cell + cell // 2), name, font=ft, fill=(220, 220, 220), anchor='lm')
     for lv in range(4):
         sheet.paste(emblem(k, lv), (lab + lv * cell + U(3), 90 + r * cell + U(3)), emblem(k, lv))
-sheet.save(os.path.join(OUT, 's339t-tribes-r9-emblems.png'))
+sheet.save(os.path.join(OUT, 's339t-tribes-r10-emblems.png'))
 print('ok')
