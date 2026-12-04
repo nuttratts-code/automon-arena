@@ -1423,3 +1423,37 @@ func test_shop_icon_only_above_5() -> String:
 			if cd.scale != Vector2.ONE:
 				return "back to 5 slots: card still scaled"
 	return "ok"
+
+# set 339e (plan-set339 step 4): the gui327 shop card — stat chips in owner order (px12s icon + px_num digits, 0 = hidden,
+# hits only when > 1), outlined tribe glyph, 2nd glyph for a dual tribe, 1.2K short numbers, no old pills
+func test_shop_card_chips() -> String:
+	var SC: GDScript = load("res://scripts/ui/shop_card.gd")
+	for pr in [[1250, "1.2K"], [1000, "1K"], [12500, "12K"], [1500000, "1.5M"], [999, "999"], [2.5, "2.5"]]:
+		if SC._n(pr[0]) != pr[1]:
+			return "_n(%s) = %s, want %s" % [pr[0], SC._n(pr[0]), pr[1]]
+	var card: Control = (load("res://scenes/shop_card.tscn") as PackedScene).instantiate()
+	card.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	card.size = Vector2(107, 92)
+	var c := {"id": "x", "name": "Testname", "tribe": "เพลิงเผา", "extraTribes": ["สายฟ้า"], "rarity": "ตำนาน", "price": 5}
+	card.fill(c, {"hp": 1250, "atk": 4, "multi": 1, "burn": 3, "shock": 0, "armor": 0, "heal": 0}, false, false, false)
+	var chips := card.get_node("Card/Chips")
+	var names := []
+	for ch in chips.get_children():
+		names.append(str(ch.name))
+	if names != ["Chip_hp", "Chip_atk", "Chip_burn"]:
+		card.free()
+		return "chips %s, want hp atk burn (multi 1 and 0 stats hidden)" % [names]
+	var num: Variant = chips.get_child(0).get_node("Num").get("text")
+	var g2 := card.get_node("Card/Glyph2") as TextureRect
+	var fr := card.get_node("Card/Frame") as TextureRect
+	var bad := ""
+	if num != "1.2K":
+		bad = "hp chip reads %s, want 1.2K" % num
+	elif not g2.visible or not str(g2.texture.resource_path).ends_with("glyphol_bolt.png"):
+		bad = "dual tribe: 2nd glyph missing"
+	elif not str(fr.texture.resource_path).ends_with("card_frame_r-legend.png"):
+		bad = "rarity frame not set"
+	elif card.get_node_or_null("Card/Pills") != null:
+		bad = "old pill column still in the card"
+	card.free()
+	return bad if bad != "" else "ok"

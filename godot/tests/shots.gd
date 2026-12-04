@@ -432,9 +432,10 @@ func _walk(n: Node, o: Dictionary, win: Rect2, scale: float, in_scroll: bool) ->
 		if c is Label and (c as Label).text.strip_edges() != "":
 			var l := c as Label
 			var fs: int = l.get_theme_font_size("font_size")
-			if fs * scale < 10.0:
-				o["tiny"].append("%s %.1fpx" % [l.text.left(12), fs * scale])
-			if l.autowrap_mode == TextServer.AUTOWRAP_OFF and not l.has_meta("trim_ok") and l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x + 1.0:
+			var gs: float = l.get_global_transform().get_scale().y # set 339e: a scaled box (shop cards at 7/8 slots) draws its text scaled too
+			if fs * scale * gs < 10.0:
+				o["tiny"].append("%s %.1fpx" % [l.text.left(12), fs * scale * gs])
+			if l.autowrap_mode == TextServer.AUTOWRAP_OFF and not l.has_meta("trim_ok") and l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > l.size.x + 1.0: # local box: text and box scale together
 				o["clip"].append(l.text.left(12))
 		if not in_scroll and r.size.x >= 1.0 and (r.end.x > win.end.x + 1.0 or r.end.y > win.end.y + 1.0 or r.position.x < -1.0 or r.position.y < -1.0):
 			o["off"].append(nm)

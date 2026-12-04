@@ -5,9 +5,11 @@
 [ext_resource type="Script" path="res://scripts/ui/pic_box.gd" id="3_pic"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/card_body_steel.png" id="4_body"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/card_frame_mute.png" id="5_frame"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/coin.png" id="6_coin"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/badge_coin_steel.png" id="7_badge"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/glyph_steel.png" id="8_glyph"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/coin_s336t.png" id="6_coin"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/card_shadow.png" id="7_shadow"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/glyphol_steel.png" id="8_glyph"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/card_mask.png" id="9_mask"]
+[ext_resource type="Script" path="res://scripts/ui/price_coin.gd" id="10_pricecoin"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_up"]
 content_margin_left = 5.0
@@ -37,13 +39,49 @@ offset_left = 3.0
 offset_top = 2.0
 offset_right = -3.0
 offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="Body" type="Control" parent="Card"]
+[node name="Shadow" type="TextureRect" parent="Card"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -2.465
+offset_top = -1.465
+offset_right = 6.465
+offset_bottom = 7.683
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("7_shadow")
+expand_mode = 1
+
+[node name="ClipMask" type="TextureRect" parent="Card"]
+clip_children = 1
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_mask")
+expand_mode = 1
+
+[node name="Body" type="Control" parent="Card/ClipMask"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_right = -0.21
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("2_nine")
 texture = ExtResource("4_body")
 corner_scale = 0.1365
@@ -52,81 +90,55 @@ grow_top = -1.5
 grow_right = -1.5
 grow_bottom = -1.5
 
-[node name="Pic" type="Control" parent="Card"]
-layout_mode = 1
-anchor_left = 0.24
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 20.0
-offset_right = -4.96
-offset_bottom = -14.71
-script = ExtResource("3_pic")
-
-[node name="Frame" type="Control" parent="Card"]
+[node name="Pic" type="Control" parent="Card/ClipMask"]
+texture_filter = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("2_nine")
-texture = ExtResource("5_frame")
-corner_scale = 0.1365
-grow_left = -1.5
-grow_top = -1.5
-grow_right = -1.5
-grow_bottom = -1.5
+offset_left = 4.96
+offset_top = 5.975
+offset_right = -4.96
+offset_bottom = -16.025
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_pic")
 
-[node name="Badge2" type="TextureRect" parent="Card"]
+[node name="Frame" type="TextureRect" parent="Card"]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 1.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5_frame")
+expand_mode = 1
+
+[node name="Glyph2" type="TextureRect" parent="Card"]
 visible = false
 layout_mode = 0
-offset_left = 12.25
-offset_top = 5.72
-offset_right = 22.23
-offset_bottom = 15.7
-mouse_filter = 2
-texture = ExtResource("7_badge")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Glyph" type="TextureRect" parent="Card/Badge2"]
-self_modulate = Color(0.98, 0.965, 0.945, 1)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -3.69
-offset_top = -3.69
-offset_right = 3.69
-offset_bottom = 3.69
+offset_left = 2.79
+offset_top = 21.0
+offset_right = 14.544
+offset_bottom = 32.754
 mouse_filter = 2
 texture = ExtResource("8_glyph")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Badge" type="TextureRect" parent="Card"]
+[node name="Glyph" type="TextureRect" parent="Card"]
 layout_mode = 0
-offset_left = 5.0
-offset_top = 3.96
-offset_right = 16.74
-offset_bottom = 15.7
-mouse_filter = 2
-texture = ExtResource("7_badge")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Glyph" type="TextureRect" parent="Card/Badge"]
-self_modulate = Color(0.98, 0.965, 0.945, 1)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -4.35
-offset_top = -4.35
-offset_right = 4.35
-offset_bottom = 4.35
+offset_left = 2.79
+offset_top = 9.0
+offset_right = 14.544
+offset_bottom = 20.754
 mouse_filter = 2
 texture = ExtResource("8_glyph")
 expand_mode = 1
@@ -134,26 +146,32 @@ stretch_mode = 5
 
 [node name="Name" type="Label" parent="Card"]
 layout_mode = 1
-anchor_right = 1.0
-offset_left = 20.24
-offset_top = 0.64
-offset_right = -21.5
-offset_bottom = 16.64
-theme_type_variation = &"CardName"
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 5.06
+offset_top = -17.55
+offset_right = 68.0
+offset_bottom = 0.45
+grow_vertical = 0
+theme_type_variation = &"CardPrice"
+theme_override_font_sizes/font_size = 8
 text = "Name"
 vertical_alignment = 1
-clip_text = true
 
 [node name="Coin" type="TextureRect" parent="Card"]
 layout_mode = 1
-anchors_preset = 1
+anchors_preset = 3
 anchor_left = 1.0
+anchor_top = 1.0
 anchor_right = 1.0
-offset_left = -17.5
-offset_top = 3.96
-offset_right = -6.5
-offset_bottom = 15.7
+anchor_bottom = 1.0
+offset_left = -23.0
+offset_top = -11.25
+offset_right = -16.0
+offset_bottom = -4.95
 grow_horizontal = 0
+grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("6_coin")
 expand_mode = 1
@@ -161,28 +179,37 @@ stretch_mode = 5
 
 [node name="Price" type="Label" parent="Card"]
 layout_mode = 1
-anchors_preset = 1
+anchors_preset = 3
 anchor_left = 1.0
+anchor_top = 1.0
 anchor_right = 1.0
-offset_left = -22.55
-offset_top = 2.37
-offset_right = -2.55
-offset_bottom = 18.37
+anchor_bottom = 1.0
+offset_left = -21.0
+offset_top = -16.55
+offset_right = -8.5
+offset_bottom = -1.55
 grow_horizontal = 0
+grow_vertical = 0
 theme_type_variation = &"CardPrice"
 text = "1"
-horizontal_alignment = 1
+horizontal_alignment = 2
 vertical_alignment = 1
+script = ExtResource("10_pricecoin")
 
-[node name="Pills" type="VBoxContainer" parent="Card"]
+[node name="Chips" type="Control" parent="Card"]
 layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 8.5
-offset_top = 24.5
-offset_right = 34.5
-offset_bottom = -7.5
+offset_left = -0.9
+offset_top = -26.36
+offset_right = -0.9
+offset_bottom = -26.36
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 3
 
 [node name="Owned" type="ColorRect" parent="Card"]
 visible = false
@@ -196,6 +223,8 @@ offset_left = -9.0
 offset_top = -9.0
 offset_right = -5.0
 offset_bottom = -5.0
+grow_horizontal = 0
+grow_vertical = 0
 mouse_filter = 2
 color = Color(0.949, 0.757, 0.306, 1)
 

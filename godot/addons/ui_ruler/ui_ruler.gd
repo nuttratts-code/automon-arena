@@ -10,12 +10,10 @@ extends EditorPlugin
 
 const PREP := "res://scenes/prep_layout.tscn"
 const CARD := "res://scenes/shop_card.tscn"
-const PILL := "res://scenes/shop_pill.tscn"
 const TROW := "res://scenes/tribe_row.tscn"
 const TDIV := "res://scenes/tribe_divider.tscn"
 const KEYS := ["steel", "fire", "bolt", "wind", "spirit"]
 const RARS := ["mute", "r-unc", "r-rare", "r-epic", "r-legend"]
-const PILLS := [["hp", "120"], ["atk", "14"], ["multi", "×2"], ["burn", "3"]]
 
 const C_BOX := Color(0.35, 0.75, 1.0, 0.55)
 const C_LABEL := Color(0.45, 1.0, 0.5, 0.6)
@@ -202,16 +200,16 @@ func _sync_samples() -> void:
 	update_overlays()
 
 func _dress_card(card: Control, i: int) -> void:
+	# set 339e: the gui327 card (shop_card.tscn) — body in the clip mask, s332 frame, outlined glyphs; chips are code-built (game only)
 	var k: String = KEYS[i % KEYS.size()]
 	var rk: String = RARS[i % RARS.size()]
-	_set_tex(card.get_node_or_null("Card/Body"), "res://data/ui_shop/card_body_%s.png" % k)
+	_set_tex(card.get_node_or_null("Card/ClipMask/Body"), "res://data/ui_shop/card_body_%s.png" % k)
 	_set_tex(card.get_node_or_null("Card/Frame"), "res://data/ui_shop/card_frame_%s.png" % rk)
-	_set_tex(card.get_node_or_null("Card/Badge"), "res://data/ui_shop/badge_coin_%s.png" % k)
-	_set_tex(card.get_node_or_null("Card/Badge/Glyph"), "res://data/ui_shop/glyph_%s.png" % k)
-	var b2 := card.get_node_or_null("Card/Badge2")
-	if b2 != null:
-		b2.visible = i == 1
-	var pic := card.get_node_or_null("Card/Pic")
+	_set_tex(card.get_node_or_null("Card/Glyph"), "res://data/ui_shop/glyphol_%s.png" % k)
+	var g2 := card.get_node_or_null("Card/Glyph2")
+	if g2 != null:
+		g2.visible = i == 1
+	var pic := card.get_node_or_null("Card/ClipMask/Pic")
 	var ids := _unit_ids()
 	if pic != null and not ids.is_empty():
 		_set_tex(pic, "res://data/units/%s.png" % ids[i * 7 % ids.size()])
@@ -221,16 +219,6 @@ func _dress_card(card: Control, i: int) -> void:
 	var pr := card.get_node_or_null("Card/Price") as Label
 	if pr != null:
 		pr.text = str(i + 1)
-	var col := card.get_node_or_null("Card/Pills")
-	if col != null and col.get_child_count() == 0:
-		for j in 2 + i % 3:
-			var p: Control = (load(PILL) as PackedScene).instantiate()
-			p.custom_minimum_size.y = 13.0
-			_set_tex(p.get_node_or_null("Frame"), "res://data/ui_shop/pill_fr_%s_%s.png" % [PILLS[j][0], rk])
-			var l := p.get_node_or_null("Num") as Label
-			if l != null:
-				l.text = PILLS[j][1]
-			col.add_child(p)
 
 var _ids_cache: Array = []
 func _unit_ids() -> Array:
