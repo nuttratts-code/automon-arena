@@ -1,0 +1,63 @@
+{
+ "px_per_unit": 4.5,
+ "emblem": 20,
+ "emblem_cut": 4.5,
+ "row_h": 20,
+ "row_w": 76,
+ "row_plate_x": 13.0,
+ "pad_l": 3,
+ "gap": 7,
+ "divider_h": 4,
+ "count_box": 11,
+ "text_x": 25.5,
+ "after_box": 3,
+ "name_font": [
+  "Mitr-Medium",
+  7.4
+ ],
+ "steps_font": [
+  "Mitr-Medium",
+  6.2
+ ],
+ "count_font": [
+  "Mitr-SemiBold",
+  8.5
+ ],
+ "name_col_on": [
+  238,
+  234,
+  222
+ ],
+ "name_col_off": [
+  150,
+  154,
+  160
+ ],
+ "step_now": [
+  250,
+  248,
+  240
+ ],
+ "step_dim": [
+  128,
+  132,
+  138
+ ],
+ "step_sep": [
+  96,
+  100,
+  106
+ ],
+ "strip": {
+  "width": 13.0,
+  "top_shot_y": 300,
+  "pictures": "data/ui_shop/plate_d1_odds_{fill,border}.png",
+  "margin_px": 29,
+  "corner_scale": 0.22069,
+  "left_side": "off-screen (TL cut hidden), BR cut kept",
+  "pad": 7
+ },
+ "closed": "emblems only, no plate/text",
+ "open": "tap toggles; emblems stay put",
+ "hide_zero": true
+}

@@ -71,7 +71,7 @@ def emblem(key, lvl):
     im.paste(Image.new('RGBA', (w, w), lite + (200,)), (0, 0), hl)
     g = Image.open(os.path.join(D, 'ui_shop', 'glyphol_%s.png' % key)).convert('RGBA')
     gd = int(w * 0.70); g = g.resize((gd, gd), Image.LANCZOS)
-    if not lvl:
+    if False:   # r13 (owner B1): every tier keeps the original white glyph (off was greyed x0.62)
         a = g.split()[3]; g = ImageEnhance.Brightness(ImageOps.grayscale(g.convert('RGB'))).enhance(0.62).convert('RGBA'); g.putalpha(a)
     im.alpha_composite(g, ((w - gd) // 2, (w - gd) // 2))
     return im.resize((U(EMB), U(EMB)), Image.LANCZOS)
@@ -84,7 +84,7 @@ def row(key, name, n):
     w, h = U(ROW_W), U(ROW_H); k = 3
     im = Image.new('RGBA', (w * k, h * k)); dr = ImageDraw.Draw(im)
     x0 = U(PAD_L + EMB / 2) * k   # r9: plate starts behind the emblem centre, never in front of (left of) the emblem
-    dr.polygon([(x0, 0)] + cutpoly(w * k, h * k, U(4) * k)[1:4] + [(x0, h * k)], fill=(10, 12, 16, 150 if on else 110))   # BR cut only
+    dr.polygon([(x0, 0)] + cutpoly(w * k, h * k, U(4) * k)[1:4] + [(x0, h * k)], fill=(10, 12, 16, 105 if on else 75))   # BR cut only · r12 (owner A2): more see-through (was 150/110)
     im = im.resize((w, h), Image.LANCZOS); dr = ImageDraw.Draw(im)
     ey = (h - U(EMB)) // 2
     im.alpha_composite(emblem(key, lvl), (U(PAD_L), ey))
@@ -108,6 +108,15 @@ def row(key, name, n):
     for s, c in parts:
         dr.text((sx, sy), s, font=fs, fill=c, anchor='lt'); sx += dr.textlength(s, font=fs)
     return im
+
+# r12 (owner A1): rows only as wide as the widest content (name / steps line) + 3-unit pad + the 4-unit BR cut; one width for all rows
+def _content_end(name, n):
+    lvl = sum(1 for s in STEPS if n >= s); x = U(PAD_L + EMB + 2.5) + ((U(BOX) + U(3)) if lvl else 0)
+    d = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+    st = ' / '.join(str(v) for v in STEPS) if lvl else '%d / %d' % (n, STEPS[0])
+    return x + max(d.textlength(name, font=font(F_M, 7.4)), d.textlength(st, font=font(F_M, 6.2)))
+ROW_W = int(-(-max(_content_end(nm, n) for _, nm, n in TRIBES) / SS // 1)) + 3 + 4
+print('ROW_W', ROW_W)
 
 def divider(w):
     h = U(DIV); im = Image.new('RGBA', (w, h)); dr = ImageDraw.Draw(im)
@@ -148,9 +157,9 @@ def build(tag):
     small = col.resize((int(col.width * PX / SS), int(col.height * PX / SS)), Image.LANCZOS)
     shot.alpha_composite(small, (0, TOP))
     os.makedirs(OUT, exist_ok=True)
-    shot.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r11-%s-full.png' % tag))
+    shot.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r13-%s-full.png' % tag))
     z = shot.crop((0, 260, 480, 260 + 560)); z = z.resize((z.width * 2, z.height * 2), Image.LANCZOS)
-    z.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r11-%s-zoom.png' % tag))
+    z.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r13-%s-zoom.png' % tag))
 
 
 for t in ('closed', 'open'): build(t)
@@ -166,5 +175,33 @@ for r, (k, name, _) in enumerate(TRIBES):
     dr.text((20, 90 + r * cell + cell // 2), name, font=ft, fill=(220, 220, 220), anchor='lm')
     for lv in range(4):
         sheet.paste(emblem(k, lv), (lab + lv * cell + U(3), 90 + r * cell + U(3)), emblem(k, lv))
-sheet.save(os.path.join(OUT, 's339t-tribes-r11-emblems.png'))
+sheet.save(os.path.join(OUT, 's339t-tribes-r13-emblems.png'))
 print('ok')
+
+# ---- set 339c bake (owner OK r13): pieces for the real shop code, drawn size at SS = 4.5 px/unit ----
+BAKE = os.environ.get('BAKE')
+if BAKE:
+    import json
+    os.makedirs(BAKE, exist_ok=True)
+    for k, _, _ in TRIBES:
+        for lv in range(4):
+            emblem(k, lv).save(os.path.join(BAKE, 'tribe_emb_%s_%d.png' % (k, lv)))
+    x0u = PAD_L + EMB / 2
+    for tag, a in (('on', 105), ('off', 75)):     # row plate only (no emblem/text): starts behind the emblem centre, BR cut 4
+        w, h, k = U(ROW_W - x0u), U(ROW_H), 3
+        im = Image.new('RGBA', (w * k, h * k))
+        ImageDraw.Draw(im).polygon([(0, 0)] + cutpoly(w * k, h * k, U(4) * k)[1:4] + [(0, h * k)], fill=(10, 12, 16, a))
+        im.resize((w, h), Image.LANCZOS).save(os.path.join(BAKE, 'tribe_row_%s.png' % tag))
+    b = U(BOX); im = Image.new('RGBA', (b + 1, b + 1)); dr = ImageDraw.Draw(im)
+    dr.rectangle([0, 0, b, b], fill=(20, 22, 26, 235), outline=(90, 96, 104, 255), width=max(1, U(0.35)))
+    im.save(os.path.join(BAKE, 'tribe_count_box.png'))
+    divider(U(PAD_L + EMB / 2)).save(os.path.join(BAKE, 'tribe_divider.png'))
+    json.dump({'px_per_unit': SS, 'emblem': EMB, 'emblem_cut': CUT, 'row_h': ROW_H, 'row_w': ROW_W, 'row_plate_x': x0u,
+               'pad_l': PAD_L, 'gap': ROW_GAP, 'divider_h': DIV, 'count_box': BOX, 'text_x': PAD_L + EMB + 2.5, 'after_box': 3,
+               'name_font': ['Mitr-Medium', 7.4], 'steps_font': ['Mitr-Medium', 6.2], 'count_font': ['Mitr-SemiBold', 8.5],
+               'name_col_on': [238, 234, 222], 'name_col_off': [150, 154, 160], 'step_now': [250, 248, 240], 'step_dim': [128, 132, 138], 'step_sep': [96, 100, 106],
+               'strip': {'width': x0u, 'top_shot_y': 300, 'pictures': 'data/ui_shop/plate_d1_odds_{fill,border}.png', 'margin_px': 29,
+                         'corner_scale': 0.22069, 'left_side': 'off-screen (TL cut hidden), BR cut kept', 'pad': ROW_GAP},
+               'closed': 'emblems only, no plate/text', 'open': 'tap toggles; emblems stay put', 'hide_zero': True},
+              open(os.path.join(BAKE, 'spec.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('baked', len(os.listdir(BAKE)))
