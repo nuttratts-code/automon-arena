@@ -82,7 +82,8 @@ def row(key, name, n):
         im.alpha_composite(emblem(key, lvl), (U(PAD_L), (U(ROW_H) - U(EMB)) // 2)); return im
     w, h = U(ROW_W), U(ROW_H); k = 3
     im = Image.new('RGBA', (w * k, h * k)); dr = ImageDraw.Draw(im)
-    dr.polygon(cutpoly(w * k, h * k, U(4) * k)[1:] + [(0, 0)], fill=(10, 12, 16, 150 if on else 110))   # BR cut only, flush left
+    x0 = U(PAD_L + EMB / 2) * k   # r9: plate starts behind the emblem centre, never in front of (left of) the emblem
+    dr.polygon([(x0, 0)] + cutpoly(w * k, h * k, U(4) * k)[1:4] + [(x0, h * k)], fill=(10, 12, 16, 150 if on else 110))   # BR cut only
     im = im.resize((w, h), Image.LANCZOS); dr = ImageDraw.Draw(im)
     ey = (h - U(EMB)) // 2
     im.alpha_composite(emblem(key, lvl), (U(PAD_L), ey))
@@ -109,9 +110,9 @@ def row(key, name, n):
 
 def divider(w):
     h = U(DIV); im = Image.new('RGBA', (w, h)); dr = ImageDraw.Draw(im)
-    cx = U(PAD_L + EMB / 2); cy = h // 2; r = U(2)
-    if not COMPACT: dr.line([(U(PAD_L + 1), cy), (U(ROW_W - 8), cy)], fill=(201, 164, 92, 110), width=max(1, U(0.35)))
-    dr.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=(201, 164, 92, 255), outline=(40, 30, 10, 255))
+    # r9: diamond removed; line only, kept inside the base strip (x 0 .. strip inner edge), both states
+    cy = h // 2
+    dr.line([(0, cy), (U(PAD_L + EMB / 2) - U(1.6), cy)], fill=(214, 178, 100, 235), width=max(2, U(0.7)))
     return im
 
 def build(tag):
@@ -145,9 +146,9 @@ def build(tag):
     small = col.resize((int(col.width * PX / SS), int(col.height * PX / SS)), Image.LANCZOS)
     shot.alpha_composite(small, (0, TOP))
     os.makedirs(OUT, exist_ok=True)
-    shot.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r8-%s-full.png' % tag))
+    shot.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r9-%s-full.png' % tag))
     z = shot.crop((0, 260, 480, 260 + 560)); z = z.resize((z.width * 2, z.height * 2), Image.LANCZOS)
-    z.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r8-%s-zoom.png' % tag))
+    z.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r9-%s-zoom.png' % tag))
 
 
 for t in ('closed', 'open'): build(t)
@@ -163,5 +164,5 @@ for r, (k, name, _) in enumerate(TRIBES):
     dr.text((20, 90 + r * cell + cell // 2), name, font=ft, fill=(220, 220, 220), anchor='lm')
     for lv in range(4):
         sheet.paste(emblem(k, lv), (lab + lv * cell + U(3), 90 + r * cell + U(3)), emblem(k, lv))
-sheet.save(os.path.join(OUT, 's339t-tribes-r8-emblems.png'))
+sheet.save(os.path.join(OUT, 's339t-tribes-r9-emblems.png'))
 print('ok')
