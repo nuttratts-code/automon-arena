@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://data/ui_shop/tribe_divider.png" id="1_kdrf8"]
+
+[node name="TribeDivider" type="TextureRect" unique_id=1302768613]
+texture_filter = 4
+custom_minimum_size = Vector2(12.89, 4)
+size_flags_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("1_kdrf8")
+expand_mode = 1

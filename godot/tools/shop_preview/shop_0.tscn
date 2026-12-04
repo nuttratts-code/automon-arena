@@ -1,0 +1,357 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/slot_cell.gd" id="1_nbtss"]
+[ext_resource type="Script" path="res://scripts/ui/shop_card.gd" id="2_opw8y"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/card_shadow.png" id="3_gux5y"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/card_mask.png" id="4_rywv0"]
+[ext_resource type="Script" path="res://scripts/ui/nine_frame.gd" id="5_ptuqy"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/card_body_wind.png" id="6_77fq8"]
+[ext_resource type="Script" path="res://scripts/ui/pic_box.gd" id="7_xdr6k"]
+[ext_resource type="Texture2D" path="res://data/units/WY-2.png" id="8_4wp5o"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/card_frame_mute.png" id="9_dfmim"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/glyphol_steel.png" id="10_dg63p"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/glyphol_wind.png" id="11_h3j82"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/coin_s336t.png" id="12_gntjv"]
+[ext_resource type="Script" path="res://scripts/ui/price_coin.gd" id="13_m23rj"]
+[ext_resource type="Script" path="res://scripts/ui/px_plate.gd" id="14_m7c1r"]
+[ext_resource type="Texture2D" path="res://data/ui_icons/px12s_hp.png" id="15_fkdjx"]
+[ext_resource type="Script" path="res://scripts/ui/px_num.gd" id="16_il3ye"]
+[ext_resource type="Texture2D" path="res://data/ui_icons/px12s_atk.png" id="17_u6ary"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k50da"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0, 0, 0, 0)
+border_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_up"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.941, 0.784, 0.376, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="s_0" type="PanelContainer" unique_id=1484686963]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_k50da")
+script = ExtResource("1_nbtss")
+
+[node name="ShopCard" type="Control" parent="." unique_id=1339348537]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_opw8y")
+
+[node name="Card" type="Control" parent="ShopCard" unique_id=1317991526]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 2.0
+offset_right = -3.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+metadata/s339 = [3.0, 2.0, -3.0, -2.0]
+
+[node name="Shadow" type="TextureRect" parent="ShopCard/Card" unique_id=869540143]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -2.465
+offset_top = -1.465
+offset_right = 6.465
+offset_bottom = 7.683
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_gux5y")
+expand_mode = 1
+
+[node name="ClipMask" type="TextureRect" parent="ShopCard/Card" unique_id=886836590]
+clip_children = 1
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_rywv0")
+expand_mode = 1
+
+[node name="Body" type="Control" parent="ShopCard/Card/ClipMask" unique_id=379600963]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_right = -0.21
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_ptuqy")
+texture = ExtResource("6_77fq8")
+corner_scale = 0.1365
+grow_left = -1.5
+grow_top = -1.5
+grow_right = -1.5
+grow_bottom = -1.5
+
+[node name="Pic" type="Control" parent="ShopCard/Card/ClipMask" unique_id=1899412844]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.96
+offset_top = 5.975
+offset_right = -4.96
+offset_bottom = -16.025
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_xdr6k")
+texture = ExtResource("8_4wp5o")
+
+[node name="Frame" type="TextureRect" parent="ShopCard/Card" unique_id=310389748]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 1.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_dfmim")
+expand_mode = 1
+
+[node name="Glyph2" type="TextureRect" parent="ShopCard/Card" unique_id=1355890543]
+visible = false
+layout_mode = 0
+offset_left = 2.79
+offset_top = 21.0
+offset_right = 14.544
+offset_bottom = 32.754
+mouse_filter = 2
+texture = ExtResource("10_dg63p")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Glyph" type="TextureRect" parent="ShopCard/Card" unique_id=2132115660]
+layout_mode = 0
+offset_left = 2.79
+offset_top = 9.0
+offset_right = 14.544
+offset_bottom = 20.754
+mouse_filter = 2
+texture = ExtResource("11_h3j82")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="ShopCard/Card" unique_id=2008745699]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 5.06
+offset_top = -17.55
+offset_right = 68.0
+offset_bottom = 0.45
+grow_vertical = 0
+theme_type_variation = &"CardPrice"
+theme_override_font_sizes/font_size = 8
+text = "Pangofan"
+vertical_alignment = 1
+metadata/fs0 = 8
+
+[node name="Coin" type="TextureRect" parent="ShopCard/Card" unique_id=1901792137]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -23.0
+offset_top = -11.25
+offset_right = -16.0
+offset_bottom = -4.949997
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("12_gntjv")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Price" type="Label" parent="ShopCard/Card" unique_id=1411164948]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -21.0
+offset_top = -16.55
+offset_right = -8.5
+offset_bottom = -1.55
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"CardPrice"
+text = "3"
+horizontal_alignment = 2
+vertical_alignment = 1
+script = ExtResource("13_m23rj")
+
+[node name="Chips" type="Control" parent="ShopCard/Card" unique_id=1928434921]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -0.9
+offset_top = -26.36
+offset_right = -0.9
+offset_bottom = -26.36
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Chip_hp" type="Control" parent="ShopCard/Card/Chips" unique_id=659196500]
+anchors_preset = 0
+offset_left = -23.956
+offset_right = 4.068001
+offset_bottom = 9.555
+mouse_filter = 2
+
+[node name="Plate" type="Control" parent="ShopCard/Card/Chips/Chip_hp" unique_id=510738766]
+anchors_preset = 0
+offset_right = 28.024
+offset_bottom = 9.555
+mouse_filter = 2
+script = ExtResource("14_m7c1r")
+color = Color(0.32941177, 0.76862746, 0.38431373, 1)
+shadow = false
+
+[node name="Icon" type="TextureRect" parent="ShopCard/Card/Chips/Chip_hp" unique_id=928590724]
+texture_filter = 1
+layout_mode = 0
+offset_left = 1.808
+offset_right = 11.363
+offset_bottom = 9.555
+mouse_filter = 2
+texture = ExtResource("15_fkdjx")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Num" type="Control" parent="ShopCard/Card/Chips/Chip_hp" unique_id=614488684]
+custom_minimum_size = Vector2(14.7, 8.085)
+anchors_preset = 0
+offset_left = 11.888
+offset_top = 1.269
+offset_right = 26.588
+offset_bottom = 9.354
+mouse_filter = 2
+script = ExtResource("16_il3ye")
+text = "100"
+dot = 0.735
+shade = 1
+light = Color(1, 1, 1, 1)
+dark = Color(0.7, 0.74, 0.8, 1)
+
+[node name="Chip_atk" type="Control" parent="ShopCard/Card/Chips" unique_id=121072533]
+anchors_preset = 0
+offset_left = 4.9720006
+offset_right = 23.956
+offset_bottom = 9.555
+mouse_filter = 2
+
+[node name="Plate" type="Control" parent="ShopCard/Card/Chips/Chip_atk" unique_id=360783030]
+anchors_preset = 0
+offset_right = 18.984
+offset_bottom = 9.555
+mouse_filter = 2
+script = ExtResource("14_m7c1r")
+color = Color(0.9098039, 0.2901961, 0.3137255, 1)
+shadow = false
+
+[node name="Icon" type="TextureRect" parent="ShopCard/Card/Chips/Chip_atk" unique_id=1496846369]
+texture_filter = 1
+layout_mode = 0
+offset_left = 1.808
+offset_right = 11.363
+offset_bottom = 9.555
+mouse_filter = 2
+texture = ExtResource("17_u6ary")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Num" type="Control" parent="ShopCard/Card/Chips/Chip_atk" unique_id=696014293]
+custom_minimum_size = Vector2(5.88, 8.085)
+anchors_preset = 0
+offset_left = 11.888
+offset_top = 1.269
+offset_right = 17.768
+offset_bottom = 9.354
+mouse_filter = 2
+script = ExtResource("16_il3ye")
+text = "2"
+dot = 0.735
+shade = 1
+light = Color(1, 1, 1, 1)
+dark = Color(0.7, 0.74, 0.8, 1)
+
+[node name="Owned" type="ColorRect" parent="ShopCard/Card" unique_id=186001164]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -9.0
+offset_top = -9.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.949, 0.757, 0.306, 1)
+
+[node name="UpStar" type="Label" parent="ShopCard/Card" unique_id=1561445643]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -24.0
+offset_top = -8.0
+offset_right = 24.0
+offset_bottom = 8.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.11, 0.09, 0.05, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_up")
+horizontal_alignment = 1
+vertical_alignment = 1

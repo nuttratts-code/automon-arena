@@ -29,6 +29,7 @@
 [ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_fill.png" id="44_odf"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_border.png" id="45_odb"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_info_border.png" id="43_inb"]
+[ext_resource type="Script" path="res://scripts/ui/editor_preview.gd" id="90_edprev"]
 
 [node name="Layout" type="Control"]
 layout_mode = 3
@@ -873,3 +874,6 @@ text = "เริ่มสู้"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="EditorPreview" type="Node" parent="."]
+script = ExtResource("90_edprev")

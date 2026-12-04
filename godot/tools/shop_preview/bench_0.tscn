@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/slot_cell.gd" id="1_q2v6a"]
+[ext_resource type="Script" path="res://scripts/ui/nine_frame.gd" id="2_mtqvl"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_socket_fill.png" id="3_fpryi"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_socket_border.png" id="4_6l42m"]
+[ext_resource type="Script" path="res://scripts/ui/pic_box.gd" id="5_s6274"]
+[ext_resource type="Texture2D" path="res://data/units/WN-6.png" id="6_5qu4b"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_te2nq"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0, 0, 0, 0)
+border_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+corner_detail = 1
+anti_aliasing = false
+
+[node name="n_0" type="PanelContainer" unique_id=352681729]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_te2nq")
+script = ExtResource("1_q2v6a")
+
+[node name="BenchSocket" type="Control" parent="." unique_id=1851593645]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="FrameFill" type="Control" parent="BenchSocket" unique_id=2042227843]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_mtqvl")
+texture = ExtResource("3_fpryi")
+margin_px = 46.0
+corner_scale = 0.222222
+grow_left = -0.79
+grow_top = -0.79
+grow_right = -0.79
+grow_bottom = -0.79
+
+[node name="Frame" type="Control" parent="BenchSocket" unique_id=543544013]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_mtqvl")
+texture = ExtResource("4_6l42m")
+margin_px = 46.0
+corner_scale = 0.222222
+grow_left = -0.79
+grow_top = -0.79
+grow_right = -0.79
+grow_bottom = -0.79
+
+[node name="PlusH" type="ColorRect" parent="BenchSocket" unique_id=241105653]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -5.67
+offset_top = -0.7
+offset_right = 5.67
+offset_bottom = 0.7
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.557, 0.549, 0.502, 1)
+
+[node name="PlusV" type="ColorRect" parent="BenchSocket" unique_id=1000856369]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -0.7
+offset_top = -5.67
+offset_right = 0.7
+offset_bottom = 5.67
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.557, 0.549, 0.502, 1)
+
+[node name="Pic" type="Control" parent="BenchSocket" unique_id=88656274]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 5.0
+offset_right = -6.0
+offset_bottom = -13.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_s6274")
+texture = ExtResource("6_5qu4b")
+
+[node name="Level" type="HBoxContainer" parent="BenchSocket" unique_id=147244359]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -13.0
+offset_right = -4.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+alignment = 1
+
+[node name="StarText" type="Label" parent="BenchSocket/Level" unique_id=848230426]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "★"
+
+[node name="_Control_132" type="Control" parent="." unique_id=1304574892]
+layout_mode = 2
+mouse_filter = 2

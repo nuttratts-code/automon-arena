@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://data/ui_shop/tribe_row_off.png" id="1_3n8hr"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/tribe_emb_fire_0.png" id="2_8ujbj"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/tribe_count_box.png" id="3_v6im0"]
+[ext_resource type="FontFile" path="res://data/fonts/Mitr-SemiBold.ttf" id="4_mrgnj"]
+[ext_resource type="FontFile" path="res://data/fonts/Mitr-Medium.ttf" id="5_sef8w"]
+
+[node name="R_เพลิงเผา" type="Control" unique_id=1447443946]
+custom_minimum_size = Vector2(23, 20)
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+mouse_default_cursor_shape = 2
+
+[node name="Plate" type="TextureRect" parent="." unique_id=322826265]
+visible = false
+texture_filter = 4
+layout_mode = 0
+offset_left = 13.0
+offset_right = 76.0
+offset_bottom = 20.0
+mouse_filter = 2
+texture = ExtResource("1_3n8hr")
+expand_mode = 1
+
+[node name="Emblem" type="TextureRect" parent="." unique_id=1401586387]
+texture_filter = 4
+layout_mode = 0
+offset_left = 3.0
+offset_right = 23.0
+offset_bottom = 20.0
+mouse_filter = 2
+texture = ExtResource("2_8ujbj")
+expand_mode = 1
+
+[node name="Box" type="TextureRect" parent="." unique_id=633815562]
+visible = false
+texture_filter = 4
+layout_mode = 0
+offset_left = 25.5
+offset_top = 4.33
+offset_right = 36.83
+offset_bottom = 15.67
+mouse_filter = 2
+texture = ExtResource("3_v6im0")
+expand_mode = 1
+
+[node name="Count" type="Label" parent="Box" unique_id=1003591169]
+layout_mode = 0
+offset_right = 22.67
+offset_bottom = 22.67
+scale = Vector2(0.5, 0.5)
+theme_override_colors/font_color = Color(0.98, 0.973, 0.941, 1)
+theme_override_fonts/font = ExtResource("4_mrgnj")
+theme_override_font_sizes/font_size = 17
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="." unique_id=922568649]
+visible = false
+layout_mode = 0
+offset_left = 25.5
+offset_top = 0.4
+offset_right = 113.5
+offset_bottom = 20.0
+scale = Vector2(0.5, 0.5)
+theme_override_colors/font_color = Color(0.5882353, 0.6039216, 0.627451, 1)
+theme_override_fonts/font = ExtResource("5_sef8w")
+theme_override_font_sizes/font_size = 15
+text = "เพลิงเผา"
+
+[node name="Steps" type="RichTextLabel" parent="." unique_id=909398204]
+visible = false
+layout_mode = 0
+offset_left = 25.5
+offset_top = 8.04
+offset_right = 113.5
+offset_bottom = 28.04
+scale = Vector2(0.5, 0.5)
+mouse_filter = 2
+theme_override_fonts/normal_font = ExtResource("5_sef8w")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "[color=#969aa0]1 / 2[/color]"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
