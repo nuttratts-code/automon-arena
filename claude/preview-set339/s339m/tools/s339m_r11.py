@@ -43,6 +43,12 @@ def hover(lift, push, h=2, n=6):
     return msg, im.convert('RGB')
 
 R11 = [hover(24, False), hover(24, True), hover(90, False), hover(90, True)]
+if os.environ.get('R11B'):
+    R = [hover(0, False, h) for h in (1, 2, 4)]
+    for h, (m, im) in zip((1, 2, 4), R): im.save(f'{OUT}/s339m-R11b-h{h + 1}-full.png')
+    sheet([(f'ใบที่ชี้ = ใบ {h + 1} · ไม่ยก · ทุกใบอยู่ที่เดิม · ใบที่ชี้ขึ้นมาอยู่บนสุด', im) for h, (m, im) in zip((1, 2, 4), R)],
+          'set 339m รอบ 11b · ใบที่เมาส์ชี้ไม่ยก อยู่ที่เดิม แค่ขึ้นมาบนสุด (เห็นราคาเต็ม)', f'{OUT}/s339m-R11b-hover-flat.png')
+    print('r11b ok'); sys.exit()
 for t, (m, im) in zip(['L24-stay', 'L24-push', 'L90-stay', 'L90-push'], R11): im.save(f'{OUT}/s339m-R11-{t}-full.png')
 sheet(R11, 'set 339m รอบ 11 · มือการ์ด 6 ใบ · ใบที่เมาส์ชี้ยกขึ้นเห็นเต็มใบ (ใบ 3) · ยก 24 / 90 px · ใบข้างๆ อยู่ที่เดิม / ขยับหลบ', f'{OUT}/s339m-R11-hover.png')
 print('r11 ok')
