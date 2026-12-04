@@ -26,8 +26,8 @@
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_tray_fill.png" id="40_trf"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_tray_border.png" id="41_trb"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_info_fill.png" id="42_inf"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_fill.png" id="44_odf"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_border.png" id="45_odb"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/tribe_strip_fill.png" id="44_odf"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/tribe_strip_border.png" id="45_odb"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_info_border.png" id="43_inb"]
 [ext_resource type="Script" path="res://scripts/ui/editor_preview.gd" id="90_edprev"]
 
@@ -623,7 +623,7 @@ margin_px = 29.0
 corner_scale = 0.22069
 tint = Color(1, 1, 1, 1)
 metadata/off_ok = true
-metadata/note = "set 339j (owner): border cut from the shop Lv frame (OddsTag) and placed again — same picture, corner and line"
+metadata/note = "set 339j: 64-px cut of the Lv frame picture (32 left + 32 right) — the full 1128-px picture squeezed into this narrow strip used a tiny mipmap in the middle column and lost the gold line"
 
 [node name="Strip" type="Control" parent="Field/TribeRow"]
 texture_filter = 4
@@ -638,7 +638,7 @@ margin_px = 29.0
 corner_scale = 0.22069
 tint = Color(1, 1, 1, 1)
 metadata/off_ok = true
-metadata/note = "set 339j (owner): border cut from the shop Lv frame (OddsTag) and placed again — same picture, corner and line"
+metadata/note = "set 339j: 64-px cut of the Lv frame picture (32 left + 32 right) — the full 1128-px picture squeezed into this narrow strip used a tiny mipmap in the middle column and lost the gold line"
 
 [node name="TribeChips" type="GridContainer" parent="Field/TribeRow"]
 layout_mode = 0
