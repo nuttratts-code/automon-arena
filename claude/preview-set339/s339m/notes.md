@@ -1,0 +1,23 @@
+# set 339m — bench tray (prep screen) · sample loop OPEN (PIL mocks only, no Godot code)
+
+Source shot: r38port/out/s339j4/1708x960-dark-prep-slots5.png (1708×960, dark) + E4 round box pasted from s339l. Units cut from r38port/out/s339f/1920x1061-prep-bought.png (real game = hub settings applied).
+
+## Measured (1708×960, as now)
+- Tray x 528..1233, y 768..940 (centre x 880; screen/shop plate centre 854–855). Gaps: round box 131 · Fight 136 (Fight x 1369..1682, y 800..936).
+- Sockets 116×122 (gold rim 555+134i .. 670+134i, y 793..914), 19 px between rims, tray margin 23–25.
+- Art pixel: shop card 4 px · bench now 2.7 px (1920 shot 3 px × 960/1061) → shop size = ×1.47.
+
+## Rounds
+1. A0/V1/V1b/V2/V2b/V3/V5 at keep (x 880) and centre (x 854) → s339m-sheet1-keep.png / -centre.png. All: "+" brighter (236,238,240) + smooth 1 px black outline (E4 4× method). Owner: V5 (single gold tray frame, black-rim sockets).
+2. V5 with 2 bought units, filled-socket rim black vs gold, keep x 880 → s339m-sheet2-V5-units.png. Owner: units must be shop size.
+3. Shop size (3-px art blocks → 4-px, crisp): A overflow · B sockets+tray ×1.35 (9-slice mock, tray x 420..1336 y 725..941, side gaps 34/33 = centred between round-box ink end 386 and Fight 1369) · C clipped → s339m-sheet3-shopsize.png. Owner: **B**, black rims only.
+4. B + stat chips + tribe emblem placed as on the shop card (emblem top-left +7, chips bottom-centre 8 px up, sprite feet 9 px into the chips, star top-right +9; chips/emblem cut from shop cards 1–2, emblem = white glyph + 1 px black) · 5 slots ×1.35 vs 6 slots ×1.10 (socket 132×139, tray x 422..1334 y 756..941, gaps 36/35) → s339m-sheet4-B-5vs6.png. **Waiting for the owner's look.**
+
+## Open / to ask next chat
+- Bench 6 = ค่าเสนอ set 302 (shop-merge-rules S-7 line 55), NOT in the game: 6 slots needs its own balance-import set (HARD RULE 6) before ทำจริง.
+- 6 slots at shop-size units: Pangofan (140 px) is wider than the ×1.10 socket inner → sticks out a little.
+- B at ทำจริง: check the m338 socket/tray pieces 9-slice as cleanly as the mock (mock stretches the shot crop).
+- Mock-only artefacts: floor under the old tray = mirrored stone.
+
+Rebuild (scripts in tools/, E4 base from s339l): `RECOLOR=1 NODIVOL=1 DIVBLACK=1 python -I ../s339l/tools/s339l_e.py <shot> <out>` → `python -I tools/s339m_bench.py <shot> <out>/s339l-E4.png <out>` (r1) → `s339m_units.py … <1920 prep-bought>` (r2) → `s339m_big.py …` (r3) → `s339m_b6.py …` (r4). Scripts chain by exec and must sit in one folder.
+critique: skipped (owner-driven part rounds) · tells: not counted.
