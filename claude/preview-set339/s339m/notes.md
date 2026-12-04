@@ -23,3 +23,5 @@ Source shot: r38port/out/s339j4/1708x960-dark-prep-slots5.png (1708×960, dark) 
 
 Rebuild (scripts in tools/, E4 base from s339l): `RECOLOR=1 NODIVOL=1 DIVBLACK=1 python -I ../s339l/tools/s339l_e.py <shot> <out>` → `python -I tools/s339m_bench.py <shot> <out>/s339l-E4.png <out>` (r1) → `s339m_units.py … <1920 prep-bought>` (r2) → `s339m_big.py …` (r3) → `s339m_b6.py …` (r4) → `s339m_r5.py …` (r5). Scripts chain by exec and must sit in one folder.
 critique: skipped (owner-driven part rounds) · tells: not counted.
+
+5b. Full screen with board units (real shot r38port/out/s339f/1920x1061-prep-late.png, bench mock scaled by height 1061/960, round box + Fight hidden) → s339m-R5a-board-full.png / s339m-R5b-board-full.png. In (a) the tray top (y ≈ 805 of 1061) sits right under the front-row feet (≈ 785).

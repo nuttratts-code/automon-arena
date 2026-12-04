@@ -42,3 +42,18 @@ dr.text((16, 14), 'set 339m รอบ 5 · ม้านั่ง 6 ช่อง 
 for i, (n, im) in enumerate(rows):
     y = 60 + rh * i; dr.text((16, y + 8), n, font=font, fill=(235, 235, 235)); sheet.paste(im.crop((0, H - 320, W, H)), (0, y + 44))
 sheet.save(f'{OUT}/s339m-sheet5-6slots-full.png'); print('ok')
+
+# round 5b: full screen with units on the board — real game shot 1920x1061 prep-late, bench mock scaled by height (1061/960)
+LATE = 'D:/GitHub/automon-scratch/r38port/out/s339f/1920x1061-prep-late.png'
+if os.path.exists(LATE):
+    for tag, sw, sh, gap in [('a', 194, 168, 12), ('b', 162, 170, 14)]:
+        im, tx0, tw, ty0, th = bench6(sw, sh, gap)
+        L = Image.open(LATE).convert('RGB'); LW, LH = L.size; k = LH / H
+        def hide(box):
+            x0, y0, x1, y1 = box; h = y1 - y0
+            L.paste(L.crop((x0, y0 - h, x1, y0)).transpose(Image.FLIP_TOP_BOTTOM), (x0, y0))
+        hide((0, 930, 560, LH)); hide((1500, 880, LW, LH))
+        tray = im.crop((tx0, ty0, tx0 + tw, ty0 + th)).resize((round(tw * k), round(th * k)), Image.LANCZOS)
+        L.paste(tray, (round(LW / 2 - tray.width / 2), round(LH - (H - ty0) * k)))
+        L.save(f'{OUT}/s339m-R5{tag}-board-full.png')
+    print('full ok')
