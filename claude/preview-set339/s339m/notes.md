@@ -35,3 +35,6 @@ critique: skipped (owner-driven part rounds) · tells: not counted.
 
 8. Owner liked N3 (card hand) → "many card variants". Owner: keep the name + price bar (that spot will show the SELL price later). Layouts on spacing b, shop card ×0.78 (L5 ×0.6), card 1 raised 22 px = picked: L1 straight · L2 shallow arc · L3 tilted fan 3.2°/card (BICUBIC rotate = slight blur) · L4 overlapping (step 0.66 card, ×0.9) · L5 mini ×0.6. Empty slots on L1: E1 dark card + "+" · E2 very faint card shadow · E3 no empty slots, text "ม้านั่ง 2/6". Files s339m-R8-layouts.png, s339m-R8-empty.png, s339m-R8-*-full.png. **Waiting for the owner's pick.**
 - Rebuild r8: same args as r7 → `python -I tools/s339m_r8.py …`.
+
+9. Owner: "same size as the shop" (cards ×1.0 = 219×188 native, was ×0.78), all layouts L1–L4 (A1), "many spacings", empty = E3 (no empty slots, "ม้านั่ง 2/6" right of the last card). Spacing (1708 px): S1 shop pitch 205 (row 1354 native) · S2 190 · S3 b 176 (edge overlap) · S4 160 (big overlap); L2 arc / L3 fan at S1 + S3; L4 overlap 0.66 / 0.80 card. Files s339m-R9-spacing.png (L1 S1–S4), s339m-R9-layouts.png (L2/L3/L4), s339m-R9-*-full.png. **Waiting for the owner's pick.**
+- Rebuild r9: same args as r7 → `python -I tools/s339m_r9.py …`.
