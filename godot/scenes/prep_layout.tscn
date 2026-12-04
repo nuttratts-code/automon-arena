@@ -6,14 +6,12 @@
 [ext_resource type="Texture2D" path="res://data/ui_shop/plate.png" id="4_plate"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/btn_reroll.png" id="5_reroll"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/btn_lock.png" id="6_lock"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/bench_tray.png" id="7_tray"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/bench_socket.png" id="8_socket"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/fight_btn.png" id="9_fight"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/coin.png" id="10_coin"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/icon_reroll.png" id="11_ireroll"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/icon_lock_open.png" id="12_ilock"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/icon_trophy.png" id="13_trophy"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/icon_heart.png" id="14_heart"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/icon_trophy_s336t.png" id="13_trophy"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/icon_heart_s336t.png" id="14_heart"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_shop_fill.png" id="20_spf"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_shop_border.png" id="21_spb"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_fill.png" id="22_sof"]
@@ -25,6 +23,10 @@
 [ext_resource type="Texture2D" path="res://data/ui_shop/coin_s336t.png" id="28_coin2"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/icon_reroll_s336t.png" id="29_irr2"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/icon_lock_open_s336t.png" id="30_ilk2"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_tray_fill.png" id="40_trf"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_tray_border.png" id="41_trb"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_info_fill.png" id="42_inf"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_info_border.png" id="43_inb"]
 
 [node name="Layout" type="Control"]
 layout_mode = 3
@@ -624,7 +626,8 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="BenchTray" type="Control" parent="Tray"]
+[node name="BenchTrayFill" type="Control" parent="Tray"]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -633,10 +636,33 @@ offset_left = -153.23
 offset_top = 64.09
 offset_right = 179.43
 offset_bottom = 130.09
+grow_horizontal = 2
+mouse_filter = 2
 script = ExtResource("2_nine")
-texture = ExtResource("7_tray")
-margin_px = 64.0
-corner_scale = 0.139
+texture = ExtResource("40_trf")
+margin_px = 43.0
+corner_scale = 0.222222
+grow_left = 9.81
+grow_top = 10.0
+grow_right = 10.18
+grow_bottom = 10.11
+
+[node name="BenchTray" type="Control" parent="Tray"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -153.23
+offset_top = 64.09
+offset_right = 179.43
+offset_bottom = 130.09
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("41_trb")
+margin_px = 43.0
+corner_scale = 0.222222
 grow_left = 9.81
 grow_top = 10.0
 grow_right = 10.18
@@ -647,9 +673,9 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -153.23
+offset_left = -152.5
 offset_top = 64.09
-offset_right = 179.43
+offset_right = 178.7
 offset_bottom = 130.09
 theme_override_constants/separation = 4
 
@@ -662,12 +688,27 @@ offset_bottom = 133.25
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="Frame" type="Control" parent="Tray/Info"]
+[node name="FrameFill" type="Control" parent="Tray/Info"]
+texture_filter = 4
 layout_mode = 2
+mouse_filter = 2
 script = ExtResource("2_nine")
-texture = ExtResource("8_socket")
-margin_px = 34.0
-corner_scale = 0.24
+texture = ExtResource("42_inf")
+margin_px = 46.0
+corner_scale = 0.222222
+grow_left = 9.4
+grow_top = 6.65
+grow_right = 6.0
+grow_bottom = 7.35
+
+[node name="Frame" type="Control" parent="Tray/Info"]
+texture_filter = 4
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("43_inb")
+margin_px = 46.0
+corner_scale = 0.222222
 grow_left = 9.4
 grow_top = 6.65
 grow_right = 6.0

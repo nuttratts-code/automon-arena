@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/ui/nine_frame.gd" id="1_nine"]
 [ext_resource type="Script" path="res://scripts/ui/pic_box.gd" id="2_pic"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/bench_socket.png" id="3_socket"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_socket_fill.png" id="3_sockf"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/m338_socket_border.png" id="4_sockb"]
 
 [node name="BenchSocket" type="Control"]
 layout_mode = 3
@@ -13,15 +14,37 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Frame" type="Control" parent="."]
+[node name="FrameFill" type="Control" parent="."]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_nine")
-texture = ExtResource("3_socket")
-margin_px = 34.0
-corner_scale = 0.24
+texture = ExtResource("3_sockf")
+margin_px = 46.0
+corner_scale = 0.222222
+grow_left = -0.79
+grow_top = -0.79
+grow_right = -0.79
+grow_bottom = -0.79
+
+[node name="Frame" type="Control" parent="."]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_nine")
+texture = ExtResource("4_sockb")
+margin_px = 46.0
+corner_scale = 0.222222
 grow_left = -0.79
 grow_top = -0.79
 grow_right = -0.79
