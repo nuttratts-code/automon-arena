@@ -15,6 +15,7 @@ const Cell := preload("res://scripts/ui/slot_cell.gd")
 const Card := preload("res://scripts/ui/unit_card.gd")
 const ARENA := preload("res://scripts/ui/arena.gd")
 const ST3D := preload("res://scripts/ui/stage3d.gd")
+const SHOP_CARD_GD := preload("res://scripts/ui/shop_card.gd") # set 339h: make_chip / chip_list for the board unit chips
 const SHOP_CARD := preload("res://scenes/shop_card.tscn") # set 323: shop card (frames, picture, coins, pills) — layout lives in the scene
 const SOCKET := preload("res://scenes/bench_socket.tscn") # set 323: bench socket
 const TRIBE_ROW := preload("res://scenes/tribe_row.tscn") # set 323: one row of the tribe column
@@ -52,6 +53,7 @@ var btn_replay: Button
 var msg_bar: PanelContainer
 var msg_label: Label
 var board_grid: Control # set 206: plain holder, cells placed by place_cells()
+var unit_chips: Control # set 339h (owner D1): stat chips under the feet of the board units (sample p3 UnitChips, set 335)
 var col_labels: Array = []
 var tribe_btn: Button # set 212 (notes 2/11): row of round tribe chips (shape + count/next step) at the field's top-left; tap = tribe popup
 var tribe_chips: GridContainer # set 323: one column of tribe rows (scenes/tribe_row.tscn)
@@ -204,6 +206,10 @@ func _bind(lay: Control) -> void:
 	tray_hold = _part(lay, "Tray", "Control")
 	field = _part(lay, "Field", "Control")
 	board_grid = _part(lay, "Board", "Control")
+	unit_chips = Control.new()
+	unit_chips.name = "UnitChips"
+	unit_chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board_grid.add_child(unit_chips)
 	hud_title = _part(lay, "HudTitle", "Label")
 	chip_hearts = _part(_part(lay, "ChipHearts", "Control"), "Value", "Label")
 	chip_wins = _part(_part(lay, "ChipWins", "Control"), "Value", "Label")
@@ -412,6 +418,7 @@ func place_cells() -> void:
 			var r: Rect2 = st.slot_rect(0, row, lane)
 			cell.position = r.position - o
 			cell.size = r.size
+	_place_unit_chips(st, o)
 	for i in 3: # set 207 P6: labels back · mid · front on the floor, near the centre of their column's near tile (the front edge hides under the tray on phones)
 		var row := 2 - i
 		var p: Vector2 = st.on_screen(ST3D.slot_pos(0, row, 1) + Vector3(0, 0, ST3D.TILE * 0.12))
@@ -981,6 +988,7 @@ func _stage_units() -> void:
 			if u != null:
 				list.append({"id": "b_%d_%d" % [row, lane], "side": 0, "row": row, "lane": lane, "c": app.cm[u["id"]], "level": int(u["level"])})
 	st.set_units("prep", list)
+	_unit_chips(list)
 	for it in list:
 		var cell: Control = cells[it["id"]]
 		st.shade("prep", it["id"], cell.hi < 0)
@@ -1038,6 +1046,40 @@ func _fill_shop(cell: Control, i: int) -> void:
 	cn.fill(c, card_vals(c, 1), cant, cell.owned, ready)
 
 # stat values a card shows at a level (1–3): HP · ATK · hits · burn · shock · armour / heal per hit (0 = not shown)
+# set 339h (owner D1): one row of stat chips per board unit (same chips as the shop card: shop_card.make_chip, owner order,
+# values = card_vals at the unit's level), centred on the unit's slot with the row top at the feet (sample p3, set 335)
+func _unit_chips(list: Array) -> void:
+	if unit_chips == null:
+		return
+	for ch in unit_chips.get_children():
+		unit_chips.remove_child(ch)
+		ch.queue_free()
+	var SC: GDScript = SHOP_CARD_GD
+	for it in list:
+		var row := Control.new()
+		row.name = "Chips_" + str(it["id"])
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.set_meta("rl", Vector2i(int(it["row"]), int(it["lane"])))
+		var x := 0.0
+		for pr in SC.chip_list(card_vals(it["c"], int(it["level"]))):
+			var chip: Control = SC.make_chip(pr[0], pr[1])
+			chip.position = Vector2(x, 0.0)
+			row.add_child(chip)
+			x += chip.size.x + SC.CHIP_GAP
+		row.size = Vector2(maxf(x - SC.CHIP_GAP, 0.0), SC.CHIP_H)
+		unit_chips.add_child(row)
+	if app != null and app.stage != null and board_grid != null:
+		_place_unit_chips(app.stage, board_grid.get_global_rect().position)
+
+func _place_unit_chips(st: Node3D, o: Vector2) -> void:
+	if unit_chips == null:
+		return
+	for row in unit_chips.get_children():
+		var rl: Vector2i = row.get_meta("rl")
+		var p: Vector2 = st.on_screen(ST3D.slot_pos(0, rl.x, rl.y))
+		var r := row as Control
+		r.position = Vector2(roundf(p.x - r.size.x / 2.0), roundf(p.y)) - o
+
 static func card_vals(c: Dictionary, level: int) -> Dictionary:
 	var li := clampi(level, 1, 3) - 1
 	var out := {}

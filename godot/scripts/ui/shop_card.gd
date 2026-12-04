@@ -109,7 +109,7 @@ func _chips() -> void:
 	var rows := [[]]
 	var w := 0.0
 	for it in _list:
-		var chip := _chip(it[0], it[1])
+		var chip := make_chip(it[0], it[1])
 		var cw: float = chip.size.x
 		if not rows[-1].is_empty() and w + CHIP_GAP + cw > ROW_MAX:
 			rows.append([])
@@ -129,7 +129,8 @@ func _chips() -> void:
 			box.add_child(cc)
 			x += cc.size.x + CHIP_GAP
 
-func _chip(k: String, text: String) -> Control:
+# set 339h: static so prep.gd builds the same chips under the board units (owner D1, sample p3 UnitChips set 335)
+static func make_chip(k: String, text: String) -> Control:
 	var chip := Control.new()
 	chip.name = "Chip_" + k
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
