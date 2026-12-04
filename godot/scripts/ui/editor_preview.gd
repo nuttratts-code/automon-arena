@@ -29,6 +29,7 @@ func _ready() -> void:
 	_rebuild.call_deferred()
 
 func _exit_tree() -> void:
+	_restore()
 	# set 339h: closing the scene / quitting the editor removes the whole tree — the parent is busy then, so remove_child()
 	# printed red errors; queue_free() is safe there
 	for n in _made:
@@ -37,6 +38,7 @@ func _exit_tree() -> void:
 	_made.clear()
 
 func _clear() -> void:
+	_restore()
 	for n in _made:
 		if is_instance_valid(n):
 			n.get_parent().remove_child(n)
@@ -71,3 +73,43 @@ func _rebuild() -> void:
 				box.add_child(n)
 				_made.append(n)
 			i += 1
+	_dress_hud(lay)
+
+# set 339h (owner B1): in the game prep.gd makes the empty message bar see-through and gives the HUD buttons their pixel
+# icons (the "?" text goes); the scene file keeps the plain defaults, so the editor showed a dark band + "?". Here the
+# same look is put on in the editor only: every changed property is remembered and set back before a save
+# (NOTIFICATION_EDITOR_PRE_SAVE) and when the preview is switched off, so nothing reaches the scene file.
+var _saved: Array = [] # [node, property, old value]
+
+func _dress_hud(lay: Control) -> void:
+	var msg := lay.find_child("MsgBar", true, false)
+	if msg != null:
+		_put(msg, "theme_override_styles/panel", StyleBoxEmpty.new())
+	for pr in [["RuneBtn", "rune"], ["DiffBtn", "enemy"], ["LegendBtn", "legend"]]:
+		var b := lay.find_child(pr[0], true, false) as Button
+		var path := "res://data/ui_icons/%s.png" % pr[1]
+		if b == null or not ResourceLoader.exists(path):
+			continue
+		_put(b, "icon", load(path))
+		_put(b, "texture_filter", CanvasItem.TEXTURE_FILTER_NEAREST)
+		if b.text == "?":
+			_put(b, "text", "")
+
+func _put(n: Node, prop: String, v: Variant) -> void:
+	_saved.append([n, prop, n.get(prop)])
+	n.set(prop, v)
+
+func _restore() -> void:
+	for i in range(_saved.size() - 1, -1, -1):
+		var e: Array = _saved[i]
+		if is_instance_valid(e[0]):
+			(e[0] as Node).set(e[1], e[2])
+	_saved.clear()
+
+func _notification(what: int) -> void:
+	if not Engine.is_editor_hint():
+		return
+	if what == NOTIFICATION_EDITOR_PRE_SAVE:
+		_restore()
+	elif what == NOTIFICATION_EDITOR_POST_SAVE and show_preview and is_inside_tree():
+		_dress_hud(get_parent() as Control)
