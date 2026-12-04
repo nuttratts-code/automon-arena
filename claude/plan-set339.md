@@ -6,7 +6,7 @@ Source of truth for each piece = the gui327 part scenes `scenes/s333_parts/p1_sh
 
 ## Steps (tick = done + pushed)
 - [x] 0. Tribe column pieces baked (r13, owner OK): `claude/preview-set339/bake/` = tribe_emb_<tribe>_<0..3>.png (90 px = 20 u) · tribe_row_{on,off}.png (plate behind the emblem centre, BR cut, α105/75) · tribe_count_box.png · tribe_divider.png (Gut line) · spec.json (every size/colour/font). Base strip reuses data/ui_shop/plate_d1_odds_{fill,border}.png. Rebuild: `BAKE=bake python s339t_tribes2.py <gui327> <gui327>/out/s339/full_5.png .`
-- [ ] 1. Inventory (start of next chat): diff gui327 vs r38port `godot/` — scenes/s333_parts/*, scripts/ui/*.gd (px_num.gd, price_coin.gd, pic_box.gd, nine_frame.gd …), data/ui_shop/* (m338_*, plate_d1_*, m339_*_icon_*, glyphol_*, chips/icons, fonts) → table "piece · gui327 file · r38port target · new/changed" in this plan. Check: table covers every node of the 6 part scenes.
+- [x] 1. Inventory (339d, 4 Dec) — table below. Check: every node path of the 6 part scenes was compared with r38port `scenes/prep_layout.tscn` + its instanced scenes (part scenes = prep_layout with a `Layout/` prefix and the instances expanded inline, 526 paths vs 68).
 - [ ] 2. Pattern check (ui-patterns 2b) + frontend-design skill once for the port.
 - [ ] 3. Shop plate + odds tag + reroll/lock (p1): Fill + Border NineFrames, odds tag placement, A2c icon-only reroll/lock over 5 slots (70-unit frames m339_*_icon_*), cards scale 6/7/8 slots. Check: shots 5–8 slots vs gui327 out/s339/s339-slots-A2c.png.
 - [ ] 4. Shop card + stat chips (p1/p3/p5: px_num digits, chip icons, card frames from s332/s333). Check: shot vs gui327 shop shot.
@@ -15,3 +15,31 @@ Source of truth for each piece = the gui327 part scenes `scenes/s333_parts/p1_sh
 - [ ] 7. Tests: tests/test_ui.gd (tribe toggle, hidden 0-unit tribes, icon-only reroll at > 5 slots) + tests/shots.gd states; ui_th.json captions ↔ src/game/run.
 - [ ] 8. Shots PC 1366×768 · 844×390 · 667×375 (+dark) → AUDIT lines clean → design-critique + accessibility-review → owner look round.
 - [ ] 9. Then plan-set325 step 8/9: merge-code (setup → gate once → merge, ripple line) — one merge for set 325 + 339.
+
+## Step 1 inventory (gui327 → r38port `godot/`)
+Facts: gui327 `scripts/ui/prep.gd` == r38port prep.gd (byte-same) → the samples changed only scenes, a few ui scripts and pictures; all live behaviour (A2c icon-only reroll/lock above 5 slots, card scale 6/7/8, tribe column open/close, 0-unit tribes hidden) exists only as runtime samples (`tests/s339_slots.gd`, PIL script for the tribe column) → must be written as real code in prep.gd. gui327 has no `scenes/` other than `s332_frames / s333_shop / s333_shop_all / s333_parts/*` new; prep_layout / shop_card / bench_socket / tribe_row / odds_item / shop_pill .tscn are untouched there.
+
+| # | Piece | gui327 source | r38port target | Kind |
+|---|---|---|---|---|
+| 1 | NineFrame Fill + Border recipe (2 layers) | `scripts/ui/nine_frame.gd` (same) · p1–p6 `*Fill` siblings | every framed node in prep_layout / shop_card / bench_socket | scene change |
+| 2 | Shop plate | p1 `Layout/Top/ShopPlateFill` + `ShopPlate` · `data/ui_shop/plate_d1_shop_{fill,border}.png` (+ `plate_d1_shop.png`) | prep_layout `Top/ShopPlate*` | new pictures + scene |
+| 3 | Lv / odds tag | p1 `OddsClip/OddsTag(+Fill)`, `ShopOdds/OddsRow` (Lv \| gem divider = Gut gold α0.5, placement set 339 odds) · `plate_d1_odds_{fill,border}.png` | prep_layout `Top/ShopOdds` + `odds_item.tscn` | new pictures + scene |
+| 4 | Shop gutter line | p1 `Layout/Top/Gut` | prep_layout `Top/Gut` | scene values |
+| 5 | Gold chip | p1 `Layout/Top/ChipGold` · `m338_chip_{fill,border}.png` · `coin_s336t.png` | prep_layout `Top/ChipGold` | new pictures + scene |
+| 6 | Reroll / Lock (normal ≤ 5 slots) | p1 `Top/Reroll`, `Top/Lock` (Frame + FrameFill + icon + text) · `m338_{reroll,lock}_{fill,border}.png` · `icon_{reroll,lock,lock_open,heart,trophy}_s336t.png` | prep_layout `Top/Reroll`, `Top/Lock` | new pictures + scene |
+| 7 | Reroll / Lock icon-only (> 5 slots, A2c) | runtime only: `tests/s339_slots.gd` · `m339_{reroll,lock}_icon_{fill,border}.png` (70-unit bake) | prep.gd (slot-count layout) | NEW code + pictures |
+| 8 | Card scale 6/7/8 slots (×1 / ×0.90 / ×0.79) | runtime only: `tests/s339_slots.gd` | prep.gd shop dock layout | NEW code |
+| 9 | Shop card | p1 `Dock/Shop/s_N/ShopCard/Card/*`: ClipMask/Body/Pic, Frame, Badge(2)/Glyph (`glyphol_<tribe>.png`), Name, Coin, Price, Pills, **Chips/Row0/Chip_{hp,atk,armor}** (Plate + IconBox/Icon `ui_icons/px12s_*.png` + Num px_num), Owned, UpStar · `card_frame_*`, `card_body_*`, `pill_fr_*`, `gem_*` | `scenes/shop_card.tscn` + `scripts/ui/shop_card.gd` | scene + code (chips new) |
+| 10 | 1.2K / 1M number short form | `scripts/ui/shop_card.gd` (+13 lines, set 336 S335h) | `scripts/ui/shop_card.gd` | code |
+| 11 | Pixel digits / coin price / picture box / pixel plate / part bg | `scripts/ui/px_num.gd`, `price_coin.gd`, `px_plate.gd`, `part_bg.gd` (new) · `pic_box.gd` (same) | `scripts/ui/` | NEW scripts (part_bg = sample-only bg → skip) |
+| 12 | Theme font | `data/ui_shop/shop_theme.tres` (Mitr → IBM Plex Sans Thai SemiBold + spacing variations) | same file | changed |
+| 13 | HUD buttons + message bar | p2 `Top/HudButtons/*`, `Top/MsgBar` | prep_layout same paths | scene values |
+| 14 | Board + unit card + menu popup | p3 `Field/Board` (ColBack/Mid/Front, b_x_y, UnitChips), `UnitCard`, `Menu` | prep_layout `Field/Board` · `unit_card.gd` · popups | scene values (+ UnitChips new) |
+| 15 | Tribe column (r13) | p4 = OLD chip look (m338 chips) — superseded by `claude/preview-set339/bake/` (24 emblems, row on/off, count box, divider, spec.json) + base strip `plate_d1_odds_*` | prep.gd `_fill_tribe_row` · `tribe_row.tscn` · `tribe_divider.tscn` | NEW code + pictures |
+| 16 | Bench tray + sockets | p5 `Tray/BenchTrayFill` + `BenchTray`, `Bench/n_N` (FrameFill, Frame, Plus, Pic, Level, StarText) · `m338_{tray,socket}_{fill,border}.png` | prep_layout `Tray/BenchTray`, `bench_socket.tscn` | new pictures + scene (+ StarText) |
+| 17 | Info panel | p6 `Tray/Info` (FrameFill + Frame, Row: title, Div, wins, hearts) · `m338_info_{fill,border}.png` | prep_layout `Tray/Info` | new pictures + scene |
+| 18 | Fight button | p6 `Tray/Fight` | — | **stays OLD** (owner 3 Dec) |
+| 19 | Arena bg behind parts | p* `ArenaBg` · `s333/s333_bg.png` | — | sample only, skip |
+| 20 | Not used by the parts | `data/ui_shop/{deep6,deep6s,flat6,flat9,g2*,g3c,s332,s333}/`, `*_noF1.png`, `plate_fill9{0,7}_s336z.png`, `coin_s333_small.png`, `icon_lock_s336t.png`, `data/fonts/pixel_try/` | — | skip unless a step finds a reference (fill90/97 are referenced by p1 → check in step 3) |
+
+Notes for later steps: m338 textures are baked at ONE drawn size (set 338 note) → any frame whose size changes at runtime (reroll/lock 202 ↔ 70 units, odds tag width, tribe strip height) uses its own bake or a NINE margin that never squeezes the middle below the source; `.import` files copied from `plate_d1_shop.png.import` (mipmaps). Security: all pictures are our own bakes; fonts already in the repo (IBM Plex = OFL, credits.json check in step 7).
