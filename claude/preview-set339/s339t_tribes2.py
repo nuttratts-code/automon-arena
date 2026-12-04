@@ -15,7 +15,8 @@ STEPS = [2, 4, 6]
 COMPACT = False
 TIER = {1: ((214, 150, 96), (122, 70, 38)), 2: ((222, 230, 238), (120, 132, 148)), 3: ((255, 222, 120), (168, 116, 30))}
 OFF = ((62, 68, 76), (34, 38, 44))
-TRIBES = [('wind', 'วายุ', 2), ('fiend', 'อสูร', 2), ('steel', 'เหล็กกล้า', 1),
+# r11 (owner: show every tier on the full screen): wind 6 gold · fiend 4 silver · steel 2 bronze · rest off (mock counts)
+TRIBES = [('wind', 'วายุ', 6), ('fiend', 'อสูร', 4), ('steel', 'เหล็กกล้า', 2),
           ('fire', 'เพลิงเผา', 1), ('bolt', 'สายฟ้า', 1), ('spirit', 'ภูติ', 1)]
 
 # sizes (units) - every value written once, rows share them
@@ -147,9 +148,9 @@ def build(tag):
     small = col.resize((int(col.width * PX / SS), int(col.height * PX / SS)), Image.LANCZOS)
     shot.alpha_composite(small, (0, TOP))
     os.makedirs(OUT, exist_ok=True)
-    shot.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r10-%s-full.png' % tag))
+    shot.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r11-%s-full.png' % tag))
     z = shot.crop((0, 260, 480, 260 + 560)); z = z.resize((z.width * 2, z.height * 2), Image.LANCZOS)
-    z.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r10-%s-zoom.png' % tag))
+    z.convert('RGB').save(os.path.join(OUT, 's339t-tribes-r11-%s-zoom.png' % tag))
 
 
 for t in ('closed', 'open'): build(t)
@@ -165,5 +166,5 @@ for r, (k, name, _) in enumerate(TRIBES):
     dr.text((20, 90 + r * cell + cell // 2), name, font=ft, fill=(220, 220, 220), anchor='lm')
     for lv in range(4):
         sheet.paste(emblem(k, lv), (lab + lv * cell + U(3), 90 + r * cell + U(3)), emblem(k, lv))
-sheet.save(os.path.join(OUT, 's339t-tribes-r10-emblems.png'))
+sheet.save(os.path.join(OUT, 's339t-tribes-r11-emblems.png'))
 print('ok')
