@@ -9,11 +9,16 @@ extends Node
 const DIR := "res://tools/shop_preview/"
 const SLOTS := [["Shop", "shop"], ["Bench", "bench"], ["TribeChips", "tribe"]]
 
+# set 339h (owner A1): the ui_ruler "ตัวอย่าง" sample cards / tribe rows stay off while this preview shows (they doubled the
+# shop row and tribe column); the ruler listens to this signal and brings its samples back when the preview is switched off.
+signal preview_toggled
+
 @export var show_preview := true:
 	set(v):
 		show_preview = v
 		if is_inside_tree():
 			_rebuild.call_deferred()
+		preview_toggled.emit()
 
 var _made: Array[Node] = []
 
@@ -24,7 +29,12 @@ func _ready() -> void:
 	_rebuild.call_deferred()
 
 func _exit_tree() -> void:
-	_clear()
+	# set 339h: closing the scene / quitting the editor removes the whole tree — the parent is busy then, so remove_child()
+	# printed red errors; queue_free() is safe there
+	for n in _made:
+		if is_instance_valid(n):
+			n.queue_free()
+	_made.clear()
 
 func _clear() -> void:
 	for n in _made:

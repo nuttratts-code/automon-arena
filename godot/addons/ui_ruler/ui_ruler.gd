@@ -6,6 +6,7 @@ extends EditorPlugin
 #               on each side (like Figma), in base-screen units (854 × 480)
 #  · ตัวอย่าง = prep_layout.tscn only: 5 sample shop cards + 3 tribe rows so the empty code-filled rows can be arranged.
 #               Sample nodes get no owner → Godot never saves them into the scene file.
+#               Off while the EditorPreview node (set 339g) shows the real pieces (set 339h, owner A1).
 # Editor only: export_presets.cfg excludes addons/ui_ruler/*. Nothing here runs in the game.
 
 const PREP := "res://scenes/prep_layout.tscn"
@@ -167,6 +168,14 @@ func _sync_samples() -> void:
 	if root == null or root.scene_file_path != PREP or not _b_sample.button_pressed:
 		update_overlays()
 		return
+	# set 339h (owner A1): no samples while EditorPreview (set 339g) shows the real cards / tribe emblems
+	var pv := root.get_node_or_null("EditorPreview")
+	if pv != null and pv.has_signal("preview_toggled"):
+		if not pv.is_connected("preview_toggled", _on_preview_toggled):
+			pv.connect("preview_toggled", _on_preview_toggled)
+		if pv.get("show_preview") == true:
+			update_overlays()
+			return
 	var shop := root.get_node_or_null("Top/Dock/Shop")
 	if shop != null and shop.get_child_count() == 0:
 		for i in 5:
@@ -201,6 +210,9 @@ func _sync_samples() -> void:
 			chips.add_child(row)
 			_samples.append(row)
 	update_overlays()
+
+func _on_preview_toggled() -> void:
+	_sync_samples.call_deferred()
 
 func _dress_card(card: Control, i: int) -> void:
 	# set 339e: the gui327 card (shop_card.tscn) — body in the clip mask, s332 frame, outlined glyphs; chips are code-built (game only)
