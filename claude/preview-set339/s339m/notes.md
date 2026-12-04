@@ -51,3 +51,6 @@ critique: skipped (owner-driven part rounds) · tells: not counted.
 
 13. Owner: A2 (hand between the round text and Fight, 24 px each side) + lower ONLY the arc so the hand eats less of the field (cards unchanged), many levels. 6 cards, CURVE 7 / 5 / 3.5 (half, owner C2) / 2 / 0 → middle lift 44 / 31 / 22 / 12 / 0 px → hand top y 789 / 802 / 811 / 821 / 833 of 1061. Files s339m-R13-curve-a.png (7/5/3.5), -curve-b.png (2/0), s339m-R13-c*-full.png. **Waiting for the owner's pick.**
 - Rebuild r13: same args as r7 → `python -I tools/s339m_r13.py …` (exec r12 → r10 → r8 → r7 → r6 → r5…).
+
+14. Owner: arc CURVE 3.5 (r13 A1, middle lift 22 px at 6 cards) + confirm sheet 1–6 cards + mouse over one card (B1). A2 band x 444..1522 (1078 px, centre 983). Measured (1061 native): 1 = x 874–1092 · 2 = 760–1206 · 3 = 646–1320 · 4 = 533–1433 (gap 8) · 5 = 444–1522 overlap **4 px** (band 1078 < 5-card 1127 → owner's "no overlap up to 5" is broken by 4 px) · 6 = overlap 47. Hand top y 833/833/830/826/819/812. Hover (r11b, in place, drawn on top): 6 cards card 3 · 4 cards card 2. Files s339m-R14-n1to3.png, -n4to6.png, -hover.png, s339m-R14-n*-full.png. **Waiting for the owner's OK** (then: end of bench loop → carry-over question).
+- Rebuild r14: same args as r7 → `python -I tools/s339m_r14.py …`.
