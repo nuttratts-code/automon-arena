@@ -391,7 +391,7 @@ func _fill_tribe_row(counts: Dictionary, steps: Dictionary, have: Array) -> void
 	tribe_chips.reset_size()
 	var want := tribe_chips.get_combined_minimum_size()
 	# column flush with the screen's left edge; strip = content + 7-unit pad above and below (spec strip.pad)
-	tribe_btn.size = Vector2(13.0 if tribes_open else 23.0, want.y + 14.0) # closed: the whole emblem is the tap target
+	tribe_btn.size = Vector2(13.0 if tribes_open else 31.0, want.y + 14.0) # closed: the emblems + a clear margin = tap target ≥ 24 px on a 844×390 phone (button is flat, nothing drawn)
 	if tribe_btn.is_inside_tree():
 		tribe_btn.global_position.x = 0.0
 	for sn in ["StripFill", "Strip"]:
