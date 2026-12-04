@@ -1,6 +1,6 @@
 ---
 name: close-out
-description: Close-out block (HARD RULE 1; ปิดงาน / เสร็จแล้ว / ขึ้นแล้ว / จบชุด): after a code merge to main (docs-only commits do not count), when the owner says done/live, or after ~15 turns / when the hook shows the chat ≥ 250k tokens. Skill check, handoff update + push, Thai close-out message with the paste-prompt for the next chat.
+description: Close-out block (HARD RULE 1; ปิดงาน / เสร็จแล้ว / ขึ้นแล้ว / จบชุด): after a code merge to main (docs-only commits do not count), when the owner says done/live, or after ~15 turns / when the hook shows the chat ≥ 200k (owner set 339b; was 250k) tokens. Skill check, handoff update + push, Thai close-out message with the paste-prompt for the next chat.
 ---
 # Close-out (HARD RULE 1, moved here from CLAUDE.md in set 150)
 
@@ -8,7 +8,7 @@ description: Close-out block (HARD RULE 1; ปิดงาน / เสร็จ�
 
 **Order:** publish (if any) → step 0 → 1 → 2 → 3. Never start new work in the same chat afterwards.
 - **Publish first (user rule set 184 B1):** a merged code set that the user wants live is published FIRST (skill `publish-pages`), in this chat — publishing the set's own work is not new work; never hand it to the next chat. Ask about publishing in the set's first question round.
-- **Mid-set trigger** (~15 turns or ≥ 250k tokens; set 292, 250k since set 295 C2; the hook warns from 220k = last round, set 340 B1): first finish the current step and push, and write the WIP branch + exact next step in the Relay (set 152 C1).
+- **Mid-set trigger** (~15 turns or ≥ 200k (owner set 339b; was 250k) tokens; set 292, 250k since set 295 C2; the hook warns from 220k = last round, set 340 B1): first finish the current step and push, and write the WIP branch + exact next step in the Relay (set 152 C1).
 
 0. **Skill check (user rule set 155 A1 — every close-out, BEFORE step 1, because a new chat cannot read this chat):** look at what this chat did and decide if a procedure should become a skill. Candidate when ALL: it will happen again (done ≥ 2 times, or clearly recurring) · it has several steps (~5+) or exact commands · it went wrong or the user corrected it at least once. Not a candidate: one-off work, or a procedure already fully written in a topic file/skill (then propose editing that file instead).
    - Candidate → explain in Thai (what the skill would do, which steps/commands, why) and ask with buttons: A1 จดเป็นสกิล · A2 แก้ไฟล์หัวเรื่องเดิมแทน · A3 ไม่ต้อง. On A1/A2: write it now (`.claude/skills/<name>/SKILL.md`, English, frontmatter name + description with its trigger; test every command in it once; set 209 A2: use `anthropic-skills:skill-creator` for the writing guide and the description / trigger check — its eval runs spawn subagents, so only with the user's OK), add a pointer where CLAUDE.md or the topic file covers that work, commit + push (docs-only → main), then continue with step 1.
