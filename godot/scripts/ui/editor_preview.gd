@@ -1,13 +1,15 @@
 @tool
 extends Node
-# Set 339g (owner A1 B1 B2 B3, 4 Dec): EDITOR ONLY. Opening scenes/prep_layout.tscn in the Godot editor shows the arena with the
-# board units behind the shop parts, and real shop cards / bench units / tribe emblems inside their boxes, so the owner sees the
-# whole screen while moving parts. The pieces come from godot/tools/shop_preview/ (made by make_preview.gd from the running
-# game). Nothing here is saved into the scene (no owner) and in the game this node removes itself at once.
+# Set 339g (owner A1 B1 B2 B3, 4 Dec) · set 339i (owner C1 E1 → A1 B1): EDITOR ONLY. Opening scenes/prep_layout.tscn in the Godot
+# editor shows the shop screen as the game draws it: the arena + board units behind (tools/shop_preview/bg.png) and the WHOLE
+# runtime layout from tools/shop_preview/layout.res (made by make_preview.gd from the running game, r13-like state): every
+# property the game code changes (odds row, gold, รอบหน้า +25, tribe strip size …) and every node it makes (shop cards, bench
+# units, tribe rows + divider, odds icons, stat chips under the board units). Nothing here is saved into the scene: made nodes
+# have no owner, changed properties are set back before every save (a property the owner changed by hand keeps the owner's
+# value) and put on again after it. In the game this node removes itself at once.
 # Switch it off: select EditorPreview in the Scene panel → untick "Show Preview" in the Inspector.
 
 const DIR := "res://tools/shop_preview/"
-const SLOTS := [["Shop", "shop"], ["Bench", "bench"], ["TribeChips", "tribe"]]
 
 # set 339h (owner A1): the ui_ruler "ตัวอย่าง" sample cards / tribe rows stay off while this preview shows (they doubled the
 # shop row and tribe column); the ruler listens to this signal and brings its samples back when the preview is switched off.
@@ -21,6 +23,8 @@ signal preview_toggled
 		preview_toggled.emit()
 
 var _made: Array[Node] = []
+var _saved: Array = [] # [node, property, scene value, preview value]
+var _off: Array = [] # entries set back for a save, put on again after it
 
 func _ready() -> void:
 	if not Engine.is_editor_hint():
@@ -39,6 +43,7 @@ func _exit_tree() -> void:
 
 func _clear() -> void:
 	_restore()
+	_off.clear()
 	for n in _made:
 		if is_instance_valid(n):
 			n.get_parent().remove_child(n)
@@ -48,7 +53,10 @@ func _clear() -> void:
 func _rebuild() -> void:
 	_clear()
 	var lay := get_parent() as Control
-	if not show_preview or lay == null or not ResourceLoader.exists(DIR + "bg.png"):
+	if not show_preview or lay == null or not ResourceLoader.exists(DIR + "bg.png") or not ResourceLoader.exists(DIR + "layout.res"):
+		return
+	var data := load(DIR + "layout.res") as Resource
+	if data == null:
 		return
 	var bg := TextureRect.new()
 	bg.name = "_PreviewBg"
@@ -60,51 +68,56 @@ func _rebuild() -> void:
 	lay.add_child(bg)
 	lay.move_child(bg, 0)
 	_made.append(bg)
-	for s in SLOTS:
-		var box := lay.find_child(s[0], true, false)
-		if box == null:
+	# nodes the game makes, in tree order (a parent's own made children keep their index among the scene's children)
+	for a in data.get_meta("adds", []):
+		var par := lay.get_node_or_null(NodePath(a[0]))
+		if par == null or not (a[2] is PackedScene):
 			continue
-		var i := 0
-		while ResourceLoader.exists(DIR + "%s_%d.tscn" % [s[1], i]):
-			var ps: Variant = load(DIR + "%s_%d.tscn" % [s[1], i])
-			if ps is PackedScene:
-				var n := (ps as PackedScene).instantiate()
-				n.name = "_Preview%d" % i
-				box.add_child(n)
-				_made.append(n)
-			i += 1
-	_dress_hud(lay)
-
-# set 339h (owner B1): in the game prep.gd makes the empty message bar see-through and gives the HUD buttons their pixel
-# icons (the "?" text goes); the scene file keeps the plain defaults, so the editor showed a dark band + "?". Here the
-# same look is put on in the editor only: every changed property is remembered and set back before a save
-# (NOTIFICATION_EDITOR_PRE_SAVE) and when the preview is switched off, so nothing reaches the scene file.
-var _saved: Array = [] # [node, property, old value]
-
-func _dress_hud(lay: Control) -> void:
-	var msg := lay.find_child("MsgBar", true, false)
-	if msg != null:
-		_put(msg, "theme_override_styles/panel", StyleBoxEmpty.new())
-	for pr in [["RuneBtn", "rune"], ["DiffBtn", "enemy"], ["LegendBtn", "legend"]]:
-		var b := lay.find_child(pr[0], true, false) as Button
-		var path := "res://data/ui_icons/%s.png" % pr[1]
-		if b == null or not ResourceLoader.exists(path):
-			continue
-		_put(b, "icon", load(path))
-		_put(b, "texture_filter", CanvasItem.TEXTURE_FILTER_NEAREST)
-		if b.text == "?":
-			_put(b, "text", "")
+		var n := (a[2] as PackedScene).instantiate()
+		n.name = "_Preview_" + str(n.name).replace("@", "_")
+		par.add_child(n)
+		par.move_child(n, mini(int(a[1]), par.get_child_count() - 1))
+		_made.append(n)
+	for e in data.get_meta("ops", []):
+		var n := lay.get_node_or_null(NodePath(e[0]))
+		if n != null:
+			_put(n, e[1], e[2])
+	for path in data.get_meta("hide", []):
+		var n := lay.get_node_or_null(NodePath(path)) as CanvasItem
+		if n != null:
+			_put(n, "visible", false)
 
 func _put(n: Node, prop: String, v: Variant) -> void:
-	_saved.append([n, prop, n.get(prop)])
+	_saved.append([n, prop, n.get(prop), v])
 	n.set(prop, v)
 
+# set back every preview value; a property the owner changed by hand in the editor keeps the owner's value (it is not the
+# preview value any more) and is dropped from the list
 func _restore() -> void:
+	_off.clear()
 	for i in range(_saved.size() - 1, -1, -1):
 		var e: Array = _saved[i]
-		if is_instance_valid(e[0]):
-			(e[0] as Node).set(e[1], e[2])
+		if not is_instance_valid(e[0]):
+			continue
+		var n := e[0] as Node
+		if _same(n.get(e[1]), e[3]):
+			n.set(e[1], e[2])
+			_off.append(e)
 	_saved.clear()
+
+func _reapply() -> void:
+	for i in range(_off.size() - 1, -1, -1):
+		var e: Array = _off[i]
+		if is_instance_valid(e[0]):
+			_put(e[0], e[1], e[3])
+	_off.clear()
+
+static func _same(a: Variant, b: Variant) -> bool:
+	if typeof(a) != typeof(b):
+		return false
+	if typeof(a) == TYPE_FLOAT:
+		return is_equal_approx(a, b)
+	return a == b
 
 func _notification(what: int) -> void:
 	if not Engine.is_editor_hint():
@@ -112,4 +125,4 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_EDITOR_PRE_SAVE:
 		_restore()
 	elif what == NOTIFICATION_EDITOR_POST_SAVE and show_preview and is_inside_tree():
-		_dress_hud(get_parent() as Control)
+		_reapply()
