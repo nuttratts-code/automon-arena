@@ -26,6 +26,8 @@
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_tray_fill.png" id="40_trf"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_tray_border.png" id="41_trb"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_info_fill.png" id="42_inf"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_fill.png" id="44_odf"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_border.png" id="45_odb"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_info_border.png" id="43_inb"]
 
 [node name="Layout" type="Control"]
@@ -600,17 +602,44 @@ metadata/sty = "floor_label"
 [node name="TribeRow" type="Button" parent="Field"]
 layout_mode = 0
 offset_left = -5.4
-offset_top = 91.3
+offset_top = 87.7
 offset_right = 45.6
-offset_bottom = 267.3
+offset_bottom = 263.7
 tooltip_text = "เผ่า"
 focus_mode = 0
 flat = true
 
+[node name="StripFill" type="Control" parent="Field/TribeRow"]
+texture_filter = 4
+layout_mode = 0
+offset_left = -6.4
+offset_right = 13.0
+offset_bottom = 30.0
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("44_odf")
+margin_px = 29.0
+corner_scale = 0.22069
+metadata/off_ok = true
+
+[node name="Strip" type="Control" parent="Field/TribeRow"]
+texture_filter = 4
+layout_mode = 0
+offset_left = -6.4
+offset_right = 13.0
+offset_bottom = 30.0
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("45_odb")
+margin_px = 29.0
+corner_scale = 0.22069
+metadata/off_ok = true
+
 [node name="TribeChips" type="GridContainer" parent="Field/TribeRow"]
 layout_mode = 0
+offset_top = 7.0
 mouse_filter = 2
-theme_override_constants/v_separation = 3
+theme_override_constants/v_separation = 7
 
 [node name="Tray" type="Control" parent="."]
 layout_mode = 1

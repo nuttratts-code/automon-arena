@@ -190,9 +190,12 @@ func _sync_samples() -> void:
 			var row: Control = (load(TROW) as PackedScene).instantiate()
 			row.name = "ตัวอย่างเผ่า%d" % (i + 1)
 			var k: String = KEYS[i]
-			_set_tex(row.get_node_or_null("Row/Coin"), "res://data/ui_shop/badge_coin_%s.png" % k)
-			_set_tex(row.get_node_or_null("Row/Coin/Glyph"), "res://data/ui_shop/glyph_%s.png" % k)
-			var cnt := row.get_node_or_null("Row/Count") as Label
+			# set 339f: the open-column row (emblem tier 2/1/0 · count box only for reached tribes)
+			_set_tex(row.get_node_or_null("Emblem"), "res://data/ui_shop/tribe_emb_%s_%d.png" % [k, 2 - i])
+			if i == 2:
+				_set_tex(row.get_node_or_null("Plate"), "res://data/ui_shop/tribe_row_off.png")
+				(row.get_node("Box") as CanvasItem).visible = false
+			var cnt := row.get_node_or_null("Box/Count") as Label
 			if cnt != null:
 				cnt.text = str(4 - i)
 			chips.add_child(row)

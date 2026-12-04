@@ -152,7 +152,3 @@ TribeCount/base_type = &"Label"
 TribeCount/colors/font_color = Color(0.9412, 0.7843, 0.3765, 1)
 TribeCount/font_sizes/font_size = 14
 TribeCount/fonts/font = SubResource("FontVariation_plexc2")
-TribeCountOff/base_type = &"Label"
-TribeCountOff/colors/font_color = Color(0.78, 0.78, 0.8, 1)
-TribeCountOff/font_sizes/font_size = 14
-TribeCountOff/fonts/font = SubResource("FontVariation_plexc2")

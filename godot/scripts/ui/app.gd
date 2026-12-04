@@ -117,7 +117,7 @@ func build() -> void:
 	prep.visible = false # shown by the first render() (the name screen comes first)
 	prep.fight.connect(_on_fight)
 	prep.open_runes.connect(func() -> void: popups.open("runes"))
-	prep.open_tribes.connect(func() -> void: popups.open("tribes"))
+	prep.open_tribe.connect(func(t: String) -> void: popups.open("tribe", t)) # set 339f C1: open tribe column → tap a row
 	prep.open_diff.connect(func() -> void: popups.open("diff"))
 	prep.open_replays.connect(func() -> void: popups.open("replays"))
 	prep.clear_highlight.connect(func() -> void: set_highlight(null))

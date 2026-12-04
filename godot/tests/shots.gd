@@ -101,6 +101,11 @@ func _initialize() -> void:
 	app.P["rn"]["bag"]["T1"] = 1.0
 	app.render()
 	await _shot("prep-late")
+	app.prep.tribes_open = true # set 339f: tribe column open (rows with count, name, steps)
+	app.render()
+	await _shot("prep-tribes-open")
+	app.prep.tribes_open = false
+	app.render()
 	app.prep._lock_all() # set 325 step 8: whole shop locked → the button reads ปลดล็อก
 	await _shot("prep-locked")
 	app.prep._lock_all()
@@ -437,7 +442,7 @@ func _walk(n: Node, o: Dictionary, win: Rect2, scale: float, in_scroll: bool) ->
 				o["tiny"].append("%s %.1fpx" % [l.text.left(12), fs * scale * gs])
 			if l.autowrap_mode == TextServer.AUTOWRAP_OFF and not l.has_meta("trim_ok") and l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > l.size.x + 1.0: # local box: text and box scale together
 				o["clip"].append(l.text.left(12))
-		if not in_scroll and r.size.x >= 1.0 and (r.end.x > win.end.x + 1.0 or r.end.y > win.end.y + 1.0 or r.position.x < -1.0 or r.position.y < -1.0):
+		if not in_scroll and r.size.x >= 1.0 and not c.has_meta("off_ok") and (r.end.x > win.end.x + 1.0 or r.end.y > win.end.y + 1.0 or r.position.x < -1.0 or r.position.y < -1.0):
 			o["off"].append(nm)
 		if c is ScrollContainer:
 			in_scroll = true

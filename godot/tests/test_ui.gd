@@ -1347,11 +1347,11 @@ func test_tribe_row_bench_list() -> String:
 	if bad == "" and (not app.prep.tribe_btn.visible or rows.is_empty()):
 		bad = "a unit on the board shows its tribe row"
 	if bad == "":
-		var l: Label = rows[0].get_node_or_null("Row/Count")
+		var l: Label = rows[0].get_node_or_null("Box/Count")
 		if l == null or l.text != "1" or not str(rows[0].name).begins_with("R_"):
 			bad = "row = R_<tribe> with the count (got %s)" % (l.text if l != null else "none")
-		elif rows[0].get_node_or_null("Row/Coin") == null or (rows[0].get_node("Row/Coin") as TextureRect).texture == null:
-			bad = "row shows the tribe coin"
+		elif rows[0].get_node_or_null("Emblem") == null or not str((rows[0].get_node("Emblem") as TextureRect).texture.resource_path).ends_with("_0.png"):
+			bad = "1 unit = tribe not reached → the dark (tier 0) emblem"
 	if bad == "" and (app.prep.next_step(99.0) != float(R.RULES()["tribeSteps"][-1])):
 		bad = "past the top step the next step stays the top step"
 	if bad == "" and not (app.prep.bench_row is HBoxContainer):
@@ -1364,6 +1364,58 @@ func test_tribe_row_bench_list() -> String:
 	if bad == "" and (s0 == null or s0.get_node("PlusH").visible or not s0.get_node("Pic").visible
 			or (s0.get_node("Pic") as PicBox).texture == null or (s0.get_node("Level") as Control).get_child_count() == 0):
 		bad = "a filled socket shows the picture + stars"
+	app.queue_free()
+	_cleanup()
+	return "ok" if bad == "" else bad
+
+# set 339f (plan-set339 step 6, owner r5 K1 + C1): tribe column closed = emblems only; tap the strip → open rows (count box only
+# for reached tribes, name, steps); tap a row → that tribe's popup + the column closes; a tap elsewhere closes it; tribes with 0
+# units are not listed (E1); reached tribes first, then the divider, then the rest
+func test_tribe_column_toggle() -> String:
+	var app := _app_tmp()
+	app.start_new_run(4242)
+	var p: Control = app.prep
+	var bad := ""
+	_board_one(app)
+	app.do_buy(1, null)
+	p.render()
+	var rows: Array = p.tribe_chips.get_children()
+	var have := 0
+	for t in T.count_tribes(SH.team_entries(app.P), app.cm).values():
+		if float(t) > 0.0:
+			have += 1
+	var nrows := rows.filter(func(r): return str(r.name).begins_with("R_")).size()
+	if nrows != have:
+		bad = "one row per tribe with units (%d rows, %d tribes)" % [nrows, have]
+	if bad == "" and (p.tribes_open or (rows[0].get_node("Name") as CanvasItem).visible or (rows[0].get_node("Plate") as CanvasItem).visible):
+		bad = "closed column = emblems only"
+	if bad == "":
+		p.tribe_btn.pressed.emit()
+		rows = p.tribe_chips.get_children()
+		if not p.tribes_open or not (rows[0].get_node("Name") as CanvasItem).visible or not (rows[0].get_node("Steps") as CanvasItem).visible:
+			bad = "tap the strip → open rows with name + steps"
+		elif (rows[0].get_node("Box") as CanvasItem).visible:
+			bad = "a not-reached tribe has no count box"
+	if bad == "":
+		var got := [""]
+		p.open_tribe.connect(func(t: String) -> void: got[0] = t)
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = true
+		var want := str(rows[0].name).trim_prefix("R_")
+		(rows[0] as Control).gui_input.emit(ev)
+		if got[0] != want or p.tribes_open:
+			bad = "tap an open row → popup of that tribe (%s, got %s) and the column closes" % [want, got[0]]
+	if bad == "":
+		p.tribes_open = true
+		p.render()
+		var ev2 := InputEventMouseButton.new()
+		ev2.button_index = MOUSE_BUTTON_LEFT
+		ev2.pressed = true
+		ev2.global_position = Vector2(600, 300)
+		p._input(ev2)
+		if p.tribes_open:
+			bad = "a tap outside the open column closes it"
 	app.queue_free()
 	_cleanup()
 	return "ok" if bad == "" else bad

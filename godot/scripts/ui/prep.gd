@@ -20,11 +20,10 @@ const SOCKET := preload("res://scenes/bench_socket.tscn") # set 323: bench socke
 const TRIBE_ROW := preload("res://scenes/tribe_row.tscn") # set 323: one row of the tribe column
 const TRIBE_DIV := preload("res://scenes/tribe_divider.tscn") # set 323: line between reached / not reached tribes
 const ODDS_ITEM := preload("res://scenes/odds_item.tscn") # set 323: gem + % of one rarity on the Lv tag
-const GREY := preload("res://data/ui_shop/grey.gdshader")
 
 signal fight
 signal open_runes
-signal open_tribes
+signal open_tribe(t: String) # set 339f (owner C1): tap a row of the OPEN tribe column = that tribe's popup
 signal clear_highlight
 signal open_diff
 signal open_replays
@@ -33,6 +32,7 @@ signal menu_pick(k: String) # 7e: ⋯ menu (web #menu) · new | log | rename | c
 
 var app: Control # app.gd: P · cm · chars · do_*() commands
 var hi_tribe: Variant = null
+var tribes_open := false # set 339f (r5 K1): tribe column closed = emblems only · open = rows with count, name, steps
 var sel: Variant = null # {uid} (owned) | {at:'shop', i, id} while the card is open
 var cells := {} # ref key → cell
 var _msg_token := 0
@@ -256,7 +256,9 @@ func _bind(lay: Control) -> void:
 		btn_legend.text = ""
 	btn_legend.pressed.connect(func() -> void: open_legend.emit())
 	btn_menu.pressed.connect(func() -> void: show_menu(not menu.visible))
-	tribe_btn.pressed.connect(func() -> void: open_tribes.emit())
+	tribe_btn.pressed.connect(func() -> void: # closed → open · open (tap on the strip, not a row) → closed
+		tribes_open = not tribes_open
+		render())
 	odds_btn.pressed.connect(func() -> void: app.open_shop_pop())
 	btn_reroll.pressed.connect(func() -> void: app.do_reroll())
 	btn_lock.pressed.connect(_lock_all)
@@ -328,40 +330,74 @@ static func next_step(n: float) -> float:
 			return float(x)
 	return float(ts[-1])
 
-# set 323 (sample set 321 C2): one column down the screen's left edge — reached tribes first (gold count), a gold divider, then
-# the rest (grey coin). Rows / divider = scenes/tribe_row.tscn + tribe_divider.tscn; the column box follows its rows.
+# set 339f (gui327 r13 + plan-set339 step 6, owner r5–r13 · C1): one column flush with the screen's left edge — a dark strip
+# (plate_d1_odds fill + border, TL cut pushed off-screen, BR cut kept) whose right edge runs through the emblem centres.
+# Reached tribes first (by count), the divider (Gut line), then the rest; tribes with 0 units are not listed (E1).
+# Closed = emblems only (tier = frame colour: 0 dark · 1 bronze · 2 silver · 3 gold). Tap the strip → open: each row gets its
+# see-through plate, count box (reached only), Thai name and steps line ("2 / 4 / 6" reached step bright · "n / 2" not reached).
+# Open: tap a row = that tribe's popup (bonus table + highlight) · tap anywhere else = close (_input). Sizes = bake spec.json units.
+const TRIBE_STEP_COL := ["#fafaf0", "#80848a", "#60646a"] # step now · other steps · " / " (spec step_now / step_dim / step_sep)
 func _fill_tribe_row(counts: Dictionary, steps: Dictionary, have: Array) -> void:
 	for ch in tribe_chips.get_children():
 		tribe_chips.remove_child(ch)
 		ch.queue_free()
 	tribe_btn.visible = not have.is_empty()
+	if have.is_empty():
+		tribes_open = false
 	tribe_chips.columns = 1
+	var ts: Array = R.RULES()["tribeSteps"]
 	var on_l := have.filter(func(t): return float(steps.get(t, 0)) > 0.0)
 	var off_l := have.filter(func(t): return float(steps.get(t, 0)) <= 0.0)
 	for li in 2:
 		if li == 1 and not on_l.is_empty() and not off_l.is_empty():
 			tribe_chips.add_child(TRIBE_DIV.instantiate())
 		for t in (on_l if li == 0 else off_l):
-			var on := li == 0
 			var row: Control = TRIBE_ROW.instantiate()
 			row.name = "R_" + str(t)
 			tribe_chips.add_child(row)
 			var k: String = (load("res://scripts/ui/shop_card.gd") as GDScript).TRIBE_FILE.get(t, "steel")
-			var coin := row.get_node("Row/Coin") as TextureRect
-			coin.texture = load("res://data/ui_shop/badge_coin_%s.png" % k)
-			(row.get_node("Row/Coin/Glyph") as TextureRect).texture = load("res://data/ui_shop/glyph_%s.png" % k)
-			var n := row.get_node("Row/Count") as Label
-			n.text = _n(counts[t])
-			if not on:
-				var mt := ShaderMaterial.new()
-				mt.shader = GREY
-				coin.material = mt
-				(row.get_node("Row/Coin/Glyph") as TextureRect).self_modulate = Color(0.72, 0.72, 0.74)
-				(row.get_node("Frame") as NineFrame).tint = Color(0.8, 0.8, 0.8)
-				n.theme_type_variation = &"TribeCountOff"
+			var lvl := ts.find(steps.get(t, 0.0)) + 1 if li == 0 else 0
+			(row.get_node("Emblem") as TextureRect).texture = load("res://data/ui_shop/tribe_emb_%s_%d.png" % [k, lvl])
+			var n := float(counts[t])
+			(row.get_node("Box/Count") as Label).text = _n(n)
+			var nm := row.get_node("Name") as Label
+			nm.text = str(t)
+			var st := row.get_node("Steps") as RichTextLabel
+			if lvl > 0:
+				var parts := PackedStringArray()
+				for i in ts.size():
+					parts.append("[color=%s]%s[/color]" % [TRIBE_STEP_COL[0] if i == lvl - 1 else TRIBE_STEP_COL[1], _n(float(ts[i]))])
+				st.text = ("[color=%s] / [/color]" % TRIBE_STEP_COL[2]).join(parts)
+			else:
+				(row.get_node("Plate") as TextureRect).texture = load("res://data/ui_shop/tribe_row_off.png")
+				nm.add_theme_color_override("font_color", Color8(150, 154, 160))
+				st.text = "[color=#969aa0]%s / %s[/color]" % [_n(n), _n(float(ts[0]))]
+				nm.offset_left = 25.5
+				st.offset_left = 25.5
+			# name baseline at row middle − 0.6 (spec 'ls' anchor): the label is drawn at half size
+			var f := nm.get_theme_font("font")
+			nm.offset_top = 9.4 - f.get_ascent(nm.get_theme_font_size("font_size")) * nm.scale.y
+			for p in ["Plate", "Box", "Name", "Steps"]:
+				(row.get_node(p) as CanvasItem).visible = tribes_open and (p != "Box" or lvl > 0)
+			row.custom_minimum_size.x = 76.0 if tribes_open else 23.0
+			row.mouse_filter = Control.MOUSE_FILTER_STOP if tribes_open else Control.MOUSE_FILTER_IGNORE
+			row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			var tt := str(t)
+			row.gui_input.connect(func(e: InputEvent) -> void:
+				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+					tribes_open = false
+					render()
+					open_tribe.emit(tt))
 	tribe_chips.reset_size()
 	var want := tribe_chips.get_combined_minimum_size()
-	tribe_btn.size = Vector2(maxf(want.x, 30.0), maxf(30.0, want.y))
+	# column flush with the screen's left edge; strip = content + 7-unit pad above and below (spec strip.pad)
+	tribe_btn.size = Vector2(13.0 if tribes_open else 23.0, want.y + 14.0) # closed: the whole emblem is the tap target
+	if tribe_btn.is_inside_tree():
+		tribe_btn.global_position.x = 0.0
+	for sn in ["StripFill", "Strip"]:
+		var sp := tribe_btn.get_node_or_null(sn) as Control
+		if sp != null:
+			sp.offset_bottom = want.y + 14.0
 
 # set 206: every board cell on its projected slot rect (called whenever the camera moves or the field resizes)
 func place_cells() -> void:
@@ -754,6 +790,10 @@ func _on_card_act(kind: String) -> void:
 
 # tap anywhere else (not the card, not another place) closes the card (web document pointerdown)
 func _input(e: InputEvent) -> void:
+	if tribes_open and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if not tribe_btn.get_global_rect().has_point(e.global_position) and not tribe_chips.get_global_rect().has_point(e.global_position):
+			tribes_open = false
+			render()
 	if _drag_from != null and e is InputEventMouseMotion:
 		_unhover_if_left(e.global_position)
 	if menu != null and menu.visible: # click outside / Esc closes the menu (web)
