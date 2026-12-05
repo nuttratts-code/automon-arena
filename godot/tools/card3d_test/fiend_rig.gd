@@ -19,7 +19,7 @@ const MIST := preload("res://tools/card3d_test/fiend_mist.gdshader")
 # 339u fiend g (owner: the GPT streaks read as "lines, not smoke" → M1 standard 2D smoke recipe, research: soft
 # noise-shaped puffs that rise, grow, turn slowly and fade late; or a domain-warped noise mist). Streaks no longer drawn.
 # Keys 1/2/3 while the window is focused switch the sample: 1 = puffs · 2 = mist · 3 = mist + puffs.
-var smoke_mode := 1
+var smoke_mode := 3 # fiend h: owner O1 = mist + puffs
 var puff_count := 26
 var _puffs := [] # {life, ph, side, seed}
 var _puff_tex := [] # 3 noise puffs
@@ -112,8 +112,8 @@ static func _make_puff(sd: int) -> ImageTexture:
 	nz.seed = sd
 	nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	nz.fractal_type = FastNoiseLite.FRACTAL_FBM
-	nz.fractal_octaves = 4
-	nz.frequency = 0.035
+	nz.fractal_octaves = 3 # fiend h: smoother (owner "too sooty")
+	nz.frequency = 0.022
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	var e := exp(-3.0)
 	for y in n:
@@ -121,7 +121,7 @@ static func _make_puff(sd: int) -> ImageTexture:
 			var r := Vector2(x + 0.5 - n * 0.5, y + 0.5 - n * 0.5).length() / (n * 0.5)
 			var g := maxf((exp(-3.0 * r * r) - e) / (1.0 - e), 0.0) if r < 1.0 else 0.0
 			var v := clampf(nz.get_noise_2d(x, y) * 0.9 + 0.55, 0.0, 1.0)
-			img.set_pixel(x, y, Color(1, 1, 1, clampf(g * (0.35 + 0.9 * v) - 0.08, 0.0, 1.0)))
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(g * (0.7 + 0.35 * v) - 0.05, 0.0, 1.0)))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
@@ -248,8 +248,8 @@ func _draw_puffs() -> void:
 		var pos := Vector2(x0 + drift, y0 - lerpf(170.0, 250.0, _h(k * 4.3)) * (1.0 - pow(1.0 - c, 1.6)))
 		var size := lerpf(70.0, 110.0, _h(k * 6.6)) * lerpf(0.35, 1.1, sqrt(c))
 		var rot := _h(k * 8.8) * TAU + (_h(k * 1.9) - 0.5) * 1.6 * c
-		var al := 0.8 * w * smoothstep(0.0, 0.15, c) * (1.0 - smoothstep(0.35, 1.0, c))
-		var col := Color(0.10, 0.02, 0.13).lerp(Color(0.42, 0.12, 0.36), 0.3 * (1.0 - c))
+		var al := 0.38 * w * smoothstep(0.0, 0.15, c) * (1.0 - smoothstep(0.35, 1.0, c))
+		var col := Color(0.88, 0.50, 0.86).lerp(Color(1.0, 0.62, 0.86), 0.5 * (1.0 - c)) # fiend h N1: light magic pink-violet
 		col.a = al
 		var at := _map(pos)
 		_puff_node.draw_set_transform(at, rot, Vector2(sl.x, sl.y) * size / 128.0)
