@@ -59,7 +59,7 @@ with sync_playwright() as p:
     check("รอ Claude bar on the item", pg.locator(".job.slim", has_text="ดูภาพพิกเซลด้วยตา").count() == 1)
     # Claude's answer with a marked picture shows under "Claude ทำเสร็จแล้ว"
     still = pg.evaluate("usedPic(hub.items['PL-3'],1).file")
-    pg.evaluate(f"(()=>{{const q=hub.queue.find(x=>x.task==='eyecheck'&&x.state==='open');q.state='done';q.reply='ทดสอบคำตอบ';q.replyFile='{still}';render()}})()"); pg.wait_for_timeout(500)
+    pg.evaluate(f"(()=>{{const q=hub.queue.find(x=>x.task==='eyecheck'&&x.item==='PL-3'&&x.state==='open');q.state='done';q.reply='ทดสอบคำตอบ';q.replyFile='{still}';render()}})()"); pg.wait_for_timeout(500)
     check("reply picture shown", pg.locator(".job.done img.replyimg").count() == 1)
     # frames: HL-1
     pg.evaluate("ui.step='frames'; openItem('HL-1'); ui.step='frames'; render()"); pg.wait_for_timeout(1200)

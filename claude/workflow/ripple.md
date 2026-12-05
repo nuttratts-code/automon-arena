@@ -30,7 +30,7 @@ Every commit that changes behaviour, a value, a name, a text the player sees, a 
 | Godot: game values / data | src/tools/exportdata.mjs → godot/data/game.json (+ hash; CI fails when stale) · skill port-parity golden replay |
 | Godot: JS core file with a "change both" comment | the matching godot/scripts/*.gd · godot/tests · skill port-parity |
 | Godot: player text | godot/data/ui_th.json ↔ src/game/run texts (claude/workflow/gdscript.md) · ui-work 4e text checks |
-| Asset hub setting (picture, flip, scale, feet, shadow, frames) | art/hub/hub.json → export godot/data/unit_shadows.json · every use reads the hub (CLAUDE.md set 268) |
+| Asset hub setting (picture, flip, scale, feet, shadow, frames, shop card placement) | art/hub/hub.json → export godot/data/unit_shadows.json · every use reads the hub (CLAUDE.md set 268) · card placement: cards.js cardPicRect = Godot pic_box.gd pic_rect (set 342) |
 | Game-screen look (shape motif · UI palette/temperature · material · font · a tell fix) | claude/ui-patterns.md (§4 tells · §6 open points) · skill ui-patterns · claude/art-style.md · claude/preview-setN/notes.md · scenes/prep_layout.tscn metas |
 
 Add a row whenever a missed spot is found later (weekly review step "missed ripples").

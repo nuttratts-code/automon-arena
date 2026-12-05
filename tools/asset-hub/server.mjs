@@ -31,7 +31,9 @@ const EXT = {
   mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
   glb: 'model/gltf-binary', pxo: 'application/octet-stream', txt: 'text/plain; charset=utf-8',
 };
-const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js' };
+const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js', '/cards.js': 'cards.js' };
+const CARD_DIR = path.join(HERE, 'card'); // set 342: shop card pieces (copies of r38port godot/data/ui_shop + ui_icons), read-only
+const CARD_PIC = /^[a-z0-9_-]{1,40}\.png$/;
 // still batch picker (owner A2, set 260): batches stay OUTSIDE the repo (style.png = outside sprite, security.md part 2);
 // picks are saved in the repo so Claude reads them (latest.json) + every change kept (history.jsonl).
 const STILL_BATCHES = process.env.STILL_BATCHES ? path.resolve(process.env.STILL_BATCHES) : path.resolve(HERE, '..', '..', '..', 'automon-scratch', 'still-batches');
@@ -276,7 +278,10 @@ function gameInfo() {
     for (const c of g.derived?.characters || []) {
       if (!ID_RE.test(c.id)) continue;
       const sk = Array.isArray(lb.skills?.[c.id]) ? lb.skills[c.id] : [];
+      const lv1 = (v) => { const x = Array.isArray(v) ? v[0] : v; return Number.isFinite(x) ? x : 0; }; // set 342 card tab: level-1 stat chips (prep.gd card_vals)
       out[c.id] = { name: str(c.name, 80), tribe: str(c.tribe, 40), rarity: str(c.rarity, 40),
+        extraTribes: Array.isArray(c.extraTribes) ? c.extraTribes.slice(0, 3).map((t) => str(t, 40)) : [], price: Number.isFinite(c.price) ? c.price : 0,
+        vals: { hp: lv1(c.hp), atk: lv1(c.atk), multi: lv1(c.multi), burn: lv1(c.burn), shock: lv1(c.shock), armor: lv1(c.armorHit), heal: lv1(c.healHit) },
         skills: sk.map((x) => (Array.isArray(x?.text) ? x.text.slice(0, 3).map((t) => str(t, 400)) : [])).filter((t) => t.length) };
     }
   } catch { /* data missing: the page shows no skills */ }
@@ -321,6 +326,7 @@ export function validateHub(h) {
     const of = it.offset;
     if (of != null && (typeof of !== 'object' || !Number.isFinite(of.x) || !Number.isFinite(of.y))) err.push(`${id}: offset must be {x, y}`);
     if (it.rot != null && (!Number.isFinite(it.rot) || it.rot < -180 || it.rot > 180)) err.push(`${id}: rot must be a number -180..180`);
+    for (const key of ['card', 'card3']) { const v = it[key]; if (v != null && (typeof v !== 'object' || ![v.x, v.y, v.k].every(Number.isFinite) || Math.abs(v.x) > 60 || Math.abs(v.y) > 60 || v.k < 0.2 || v.k > 4)) err.push(`${id}: ${key} must be {x, y ±60, k 0.2..4}`); } // set 342 card tab
     for (const [key, v] of [['scale', sc], ['scale3', it.scale3]]) if (v != null && (typeof v !== 'object' || typeof v.k !== 'number' || !Number.isFinite(v.k) || v.k <= 0 || v.k > 8)) err.push(`${id}: ${key}.k must be a number 0..8`);
   }
   const ss = h.settings?.sketchStyle;
@@ -333,7 +339,7 @@ export function validateHub(h) {
 
 // ---------- godot export (E1: feet + oval + cast; A1: one oval) ----------
 export function shadowExport(hub) {
-  const units = {}, scale = {}, names = {}, units_f3 = {}, scale_f3 = {};
+  const units = {}, scale = {}, names = {}, units_f3 = {}, scale_f3 = {}, card = {}, card_f3 = {};
   function unitOf(it, form) { // set 267 C1: one shadow per form (shadow = form 1, shadow3 = form 3)
       const s = it[form === 3 ? 'shadow3' : 'shadow'], o = s.oval || {}, c = s.cast || {};
       const castOf = (cc) => ({ len: num(cc.len, 0, 2, 1), str: num(cc.str, 0, 1, 0.5), ox: num(cc.ox, -1, 1, 0), oy: num(cc.oy, -1, 1, 0), blur: num(cc.blur, 0, 1, 0.3),
@@ -364,6 +370,7 @@ export function shadowExport(hub) {
     }
     if (it.kind !== 'character') continue;
     if (it.scale3 && typeof it.scale3 === 'object') { const sz = it.scale3.size; scale_f3[it.id] = { k: num(it.scale3.k, 0.05, 8, 1), size: Array.isArray(sz) ? [Math.round(num(sz[0], 1, 8192, 1)), Math.round(num(sz[1], 1, 8192, 1))] : [0, 0] }; } // set 267 B1: form-3 size
+    for (const [key, out] of [['card', card], ['card3', card_f3]]) { const v = it[key]; if (v && typeof v === 'object') out[it.id] = { x: +num(v.x, -60, 60, 0).toFixed(2), y: +num(v.y, -60, 60, 0).toFixed(2), k: +num(v.k, 0.2, 4, 1).toFixed(3) }; } // set 342 card tab
     if (it.shadow) units[it.id] = unitOf(it, 1);
     if (it.shadow3) units_f3[it.id] = unitOf(it, 3);
   }
@@ -381,6 +388,9 @@ export function shadowExport(hub) {
     scale_f3,
     names_note: 'set 248 asset-hub still step: display name per creature; Godot uses it in place of the game.json name (screens + messages), the save data hash stays on the game.json names.',
     names,
+    card_note: 'set 342 asset-hub card tab: where the picture sits in its own shop card (scenes/shop_card.tscn Card/ClipMask/Pic). x, y = card units (card 101 x 88) the picture bottom centre moves from the auto fit (fit keeping shape, feet on the box bottom, centred); k = size x the auto fit. Absent = auto fit. card = form 1, card_f3 = form 3.',
+    card,
+    card_f3,
   };
 }
 
@@ -578,6 +588,7 @@ async function handle(req, res) {
     const p = resolveFile(u.pathname.slice(3));
     return p ? sendFile(req, res, p) : send(res, 400, { error: 'bad path' });
   }
+  if (req.method === 'GET' && u.pathname.startsWith('/card/')) { const n = u.pathname.slice(6); return CARD_PIC.test(n) ? sendFile(req, res, path.join(CARD_DIR, n)) : send(res, 400, { error: 'bad path' }); }
   if (req.method === 'GET' && u.pathname === '/api/hub') return send(res, 200, readHub());
   if (req.method === 'GET' && u.pathname === '/api/library') return send(res, 200, libraryList());
   if (req.method === 'GET' && u.pathname === '/api/job') return send(res, 200, job || {});
