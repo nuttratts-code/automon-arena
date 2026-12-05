@@ -26,7 +26,13 @@ void fragment() {
 		g = g * g * (3.0 - 2.0 * g) * 1.1 * min(a, 1.0) * (0.6 + 0.4 * a / 1.5);
 		// 339u c (owner: "not smooth"): seen = alpha boost turned each orb into a hard-edged solid disc → alpha stays
 		// the painted soft edge; only the colour brightens, the soft glow comes from the halo
-		vec3 rgb = mix(base.rgb, hot, clamp(g * 0.35, 0.0, 0.5)) * (1.0 + g * 0.45);
+		// 339u d (owner: "edge too sharp, make it a gradient"): seen = the cut orb is solid alpha up to 3–5 px from its
+		// edge, so brightening the whole piece showed its cut line → brighten by a radial falloff (centre 1 → edge 0)
+		float r = length(UV - vec2(0.5)) / 0.5;
+		float fall = 1.0 - smoothstep(0.0, 0.95, r);
+		fall = fall * fall;
+		float gg = g * fall;
+		vec3 rgb = mix(base.rgb, hot, clamp(gg * 0.45, 0.0, 0.6)) * (1.0 + gg * 0.6);
 		COLOR = vec4(rgb, base.a);
 	}
 }
