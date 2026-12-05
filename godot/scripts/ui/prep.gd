@@ -57,7 +57,10 @@ var unit_chips: Control # set 339h (owner D1): stat chips under the feet of the 
 var col_labels: Array = []
 var tribe_btn: Button # set 212 (notes 2/11): row of round tribe chips (shape + count/next step) at the field's top-left; tap = tribe popup
 var tribe_chips: GridContainer # set 323: one column of tribe rows (scenes/tribe_row.tscn)
-var bench_row: BoxContainer # set 212 (notes 1/10/19): a vertical list of 5 rows
+var bench_row: BoxContainer # set 212 (notes 1/10/19): a vertical list of 5 rows · set 339q: hidden (old socket row), kept as fallback
+var bench_hand: Control # set 339q (owner A1, gui327 s339o): bench = hand of shop-size cards (bench_hand.gd lays it out)
+var bench_drop: Control # set 339q: drop area of the hand = "put on the bench" (first free slot)
+var round_box: Control # set 339q (339p r7c): round number + water-filled trophy (wins) / heart (lives), round_box.gd
 var dock: PanelContainer
 var shop_row: HBoxContainer
 var sell_hint: PanelContainer # set 213 (C)
@@ -226,6 +229,10 @@ func _bind(lay: Control) -> void:
 	tribe_btn = _part(lay, "TribeRow", "Button")
 	tribe_chips = _part(lay, "TribeChips", "GridContainer")
 	bench_row = _part(lay, "Bench", "BoxContainer")
+	var bh := lay.find_child("BenchHand", true, false)
+	bench_hand = bh as Control if bh != null and bh.has_method("cards") else null
+	var rbx := lay.find_child("RoundBox", true, false)
+	round_box = rbx as Control if rbx != null and "wins_max" in rbx else null
 	odds_btn = _part(lay, "ShopOdds", "Button")
 	odds_row = _part(lay, "OddsRow", "HBoxContainer")
 	odds_tag = _part(lay, "OddsTag", "Control")
@@ -284,11 +291,25 @@ func _bind(lay: Control) -> void:
 	for l in col_labels: # labels draw above the cells
 		if l.get_parent() == board_grid:
 			board_grid.move_child(l, -1)
+	if bench_hand != null: # set 339q: drop area first (behind the cards)
+		bench_hand.set("max_slots", int(R.RULES()["shop"]["bench"]))
+		bench_hand.set("count_fmt", TH.ui_text("g_bench_n"))
+		bench_drop = Control.new()
+		bench_drop.name = "BenchDrop"
+		bench_drop.mouse_filter = Control.MOUSE_FILTER_STOP
+		bench_drop.set_drag_forwarding(Callable(), _bench_can_drop, _bench_drop)
+		bench_hand.add_child(bench_drop)
+		bench_hand.move_child(bench_drop, 0)
 	for i in int(R.RULES()["shop"]["bench"]):
 		var c := _new_cell({"at": "bench", "i": float(i)})
-		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		bench_row.add_child(c)
+		if bench_hand != null:
+			c.size = bench_hand.get("box")
+			bench_hand.add_child(c)
+			bench_hand.move_child(c, bench_hand.get_child_count() - 2 if bench_hand.has_node("BenchCount") else -1)
+		else:
+			c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			bench_row.add_child(c)
 	for i in int(R.RULES()["shop"]["slots"]):
 		var c := _new_cell({"at": "shop", "i": float(i)})
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL # set 323: card width = Dock width / slots (the scene decides)
@@ -317,7 +338,7 @@ func _notification(what: int) -> void:
 # room the board leaves on BOTH sides (app.board_targets; set 212 note 6: the board stays centred) = clear of the bench when the
 # bench reaches up beside the field at its left edge · by position, not content: the board must not jump when a unit is bought
 func board_side_room() -> float:
-	if bench_row == null or not bench_row.is_inside_tree() or field == null:
+	if bench_row == null or not bench_row.is_visible_in_tree() or field == null: # set 339q: hidden socket row = no room
 		return 6.0
 	var f := field.get_global_rect()
 	var r := bench_row.get_global_rect()
@@ -683,6 +704,24 @@ func drop_on(from: Dictionary, to: Dictionary) -> void:
 		return
 	app.do_move(from, to)
 
+# set 339q: the hand shows no empty slots → dropping on the hand area (not on a card) = the first free bench slot
+func _free_bench() -> int:
+	var b: Array = P()["bench"]
+	for i in b.size():
+		if b[i] == null:
+			return i
+	return -1
+
+func _bench_can_drop(_at: Vector2, data: Variant) -> bool:
+	if not (data is Dictionary and data.get("ref") is Dictionary):
+		return false
+	var from: Dictionary = data["ref"]
+	return from["at"] != "bench" and _free_bench() >= 0
+
+func _bench_drop(_at: Vector2, data: Variant) -> void:
+	if _bench_can_drop(_at, data):
+		drop_on(data["ref"], {"at": "bench", "i": float(_free_bench())})
+
 func _dock_can_drop(_at: Vector2, data: Variant) -> bool:
 	var ok: bool = data is Dictionary and data.get("ref") is Dictionary and data["ref"]["at"] != "shop"
 	_dock_style(ok)
@@ -901,6 +940,18 @@ func render() -> void:
 	_stage_units()
 	for i in st["bench"].size():
 		_fill_unit(cells["n_%d" % i], {"at": "bench", "i": float(i)})
+		if bench_hand != null: # set 339q (339m E3): no empty slots in the hand
+			(cells["n_%d" % i] as Control).visible = st["bench"][i] != null
+	if round_box != null: # set 339q: wins / lives change → the water splashes and flows (round_box.gd setters)
+		round_box.set("wins_max", maxi(int(S["winsToFinish"]), int(st["wins"])))
+		round_box.set("lives_max", int(S["hearts"]))
+		round_box.set("round_no", int(st["round"]))
+		round_box.set("wins", int(st["wins"]))
+		round_box.set("lives", int(st["hearts"]))
+		var key := "%s" % str(st.get("seed", "")) # first draw / a new run = no water flow from the old values
+		if int(st["round"]) == 1 and int(st["wins"]) == 0 or round_box.get_meta("run", "") != key:
+			round_box.set_meta("run", key)
+			round_box.snap()
 	# fight button: title only (set 207 P5/D2: no unit count, no new-player cue)
 	fight_t.text = TH.ui_text("fight_confirm") if app.confirm_empty or app.confirm_runes else TH.ui_text("fight_boss") if rb != null else TH.ui_text("fight")
 	btn_fight.disabled = bool(st["over"])
@@ -917,6 +968,9 @@ func _clear(cell: Control) -> void:
 # board cell = no drawing of its own (set 212 note 14: tribe + stars are 3D marks at the unit's feet, stage3d) · bench row =
 # picture 42 left (no badge, no stars) · name, under it tribe shapes (main first) left + stars right (notes 1/10/19) · no "+ถาวร" (note 13)
 func _fill_unit(cell: Control, ref: Dictionary) -> void:
+	if ref["at"] == "bench" and bench_hand != null:
+		_fill_bench_card(cell, ref)
+		return
 	var sock: Control = null
 	if ref["at"] == "bench": # set 323: every bench cell holds a socket (scenes/bench_socket.tscn): "+" when empty, picture + stars when filled
 		sock = cell.get_node_or_null("BenchSocket")
@@ -953,6 +1007,51 @@ func _fill_unit(cell: Control, ref: Dictionary) -> void:
 		rm.offset_left = -26
 		rm.offset_top = 0
 		rm.offset_right = -3
+		rm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ov.add_child(rm)
+
+# set 339q (owner A1, s339m r15 / s339o): a bench unit = the shop card at the unit's level (stats at that level) + stars
+# top-right for Lv2–3 · price spot = buy price as in the sample (sell price there = owner's later pick, s339m r8) · ◆n = runes worn
+func _fill_bench_card(cell: Control, ref: Dictionary) -> void:
+	var cn: Control = cell.get_node_or_null("ShopCard")
+	if cn == null:
+		cn = SHOP_CARD.instantiate()
+		cell.add_child(cn)
+	for ch in cell.get_children():
+		if ch != cn:
+			cell.remove_child(ch)
+			ch.queue_free()
+	var u: Variant = unit_at(ref)
+	cell.picked = sel != null and u != null and sel.has("uid") and float(sel["uid"]) == float(u["uid"])
+	cell.mergeable = _sel_mt.has(_key(ref))
+	cell.owned = false
+	cell.hi = 0
+	if u == null:
+		cn.visible = false
+		cell.look(false)
+		return
+	cn.visible = true
+	var c: Dictionary = app.cm[u["id"]]
+	if hi_tribe != null:
+		var ts := [c["tribe"]]
+		ts.append_array(c["extraTribes"])
+		cell.hi = 1 if ts.has(hi_tribe) else -1
+	cell.look(true)
+	cn.fill(c, card_vals(c, int(u["level"])), false, false, false)
+	var ov := Control.new() # the cell is a container: overlays sit in a free holder
+	ov.name = "Over"
+	ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_child(ov)
+	if int(u["level"]) > 1:
+		var stl := UV.stars(int(u["level"]), 9)
+		stl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stl.position = Vector2(cell.size.x - 8.0 - 9.0 * int(u["level"]), 5.0)
+		ov.add_child(stl)
+	var worn: Array = app.runes_on(u)
+	if worn.size() > 0:
+		var rm := TH.label("◆%d" % worn.size(), 11, "r-epic", "body_b")
+		rm.tooltip_text = ", ".join(PackedStringArray(worn))
+		rm.position = Vector2(cell.size.x - 30.0, 16.0)
 		rm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ov.add_child(rm)
 

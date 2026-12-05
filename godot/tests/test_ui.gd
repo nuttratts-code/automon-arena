@@ -1354,16 +1354,21 @@ func test_tribe_row_bench_list() -> String:
 			bad = "1 unit = tribe not reached → the dark (tier 0) emblem"
 	if bad == "" and (app.prep.next_step(99.0) != float(R.RULES()["tribeSteps"][-1])):
 		bad = "past the top step the next step stays the top step"
-	if bad == "" and not (app.prep.bench_row is HBoxContainer):
-		bad = "the bench is one row of sockets (set 323)"
-	var s0: Control = app.prep.cells["n_0"].get_node_or_null("BenchSocket")
-	if bad == "" and (s0 == null or not s0.get_node("PlusH").visible or s0.get_node("Pic").visible):
-		bad = "an empty bench socket shows the plus"
+	# set 339q (owner A1, s339o): bench = hand of shop cards — an empty slot is hidden, a filled one is a shop card + "ม้านั่ง n/m"
+	var h: Control = app.prep.bench_hand
+	var c0: Control = app.prep.cells["n_0"]
+	if bad == "" and (h == null or c0.get_parent() != h or c0.visible):
+		bad = "the bench is the card hand and an empty slot is hidden"
+	if bad == "" and (h.get_node_or_null("BenchDrop") == null or not app.prep._bench_can_drop(Vector2.ZERO, {"ref": {"at": "shop", "i": 1.0}})):
+		bad = "the hand area takes a drop while the bench has a free slot"
 	app.do_buy(1, null) # slot 0 was bought by _board_one
-	s0 = app.prep.cells["n_0"].get_node_or_null("BenchSocket")
-	if bad == "" and (s0 == null or s0.get_node("PlusH").visible or not s0.get_node("Pic").visible
-			or (s0.get_node("Pic") as PicBox).texture == null or (s0.get_node("Level") as Control).get_child_count() == 0):
-		bad = "a filled socket shows the picture + stars"
+	var sc: Control = c0.get_node_or_null("ShopCard")
+	if bad == "" and (not c0.visible or sc == null or not sc.visible or (sc.get_node("Card/ClipMask/Pic") as PicBox).texture == null):
+		bad = "a filled bench slot shows the shop card with the picture"
+	h._process(0.0)
+	var cnt := h.get_node("BenchCount") as Label
+	if bad == "" and cnt.text != "ม้านั่ง 1/%d" % int(R.RULES()["shop"]["bench"]):
+		bad = "count under the hand = ม้านั่ง 1/<bench> (got %s)" % cnt.text
 	app.queue_free()
 	_cleanup()
 	return "ok" if bad == "" else bad

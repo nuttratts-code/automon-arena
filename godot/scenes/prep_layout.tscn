@@ -30,6 +30,57 @@
 [ext_resource type="Texture2D" path="res://data/ui_shop/tribe_strip_border.png" id="45_odb"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_info_border.png" id="43_inb"]
 [ext_resource type="Script" path="res://scripts/ui/editor_preview.gd" id="90_edprev"]
+[ext_resource type="Script" path="res://scripts/ui/round_box.gd" id="339_rbox"]
+[ext_resource type="Script" path="res://scripts/ui/bench_hand.gd" id="339_hand"]
+[ext_resource type="Shader" path="res://data/ui_shop/s339p/liquid_fill.gdshader" id="339_liq"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s339o/e4_fade.png" id="339_e4"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s339o/bottom_band.png" id="339_band"]
+
+[sub_resource type="ShaderMaterial" id="Mat339_wins"]
+shader = ExtResource("339_liq")
+shader_parameter/level = 0.3
+shader_parameter/tilt = 0.0
+shader_parameter/wave = 0.004
+shader_parameter/wave_freq = 2.2
+shader_parameter/wave_speed = 7.0
+shader_parameter/tint = Color(0.9764706, 0.8117647, 0.47058824, 1)
+shader_parameter/empty_col = Color(0.3, 0.31, 0.32, 1)
+shader_parameter/surface_glow = 0.22
+shader_parameter/glow_h = 0.035
+shader_parameter/pad = 0.03
+shader_parameter/outline_col = Color(0.024, 0.031, 0.039, 1)
+shader_parameter/outline_w = 0.012
+
+[sub_resource type="ShaderMaterial" id="Mat339_lives"]
+shader = ExtResource("339_liq")
+shader_parameter/level = 0.4
+shader_parameter/tilt = 0.0
+shader_parameter/wave = 0.004
+shader_parameter/wave_freq = 2.2
+shader_parameter/wave_speed = 7.0
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/empty_col = Color(0.3, 0.31, 0.32, 1)
+shader_parameter/surface_glow = 0.22
+shader_parameter/glow_h = 0.035
+shader_parameter/pad = 0.03
+shader_parameter/outline_col = Color(0.024, 0.031, 0.039, 1)
+shader_parameter/outline_w = 0.012
+
+[sub_resource type="StyleBoxFlat" id="Style339_tip"]
+content_margin_left = 5.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+bg_color = Color(0.05490196, 0.07058824, 0.09411765, 0.92156863)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7882353, 0.6431373, 0.36078432, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [node name="Layout" type="Control"]
 layout_mode = 3
@@ -661,6 +712,7 @@ grow_vertical = 0
 mouse_filter = 2
 
 [node name="BenchTrayFill" type="Control" parent="Tray"]
+visible = false
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 5
@@ -682,6 +734,7 @@ grow_right = 10.18
 grow_bottom = 10.11
 
 [node name="BenchTray" type="Control" parent="Tray"]
+visible = false
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 5
@@ -703,6 +756,7 @@ grow_right = 10.18
 grow_bottom = 10.11
 
 [node name="Bench" type="HBoxContainer" parent="Tray"]
+visible = false
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -714,6 +768,7 @@ offset_bottom = 130.09
 theme_override_constants/separation = 4
 
 [node name="Info" type="MarginContainer" parent="Tray"]
+visible = false
 layout_mode = 0
 offset_left = 3.7
 offset_top = 102.25
@@ -826,6 +881,64 @@ custom_minimum_size = Vector2(2, 0)
 layout_mode = 2
 mouse_filter = 2
 
+[node name="BottomBand" type="TextureRect" parent="Tray"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -101.1
+offset_right = 16.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("339_band")
+expand_mode = 1
+
+[node name="BenchHand" type="Control" parent="Tray"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -330.0
+offset_right = 16.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("339_hand")
+
+[node name="BenchCount" type="Label" parent="Tray/BenchHand"]
+layout_mode = 0
+offset_right = 90.0
+offset_bottom = 17.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9254902, 0.93333334, 0.9411765, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.039215688, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 12
+text = "ม้านั่ง 0/5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="E4Fade" type="TextureRect" parent="Tray"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -63.0
+offset_right = 219.0
+offset_bottom = 12.0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("339_e4")
+expand_mode = 1
+
 [node name="Fight" type="Button" parent="Tray"]
 layout_mode = 1
 anchors_preset = 1
@@ -878,6 +991,111 @@ text = "เริ่มสู้"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="RoundBox" type="Control" parent="Tray"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -48.0
+offset_right = 144.0
+offset_bottom = 0.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("339_rbox")
+
+[node name="RoundLabel" type="Label" parent="Tray/RoundBox"]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 3.0
+offset_right = 66.0
+offset_bottom = 26.0
+theme_type_variation = &"HudBig"
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.039215688, 1)
+theme_override_constants/outline_size = 1
+theme_override_colors/font_color = Color(0.8039216, 0.8235294, 0.84705883, 1)
+theme_override_font_sizes/font_size = 10
+text = "รอบ"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RoundNum" type="Label" parent="Tray/RoundBox"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 14.0
+offset_right = 70.0
+offset_bottom = 53.0
+theme_type_variation = &"HudBig"
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.039215688, 1)
+theme_override_constants/outline_size = 1
+theme_override_colors/font_color = Color(0.9411765, 0.9490196, 0.95686275, 1)
+theme_override_font_sizes/font_size = 23
+text = "12"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Div1" type="ColorRect" parent="Tray/RoundBox"]
+layout_mode = 0
+offset_left = 63.3
+offset_top = 6.6
+offset_right = 64.3
+offset_bottom = 42.8
+mouse_filter = 2
+color = Color(0.023529412, 0.03137255, 0.039215688, 1)
+
+[node name="Wins" type="TextureRect" parent="Tray/RoundBox"]
+texture_filter = 4
+material = SubResource("Mat339_wins")
+layout_mode = 0
+offset_left = 71.26
+offset_top = 10.62
+offset_right = 108.71
+offset_bottom = 42.38
+mouse_filter = 2
+texture = ExtResource("13_trophy")
+expand_mode = 1
+
+[node name="Div2" type="ColorRect" parent="Tray/RoundBox"]
+layout_mode = 0
+offset_left = 112.2
+offset_top = 6.6
+offset_right = 113.2
+offset_bottom = 42.8
+mouse_filter = 2
+color = Color(0.023529412, 0.03137255, 0.039215688, 1)
+
+[node name="Lives" type="TextureRect" parent="Tray/RoundBox"]
+texture_filter = 4
+material = SubResource("Mat339_lives")
+layout_mode = 0
+offset_left = 122.34
+offset_top = 11.0
+offset_right = 155.83
+offset_bottom = 42.0
+mouse_filter = 2
+texture = ExtResource("14_heart")
+expand_mode = 1
+
+[node name="Tip" type="PanelContainer" parent="Tray/RoundBox"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style339_tip")
+
+[node name="TipText" type="Label" parent="Tray/RoundBox/Tip"]
+layout_mode = 2
+theme_type_variation = &"HudBig"
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.039215688, 1)
+theme_override_constants/outline_size = 1
+theme_override_colors/font_color = Color(0.9764706, 0.8117647, 0.47058824, 1)
+theme_override_font_sizes/font_size = 10
+text = "ชนะ 3/10"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="EditorPreview" type="Node" parent="."]
 script = ExtResource("90_edprev")
