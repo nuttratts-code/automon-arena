@@ -10,7 +10,8 @@ extends Control
 # 339u fiend e (owner: GPT redraw v2 = empty base + thin smoke streaks · "float + swirl like smoke"): pieces = 6 streak
 # groups (r22/prep_fiend_gpt.py); like the approved spirit wisps the still streak fades out as the hover fades in and two
 # copies half a life apart rise + sway + fade in/out, each streak on its own speed/phase; fiend_smoke.gdshader adds the
-# swirl (S-waves travelling up the streak + slow curl).
+# swirl (S-waves travelling up the streak + slow curl). 339u fiend f (owner I1 J1 "too sharp, hazy"): streaks softened in
+# prep (blur + 0.6 opacity + wide haze) and a copy spreads more (mip blur) the higher it rises.
 
 const DIR := "res://tools/card3d_test/fiend_rig/"
 const SHADER := preload("res://tools/card3d_test/fiend_smoke.gdshader")
@@ -140,7 +141,7 @@ func _draw() -> void:
 				var sx := sin(c * TAU * 0.8 + float(p["sw"])) * sway_px * c
 				var pos: Vector2 = p["pos"] + Vector2(sx, -smoke_rise_px * c)
 				draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(pos)))
-				draw_texture(p["tex"], Vector2.ZERO, Color(1, 1, 1, al))
+				draw_texture(p["tex"], Vector2.ZERO, Color(1.0 - c, 1, 1, al)) # fiend f: r = 1 - rise → shader spreads it
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 static func _h(x: float) -> float: # hash 0..1

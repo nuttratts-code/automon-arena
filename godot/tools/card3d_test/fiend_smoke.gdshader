@@ -13,6 +13,7 @@ uniform float curl = 0.09; // sideways bend at the top (piece UV)
 uniform float curl_scale = 2.2; // noise size (bigger = smaller curls)
 uniform float swirl = 0.06; // fiend e: S-waves travelling up the streak (piece UV)
 uniform float swirl_waves = 2.5; // fiend e: waves along the piece height
+uniform float spread_lod = 2.5; // fiend f (J1): extra blur (mip level) at the top of a copy's rise
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -37,6 +38,10 @@ void fragment() {
 	if (amount <= 0.001) {
 		COLOR = texture(TEXTURE, UV) * vcol;
 	} else {
+		// fiend f: the rig passes how far a copy has risen as 1 - COLOR.r (white = the still streak, no extra spread)
+		float spread = 1.0 - vcol.r;
+		float lod = spread * spread_lod;
+		vec4 tint = vec4(1.0, vcol.g, vcol.b, vcol.a * (1.0 - 0.3 * spread));
 		float a = min(amount, 1.5);
 		float up = 1.0 - UV.y;
 		float tt = t * speed;
@@ -44,15 +49,15 @@ void fragment() {
 		vec2 bend = vec2(noise(q) - 0.5, (noise(q + vec2(7.3, 2.1)) - 0.5) * 0.5) * 2.0 * curl * a * up;
 		bend.x += sin(UV.y * swirl_waves * 6.2832 + tt * 6.2832) * swirl * a * (0.3 + 0.7 * up); // fiend e: swirl
 		vec2 uv = UV + bend;
-		float alpha = texture(TEXTURE, uv).a;
+		float alpha = textureLod(TEXTURE, uv, lod).a;
 		float p1 = fract(tt);
 		float p2 = fract(tt + 0.5);
 		float d = flow * a;
-		vec4 c1 = texture(TEXTURE, uv + vec2(0.0, p1 * d));
-		vec4 c2 = texture(TEXTURE, uv + vec2(0.0, p2 * d));
+		vec4 c1 = textureLod(TEXTURE, uv + vec2(0.0, p1 * d), lod);
+		vec4 c2 = textureLod(TEXTURE, uv + vec2(0.0, p2 * d), lod);
 		float w = abs(p1 * 2.0 - 1.0);
 		vec4 c = mix(c1, c2, w);
-		vec3 rgb = mix(texture(TEXTURE, uv).rgb, c.rgb, smoothstep(0.0, 0.3, c.a));
-		COLOR = vec4(rgb, alpha) * vcol;
+		vec3 rgb = mix(textureLod(TEXTURE, uv, lod).rgb, c.rgb, smoothstep(0.0, 0.3, c.a));
+		COLOR = vec4(rgb, alpha) * tint;
 	}
 }

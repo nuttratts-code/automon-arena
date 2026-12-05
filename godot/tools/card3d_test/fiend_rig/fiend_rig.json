@@ -8,50 +8,50 @@
  "pieces": [
   {
    "file": "fiend_streak_0.png",
-   "x": 302,
-   "y": 25,
-   "w": 149,
-   "h": 255,
+   "x": 290,
+   "y": 13,
+   "w": 170,
+   "h": 279,
    "kind": "streak"
   },
   {
    "file": "fiend_streak_1.png",
    "x": 0,
-   "y": 29,
-   "w": 120,
-   "h": 261,
+   "y": 17,
+   "w": 132,
+   "h": 285,
    "kind": "streak"
   },
   {
    "file": "fiend_streak_2.png",
-   "x": 58,
-   "y": 86,
-   "w": 80,
-   "h": 124,
+   "x": 46,
+   "y": 74,
+   "w": 104,
+   "h": 148,
    "kind": "streak"
   },
   {
    "file": "fiend_streak_3.png",
-   "x": 372,
-   "y": 126,
-   "w": 88,
-   "h": 170,
+   "x": 360,
+   "y": 114,
+   "w": 100,
+   "h": 194,
    "kind": "streak"
   },
   {
    "file": "fiend_streak_4.png",
    "x": 0,
-   "y": 173,
-   "w": 54,
-   "h": 70,
+   "y": 161,
+   "w": 66,
+   "h": 94,
    "kind": "streak"
   },
   {
    "file": "fiend_streak_5.png",
-   "x": 75,
-   "y": 195,
-   "w": 46,
-   "h": 49,
+   "x": 63,
+   "y": 183,
+   "w": 70,
+   "h": 73,
    "kind": "streak"
   }
  ]
