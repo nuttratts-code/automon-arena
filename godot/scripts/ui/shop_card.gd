@@ -34,6 +34,8 @@ const ROW_STEP := 10.46
 static var _mirror := {}
 static var _mirror_read := false
 var _list := [] # [[stat, text], …] of the card shown
+var last_fill := [] # set 339v: the fill() args, so the 3D hover card (shop_card3d.gd) shows the same card
+var fill_n := 0 # +1 per fill()
 
 static func tex(path: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
@@ -73,6 +75,8 @@ func _ready() -> void:
 
 # c = character row (app.cm) · vals = {hp, atk, multi, burn, shock, armor, heal} at the shown level · cant = price > gold
 func fill(c: Dictionary, vals: Dictionary, cant: bool, owned: bool, upstar: bool) -> void:
+	last_fill = [c, vals, cant, owned, upstar]
+	fill_n += 1
 	var ts := [str(c.get("tribe", ""))]
 	for t in c.get("extraTribes", []):
 		ts.append(str(t))

@@ -8,7 +8,7 @@ const TH := preload("res://scripts/ui/theme.gd")
 const R := preload("res://scripts/rules.gd")
 const CH := preload("res://scripts/characters.gd")
 const PREP := preload("res://scripts/ui/prep.gd")
-const CARD3D := preload("res://tools/card3d_test/card3d.gd")
+const CARD3D := preload("res://scripts/ui/card3d/card3d.gd")
 const CARD_SIZE := Vector2(100, 92) # about one card of the 5-slot shop row (prep.gd _fit_card, h 92)
 const BIG := 2.6
 
@@ -53,6 +53,7 @@ func _ready() -> void:
 	for h in [big_holder, small_holder]:
 		var c3 := CARD3D.new()
 		c3.size = CARD_SIZE
+		c3.tribe_consts = false # 339v: the sliders (tribe_live.json) win in the test window
 		h.add_child(c3)
 		cards.append(c3)
 	var panel := VBoxContainer.new()
@@ -149,7 +150,7 @@ func _ready() -> void:
 	sl.add_theme_font_size_override("font_size", 10)
 	srow.add_child(sl)
 	var sgroup := ButtonGroup.new()
-	var FR: GDScript = load("res://tools/card3d_test/fiend_rig.gd")
+	var FR: GDScript = load("res://scripts/ui/card3d/fiend_rig.gd")
 	for n in range(1, 11):
 		var b := Button.new()
 		b.text = str(n)

@@ -16,6 +16,7 @@ const Card := preload("res://scripts/ui/unit_card.gd")
 const ARENA := preload("res://scripts/ui/arena.gd")
 const ST3D := preload("res://scripts/ui/stage3d.gd")
 const SHOP_CARD_GD := preload("res://scripts/ui/shop_card.gd") # set 339h: make_chip / chip_list for the board unit chips
+const SHOP3D := preload("res://scripts/ui/shop_card3d.gd") # set 339v: 3D hover card on the pointed / held shop card only (owner C1)
 const SHOP_CARD := preload("res://scenes/shop_card.tscn") # set 323: shop card (frames, picture, coins, pills) — layout lives in the scene
 const SOCKET := preload("res://scenes/bench_socket.tscn") # set 323: bench socket
 const TRIBE_ROW := preload("res://scenes/tribe_row.tscn") # set 323: one row of the tribe column
@@ -245,6 +246,10 @@ func _bind(lay: Control) -> void:
 	odds_lv = _part(lay, "OddsLv", "Label")
 	dock = _part(lay, "Dock", "PanelContainer")
 	shop_row = _part(lay, "Shop", "HBoxContainer")
+	var s3 := SHOP3D.new()
+	s3.name = "ShopCard3D"
+	s3.row = shop_row
+	add_child(s3)
 	sell_hint = _part(lay, "SellHint", "PanelContainer")
 	sell_text = _part(lay, "SellText", "Label")
 	btn_fight = _part(lay, "Fight", "Button")
@@ -1104,7 +1109,7 @@ func _fill_shop(cell: Control, i: int) -> void:
 		cn = SHOP_CARD.instantiate()
 		cell.add_child(cn)
 	for ch in cell.get_children():
-		if ch != cn:
+		if ch != cn and not ch.is_in_group(SHOP3D.GROUP): # set 339v: the 3D hover card stays (shop_card3d.gd owns it)
 			cell.remove_child(ch)
 			ch.queue_free()
 	var s: Dictionary = P()["shop"][i]
