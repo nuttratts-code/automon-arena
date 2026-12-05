@@ -32,3 +32,10 @@ Owner: "put p1–p6 together in Godot" → picked "one scene, every piece editab
 ## 339p round 6 — no dark layer lines (owner)
 - Owner: remove the black horizontal lines between fill layers (r5) → gone; fill = plain colour below the cut, grey above. Phone = **long-press** shows the number, release hides it (owner B2; mouse = hover tooltip as r5).
 - Sheet claude/preview-set339/s339p/s339p-r6-noline-sheet.png · script s339o/tools/s339p_r6_noline.py. **Waiting for the owner's pick.**
+
+## 339p round 7 — r6 OK → into the s339o scene as WATER (owner)
+- Owner: r6 OK; the fill = a gimmick like water that sloshes when the mouse points + drags left/right (D1) and on game events (D3: win/lose/lose a heart); level per step + wavy surface + flows smoothly to a new level (E1); number box = own look like r5 (B1); scene start values 3/10 wins, 2/5 lives (C2); phone (long-press) = noted, later — PC first.
+- gui327 (unversioned): `data/ui_shop/s339p/liquid_fill.gdshader` (level/tilt/wave, grey 42 % above, light band under the water line `surface_glow` 0.22, 1 px dark outline in-shader, rect padded 3 %) · `scripts/ui/round_box.gd` (@tool on new `p6_info_fight/Layout/RoundBox`: round_no / wins / lives / lang th-en in the Inspector; spring slosh stiffness 60 damping 3.2, drag_push 0.05, idle_wave 0.004; hover box "ชนะ 3/10" / "Lives 2/5"). Children RoundLabel · RoundNum · Div1 · Wins · Div2 · Lives · Tip = normal nodes (editable). Old Info row hidden, not deleted. BenchHand info_path → RoundBox/Lives.
+- Built by tests/s339p_build.gd (backup scenes/s339o_shop_one.tscn.bak-s339p). Trap: shader params set while the shader fails to compile are dropped; headless save writes `shader_parameter/x = null` lines → stripped with sed.
+- Shots tests/s339p_shot.gd (opengl3 1920×1061) → s339p/s339p-r7-water-scene-sheet.png + s339p-r7-full.png. Slosh is motion → only a still mid-tilt in the sheet; owner tries it live (F6 on the scene). Copies of the 4 files in s339p/tools/.
+- Labels outline 1 (= 2.2 px at 1920; Godot cannot draw 1 screen px at canvas_items stretch). **Waiting for the owner's look.**
