@@ -22,7 +22,7 @@ uniform float dist = 420.0; // camera distance in UI units (smaller = stronger p
 // (frame_tex), so the far fire, creature, mark and stats keep their colours.
 uniform float shade = 0.35;
 // round 9b (owner I1): plus a light rim on the frame's outer edge on the side tilting toward the viewer.
-uniform float rim_px = 3.0; // rim width, UI units
+uniform float rim_px = 1.5; // rim width, UI units (9c: half of 9b)
 uniform float max_rot = 0.1745; // radians of full tilt (max_tilt_deg)
 
 void fragment() {
@@ -45,14 +45,18 @@ void fragment() {
 		vec4 c = texture(card_tex, cuv);
 		float m = texture(mask_tex, cuv).a;
 		float f = texture(frame_tex, cuv).a;
-		float lean = -((cuv.x - 0.5) * 2.0 * rot_y + (cuv.y - 0.5) * 2.0 * rot_x) / max(max_rot, 0.001);
-		c.rgb = clamp(c.rgb * (1.0 + shade * lean * f), vec3(0.0), vec3(c.a));
+		// round 9c (owner J1 K1): one light spot at the frame corner nearest the viewer; frame + rim fade from it, the far
+		// corner goes darker. Brightness is multiplied (not white added), so the frame's dark outline stays dark.
 		vec2 tl = vec2(rot_y, rot_x);
-		float tlen = length(tl) / max(max_rot, 0.001);
+		float tlen = min(length(tl) / max(max_rot, 0.001), 1.0);
 		if (tlen > 0.001) {
-			vec2 o = -normalize(tl) * rim_px / card_size;
-			float rim = f * (1.0 - texture(mask_tex, cuv + o).a) * min(tlen, 1.0);
-			c.rgb = min(c.rgb + vec3(rim * shade * 1.2), vec3(c.a));
+			vec2 d = -normalize(tl); // toward the near side, card UV
+			float k = dot(cuv - 0.5, d) / (0.5 * (abs(d.x) + abs(d.y))); // -1 far corner .. 1 near corner
+			float near = clamp(k * 0.5 + 0.5, 0.0, 1.0);
+			float lit = pow(near, 2.2) - 0.6 * pow(1.0 - near, 2.0);
+			vec2 o = d * rim_px / card_size;
+			float rim = (1.0 - texture(mask_tex, cuv + o).a) * pow(near, 2.0);
+			c.rgb = clamp(c.rgb * (1.0 + (shade * lit + shade * 1.4 * rim) * f * tlen), vec3(0.0), vec3(c.a));
 		}
 		if (use_bg) {
 			vec4 under = texture(bg_tex, UV) * m;
