@@ -9,7 +9,7 @@ const TH := preload("res://scripts/ui/theme.gd")
 const PX_NUM := preload("res://scripts/ui/px_num.gd")
 const PX_PLATE := preload("res://scripts/ui/px_plate.gd")
 const UNITS := "res://data/units/%s.png" # hub ★ form-1 pictures (tools/asset-hub/export_pics.py)
-const SHADOWS := "res://data/unit_shadows.json" # hub export: per-creature "mirror" (⇋ facing)
+const SHADOWS := "res://data/unit_shadows.json" # hub export: per-creature "mirror" (⇋ facing) + "card" picture placement (set 342)
 # tribe name → file key of the painted pieces (card_body_<k>, glyphol_<k>, badge_coin_<k>, glyph_<k>)
 const TRIBE_FILE := {"เหล็กกล้า": "steel", "เพลิงเผา": "fire", "สายฟ้า": "bolt", "วายุ": "wind", "ภูติ": "spirit", "อสูร": "fiend"}
 const RAR_FILE := {"ธรรมดา": "mute", "ไม่ธรรมดา": "r-unc", "หายาก": "r-rare", "หายากมาก": "r-epic", "ตำนาน": "r-legend"}
@@ -32,6 +32,7 @@ const ROW_STEP := 10.46
 @export var name_min := 6
 
 static var _mirror := {}
+static var _card := {} # set 342: ID → Vector3(x, y, k) from the hub card tab (form 1; card_f3 waits for form-3 shop cards)
 static var _mirror_read := false
 var _list := [] # [[stat, text], …] of the card shown
 var last_fill := [] # set 339v: the fill() args, so the 3D hover card (shop_card3d.gd) shows the same card
@@ -52,7 +53,19 @@ static func mirror_of(id: String) -> bool:
 					var u: Variant = d["units"][k]
 					if k is String and u is Dictionary and u.get("mirror") is bool:
 						_mirror[k] = u["mirror"]
+			if d.get("card") is Dictionary: # HARD RULE 7: numbers only, clamped like the hub (x, y ±60 card units, k 0.2..4)
+				for k in d["card"]:
+					var c: Variant = d["card"][k]
+					if k is String and c is Dictionary and _num(c.get("x")) and _num(c.get("y")) and _num(c.get("k")):
+						_card[k] = Vector3(clampf(float(c["x"]), -60.0, 60.0), clampf(float(c["y"]), -60.0, 60.0), clampf(float(c["k"]), 0.2, 4.0))
 	return bool(_mirror.get(id, _mirror.get("_default", false)))
+
+static func _num(v: Variant) -> bool:
+	return (v is float or v is int) and is_finite(float(v))
+
+static func card_of(id: String) -> Vector3: ## set 342: where the picture sits in this creature's own card ((0, 0, 1) = auto fit)
+	mirror_of(id) # reads the file once
+	return _card.get(id, Vector3(0, 0, 1))
 
 static func unit_pic(id: String) -> Texture2D:
 	var t := tex(UNITS % id)
@@ -87,6 +100,7 @@ func fill(c: Dictionary, vals: Dictionary, cant: bool, owned: bool, upstar: bool
 	var pic := $Card/ClipMask/Pic as PicBox
 	pic.texture = unit_pic(str(c.get("id")))
 	pic.flip_h = mirror_of(str(c.get("id")))
+	pic.place = card_of(str(c.get("id"))) # set 342: hub card tab (the 3D hover card builds the same scene, so it follows)
 	($Card/Glyph as TextureRect).texture = tex("res://data/ui_shop/glyphol_%s.png" % k0)
 	var dual := ts.size() > 1
 	$Card/Glyph2.visible = dual

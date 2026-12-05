@@ -1514,3 +1514,23 @@ func test_shop_card_chips() -> String:
 		bad = "old pill column still in the card"
 	card.free()
 	return bad if bad != "" else "ok"
+
+# set 342 (owner A1 C1): hub card tab placement — (0, 0, 1) = the old auto fit; x, y move the bottom centre; k scales around it
+func test_pic_box_place() -> String:
+	var p := PicBox.new()
+	p.size = Vector2(91.08, 66.0)
+	var img := Image.create(38, 33, false, Image.FORMAT_RGBA8)
+	p.texture = ImageTexture.create_from_image(img)
+	var a := p.pic_rect()
+	if not a.is_equal_approx(Rect2(8, 0, 76, 66)):
+		p.free()
+		return "auto fit changed: %s" % a
+	p.place = Vector3(3, -2, 1.5)
+	var b := p.pic_rect()
+	var want := Rect2(8 + 38 + 3 - 57, 66 - 2 - 99, 114, 99)
+	p.free()
+	if not b.is_equal_approx(want):
+		return "placed rect %s, want %s" % [b, want]
+	var SC: GDScript = load("res://scripts/ui/shop_card.gd")
+	var v: Vector3 = SC.card_of("NO-SUCH")
+	return "ok" if v == Vector3(0, 0, 1) else "absent id must give the auto fit, got %s" % v
