@@ -1,0 +1,70 @@
+{
+ "size": [
+  460,
+  364
+ ],
+ "source": "card_body_wind.png",
+ "pieces": [
+  {
+   "file": "wind_piece_1.png",
+   "x": 277,
+   "y": 29,
+   "w": 130,
+   "h": 108,
+   "pivot": [
+    5,
+    105
+   ],
+   "kind": "wisp"
+  },
+  {
+   "file": "wind_piece_2.png",
+   "x": 30,
+   "y": 168,
+   "w": 130,
+   "h": 73,
+   "pivot": [
+    121,
+    70
+   ],
+   "kind": "wisp"
+  },
+  {
+   "file": "wind_piece_3.png",
+   "x": 19,
+   "y": 67,
+   "w": 108,
+   "h": 75,
+   "pivot": [
+    9,
+    71
+   ],
+   "kind": "wisp"
+  },
+  {
+   "file": "wind_piece_4.png",
+   "x": 355,
+   "y": 171,
+   "w": 81,
+   "h": 71,
+   "pivot": [
+    2,
+    68
+   ],
+   "kind": "wisp"
+  },
+  {
+   "file": "wind_piece_5.png",
+   "x": 356,
+   "y": 160,
+   "w": 68,
+   "h": 57,
+   "pivot": [
+    3,
+    53
+   ],
+   "kind": "wisp"
+  }
+ ],
+ "base": "card_body_wind_base.png"
+}
