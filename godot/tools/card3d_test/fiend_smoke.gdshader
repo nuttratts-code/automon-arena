@@ -3,6 +3,8 @@
 //  · colour flows up inside the shape (two phases cross-faded, never jumps) · noise rising slowly bends the outline,
 //    more toward the top, none at the base · t = the rig's hover clock (stops when not hovered)
 // amount 0 = the untouched piece (rest = the painted card).
+// fiend n: texture(…, lod) = mip BIAS on top of the automatic level (was textureLod = absolute level: at amount > 0
+// the streak suddenly drew from the full-size mip → sharper/grainier than at rest = a visible pop on hover start).
 shader_type canvas_item;
 
 uniform float amount = 0.0;
@@ -56,15 +58,15 @@ void fragment() {
 		vec2 bend = vec2(noise(q) - 0.5, (noise(q + vec2(7.3, 2.1)) - 0.5) * 0.5) * 2.0 * curl * a * up;
 		bend.x += sin(UV.y * swirl_waves * 6.2832 + tt * 6.2832) * swirl * a * (0.3 + 0.7 * up); // fiend e: swirl
 		vec2 uv = UV + bend;
-		float alpha = textureLod(TEXTURE, uv, lod).a;
+		float alpha = texture(TEXTURE, uv, lod).a;
 		float p1 = fract(tt);
 		float p2 = fract(tt + 0.5);
 		float d = flow * a;
-		vec4 c1 = textureLod(TEXTURE, uv + vec2(0.0, p1 * d), lod);
-		vec4 c2 = textureLod(TEXTURE, uv + vec2(0.0, p2 * d), lod);
+		vec4 c1 = texture(TEXTURE, uv + vec2(0.0, p1 * d), lod);
+		vec4 c2 = texture(TEXTURE, uv + vec2(0.0, p2 * d), lod);
 		float w = abs(p1 * 2.0 - 1.0);
 		vec4 c = mix(c1, c2, w);
-		vec3 rgb = mix(textureLod(TEXTURE, uv, lod).rgb, c.rgb, smoothstep(0.0, 0.3, c.a));
+		vec3 rgb = mix(texture(TEXTURE, uv, lod).rgb, c.rgb, smoothstep(0.0, 0.3, c.a));
 		COLOR = vec4(recol(rgb), min(alpha * gain, 1.0)) * tint;
 	}
 }

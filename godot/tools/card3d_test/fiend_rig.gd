@@ -214,6 +214,10 @@ static func _load(path: String) -> Texture2D:
 func _process(dt: float) -> void:
 	if body == null:
 		return
+	# fiend n (owner: rest and hover "not continuous"): the clock starts from 0 at every hover start, so the streak
+	# copies and the rest sparks begin exactly at their painted spots and move away from there
+	if amount <= 0.001:
+		_t = 0.0
 	_t += dt * clampf(amount, 0.0, 1.5)
 	_mat.set_shader_parameter("amount", amount)
 	_mat.set_shader_parameter("t", _t)
@@ -264,13 +268,17 @@ func _draw() -> void:
 	_mat.set_shader_parameter("gain", shared_gain)
 	var rise := smoke_rise_px * (2.0 if sp else 1.0)
 	for p in _pieces:
-		if w < 0.999:
-			draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
-			draw_texture(p["tex"], Vector2.ZERO, Color(1, 1, 1, 1.0 - w))
+		# fiend n (owner ก1): the still streak stays in place while hovered (was: faded out as the copies faded in,
+		# and the copies were already part-way up → the picture jumped); copies peel off it one after another
+		draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
+		draw_texture(p["tex"], Vector2.ZERO, Color(1, 1, 1, 1))
 		if w > 0.001:
 			var ts: Vector2 = (p["tex"] as Texture2D).get_size()
 			for k in 2:
-				var c := fposmod(_t * float(p["sp"]) / rise_life + float(p["ph"]) + k * 0.5, 1.0)
+				var raw := _t * float(p["sp"]) / rise_life - float(p["ph"]) * 0.5 - k * 0.5 # own delay, copies half a life apart
+				if raw < 0.0:
+					continue
+				var c := fposmod(raw, 1.0)
 				var al := w * smoothstep(0.0, 0.25, c) * (1.0 - smoothstep(0.65 if sp else 0.55, 1.0, c))
 				var sx := sin(c * TAU * 0.8 + float(p["sw"])) * sway_px * c
 				var g := 1.0 + (0.4 * c if sp else 0.0)
@@ -293,7 +301,9 @@ func _draw_sparks() -> void:
 	var fq := clampf(freq, 0.25, 3.0)
 	var from_smoke: bool = MODES[smoke_mode].get("st", false) and not _pieces.is_empty()
 	for e in _sparks:
-		var cyc := _t * fq / float(e["life"]) + float(e["ph"])
+		var cyc := _t * fq / float(e["life"]) - float(e["ph"]) # fiend n: own delay, first cycle starts at the bottom
+		if cyc < 0.0:
+			continue
 		var c := fposmod(cyc, 1.0)
 		var k := floorf(cyc) + float(e["seed"]) # new random path each cycle
 		if _h(k * 1.7) < 0.25: # some cycles stay empty → irregular
@@ -319,7 +329,7 @@ func _draw_sparks() -> void:
 # fiend m (owner: "the still should have sparks too, like fire", ~8): 8 still sparks at fixed spots inside the streaks,
 # own size, short tail below (as if rising); they fade out as the hover fades in (the rising sparks take over).
 func _draw_rest_sparks(sl: Vector2, w: float) -> void:
-	if w >= 0.999 or _pieces.is_empty() or not MODES[smoke_mode].get("st", false):
+	if _pieces.is_empty() or not MODES[smoke_mode].get("st", false):
 		return
 	for i in 8:
 		var k := 339.0 + float(i) * 13.7
@@ -337,15 +347,28 @@ func _draw_rest_sparks(sl: Vector2, w: float) -> void:
 			continue
 		var s := lerpf(2.4, 3.8, _h(k * 2.9))
 		var tail := lerpf(4.0, 12.0, _h(k * 5.1))
-		for j in range(4, -1, -1):
-			var f := 1.0 - float(j) / 5.0
-			var at := _map(p0 + Vector2(0, tail * float(j) / 4.0))
-			var sj := s * lerpf(0.35, 1.0, f)
-			var aj := (1.0 - w) * (0.85 if j == 0 else 0.4 * f * f)
-			var rh := sj * 3.0
-			_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rh * sl.x, rh * sl.y), Vector2(rh * sl.x, rh * sl.y) * 2.0), false, Color(1.0, 0.35, 0.7, 0.35 * aj))
-			var rc := sj * 1.1
-			_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, Color(1.0, 0.75, 0.9, 0.9 * aj))
+		# fiend n (owner ก1): on hover each still spark rises from its own spot once (one life, then the rising sparks
+		# take over): drawn at the spot × (1 − w) + on its path × w → the two meet at the start, no jump either way
+		var life := lerpf(2.6, 4.2, _h(k * 8.3)) / clampf(freq, 0.25, 3.0)
+		var c := _t / life
+		var up := Vector2((_h(k * 7.7) - 0.5) * 30.0 * c + sin((c * 1.3 + _h(k * 5.3)) * TAU) * 6.0 - sin(_h(k * 5.3) * TAU) * 6.0, -rise_px * 0.7 * c)
+		var rise_a := w * (1.0 - smoothstep(0.45, 1.0, c)) if c < 1.0 else 0.0
+		for v in 2:
+			var va := (1.0 - w) if v == 0 else rise_a
+			if va <= 0.001:
+				continue
+			_draw_rest_spark(sl, p0 + (up if v == 1 else Vector2.ZERO), s * (1.0 - 0.3 * c if v == 1 else 1.0), tail, va)
+
+func _draw_rest_spark(sl: Vector2, p0: Vector2, s: float, tail: float, va: float) -> void:
+	for j in range(4, -1, -1):
+		var f := 1.0 - float(j) / 5.0
+		var at := _map(p0 + Vector2(0, tail * float(j) / 4.0))
+		var sj := s * lerpf(0.35, 1.0, f)
+		var aj := va * (0.85 if j == 0 else 0.4 * f * f)
+		var rh := sj * 3.0
+		_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rh * sl.x, rh * sl.y), Vector2(rh * sl.x, rh * sl.y) * 2.0), false, Color(1.0, 0.35, 0.7, 0.35 * aj))
+		var rc := sj * 1.1
+		_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, Color(1.0, 0.75, 0.9, 0.9 * aj))
 
 # spark path: from the pink floor glow (modes 1–8) or, fiend l, from a spot inside a smoke streak (modes 9/10)
 func _spark_pos(k: float, c: float, from_smoke: bool) -> Vector2:
