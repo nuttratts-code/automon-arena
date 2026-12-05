@@ -9,6 +9,7 @@ uniform sampler2D card_tex : filter_linear, repeat_disable;
 // shape (mask_tex, card UV). Viewport pictures are premultiplied (drawn onto a clear target).
 uniform sampler2D bg_tex : filter_linear, repeat_disable;
 uniform sampler2D mask_tex : filter_linear, repeat_disable;
+uniform sampler2D frame_tex : filter_linear, repeat_disable; // round 9b: the Frame art alone = where light/shade falls
 uniform sampler2D back_tex : filter_linear, repeat_disable; // the card's shadow, under the far fire
 uniform bool use_bg = false;
 uniform vec2 rect_size = vec2(160.0, 150.0); // this rect, UI units
@@ -17,9 +18,11 @@ uniform float rot_x = 0.0; // radians, + = bottom edge goes away
 uniform float rot_y = 0.0; // radians, + = right edge goes away
 uniform float dist = 420.0; // camera distance in UI units (smaller = stronger perspective)
 // round 9 (owner E1 F3 G1): light/shade on the FRAME only — the edge tilting toward the viewer gets lighter, the edge
-// tilting away darker. shade = brightness change at an edge at full tilt (0.15 = 15 %). Window area (mask) is left alone,
-// so the far fire and the creature keep their colours.
-uniform float shade = 0.15;
+// tilting away darker. shade = brightness change at an edge at full tilt (0.35 = 35 %). Only where the Frame art is
+// (frame_tex), so the far fire, creature, mark and stats keep their colours.
+uniform float shade = 0.35;
+// round 9b (owner I1): plus a light rim on the frame's outer edge on the side tilting toward the viewer.
+uniform float rim_px = 3.0; // rim width, UI units
 uniform float max_rot = 0.1745; // radians of full tilt (max_tilt_deg)
 
 void fragment() {
@@ -41,8 +44,16 @@ void fragment() {
 	} else {
 		vec4 c = texture(card_tex, cuv);
 		float m = texture(mask_tex, cuv).a;
+		float f = texture(frame_tex, cuv).a;
 		float lean = -((cuv.x - 0.5) * 2.0 * rot_y + (cuv.y - 0.5) * 2.0 * rot_x) / max(max_rot, 0.001);
-		c.rgb = clamp(c.rgb * (1.0 + shade * lean * (1.0 - m)), vec3(0.0), vec3(c.a));
+		c.rgb = clamp(c.rgb * (1.0 + shade * lean * f), vec3(0.0), vec3(c.a));
+		vec2 tl = vec2(rot_y, rot_x);
+		float tlen = length(tl) / max(max_rot, 0.001);
+		if (tlen > 0.001) {
+			vec2 o = -normalize(tl) * rim_px / card_size;
+			float rim = f * (1.0 - texture(mask_tex, cuv + o).a) * min(tlen, 1.0);
+			c.rgb = min(c.rgb + vec3(rim * shade * 1.2), vec3(c.a));
+		}
 		if (use_bg) {
 			vec4 under = texture(bg_tex, UV) * m;
 			under += texture(back_tex, cuv) * (1.0 - under.a);

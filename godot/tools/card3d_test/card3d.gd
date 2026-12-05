@@ -29,7 +29,7 @@ const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corne
 @export var bg_zoom := 0.08 ## the far fire is always this share bigger than the window (room for the window to move)
 @export var live_strength := 1.0
 @export var lift := 0.0
-@export var shade := 0.15 ## round 9: frame light/shade at full tilt (0.15 = 15 %)
+@export var shade := 0.35 ## round 9: frame light/shade at full tilt (0.15 = 15 %)
 @export var touch_test := false ## PC check of the phone rule: effect only while the left button is held
 
 var force_point := Vector2(-1, -1) # shots only (card3d_shot.gd): a fixed pointer spot instead of the mouse
@@ -41,6 +41,8 @@ var back_vp: SubViewport # the card's soft Shadow, in card space (drawn under th
 var back_rect: TextureRect
 var bg_body: NineFrame # copy of Card/ClipMask/Body drawn in bg_vp
 var mask_rect: TextureRect
+var frame_vp: SubViewport # round 9b: the card Frame art alone, in card space = where the tilt light/shade falls
+var frame_rect: TextureRect
 var view: ColorRect
 var rig: Control # fire_rig.gd under bg_body (fire cards only)
 var hover := 0.0
@@ -95,6 +97,10 @@ func _ready() -> void:
 	mask_rect.stretch_mode = clip.stretch_mode
 	mask_rect.texture_filter = clip.texture_filter
 	mask_vp.add_child(mask_rect)
+	frame_vp = _vp()
+	add_child(frame_vp)
+	frame_rect = TextureRect.new()
+	frame_vp.add_child(frame_rect)
 	back_vp = _vp()
 	add_child(back_vp)
 	var sh := card.get_node("Card/Shadow") as TextureRect
@@ -159,6 +165,7 @@ func _layout() -> void:
 	m.set_shader_parameter("bg_tex", bg_vp.get_texture())
 	m.set_shader_parameter("mask_tex", mask_vp.get_texture())
 	m.set_shader_parameter("back_tex", back_vp.get_texture())
+	m.set_shader_parameter("frame_tex", frame_vp.get_texture())
 	_os = 0.0 # re-pick the oversample next frame
 
 func _oversample() -> void:
@@ -170,7 +177,7 @@ func _oversample() -> void:
 	var plane := size + Vector2(PAD, PAD) * 2.0
 	var shown := plane * (1.0 + MARGIN * 2.0)
 	var ct := Transform2D(0.0, Vector2(o, o), 0.0, Vector2.ZERO)
-	for v: SubViewport in [vp, mask_vp, back_vp]:
+	for v: SubViewport in [vp, mask_vp, back_vp, frame_vp]:
 		v.size = Vector2i(ceili(plane.x * o), ceili(plane.y * o))
 		v.canvas_transform = ct
 	bg_vp.size = Vector2i(ceili(shown.x * o), ceili(shown.y * o))
@@ -182,6 +189,13 @@ func _place_layers() -> void:
 	var clip := card.get_node("Card/ClipMask") as Control
 	mask_rect.position = clip.get_global_rect().position
 	mask_rect.size = clip.size
+	var fr := card.get_node("Card/Frame") as TextureRect
+	frame_rect.texture = fr.texture
+	frame_rect.expand_mode = fr.expand_mode
+	frame_rect.stretch_mode = fr.stretch_mode
+	frame_rect.texture_filter = fr.texture_filter
+	frame_rect.position = fr.get_global_rect().position
+	frame_rect.size = fr.size
 	var sh := card.get_node("Card/Shadow") as Control
 	back_rect.position = sh.get_global_rect().position
 	back_rect.size = sh.size
