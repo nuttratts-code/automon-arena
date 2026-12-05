@@ -19,8 +19,8 @@ const MIST := preload("res://tools/card3d_test/fiend_mist.gdshader")
 # 339u fiend g (owner: the GPT streaks read as "lines, not smoke" → M1 standard 2D smoke recipe, research: soft
 # noise-shaped puffs that rise, grow, turn slowly and fade late; or a domain-warped noise mist). Streaks no longer drawn.
 # Keys 1/2/3 while the window is focused switch the sample: 1 = puffs · 2 = mist · 3 = mist + puffs.
-static var shared_gain := 1.1 # fiend k (owner: streaks "cut against the scene too much" → own slider; 1.1 = half of j)
-static var shared_mode := 3 # fiend h: owner O1 = mist + puffs · fiend i: one mode for every fiend card (test-window buttons)
+static var shared_gain := 1.2 # fiend m: owner picked 1.2 · # fiend k (owner: streaks "cut against the scene too much" → own slider; 1.1 = half of j)
+static var shared_mode := 10 # fiend m: owner picked sample 10 · # fiend h: owner O1 = mist + puffs · fiend i: one mode for every fiend card (test-window buttons)
 var smoke_mode: int:
 	get: return shared_mode
 	set(v): shared_mode = clampi(v, 1, 10)
@@ -194,7 +194,7 @@ static func _opaque_pts(tex: Texture2D) -> PackedVector2Array:
 	for i in 4000:
 		var x := rng.randi_range(0, img.get_width() - 1)
 		var y := rng.randi_range(0, img.get_height() - 1)
-		if img.get_pixel(x, y).a > 0.35:
+		if img.get_pixel(x, y).a > 0.12: # fiend m: soft streaks rarely pass 0.35
 			out.append(Vector2(x, y))
 			if out.size() >= 160:
 				break
@@ -283,10 +283,13 @@ static func _h(x: float) -> float: # hash 0..1
 	return fposmod(sin(x * 12.9898) * 43758.5453, 1.0)
 
 func _draw_sparks() -> void:
-	if body == null or amount <= 0.001:
+	if body == null:
 		return
 	var sl := _slope()
 	var w := minf(amount, 1.0)
+	_draw_rest_sparks(sl, w)
+	if amount <= 0.001:
+		return
 	var fq := clampf(freq, 0.25, 3.0)
 	var from_smoke: bool = MODES[smoke_mode].get("st", false) and not _pieces.is_empty()
 	for e in _sparks:
@@ -311,6 +314,37 @@ func _draw_sparks() -> void:
 			var rh := sj * 3.0 # halo
 			_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rh * sl.x, rh * sl.y), Vector2(rh * sl.x, rh * sl.y) * 2.0), false, Color(1.0, 0.35, 0.7, 0.35 * aj))
 			var rc := sj * 1.1 # core, whiter
+			_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, Color(1.0, 0.75, 0.9, 0.9 * aj))
+
+# fiend m (owner: "the still should have sparks too, like fire", ~8): 8 still sparks at fixed spots inside the streaks,
+# own size, short tail below (as if rising); they fade out as the hover fades in (the rising sparks take over).
+func _draw_rest_sparks(sl: Vector2, w: float) -> void:
+	if w >= 0.999 or _pieces.is_empty() or not MODES[smoke_mode].get("st", false):
+		return
+	for i in 8:
+		var k := 339.0 + float(i) * 13.7
+		var pc: Dictionary = _pieces[i % _pieces.size()]
+		var pts: PackedVector2Array = pc["pts"]
+		if pts.is_empty():
+			continue
+		var p0 := Vector2(-1, -1)
+		for tr in 40: # a spot outside the creature (it covers the middle): x < 120 or > 340 tex px, above the stats
+			var q: Vector2 = pc["pos"] + pts[int(_h(k * 6.7 + tr * 1.3) * pts.size()) % pts.size()]
+			if (q.x < 120.0 or q.x > 340.0) and q.y > 30.0 and q.y < 290.0:
+				p0 = q
+				break
+		if p0.x < 0.0:
+			continue
+		var s := lerpf(2.4, 3.8, _h(k * 2.9))
+		var tail := lerpf(4.0, 12.0, _h(k * 5.1))
+		for j in range(4, -1, -1):
+			var f := 1.0 - float(j) / 5.0
+			var at := _map(p0 + Vector2(0, tail * float(j) / 4.0))
+			var sj := s * lerpf(0.35, 1.0, f)
+			var aj := (1.0 - w) * (0.85 if j == 0 else 0.4 * f * f)
+			var rh := sj * 3.0
+			_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rh * sl.x, rh * sl.y), Vector2(rh * sl.x, rh * sl.y) * 2.0), false, Color(1.0, 0.35, 0.7, 0.35 * aj))
+			var rc := sj * 1.1
 			_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, Color(1.0, 0.75, 0.9, 0.9 * aj))
 
 # spark path: from the pink floor glow (modes 1–8) or, fiend l, from a spot inside a smoke streak (modes 9/10)
