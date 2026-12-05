@@ -6,8 +6,9 @@ extends Control
 #    drawn on the tilted card; it is drawn flat in its own viewport (bg_vp) behind it, nearly still on screen, and the
 #    tilted card shows it only through the ClipMask window shape (mask_vp). It is always drawn bg_zoom bigger than the
 #    window (round 8, owner A1: no zoom on hover), so the window can move over it without showing an edge.
-#  · smooth motion (round 7): the card viewport does not snap Controls to whole units (that snapping made the creature
-#    jump one unit at a time — checked: 0.25/0.5/0.75 steps drew nothing, 1.0 jumped); Pic also uses pixel_smooth.gdshader
+#  · smooth motion (round 7): Controls snapped to whole units made the creature jump one unit at a time — set 342b: the
+#    card viewports snap again (same rounding as the still card, so chips/name land on the same pixels), and the creature
+#    slides inside pixel_smooth.gdshader (`shift`) instead of moving its node; only the far layer (bg_vp) stays unsnapped
 #  · live background: fire tribe = the painted flames + embers cut into pieces and rigged (fire_rig.gd): still at rest,
 #    flames flow/sway/stretch + throw bits, embers rise while hovered
 #  · lift: the card grows a little while hovered — off since round 8 (owner B2), slider kept
@@ -69,11 +70,11 @@ var _touch := false
 var _down := false
 var _fire := false
 
-static func _vp() -> SubViewport:
+static func _vp(snap := true) -> SubViewport:
 	var v := SubViewport.new()
 	v.transparent_bg = true
 	v.disable_3d = true
-	v.gui_snap_controls_to_pixels = false
+	v.gui_snap_controls_to_pixels = snap # set 342b: snap like the main viewport (the still card); bg_vp moves smoothly → off
 	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	return v
 
@@ -92,7 +93,7 @@ func _ready() -> void:
 	pic.material = sm
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var body := card.get_node("Card/ClipMask/Body") as NineFrame
-	bg_vp = _vp()
+	bg_vp = _vp(false)
 	add_child(bg_vp)
 	bg_body = NineFrame.new()
 	bg_body.margin_px = body.margin_px
@@ -270,13 +271,29 @@ func _oversample() -> void:
 	bg_vp.size = bs
 	bg_vp.canvas_transform = Transform2D(0.0, Vector2(bs) / shown, 0.0, Vector2.ZERO)
 
+# set 342b: where a card node is drawn in the snapping card viewport — each Control's local origin rounded
+# (floor(x + 0.5)) down the chain, like Godot does (get_global_rect() is the unrounded spot)
+func _snap_pos(n: Control) -> Vector2:
+	var chain: Array = []
+	var x: Node = n
+	while x != null and x != vp:
+		chain.push_front(x)
+		x = x.get_parent()
+	var t := Transform2D.IDENTITY
+	for c in chain:
+		if c is Control:
+			var l := (c as Control).get_transform()
+			l.origin = (l.origin + Vector2(0.5, 0.5)).floor()
+			t = t * l
+	return t.origin
+
 # the far layer: the body's rect from the card, moved into view space, grown while hovered, slid against the creature
 func _place_layers() -> void:
 	var body := card.get_node("Card/ClipMask/Body") as Control
 	var clip := card.get_node("Card/ClipMask") as Control
-	mask_rect.position = clip.get_global_rect().position
+	mask_rect.position = _snap_pos(clip)
 	mask_rect.size = clip.size
-	var br := body.get_global_rect()
+	var br := Rect2(_snap_pos(body), body.get_global_rect().size)
 	win_body.position = br.position
 	win_body.size = br.size
 	var fr := card.get_node("Card/Frame") as TextureRect
@@ -284,20 +301,20 @@ func _place_layers() -> void:
 	frame_rect.expand_mode = fr.expand_mode
 	frame_rect.stretch_mode = fr.stretch_mode
 	frame_rect.texture_filter = fr.texture_filter
-	frame_rect.position = fr.get_global_rect().position
+	frame_rect.position = _snap_pos(fr)
 	frame_rect.size = fr.size
 	for i in _chip_src.size():
 		var src := _chip_src[i] as Control
 		var dst := _chip_dst[i] as Control
 		if is_instance_valid(src):
-			dst.position = src.get_global_rect().position
+			dst.position = _snap_pos(src)
 			dst.size = src.size
 	var sh := card.get_node("Card/Shadow") as Control
-	back_rect.position = sh.get_global_rect().position
+	back_rect.position = _snap_pos(sh)
 	back_rect.size = sh.size
 	var plane := size + Vector2(PAD, PAD) * 2.0
 	var shown := plane * (1.0 + MARGIN * 2.0)
-	var r := body.get_global_rect()
+	var r := br
 	# set 342 (owner D1): the extra size is only needed while the card is tilted, so it follows the tilt — flat = the
 	# still card's exact size, and the hand-back to the still card no longer shrinks the far layer in one frame
 	var z := 1.0 + bg_zoom * clampf(maxf(absf(tilt.x), absf(tilt.y)), 0.0, 1.0)
@@ -348,10 +365,8 @@ func _process(dt: float) -> void:
 	if _pic_base.size() == 4:
 		var pic := card.get_node("Card/ClipMask/Pic") as Control
 		var d := -tilt * parallax_px
-		pic.offset_left = _pic_base[0] + d.x
-		pic.offset_right = _pic_base[2] + d.x
-		pic.offset_top = _pic_base[1] + d.y
-		pic.offset_bottom = _pic_base[3] + d.y
+		# set 342b: the node stays put (the snapping viewport would move it in whole units); the shader slides the drawing
+		(pic.material as ShaderMaterial).set_shader_parameter("shift", Vector2(-d.x if bool(pic.get("flip_h")) else d.x, d.y))
 	_place_layers()
 	if _fire and rig != null:
 		rig.amount = hover * live_strength

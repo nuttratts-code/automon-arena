@@ -8,10 +8,12 @@ shader_type canvas_item;
 // window (card3d.gd win_vp, same size + transform as the card viewport → SCREEN_UV lines up)
 uniform sampler2D win_tex : filter_linear, repeat_disable;
 uniform bool use_win = false;
+uniform vec2 shift = vec2(0.0); // set 342b: parallax slide in local units (card3d.gd), so the node itself never moves (its viewport snaps)
 varying vec4 vcol; // modulate only — in fragment() COLOR already holds texture × modulate
 
 void vertex() {
 	vcol = COLOR;
+	VERTEX += shift;
 }
 
 void fragment() {
