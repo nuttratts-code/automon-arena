@@ -38,6 +38,7 @@ const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corne
 @export var live_strength := 1.5
 @export var live_freq := 1.0 # r14b (owner): how often the live events happen (bolt strikes, crystal glints, fire bits), all tribes
 @export var lift := 0.0
+@export var soft_full_tilt := 0.2 ## set 342d (owner B1): flat = creature edges sharp; the pixel_smooth edge blend grows to full by this tilt (0.2 × parallax_px = 1 unit of slide)
 @export var shade := 0.5 ## round 9: frame light/shade at full tilt (0.15 = 15 %)
 @export var tribe_consts := true ## 339v: strength + frequency from TRIBE_LIVE (the test window turns this off: its sliders win)
 @export var touch_test := false ## PC check of the phone rule: effect only while the left button is held
@@ -403,6 +404,7 @@ func _process(dt: float) -> void:
 		var d := -tilt * parallax_px
 		# set 342b: the node stays put (the snapping viewport would move it in whole units); the shader slides the drawing
 		(pic.material as ShaderMaterial).set_shader_parameter("shift", Vector2(-d.x if bool(pic.get("flip_h")) else d.x, d.y))
+		(pic.material as ShaderMaterial).set_shader_parameter("soft", clampf(maxf(absf(tilt.x), absf(tilt.y)) / maxf(soft_full_tilt, 1e-3), 0.0, 1.0))
 	_place_layers()
 	if _fire and rig != null:
 		rig.amount = hover * live_strength
