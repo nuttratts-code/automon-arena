@@ -1,0 +1,57 @@
+{
+ "size": [
+  460,
+  364
+ ],
+ "source": "card_body_bolt.png",
+ "pieces": [
+  {
+   "file": "bolt_piece_1.png",
+   "x": 332,
+   "y": 45,
+   "w": 96,
+   "h": 128,
+   "pivot": [
+    89,
+    7
+   ],
+   "kind": "bolt"
+  },
+  {
+   "file": "bolt_piece_2.png",
+   "x": 36,
+   "y": 55,
+   "w": 96,
+   "h": 135,
+   "pivot": [
+    6,
+    8
+   ],
+   "kind": "bolt"
+  },
+  {
+   "file": "bolt_bit_1.png",
+   "x": 390,
+   "y": 207,
+   "w": 30,
+   "h": 32,
+   "pivot": [
+    16,
+    18
+   ],
+   "kind": "bit"
+  },
+  {
+   "file": "bolt_bit_2.png",
+   "x": 67,
+   "y": 38,
+   "w": 39,
+   "h": 44,
+   "pivot": [
+    20,
+    21
+   ],
+   "kind": "bit"
+  }
+ ]
+}

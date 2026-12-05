@@ -78,7 +78,10 @@ func _samples() -> void:
 	var dual: Variant = null
 	var other: Variant = null
 	var steel: Variant = null
+	var bolt: Variant = null
 	for c in chars:
+		if c["tribe"] == "สายฟ้า" and c["extraTribes"].is_empty() and bolt == null:
+			bolt = c # r14: bolt rig
 		var fire: bool = c["tribe"] == "เพลิงเผา"
 		if fire and c["extraTribes"].is_empty() and mono == null:
 			mono = c
@@ -86,8 +89,10 @@ func _samples() -> void:
 			dual = c
 		elif c["tribe"] == "เหล็กกล้า" and c["extraTribes"].is_empty() and steel == null:
 			steel = c # r11: steel gears
-		elif not fire and c["tribe"] != "เหล็กกล้า" and other == null:
+		elif not fire and not c["tribe"] in ["เหล็กกล้า", "สายฟ้า"] and other == null:
 			other = c
+	if bolt != null:
+		samples.append(["สายฟ้า เผ่าเดียว (แสงไหลตามสาย)", bolt, false])
 	if steel != null:
 		samples.append(["เหล็ก เผ่าเดียว (หินแร่)", steel, false])
 	if mono != null:

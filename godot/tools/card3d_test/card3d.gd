@@ -22,6 +22,7 @@ const SMOOTH := preload("res://tools/card3d_test/pixel_smooth.gdshader")
 const RIG := preload("res://tools/card3d_test/fire_rig.gd")
 const GEAR := preload("res://tools/card3d_test/gear_rig.gd") # r11 steel gears (replaced by ORE in r13, kept)
 const ORE := preload("res://tools/card3d_test/ore_rig.gd") # r13 steel = rock + ore crystals (owner GPT pick 2)
+const BOLT := preload("res://tools/card3d_test/bolt_rig.gd") # r14 bolt = light runs along the bolts (owner C1)
 const PAD := 10.0 # room around ShopCard inside the viewport (its soft shadow reaches past the card)
 const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corners are not cut
 
@@ -141,14 +142,14 @@ func _ready() -> void:
 func fill_card(c: Dictionary, vals: Dictionary, cant: bool, owned := false, upstar := false) -> void:
 	card.fill(c, vals, cant, owned, upstar)
 	var tribe := str(c.get("tribe", ""))
-	var kind := "fire" if tribe == "เพลิงเผา" else ("steel" if tribe == "เหล็กกล้า" else "") # 339t: fire, then steel (r11)
+	var kind: String = {"เพลิงเผา": "fire", "เหล็กกล้า": "steel", "สายฟ้า": "bolt"}.get(tribe, "") # 339t: fire, steel (r11), bolt (r14)
 	_fire = kind != ""
 	var body := card.get_node("Card/ClipMask/Body") as NineFrame
 	if kind != "" and kind != _rig_kind:
 		if rig != null:
 			rig.queue_free()
-		rig = RIG.new() if kind == "fire" else ORE.new()
-		rig.name = "FireRig" if kind == "fire" else "OreRig"
+		rig = RIG.new() if kind == "fire" else (ORE.new() if kind == "steel" else BOLT.new())
+		rig.name = {"fire": "FireRig", "steel": "OreRig", "bolt": "BoltRig"}[kind]
 		rig.body = bg_body
 		bg_body.add_child(rig)
 		_rig_kind = kind
