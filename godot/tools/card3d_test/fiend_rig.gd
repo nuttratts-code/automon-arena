@@ -15,6 +15,8 @@ var amount := 0.0 # hover fade × strength (card3d.gd sets it); 0 = still
 var freq := 1.0 # frequency slider: here = how often sparks rise (life ÷ freq)
 var spark_count := 18
 var rise_px := 130.0 # texture px a spark rises per life
+var smoke_rise_px := 45.0 # fiend b: texture px a smoke copy rises per life
+var rise_life := 4.0 # fiend b: clock seconds per smoke rise
 
 var body: NineFrame
 var base_tex: Texture2D
@@ -117,9 +119,19 @@ func _draw() -> void:
 	if body == null:
 		return
 	var sl := _slope()
+	var w := clampf(amount, 0.0, 1.0)
+	var i := 0
 	for p in _pieces:
 		draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
 		draw_texture(p["tex"], Vector2.ZERO)
+		if w > 0.001: # 339u fiend b (owner: "the smoke hardly moves" → copies rise + fade, like the spirit wisps)
+			for k in 2:
+				var c := fmod(_t / rise_life + i * 0.37 + k * 0.5, 1.0)
+				var al := w * 0.6 * smoothstep(0.0, 0.3, c) * (1.0 - smoothstep(0.5, 1.0, c))
+				var pos: Vector2 = p["pos"] + Vector2(0, -smoke_rise_px * c)
+				draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(pos)))
+				draw_texture(p["tex"], Vector2.ZERO, Color(1, 1, 1, al))
+		i += 1
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 static func _h(x: float) -> float: # hash 0..1
