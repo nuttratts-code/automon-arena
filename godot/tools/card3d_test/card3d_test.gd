@@ -49,11 +49,11 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = "ทดสอบการ์ด 3D (339t) — ชี้เมาส์ที่การ์ด"
 	panel.add_child(title)
-	_slider(panel, "มุมเอียงสูงสุด (องศา)", 0.0, 25.0, 0.5, 10.0, "max_tilt_deg")
-	_slider(panel, "ตัวละครนูน (px)", 0.0, 12.0, 0.5, 4.0, "parallax_px")
+	_slider(panel, "มุมเอียงสูงสุด (องศา)", 0.0, 25.0, 0.5, 15.0, "max_tilt_deg")
+	_slider(panel, "ตัวละครนูน (px)", 0.0, 12.0, 0.5, 5.0, "parallax_px")
 	_slider(panel, "พื้นหลังลึก (px)", 0.0, 12.0, 0.5, 4.0, "bg_px")
-	_slider(panel, "ไฟขยับ (ความแรง)", 0.0, 1.5, 0.05, 1.0, "live_strength")
-	_slider(panel, "แสงเงากรอบ (%)", 0.0, 60.0, 1.0, 35.0, "shade", 0.01)
+	_slider(panel, "ไฟขยับ (ความแรง)", 0.0, 2.0, 0.05, 1.5, "live_strength")
+	_slider(panel, "แสงเงากรอบ (%)", 0.0, 60.0, 1.0, 50.0, "shade", 0.01)
 	_slider(panel, "ยกการ์ดขึ้น (%)", 0.0, 15.0, 0.5, 0.0, "lift", 0.01)
 	var touch := CheckBox.new()
 	touch.text = "จำลองมือถือ: ทำงานเฉพาะตอนกดค้าง"

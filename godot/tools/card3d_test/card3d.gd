@@ -23,13 +23,13 @@ const RIG := preload("res://tools/card3d_test/fire_rig.gd")
 const PAD := 10.0 # room around ShopCard inside the viewport (its soft shadow reaches past the card)
 const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corners are not cut
 
-@export var max_tilt_deg := 10.0
-@export var parallax_px := 4.0
-@export var bg_px := 2.0 ## the far fire slides this far against the creature (0 = fixed on screen)
+@export var max_tilt_deg := 15.0 ## owner picks set 339t r9d
+@export var parallax_px := 5.0
+@export var bg_px := 4.0 ## the far fire slides this far against the creature (0 = fixed on screen)
 @export var bg_zoom := 0.08 ## the far fire is always this share bigger than the window (room for the window to move)
-@export var live_strength := 1.0
+@export var live_strength := 1.5
 @export var lift := 0.0
-@export var shade := 0.35 ## round 9: frame light/shade at full tilt (0.15 = 15 %)
+@export var shade := 0.5 ## round 9: frame light/shade at full tilt (0.15 = 15 %)
 @export var touch_test := false ## PC check of the phone rule: effect only while the left button is held
 
 var force_point := Vector2(-1, -1) # shots only (card3d_shot.gd): a fixed pointer spot instead of the mouse
