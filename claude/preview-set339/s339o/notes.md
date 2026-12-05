@@ -39,3 +39,8 @@ Owner: "put p1–p6 together in Godot" → picked "one scene, every piece editab
 - Built by tests/s339p_build.gd (backup scenes/s339o_shop_one.tscn.bak-s339p). Trap: shader params set while the shader fails to compile are dropped; headless save writes `shader_parameter/x = null` lines → stripped with sed.
 - Shots tests/s339p_shot.gd (opengl3 1920×1061) → s339p/s339p-r7-water-scene-sheet.png + s339p-r7-full.png. Slosh is motion → only a still mid-tilt in the sheet; owner tries it live (F6 on the scene). Copies of the 4 files in s339p/tools/.
 - Labels outline 1 (= 2.2 px at 1920; Godot cannot draw 1 screen px at canvas_items stretch). **Waiting for the owner's look.**
+
+## 339p round 7b — balance + flat empty part (owner shot from the editor)
+- Owner: "place it balanced" + "no colour play on the dark part". Measured r7: trophy gap 8.1 left / 4.6 right, heart 7.1, "รอบ" label box grew with the font so the text block sat off the icons' middle, trophy 30 vs heart 27 high, empty part kept the icon's own shading.
+- Owner A1 B1 C1: round_box.gd `_layout()` (auto_layout, every frame, TH + EN): gap 6 units each side of both dividers (ink to divider), all on one middle line, icons 28.5 high, dividers icon_h + 7; text_nudge_y 2.3 + text_ink_trim 2.0 = measured font-box offsets (1920 render: text ink centre 980.0 vs divider centre 980.5, text→divider 14 px vs icon gaps 13 px). Shader: empty = ONE flat grey `empty_col` (0.30, 0.31, 0.32), light band off when full.
+- Layout is script-driven now → moving the children by hand is undone; tune the Layout group in the Inspector. Sheet s339p/s339p-r7b-balance-sheet.png (2× crops). **Waiting for the owner.**

@@ -8,7 +8,7 @@ uniform float wave = 0.0;          // ripple height (icon heights)
 uniform float wave_freq = 2.2;     // ripples across the icon
 uniform float wave_speed = 7.0;
 uniform vec4 tint : source_color = vec4(1.0);
-uniform float grey_mul = 0.42;     // r5 grey (lost / not yet)
+uniform vec4 empty_col : source_color = vec4(0.30, 0.31, 0.32, 1.0); // r7b owner B1: empty part = ONE flat dark grey, no shading
 uniform float surface_glow = 0.22; // light band just under the water line (0 = off)
 uniform float glow_h = 0.035;
 uniform float pad = 0.03;          // share of the rect kept free around the icon
@@ -30,11 +30,11 @@ void fragment() {
 		+ wave * calm * sin(uv.x * 6.2832 * wave_freq + TIME * wave_speed)
 		+ wave * calm * 0.5 * sin(uv.x * 6.2832 * wave_freq * 1.9 - TIME * wave_speed * 1.3);
 	vec3 full = c.rgb * tint.rgb;
-	vec3 grey = vec3((c.r + c.g + c.b) / 3.0 * grey_mul);
+	vec3 grey = empty_col.rgb;
 	float wet = smoothstep(surf - 0.004, surf + 0.004, uv.y);
 	vec3 col = mix(grey, full, wet);
 	float band = wet * (1.0 - smoothstep(surf, surf + glow_h, uv.y));
-	col = mix(col, vec3(1.0), band * surface_glow);
+	col = mix(col, vec3(1.0), band * surface_glow * calm); // no light band when full
 	// 1 px dark outline outside the icon ink
 	float o = 0.0;
 	for (int i = 0; i < 8; i++) {

@@ -19,6 +19,16 @@ extends Control
 @export var lives_max := 5
 @export_enum("th", "en") var lang := "th":
 	set(v): lang = v; _texts()
+@export_group("Layout")   # r7b owner A1 + C1: equal gaps both sides of every divider, one middle line, icons same height
+@export var auto_layout := true
+@export var left_pad := 18.0
+@export var gap := 6.0             # icon/text ink <-> divider, every side
+@export var icon_h := 28.5         # both icons (ink height)
+@export var div_extra := 7.0       # divider = icon_h + this
+@export var text_gap := -3.0       # "รอบ" bottom -> number top (Thai line boxes have big padding)
+@export var icon_pad := 0.03       # = shader pad (outline room)
+@export var text_nudge_y := 2.3    # font boxes sit high: measured ink centre 2.3 units above the line (1920 render)
+@export var text_ink_trim := 2.0   # font side bearing: measured text ink ends 2 units before the string box
 @export_group("Water")
 @export var flow_speed := 0.6      # share of the icon height per second toward the new level (E1)
 @export var stiffness := 60.0      # slosh spring
@@ -51,7 +61,44 @@ func _texts() -> void:
 func splash(s: Dictionary, dir: float) -> void:
 	s.v += 1.6 * dir
 
+func _layout() -> void:
+	var rl := get_node_or_null("RoundLabel") as Label
+	var rn := get_node_or_null("RoundNum") as Label
+	var d1 := get_node_or_null("Div1") as Control
+	var d2 := get_node_or_null("Div2") as Control
+	var wi := get_node_or_null("Wins") as TextureRect
+	var li := get_node_or_null("Lives") as TextureRect
+	if not (rl and rn and d1 and d2 and wi and li):
+		return
+	var yc := size.y / 2.0
+	# round column: label over number, block centred on the middle line
+	var sl := rl.get_minimum_size(); var sn := rn.get_minimum_size()
+	var cw := maxf(sl.x, sn.x)
+	var top := yc - (sl.y + text_gap + sn.y) / 2.0 + text_nudge_y
+	rl.size = Vector2(cw, sl.y); rl.position = Vector2(left_pad, top)
+	rn.size = Vector2(cw, sn.y); rn.position = Vector2(left_pad, top + sl.y + text_gap)
+	var x := left_pad + _ink_w(rl, rn, cw) + gap
+	var dh := icon_h + div_extra
+	for pair in [[d1, wi], [d2, li]]:
+		var d: Control = pair[0]; var ic: TextureRect = pair[1]
+		d.size = Vector2(1, dh); d.position = Vector2(x, yc - dh / 2.0)
+		x += 1.0 + gap
+		var t := ic.texture
+		var w := icon_h * t.get_width() / t.get_height()
+		var R := Vector2(w, icon_h) / (1.0 - 2.0 * icon_pad)
+		ic.size = R; ic.position = Vector2(x - (R.x - w) / 2.0, yc - R.y / 2.0)
+		x += w + gap
+
+func _ink_w(rl: Label, rn: Label, cw: float) -> float:
+	# widest text ink, centred in the column -> the column's right ink edge
+	var f := rn.get_theme_font("font"); var fl := rl.get_theme_font("font")
+	var wn := f.get_string_size(rn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, rn.get_theme_font_size("font_size")).x
+	var wl := fl.get_string_size(rl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, rl.get_theme_font_size("font_size")).x
+	return cw / 2.0 + maxf(wn, wl) / 2.0 - text_ink_trim
+
 func _process(dt: float) -> void:
+	if auto_layout:
+		_layout()
 	var m := get_global_mouse_position()
 	var dx := 0.0 if _last_mouse == Vector2.INF else m.x - _last_mouse.x
 	_last_mouse = m
