@@ -51,7 +51,7 @@ func _ready() -> void:
 	panel.add_child(title)
 	_slider(panel, "มุมเอียงสูงสุด (องศา)", 0.0, 25.0, 0.5, 10.0, "max_tilt_deg")
 	_slider(panel, "ตัวละครนูน (px)", 0.0, 12.0, 0.5, 4.0, "parallax_px")
-	_slider(panel, "พื้นหลังขยับ (ความแรง)", 0.0, 1.0, 0.05, 1.0, "live_strength")
+	_slider(panel, "ไฟขยับ (ความแรง)", 0.0, 1.5, 0.05, 1.0, "live_strength")
 	_slider(panel, "ยกการ์ดขึ้น (%)", 0.0, 15.0, 0.5, 4.0, "lift", 0.01)
 	var touch := CheckBox.new()
 	touch.text = "จำลองมือถือ: ทำงานเฉพาะตอนกดค้าง"

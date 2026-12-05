@@ -24,13 +24,27 @@ func _initialize() -> void:
 				await process_frame
 			var img := root.get_texture().get_image()
 			img.save_png("%s/card3d_%d_%s.png" % [out, n, k])
+	# rest check (round 4): rigged fire card at rest vs the painted original — should look the same
+	sc.at = 0
+	sc._show()
+	for c3 in sc.cards:
+		c3.force_point = Vector2(-5, -5)
+	for i in 60:
+		await process_frame
+	root.get_texture().get_image().save_png("%s/card3d_rest_rig.png" % out)
+	for c3 in sc.cards:
+		c3.rig.visible = false
+		(c3.card.get_node("Card/ClipMask/Body") as NineFrame).texture = load("res://data/ui_shop/card_body_fire.png")
+	for i in 10:
+		await process_frame
+	root.get_texture().get_image().save_png("%s/card3d_rest_orig.png" % out)
 	# motion check: sample 0 hovered at the centre, 4 frames ~0.4 s apart
 	sc.at = 0
 	sc._show()
 	for c3 in sc.cards:
 		c3.force_point = Vector2(50, 46)
-	for f in 4:
-		for i in 25:
+	for f in 6:
+		for i in 12:
 			await process_frame
 		root.get_texture().get_image().save_png("%s/card3d_move_%d.png" % [out, f])
 	print("CARD3D SHOTS OK ", sc.samples.size())

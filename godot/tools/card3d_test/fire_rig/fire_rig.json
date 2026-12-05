@@ -1,0 +1,188 @@
+{
+ "size": [
+  460,
+  364
+ ],
+ "pieces": [
+  {
+   "file": "fire_piece_1.png",
+   "x": 334,
+   "y": 55,
+   "w": 88,
+   "h": 79,
+   "pivot": [
+    19,
+    78
+   ],
+   "kind": "flame"
+  },
+  {
+   "file": "fire_piece_2.png",
+   "x": 50,
+   "y": 60,
+   "w": 32,
+   "h": 34,
+   "pivot": [
+    12,
+    33
+   ],
+   "kind": "flame"
+  },
+  {
+   "file": "fire_piece_3.png",
+   "x": 72,
+   "y": 64,
+   "w": 41,
+   "h": 37,
+   "pivot": [
+    10,
+    36
+   ],
+   "kind": "flame"
+  },
+  {
+   "file": "fire_piece_4.png",
+   "x": 45,
+   "y": 88,
+   "w": 42,
+   "h": 38,
+   "pivot": [
+    10,
+    37
+   ],
+   "kind": "flame"
+  },
+  {
+   "file": "fire_piece_5.png",
+   "x": 346,
+   "y": 109,
+   "w": 97,
+   "h": 135,
+   "pivot": [
+    10,
+    134
+   ],
+   "kind": "flame"
+  },
+  {
+   "file": "fire_piece_6.png",
+   "x": 18,
+   "y": 110,
+   "w": 87,
+   "h": 84,
+   "pivot": [
+    11,
+    83
+   ],
+   "kind": "flame"
+  },
+  {
+   "file": "fire_piece_7.png",
+   "x": 25,
+   "y": 201,
+   "w": 58,
+   "h": 63,
+   "pivot": [
+    16,
+    62
+   ],
+   "kind": "flame"
+  },
+  {
+   "file": "ember_1.png",
+   "kind": "ember",
+   "x": 155,
+   "y": 36,
+   "w": 10,
+   "h": 14,
+   "pivot": [
+    5,
+    7
+   ]
+  },
+  {
+   "file": "ember_2.png",
+   "kind": "ember",
+   "x": 41,
+   "y": 54,
+   "w": 10,
+   "h": 14,
+   "pivot": [
+    5,
+    7
+   ]
+  },
+  {
+   "file": "ember_3.png",
+   "kind": "ember",
+   "x": 341,
+   "y": 60,
+   "w": 10,
+   "h": 14,
+   "pivot": [
+    5,
+    7
+   ]
+  },
+  {
+   "file": "ember_4.png",
+   "kind": "ember",
+   "x": 116,
+   "y": 122,
+   "w": 11,
+   "h": 15,
+   "pivot": [
+    5,
+    7
+   ]
+  },
+  {
+   "file": "ember_5.png",
+   "kind": "ember",
+   "x": 295,
+   "y": 151,
+   "w": 9,
+   "h": 14,
+   "pivot": [
+    4,
+    7
+   ]
+  },
+  {
+   "file": "ember_6.png",
+   "kind": "ember",
+   "x": 343,
+   "y": 175,
+   "w": 8,
+   "h": 10,
+   "pivot": [
+    4,
+    5
+   ]
+  },
+  {
+   "file": "ember_7.png",
+   "kind": "ember",
+   "x": 93,
+   "y": 184,
+   "w": 10,
+   "h": 15,
+   "pivot": [
+    5,
+    7
+   ]
+  },
+  {
+   "file": "ember_8.png",
+   "kind": "ember",
+   "x": 388,
+   "y": 246,
+   "w": 11,
+   "h": 15,
+   "pivot": [
+    5,
+    7
+   ]
+  }
+ ]
+}
