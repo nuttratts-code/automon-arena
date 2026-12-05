@@ -4,12 +4,15 @@ extends Control
 # no outside source. 339u b (owner: wisps too faint → J1 rise + fade + come back · blink not pretty → K1 slow breathing
 # glow + halo): wisps = spirit_wisp.gdshader, two rising copies; orbs breathe; child "Halo" = soft additive glow per orb.
 # TEST ONLY (godot/tools/, never exported). Built from wind_rig.gd: wisps = wind_piece.gdshader with
-# slower, softer uniforms; child "Orbs" draws the 8 cut orbs with orb_blink.gdshader. Body shows card_body_spirit_base.png
+# slower, softer uniforms; child "Orbs" draws the 8 cut orbs (339u e: untouched; orb_blink.gdshader removed). Body shows card_body_spirit_base.png
 # (r10 base, rows >= 344 cleared) → at rest = the painted card. Pieces: tools/card3d_test/spirit_rig/ (r17/prep_spirit.py).
+# 339u e (owner A1: standard glow recipe, used for every glow from now on): the cut orbs are drawn UNTOUCHED (no shader);
+# glow = separate additive sprites ON TOP — 2 layers (small bright core + wide faint halo), Gaussian falloff that reaches
+# exactly 0 at the sprite edge (no visible rim), brightness = smooth noise (3 slow sines at unrelated speeds, own phases per
+# orb) kept between 55 % and 100 % (never dark), core grows 1.00–1.08 × and turns whiter at the peak.
 
 const DIR := "res://tools/card3d_test/spirit_rig/"
 const SHADER := preload("res://tools/card3d_test/spirit_wisp.gdshader")
-const ORB := preload("res://tools/card3d_test/orb_blink.gdshader")
 
 var amount := 0.0 # hover fade × strength (card3d.gd sets it); 0 = still
 var freq := 1.0 # r14b frequency slider: here = how often the orbs blink
@@ -21,7 +24,6 @@ var _th := 364.0
 var _pieces := [] # {tex, pos, col}
 var _mat := ShaderMaterial.new()
 var _orb_node := Control.new()
-var _orb_mat := ShaderMaterial.new()
 var _orbs := [] # {tex, pos, col, size}
 var _halo_node := Control.new()
 var _dot: ImageTexture
@@ -35,7 +37,13 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_mat.shader = SHADER
 	material = _mat
-	_halo_node.name = "Halo"
+	_orb_node.name = "Orbs"
+	_orb_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_orb_node.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_orb_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_orb_node.draw.connect(_draw_orbs)
+	add_child(_orb_node)
+	_halo_node.name = "Glow" # 339u e: additive, drawn after (over) the orbs
 	_halo_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_halo_node.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_halo_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -45,14 +53,6 @@ func _ready() -> void:
 	_halo_node.draw.connect(_draw_halo)
 	add_child(_halo_node)
 	_dot = _make_dot()
-	_orb_node.name = "Orbs"
-	_orb_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_orb_node.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_orb_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_orb_mat.shader = ORB
-	_orb_node.material = _orb_mat
-	_orb_node.draw.connect(_draw_orbs)
-	add_child(_orb_node)
 	var f := FileAccess.open(DIR + "spirit_rig.json", FileAccess.READ)
 	var data: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
 	if not data is Dictionary or not (data as Dictionary).get("pieces") is Array:
@@ -102,9 +102,6 @@ func _process(dt: float) -> void:
 	_t += dt * clampf(amount, 0.0, 1.5)
 	_mat.set_shader_parameter("amount", amount)
 	_mat.set_shader_parameter("t", _t)
-	_orb_mat.set_shader_parameter("amount", amount)
-	_orb_mat.set_shader_parameter("t", _t)
-	_orb_mat.set_shader_parameter("freq", freq)
 	queue_redraw()
 	_orb_node.queue_redraw()
 	_halo_node.queue_redraw()
@@ -154,31 +151,43 @@ func _draw_orbs() -> void:
 	var sl := _slope()
 	for p in _orbs:
 		_orb_node.draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
-		_orb_node.draw_texture(p["tex"], Vector2.ZERO, p["col"])
+		_orb_node.draw_texture(p["tex"], Vector2.ZERO) # untouched = the painted orb
 	_orb_node.draw_set_transform_matrix(Transform2D.IDENTITY)
 
-func _draw_halo() -> void: # K1: soft glow around each orb, breathing with the same period as orb_blink.gdshader
+func _draw_halo() -> void: # 339u e: core + halo per orb, additive, smooth-noise brightness
 	if body == null or amount <= 0.001:
 		return
 	var sl := _slope()
 	var w := minf(amount, 1.0)
 	for p in _orbs:
 		var oc: Color = p["col"]
-		var period := lerpf(2.0, 3.0, oc.g)
-		var g := 0.5 - 0.5 * cos(TAU * (_t * freq / period + oc.b))
-		g = g * g * (3.0 - 2.0 * g)
+		var n := glow_noise(_t * freq, oc.g * 10.0, oc.b * 10.0)
+		var b := 0.55 + 0.45 * n # never dark
 		var sz: Vector2 = p["size"]
 		var ctr: Vector2 = _map(p["pos"] + sz * 0.5)
-		var r := maxf(sz.x, sz.y) * (1.9 + 0.4 * g) # 339u c: wider + softer (dot falloff a³)
-		var hs := Vector2(r * sl.x, r * sl.y)
-		_halo_node.draw_texture_rect(_dot, Rect2(ctr - hs, hs * 2.0), false, Color(0.75, 0.55, 1.0, 0.45 * g * w))
+		var d := maxf(sz.x, sz.y)
+		var rh := d * 1.35 # halo radius (texture px)
+		_halo_node.draw_texture_rect(_dot, Rect2(ctr - Vector2(rh * sl.x, rh * sl.y), Vector2(rh * sl.x, rh * sl.y) * 2.0), false,
+			Color(0.62, 0.42, 1.0, 0.38 * b * w))
+		var rc := d * 0.5 * (1.0 + 0.08 * n) # core radius
+		var cc := Color(0.82, 0.7, 1.0).lerp(Color(1, 1, 1), 0.6 * n)
+		cc.a = 0.7 * b * w
+		_halo_node.draw_texture_rect(_dot, Rect2(ctr - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, cc)
 
+# smooth noise 0..1: three slow sines at unrelated speeds (1 · 1.618 · 2.718 ratio), own phases → no repeat, no jumps
+static func glow_noise(t: float, ph1: float, ph2: float) -> float:
+	var v := sin(t * 0.9 + ph1) * 0.5 + sin(t * 1.456 + ph2) * 0.3 + sin(t * 2.446 + ph1 * 1.7 + ph2) * 0.2
+	var n := clampf(v * 0.5 + 0.5, 0.0, 1.0)
+	return n * n * (3.0 - 2.0 * n)
+
+# Gaussian dot: exp(-4.6 r²) shifted + rescaled so it is exactly 0 at the edge (r = 1) → no rim
 static func _make_dot() -> ImageTexture:
-	var n := 64
+	var n := 128
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var e := exp(-4.6)
 	for y in n:
 		for x in n:
 			var r := Vector2(x + 0.5 - n * 0.5, y + 0.5 - n * 0.5).length() / (n * 0.5)
-			var a := clampf(1.0 - r, 0.0, 1.0)
-			img.set_pixel(x, y, Color(1, 1, 1, a * a * a))
+			var a := maxf((exp(-4.6 * r * r) - e) / (1.0 - e), 0.0) if r < 1.0 else 0.0
+			img.set_pixel(x, y, Color(1, 1, 1, a))
 	return ImageTexture.create_from_image(img)
