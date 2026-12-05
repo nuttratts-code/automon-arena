@@ -115,14 +115,20 @@ func _show() -> void:
 	info.text = "%d/%d · %s · %s" % [at + 1, samples.size(), s[0], s[1]["name"]]
 
 func _slider(parent: Control, text: String, lo: float, hi: float, step: float, val: float, prop: String, mul := 1.0) -> void:
+	# r14c (owner: buttons fell off the window after the 7th slider): label + slider on one row
+	var row := HBoxContainer.new()
+	parent.add_child(row)
 	var l := Label.new()
-	parent.add_child(l)
+	l.custom_minimum_size = Vector2(170, 0)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
 	var sl := HSlider.new()
 	sl.min_value = lo
 	sl.max_value = hi
 	sl.step = step
-	sl.custom_minimum_size = Vector2(280, 18)
-	parent.add_child(sl)
+	sl.custom_minimum_size = Vector2(110, 18)
+	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(sl)
 	var upd := func(v: float) -> void:
 		l.text = "%s: %s" % [text, str(v)]
 		for c3 in cards:
