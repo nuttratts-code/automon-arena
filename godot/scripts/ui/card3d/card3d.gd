@@ -340,6 +340,11 @@ func _process(dt: float) -> void:
 	m.set_shader_parameter("shade", shade)
 	m.set_shader_parameter("fade", modulate.a) # set 342: shop_card3d.gd sets modulate.a; the tilt shader writes COLOR itself
 	view.scale = Vector2.ONE * (1.0 + lift * hover)
+	# set 342b: the viewport snaps each Control's local origin to whole UI units (floor(x + 0.5), gui_snap_controls_to_pixels);
+	# View sits at a fractional spot (e.g. -32.4 → -32), which drew the whole 3D card ~0.4 unit (~0.75 screen px) off the
+	# still card → the shader samples back by that shift
+	var vo := view.get_transform().origin
+	m.set_shader_parameter("snap_shift", ((vo + Vector2(0.5, 0.5)).floor() - vo) if get_viewport().gui_snap_controls_to_pixels else Vector2.ZERO)
 	if _pic_base.size() == 4:
 		var pic := card.get_node("Card/ClipMask/Pic") as Control
 		var d := -tilt * parallax_px

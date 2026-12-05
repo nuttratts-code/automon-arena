@@ -17,6 +17,7 @@ uniform bool use_bg = false;
 uniform float fade = 1.0; // set 342 (owner D1): cross-fade with the still card (premultiplied, so all 4 channels); COLOR is written here, so CanvasItem.modulate never reaches it
 uniform vec2 rect_size = vec2(160.0, 150.0); // this rect, UI units
 uniform vec2 card_size = vec2(120.0, 112.0); // the card plane (= the SubViewport area), UI units
+uniform vec2 snap_shift = vec2(0.0); // set 342b: how far gui pixel snapping moved this rect (UI units); sampled back, so the flat 3D card lands where the still card is
 uniform float rot_x = 0.0; // radians, + = bottom edge goes away
 uniform float rot_y = 0.0; // radians, + = right edge goes away
 uniform float dist = 420.0; // camera distance in UI units (smaller = stronger perspective)
@@ -29,7 +30,7 @@ uniform float rim_px = 1.5; // rim width, UI units (9c: half of 9b)
 uniform float max_rot = 0.1745; // radians of full tilt (max_tilt_deg)
 
 void fragment() {
-	vec2 p = (UV - 0.5) * rect_size;
+	vec2 p = (UV - 0.5) * rect_size + snap_shift;
 	vec3 r = vec3(p, dist);
 	float cx = cos(rot_x);
 	float sx = sin(rot_x);
@@ -68,7 +69,7 @@ void fragment() {
 		}
 		if (use_bg) {
 			// r13 (owner L1): cut by the real window too, so the bigger far layer never shows past the frame
-			vec4 under = texture(bg_tex, UV) * m * texture(win_tex, cuv).a;
+			vec4 under = texture(bg_tex, UV + snap_shift / rect_size) * m * texture(win_tex, cuv).a;
 			under += texture(back_tex, cuv) * (1.0 - under.a);
 			c += under * (1.0 - c.a);
 		}
