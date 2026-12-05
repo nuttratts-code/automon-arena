@@ -28,3 +28,7 @@ Owner: "put p1–p6 together in Godot" → picked "one scene, every piece editab
 ## 339o round 5 — no numbers on wins / lives (owner)
 - Owner: the black outline in r4 was mine at 3 px (E4 = 1 px, set 339l) → back to 1 px. Wins + lives = ONE icon each, colour fills in layers (trophy 10 layers from the bottom = wins, heart 5 = lives; lost / not yet = grey 42 %), faint dark line between layers, number only in a mouse-over tooltip. "รอบ" + number kept.
 - Sheet s339o-r5-fill-sheet.png (A 7/10 + 5/5 · B 3/10 + 2/5 · C tooltip TH "ชนะ 7/10" / EN "Wins 7/10", ROUND label) · script tools/s339o_r5_fill.py. Icons upscaled from the small game icons (66 / 60 px) → a bit soft; real build needs bigger icon art or a fill shader. Phone: no mouse → tap to show the number (ask at ทำจริง). **Waiting for the owner's pick.**
+
+## 339p round 6 — no dark layer lines (owner)
+- Owner: remove the black horizontal lines between fill layers (r5) → gone; fill = plain colour below the cut, grey above. Phone = **long-press** shows the number, release hides it (owner B2; mouse = hover tooltip as r5).
+- Sheet claude/preview-set339/s339p/s339p-r6-noline-sheet.png · script s339o/tools/s339p_r6_noline.py. **Waiting for the owner's pick.**
