@@ -8,12 +8,21 @@ g = np.array(body).astype(float)
 L = g[:, :, :3].mean(2)
 bl = np.array(Image.fromarray(L.astype(np.uint8)).filter(ImageFilter.GaussianBlur(8))).astype(float)
 w = np.clip((L - bl - 4) / 22, 0, 1) * np.clip((L - 70) / 50, 0, 1)
-w = np.array(Image.fromarray((w * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))).astype(float) / 255
+# r13b (owner M1: glint spilled past the crystals): no blur · shrink the shape 1 px · drop specks < 6 px (lit rock bits)
+import scipy.ndimage as ndi
+w = np.minimum(w, ndi.minimum_filter(w, size=3) * 0 + ndi.grey_erosion(w, size=(3, 3)))
+lab, n = ndi.label(w > 0.15)
+sizes = ndi.sum(np.ones_like(w), lab, range(1, n + 1))
+keep = np.isin(lab, [i + 1 for i, z in enumerate(sizes) if z >= 6])
+w = w * keep
 BOX = [(36, 80, 66, 122), (6, 148, 58, 188), (26, 188, 96, 262), (394, 94, 446, 138),
        (356, 138, 382, 164), (382, 144, 446, 218), (384, 232, 432, 268)]
 pieces = []
 for i, (x0, y0, x1, y1) in enumerate(BOX):
-    m = w[y0:y1, x0:x1]
+    m = w[y0:y1, x0:x1].copy()
+    # r13b: lit rock ledges under clusters 3 and 6 (not crystal) — cleared by hand-picked box-local areas
+    if i == 2: m[48:, :24] = 0
+    if i == 5: m[66:, :] = 0
     a = Image.fromarray((m * 255).astype(np.uint8))
     rgba = Image.merge('RGBA', [Image.new('L', a.size, 255)] * 3 + [a])
     f = 'crystal_%d.png' % (i + 1)

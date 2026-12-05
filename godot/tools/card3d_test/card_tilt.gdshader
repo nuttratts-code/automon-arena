@@ -11,6 +11,7 @@ uniform sampler2D bg_tex : filter_linear, repeat_disable;
 uniform sampler2D mask_tex : filter_linear, repeat_disable;
 uniform sampler2D frame_tex : filter_linear, repeat_disable; // round 9b: the Frame art alone = where light/shade falls
 uniform sampler2D chip_tex : filter_linear, repeat_disable; // round 9d: the stat chip plates alone
+uniform sampler2D win_tex : filter_linear, repeat_disable; // r13 (owner L1): the painted body alone = the real window
 uniform sampler2D back_tex : filter_linear, repeat_disable; // the card's shadow, under the far fire
 uniform bool use_bg = false;
 uniform vec2 rect_size = vec2(160.0, 150.0); // this rect, UI units
@@ -65,7 +66,8 @@ void fragment() {
 			c.rgb = clamp(c.rgb * (1.0 + (shade * lit * ch + shade * 1.4 * crim) * tlen), vec3(0.0), vec3(c.a));
 		}
 		if (use_bg) {
-			vec4 under = texture(bg_tex, UV) * m;
+			// r13 (owner L1): cut by the real window too, so the bigger far layer never shows past the frame
+			vec4 under = texture(bg_tex, UV) * m * texture(win_tex, cuv).a;
 			under += texture(back_tex, cuv) * (1.0 - under.a);
 			c += under * (1.0 - c.a);
 		}

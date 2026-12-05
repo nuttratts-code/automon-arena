@@ -43,6 +43,8 @@ var back_vp: SubViewport # the card's soft Shadow, in card space (drawn under th
 var back_rect: TextureRect
 var bg_body: NineFrame # copy of Card/ClipMask/Body drawn in bg_vp
 var mask_rect: TextureRect
+var win_vp: SubViewport # r13 (owner L1): the painted body alone, in card space = the real window; the far layer is cut by it
+var win_body: NineFrame
 var frame_vp: SubViewport # round 9b: the card Frame art alone, in card space = where the tilt light/shade falls
 var frame_rect: TextureRect
 var chip_vp: SubViewport # round 9d: the stat chip plates alone (no icon/digits), in card space = their light/shade
@@ -103,6 +105,17 @@ func _ready() -> void:
 	mask_rect.stretch_mode = clip.stretch_mode
 	mask_rect.texture_filter = clip.texture_filter
 	mask_vp.add_child(mask_rect)
+	win_vp = _vp()
+	add_child(win_vp)
+	win_body = NineFrame.new()
+	win_body.margin_px = body.margin_px
+	win_body.corner_scale = body.corner_scale
+	win_body.grow_left = body.grow_left
+	win_body.grow_top = body.grow_top
+	win_body.grow_right = body.grow_right
+	win_body.grow_bottom = body.grow_bottom
+	win_body.texture_filter = body.texture_filter
+	win_vp.add_child(win_body)
 	frame_vp = _vp()
 	add_child(frame_vp)
 	frame_rect = TextureRect.new()
@@ -142,6 +155,7 @@ func fill_card(c: Dictionary, vals: Dictionary, cant: bool, owned := false, upst
 	if rig != null:
 		rig.visible = _fire
 	bg_body.texture = rig.base_tex if _fire and rig.base_tex != null else body.texture
+	win_body.texture = body.texture
 	_copy_chips()
 	_apply_original()
 
@@ -193,6 +207,7 @@ func _layout() -> void:
 	m.set_shader_parameter("mask_tex", mask_vp.get_texture())
 	m.set_shader_parameter("back_tex", back_vp.get_texture())
 	m.set_shader_parameter("frame_tex", frame_vp.get_texture())
+	m.set_shader_parameter("win_tex", win_vp.get_texture())
 	m.set_shader_parameter("chip_tex", chip_vp.get_texture())
 	_os = 0.0 # re-pick the oversample next frame
 
@@ -205,7 +220,7 @@ func _oversample() -> void:
 	var plane := size + Vector2(PAD, PAD) * 2.0
 	var shown := plane * (1.0 + MARGIN * 2.0)
 	var ct := Transform2D(0.0, Vector2(o, o), 0.0, Vector2.ZERO)
-	for v: SubViewport in [vp, mask_vp, back_vp, frame_vp, chip_vp]:
+	for v: SubViewport in [vp, mask_vp, back_vp, frame_vp, chip_vp, win_vp]:
 		v.size = Vector2i(ceili(plane.x * o), ceili(plane.y * o))
 		v.canvas_transform = ct
 	bg_vp.size = Vector2i(ceili(shown.x * o), ceili(shown.y * o))
@@ -217,6 +232,9 @@ func _place_layers() -> void:
 	var clip := card.get_node("Card/ClipMask") as Control
 	mask_rect.position = clip.get_global_rect().position
 	mask_rect.size = clip.size
+	var br := body.get_global_rect()
+	win_body.position = br.position
+	win_body.size = br.size
 	var fr := card.get_node("Card/Frame") as TextureRect
 	frame_rect.texture = fr.texture
 	frame_rect.expand_mode = fr.expand_mode

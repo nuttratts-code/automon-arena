@@ -27,5 +27,13 @@ func _initialize() -> void:
 	for f in 30:
 		await create_timer(0.1).timeout
 		root.get_texture().get_image().save_png("%s/ore_move_%02d.png" % [out, f])
+	# r13b: full tilt toward each corner (edge check, owner L1)
+	var k := 0
+	for fp in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0.5)]:
+		for c3 in sc.cards:
+			c3.force_point = c3.size * (fp * 0.9 + Vector2(0.05, 0.05))
+		await create_timer(0.6).timeout
+		root.get_texture().get_image().save_png("%s/ore_edge_%d.png" % [out, k])
+		k += 1
 	print("ORE SHOTS OK ", sc.info.text)
 	quit()
