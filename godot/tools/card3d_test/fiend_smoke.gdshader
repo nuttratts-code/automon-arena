@@ -14,6 +14,11 @@ uniform float curl_scale = 2.2; // noise size (bigger = smaller curls)
 uniform float swirl = 0.06; // fiend e: S-waves travelling up the streak (piece UV)
 uniform float swirl_waves = 2.5; // fiend e: waves along the piece height
 uniform float spread_lod = 2.5; // fiend f (J1): extra blur (mip level) at the top of a copy's rise
+// fiend j (owner: colours of samples 4/8): streak brightness → shadow violet … lit pink
+uniform vec3 col_dark = vec3(0.50, 0.20, 0.58);
+uniform vec3 col_lit = vec3(1.0, 0.60, 0.88);
+uniform float gain = 1.0; // fiend j: alpha boost (soft streaks of f were near-invisible on the violet base)
+vec3 recol(vec3 c) { return mix(col_dark, col_lit, smoothstep(0.08, 0.55, dot(c, vec3(0.3, 0.59, 0.11)))); }
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -36,7 +41,8 @@ void vertex() {
 
 void fragment() {
 	if (amount <= 0.001) {
-		COLOR = texture(TEXTURE, UV) * vcol;
+		vec4 c0 = texture(TEXTURE, UV);
+		COLOR = vec4(recol(c0.rgb), min(c0.a * gain, 1.0)) * vcol;
 	} else {
 		// fiend f: the rig passes how far a copy has risen as 1 - COLOR.r (white = the still streak, no extra spread)
 		float spread = 1.0 - vcol.r;
@@ -58,6 +64,6 @@ void fragment() {
 		float w = abs(p1 * 2.0 - 1.0);
 		vec4 c = mix(c1, c2, w);
 		vec3 rgb = mix(textureLod(TEXTURE, uv, lod).rgb, c.rgb, smoothstep(0.0, 0.3, c.a));
-		COLOR = vec4(rgb, alpha) * tint;
+		COLOR = vec4(recol(rgb), min(alpha * gain, 1.0)) * tint;
 	}
 }

@@ -22,7 +22,7 @@ const MIST := preload("res://tools/card3d_test/fiend_mist.gdshader")
 static var shared_mode := 3 # fiend h: owner O1 = mist + puffs · fiend i: one mode for every fiend card (test-window buttons)
 var smoke_mode: int:
 	get: return shared_mode
-	set(v): shared_mode = clampi(v, 1, 8)
+	set(v): shared_mode = clampi(v, 1, 10)
 # fiend i (owner: h "looks like steam, not smoke" → "make several versions"): keys 4–8 = smoke-vs-steam variants.
 # mist = mist strength (0 = off) · mo/mt/mr = mist opacity/tint/rim · pa = puff alpha (0 = no puffs) · cf/cn = puff
 # colour far/near the floor · bil = two-tone billow (shadow puff + lit puff on top, light from above) · slow = slow,
@@ -40,6 +40,11 @@ const MODES := {
 	5: {"mist": 0.6, "mo": 0.5, "mt": Color(0.42, 0.15, 0.50), "mr": Color(1.0, 0.55, 0.85), "pa": 0.5, "cf": M_FAR, "cn": M_NEAR}, # mid violet core, pink rim
 	6: {"mist": 0.9, "mo": 0.75, "mt": Color(0.42, 0.15, 0.50), "mr": Color(1.0, 0.55, 0.85), "pa": 0.85, "cf": M_FAR, "cn": M_NEAR, "emp": 0.0}, # dense
 	7: {"mist": 0.6, "mo": 0.5, "mt": Color(0.42, 0.15, 0.50), "mr": Color(1.0, 0.55, 0.85), "pa": 0.5, "cf": M_FAR, "cn": M_NEAR, "slow": true}, # slow lingering curls
+	# fiend j (owner: "streaky like the other tribes + smoky haze; this one is blobs" → GPT streaks of e back, softer ·
+	# both haze ideas to compare · colours of 4/8): st = GPT streaks drawn (recoloured shadow violet → lit pink in
+	# fiend_smoke.gdshader) · sp = spread mode (streaks blur + widen + fade into haze as they rise).
+	9: {"mist": 0.7, "mo": 0.5, "mt": Color(0.50, 0.20, 0.58), "mr": Color(1.0, 0.60, 0.88), "pa": 0.0, "st": true}, # streaks over thin mist
+	10: {"mist": 0.0, "pa": 0.0, "st": true, "sp": true}, # streaks that spread into haze
 	8: {"mist": 0.35, "mo": 0.6, "mt": Color(0.42, 0.15, 0.50), "mr": Color(1.0, 0.55, 0.85), "pa": 0.85, "cf": Color(0.50, 0.20, 0.58), "cn": Color(0.62, 0.24, 0.64), "bil": true, "slow": true, "emp": 0.0}, # all four
 }
 var _solid_tex := [] # fiend i: firmer puffs for the billow modes
@@ -99,7 +104,7 @@ func _ready() -> void:
 	wimg.fill(Color.WHITE)
 	_white = ImageTexture.create_from_image(wimg)
 	if OS.get_environment("FIEND_SMOKE") != "": # shots: pick the sample without keys
-		smoke_mode = clampi(int(OS.get_environment("FIEND_SMOKE")), 1, 8)
+		smoke_mode = clampi(int(OS.get_environment("FIEND_SMOKE")), 1, 10)
 	for sd in 3:
 		_puff_tex.append(_make_puff(339100 + sd))
 		_solid_tex.append(_make_puff(339200 + sd, true))
@@ -231,7 +236,29 @@ func _draw() -> void:
 		return
 	var sl := _slope()
 	var w := clampf(amount, 0.0, 1.0)
-	pass # fiend g: GPT streaks no longer drawn (owner: "lines, not smoke")
+	var m: Dictionary = MODES[smoke_mode]
+	if not m.get("st", false): # fiend g: modes 1–8 draw no streaks (owner: "lines, not smoke")
+		return
+	# fiend j: the fiend e/f streak drawing back (still streak fades out as the hover fades in; two copies half a life
+	# apart rise + sway + fade) · sp = rise further, grow 1 → 1.4 × and blur more (shader spread_lod) = turn into haze
+	var sp: bool = m.get("sp", false)
+	_mat.set_shader_parameter("spread_lod", 4.5 if sp else 2.5)
+	_mat.set_shader_parameter("gain", 2.2)
+	var rise := smoke_rise_px * (2.0 if sp else 1.0)
+	for p in _pieces:
+		if w < 0.999:
+			draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
+			draw_texture(p["tex"], Vector2.ZERO, Color(1, 1, 1, 1.0 - w))
+		if w > 0.001:
+			var ts: Vector2 = (p["tex"] as Texture2D).get_size()
+			for k in 2:
+				var c := fposmod(_t * float(p["sp"]) / rise_life + float(p["ph"]) + k * 0.5, 1.0)
+				var al := w * smoothstep(0.0, 0.25, c) * (1.0 - smoothstep(0.65 if sp else 0.55, 1.0, c))
+				var sx := sin(c * TAU * 0.8 + float(p["sw"])) * sway_px * c
+				var g := 1.0 + (0.4 * c if sp else 0.0)
+				var pos: Vector2 = p["pos"] + Vector2(sx, -rise * c) - Vector2(ts.x * (g - 1.0) * 0.5, ts.y * (g - 1.0))
+				draw_set_transform_matrix(Transform2D(Vector2(sl.x * g, 0), Vector2(0, sl.y * g), _map(pos)))
+				draw_texture(p["tex"], Vector2.ZERO, Color(1.0 - c, 1, 1, al))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 static func _h(x: float) -> float: # hash 0..1

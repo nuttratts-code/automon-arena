@@ -150,7 +150,7 @@ func _ready() -> void:
 	srow.add_child(sl)
 	var sgroup := ButtonGroup.new()
 	var FR: GDScript = load("res://tools/card3d_test/fiend_rig.gd")
-	for n in range(1, 9):
+	for n in range(1, 11):
 		var b := Button.new()
 		b.text = str(n)
 		_compact(b)
