@@ -10,6 +10,7 @@ extends Control
 # glow = separate additive sprites ON TOP — 2 layers (small bright core + wide faint halo), Gaussian falloff that reaches
 # exactly 0 at the sprite edge (no visible rim), brightness = smooth noise (3 slow sines at unrelated speeds, own phases per
 # orb) kept between 55 % and 100 % (never dark), core grows 1.00–1.08 × and turns whiter at the peak.
+# 339u f (owner): orbs + glow wander slowly ~10 px around their spot (_wander); orb rings filled out of the base (r18).
 
 const DIR := "res://tools/card3d_test/spirit_rig/"
 const SHADER := preload("res://tools/card3d_test/spirit_wisp.gdshader")
@@ -30,6 +31,7 @@ var _dot: ImageTexture
 var rise_px := 34.0 # J1: texture px a wisp rises per life
 var life_s := 3.2 # J1: clock seconds per rise
 var _t := 0.0
+var wander_px := 10.0 # 339u f (owner: orbs float slowly around their spot, ~10 texture px)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -150,7 +152,7 @@ func _draw_orbs() -> void:
 		return
 	var sl := _slope()
 	for p in _orbs:
-		_orb_node.draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
+		_orb_node.draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"] + _wander(p))))
 		_orb_node.draw_texture(p["tex"], Vector2.ZERO) # untouched = the painted orb
 	_orb_node.draw_set_transform_matrix(Transform2D.IDENTITY)
 
@@ -164,7 +166,7 @@ func _draw_halo() -> void: # 339u e: core + halo per orb, additive, smooth-noise
 		var n := glow_noise(_t * freq, oc.g * 10.0, oc.b * 10.0)
 		var b := 0.55 + 0.45 * n # never dark
 		var sz: Vector2 = p["size"]
-		var ctr: Vector2 = _map(p["pos"] + sz * 0.5)
+		var ctr: Vector2 = _map(p["pos"] + _wander(p) + sz * 0.5)
 		var d := maxf(sz.x, sz.y)
 		var rh := d * 1.35 # halo radius (texture px)
 		_halo_node.draw_texture_rect(_dot, Rect2(ctr - Vector2(rh * sl.x, rh * sl.y), Vector2(rh * sl.x, rh * sl.y) * 2.0), false,
@@ -173,6 +175,17 @@ func _draw_halo() -> void: # 339u e: core + halo per orb, additive, smooth-noise
 		var cc := Color(0.82, 0.7, 1.0).lerp(Color(1, 1, 1), 0.6 * n)
 		cc.a = 0.7 * b * w
 		_halo_node.draw_texture_rect(_dot, Rect2(ctr - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, cc)
+
+# 339u f: slow wander around the painted spot (texture px) — two slow sines per axis at unrelated speeds, own phases per
+# orb, so each orb drifts its own never-repeating loop; × hover so the orb sits at its painted spot at rest
+func _wander(p: Dictionary) -> Vector2:
+	var oc: Color = p["col"]
+	var a := oc.g * 13.0
+	var b := oc.b * 17.0
+	var t := _t
+	var x := sin(t * 0.31 + a) * 0.65 + sin(t * 0.53 + b * 1.3) * 0.35
+	var y := sin(t * 0.27 + b) * 0.65 + sin(t * 0.47 + a * 1.7) * 0.35
+	return Vector2(x, y) * wander_px * clampf(amount, 0.0, 1.0)
 
 # smooth noise 0..1: three slow sines at unrelated speeds (1 · 1.618 · 2.718 ratio), own phases → no repeat, no jumps
 static func glow_noise(t: float, ph1: float, ph2: float) -> float:
