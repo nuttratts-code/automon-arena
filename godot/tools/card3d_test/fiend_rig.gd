@@ -15,6 +15,18 @@ extends Control
 
 const DIR := "res://tools/card3d_test/fiend_rig/"
 const SHADER := preload("res://tools/card3d_test/fiend_smoke.gdshader")
+const MIST := preload("res://tools/card3d_test/fiend_mist.gdshader")
+# 339u fiend g (owner: the GPT streaks read as "lines, not smoke" → M1 standard 2D smoke recipe, research: soft
+# noise-shaped puffs that rise, grow, turn slowly and fade late; or a domain-warped noise mist). Streaks no longer drawn.
+# Keys 1/2/3 while the window is focused switch the sample: 1 = puffs · 2 = mist · 3 = mist + puffs.
+var smoke_mode := 1
+var puff_count := 26
+var _puffs := [] # {life, ph, side, seed}
+var _puff_tex := [] # 3 noise puffs
+var _puff_node := Control.new()
+var _mist_node := Control.new()
+var _mist_mat := ShaderMaterial.new()
+var _white: ImageTexture
 
 var amount := 0.0 # hover fade × strength (card3d.gd sets it); 0 = still
 var freq := 1.0 # frequency slider: here = how often sparks rise (life ÷ freq)
@@ -50,6 +62,23 @@ func _ready() -> void:
 	_spark_node.material = add
 	_spark_node.draw.connect(_draw_sparks)
 	add_child(_spark_node)
+	_mist_mat.shader = MIST
+	for n in [_mist_node, _puff_node]:
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		n.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(n)
+		move_child(n, 0) # under the sparks
+	_mist_node.material = _mist_mat
+	_puff_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_mist_node.draw.connect(_draw_mist)
+	_puff_node.draw.connect(_draw_puffs)
+	var wimg := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+	wimg.fill(Color.WHITE)
+	_white = ImageTexture.create_from_image(wimg)
+	if OS.get_environment("FIEND_SMOKE") != "": # shots: pick the sample without keys
+		smoke_mode = clampi(int(OS.get_environment("FIEND_SMOKE")), 1, 3)
+	for sd in 3:
+		_puff_tex.append(_make_puff(339100 + sd))
 	_dot = _make_dot()
 	var f := FileAccess.open(DIR + "fiend_rig.json", FileAccess.READ)
 	var data: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
@@ -73,6 +102,33 @@ func _ready() -> void:
 		e["sw"] = rng.randf() * TAU
 	for k in spark_count:
 		_sparks.append({"life": rng.randf_range(2.6, 4.2), "ph": rng.randf(), "size": rng.randf_range(2.0, 3.4), "seed": rng.randf() * 100.0})
+	for k in puff_count:
+		_puffs.append({"life": rng.randf_range(3.6, 5.6), "ph": rng.randf(), "side": k % 2, "seed": rng.randf() * 100.0})
+
+# fiend g: soft puff = Gaussian falloff (to 0 at the edge) × fbm noise → irregular, cloudy edge (not a clean dot)
+static func _make_puff(sd: int) -> ImageTexture:
+	var n := 128
+	var nz := FastNoiseLite.new()
+	nz.seed = sd
+	nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	nz.fractal_type = FastNoiseLite.FRACTAL_FBM
+	nz.fractal_octaves = 4
+	nz.frequency = 0.035
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var e := exp(-3.0)
+	for y in n:
+		for x in n:
+			var r := Vector2(x + 0.5 - n * 0.5, y + 0.5 - n * 0.5).length() / (n * 0.5)
+			var g := maxf((exp(-3.0 * r * r) - e) / (1.0 - e), 0.0) if r < 1.0 else 0.0
+			var v := clampf(nz.get_noise_2d(x, y) * 0.9 + 0.55, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(g * (0.35 + 0.9 * v) - 0.08, 0.0, 1.0)))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+func _unhandled_key_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in [KEY_1, KEY_2, KEY_3]:
+		smoke_mode = int(ev.keycode - KEY_0)
+		print("fiend smoke sample ", smoke_mode)
 
 # Gaussian dot exp(-4.6 r²) shifted + rescaled to exactly 0 at the edge (standard glow recipe, 339u e)
 static func _make_dot() -> ImageTexture:
@@ -103,6 +159,10 @@ func _process(dt: float) -> void:
 	_t += dt * clampf(amount, 0.0, 1.5)
 	_mat.set_shader_parameter("amount", amount)
 	_mat.set_shader_parameter("t", _t)
+	_mist_mat.set_shader_parameter("amount", amount * (0.0 if smoke_mode == 1 else (1.0 if smoke_mode == 2 else 0.6)))
+	_mist_mat.set_shader_parameter("t", _t)
+	_mist_node.queue_redraw()
+	_puff_node.queue_redraw()
 	queue_redraw()
 	_spark_node.queue_redraw()
 
@@ -130,18 +190,7 @@ func _draw() -> void:
 		return
 	var sl := _slope()
 	var w := clampf(amount, 0.0, 1.0)
-	for p in _pieces:
-		if w < 0.999: # the still streak at its painted spot, fading out as the hover fades in
-			draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
-			draw_texture(p["tex"], Vector2.ZERO, Color(1, 1, 1, 1.0 - w))
-		if w > 0.001: # two copies half a life apart: rise + sway + fade in/out
-			for k in 2:
-				var c := fposmod(_t * float(p["sp"]) / rise_life + float(p["ph"]) + k * 0.5, 1.0)
-				var al := w * smoothstep(0.0, 0.25, c) * (1.0 - smoothstep(0.55, 1.0, c))
-				var sx := sin(c * TAU * 0.8 + float(p["sw"])) * sway_px * c
-				var pos: Vector2 = p["pos"] + Vector2(sx, -smoke_rise_px * c)
-				draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(pos)))
-				draw_texture(p["tex"], Vector2.ZERO, Color(1.0 - c, 1, 1, al)) # fiend f: r = 1 - rise → shader spreads it
+	pass # fiend g: GPT streaks no longer drawn (owner: "lines, not smoke")
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 static func _h(x: float) -> float: # hash 0..1
@@ -170,3 +219,39 @@ func _draw_sparks() -> void:
 		_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rh * sl.x, rh * sl.y), Vector2(rh * sl.x, rh * sl.y) * 2.0), false, Color(1.0, 0.35, 0.7, 0.35 * env * w))
 		var rc := s * 1.1 # core, whiter
 		_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, Color(1.0, 0.75, 0.9, 0.9 * env * w))
+
+func _draw_mist() -> void:
+	if body == null or amount <= 0.001 or smoke_mode == 1:
+		return
+	var a := _map(Vector2(body.margin_px * 0.5, 0))
+	var b := _map(Vector2(_tw - body.margin_px * 0.5, 344.0))
+	_mist_node.draw_texture_rect(_white, Rect2(a, b - a), false)
+
+# fiend g: puffs rise from the floor on both sides, grow 0.35 → 1.1 ×, turn slowly, alpha in fast / out late (new path
+# every cycle, some cycles empty → irregular). Normal blend (dark smoke), own life + phase each.
+func _draw_puffs() -> void:
+	if body == null or amount <= 0.001 or smoke_mode == 2:
+		return
+	var sl := _slope()
+	var w := minf(amount, 1.0) * (1.0 if smoke_mode == 1 else 0.75)
+	var fq := clampf(freq, 0.25, 3.0)
+	for e in _puffs:
+		var cyc := _t * fq * 0.6 / float(e["life"]) + float(e["ph"])
+		var c := fposmod(cyc, 1.0)
+		var k := floorf(cyc) + float(e["seed"])
+		if _h(k * 2.3) < 0.15:
+			continue
+		var left := int(e["side"]) == 0
+		var x0 := lerpf(20.0, 120.0, _h(k)) if left else lerpf(340.0, 440.0, _h(k))
+		var y0 := lerpf(300.0, 330.0, _h(k * 3.7))
+		var drift := (_h(k * 5.1) - 0.5) * 50.0 * c + sin((c + _h(k * 9.1)) * TAU * 0.7) * 8.0
+		var pos := Vector2(x0 + drift, y0 - lerpf(170.0, 250.0, _h(k * 4.3)) * (1.0 - pow(1.0 - c, 1.6)))
+		var size := lerpf(70.0, 110.0, _h(k * 6.6)) * lerpf(0.35, 1.1, sqrt(c))
+		var rot := _h(k * 8.8) * TAU + (_h(k * 1.9) - 0.5) * 1.6 * c
+		var al := 0.8 * w * smoothstep(0.0, 0.15, c) * (1.0 - smoothstep(0.35, 1.0, c))
+		var col := Color(0.10, 0.02, 0.13).lerp(Color(0.42, 0.12, 0.36), 0.3 * (1.0 - c))
+		col.a = al
+		var at := _map(pos)
+		_puff_node.draw_set_transform(at, rot, Vector2(sl.x, sl.y) * size / 128.0)
+		_puff_node.draw_texture(_puff_tex[int(_h(k * 7.3) * 3.0) % 3], Vector2(-64, -64), col)
+	_puff_node.draw_set_transform_matrix(Transform2D.IDENTITY)
