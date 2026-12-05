@@ -23,8 +23,9 @@ extends Control
 @export var auto_layout := true
 @export var left_pad := 18.0
 @export var gap := 6.0             # icon/text ink <-> divider, every side
-@export var icon_h := 28.5         # both icons (ink height)
+@export var icon_h := 29.1         # both icons (ink height) — owner 12:30 heart size (31 rect x 0.94)
 @export var div_extra := 7.0       # divider = icon_h + this
+@export var lives_extra_gap := 3.0 # owner 12:30: heart moved 3 units right of the equal gap
 @export var text_gap := -3.0       # "รอบ" bottom -> number top (Thai line boxes have big padding)
 @export var icon_pad := 0.03       # = shader pad (outline room)
 @export var text_nudge_y := 2.3    # font boxes sit high: measured ink centre 2.3 units above the line (1920 render)
@@ -82,7 +83,7 @@ func _layout() -> void:
 	for pair in [[d1, wi], [d2, li]]:
 		var d: Control = pair[0]; var ic: TextureRect = pair[1]
 		d.size = Vector2(1, dh); d.position = Vector2(x, yc - dh / 2.0)
-		x += 1.0 + gap
+		x += 1.0 + gap + (lives_extra_gap if ic.name == "Lives" else 0.0)
 		var t := ic.texture
 		var w := icon_h * t.get_width() / t.get_height()
 		var R := Vector2(w, icon_h) / (1.0 - 2.0 * icon_pad)
