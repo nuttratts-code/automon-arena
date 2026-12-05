@@ -3,7 +3,9 @@ extends Control
 # hovered · strength like fire). Claude's own code, no outside source. TEST ONLY (godot/tools/, never exported).
 # Child of the bolt card's Body (NineFrame), same placement as fire_rig.gd / ore_rig.gd: Body shows card_body_bolt_base.png
 # (bolts + bits taken out, holes filled) and this node draws the 4 cut pieces back on top with bolt_piece.gdshader —
-# at rest = the painted card. Pieces + rig data: tools/card3d_test/bolt_rig/ (copied from claude/preview-set339/s339t/r10/bolt/).
+# at rest = the painted card. Pieces + rig data: tools/card3d_test/bolt_rig/ (copied from claude/preview-set339/s339t/r15/bolt/).
+# Set 339u (owner: EVERY line flashes · E1 each line on its own time · F2 faint lines flash softer): re-cut = 9 lines
+# (trunks + faint branches, one piece per connected line), each with its own phase + strength from bolt_rig.json.
 
 const DIR := "res://tools/card3d_test/bolt_rig/"
 const SHADER := preload("res://tools/card3d_test/bolt_piece.gdshader")
@@ -33,8 +35,6 @@ func _ready() -> void:
 	_tw = float(data["size"][0])
 	_th = float(data["size"][1])
 	base_tex = _load(DIR + "card_body_bolt_base.png")
-	# bolts strike one after the other (left/right), each bit half a cycle after its own bolt (shader)
-	var phase := {"bolt_piece_1.png": 0.0, "bolt_piece_2.png": 0.5, "bolt_bit_1.png": 0.0, "bolt_bit_2.png": 0.5}
 	for p in data["pieces"]:
 		if not p is Dictionary:
 			continue
@@ -45,8 +45,9 @@ func _ready() -> void:
 		var w := maxf(float(p.get("w", 1)), 1.0)
 		var h := maxf(float(p.get("h", 1)), 1.0)
 		var piv: Array = p.get("pivot", [0, 0])
-		var col := Color(float(phase.get(file, 0.25)), float(piv[0]) / w, float(piv[1]) / h,
-			1.0 if str(p.get("kind")) == "bolt" else 0.25)
+		# modulate carries data, not colour: r phase (own time per line), g/b pivot UV, a strength (F2)
+		var col := Color(clampf(float(p.get("phase", 0.0)), 0.0, 1.0), float(piv[0]) / w, float(piv[1]) / h,
+			clampf(float(p.get("strength", 1.0)), 0.05, 1.0))
 		_pieces.append({"tex": tex, "pos": Vector2(float(p["x"]), float(p["y"])), "col": col})
 
 static func _load(path: String) -> Texture2D:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0jj1prfvtdew"
-path="res://.godot/imported/bolt_piece_1.png-189d6b3b217588a696c83358817e6b25.ctex"
+uid="uid://d7owea8etepc"
+path="res://.godot/imported/bolt_line_3.png-70e7514d8c1c7f9346ac00901ae24e85.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tools/card3d_test/bolt_rig/bolt_piece_1.png"
-dest_files=["res://.godot/imported/bolt_piece_1.png-189d6b3b217588a696c83358817e6b25.ctex"]
+source_file="res://tools/card3d_test/bolt_rig/bolt_line_3.png"
+dest_files=["res://.godot/imported/bolt_line_3.png-70e7514d8c1c7f9346ac00901ae24e85.ctex"]
 
 [params]
 

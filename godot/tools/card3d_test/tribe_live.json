@@ -1,15 +1,15 @@
 {
   "เพลิงเผา": {
     "live_strength": 1.5,
-    "live_freq": 1.0
+    "live_freq": 1.5
   },
   "เหล็กกล้า": {
-    "live_strength": 1.5,
-    "live_freq": 1.0
+    "live_strength": 2.0,
+    "live_freq": 0.5
   },
   "สายฟ้า": {
-    "live_strength": 1.5,
-    "live_freq": 1.0
+    "live_strength": 2.0,
+    "live_freq": 0.25
   },
   "วายุ": {
     "live_strength": 1.5,
