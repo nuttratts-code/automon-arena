@@ -12,6 +12,8 @@ func _initialize() -> void:
 	for i in 8:
 		await process_frame
 	sc.at = 0
+	if args.size() > 2:
+		sc.frame = args[2] # r14d: frame check
 	sc._show()
 	for c3 in sc.cards:
 		c3.force_point = Vector2(-5, -5)
