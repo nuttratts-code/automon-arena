@@ -20,7 +20,8 @@ const SHOP_THEME := "res://data/ui_shop/shop_theme.tres"
 const TILT := preload("res://tools/card3d_test/card_tilt.gdshader")
 const SMOOTH := preload("res://tools/card3d_test/pixel_smooth.gdshader")
 const RIG := preload("res://tools/card3d_test/fire_rig.gd")
-const GEAR := preload("res://tools/card3d_test/gear_rig.gd") # r11 steel
+const GEAR := preload("res://tools/card3d_test/gear_rig.gd") # r11 steel gears (replaced by ORE in r13, kept)
+const ORE := preload("res://tools/card3d_test/ore_rig.gd") # r13 steel = rock + ore crystals (owner GPT pick 2)
 const PAD := 10.0 # room around ShopCard inside the viewport (its soft shadow reaches past the card)
 const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corners are not cut
 
@@ -48,7 +49,7 @@ var chip_vp: SubViewport # round 9d: the stat chip plates alone (no icon/digits)
 var _chip_src: Array = [] # the card's Plate nodes, copied into chip_vp
 var _chip_dst: Array = []
 var view: ColorRect
-var rig: Control # fire_rig.gd / gear_rig.gd under bg_body (fire + steel cards only)
+var rig: Control # fire_rig.gd / ore_rig.gd under bg_body (fire + steel cards only)
 var _rig_kind := ""
 var hover := 0.0
 var tilt := Vector2.ZERO # normalised -1…1 (x = right side away, y = bottom away)
@@ -133,8 +134,8 @@ func fill_card(c: Dictionary, vals: Dictionary, cant: bool, owned := false, upst
 	if kind != "" and kind != _rig_kind:
 		if rig != null:
 			rig.queue_free()
-		rig = RIG.new() if kind == "fire" else GEAR.new()
-		rig.name = "FireRig" if kind == "fire" else "GearRig"
+		rig = RIG.new() if kind == "fire" else ORE.new()
+		rig.name = "FireRig" if kind == "fire" else "OreRig"
 		rig.body = bg_body
 		bg_body.add_child(rig)
 		_rig_kind = kind

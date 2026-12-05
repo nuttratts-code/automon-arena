@@ -89,7 +89,7 @@ func _samples() -> void:
 		elif not fire and c["tribe"] != "เหล็กกล้า" and other == null:
 			other = c
 	if steel != null:
-		samples.append(["เหล็ก เผ่าเดียว (เฟืองหมุน)", steel, false])
+		samples.append(["เหล็ก เผ่าเดียว (หินแร่)", steel, false])
 	if mono != null:
 		samples.append(["ไฟ เผ่าเดียว", mono, false])
 	if dual != null:
