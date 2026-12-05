@@ -13,7 +13,8 @@
    "pivot": [
     19,
     78
-   ]
+   ],
+   "kind": "flame"
   },
   {
    "file": "fire_piece_2.png",
@@ -24,7 +25,8 @@
    "pivot": [
     12,
     33
-   ]
+   ],
+   "kind": "flame"
   },
   {
    "file": "fire_piece_3.png",
@@ -35,7 +37,8 @@
    "pivot": [
     10,
     36
-   ]
+   ],
+   "kind": "flame"
   },
   {
    "file": "fire_piece_4.png",
@@ -46,7 +49,8 @@
    "pivot": [
     10,
     37
-   ]
+   ],
+   "kind": "flame"
   },
   {
    "file": "fire_piece_5.png",
@@ -57,7 +61,8 @@
    "pivot": [
     10,
     134
-   ]
+   ],
+   "kind": "flame"
   },
   {
    "file": "fire_piece_6.png",
@@ -68,7 +73,8 @@
    "pivot": [
     11,
     83
-   ]
+   ],
+   "kind": "flame"
   },
   {
    "file": "fire_piece_7.png",
@@ -79,6 +85,103 @@
    "pivot": [
     16,
     62
+   ],
+   "kind": "flame"
+  },
+  {
+   "file": "ember_1.png",
+   "kind": "ember",
+   "x": 155,
+   "y": 36,
+   "w": 10,
+   "h": 14,
+   "pivot": [
+    5,
+    7
+   ]
+  },
+  {
+   "file": "ember_2.png",
+   "kind": "ember",
+   "x": 41,
+   "y": 54,
+   "w": 10,
+   "h": 14,
+   "pivot": [
+    5,
+    7
+   ]
+  },
+  {
+   "file": "ember_3.png",
+   "kind": "ember",
+   "x": 341,
+   "y": 60,
+   "w": 10,
+   "h": 14,
+   "pivot": [
+    5,
+    7
+   ]
+  },
+  {
+   "file": "ember_4.png",
+   "kind": "ember",
+   "x": 116,
+   "y": 122,
+   "w": 11,
+   "h": 15,
+   "pivot": [
+    5,
+    7
+   ]
+  },
+  {
+   "file": "ember_5.png",
+   "kind": "ember",
+   "x": 295,
+   "y": 151,
+   "w": 9,
+   "h": 14,
+   "pivot": [
+    4,
+    7
+   ]
+  },
+  {
+   "file": "ember_6.png",
+   "kind": "ember",
+   "x": 343,
+   "y": 175,
+   "w": 8,
+   "h": 10,
+   "pivot": [
+    4,
+    5
+   ]
+  },
+  {
+   "file": "ember_7.png",
+   "kind": "ember",
+   "x": 93,
+   "y": 184,
+   "w": 10,
+   "h": 15,
+   "pivot": [
+    5,
+    7
+   ]
+  },
+  {
+   "file": "ember_8.png",
+   "kind": "ember",
+   "x": 388,
+   "y": 246,
+   "w": 11,
+   "h": 15,
+   "pivot": [
+    5,
+    7
    ]
   }
  ]
