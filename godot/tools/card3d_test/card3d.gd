@@ -43,6 +43,9 @@ var bg_body: NineFrame # copy of Card/ClipMask/Body drawn in bg_vp
 var mask_rect: TextureRect
 var frame_vp: SubViewport # round 9b: the card Frame art alone, in card space = where the tilt light/shade falls
 var frame_rect: TextureRect
+var chip_vp: SubViewport # round 9d: the stat chip plates alone (no icon/digits), in card space = their light/shade
+var _chip_src: Array = [] # the card's Plate nodes, copied into chip_vp
+var _chip_dst: Array = []
 var view: ColorRect
 var rig: Control # fire_rig.gd under bg_body (fire cards only)
 var hover := 0.0
@@ -101,6 +104,8 @@ func _ready() -> void:
 	add_child(frame_vp)
 	frame_rect = TextureRect.new()
 	frame_vp.add_child(frame_rect)
+	chip_vp = _vp()
+	add_child(chip_vp)
 	back_vp = _vp()
 	add_child(back_vp)
 	var sh := card.get_node("Card/Shadow") as TextureRect
@@ -129,7 +134,21 @@ func fill_card(c: Dictionary, vals: Dictionary, cant: bool, owned := false, upst
 	if rig != null:
 		rig.visible = _fire
 	bg_body.texture = rig.base_tex if _fire and rig.base_tex != null else body.texture
+	_copy_chips()
 	_apply_original()
+
+# round 9d: copy the card's chip plates into chip_vp (the shader lights them; icons + digits stay as they are, owner M1)
+func _copy_chips() -> void:
+	for d in _chip_dst:
+		(d as Node).queue_free()
+	_chip_src.clear()
+	_chip_dst.clear()
+	for n in card.get_node("Card/Chips").find_children("Plate", "", true, false):
+		var dup := (n as Control).duplicate() as Control # default flags: keeps the PX_PLATE script (0 drops it = draws nothing)
+		dup.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		chip_vp.add_child(dup)
+		_chip_src.append(n)
+		_chip_dst.append(dup)
 
 func _apply_original() -> void:
 	(card.get_node("Card/ClipMask/Body") as CanvasItem).visible = original
@@ -166,6 +185,7 @@ func _layout() -> void:
 	m.set_shader_parameter("mask_tex", mask_vp.get_texture())
 	m.set_shader_parameter("back_tex", back_vp.get_texture())
 	m.set_shader_parameter("frame_tex", frame_vp.get_texture())
+	m.set_shader_parameter("chip_tex", chip_vp.get_texture())
 	_os = 0.0 # re-pick the oversample next frame
 
 func _oversample() -> void:
@@ -177,7 +197,7 @@ func _oversample() -> void:
 	var plane := size + Vector2(PAD, PAD) * 2.0
 	var shown := plane * (1.0 + MARGIN * 2.0)
 	var ct := Transform2D(0.0, Vector2(o, o), 0.0, Vector2.ZERO)
-	for v: SubViewport in [vp, mask_vp, back_vp, frame_vp]:
+	for v: SubViewport in [vp, mask_vp, back_vp, frame_vp, chip_vp]:
 		v.size = Vector2i(ceili(plane.x * o), ceili(plane.y * o))
 		v.canvas_transform = ct
 	bg_vp.size = Vector2i(ceili(shown.x * o), ceili(shown.y * o))
@@ -196,6 +216,12 @@ func _place_layers() -> void:
 	frame_rect.texture_filter = fr.texture_filter
 	frame_rect.position = fr.get_global_rect().position
 	frame_rect.size = fr.size
+	for i in _chip_src.size():
+		var src := _chip_src[i] as Control
+		var dst := _chip_dst[i] as Control
+		if is_instance_valid(src):
+			dst.position = src.get_global_rect().position
+			dst.size = src.size
 	var sh := card.get_node("Card/Shadow") as Control
 	back_rect.position = sh.get_global_rect().position
 	back_rect.size = sh.size

@@ -10,6 +10,7 @@ uniform sampler2D card_tex : filter_linear, repeat_disable;
 uniform sampler2D bg_tex : filter_linear, repeat_disable;
 uniform sampler2D mask_tex : filter_linear, repeat_disable;
 uniform sampler2D frame_tex : filter_linear, repeat_disable; // round 9b: the Frame art alone = where light/shade falls
+uniform sampler2D chip_tex : filter_linear, repeat_disable; // round 9d: the stat chip plates alone
 uniform sampler2D back_tex : filter_linear, repeat_disable; // the card's shadow, under the far fire
 uniform bool use_bg = false;
 uniform vec2 rect_size = vec2(160.0, 150.0); // this rect, UI units
@@ -57,6 +58,11 @@ void fragment() {
 			vec2 o = d * rim_px / card_size;
 			float rim = (1.0 - texture(mask_tex, cuv + o).a) * pow(near, 2.0);
 			c.rgb = clamp(c.rgb * (1.0 + (shade * lit + shade * 1.4 * rim) * f * tlen), vec3(0.0), vec3(c.a));
+			// round 9d (owner L1 M1): chip plates get the same light spot + a rim on their own edge facing the light;
+			// icons and digits are not in chip_tex, so they keep their colours.
+			float ch = texture(chip_tex, cuv).a;
+			float crim = ch * (1.0 - texture(chip_tex, cuv + o).a) * pow(near, 2.0);
+			c.rgb = clamp(c.rgb * (1.0 + (shade * lit * ch + shade * 1.4 * crim) * tlen), vec3(0.0), vec3(c.a));
 		}
 		if (use_bg) {
 			vec4 under = texture(bg_tex, UV) * m;
