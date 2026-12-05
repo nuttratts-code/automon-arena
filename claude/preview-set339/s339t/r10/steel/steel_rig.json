@@ -1,0 +1,35 @@
+{
+ "size": [
+  460,
+  364
+ ],
+ "source": "card_body_steel.png",
+ "pieces": [
+  {
+   "file": "steel_gear_1.png",
+   "x": 329,
+   "y": -47,
+   "w": 195,
+   "h": 195,
+   "pivot": [
+    97,
+    97
+   ],
+   "kind": "gear",
+   "teeth": 12
+  },
+  {
+   "file": "steel_gear_2.png",
+   "x": -63,
+   "y": 168,
+   "w": 171,
+   "h": 171,
+   "pivot": [
+    85,
+    85
+   ],
+   "kind": "gear",
+   "teeth": 12
+  }
+ ]
+}
