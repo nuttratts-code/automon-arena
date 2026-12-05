@@ -57,3 +57,9 @@ Owner: "put p1–p6 together in Godot" → picked "one scene, every piece editab
 - Bench 5 kept (owner B1: 6 = ค่าเสนอ → balance-import later).
 - Checks: Godot ui+project 38/38 · shots 1366×768 + 1920×1061 dark + light, AUDIT clean except TribeRow 20 px wide in the open tribe column (1366, part not touched). Shots out/s339q, copies claude/preview-set339/s339q/.
 - Not done / known: round box shows no boss mark (old HudTitle "รอบ n · บอส!" was in the hidden Info row) · editor preview layout.res (tools/shop_preview) not rebuilt for the new parts · phone sizes not checked (D1).
+
+## 339r — old CC0 pictures left in the game (owner shots: unit info popup + drag picture)
+- Cause: scripts/ui/unit_view.gd UV.make() still read data/art.json (old DCSS tiles); only shop card / bench / arena used the hub. UV.make feeds 6 spots: unit info popup, drag picture, live details in battle, enemy team list (match popup), shop odds popup, run end.
+- Fix (owner A1): UV.make uses ShopCard.unit_pic(id) (hub ★ form-1 picture, old tile only as fallback) + flip_h = hub ⇋ mirror; rarity ring, tribe badge, stars kept.
+- Hub check of all 48 vs hub rev 2346: names / facing / size / feet / shadow / icons equal; re-export (export_pics.py from the PC hub folder D:/GitHub/automon-arena/art/hub — r38port has no art/hub/files) updated SF-4 + SF-5 pictures (owner pixel edits 30 Nov) and PL-1 idle ms 150 → 50. Still open: form 3 at ★3 not coded (48 form-3 stills in hub) · only 12 idle sheets + 12 icons exist in the hub.
+- Checks: Godot ui+project+stage 41/41 · shots out/s339r (1366 dark), sheet claude/preview-set339/s339r-hub-pics-6spots.png + s339r-hub-vs-game.png.

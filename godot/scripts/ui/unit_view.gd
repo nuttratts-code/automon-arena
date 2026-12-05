@@ -4,6 +4,7 @@ extends RefCounted
 
 const TH := preload("res://scripts/ui/theme.gd")
 const SHAPE := preload("res://scripts/ui/shape.gd")
+const SC := preload("res://scripts/ui/shop_card.gd") # set 339r (owner A1): hub ★ picture + ⇋ facing, same as the shop cards
 const RING := {"ธรรมดา": 0, "ไม่ธรรมดา": 1, "หายาก": 2, "หายากมาก": 3, "ตำนาน": 4}
 const RING_TOKEN := ["", "r-unc", "r-rare", "r-epic", "r-legend"]
 
@@ -29,7 +30,7 @@ static func make(c: Dictionary, level: int, px: float, badge: bool = true) -> Co
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tok := rarity_token(c)
 	var sp: Array = TH.TRIBE_SHAPE.get(c.get("tribe"), ["square", "mute"])
-	var tex := TH.art("unit", str(c.get("id")))
+	var tex := SC.unit_pic(str(c.get("id"))) # set 339r: was the old CC0 tile (data/art.json); unit_pic falls back to it when no hub picture
 	if tex != null:
 		if tok != "":
 			var ring := Panel.new()
@@ -39,6 +40,7 @@ static func make(c: Dictionary, level: int, px: float, badge: bool = true) -> Co
 			box.add_child(ring)
 		var tr := TextureRect.new()
 		tr.texture = tex
+		tr.flip_h = SC.mirror_of(str(c.get("id")))
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
