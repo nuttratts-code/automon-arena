@@ -182,6 +182,7 @@ func _apply_original() -> void:
 	clip.clip_children = CanvasItem.CLIP_CHILDREN_ONLY if original else CanvasItem.CLIP_CHILDREN_DISABLED
 	clip.self_modulate.a = 1.0 if original else 0.0
 	(view.material as ShaderMaterial).set_shader_parameter("use_bg", not original)
+	(card.get_node("Card/ClipMask/Pic").material as ShaderMaterial).set_shader_parameter("use_win", not original) # r13c
 
 func set_original(on: bool) -> void:
 	original = on
@@ -208,6 +209,7 @@ func _layout() -> void:
 	m.set_shader_parameter("back_tex", back_vp.get_texture())
 	m.set_shader_parameter("frame_tex", frame_vp.get_texture())
 	m.set_shader_parameter("win_tex", win_vp.get_texture())
+	(card.get_node("Card/ClipMask/Pic").material as ShaderMaterial).set_shader_parameter("win_tex", win_vp.get_texture())
 	m.set_shader_parameter("chip_tex", chip_vp.get_texture())
 	_os = 0.0 # re-pick the oversample next frame
 

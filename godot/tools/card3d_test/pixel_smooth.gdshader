@@ -4,6 +4,10 @@
 // picture can slide smoothly. Needs the node's texture filter = linear. tint/modulate kept.
 shader_type canvas_item;
 
+// r13c (owner: the sliding creature must stay inside the frame): window mode cuts the creature by the real body
+// window (card3d.gd win_vp, same size + transform as the card viewport → SCREEN_UV lines up)
+uniform sampler2D win_tex : filter_linear, repeat_disable;
+uniform bool use_win = false;
 varying vec4 vcol; // modulate only — in fragment() COLOR already holds texture × modulate
 
 void vertex() {
@@ -18,4 +22,7 @@ void fragment() {
 	vec2 st = clamp((f - 0.5) / fw + 0.5, 0.0, 1.0);
 	vec2 uv = (floor(px) + 0.5 + st) / ts;
 	COLOR = texture(TEXTURE, uv) * vcol;
+	if (use_win) {
+		COLOR.a *= texture(win_tex, SCREEN_UV).a;
+	}
 }
