@@ -1,7 +1,10 @@
 extends Control
 # Set 339t (owner A1 B1 C1, 5 Dec): one shop card that looks 3D under the pointer — TEST ONLY (godot/tools/, never exported).
 #  · tilt toward the pointer: the side under the pointer goes away (card_tilt.gdshader, perspective)
-#  · creature parallax: Card/ClipMask/Pic slides against the tilt, so it seems to stand above the card body
+#  · creature parallax: Card/ClipMask/Pic slides against the tilt, so it seems to stand above the card body; drawn with
+#    pixel_smooth.gdshader so it slides without shaking (round 6, owner B1)
+#  · window depth (round 6, owner A1 "the background stays put while the card tilts"): Card/ClipMask/Body (+ its fire rig)
+#    slides WITH the tilt, opposite to the creature, the side that slid inwards drawn bigger so no edge shows
 #  · live background: fire tribe = the painted flames + embers cut into pieces and rigged (fire_rig.gd, round 4): still at
 #    rest, flames sway/stretch + throw bits, embers rise while hovered (r1 drawn flames ✗ "another scene", r2 flow ✗ "too light")
 #  · lift: the card grows a little while hovered
@@ -12,12 +15,14 @@ extends Control
 const SHOP_CARD := preload("res://scenes/shop_card.tscn")
 const SHOP_THEME := "res://data/ui_shop/shop_theme.tres"
 const TILT := preload("res://tools/card3d_test/card_tilt.gdshader")
+const SMOOTH := preload("res://tools/card3d_test/pixel_smooth.gdshader") # round 6: creature slides without shaking
 const RIG := preload("res://tools/card3d_test/fire_rig.gd") # round 4: rigged fire pieces
 const PAD := 10.0 # room around ShopCard inside the viewport (its soft shadow reaches past the card)
 const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corners are not cut
 
 @export var max_tilt_deg := 10.0
 @export var parallax_px := 4.0
+@export var bg_px := 4.0 ## background slides this far with the tilt (window depth)
 @export var live_strength := 1.0
 @export var lift := 0.04
 @export var touch_test := false ## PC check of the phone rule: effect only while the left button is held
@@ -31,6 +36,7 @@ var hover := 0.0
 var tilt := Vector2.ZERO # normalised -1…1 (x = right side away, y = bottom away)
 var _os := 0.0
 var _pic_base := []
+var _body_base := [] # Body offsets + grow at layout
 var _touch := false
 var _down := false
 var _fire := false
@@ -47,6 +53,11 @@ func _ready() -> void:
 		card.theme = load(SHOP_THEME)
 	card.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	vp.add_child(card)
+	var pic := card.get_node("Card/ClipMask/Pic") as CanvasItem
+	var sm := ShaderMaterial.new()
+	sm.shader = SMOOTH
+	pic.material = sm
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	view = ColorRect.new()
 	view.name = "View"
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -85,6 +96,10 @@ func _layout() -> void:
 	view.pivot_offset = shown * 0.5
 	var pic := card.get_node("Card/ClipMask/Pic") as Control
 	_pic_base = [pic.offset_left, pic.offset_top, pic.offset_right, pic.offset_bottom]
+	var body := card.get_node("Card/ClipMask/Body") as NineFrame
+	if _body_base.is_empty():
+		_body_base = [body.offset_left, body.offset_top, body.offset_right, body.offset_bottom,
+			body.grow_left, body.grow_top, body.grow_right, body.grow_bottom]
 	var m := view.material as ShaderMaterial
 	m.set_shader_parameter("rect_size", shown)
 	m.set_shader_parameter("card_size", plane)
@@ -138,5 +153,17 @@ func _process(dt: float) -> void:
 		pic.offset_right = _pic_base[2] + d.x
 		pic.offset_top = _pic_base[1] + d.y
 		pic.offset_bottom = _pic_base[3] + d.y
+	if _body_base.size() == 8:
+		var body := card.get_node("Card/ClipMask/Body") as NineFrame
+		var b := tilt * bg_px
+		body.offset_left = _body_base[0] + b.x
+		body.offset_right = _body_base[2] + b.x
+		body.offset_top = _body_base[1] + b.y
+		body.offset_bottom = _body_base[3] + b.y
+		# grow only the side that slid inwards, so at rest the body is exactly the painted card
+		body.grow_left = _body_base[4] + maxf(b.x, 0.0)
+		body.grow_right = _body_base[6] + maxf(-b.x, 0.0)
+		body.grow_top = _body_base[5] + maxf(b.y, 0.0)
+		body.grow_bottom = _body_base[7] + maxf(-b.y, 0.0)
 	if _fire and rig != null:
 		rig.amount = hover * live_strength
