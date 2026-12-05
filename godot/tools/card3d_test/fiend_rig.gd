@@ -123,7 +123,7 @@ func _ready() -> void:
 			continue
 		var tex := _load(DIR + str(p.get("file", "")))
 		if tex != null:
-			_pieces.append({"tex": tex, "pos": Vector2(float(p["x"]), float(p["y"]))})
+			_pieces.append({"tex": tex, "pos": Vector2(float(p["x"]), float(p["y"])), "pts": _opaque_pts(tex)})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 339019
 	for e in _pieces: # fiend e: own speed + phase per streak (never all together)
@@ -131,7 +131,7 @@ func _ready() -> void:
 		e["ph"] = rng.randf()
 		e["sw"] = rng.randf() * TAU
 	for k in spark_count:
-		_sparks.append({"life": rng.randf_range(2.6, 4.2), "ph": rng.randf(), "size": rng.randf_range(2.0, 3.4), "seed": rng.randf() * 100.0})
+		_sparks.append({"life": rng.randf_range(2.6, 4.2), "ph": rng.randf(), "size": rng.randf_range(2.0, 3.4), "seed": rng.randf() * 100.0, "tail": rng.randf_range(0.04, 0.16)})
 	for k in puff_count:
 		_puffs.append({"life": rng.randf_range(3.6, 5.6), "ph": rng.randf(), "side": k % 2, "seed": rng.randf() * 100.0})
 
@@ -182,6 +182,23 @@ static func _make_dot() -> ImageTexture:
 			var a := maxf((exp(-4.6 * r * r) - e) / (1.0 - e), 0.0) if r < 1.0 else 0.0
 			img.set_pixel(x, y, Color(1, 1, 1, a))
 	return ImageTexture.create_from_image(img)
+
+# fiend l (owner: sparks come out of the smoke streaks): up to 160 spots inside the streak (alpha > 0.35), texture px
+static func _opaque_pts(tex: Texture2D) -> PackedVector2Array:
+	var img := tex.get_image()
+	var out := PackedVector2Array()
+	if img == null:
+		return out
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 339300
+	for i in 4000:
+		var x := rng.randi_range(0, img.get_width() - 1)
+		var y := rng.randi_range(0, img.get_height() - 1)
+		if img.get_pixel(x, y).a > 0.35:
+			out.append(Vector2(x, y))
+			if out.size() >= 160:
+				break
+	return out
 
 static func _load(path: String) -> Texture2D:
 	var t := load(path) as Texture2D if ResourceLoader.exists(path) else null
@@ -271,23 +288,46 @@ func _draw_sparks() -> void:
 	var sl := _slope()
 	var w := minf(amount, 1.0)
 	var fq := clampf(freq, 0.25, 3.0)
+	var from_smoke: bool = MODES[smoke_mode].get("st", false) and not _pieces.is_empty()
 	for e in _sparks:
 		var cyc := _t * fq / float(e["life"]) + float(e["ph"])
 		var c := fposmod(cyc, 1.0)
 		var k := floorf(cyc) + float(e["seed"]) # new random path each cycle
 		if _h(k * 1.7) < 0.25: # some cycles stay empty → irregular
 			continue
-		var x0 := lerpf(40.0, _tw - 40.0, _h(k))
-		var y0 := lerpf(285.0, 320.0, _h(k * 3.1)) # from the pink floor glow
-		var drift := sin((c * 1.3 + _h(k * 5.3)) * TAU) * 6.0 + (_h(k * 7.7) - 0.5) * 30.0 * c
-		var tp := Vector2(x0 + drift, y0 - rise_px * c)
-		var env := smoothstep(0.0, 0.18, c) * (1.0 - smoothstep(0.45, 1.0, c))
-		var s := float(e["size"]) * (1.0 - 0.3 * c)
-		var at := _map(tp)
-		var rh := s * 3.0 # halo
-		_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rh * sl.x, rh * sl.y), Vector2(rh * sl.x, rh * sl.y) * 2.0), false, Color(1.0, 0.35, 0.7, 0.35 * env * w))
-		var rc := s * 1.1 # core, whiter
-		_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, Color(1.0, 0.75, 0.9, 0.9 * env * w))
+		var s := float(e["size"]) * lerpf(0.7, 1.3, _h(k * 2.9))
+		# fiend l: tail = earlier points of the same path, smaller + fainter (own length per spark), drawn first
+		var tl := float(e["tail"]) if from_smoke else 0.0
+		var n := 6 if tl > 0.0 else 0
+		for j in range(n, -1, -1):
+			var cj := c - tl * float(j) / 6.0
+			if cj < 0.0:
+				continue
+			var f := 1.0 - float(j) / 7.0 # 1 at the head → small at the tail end
+			var env := smoothstep(0.0, 0.18, cj) * (1.0 - smoothstep(0.45, 1.0, cj))
+			var at := _map(_spark_pos(k, cj, from_smoke))
+			var sj := s * (1.0 - 0.3 * cj) * lerpf(0.35, 1.0, f)
+			var aj := env * w * (1.0 if j == 0 else 0.45 * f * f)
+			var rh := sj * 3.0 # halo
+			_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rh * sl.x, rh * sl.y), Vector2(rh * sl.x, rh * sl.y) * 2.0), false, Color(1.0, 0.35, 0.7, 0.35 * aj))
+			var rc := sj * 1.1 # core, whiter
+			_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, Color(1.0, 0.75, 0.9, 0.9 * aj))
+
+# spark path: from the pink floor glow (modes 1–8) or, fiend l, from a spot inside a smoke streak (modes 9/10)
+func _spark_pos(k: float, c: float, from_smoke: bool) -> Vector2:
+	var x0 := lerpf(40.0, _tw - 40.0, _h(k))
+	var y0 := lerpf(285.0, 320.0, _h(k * 3.1))
+	var up := rise_px
+	if from_smoke:
+		var pc: Dictionary = _pieces[int(_h(k * 4.1) * _pieces.size()) % _pieces.size()]
+		var pts: PackedVector2Array = pc["pts"]
+		if not pts.is_empty():
+			var q: Vector2 = pc["pos"] + pts[int(_h(k * 6.7) * pts.size()) % pts.size()]
+			x0 = q.x
+			y0 = q.y
+			up = rise_px * 0.7
+	var drift := sin((c * 1.3 + _h(k * 5.3)) * TAU) * 6.0 + (_h(k * 7.7) - 0.5) * 30.0 * c
+	return Vector2(x0 + drift, y0 - up * c)
 
 func _draw_mist() -> void:
 	if body == null or amount <= 0.001 or float(MODES[smoke_mode]["mist"]) <= 0.0:
