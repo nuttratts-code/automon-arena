@@ -19,7 +19,10 @@ const MIST := preload("res://tools/card3d_test/fiend_mist.gdshader")
 # 339u fiend g (owner: the GPT streaks read as "lines, not smoke" → M1 standard 2D smoke recipe, research: soft
 # noise-shaped puffs that rise, grow, turn slowly and fade late; or a domain-warped noise mist). Streaks no longer drawn.
 # Keys 1/2/3 while the window is focused switch the sample: 1 = puffs · 2 = mist · 3 = mist + puffs.
-var smoke_mode := 3 # fiend h: owner O1 = mist + puffs
+static var shared_mode := 3 # fiend h: owner O1 = mist + puffs · fiend i: one mode for every fiend card (test-window buttons)
+var smoke_mode: int:
+	get: return shared_mode
+	set(v): shared_mode = clampi(v, 1, 8)
 # fiend i (owner: h "looks like steam, not smoke" → "make several versions"): keys 4–8 = smoke-vs-steam variants.
 # mist = mist strength (0 = off) · mo/mt/mr = mist opacity/tint/rim · pa = puff alpha (0 = no puffs) · cf/cn = puff
 # colour far/near the floor · bil = two-tone billow (shadow puff + lit puff on top, light from above) · slow = slow,
@@ -150,9 +153,17 @@ static func _make_puff(sd: int, solid := false) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 func _unhandled_key_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode >= KEY_1 and ev.keycode <= KEY_8:
-		smoke_mode = int(ev.keycode - KEY_0)
-		print("fiend smoke sample ", smoke_mode)
+	# fiend i: physical key → works with the Thai layout too (keycode there = Thai letters) · keypad 1–8 too
+	if not (ev is InputEventKey and ev.pressed and not ev.echo):
+		return
+	var pk: int = ev.physical_keycode
+	if pk >= KEY_1 and pk <= KEY_8:
+		smoke_mode = pk - KEY_0
+	elif ev.keycode >= KEY_KP_1 and ev.keycode <= KEY_KP_8:
+		smoke_mode = ev.keycode - KEY_KP_0
+	else:
+		return
+	print("fiend smoke sample ", smoke_mode)
 
 # Gaussian dot exp(-4.6 r²) shifted + rescaled to exactly 0 at the edge (standard glow recipe, 339u e)
 static func _make_dot() -> ImageTexture:

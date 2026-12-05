@@ -141,6 +141,25 @@ func _ready() -> void:
 		_show())
 	cant_box.add_theme_font_size_override("font_size", 10)
 	krow.add_child(cant_box)
+	# set 339u fiend i (owner: number keys did nothing on the Thai layout → on-screen buttons): fiend smoke sample 1–8
+	var srow := HBoxContainer.new()
+	panel.add_child(srow)
+	var sl := Label.new()
+	sl.text = "ควันอสูร:"
+	sl.add_theme_font_size_override("font_size", 10)
+	srow.add_child(sl)
+	var sgroup := ButtonGroup.new()
+	var FR: GDScript = load("res://tools/card3d_test/fiend_rig.gd")
+	for n in range(1, 9):
+		var b := Button.new()
+		b.text = str(n)
+		_compact(b)
+		b.toggle_mode = true
+		b.button_group = sgroup
+		b.button_pressed = n == int(FR.get("shared_mode"))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void: FR.set("shared_mode", n))
+		srow.add_child(b)
 	_show.call_deferred()
 
 func _samples() -> void:
