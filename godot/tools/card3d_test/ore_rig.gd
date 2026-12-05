@@ -12,6 +12,7 @@ const DIR := "res://tools/card3d_test/ore_rig/"
 const GLINT := preload("res://tools/card3d_test/ore_glint.gdshader")
 
 var amount := 0.0 # hover fade × strength (card3d.gd sets it); 0 = still
+var freq := 1.0 # r14b (owner: frequency slider, all tribes): how often the events happen, 1 = as before (card3d.gd sets it)
 var dust_count := 16
 var rise_px := 46.0 # texture px a mote climbs per life
 
@@ -93,6 +94,7 @@ func _process(dt: float) -> void:
 	_t += dt * clampf(amount, 0.0, 1.5)
 	_mat.set_shader_parameter("amount", amount)
 	_mat.set_shader_parameter("t", _t)
+	_mat.set_shader_parameter("freq", freq)
 	queue_redraw()
 	_dust_node.queue_redraw()
 

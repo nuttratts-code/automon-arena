@@ -14,6 +14,7 @@ const DIR := "res://tools/card3d_test/fire_rig/"
 const FLAME := preload("res://tools/card3d_test/flame_piece.gdshader")
 
 var amount := 0.0 # hover fade × strength (card3d.gd sets it); 0 = still
+var freq := 1.0 # r14b (owner: frequency slider, all tribes): how often the events happen, 1 = as before (card3d.gd sets it)
 var sway_deg := 7.0 # flame lean at amount 1 ("ชัดเจน")
 var stretch := 0.14 # flame height change at amount 1
 var rise_px := 90.0 # how far an ember climbs per cycle (texture px)
@@ -139,7 +140,7 @@ func _process(dt: float) -> void:
 			for fl in _flames:
 				fl["next"] = float(fl["next"]) - dt
 				if fl["next"] <= 0.0:
-					fl["next"] = _rng.randf_range(0.25, 0.55) if fl["big"] else _rng.randf_range(0.6, 1.2)
+					fl["next"] = (_rng.randf_range(0.25, 0.55) if fl["big"] else _rng.randf_range(0.6, 1.2)) / maxf(freq, 0.05)
 					var tip: Vector2 = _pose(fl, amount) * (fl["tip"] as Vector2)
 					_bits.append({"tex": _ember_tex[_rng.randi() % _ember_tex.size()] if not _ember_tex.is_empty() else null,
 						"pos": tip, "vel": Vector2(_rng.randf_range(-14.0, 14.0), -_rng.randf_range(45.0, 80.0)), "age": 0.0,

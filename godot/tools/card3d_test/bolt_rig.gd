@@ -9,6 +9,7 @@ const DIR := "res://tools/card3d_test/bolt_rig/"
 const SHADER := preload("res://tools/card3d_test/bolt_piece.gdshader")
 
 var amount := 0.0 # hover fade × strength (card3d.gd sets it); 0 = still
+var freq := 1.0 # r14b (owner: frequency slider, all tribes): how often the events happen, 1 = as before (card3d.gd sets it)
 
 var body: NineFrame
 var base_tex: Texture2D
@@ -65,6 +66,7 @@ func _process(dt: float) -> void:
 	_t += dt * clampf(amount, 0.0, 1.5)
 	_mat.set_shader_parameter("amount", amount)
 	_mat.set_shader_parameter("t", _t)
+	_mat.set_shader_parameter("freq", freq)
 	queue_redraw()
 
 # texture px → Body-local units (same split as NineFrame.paint_nine, as in fire_rig.gd / ore_rig.gd)

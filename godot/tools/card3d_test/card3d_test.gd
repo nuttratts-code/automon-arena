@@ -53,6 +53,7 @@ func _ready() -> void:
 	_slider(panel, "ตัวละครนูน (px)", 0.0, 12.0, 0.5, 5.0, "parallax_px")
 	_slider(panel, "พื้นหลังลึก (px)", 0.0, 12.0, 0.5, 4.0, "bg_px")
 	_slider(panel, "ไฟขยับ (ความแรง)", 0.0, 2.0, 0.05, 1.5, "live_strength")
+	_slider(panel, "ความถี่ (เท่า)", 0.25, 3.0, 0.05, 1.0, "live_freq") # r14b: all tribes
 	_slider(panel, "แสงเงากรอบ (%)", 0.0, 60.0, 1.0, 50.0, "shade", 0.01)
 	_slider(panel, "ยกการ์ดขึ้น (%)", 0.0, 15.0, 0.5, 0.0, "lift", 0.01)
 	var touch := CheckBox.new()

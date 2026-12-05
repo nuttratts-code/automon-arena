@@ -8,7 +8,8 @@ shader_type canvas_item;
 
 uniform float amount = 0.0; // hover fade × strength (0..1.5)
 uniform float t = 0.0; // hover clock from bolt_rig.gd (runs faster with strength, stops when not hovered)
-uniform float speed = 0.55; // cycles per clock second
+uniform float speed = 0.55; // how fast one strike plays (strike clock units per clock second)
+uniform float freq = 1.0; // r14b (owner: own frequency slider): strikes per strike-clock unit (1 = r14), independent of speed
 uniform float run = 0.28; // part of the cycle the band takes to run the whole bolt
 uniform float width = 0.14; // band half-width (along-the-bolt distance 0..1)
 uniform float gain = 1.6; // extra brightness at the band
@@ -26,7 +27,10 @@ void fragment() {
 		COLOR = base;
 	} else {
 		float a = min(amount, 1.5);
-		float c = fract(t * speed + vcol.r);
+		float per = 1.0 / max(freq, 0.05); // gap between strikes, strike-clock units
+		float tt = t * speed;
+		float c = mod(tt + vcol.r * per, per); // time since this piece's strike started
+		float rn = min(run, per * 0.6);
 		float glow = 0.0;
 		if (vcol.a > 0.5) {
 			// distance from the pivot along the piece, 0 at the start .. 1 at the farthest corner (texture px, so not squashed)
@@ -34,12 +38,12 @@ void fragment() {
 			vec2 piv = vcol.gb;
 			vec2 far = max(piv, vec2(1.0) - piv) * ts;
 			float d = length((UV - piv) * ts) / length(far);
-			float p = mix(-width, 1.0 + width, clamp(c / run, 0.0, 1.0));
-			float band = (1.0 - smoothstep(0.0, width, abs(d - p))) * step(c, run);
-			float after = step(run, c) * exp(-(c - run) * 9.0) * 0.55; // the lit bolt fades after the band
+			float p = mix(-width, 1.0 + width, clamp(c / rn, 0.0, 1.0));
+			float band = (1.0 - smoothstep(0.0, width, abs(d - p))) * step(c, rn);
+			float after = step(rn, c) * exp(-(c - rn) * 9.0) * 0.55; // the lit bolt fades after the band
 			glow = band + after;
 		} else {
-			float k = fract(c + 0.5); // bits light up half a cycle away from their bolt
+			float k = mod(c + per * 0.5, per); // bits light up half a gap away from their bolt
 			glow = smoothstep(0.0, 0.06, k) * exp(-k * 7.0) * 1.3;
 		}
 		glow *= gain * min(a, 1.0) * (0.6 + 0.4 * a / 1.5);

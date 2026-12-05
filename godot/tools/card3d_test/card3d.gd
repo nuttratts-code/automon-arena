@@ -31,6 +31,7 @@ const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corne
 @export var bg_px := 4.0 ## the far fire slides this far against the creature (0 = fixed on screen)
 @export var bg_zoom := 0.08 ## the far fire is always this share bigger than the window (room for the window to move)
 @export var live_strength := 1.5
+@export var live_freq := 1.0 # r14b (owner): how often the live events happen (bolt strikes, crystal glints, fire bits), all tribes
 @export var lift := 0.0
 @export var shade := 0.5 ## round 9: frame light/shade at full tilt (0.15 = 15 %)
 @export var touch_test := false ## PC check of the phone rule: effect only while the left button is held
@@ -306,3 +307,4 @@ func _process(dt: float) -> void:
 	_place_layers()
 	if _fire and rig != null:
 		rig.amount = hover * live_strength
+		rig.set("freq", live_freq)

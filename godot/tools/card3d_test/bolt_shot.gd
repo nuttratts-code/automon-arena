@@ -15,6 +15,8 @@ func _initialize() -> void:
 	sc._show()
 	for c3 in sc.cards:
 		c3.force_point = Vector2(-5, -5)
+		if args.size() > 1:
+			c3.live_freq = float(args[1]) # r14b: frequency check
 	await create_timer(0.5).timeout
 	root.get_texture().get_image().save_png("%s/bolt_rest_rig.png" % out)
 	for c3 in sc.cards:
