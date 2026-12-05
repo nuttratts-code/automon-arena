@@ -7,6 +7,7 @@ extends Node
 
 const CARD3D := preload("res://scripts/ui/card3d/card3d.gd")
 const GROUP := &"card3d"
+const FADE := 0.27 # hover share of the cross-fade (leave ease 0.45 s → last ~0.12 s; enter 0.3 s → first ~0.08 s)
 
 var row: Control # prep.shop_row (its children are the shop cells)
 var _pool: Array = [] # spare Card3D nodes (not in the tree)
@@ -55,6 +56,11 @@ func _process(_dt: float) -> void:
 		if int(c3.get_meta("n", -1)) != int(cn.get("fill_n")):
 			_fill(c3, cn)
 		c3.match_card(cn)
+		# set 342 (owner D1): cross-fade with the still card in the first / last FADE of the hover ease, so the swap
+		# (smooth 3D drawing ↔ crisp pixel still) is not a jump; the still card stays hidden while the 3D one is opaque
+		var a := clampf(float(c3.get("hover")) / FADE, 0.0, 1.0)
+		c3.modulate.a = a
+		cn.modulate.a = 1.0 if a < 1.0 else 0.0
 		if force_at.x >= 0.0:
 			c3.force_point = _local(cell) if cell == want else Vector2(-5, -5)
 		if cell != want and float(c3.get("hover")) <= 0.001:

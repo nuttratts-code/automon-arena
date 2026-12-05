@@ -293,7 +293,9 @@ func _place_layers() -> void:
 	var plane := size + Vector2(PAD, PAD) * 2.0
 	var shown := plane * (1.0 + MARGIN * 2.0)
 	var r := body.get_global_rect()
-	var z := 1.0 + bg_zoom
+	# set 342 (owner D1): the extra size is only needed while the card is tilted, so it follows the tilt — flat = the
+	# still card's exact size, and the hand-back to the still card no longer shrinks the far layer in one frame
+	var z := 1.0 + bg_zoom * clampf(maxf(absf(tilt.x), absf(tilt.y)), 0.0, 1.0)
 	var centre := r.get_center() + (shown - plane) * 0.5 + tilt * bg_px
 	bg_body.size = r.size
 	bg_body.pivot_offset = r.size * 0.5
@@ -331,6 +333,7 @@ func _process(dt: float) -> void:
 	m.set_shader_parameter("rot_x", tilt.y * rad)
 	m.set_shader_parameter("max_rot", rad)
 	m.set_shader_parameter("shade", shade)
+	m.set_shader_parameter("fade", modulate.a) # set 342: shop_card3d.gd sets modulate.a; the tilt shader writes COLOR itself
 	view.scale = Vector2.ONE * (1.0 + lift * hover)
 	if _pic_base.size() == 4:
 		var pic := card.get_node("Card/ClipMask/Pic") as Control

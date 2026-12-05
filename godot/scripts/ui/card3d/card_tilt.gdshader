@@ -14,6 +14,7 @@ uniform sampler2D chip_tex : filter_linear, repeat_disable; // round 9d: the sta
 uniform sampler2D win_tex : filter_linear, repeat_disable; // r13 (owner L1): the painted body alone = the real window
 uniform sampler2D back_tex : filter_linear, repeat_disable; // the card's shadow, under the far fire
 uniform bool use_bg = false;
+uniform float fade = 1.0; // set 342 (owner D1): cross-fade with the still card (premultiplied, so all 4 channels); COLOR is written here, so CanvasItem.modulate never reaches it
 uniform vec2 rect_size = vec2(160.0, 150.0); // this rect, UI units
 uniform vec2 card_size = vec2(120.0, 112.0); // the card plane (= the SubViewport area), UI units
 uniform float rot_x = 0.0; // radians, + = bottom edge goes away
@@ -71,6 +72,6 @@ void fragment() {
 			under += texture(back_tex, cuv) * (1.0 - under.a);
 			c += under * (1.0 - c.a);
 		}
-		COLOR = c;
+		COLOR = c * fade;
 	}
 }
