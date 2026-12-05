@@ -160,6 +160,26 @@ func _ready() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func() -> void: FR.set("shared_mode", n))
 		srow.add_child(b)
+	# fiend k (owner: own slider for how strongly the streaks of 9/10 show)
+	var grow := HBoxContainer.new()
+	panel.add_child(grow)
+	var gl := Label.new()
+	gl.custom_minimum_size = Vector2(170, 0)
+	gl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grow.add_child(gl)
+	var gs := HSlider.new()
+	gs.min_value = 0.2
+	gs.max_value = 3.0
+	gs.step = 0.05
+	gs.custom_minimum_size = Vector2(110, 18)
+	gs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	grow.add_child(gs)
+	var gupd := func(v: float) -> void:
+		gl.text = "ความชัดควันอสูร (9, 10): %s" % str(v)
+		FR.set("shared_gain", v)
+	gs.value_changed.connect(gupd)
+	gs.value = float(FR.get("shared_gain"))
+	gupd.call(gs.value)
 	_show.call_deferred()
 
 func _samples() -> void:

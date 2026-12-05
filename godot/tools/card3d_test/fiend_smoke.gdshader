@@ -15,8 +15,9 @@ uniform float swirl = 0.06; // fiend e: S-waves travelling up the streak (piece 
 uniform float swirl_waves = 2.5; // fiend e: waves along the piece height
 uniform float spread_lod = 2.5; // fiend f (J1): extra blur (mip level) at the top of a copy's rise
 // fiend j (owner: colours of samples 4/8): streak brightness → shadow violet … lit pink
-uniform vec3 col_dark = vec3(0.50, 0.20, 0.58);
-uniform vec3 col_lit = vec3(1.0, 0.60, 0.88);
+// fiend k (owner: "cuts against the scene"): both ends moved toward the card's magenta background (was 0.50,0.20,0.58 / 1.0,0.60,0.88)
+uniform vec3 col_dark = vec3(0.56, 0.20, 0.50);
+uniform vec3 col_lit = vec3(0.92, 0.48, 0.74);
 uniform float gain = 1.0; // fiend j: alpha boost (soft streaks of f were near-invisible on the violet base)
 vec3 recol(vec3 c) { return mix(col_dark, col_lit, smoothstep(0.08, 0.55, dot(c, vec3(0.3, 0.59, 0.11)))); }
 

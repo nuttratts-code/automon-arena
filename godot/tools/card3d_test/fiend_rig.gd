@@ -19,6 +19,7 @@ const MIST := preload("res://tools/card3d_test/fiend_mist.gdshader")
 # 339u fiend g (owner: the GPT streaks read as "lines, not smoke" → M1 standard 2D smoke recipe, research: soft
 # noise-shaped puffs that rise, grow, turn slowly and fade late; or a domain-warped noise mist). Streaks no longer drawn.
 # Keys 1/2/3 while the window is focused switch the sample: 1 = puffs · 2 = mist · 3 = mist + puffs.
+static var shared_gain := 1.1 # fiend k (owner: streaks "cut against the scene too much" → own slider; 1.1 = half of j)
 static var shared_mode := 3 # fiend h: owner O1 = mist + puffs · fiend i: one mode for every fiend card (test-window buttons)
 var smoke_mode: int:
 	get: return shared_mode
@@ -200,7 +201,7 @@ func _process(dt: float) -> void:
 	_mat.set_shader_parameter("amount", amount)
 	_mat.set_shader_parameter("t", _t)
 	var m: Dictionary = MODES[smoke_mode]
-	_mist_mat.set_shader_parameter("amount", amount * float(m["mist"]))
+	_mist_mat.set_shader_parameter("amount", amount * float(m["mist"]) * (shared_gain / 2.2 if m.get("st", false) else 1.0))
 	_mist_mat.set_shader_parameter("opacity", float(m.get("mo", 0.42)))
 	var mt: Color = m.get("mt", Color(0.86, 0.48, 0.84))
 	var mr: Color = m.get("mr", Color(1.0, 0.75, 0.95))
@@ -243,7 +244,7 @@ func _draw() -> void:
 	# apart rise + sway + fade) · sp = rise further, grow 1 → 1.4 × and blur more (shader spread_lod) = turn into haze
 	var sp: bool = m.get("sp", false)
 	_mat.set_shader_parameter("spread_lod", 4.5 if sp else 2.5)
-	_mat.set_shader_parameter("gain", 2.2)
+	_mat.set_shader_parameter("gain", shared_gain)
 	var rise := smoke_rise_px * (2.0 if sp else 1.0)
 	for p in _pieces:
 		if w < 0.999:
