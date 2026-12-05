@@ -21,6 +21,12 @@ var frame := "" # "" = the creature's own rarity frame
 var cant := false
 var _tribe_group := ButtonGroup.new()
 var _frame_group := ButtonGroup.new()
+# r14e (owner A1 B1): live strength + frequency are set PER TRIBE and saved to this file (read later for the real shop)
+const TRIBE_FILE := "res://tools/card3d_test/tribe_live.json"
+const PER_TRIBE := {"live_strength": 1.5, "live_freq": 1.0}
+var tribe_vals := {} # {tribe: {live_strength, live_freq}}
+var _tribe_sliders := {} # prop → HSlider
+var _loading := false
 var at := 0
 var info: Label
 
@@ -33,6 +39,7 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	_load_tribe_vals()
 	_samples()
 	var big_holder := Control.new()
 	big_holder.position = Vector2(40, 90)
@@ -60,8 +67,8 @@ func _ready() -> void:
 	_slider(panel, "มุมเอียงสูงสุด (องศา)", 0.0, 25.0, 0.5, 15.0, "max_tilt_deg")
 	_slider(panel, "ตัวละครนูน (px)", 0.0, 12.0, 0.5, 5.0, "parallax_px")
 	_slider(panel, "พื้นหลังลึก (px)", 0.0, 12.0, 0.5, 4.0, "bg_px")
-	_slider(panel, "ไฟขยับ (ความแรง)", 0.0, 2.0, 0.05, 1.5, "live_strength")
-	_slider(panel, "ความถี่ (เท่า)", 0.25, 3.0, 0.05, 1.0, "live_freq") # r14b: all tribes
+	_slider(panel, "พื้นหลังขยับ: แรง (เผ่านี้)", 0.0, 2.0, 0.05, 1.5, "live_strength")
+	_slider(panel, "ความถี่ (เท่า, เผ่านี้)", 0.25, 3.0, 0.05, 1.0, "live_freq") # r14b: all tribes
 	_slider(panel, "แสงเงากรอบ (%)", 0.0, 60.0, 1.0, 50.0, "shade", 0.01)
 	_slider(panel, "ยกการ์ดขึ้น (%)", 0.0, 15.0, 0.5, 0.0, "lift", 0.01)
 	# r14d (owner: tribe buttons + many creatures to try in the frame + the rarity frames)
@@ -78,6 +85,7 @@ func _ready() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func() -> void:
 			tribe = t
+			_apply_tribe_vals()
 			at = 0
 			_samples()
 			_show())
@@ -170,6 +178,28 @@ static func _compact(b: Control) -> void:
 			b.add_theme_stylebox_override(st, sb)
 	b.custom_minimum_size = Vector2(0, 22)
 
+func _load_tribe_vals() -> void:
+	var f := FileAccess.open(TRIBE_FILE, FileAccess.READ)
+	var d: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
+	for t in TRIBES:
+		var row := {}
+		var src: Variant = (d as Dictionary).get(t) if d is Dictionary else null
+		for k in PER_TRIBE:
+			var v: Variant = (src as Dictionary).get(k) if src is Dictionary else null
+			row[k] = clampf(float(v), 0.0, 3.0) if (v is float or v is int) else PER_TRIBE[k]
+		tribe_vals[t] = row
+
+func _save_tribe_vals() -> void:
+	var f := FileAccess.open(TRIBE_FILE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(tribe_vals, "  ", false))
+
+func _apply_tribe_vals() -> void: # move the per-tribe sliders to the chosen tribe's values
+	_loading = true
+	for k in _tribe_sliders:
+		(_tribe_sliders[k] as HSlider).value = float(tribe_vals[tribe][k])
+	_loading = false
+
 func _slider(parent: Control, text: String, lo: float, hi: float, step: float, val: float, prop: String, mul := 1.0) -> void:
 	# r14c (owner: buttons fell off the window after the 7th slider): label + slider on one row
 	var row := HBoxContainer.new()
@@ -189,6 +219,12 @@ func _slider(parent: Control, text: String, lo: float, hi: float, step: float, v
 		l.text = "%s: %s" % [text, str(v)]
 		for c3 in cards:
 			c3.set(prop, v * mul)
+		if PER_TRIBE.has(prop) and not _loading:
+			tribe_vals[tribe][prop] = v
+			_save_tribe_vals()
 	sl.value_changed.connect(upd)
+	if PER_TRIBE.has(prop):
+		_tribe_sliders[prop] = sl
+		val = float(tribe_vals[tribe][prop])
 	sl.value = val
 	upd.call(val)

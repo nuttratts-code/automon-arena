@@ -1,0 +1,26 @@
+{
+  "เพลิงเผา": {
+    "live_strength": 1.5,
+    "live_freq": 1.0
+  },
+  "เหล็กกล้า": {
+    "live_strength": 1.5,
+    "live_freq": 1.0
+  },
+  "สายฟ้า": {
+    "live_strength": 1.5,
+    "live_freq": 1.0
+  },
+  "วายุ": {
+    "live_strength": 1.5,
+    "live_freq": 1.0
+  },
+  "ภูติ": {
+    "live_strength": 1.5,
+    "live_freq": 1.0
+  },
+  "อสูร": {
+    "live_strength": 1.5,
+    "live_freq": 1.0
+  }
+}
