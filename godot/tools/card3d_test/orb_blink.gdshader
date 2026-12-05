@@ -24,7 +24,9 @@ void fragment() {
 		float period = mix(2.0, 3.0, vcol.g);
 		float g = 0.5 - 0.5 * cos(6.2831853 * (t * freq / period + vcol.b));
 		g = g * g * (3.0 - 2.0 * g) * 1.1 * min(a, 1.0) * (0.6 + 0.4 * a / 1.5);
-		vec3 rgb = mix(base.rgb, hot, clamp(g * 0.45, 0.0, 0.7)) * (1.0 + g * 0.5);
-		COLOR = vec4(rgb, clamp(base.a * (1.0 + g * 1.2), 0.0, 1.0));
+		// 339u c (owner: "not smooth"): seen = alpha boost turned each orb into a hard-edged solid disc → alpha stays
+		// the painted soft edge; only the colour brightens, the soft glow comes from the halo
+		vec3 rgb = mix(base.rgb, hot, clamp(g * 0.35, 0.0, 0.5)) * (1.0 + g * 0.45);
+		COLOR = vec4(rgb, base.a);
 	}
 }

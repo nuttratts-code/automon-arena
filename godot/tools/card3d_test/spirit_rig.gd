@@ -169,16 +169,16 @@ func _draw_halo() -> void: # K1: soft glow around each orb, breathing with the s
 		g = g * g * (3.0 - 2.0 * g)
 		var sz: Vector2 = p["size"]
 		var ctr: Vector2 = _map(p["pos"] + sz * 0.5)
-		var r := maxf(sz.x, sz.y) * (1.6 + 0.5 * g)
+		var r := maxf(sz.x, sz.y) * (1.9 + 0.4 * g) # 339u c: wider + softer (dot falloff a³)
 		var hs := Vector2(r * sl.x, r * sl.y)
-		_halo_node.draw_texture_rect(_dot, Rect2(ctr - hs, hs * 2.0), false, Color(0.75, 0.55, 1.0, 0.35 * g * w))
+		_halo_node.draw_texture_rect(_dot, Rect2(ctr - hs, hs * 2.0), false, Color(0.75, 0.55, 1.0, 0.45 * g * w))
 
 static func _make_dot() -> ImageTexture:
-	var n := 32
+	var n := 64
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	for y in n:
 		for x in n:
 			var r := Vector2(x + 0.5 - n * 0.5, y + 0.5 - n * 0.5).length() / (n * 0.5)
 			var a := clampf(1.0 - r, 0.0, 1.0)
-			img.set_pixel(x, y, Color(1, 1, 1, a * a))
+			img.set_pixel(x, y, Color(1, 1, 1, a * a * a))
 	return ImageTexture.create_from_image(img)
