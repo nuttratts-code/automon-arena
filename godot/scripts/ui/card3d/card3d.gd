@@ -261,6 +261,7 @@ func _oversample() -> void:
 	for v: SubViewport in [vp, mask_vp, back_vp, frame_vp, chip_vp, win_vp]:
 		v.size = Vector2i(ceili(plane.x * o), ceili(plane.y * o))
 		v.canvas_transform = ct
+		v.oversampling_override = o # set 342: fonts are rasterised at o× too (canvas_transform alone left the name/price blurry)
 	bg_vp.size = Vector2i(ceili(shown.x * o), ceili(shown.y * o))
 	bg_vp.canvas_transform = ct
 
