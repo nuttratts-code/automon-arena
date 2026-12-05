@@ -3,44 +3,56 @@
   460,
   364
  ],
- "source": "card_body_fiend.png",
+ "source": "GPT v2 (r21, set 339u fiend d)",
+ "base": "card_body_fiend_base.png",
  "pieces": [
   {
-   "file": "fiend_piece_1.png",
-   "x": 17,
-   "y": 56,
-   "w": 96,
-   "h": 223,
-   "pivot": [
-    4,
-    221
-   ],
-   "kind": "wisp"
+   "file": "fiend_streak_0.png",
+   "x": 302,
+   "y": 25,
+   "w": 149,
+   "h": 255,
+   "kind": "streak"
   },
   {
-   "file": "fiend_piece_2.png",
-   "x": 335,
-   "y": 90,
-   "w": 108,
-   "h": 189,
-   "pivot": [
-    44,
-    187
-   ],
-   "kind": "wisp"
+   "file": "fiend_streak_1.png",
+   "x": 0,
+   "y": 29,
+   "w": 120,
+   "h": 261,
+   "kind": "streak"
   },
   {
-   "file": "fiend_piece_3.png",
-   "x": 362,
-   "y": 19,
-   "w": 81,
-   "h": 86,
-   "pivot": [
-    12,
-    81
-   ],
-   "kind": "wisp"
+   "file": "fiend_streak_2.png",
+   "x": 58,
+   "y": 86,
+   "w": 80,
+   "h": 124,
+   "kind": "streak"
+  },
+  {
+   "file": "fiend_streak_3.png",
+   "x": 372,
+   "y": 126,
+   "w": 88,
+   "h": 170,
+   "kind": "streak"
+  },
+  {
+   "file": "fiend_streak_4.png",
+   "x": 0,
+   "y": 173,
+   "w": 54,
+   "h": 70,
+   "kind": "streak"
+  },
+  {
+   "file": "fiend_streak_5.png",
+   "x": 75,
+   "y": 195,
+   "w": 46,
+   "h": 49,
+   "kind": "streak"
   }
- ],
- "base": "card_body_fiend_base.png"
+ ]
 }

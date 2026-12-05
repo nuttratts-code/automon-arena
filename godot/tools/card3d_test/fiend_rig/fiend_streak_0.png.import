@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1oc6uhwp4jn3"
-path="res://.godot/imported/fiend_piece_2.png-e1294550233f88b780b837ce8dfe6d38.ctex"
+uid="uid://d0sicta00o2k"
+path="res://.godot/imported/fiend_streak_0.png-6da86d292550c811d0681e087d2d3570.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tools/card3d_test/fiend_rig/fiend_piece_2.png"
-dest_files=["res://.godot/imported/fiend_piece_2.png-e1294550233f88b780b837ce8dfe6d38.ctex"]
+source_file="res://tools/card3d_test/fiend_rig/fiend_streak_0.png"
+dest_files=["res://.godot/imported/fiend_streak_0.png-6da86d292550c811d0681e087d2d3570.ctex"]
 
 [params]
 

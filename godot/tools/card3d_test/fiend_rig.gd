@@ -7,6 +7,10 @@ extends Control
 # standard glow recipe (339u e): additive, Gaussian dot that reaches 0 at its edge, core + halo, smooth fade in/out, each
 # spark on its own life/phase and a new random path every cycle (never all together).
 # Pieces: tools/card3d_test/fiend_rig/ (claude/preview-set339/s339t/r19/prep_fiend.py).
+# 339u fiend e (owner: GPT redraw v2 = empty base + thin smoke streaks · "float + swirl like smoke"): pieces = 6 streak
+# groups (r22/prep_fiend_gpt.py); like the approved spirit wisps the still streak fades out as the hover fades in and two
+# copies half a life apart rise + sway + fade in/out, each streak on its own speed/phase; fiend_smoke.gdshader adds the
+# swirl (S-waves travelling up the streak + slow curl).
 
 const DIR := "res://tools/card3d_test/fiend_rig/"
 const SHADER := preload("res://tools/card3d_test/fiend_smoke.gdshader")
@@ -15,8 +19,9 @@ var amount := 0.0 # hover fade × strength (card3d.gd sets it); 0 = still
 var freq := 1.0 # frequency slider: here = how often sparks rise (life ÷ freq)
 var spark_count := 18
 var rise_px := 130.0 # texture px a spark rises per life
-var smoke_rise_px := 45.0 # fiend b: texture px a smoke copy rises per life
-var rise_life := 4.0 # fiend b: clock seconds per smoke rise
+var smoke_rise_px := 40.0 # fiend e: texture px a streak copy rises per life
+var rise_life := 4.2 # fiend e: clock seconds per rise (× own speed 0.8–1.25)
+var sway_px := 7.0 # fiend e: sideways sway while rising
 
 var body: NineFrame
 var base_tex: Texture2D
@@ -61,6 +66,10 @@ func _ready() -> void:
 			_pieces.append({"tex": tex, "pos": Vector2(float(p["x"]), float(p["y"]))})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 339019
+	for e in _pieces: # fiend e: own speed + phase per streak (never all together)
+		e["sp"] = rng.randf_range(0.8, 1.25)
+		e["ph"] = rng.randf()
+		e["sw"] = rng.randf() * TAU
 	for k in spark_count:
 		_sparks.append({"life": rng.randf_range(2.6, 4.2), "ph": rng.randf(), "size": rng.randf_range(2.0, 3.4), "seed": rng.randf() * 100.0})
 
@@ -120,18 +129,18 @@ func _draw() -> void:
 		return
 	var sl := _slope()
 	var w := clampf(amount, 0.0, 1.0)
-	var i := 0
 	for p in _pieces:
-		draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
-		draw_texture(p["tex"], Vector2.ZERO)
-		if w > 0.001: # 339u fiend b (owner: "the smoke hardly moves" → copies rise + fade, like the spirit wisps)
+		if w < 0.999: # the still streak at its painted spot, fading out as the hover fades in
+			draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
+			draw_texture(p["tex"], Vector2.ZERO, Color(1, 1, 1, 1.0 - w))
+		if w > 0.001: # two copies half a life apart: rise + sway + fade in/out
 			for k in 2:
-				var c := fmod(_t / rise_life + i * 0.37 + k * 0.5, 1.0)
-				var al := w * 0.6 * smoothstep(0.0, 0.3, c) * (1.0 - smoothstep(0.5, 1.0, c))
-				var pos: Vector2 = p["pos"] + Vector2(0, -smoke_rise_px * c)
+				var c := fposmod(_t * float(p["sp"]) / rise_life + float(p["ph"]) + k * 0.5, 1.0)
+				var al := w * smoothstep(0.0, 0.25, c) * (1.0 - smoothstep(0.55, 1.0, c))
+				var sx := sin(c * TAU * 0.8 + float(p["sw"])) * sway_px * c
+				var pos: Vector2 = p["pos"] + Vector2(sx, -smoke_rise_px * c)
 				draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(pos)))
 				draw_texture(p["tex"], Vector2.ZERO, Color(1, 1, 1, al))
-		i += 1
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 static func _h(x: float) -> float: # hash 0..1

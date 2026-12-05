@@ -9,8 +9,10 @@ uniform float amount = 0.0;
 uniform float t = 0.0;
 uniform float flow = 0.12; // how far the colour travels up per cycle (piece UV)
 uniform float speed = 0.22; // cycles per clock second (fire 0.9)
-uniform float curl = 0.05; // sideways bend at the top (piece UV)
+uniform float curl = 0.09; // sideways bend at the top (piece UV)
 uniform float curl_scale = 2.2; // noise size (bigger = smaller curls)
+uniform float swirl = 0.06; // fiend e: S-waves travelling up the streak (piece UV)
+uniform float swirl_waves = 2.5; // fiend e: waves along the piece height
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -40,6 +42,7 @@ void fragment() {
 		float tt = t * speed;
 		vec2 q = vec2(UV.x * curl_scale, UV.y * curl_scale * 1.4 + tt * 1.1);
 		vec2 bend = vec2(noise(q) - 0.5, (noise(q + vec2(7.3, 2.1)) - 0.5) * 0.5) * 2.0 * curl * a * up;
+		bend.x += sin(UV.y * swirl_waves * 6.2832 + tt * 6.2832) * swirl * a * (0.3 + 0.7 * up); // fiend e: swirl
 		vec2 uv = UV + bend;
 		float alpha = texture(TEXTURE, uv).a;
 		float p1 = fract(tt);
