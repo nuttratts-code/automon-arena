@@ -4,13 +4,13 @@ extends Control
 #  · creature parallax: Card/ClipMask/Pic slides against the tilt, so it seems to stand in front of the card glass
 #  · window (round 7, owner A1 "like looking through glass at a big fire behind"): the card body (+ the fire rig) is NOT
 #    drawn on the tilted card; it is drawn flat in its own viewport (bg_vp) behind it, nearly still on screen, and the
-#    tilted card shows it only through the ClipMask window shape (mask_vp). While hovered it is drawn up to bg_zoom bigger,
-#    so the window can move over it without showing an edge; at rest it lines up exactly with the painted card.
+#    tilted card shows it only through the ClipMask window shape (mask_vp). It is always drawn bg_zoom bigger than the
+#    window (round 8, owner A1: no zoom on hover), so the window can move over it without showing an edge.
 #  · smooth motion (round 7): the card viewport does not snap Controls to whole units (that snapping made the creature
 #    jump one unit at a time — checked: 0.25/0.5/0.75 steps drew nothing, 1.0 jumped); Pic also uses pixel_smooth.gdshader
 #  · live background: fire tribe = the painted flames + embers cut into pieces and rigged (fire_rig.gd): still at rest,
 #    flames flow/sway/stretch + throw bits, embers rise while hovered
-#  · lift: the card grows a little while hovered
+#  · lift: the card grows a little while hovered — off since round 8 (owner B2), slider kept
 # PC = hover. Phone (touch) = only while the finger is down (press-hold / drag); `touch_test` fakes that with the mouse.
 # The real scenes/shop_card.tscn is drawn into a SubViewport (sharp at any size: oversample follows the screen scale);
 # this Control stays the card's flat size, so layout + hit area are the same as today. Values: owner "กลาง" start (339t).
@@ -26,9 +26,9 @@ const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corne
 @export var max_tilt_deg := 10.0
 @export var parallax_px := 4.0
 @export var bg_px := 2.0 ## the far fire slides this far against the creature (0 = fixed on screen)
-@export var bg_zoom := 0.12 ## the far fire grows this share while hovered (room for the window to move)
+@export var bg_zoom := 0.08 ## the far fire is always this share bigger than the window (room for the window to move)
 @export var live_strength := 1.0
-@export var lift := 0.04
+@export var lift := 0.0
 @export var touch_test := false ## PC check of the phone rule: effect only while the left button is held
 
 var force_point := Vector2(-1, -1) # shots only (card3d_shot.gd): a fixed pointer spot instead of the mouse
@@ -187,7 +187,7 @@ func _place_layers() -> void:
 	var plane := size + Vector2(PAD, PAD) * 2.0
 	var shown := plane * (1.0 + MARGIN * 2.0)
 	var r := body.get_global_rect()
-	var z := 1.0 + bg_zoom * hover
+	var z := 1.0 + bg_zoom
 	var centre := r.get_center() + (shown - plane) * 0.5 + tilt * bg_px
 	bg_body.size = r.size
 	bg_body.pivot_offset = r.size * 0.5

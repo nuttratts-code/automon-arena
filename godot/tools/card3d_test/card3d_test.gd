@@ -53,7 +53,7 @@ func _ready() -> void:
 	_slider(panel, "ตัวละครนูน (px)", 0.0, 12.0, 0.5, 4.0, "parallax_px")
 	_slider(panel, "พื้นหลังลึก (px)", 0.0, 12.0, 0.5, 4.0, "bg_px")
 	_slider(panel, "ไฟขยับ (ความแรง)", 0.0, 1.5, 0.05, 1.0, "live_strength")
-	_slider(panel, "ยกการ์ดขึ้น (%)", 0.0, 15.0, 0.5, 4.0, "lift", 0.01)
+	_slider(panel, "ยกการ์ดขึ้น (%)", 0.0, 15.0, 0.5, 0.0, "lift", 0.01)
 	var touch := CheckBox.new()
 	touch.text = "จำลองมือถือ: ทำงานเฉพาะตอนกดค้าง"
 	touch.toggled.connect(func(on: bool) -> void:
