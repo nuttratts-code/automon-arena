@@ -19,3 +19,8 @@ Owner: "put p1–p6 together in Godot" → picked "one scene, every piece editab
 ## 339o round 3 — owner: hand in the middle of the SCREEN + no arc
 - bench_hand.gd: `center_on_screen` (true) → hand centre = screen centre, width limited by the nearer side (round text or Fight, `gap` kept) · `curve` 0 = flat, every card at the old end-card level (owner pick). Defaults changed in the script only (scene not rebuilt).
 - 1920×1061: hearts ink right 445 · first card ≈ 487 · last card ≈ 1430 · Fight frame 1546 → left gap ≈ 40 px, right ≈ 115 px (the round text is wider than the Fight button's distance from the edge, so screen-centre leaves more room on the right). Same at 1708×960. Sheet s339o-r3-centre-flat.png, full s339o-r3-full.png.
+
+## 339o round 4 — round / wins / hearts box stacked (owner ref: small word on top, big number under)
+- Owner: stack all 3 columns · sample outside first · top word Thai + the game will ship TH + EN (think of both languages always — memory two-languages-th-en).
+- PIL on clean_1920.png (scene render with Info/Row hidden, tests/s339o_clean.gd), font IBM Plex Sans Thai SemiBold 22 / 50 px, black outline 3, black dividers, E4 colours. V1 = word รอบ/ROUND + trophy/heart icons on top · V2 = words on top (รอบ ชนะ ชีวิต / ROUND WINS LIVES), small icon beside the number. Right edge 1920: V1 TH 322 · EN 338 · V2 TH 394 · EN 410 (old row ≈ 445) → V2 EN touches the bench's first card at screen-centre layout (bench_hand measures the hearts value box, so in Godot the hand shrinks/overlaps more instead).
+- Sheet s339o-r4-stack-sheet.png · script tools/s339o_r4_stack.py. Icons have no dark outline yet (game icons do). **Waiting for the owner's pick.**
