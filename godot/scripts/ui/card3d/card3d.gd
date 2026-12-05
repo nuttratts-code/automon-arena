@@ -287,6 +287,24 @@ func _snap_pos(n: Control) -> Vector2:
 			t = t * l
 	return t.origin
 
+# set 342c: the canvas transform a CanvasItem is really drawn with in this (main) viewport — Control local origins
+# rounded (floor(x + 0.5)) up the whole chain when the viewport snaps, then the CanvasLayer's or the viewport's canvas transform
+func _drawn_xform(n: CanvasItem) -> Transform2D:
+	var snap := get_viewport().gui_snap_controls_to_pixels
+	var t := Transform2D.IDENTITY
+	var x: Node = n
+	while x is CanvasItem:
+		var l := (x as CanvasItem).get_transform()
+		if snap and x is Control:
+			l.origin = (l.origin + Vector2(0.5, 0.5)).floor()
+		t = l * t
+		if (x as CanvasItem).top_level:
+			break
+		x = x.get_parent()
+	if x is CanvasLayer:
+		return (x as CanvasLayer).get_final_transform() * t
+	return get_viewport().get_canvas_transform() * t
+
 # the far layer: the body's rect from the card, moved into view space, grown while hovered, slid against the creature
 func _place_layers() -> void:
 	var body := card.get_node("Card/ClipMask/Body") as Control
@@ -361,7 +379,25 @@ func _process(dt: float) -> void:
 	# View sits at a fractional spot (e.g. -32.4 → -32), which drew the whole 3D card ~0.4 unit (~0.75 screen px) off the
 	# still card → the shader samples back by that shift
 	var vo := view.get_transform().origin
-	m.set_shader_parameter("snap_shift", ((vo + Vector2(0.5, 0.5)).floor() - vo) if get_viewport().gui_snap_controls_to_pixels else Vector2.ZERO)
+	var ss := ((vo + Vector2(0.5, 0.5)).floor() - vo) if get_viewport().gui_snap_controls_to_pixels else Vector2.ZERO
+	# set 342c (owner B1): the canvas scale (1600/854 = 1.87) puts the card plane's top-left between screen pixels
+	# (x 496.49: every Control origin up the chain is rounded too, the shop cell 275.21 → 275), so the linear read mixed
+	# every texel with its neighbour (~20 % softer than the still card). Now the card viewports draw with that same
+	# fraction as their origin (so each part rounds onto the same pixels as the still card) and the plane is drawn from
+	# the whole pixel below it: flat, each screen pixel reads exactly one texel centre; tilted stays smooth.
+	var sx := get_viewport().get_final_transform() * _drawn_xform(view)
+	var tl := sx * ((view.size - (size + Vector2(PAD, PAD) * 2.0)) * 0.5 - ss)
+	var k := sx.get_scale()
+	var fr := Vector2.ZERO
+	if k.x > 0.0 and k.y > 0.0:
+		fr = tl - tl.floor()
+		ss += fr / k
+	for v: SubViewport in [vp, mask_vp, back_vp, frame_vp, chip_vp, win_vp]:
+		var ct := v.canvas_transform
+		if not ct.origin.is_equal_approx(fr):
+			ct.origin = fr
+			v.canvas_transform = ct
+	m.set_shader_parameter("snap_shift", ss)
 	if _pic_base.size() == 4:
 		var pic := card.get_node("Card/ClipMask/Pic") as Control
 		var d := -tilt * parallax_px
