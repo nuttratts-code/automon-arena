@@ -251,19 +251,24 @@ func _layout() -> void:
 
 func _oversample() -> void:
 	var k := get_global_transform_with_canvas().get_scale().x * get_viewport().get_final_transform().get_scale().x
-	var o := clampf(ceilf(k * (1.0 + maxf(lift, 0.0)) * 1.25), 1.0, 8.0)
-	if o == _os:
+	# set 342 (owner G1): exactly the screen scale (was ceil(k × 1.25)), so the flat 3D card draws its name / price / stat
+	# digits with the same font size as the still card; fonts are rasterised at o× too (oversampling_override —
+	# canvas_transform alone left them blurry), and each viewport's scale is its pixel size / the plane (whole texels)
+	var o := clampf(k * (1.0 + maxf(lift, 0.0)), 1.0, 8.0)
+	if is_equal_approx(o, _os):
 		return
 	_os = o
 	var plane := size + Vector2(PAD, PAD) * 2.0
 	var shown := plane * (1.0 + MARGIN * 2.0)
-	var ct := Transform2D(0.0, Vector2(o, o), 0.0, Vector2.ZERO)
+	var ps := Vector2i(roundi(plane.x * o), roundi(plane.y * o))
+	var ct := Transform2D(0.0, Vector2(ps) / plane, 0.0, Vector2.ZERO)
 	for v: SubViewport in [vp, mask_vp, back_vp, frame_vp, chip_vp, win_vp]:
-		v.size = Vector2i(ceili(plane.x * o), ceili(plane.y * o))
+		v.size = ps
 		v.canvas_transform = ct
-		v.oversampling_override = o # set 342: fonts are rasterised at o× too (canvas_transform alone left the name/price blurry)
-	bg_vp.size = Vector2i(ceili(shown.x * o), ceili(shown.y * o))
-	bg_vp.canvas_transform = ct
+		v.oversampling_override = o
+	var bs := Vector2i(roundi(shown.x * o), roundi(shown.y * o))
+	bg_vp.size = bs
+	bg_vp.canvas_transform = Transform2D(0.0, Vector2(bs) / shown, 0.0, Vector2.ZERO)
 
 # the far layer: the body's rect from the card, moved into view space, grown while hovered, slid against the creature
 func _place_layers() -> void:
