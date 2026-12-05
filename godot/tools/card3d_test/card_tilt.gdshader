@@ -16,6 +16,11 @@ uniform vec2 card_size = vec2(120.0, 112.0); // the card plane (= the SubViewpor
 uniform float rot_x = 0.0; // radians, + = bottom edge goes away
 uniform float rot_y = 0.0; // radians, + = right edge goes away
 uniform float dist = 420.0; // camera distance in UI units (smaller = stronger perspective)
+// round 9 (owner E1 F3 G1): light/shade on the FRAME only — the edge tilting toward the viewer gets lighter, the edge
+// tilting away darker. shade = brightness change at an edge at full tilt (0.15 = 15 %). Window area (mask) is left alone,
+// so the far fire and the creature keep their colours.
+uniform float shade = 0.15;
+uniform float max_rot = 0.1745; // radians of full tilt (max_tilt_deg)
 
 void fragment() {
 	vec2 p = (UV - 0.5) * rect_size;
@@ -35,8 +40,10 @@ void fragment() {
 		COLOR = vec4(0.0);
 	} else {
 		vec4 c = texture(card_tex, cuv);
+		float m = texture(mask_tex, cuv).a;
+		float lean = -((cuv.x - 0.5) * 2.0 * rot_y + (cuv.y - 0.5) * 2.0 * rot_x) / max(max_rot, 0.001);
+		c.rgb = clamp(c.rgb * (1.0 + shade * lean * (1.0 - m)), vec3(0.0), vec3(c.a));
 		if (use_bg) {
-			float m = texture(mask_tex, cuv).a;
 			vec4 under = texture(bg_tex, UV) * m;
 			under += texture(back_tex, cuv) * (1.0 - under.a);
 			c += under * (1.0 - c.a);

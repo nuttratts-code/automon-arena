@@ -29,6 +29,7 @@ const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corne
 @export var bg_zoom := 0.08 ## the far fire is always this share bigger than the window (room for the window to move)
 @export var live_strength := 1.0
 @export var lift := 0.0
+@export var shade := 0.15 ## round 9: frame light/shade at full tilt (0.15 = 15 %)
 @export var touch_test := false ## PC check of the phone rule: effect only while the left button is held
 
 var force_point := Vector2(-1, -1) # shots only (card3d_shot.gd): a fixed pointer spot instead of the mouse
@@ -223,6 +224,8 @@ func _process(dt: float) -> void:
 	var m := view.material as ShaderMaterial
 	m.set_shader_parameter("rot_y", tilt.x * rad)
 	m.set_shader_parameter("rot_x", tilt.y * rad)
+	m.set_shader_parameter("max_rot", rad)
+	m.set_shader_parameter("shade", shade)
 	view.scale = Vector2.ONE * (1.0 + lift * hover)
 	if _pic_base.size() == 4:
 		var pic := card.get_node("Card/ClipMask/Pic") as Control
