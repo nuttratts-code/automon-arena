@@ -41,6 +41,7 @@ func _init() -> void:
 	hand.name = "BenchHand"
 	hand.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hand.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hand.set_script(load("res://scripts/ui/bench_hand.gd"))   # 339o A1: live layout between round text + Fight
 	var shop: Node = root.get_node("p1_shop/Layout/Top/Dock/Shop")
 	var n := 6
 	var CW := 219.0; var CH := 188.0; var LH := 1061.0

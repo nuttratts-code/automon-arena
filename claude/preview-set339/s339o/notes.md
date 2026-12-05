@@ -10,3 +10,8 @@ Owner: "put p1–p6 together in Godot" → picked "one scene, every piece editab
 - Shot: `s339o_shop_one.png`, compare `s339o-one-vs-r15.png` (render `tests/s339o_shot.gd`, opengl3 1920×1061). Matches r15 except: count text = game font (mock Tahoma), no extra ellipse shadow under bench cards (the card's own shadow only).
 - Static scene: 6 cards fixed (no live 1–6 layout code yet; that comes at ทำจริง in r38port).
 - Bench 6 = ค่าเสนอ (balance-import before ทำจริง) · phone tap / long-press = ask at ทำจริง.
+
+## 339o round 2 — cards touched the round text + Fight (owner shot from the editor)
+- Cause: hand positions were fixed numbers from the left at 1920×1061 (868 units wide). ① left: "รอบ 12 · 7/10" is wider than the mock's "รอบ 1 · 0/10" → 10 px gap instead of 24. ② right: Fight is anchored to the RIGHT edge; the editor/project width is 854 units → Fight 14 units (31 px) closer.
+- Owner A1: `gui327/scripts/ui/bench_hand.gd` (@tool, on BenchHand): every frame measures the hearts value right edge + Fight left edge, centres the visible b_N cards between them with `gap` 10.86 units (24 px) each side, curve/pitch/scale as r15, count text follows ("ม้านั่ง n/6" = visible cards; hide a card in the editor to test 1–6). Hand-dragging cards is undone by the script → tune via its Inspector values.
+- Check: renders at 1920×1061 and 1708×960 (= 854 units, editor width) → both sides gapped (s339o-a1-gaps-1920-vs-1708.png). The gap is measured from the label box / button box, so it looks a little wider than the 24 px ink gap of the mock.
