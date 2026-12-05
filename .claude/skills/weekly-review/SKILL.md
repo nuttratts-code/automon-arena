@@ -11,6 +11,9 @@ Report first, edit only after the user picks. Read with grep / `sed -n`, never w
 ## 0. Start
 `git fetch origin` → read the handoff Relay → push the 🔒 lock line (relay.md) → docs go to main from a clean worktree of origin/main (chat-start step 4; relay.md set 218 A1).
 
+## 0a. Sidebar tidy — chats by day (owner 6 Dec; no tokens spent on it between reviews)
+`mcp__ccd_session_mgmt__list_sessions` (limit 200; big result → read the saved file with a script, never page through it) → keep only rows with `group: null` (not yet filed) → bucket by Thai date (lastActivityAt + 7 h) → per day `mcp__ccd_sidebar__create_section` named like "6 ธ.ค." (returns the existing id when it already exists) → `move_sessions` (≤ 100 ids per call, all calls in one message; nested rows move with their parent — leave them). Never archive or delete. One Thai line in the report: how many chats filed into which days.
+
 ## 0b. Part 0 — progress + 3 numbers (set 250 R2, owner; from retro practice: compare with the plan, track rework, one experiment a week)
 Put this first in the report (≤ 15 lines). Numbers are estimates from git — say so.
 1. **Plan vs deadline:** open steps of claude/plan-godot-migration.md + build-plan step 7 vs the MVP1.5 target (31 Dec 2026, set 193 C1; art P5 not counted). Weeks left · steps left · did any step move this week? Behind → warn + suggest cuts (CLAUDE.md Scope).
