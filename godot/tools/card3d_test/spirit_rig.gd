@@ -163,8 +163,12 @@ func _draw_halo() -> void: # 339u e: core + halo per orb, additive, smooth-noise
 	var w := minf(amount, 1.0)
 	for p in _orbs:
 		var oc: Color = p["col"]
-		var n := glow_noise(_t * freq, oc.g * 10.0, oc.b * 10.0)
-		var b := 0.55 + 0.45 * n # never dark
+		# 339u g (owner: "not random, they all come together"): measured = phases differed but the 55 % floor kept all 8 lit
+		# all the time → twinkle: own speed per orb (0.7–1.3 ×), glow only rises when the noise passes 0.55, floor 15 %
+		# (owner pick) → ~2 of 8 lit at a time, each on its own times, smooth in and out
+		var nraw := glow_noise(_t * freq * (0.7 + 0.6 * oc.b), oc.g * 10.0, oc.b * 10.0)
+		var n := smoothstep(0.55, 0.92, nraw)
+		var b := 0.15 + 0.85 * n
 		var sz: Vector2 = p["size"]
 		var ctr: Vector2 = _map(p["pos"] + _wander(p) + sz * 0.5)
 		var d := maxf(sz.x, sz.y)
