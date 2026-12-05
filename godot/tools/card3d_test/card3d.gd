@@ -2,7 +2,8 @@ extends Control
 # Set 339t (owner A1 B1 C1, 5 Dec): one shop card that looks 3D under the pointer — TEST ONLY (godot/tools/, never exported).
 #  · tilt toward the pointer: the side under the pointer goes away (card_tilt.gdshader, perspective)
 #  · creature parallax: Card/ClipMask/Pic slides against the tilt, so it seems to stand above the card body
-#  · live background: fire tribe = flames burn behind the creature while hovered, still otherwise (fire_live.gdshader)
+#  · live background: fire tribe = the card's own painted background moves while hovered (wisps flow up, glow breathes,
+#    embers rise), still otherwise (body_live.gdshader on Card/ClipMask/Body; round 1 drawn flames rejected: "another scene")
 #  · lift: the card grows a little while hovered
 # PC = hover. Phone (touch) = only while the finger is down (press-hold / drag); `touch_test` fakes that with the mouse.
 # The real scenes/shop_card.tscn is drawn into a SubViewport (sharp at any size: oversample follows the screen scale);
@@ -11,7 +12,7 @@ extends Control
 const SHOP_CARD := preload("res://scenes/shop_card.tscn")
 const SHOP_THEME := "res://data/ui_shop/shop_theme.tres"
 const TILT := preload("res://tools/card3d_test/card_tilt.gdshader")
-const FIRE := preload("res://tools/card3d_test/fire_live.gdshader")
+const LIVE := preload("res://tools/card3d_test/body_live.gdshader") # round 2: the painted background itself moves
 const PAD := 10.0 # room around ShopCard inside the viewport (its soft shadow reaches past the card)
 const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corners are not cut
 
@@ -25,7 +26,7 @@ var force_point := Vector2(-1, -1) # shots only (card3d_shot.gd): a fixed pointe
 var card: Control # the ShopCard instance (call card.fill(...) through fill_card)
 var vp: SubViewport
 var view: ColorRect
-var live: ColorRect
+var live_mat: ShaderMaterial
 var hover := 0.0
 var tilt := Vector2.ZERO # normalised -1…1 (x = right side away, y = bottom away)
 var _os := 0.0
@@ -46,16 +47,8 @@ func _ready() -> void:
 		card.theme = load(SHOP_THEME)
 	card.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	vp.add_child(card)
-	live = ColorRect.new()
-	live.name = "Live"
-	live.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	live.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var lm := ShaderMaterial.new()
-	lm.shader = FIRE
-	live.material = lm
-	var clip := card.get_node("Card/ClipMask")
-	clip.add_child(live)
-	clip.move_child(live, clip.get_node("Body").get_index() + 1) # above the body, under the creature
+	live_mat = ShaderMaterial.new()
+	live_mat.shader = LIVE
 	view = ColorRect.new()
 	view.name = "View"
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -69,7 +62,7 @@ func _ready() -> void:
 func fill_card(c: Dictionary, vals: Dictionary, cant: bool, owned := false, upstar := false) -> void:
 	card.fill(c, vals, cant, owned, upstar)
 	_fire = str(c.get("tribe", "")) == "เพลิงเผา" # 339t: fire first (owner A1); other tribes stay still for now
-	live.visible = _fire
+	(card.get_node("Card/ClipMask/Body") as CanvasItem).material = live_mat if _fire else null
 
 func _layout() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
@@ -87,7 +80,6 @@ func _layout() -> void:
 	m.set_shader_parameter("rect_size", shown)
 	m.set_shader_parameter("card_size", plane)
 	m.set_shader_parameter("card_tex", vp.get_texture())
-	(live.material as ShaderMaterial).set_shader_parameter("box", size)
 	_os = 0.0 # re-pick the oversample next frame
 
 func _oversample() -> void:
@@ -138,4 +130,4 @@ func _process(dt: float) -> void:
 		pic.offset_top = _pic_base[1] + d.y
 		pic.offset_bottom = _pic_base[3] + d.y
 	if _fire:
-		(live.material as ShaderMaterial).set_shader_parameter("amount", hover * live_strength)
+		live_mat.set_shader_parameter("amount", hover * live_strength)
