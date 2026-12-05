@@ -20,6 +20,26 @@ const MIST := preload("res://tools/card3d_test/fiend_mist.gdshader")
 # noise-shaped puffs that rise, grow, turn slowly and fade late; or a domain-warped noise mist). Streaks no longer drawn.
 # Keys 1/2/3 while the window is focused switch the sample: 1 = puffs · 2 = mist · 3 = mist + puffs.
 var smoke_mode := 3 # fiend h: owner O1 = mist + puffs
+# fiend i (owner: h "looks like steam, not smoke" → "make several versions"): keys 4–8 = smoke-vs-steam variants.
+# mist = mist strength (0 = off) · mo/mt/mr = mist opacity/tint/rim · pa = puff alpha (0 = no puffs) · cf/cn = puff
+# colour far/near the floor · bil = two-tone billow (shadow puff + lit puff on top, light from above) · slow = slow,
+# lingering, curling · emp = share of empty cycles.
+const H_FAR := Color(0.88, 0.50, 0.86)
+const H_NEAR := Color(1.0, 0.62, 0.86)
+const M_FAR := Color(0.46, 0.16, 0.54)
+const M_NEAR := Color(0.70, 0.28, 0.66)
+const LIT := Color(1.0, 0.60, 0.88)
+const MODES := {
+	1: {"mist": 0.0, "pa": 0.38, "cf": H_FAR, "cn": H_NEAR},
+	2: {"mist": 1.0, "pa": 0.0},
+	3: {"mist": 0.6, "pa": 0.285, "cf": H_FAR, "cn": H_NEAR},
+	4: {"mist": 0.0, "pa": 0.8, "cf": Color(0.50, 0.20, 0.58), "cn": Color(0.62, 0.24, 0.64), "bil": true}, # billow two-tone
+	5: {"mist": 0.6, "mo": 0.5, "mt": Color(0.42, 0.15, 0.50), "mr": Color(1.0, 0.55, 0.85), "pa": 0.5, "cf": M_FAR, "cn": M_NEAR}, # mid violet core, pink rim
+	6: {"mist": 0.9, "mo": 0.75, "mt": Color(0.42, 0.15, 0.50), "mr": Color(1.0, 0.55, 0.85), "pa": 0.85, "cf": M_FAR, "cn": M_NEAR, "emp": 0.0}, # dense
+	7: {"mist": 0.6, "mo": 0.5, "mt": Color(0.42, 0.15, 0.50), "mr": Color(1.0, 0.55, 0.85), "pa": 0.5, "cf": M_FAR, "cn": M_NEAR, "slow": true}, # slow lingering curls
+	8: {"mist": 0.35, "mo": 0.6, "mt": Color(0.42, 0.15, 0.50), "mr": Color(1.0, 0.55, 0.85), "pa": 0.85, "cf": Color(0.50, 0.20, 0.58), "cn": Color(0.62, 0.24, 0.64), "bil": true, "slow": true, "emp": 0.0}, # all four
+}
+var _solid_tex := [] # fiend i: firmer puffs for the billow modes
 var puff_count := 26
 var _puffs := [] # {life, ph, side, seed}
 var _puff_tex := [] # 3 noise puffs
@@ -76,9 +96,10 @@ func _ready() -> void:
 	wimg.fill(Color.WHITE)
 	_white = ImageTexture.create_from_image(wimg)
 	if OS.get_environment("FIEND_SMOKE") != "": # shots: pick the sample without keys
-		smoke_mode = clampi(int(OS.get_environment("FIEND_SMOKE")), 1, 3)
+		smoke_mode = clampi(int(OS.get_environment("FIEND_SMOKE")), 1, 8)
 	for sd in 3:
 		_puff_tex.append(_make_puff(339100 + sd))
+		_solid_tex.append(_make_puff(339200 + sd, true))
 	_dot = _make_dot()
 	var f := FileAccess.open(DIR + "fiend_rig.json", FileAccess.READ)
 	var data: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
@@ -106,7 +127,7 @@ func _ready() -> void:
 		_puffs.append({"life": rng.randf_range(3.6, 5.6), "ph": rng.randf(), "side": k % 2, "seed": rng.randf() * 100.0})
 
 # fiend g: soft puff = Gaussian falloff (to 0 at the edge) × fbm noise → irregular, cloudy edge (not a clean dot)
-static func _make_puff(sd: int) -> ImageTexture:
+static func _make_puff(sd: int, solid := false) -> ImageTexture:
 	var n := 128
 	var nz := FastNoiseLite.new()
 	nz.seed = sd
@@ -121,12 +142,15 @@ static func _make_puff(sd: int) -> ImageTexture:
 			var r := Vector2(x + 0.5 - n * 0.5, y + 0.5 - n * 0.5).length() / (n * 0.5)
 			var g := maxf((exp(-3.0 * r * r) - e) / (1.0 - e), 0.0) if r < 1.0 else 0.0
 			var v := clampf(nz.get_noise_2d(x, y) * 0.9 + 0.55, 0.0, 1.0)
-			img.set_pixel(x, y, Color(1, 1, 1, clampf(g * (0.7 + 0.35 * v) - 0.05, 0.0, 1.0)))
+			var a := clampf(g * (0.7 + 0.35 * v) - 0.05, 0.0, 1.0)
+			if solid: # fiend i: firmer body, still a soft (smoothstep) edge
+				a = smoothstep(0.12, 0.5, g * (0.6 + 0.6 * v))
+			img.set_pixel(x, y, Color(1, 1, 1, a))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
 func _unhandled_key_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in [KEY_1, KEY_2, KEY_3]:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode >= KEY_1 and ev.keycode <= KEY_8:
 		smoke_mode = int(ev.keycode - KEY_0)
 		print("fiend smoke sample ", smoke_mode)
 
@@ -159,7 +183,13 @@ func _process(dt: float) -> void:
 	_t += dt * clampf(amount, 0.0, 1.5)
 	_mat.set_shader_parameter("amount", amount)
 	_mat.set_shader_parameter("t", _t)
-	_mist_mat.set_shader_parameter("amount", amount * (0.0 if smoke_mode == 1 else (1.0 if smoke_mode == 2 else 0.6)))
+	var m: Dictionary = MODES[smoke_mode]
+	_mist_mat.set_shader_parameter("amount", amount * float(m["mist"]))
+	_mist_mat.set_shader_parameter("opacity", float(m.get("mo", 0.42)))
+	var mt: Color = m.get("mt", Color(0.86, 0.48, 0.84))
+	var mr: Color = m.get("mr", Color(1.0, 0.75, 0.95))
+	_mist_mat.set_shader_parameter("tint", Vector3(mt.r, mt.g, mt.b))
+	_mist_mat.set_shader_parameter("rim", Vector3(mr.r, mr.g, mr.b))
 	_mist_mat.set_shader_parameter("t", _t)
 	_mist_node.queue_redraw()
 	_puff_node.queue_redraw()
@@ -221,7 +251,7 @@ func _draw_sparks() -> void:
 		_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, Color(1.0, 0.75, 0.9, 0.9 * env * w))
 
 func _draw_mist() -> void:
-	if body == null or amount <= 0.001 or smoke_mode == 1:
+	if body == null or amount <= 0.001 or float(MODES[smoke_mode]["mist"]) <= 0.0:
 		return
 	var a := _map(Vector2(body.margin_px * 0.5, 0))
 	var b := _map(Vector2(_tw - body.margin_px * 0.5, 344.0))
@@ -230,28 +260,42 @@ func _draw_mist() -> void:
 # fiend g: puffs rise from the floor on both sides, grow 0.35 → 1.1 ×, turn slowly, alpha in fast / out late (new path
 # every cycle, some cycles empty → irregular). Normal blend (dark smoke), own life + phase each.
 func _draw_puffs() -> void:
-	if body == null or amount <= 0.001 or smoke_mode == 2:
+	var m: Dictionary = MODES[smoke_mode]
+	var pa := float(m["pa"])
+	if body == null or amount <= 0.001 or pa <= 0.0:
 		return
 	var sl := _slope()
-	var w := minf(amount, 1.0) * (1.0 if smoke_mode == 1 else 0.75)
+	var w := minf(amount, 1.0)
 	var fq := clampf(freq, 0.25, 3.0)
+	var slow: bool = m.get("slow", false)
+	var bil: bool = m.get("bil", false)
+	var tex: Array = _solid_tex if bil else _puff_tex
 	for e in _puffs:
-		var cyc := _t * fq * 0.6 / float(e["life"]) + float(e["ph"])
+		var cyc := _t * fq * (0.33 if slow else 0.6) / float(e["life"]) + float(e["ph"])
 		var c := fposmod(cyc, 1.0)
 		var k := floorf(cyc) + float(e["seed"])
-		if _h(k * 2.3) < 0.15:
+		if _h(k * 2.3) < float(m.get("emp", 0.15)):
 			continue
 		var left := int(e["side"]) == 0
 		var x0 := lerpf(20.0, 120.0, _h(k)) if left else lerpf(340.0, 440.0, _h(k))
 		var y0 := lerpf(300.0, 330.0, _h(k * 3.7))
 		var drift := (_h(k * 5.1) - 0.5) * 50.0 * c + sin((c + _h(k * 9.1)) * TAU * 0.7) * 8.0
-		var pos := Vector2(x0 + drift, y0 - lerpf(170.0, 250.0, _h(k * 4.3)) * (1.0 - pow(1.0 - c, 1.6)))
-		var size := lerpf(70.0, 110.0, _h(k * 6.6)) * lerpf(0.35, 1.1, sqrt(c))
-		var rot := _h(k * 8.8) * TAU + (_h(k * 1.9) - 0.5) * 1.6 * c
-		var al := 0.38 * w * smoothstep(0.0, 0.15, c) * (1.0 - smoothstep(0.35, 1.0, c))
-		var col := Color(0.88, 0.50, 0.86).lerp(Color(1.0, 0.62, 0.86), 0.5 * (1.0 - c)) # fiend h N1: light magic pink-violet
+		if slow: # fiend i: curl = the puff circles around its path while rising
+			drift += sin((c * 1.6 + _h(k * 3.3)) * TAU) * 14.0 * c
+		var pos := Vector2(x0 + drift, y0 - lerpf(170.0, 250.0, _h(k * 4.3)) * (0.7 if slow else 1.0) * (1.0 - pow(1.0 - c, 1.6)))
+		var size := lerpf(70.0, 110.0, _h(k * 6.6)) * lerpf(0.35, 1.35 if slow else 1.1, sqrt(c))
+		var rot := _h(k * 8.8) * TAU + (_h(k * 1.9) - 0.5) * (4.0 if slow else 1.6) * c
+		var al := pa * w * smoothstep(0.0, 0.15, c) * (1.0 - smoothstep(0.55 if slow else 0.35, 1.0, c))
+		var col: Color = (m["cf"] as Color).lerp(m["cn"] as Color, 0.5 * (1.0 - c)) # fiend h N1 / fiend i variants
 		col.a = al
 		var at := _map(pos)
+		var ti := int(_h(k * 7.3) * 3.0) % 3
 		_puff_node.draw_set_transform(at, rot, Vector2(sl.x, sl.y) * size / 128.0)
-		_puff_node.draw_texture(_puff_tex[int(_h(k * 7.3) * 3.0) % 3], Vector2(-64, -64), col)
+		_puff_node.draw_texture(tex[ti], Vector2(-64, -64), col)
+		if bil: # fiend i: lit top = smaller pink puff shifted up (light from above), same turn
+			var lc := LIT
+			lc.a = al * 0.85
+			var up := _map(pos + Vector2(-0.05, -0.16) * size)
+			_puff_node.draw_set_transform(up, rot, Vector2(sl.x, sl.y) * size * 0.72 / 128.0)
+			_puff_node.draw_texture(tex[(ti + 1) % 3], Vector2(-64, -64), lc)
 	_puff_node.draw_set_transform_matrix(Transform2D.IDENTITY)
