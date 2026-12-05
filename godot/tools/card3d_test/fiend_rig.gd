@@ -1,0 +1,150 @@
+extends Control
+# Set 339u fiend (owner F1: the 3 dark smoke pieces flow up slowly inside their own shape — fire method, slow + dark ·
+# extra = pink sparks rising · D1 bottom dash strip removed · only while hovered). Claude's own code, no outside source.
+# TEST ONLY (godot/tools/, never exported). Child of the fiend card's Body (NineFrame), same placement as wind_rig.gd:
+# Body shows card_body_fiend_base.png (r10 base, smoke taken out, rows >= 344 cleared) and this node draws the 3 smoke
+# pieces back on top with fiend_smoke.gdshader → at rest = the painted card. Child "Sparks" = pink sparks drawn with the
+# standard glow recipe (339u e): additive, Gaussian dot that reaches 0 at its edge, core + halo, smooth fade in/out, each
+# spark on its own life/phase and a new random path every cycle (never all together).
+# Pieces: tools/card3d_test/fiend_rig/ (claude/preview-set339/s339t/r19/prep_fiend.py).
+
+const DIR := "res://tools/card3d_test/fiend_rig/"
+const SHADER := preload("res://tools/card3d_test/fiend_smoke.gdshader")
+
+var amount := 0.0 # hover fade × strength (card3d.gd sets it); 0 = still
+var freq := 1.0 # frequency slider: here = how often sparks rise (life ÷ freq)
+var spark_count := 18
+var rise_px := 130.0 # texture px a spark rises per life
+
+var body: NineFrame
+var base_tex: Texture2D
+var _tw := 460.0
+var _th := 364.0
+var _pieces := [] # {tex, pos}
+var _mat := ShaderMaterial.new()
+var _spark_node := Control.new()
+var _sparks := [] # {life, ph, size, seed}
+var _dot: ImageTexture
+var _t := 0.0
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mat.shader = SHADER
+	material = _mat
+	_spark_node.name = "Sparks"
+	_spark_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_spark_node.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_spark_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_spark_node.material = add
+	_spark_node.draw.connect(_draw_sparks)
+	add_child(_spark_node)
+	_dot = _make_dot()
+	var f := FileAccess.open(DIR + "fiend_rig.json", FileAccess.READ)
+	var data: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
+	if not data is Dictionary or not (data as Dictionary).get("pieces") is Array:
+		push_warning("fiend_rig.json missing or bad")
+		return
+	_tw = float(data["size"][0])
+	_th = float(data["size"][1])
+	base_tex = _load(DIR + str(data.get("base", "card_body_fiend_base.png")))
+	for p in data["pieces"]:
+		if not p is Dictionary:
+			continue
+		var tex := _load(DIR + str(p.get("file", "")))
+		if tex != null:
+			_pieces.append({"tex": tex, "pos": Vector2(float(p["x"]), float(p["y"]))})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 339019
+	for k in spark_count:
+		_sparks.append({"life": rng.randf_range(2.6, 4.2), "ph": rng.randf(), "size": rng.randf_range(2.0, 3.4), "seed": rng.randf() * 100.0})
+
+# Gaussian dot exp(-4.6 r²) shifted + rescaled to exactly 0 at the edge (standard glow recipe, 339u e)
+static func _make_dot() -> ImageTexture:
+	var n := 64
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var e := exp(-4.6)
+	for y in n:
+		for x in n:
+			var r := Vector2(x + 0.5 - n * 0.5, y + 0.5 - n * 0.5).length() / (n * 0.5)
+			var a := maxf((exp(-4.6 * r * r) - e) / (1.0 - e), 0.0) if r < 1.0 else 0.0
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	return ImageTexture.create_from_image(img)
+
+static func _load(path: String) -> Texture2D:
+	var t := load(path) as Texture2D if ResourceLoader.exists(path) else null
+	var img: Image = t.get_image() if t != null else null
+	if img == null or img.is_empty():
+		return null
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+func _process(dt: float) -> void:
+	if body == null:
+		return
+	_t += dt * clampf(amount, 0.0, 1.5)
+	_mat.set_shader_parameter("amount", amount)
+	_mat.set_shader_parameter("t", _t)
+	queue_redraw()
+	_spark_node.queue_redraw()
+
+# texture px → Body-local units (same split as NineFrame.paint_nine, as in fire_rig.gd)
+func _map(p: Vector2) -> Vector2:
+	var r := body.frame_rect()
+	var m := body.margin_px
+	var d := minf(m * body.corner_scale, minf(r.size.x, r.size.y) * 0.5)
+	return Vector2(_axis(p.x, m, d, _tw, r.position.x, r.size.x), _axis(p.y, m, d, _th, r.position.y, r.size.y))
+
+static func _axis(v: float, m: float, d: float, t: float, o: float, s: float) -> float:
+	if v < m:
+		return o + v / m * d
+	if v > t - m:
+		return o + s - d + (v - (t - m)) / m * d
+	return o + d + (v - m) / (t - 2.0 * m) * (s - 2.0 * d)
+
+func _slope() -> Vector2:
+	var r := body.frame_rect()
+	var d := minf(body.margin_px * body.corner_scale, minf(r.size.x, r.size.y) * 0.5)
+	return Vector2((r.size.x - 2.0 * d) / (_tw - 2.0 * body.margin_px), (r.size.y - 2.0 * d) / (_th - 2.0 * body.margin_px))
+
+func _draw() -> void:
+	if body == null:
+		return
+	var sl := _slope()
+	for p in _pieces:
+		draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
+		draw_texture(p["tex"], Vector2.ZERO)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+static func _h(x: float) -> float: # hash 0..1
+	return fposmod(sin(x * 12.9898) * 43758.5453, 1.0)
+
+func _draw_sparks() -> void:
+	if body == null or amount <= 0.001:
+		return
+	var sl := _slope()
+	var w := minf(amount, 1.0)
+	var fq := clampf(freq, 0.25, 3.0)
+	for e in _sparks:
+		var cyc := _t * fq / float(e["life"]) + float(e["ph"])
+		var c := fposmod(cyc, 1.0)
+		var k := floorf(cyc) + float(e["seed"]) # new random path each cycle
+		if _h(k * 1.7) < 0.25: # some cycles stay empty → irregular
+			continue
+		var x0 := lerpf(40.0, _tw - 40.0, _h(k))
+		var y0 := lerpf(285.0, 320.0, _h(k * 3.1)) # from the pink floor glow
+		var drift := sin((c * 1.3 + _h(k * 5.3)) * TAU) * 6.0 + (_h(k * 7.7) - 0.5) * 30.0 * c
+		var tp := Vector2(x0 + drift, y0 - rise_px * c)
+		var env := smoothstep(0.0, 0.18, c) * (1.0 - smoothstep(0.45, 1.0, c))
+		var s := float(e["size"]) * (1.0 - 0.3 * c)
+		var at := _map(tp)
+		var rh := s * 3.0 # halo
+		_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rh * sl.x, rh * sl.y), Vector2(rh * sl.x, rh * sl.y) * 2.0), false, Color(1.0, 0.35, 0.7, 0.35 * env * w))
+		var rc := s * 1.1 # core, whiter
+		_spark_node.draw_texture_rect(_dot, Rect2(at - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, Color(1.0, 0.75, 0.9, 0.9 * env * w))

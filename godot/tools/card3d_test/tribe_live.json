@@ -16,8 +16,8 @@
     "live_freq": 1.0
   },
   "ภูติ": {
-    "live_strength": 1.0,
-    "live_freq": 2.5
+    "live_strength": 0.85,
+    "live_freq": 0.8
   },
   "อสูร": {
     "live_strength": 1.5,

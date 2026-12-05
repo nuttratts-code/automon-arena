@@ -25,6 +25,7 @@ const ORE := preload("res://tools/card3d_test/ore_rig.gd") # r13 steel = rock + 
 const BOLT := preload("res://tools/card3d_test/bolt_rig.gd") # r14 bolt = light runs along the bolts (owner C1)
 const SPIRIT := preload("res://tools/card3d_test/spirit_rig.gd") # 339u spirit = wisps flow slowly + orbs blink (owner H1)
 const WIND := preload("res://tools/card3d_test/wind_rig.gd") # 339u wind = colour flows along the wisps + dust (owner A1 B1 C1)
+const FIEND := preload("res://tools/card3d_test/fiend_rig.gd") # 339u fiend = dark smoke flows up slowly + pink sparks (owner F1)
 const PAD := 10.0 # room around ShopCard inside the viewport (its soft shadow reaches past the card)
 const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corners are not cut
 
@@ -145,14 +146,14 @@ func _ready() -> void:
 func fill_card(c: Dictionary, vals: Dictionary, cant: bool, owned := false, upstar := false) -> void:
 	card.fill(c, vals, cant, owned, upstar)
 	var tribe := str(c.get("tribe", ""))
-	var kind: String = {"เพลิงเผา": "fire", "เหล็กกล้า": "steel", "สายฟ้า": "bolt", "วายุ": "wind", "ภูติ": "spirit"}.get(tribe, "") # 339t: fire, steel (r11), bolt (r14), wind + spirit (339u)
+	var kind: String = {"เพลิงเผา": "fire", "เหล็กกล้า": "steel", "สายฟ้า": "bolt", "วายุ": "wind", "ภูติ": "spirit", "อสูร": "fiend"}.get(tribe, "") # 339t: fire, steel (r11), bolt (r14), wind + spirit (339u)
 	_fire = kind != ""
 	var body := card.get_node("Card/ClipMask/Body") as NineFrame
 	if kind != "" and kind != _rig_kind:
 		if rig != null:
 			rig.queue_free()
-		rig = {"fire": RIG, "steel": ORE, "bolt": BOLT, "wind": WIND, "spirit": SPIRIT}[kind].new()
-		rig.name = {"fire": "FireRig", "steel": "OreRig", "bolt": "BoltRig", "wind": "WindRig", "spirit": "SpiritRig"}[kind]
+		rig = {"fire": RIG, "steel": ORE, "bolt": BOLT, "wind": WIND, "spirit": SPIRIT, "fiend": FIEND}[kind].new()
+		rig.name = {"fire": "FireRig", "steel": "OreRig", "bolt": "BoltRig", "wind": "WindRig", "spirit": "SpiritRig", "fiend": "FiendRig"}[kind]
 		rig.body = bg_body
 		bg_body.add_child(rig)
 		_rig_kind = kind
