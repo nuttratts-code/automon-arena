@@ -1,12 +1,15 @@
 extends Control
 # Set 339t (owner A1 B1 C1, 5 Dec): one shop card that looks 3D under the pointer — TEST ONLY (godot/tools/, never exported).
 #  · tilt toward the pointer: the side under the pointer goes away (card_tilt.gdshader, perspective)
-#  · creature parallax: Card/ClipMask/Pic slides against the tilt, so it seems to stand above the card body; drawn with
-#    pixel_smooth.gdshader so it slides without shaking (round 6, owner B1)
-#  · window depth (round 6, owner A1 "the background stays put while the card tilts"): Card/ClipMask/Body (+ its fire rig)
-#    slides WITH the tilt, opposite to the creature, the side that slid inwards drawn bigger so no edge shows
-#  · live background: fire tribe = the painted flames + embers cut into pieces and rigged (fire_rig.gd, round 4): still at
-#    rest, flames sway/stretch + throw bits, embers rise while hovered (r1 drawn flames ✗ "another scene", r2 flow ✗ "too light")
+#  · creature parallax: Card/ClipMask/Pic slides against the tilt, so it seems to stand in front of the card glass
+#  · window (round 7, owner A1 "like looking through glass at a big fire behind"): the card body (+ the fire rig) is NOT
+#    drawn on the tilted card; it is drawn flat in its own viewport (bg_vp) behind it, nearly still on screen, and the
+#    tilted card shows it only through the ClipMask window shape (mask_vp). While hovered it is drawn up to bg_zoom bigger,
+#    so the window can move over it without showing an edge; at rest it lines up exactly with the painted card.
+#  · smooth motion (round 7): the card viewport does not snap Controls to whole units (that snapping made the creature
+#    jump one unit at a time — checked: 0.25/0.5/0.75 steps drew nothing, 1.0 jumped); Pic also uses pixel_smooth.gdshader
+#  · live background: fire tribe = the painted flames + embers cut into pieces and rigged (fire_rig.gd): still at rest,
+#    flames flow/sway/stretch + throw bits, embers rise while hovered
 #  · lift: the card grows a little while hovered
 # PC = hover. Phone (touch) = only while the finger is down (press-hold / drag); `touch_test` fakes that with the mouse.
 # The real scenes/shop_card.tscn is drawn into a SubViewport (sharp at any size: oversample follows the screen scale);
@@ -15,38 +18,50 @@ extends Control
 const SHOP_CARD := preload("res://scenes/shop_card.tscn")
 const SHOP_THEME := "res://data/ui_shop/shop_theme.tres"
 const TILT := preload("res://tools/card3d_test/card_tilt.gdshader")
-const SMOOTH := preload("res://tools/card3d_test/pixel_smooth.gdshader") # round 6: creature slides without shaking
-const RIG := preload("res://tools/card3d_test/fire_rig.gd") # round 4: rigged fire pieces
+const SMOOTH := preload("res://tools/card3d_test/pixel_smooth.gdshader")
+const RIG := preload("res://tools/card3d_test/fire_rig.gd")
 const PAD := 10.0 # room around ShopCard inside the viewport (its soft shadow reaches past the card)
 const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corners are not cut
 
 @export var max_tilt_deg := 10.0
 @export var parallax_px := 4.0
-@export var bg_px := 4.0 ## background slides this far with the tilt (window depth)
+@export var bg_px := 2.0 ## the far fire slides this far against the creature (0 = fixed on screen)
+@export var bg_zoom := 0.12 ## the far fire grows this share while hovered (room for the window to move)
 @export var live_strength := 1.0
 @export var lift := 0.04
 @export var touch_test := false ## PC check of the phone rule: effect only while the left button is held
 
 var force_point := Vector2(-1, -1) # shots only (card3d_shot.gd): a fixed pointer spot instead of the mouse
 var card: Control # the ShopCard instance (call card.fill(...) through fill_card)
-var vp: SubViewport
+var vp: SubViewport # the card without its body
+var bg_vp: SubViewport # the body (+ fire rig), flat, in view space
+var mask_vp: SubViewport # the ClipMask window shape, in card space
+var back_vp: SubViewport # the card's soft Shadow, in card space (drawn under the far fire, not over it)
+var back_rect: TextureRect
+var bg_body: NineFrame # copy of Card/ClipMask/Body drawn in bg_vp
+var mask_rect: TextureRect
 var view: ColorRect
-var rig: Control # fire_rig.gd under Body (fire cards only)
+var rig: Control # fire_rig.gd under bg_body (fire cards only)
 var hover := 0.0
 var tilt := Vector2.ZERO # normalised -1…1 (x = right side away, y = bottom away)
+var original := false # shots: show the plain painted card (body back on the card, no window)
 var _os := 0.0
 var _pic_base := []
-var _body_base := [] # Body offsets + grow at layout
 var _touch := false
 var _down := false
 var _fire := false
 
+static func _vp() -> SubViewport:
+	var v := SubViewport.new()
+	v.transparent_bg = true
+	v.disable_3d = true
+	v.gui_snap_controls_to_pixels = false
+	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	return v
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vp = SubViewport.new()
-	vp.transparent_bg = true
-	vp.disable_3d = true
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp = _vp()
 	add_child(vp)
 	card = SHOP_CARD.instantiate()
 	if ResourceLoader.exists(SHOP_THEME):
@@ -58,6 +73,33 @@ func _ready() -> void:
 	sm.shader = SMOOTH
 	pic.material = sm
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var body := card.get_node("Card/ClipMask/Body") as NineFrame
+	bg_vp = _vp()
+	add_child(bg_vp)
+	bg_body = NineFrame.new()
+	bg_body.margin_px = body.margin_px
+	bg_body.corner_scale = body.corner_scale
+	bg_body.grow_left = body.grow_left
+	bg_body.grow_top = body.grow_top
+	bg_body.grow_right = body.grow_right
+	bg_body.grow_bottom = body.grow_bottom
+	bg_body.texture_filter = body.texture_filter
+	bg_vp.add_child(bg_body)
+	mask_vp = _vp()
+	add_child(mask_vp)
+	var clip := card.get_node("Card/ClipMask") as TextureRect
+	mask_rect = TextureRect.new()
+	mask_rect.texture = clip.texture
+	mask_rect.expand_mode = clip.expand_mode
+	mask_rect.stretch_mode = clip.stretch_mode
+	mask_rect.texture_filter = clip.texture_filter
+	mask_vp.add_child(mask_rect)
+	back_vp = _vp()
+	add_child(back_vp)
+	var sh := card.get_node("Card/Shadow") as TextureRect
+	back_rect = sh.duplicate(0) as TextureRect
+	back_rect.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	back_vp.add_child(back_rect)
 	view = ColorRect.new()
 	view.name = "View"
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -72,17 +114,30 @@ func fill_card(c: Dictionary, vals: Dictionary, cant: bool, owned := false, upst
 	card.fill(c, vals, cant, owned, upstar)
 	_fire = str(c.get("tribe", "")) == "เพลิงเผา" # 339t: fire first (owner A1); other tribes stay still for now
 	var body := card.get_node("Card/ClipMask/Body") as NineFrame
-	if _fire:
-		if rig == null:
-			rig = RIG.new()
-			rig.name = "FireRig"
-			rig.body = body
-			body.add_child(rig)
-		if rig.base_tex != null:
-			body.texture = rig.base_tex # painted card without flames/embers; the rig draws them back on top
-		rig.visible = true
-	elif rig != null:
-		rig.visible = false
+	if _fire and rig == null:
+		rig = RIG.new()
+		rig.name = "FireRig"
+		rig.body = bg_body
+		bg_body.add_child(rig)
+	if rig != null:
+		rig.visible = _fire
+	bg_body.texture = rig.base_tex if _fire and rig.base_tex != null else body.texture
+	_apply_original()
+
+func _apply_original() -> void:
+	(card.get_node("Card/ClipMask/Body") as CanvasItem).visible = original
+	(card.get_node("Card/Shadow") as CanvasItem).visible = original
+	# Godot's clip-children group fills the whole mask opaque black wherever the body is missing (checked: base px
+	# (0,0,0,1), without Pic (0,0,0,0)) → in window mode the mask is applied in card_tilt.gdshader instead, and the
+	# ClipMask itself is not drawn
+	var clip := card.get_node("Card/ClipMask") as CanvasItem
+	clip.clip_children = CanvasItem.CLIP_CHILDREN_ONLY if original else CanvasItem.CLIP_CHILDREN_DISABLED
+	clip.self_modulate.a = 1.0 if original else 0.0
+	(view.material as ShaderMaterial).set_shader_parameter("use_bg", not original)
+
+func set_original(on: bool) -> void:
+	original = on
+	_apply_original()
 
 func _layout() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
@@ -96,14 +151,13 @@ func _layout() -> void:
 	view.pivot_offset = shown * 0.5
 	var pic := card.get_node("Card/ClipMask/Pic") as Control
 	_pic_base = [pic.offset_left, pic.offset_top, pic.offset_right, pic.offset_bottom]
-	var body := card.get_node("Card/ClipMask/Body") as NineFrame
-	if _body_base.is_empty():
-		_body_base = [body.offset_left, body.offset_top, body.offset_right, body.offset_bottom,
-			body.grow_left, body.grow_top, body.grow_right, body.grow_bottom]
 	var m := view.material as ShaderMaterial
 	m.set_shader_parameter("rect_size", shown)
 	m.set_shader_parameter("card_size", plane)
 	m.set_shader_parameter("card_tex", vp.get_texture())
+	m.set_shader_parameter("bg_tex", bg_vp.get_texture())
+	m.set_shader_parameter("mask_tex", mask_vp.get_texture())
+	m.set_shader_parameter("back_tex", back_vp.get_texture())
 	_os = 0.0 # re-pick the oversample next frame
 
 func _oversample() -> void:
@@ -113,8 +167,32 @@ func _oversample() -> void:
 		return
 	_os = o
 	var plane := size + Vector2(PAD, PAD) * 2.0
-	vp.size = Vector2i(ceili(plane.x * o), ceili(plane.y * o))
-	vp.canvas_transform = Transform2D(0.0, Vector2(o, o), 0.0, Vector2.ZERO)
+	var shown := plane * (1.0 + MARGIN * 2.0)
+	var ct := Transform2D(0.0, Vector2(o, o), 0.0, Vector2.ZERO)
+	for v: SubViewport in [vp, mask_vp, back_vp]:
+		v.size = Vector2i(ceili(plane.x * o), ceili(plane.y * o))
+		v.canvas_transform = ct
+	bg_vp.size = Vector2i(ceili(shown.x * o), ceili(shown.y * o))
+	bg_vp.canvas_transform = ct
+
+# the far layer: the body's rect from the card, moved into view space, grown while hovered, slid against the creature
+func _place_layers() -> void:
+	var body := card.get_node("Card/ClipMask/Body") as Control
+	var clip := card.get_node("Card/ClipMask") as Control
+	mask_rect.position = clip.get_global_rect().position
+	mask_rect.size = clip.size
+	var sh := card.get_node("Card/Shadow") as Control
+	back_rect.position = sh.get_global_rect().position
+	back_rect.size = sh.size
+	var plane := size + Vector2(PAD, PAD) * 2.0
+	var shown := plane * (1.0 + MARGIN * 2.0)
+	var r := body.get_global_rect()
+	var z := 1.0 + bg_zoom * hover
+	var centre := r.get_center() + (shown - plane) * 0.5 + tilt * bg_px
+	bg_body.size = r.size
+	bg_body.pivot_offset = r.size * 0.5
+	bg_body.scale = Vector2(z, z)
+	bg_body.position = centre - r.size * 0.5
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
@@ -153,17 +231,6 @@ func _process(dt: float) -> void:
 		pic.offset_right = _pic_base[2] + d.x
 		pic.offset_top = _pic_base[1] + d.y
 		pic.offset_bottom = _pic_base[3] + d.y
-	if _body_base.size() == 8:
-		var body := card.get_node("Card/ClipMask/Body") as NineFrame
-		var b := tilt * bg_px
-		body.offset_left = _body_base[0] + b.x
-		body.offset_right = _body_base[2] + b.x
-		body.offset_top = _body_base[1] + b.y
-		body.offset_bottom = _body_base[3] + b.y
-		# grow only the side that slid inwards, so at rest the body is exactly the painted card
-		body.grow_left = _body_base[4] + maxf(b.x, 0.0)
-		body.grow_right = _body_base[6] + maxf(-b.x, 0.0)
-		body.grow_top = _body_base[5] + maxf(b.y, 0.0)
-		body.grow_bottom = _body_base[7] + maxf(-b.y, 0.0)
+	_place_layers()
 	if _fire and rig != null:
 		rig.amount = hover * live_strength

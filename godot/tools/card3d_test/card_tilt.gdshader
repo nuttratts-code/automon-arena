@@ -5,6 +5,12 @@ shader_type canvas_item;
 render_mode blend_premul_alpha;
 
 uniform sampler2D card_tex : filter_linear, repeat_disable;
+// round 7 (window): the card body is drawn flat behind the card (bg_tex, this rect's UV) and seen only through the window
+// shape (mask_tex, card UV). Viewport pictures are premultiplied (drawn onto a clear target).
+uniform sampler2D bg_tex : filter_linear, repeat_disable;
+uniform sampler2D mask_tex : filter_linear, repeat_disable;
+uniform sampler2D back_tex : filter_linear, repeat_disable; // the card's shadow, under the far fire
+uniform bool use_bg = false;
 uniform vec2 rect_size = vec2(160.0, 150.0); // this rect, UI units
 uniform vec2 card_size = vec2(120.0, 112.0); // the card plane (= the SubViewport area), UI units
 uniform float rot_x = 0.0; // radians, + = bottom edge goes away
@@ -28,6 +34,13 @@ void fragment() {
 	if (cuv.x < 0.0 || cuv.x > 1.0 || cuv.y < 0.0 || cuv.y > 1.0 || t <= 0.0) {
 		COLOR = vec4(0.0);
 	} else {
-		COLOR = texture(card_tex, cuv);
+		vec4 c = texture(card_tex, cuv);
+		if (use_bg) {
+			float m = texture(mask_tex, cuv).a;
+			vec4 under = texture(bg_tex, UV) * m;
+			under += texture(back_tex, cuv) * (1.0 - under.a);
+			c += under * (1.0 - c.a);
+		}
+		COLOR = c;
 	}
 }

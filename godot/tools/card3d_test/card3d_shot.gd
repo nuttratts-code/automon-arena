@@ -32,10 +32,11 @@ func _initialize() -> void:
 	await create_timer(2.0).timeout # hover fade + the last bits' life (frame counts run faster than real time here)
 	root.get_texture().get_image().save_png("%s/card3d_rest_rig.png" % out)
 	for c3 in sc.cards:
-		c3.rig.visible = false
-		(c3.card.get_node("Card/ClipMask/Body") as NineFrame).texture = load("res://data/ui_shop/card_body_fire.png")
+		c3.set_original(true) # the plain painted card: body back on the card, no window, no rig
 	await create_timer(0.3).timeout
 	root.get_texture().get_image().save_png("%s/card3d_rest_orig.png" % out)
+	for c3 in sc.cards:
+		c3.set_original(false)
 	# motion check: sample 0 hovered at the centre, 4 frames ~0.4 s apart
 	sc.at = 0
 	sc._show()
