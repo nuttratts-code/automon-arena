@@ -1,0 +1,31 @@
+# Set 339t r11: shots of the steel card (sample 0) — rest, rigged-vs-painted check, then hovered frames 0.1 s apart.
+#   <godot console exe> --rendering-driver opengl3 --audio-driver Dummy --path godot --resolution 1600x900 \
+#     -s res://tools/card3d_test/gear_shot.gd -- <out dir>
+extends SceneTree
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	var out: String = args[0] if args.size() > 0 else "user://gear"
+	DirAccess.make_dir_recursive_absolute(out)
+	var sc: Control = load("res://tools/card3d_test/card3d_test.tscn").instantiate()
+	root.add_child(sc)
+	for i in 8:
+		await process_frame
+	sc.at = 0
+	sc._show()
+	for c3 in sc.cards:
+		c3.force_point = Vector2(-5, -5)
+	await create_timer(0.5).timeout
+	root.get_texture().get_image().save_png("%s/gear_rest_rig.png" % out)
+	for c3 in sc.cards:
+		c3.set_original(true)
+	await create_timer(0.3).timeout
+	root.get_texture().get_image().save_png("%s/gear_rest_orig.png" % out)
+	for c3 in sc.cards:
+		c3.set_original(false)
+		c3.force_point = Vector2(50, 46)
+	for f in 24:
+		await create_timer(0.1).timeout
+		root.get_texture().get_image().save_png("%s/gear_move_%02d.png" % [out, f])
+	print("GEAR SHOTS OK ", sc.info.text)
+	quit()

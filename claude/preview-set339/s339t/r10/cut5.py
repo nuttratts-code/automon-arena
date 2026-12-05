@@ -10,7 +10,7 @@ CFG={
  'wind':  dict(sign=1, blur=22, t0=0.010,t1=0.045,tlab=0.022, dil=5, minpx=120,  big=500, ymax=0.74, bigkind='wisp', bitkind='leaf', pivot='low', bits=dict(chan='gb',blur=8,tlab=0.05,t0=0.015,minpx=40,maxpx=400,maxasp=3.0,grow=4)),
  'spirit':dict(sign=1, blur=22, t0=0.010,t1=0.05, tlab=0.022, dil=2, minpx=15,  big=500, ymax=0.74, bigkind='wisp', bitkind='orb',  pivot='low', bits=dict(blur=10,tlab=0.045,t0=0.012,minpx=8,maxpx=900,maxasp=2.0,grow=7)),
  'fiend': dict(sign=-1,blur=(10,60), t0=0.006,t1=0.035,tlab=0.014, dil=3, minpx=150, big=500, ymax=0.74, bigkind='wisp', bitkind='bit',  pivot='low'),
- 'steel': dict(gears={'R':(425.5,50.0,60.0,94.0),'L':(21.5,253.0,51.5,82.0)}, n=12),
+ 'steel': dict(gears={'R':(425.5,50.0,60.0,94.0),'L':(21.5,253.0,51.5,82.0)}, root={'R':79.0,'L':67.0}, n=12),
 }
 def nblur(v,s,w):
     return nd.gaussian_filter(v*w,s)/np.maximum(nd.gaussian_filter(w,s),1e-6)
@@ -130,13 +130,29 @@ def run_steel(t,c,O,A,od,rig):
             for r in range(foldc.shape[0]): foldc[r,:,ch]=np.interp(np.arange(per),idx,foldc[r,idx,ch],period=per)
         a_t=np.clip((fold-0.008)/(0.016),0,1); a_t=a_t*a_t*(3-2*a_t)
         a_t[rs<rin-1.5]=0; a_t[rs>rtip+2]=0
-        a_t[(rs>=rin+1)&(rs<=rin+8)]=np.maximum(a_t[(rs>=rin+1)&(rs<=rin+8)],1)  # ring is solid
+        # r11 clean tooth shape: ring rows solid, each tooth row = one solid run, tooth mirrored around its centre (no holes, no hook)
+        band=(rs>=rin)&(rs<=rtip+2); rroot=c['root'][gk]
+        a_t[(rs>=rin)&(rs<=rroot)]=1.0                      # ring = solid
+        teethrows=band&(rs>rroot)
+        # tooth centre = circular mean of the tooth band; width per row = share of the period that is gear
+        tb=a_t[teethrows].sum(0); ang=np.arange(per)/per*2*np.pi
+        c0=int(round((np.angle((tb*np.exp(1j*ang)).sum())%(2*np.pi))/(2*np.pi)*per))%per; sh=per//2-c0
+        a_t=np.roll(a_t,sh,axis=1)
+        rows=np.where(teethrows)[0]; ws=[]
+        for r in rows: ws.append(float((a_t[r]>0.5).sum()))
+        ws=np.array(ws); ws=nd.uniform_filter1d(ws,5,mode='nearest')
+        for i in range(1,len(ws)): ws[i]=min(ws[i],ws[i-1])   # narrower (or same) outward
+        for r,w in zip(rows,ws):
+            x=np.arange(per)-per/2+0.5
+            a_t[r]=np.clip(w/2-np.abs(x)+0.5,0,1)            # anti-aliased symmetric run
+        a_t=nd.gaussian_filter(a_t,(1.0,1.0),mode=('nearest','wrap'))
+        a_t=np.roll(a_t,-sh,axis=1)
         # cartesian piece
         S=2*R+1; py,px=np.mgrid[0:S,0:S]; gx=px-R; gy=py-R
         rr=np.hypot(gx,gy); tt=np.mod(np.arctan2(gy,gx),2*np.pi)
         ri=rr/0.5; ti=np.mod(tt/(2*np.pi)*TH,TH)%per
         alg=nd.map_coordinates(a_t,[ri,ti],order=1,mode='nearest'); alg[rr>R]=0
-        alg=np.clip(nd.gaussian_filter(nd.grey_dilation(nd.gaussian_filter(alg,0.5),size=3)*1.3,0.6),0,1)
+        alg=np.clip(alg,0,1)
         colt=np.stack([nd.map_coordinates(foldc[...,ch],[ri,ti],order=1,mode='nearest') for ch in range(3)],-1)
         # image coords of piece pixels
         ix=np.round(cx).astype(int)-R+px; iy=np.round(cy).astype(int)-R+py

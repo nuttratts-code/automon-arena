@@ -20,6 +20,7 @@ const SHOP_THEME := "res://data/ui_shop/shop_theme.tres"
 const TILT := preload("res://tools/card3d_test/card_tilt.gdshader")
 const SMOOTH := preload("res://tools/card3d_test/pixel_smooth.gdshader")
 const RIG := preload("res://tools/card3d_test/fire_rig.gd")
+const GEAR := preload("res://tools/card3d_test/gear_rig.gd") # r11 steel
 const PAD := 10.0 # room around ShopCard inside the viewport (its soft shadow reaches past the card)
 const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corners are not cut
 
@@ -47,7 +48,8 @@ var chip_vp: SubViewport # round 9d: the stat chip plates alone (no icon/digits)
 var _chip_src: Array = [] # the card's Plate nodes, copied into chip_vp
 var _chip_dst: Array = []
 var view: ColorRect
-var rig: Control # fire_rig.gd under bg_body (fire cards only)
+var rig: Control # fire_rig.gd / gear_rig.gd under bg_body (fire + steel cards only)
+var _rig_kind := ""
 var hover := 0.0
 var tilt := Vector2.ZERO # normalised -1…1 (x = right side away, y = bottom away)
 var original := false # shots: show the plain painted card (body back on the card, no window)
@@ -124,13 +126,18 @@ func _ready() -> void:
 
 func fill_card(c: Dictionary, vals: Dictionary, cant: bool, owned := false, upstar := false) -> void:
 	card.fill(c, vals, cant, owned, upstar)
-	_fire = str(c.get("tribe", "")) == "เพลิงเผา" # 339t: fire first (owner A1); other tribes stay still for now
+	var tribe := str(c.get("tribe", ""))
+	var kind := "fire" if tribe == "เพลิงเผา" else ("steel" if tribe == "เหล็กกล้า" else "") # 339t: fire, then steel (r11)
+	_fire = kind != ""
 	var body := card.get_node("Card/ClipMask/Body") as NineFrame
-	if _fire and rig == null:
-		rig = RIG.new()
-		rig.name = "FireRig"
+	if kind != "" and kind != _rig_kind:
+		if rig != null:
+			rig.queue_free()
+		rig = RIG.new() if kind == "fire" else GEAR.new()
+		rig.name = "FireRig" if kind == "fire" else "GearRig"
 		rig.body = bg_body
 		bg_body.add_child(rig)
+		_rig_kind = kind
 	if rig != null:
 		rig.visible = _fire
 	bg_body.texture = rig.base_tex if _fire and rig.base_tex != null else body.texture
