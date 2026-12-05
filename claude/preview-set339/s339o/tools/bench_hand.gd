@@ -8,7 +8,8 @@ extends Control
 @export var fight_path: NodePath = ^"../p6_info_fight/Layout/Tray/Fight"
 @export var gap := 10.86          # 24 px
 @export var pitch := 102.7        # 227 px (shop pitch)
-@export var curve := 1.583        # 3.5 px per (slot offset)^2
+@export var curve := 0.0          # 339o r3 (owner): flat, all cards at the end-card level (r15 was 1.583 = 3.5 px)
+@export var center_on_screen := true
 @export var card_scale := 0.926   # r15 card 219 px (shop box 107 units)
 @export var box := Vector2(107, 91.9)
 @export var text_h := 18.1        # 40 px under the cards for "ม้านั่ง n/6"
@@ -30,9 +31,13 @@ func _process(_d: float) -> void:
 	var cw := box.x * card_scale
 	var ch := box.y * card_scale
 	var hcx := (lo + hi) / 2.0
+	var room := hi - lo
+	if center_on_screen:   # 339o r3 (owner): middle of the hand = middle of the screen; width fits the nearer side
+		hcx = size.x / 2.0
+		room = 2.0 * minf(hcx - lo, hi - hcx)
 	var step := pitch
-	if n > 1 and (n - 1) * pitch + cw > hi - lo:
-		step = (hi - lo - cw) / (n - 1)
+	if n > 1 and (n - 1) * pitch + cw > room:
+		step = (room - cw) / (n - 1)
 	var c := (n - 1) / 2.0
 	var base := size.y - text_h - ch
 	for i in n:
