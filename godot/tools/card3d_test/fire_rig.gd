@@ -5,10 +5,13 @@ extends Control
 # the 7 flame pieces + 8 embers on top, placed through the same nine-slice mapping as Body, so at rest the card looks exactly
 # like the painted original. While hovered (amount > 0):
 #  · flames sway + stretch from their pivot (lowest point), each with its own phase, and throw small bits off their tips
-#  · embers rise, flicker, fade at the top and come back at their own spot
+#  · round 5 (owner A1 "blinks, doesn't burn"): no brightness blinking; the fire inside each flame flows up and its outline
+#    licks (flame_piece.gdshader on this node) · embers + bits are drawn by the child "Sparks" (no shader), on top
+#  · embers rise smoothly, fade at the top and come back at their own spot
 # Pieces + rig data: tools/card3d_test/fire_rig/ (copied from claude/preview-set339/s339t/r3/, positions on the 460×364 texture).
 
 const DIR := "res://tools/card3d_test/fire_rig/"
+const FLAME := preload("res://tools/card3d_test/flame_piece.gdshader")
 
 var amount := 0.0 # hover fade × strength (card3d.gd sets it); 0 = still
 var sway_deg := 7.0 # flame lean at amount 1 ("ชัดเจน")
@@ -25,11 +28,23 @@ var _bits := [] # {tex, pos, vel, age, life, size}
 var _ember_tex := []
 var _t := 0.0
 var _rng := RandomNumberGenerator.new()
+var _mat: ShaderMaterial
+var _sparks: Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mat = ShaderMaterial.new()
+	_mat.shader = FLAME
+	material = _mat
+	_sparks = Control.new()
+	_sparks.name = "Sparks"
+	_sparks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sparks.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_sparks.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sparks.draw.connect(_draw_sparks)
+	add_child(_sparks)
 	_rng.seed = 339
 	var f := FileAccess.open(DIR + "fire_rig.json", FileAccess.READ)
 	var data: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
@@ -136,10 +151,15 @@ func _process(dt: float) -> void:
 				b["pos"] = (b["pos"] as Vector2) + (b["vel"] as Vector2) * dt + Vector2(sin(_t * 5.0 + float(b["w"])) * 9.0 * dt, 0.0)
 				keep.append(b)
 		_bits = keep
-		queue_redraw()
+		_redraw()
 	elif _t != 0.0:
 		_t = 0.0 # back to the painted pose
-		queue_redraw()
+		_redraw()
+
+func _redraw() -> void:
+	_mat.set_shader_parameter("amount", amount)
+	queue_redraw()
+	_sparks.queue_redraw()
 
 func _draw() -> void:
 	if body == null:
@@ -148,8 +168,14 @@ func _draw() -> void:
 	var a := clampf(amount, 0.0, 1.5)
 	for fl in _flames:
 		var xf := _pose(fl, a)
-		var hot := 1.0 + 0.12 * a * sin(_t * 6.0 * float(fl["sp"]) + float(fl["ph"]) * 3.0)
-		_put(fl["tex"], xf, fl["pivot"], sl, Color(hot, hot, hot, 1.0))
+		_put(self, fl["tex"], xf, fl["pivot"], sl, Color.WHITE)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _draw_sparks() -> void:
+	if body == null:
+		return
+	var sl := _slope()
+	var a := clampf(amount, 0.0, 1.5)
 	for e in _embers:
 		var piv: Vector2 = e["piv"]
 		var off := Vector2.ZERO
@@ -158,12 +184,11 @@ func _draw() -> void:
 			var c := fmod(_t / float(e["period"]) + float(e["ph"]), 1.0)
 			var mv := Vector2(float(e["drift"]) * c + sin((c + float(e["ph"])) * TAU * 1.5) * 4.0, -rise_px * c)
 			var ca := smoothstep(0.0, 0.12, c) * (1.0 - smoothstep(0.7, 1.0, c))
-			ca *= 0.75 + 0.25 * sin(_t * 13.0 + float(e["ph"]) * 20.0)
 			var w := minf(a, 1.0)
 			off = mv * w
 			alpha = lerpf(1.0, ca, w)
 		var xf := Transform2D.IDENTITY.translated((e["pos"] as Vector2) - piv + off)
-		_put(e["tex"], xf, piv, sl, Color(1, 1, 1, alpha))
+		_put(_sparks, e["tex"], xf, piv, sl, Color(1, 1, 1, alpha))
 	for b in _bits:
 		var tex: Texture2D = b["tex"]
 		var k := float(b["age"]) / float(b["life"])
@@ -171,13 +196,13 @@ func _draw() -> void:
 		var s := float(b["size"]) * (1.0 - 0.4 * k)
 		var hs := Vector2(tex.get_width(), tex.get_height()) * 0.5
 		var xf := Transform2D.IDENTITY.translated(-hs).scaled(Vector2(s, s)).translated(b["pos"])
-		_put(tex, xf, hs, sl, Color(1.15, 1.05, 0.9, al))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		_put(_sparks, tex, xf, hs, sl, Color(1.15, 1.05, 0.9, al))
+	_sparks.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 # draw a texture whose piece-local px go through xf into texture space, then into Body units (local nine-slice slope
 # around the piece's own origin so pieces near the rim still land on their spot)
-func _put(tex: Texture2D, xf: Transform2D, at: Vector2, sl: Vector2, mod: Color) -> void:
+func _put(ci: CanvasItem, tex: Texture2D, xf: Transform2D, at: Vector2, sl: Vector2, mod: Color) -> void:
 	var o: Vector2 = xf * at
 	var screen := Transform2D(Vector2(xf.x.x * sl.x, xf.x.y * sl.y), Vector2(xf.y.x * sl.x, xf.y.y * sl.y), _map(o))
-	draw_set_transform_matrix(screen * Transform2D.IDENTITY.translated(-at))
-	draw_texture(tex, Vector2.ZERO, mod)
+	ci.draw_set_transform_matrix(screen * Transform2D.IDENTITY.translated(-at))
+	ci.draw_texture(tex, Vector2.ZERO, mod)
