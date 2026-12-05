@@ -101,6 +101,10 @@ static func _load(path: String) -> Texture2D:
 func _process(dt: float) -> void:
 	if body == null:
 		return
+	# 339u n (owner: fix spirit like fiend n): the clock starts from 0 at every hover start → wisp copies start at the
+	# still wisp, orbs start at their painted spots
+	if amount <= 0.001:
+		_t = 0.0
 	_t += dt * clampf(amount, 0.0, 1.5)
 	_mat.set_shader_parameter("amount", amount)
 	_mat.set_shader_parameter("t", _t)
@@ -134,14 +138,18 @@ func _draw() -> void:
 	var w := clampf(amount, 0.0, 1.0)
 	for p in _pieces:
 		var col: Color = p["col"]
-		if w < 0.999: # the still wisp at its painted spot, fading out as the hover fades in
-			col.a = 1.0 - w
-			draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
-			draw_texture(p["tex"], Vector2.ZERO, col)
+		# 339u n: the still wisp stays at its painted spot while hovered (was: faded out while the copies, already
+		# part-way up, faded in → the picture jumped); the copies peel off it after their own delay
+		var a0 := col.a
+		draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
+		draw_texture(p["tex"], Vector2.ZERO, col)
 		if w > 0.001: # J1: two copies half a life apart, each rises + fades in/out
 			for k in 2:
-				var c := fmod(_t / life_s + float(p["ph"]) + k * 0.5, 1.0)
-				col.a = w * smoothstep(0.0, 0.3, c) * (1.0 - smoothstep(0.55, 1.0, c))
+				var raw := _t / life_s - float(p["ph"]) * 0.5 - k * 0.5
+				if raw < 0.0:
+					continue
+				var c := fmod(raw, 1.0)
+				col.a = a0 * w * smoothstep(0.0, 0.3, c) * (1.0 - smoothstep(0.55, 1.0, c))
 				var pos: Vector2 = p["pos"] + Vector2(0, -rise_px * c)
 				draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(pos)))
 				draw_texture(p["tex"], Vector2.ZERO, col)
@@ -174,10 +182,10 @@ func _draw_halo() -> void: # 339u e: core + halo per orb, additive, smooth-noise
 		var d := maxf(sz.x, sz.y)
 		var rh := d * 1.35 # halo radius (texture px)
 		_halo_node.draw_texture_rect(_dot, Rect2(ctr - Vector2(rh * sl.x, rh * sl.y), Vector2(rh * sl.x, rh * sl.y) * 2.0), false,
-			Color(0.62, 0.42, 1.0, 0.38 * b * w))
+			Color(0.62, 0.42, 1.0, 0.38 * b * w * smoothstep(0.0, 0.6, _t)))
 		var rc := d * 0.5 * (1.0 + 0.08 * n) # core radius
 		var cc := Color(0.82, 0.7, 1.0).lerp(Color(1, 1, 1), 0.6 * n)
-		cc.a = 0.7 * b * w
+		cc.a = 0.7 * b * w * smoothstep(0.0, 0.6, _t) # 339u n: halos grow in over the first 0.6 clock s (no pop)
 		_halo_node.draw_texture_rect(_dot, Rect2(ctr - Vector2(rc * sl.x, rc * sl.y), Vector2(rc * sl.x, rc * sl.y) * 2.0), false, cc)
 
 # 339u f: slow wander around the painted spot (texture px) — two slow sines per axis at unrelated speeds, own phases per
