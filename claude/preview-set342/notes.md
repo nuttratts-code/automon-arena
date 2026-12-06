@@ -56,3 +56,4 @@ Rebuild: cp -r r38port/godot g (drop MCPRuntimeServer line) → python r1-patch-
 - Owner A1: lift 0.30 → 0.18 s · drop 0.45 → 0.25 s (card3d.gd `lift_in_s` / `lift_out_s`, was hard-coded in the hover move_toward).
 - Owner B1: hover bob, no rotation = new shake_mode 3 (default now): bob ±`bob_px` 1.0 SCREEN px x/y, rounded to whole screen px, only once fully lifted (e = 1) so the s342j C1 lift steps stay. Sample only (s342h/g, backup card3d.gd.bak-s342m), headless parse OK.
 - **Next:** owner F5 → port M2 + J1 + R8 into r38port (owner yes first) → merge-code.
+- R8b (owner: B1 bob jerky — whole-pixel 1-px jumps): owner C1 D1 → shake_mode 4 (default): light 3D tilt wobble added to the shader tilt only (`wob_deg` 1.2° of max 15°, `wob_hz` 3.0, second axis 0.7× at 0.77× speed), fades in with the lift; mode 3 kept but unused. Parse OK. Next: owner F5 → port (yes first) → merge-code.
