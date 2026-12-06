@@ -13,7 +13,7 @@ Source of truth for each piece = the gui327 part scenes `scenes/s333_parts/p1_sh
 - [x] 5. Bench tray + sockets + info panel (p5/p6, m338 master frames). Fight button stays OLD (owner 3 Dec).
 - [x] 6. Tribe column (p4) from step 0 pieces: closed = emblems only on the strip; tap toggles open rows; reached tribes first, divider, then the rest; 0-unit tribes hidden (E1); data from RULES.tribeSteps. Replaces tribe_row.tscn / tribe_divider.tscn look in prep.gd `_fill_tribe_row`.
 - [x] 7. Tests: tests/test_ui.gd (tribe toggle, hidden 0-unit tribes, icon-only reroll at > 5 slots) + tests/shots.gd states; ui_th.json captions ↔ src/game/run.
-- [ ] 8. Shots PC 1366×768 · 844×390 · 667×375 (+dark) → AUDIT lines clean → design-critique + accessibility-review → owner look round.
+- [x] 8. Shots PC 1366×768 · 844×390 · 667×375 (+dark) → AUDIT lines clean → design-critique + accessibility-review → owner look round. (342f, 6 Dec: 336 shots 3 sizes × light/dark; PC 1366 clean except TribeRow 20 px (known) + zoom-start/mid 'off' (camera move, by design); phones: card name 5.3–5.7 px, price 6.3, odds 7, Lock 22–23 px tall, TribeRow 10 px → owner: phone later, whole phone layout redone as its own set)
 - [ ] 9. Then plan-set325 step 8/9: merge-code (setup → gate once → merge, ripple line) — one merge for set 325 + 339.
 
 ## Step 1 inventory (gui327 → r38port `godot/`)
