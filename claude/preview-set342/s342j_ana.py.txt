@@ -1,0 +1,37 @@
+import numpy as np, sys
+from PIL import Image
+D='s342j2'
+def L(t,f): 
+    im=np.asarray(Image.open(f'{D}/{t}_f{f:02d}.png' if isinstance(f,int) else f'{D}/{t}_{f}.png').convert('RGB')).astype(float)
+    return im
+def lum(a): return a@[0.299,0.587,0.114]
+NB=(905,1090,150,212)  # name+price band, padded for the lift
+SB=(895,1115,195,235)  # below the card: shadow
+def crop(a,b): x0,x1,y0,y1=b; return a[y0:y1,x0:x1]
+def shift(ref,img):
+    # subpixel shift via phase correlation on gradient (exclude background brightness)
+    F=np.fft.fft2(ref-ref.mean()); G=np.fft.fft2(img-img.mean())
+    R=F*np.conj(G); R/=np.abs(R)+1e-9; r=np.real(np.fft.ifft2(R))
+    iy,ix=np.unravel_index(np.argmax(r),r.shape); h,w=r.shape
+    def sp(c,n,ax):
+        m=r[(iy+(ax==0)*c)%h,(ix+(ax==1)*c)%w]; return m
+    dy = 0.5*(sp(-1,h,0)-sp(1,h,0))/(sp(-1,h,0)-2*r[iy,ix]+sp(1,h,0)+1e-9)
+    dx = 0.5*(sp(-1,w,1)-sp(1,w,1))/(sp(-1,w,1)-2*r[iy,ix]+sp(1,w,1)+1e-9)
+    y=(iy if iy<h/2 else iy-h)+dy; x=(ix if ix<w/2 else ix-w)+dx
+    return -x,-y
+for t in ['new']:
+    ref=lum(crop(L(t,40),NB))
+    prev=None
+    print(f'== {t}: frame  name_dx name_dy (vs still, px) | step_dy | ink_diff_after_align | shadow_dark_y shadow_mass')
+    for f in range(0,32):
+        a=L(t,f); n=lum(crop(a,NB))
+        dx,dy=shift(ref,n)
+        # residual look change: shift back by integer+ compare
+        sh=np.roll(np.roll(n,-int(round(dy)),0),-int(round(dx)),1)
+        res=np.abs(sh-ref)[6:-6,6:-6].mean()
+        s=255-lum(crop(a,SB)); base=255-lum(crop(L(t,40),SB))
+        prof=s.mean(1); ys=np.arange(len(prof))
+        cy=(prof*ys).sum()/prof.sum()+SB[2]
+        step='' if prev is None else f'{dy-prev:+.2f}'
+        prev=dy
+        print(f'{f:02d} {dx:+.2f} {dy:+.2f} | {step:>6} | {res:5.2f} | {cy:6.2f} {prof.sum():7.1f}')
