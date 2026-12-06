@@ -38,6 +38,8 @@ const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corne
 @export var live_strength := 1.5
 @export var live_freq := 1.0 # r14b (owner): how often the live events happen (bolt strikes, crystal glints, fire bits), all tribes
 @export var lift := 0.0
+@export var vp_mult := 2.0 ## set 342e TEST (owner G1): card viewports drawn at this × the screen scale, so a tilted read has more texels
+@export var mix_full_tilt := 0.03 ## set 342f (owner B1+): vp_lo → vp hand-over ends by this tilt (was soft_full_tilt 0.2: a wide cross-fade of two pictures whose glyph edges differ softened the text)
 @export var soft_full_tilt := 0.2 ## set 342d (owner B1): flat = creature edges sharp; the pixel_smooth edge blend grows to full by this tilt (0.2 × parallax_px = 1 unit of slide)
 @export var shade := 0.5 ## round 9: frame light/shade at full tilt (0.15 = 15 %)
 @export var tribe_consts := true ## 339v: strength + frequency from TRIBE_LIVE (the test window turns this off: its sliders win)
@@ -46,6 +48,8 @@ const MARGIN := 0.2 # the shown rect grows this share each side, so tilted corne
 var force_point := Vector2(-1, -1) # shots only (card3d_shot.gd): a fixed pointer spot instead of the mouse
 var card: Control # the ShopCard instance (call card.fill(...) through fill_card)
 var vp: SubViewport # the card without its body
+var vp_lo: SubViewport # set 342e (owner J1): the same card at exactly the screen scale (= the still card's pixels); card_tilt mixes it with vp (vp_mult ×) by the tilt
+var card_lo: Control # the second ShopCard instance, drawn in vp_lo
 var bg_vp: SubViewport # the body (+ fire rig), flat, in view space
 var mask_vp: SubViewport # the ClipMask window shape, in card space
 var back_vp: SubViewport # the card's soft Shadow, in card space (drawn under the far fire, not over it)
@@ -83,16 +87,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vp = _vp()
 	add_child(vp)
-	card = SHOP_CARD.instantiate()
-	if ResourceLoader.exists(SHOP_THEME):
-		card.theme = load(SHOP_THEME)
-	card.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	vp.add_child(card)
-	var pic := card.get_node("Card/ClipMask/Pic") as CanvasItem
-	var sm := ShaderMaterial.new()
-	sm.shader = SMOOTH
-	pic.material = sm
-	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	card = _make_card(vp)
+	vp_lo = _vp()
+	add_child(vp_lo)
+	card_lo = _make_card(vp_lo)
 	var body := card.get_node("Card/ClipMask/Body") as NineFrame
 	bg_vp = _vp(false)
 	add_child(bg_vp)
@@ -147,8 +145,22 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_layout()
 
+func _make_card(v: SubViewport) -> Control:
+	var c := SHOP_CARD.instantiate() as Control
+	if ResourceLoader.exists(SHOP_THEME):
+		c.theme = load(SHOP_THEME)
+	c.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	v.add_child(c)
+	var pic := c.get_node("Card/ClipMask/Pic") as CanvasItem
+	var sm := ShaderMaterial.new()
+	sm.shader = SMOOTH
+	pic.material = sm
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	return c
+
 func fill_card(c: Dictionary, vals: Dictionary, cant: bool, owned := false, upstar := false) -> void:
 	card.fill(c, vals, cant, owned, upstar)
+	card_lo.fill(c, vals, cant, owned, upstar)
 	var tribe := str(c.get("tribe", ""))
 	var kind: String = {"เพลิงเผา": "fire", "เหล็กกล้า": "steel", "สายฟ้า": "bolt", "วายุ": "wind", "ภูติ": "spirit", "อสูร": "fiend"}.get(tribe, "") # 339t: fire, steel (r11), bolt (r14), wind + spirit (339u)
 	_fire = kind != ""
@@ -174,9 +186,12 @@ func fill_card(c: Dictionary, vals: Dictionary, cant: bool, owned := false, upst
 # set 339v: copy the shop cell card's Card box (anchors, offsets, size, scale: prep._fit_card shrinks it in a narrow dock)
 func match_card(src: Control) -> void:
 	var s := src.get_node_or_null("Card") as Control
-	var d := card.get_node("Card") as Control
 	if s == null:
 		return
+	for k: Control in [card, card_lo]:
+		_match_box(s, k.get_node("Card") as Control)
+
+func _match_box(s: Control, d: Control) -> void:
 	d.set_anchors_preset(Control.PRESET_TOP_LEFT if s.anchor_right == 0.0 else Control.PRESET_FULL_RECT)
 	d.offset_left = s.offset_left
 	d.offset_top = s.offset_top
@@ -189,7 +204,7 @@ func match_card(src: Control) -> void:
 # set 339v: viewports render only while this card is in use (the shop keeps a hidden spare)
 func set_live(on: bool) -> void:
 	var m := SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
-	for v: SubViewport in [vp, bg_vp, mask_vp, back_vp, frame_vp, chip_vp, win_vp]:
+	for v: SubViewport in [vp, vp_lo, bg_vp, mask_vp, back_vp, frame_vp, chip_vp, win_vp]:
 		v.render_target_update_mode = m
 	process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED # the rig under bg_body stops too
 	if not on:
@@ -211,16 +226,20 @@ func _copy_chips() -> void:
 		_chip_dst.append(dup)
 
 func _apply_original() -> void:
-	(card.get_node("Card/ClipMask/Body") as CanvasItem).visible = original
-	(card.get_node("Card/Shadow") as CanvasItem).visible = original
+	for k: Control in [card, card_lo]:
+		_apply_original_to(k)
+	(view.material as ShaderMaterial).set_shader_parameter("use_bg", not original)
+
+func _apply_original_to(k: Control) -> void:
+	(k.get_node("Card/ClipMask/Body") as CanvasItem).visible = original
+	(k.get_node("Card/Shadow") as CanvasItem).visible = original
 	# Godot's clip-children group fills the whole mask opaque black wherever the body is missing (checked: base px
 	# (0,0,0,1), without Pic (0,0,0,0)) → in window mode the mask is applied in card_tilt.gdshader instead, and the
 	# ClipMask itself is not drawn
-	var clip := card.get_node("Card/ClipMask") as CanvasItem
+	var clip := k.get_node("Card/ClipMask") as CanvasItem
 	clip.clip_children = CanvasItem.CLIP_CHILDREN_ONLY if original else CanvasItem.CLIP_CHILDREN_DISABLED
 	clip.self_modulate.a = 1.0 if original else 0.0
-	(view.material as ShaderMaterial).set_shader_parameter("use_bg", not original)
-	(card.get_node("Card/ClipMask/Pic").material as ShaderMaterial).set_shader_parameter("use_win", not original) # r13c
+	(k.get_node("Card/ClipMask/Pic").material as ShaderMaterial).set_shader_parameter("use_win", not original) # r13c
 
 func set_original(on: bool) -> void:
 	original = on
@@ -229,8 +248,9 @@ func set_original(on: bool) -> void:
 func _layout() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
-	card.position = Vector2(PAD, PAD)
-	card.size = size
+	for k: Control in [card, card_lo]:
+		k.position = Vector2(PAD, PAD)
+		k.size = size
 	var plane := size + Vector2(PAD, PAD) * 2.0
 	var shown := plane * (1.0 + MARGIN * 2.0)
 	view.size = shown
@@ -242,12 +262,14 @@ func _layout() -> void:
 	m.set_shader_parameter("rect_size", shown)
 	m.set_shader_parameter("card_size", plane)
 	m.set_shader_parameter("card_tex", vp.get_texture())
+	m.set_shader_parameter("card_lo_tex", vp_lo.get_texture())
 	m.set_shader_parameter("bg_tex", bg_vp.get_texture())
 	m.set_shader_parameter("mask_tex", mask_vp.get_texture())
 	m.set_shader_parameter("back_tex", back_vp.get_texture())
 	m.set_shader_parameter("frame_tex", frame_vp.get_texture())
 	m.set_shader_parameter("win_tex", win_vp.get_texture())
-	(card.get_node("Card/ClipMask/Pic").material as ShaderMaterial).set_shader_parameter("win_tex", win_vp.get_texture())
+	for k: Control in [card, card_lo]:
+		(k.get_node("Card/ClipMask/Pic").material as ShaderMaterial).set_shader_parameter("win_tex", win_vp.get_texture())
 	m.set_shader_parameter("chip_tex", chip_vp.get_texture())
 	_os = 0.0 # re-pick the oversample next frame
 
@@ -256,7 +278,7 @@ func _oversample() -> void:
 	# set 342 (owner G1): exactly the screen scale (was ceil(k × 1.25)), so the flat 3D card draws its name / price / stat
 	# digits with the same font size as the still card; fonts are rasterised at o× too (oversampling_override —
 	# canvas_transform alone left them blurry), and each viewport's scale is its pixel size / the plane (whole texels)
-	var o := clampf(k * (1.0 + maxf(lift, 0.0)), 1.0, 8.0)
+	var o := clampf(k * (1.0 + maxf(lift, 0.0)) * maxf(vp_mult, 1.0), 1.0, 16.0)
 	if is_equal_approx(o, _os):
 		return
 	_os = o
@@ -268,6 +290,11 @@ func _oversample() -> void:
 		v.size = ps
 		v.canvas_transform = ct
 		v.oversampling_override = o
+	var ol := o / maxf(vp_mult, 1.0) # set 342e: vp_lo = the screen scale, like the still card
+	var pl := Vector2i(roundi(plane.x * ol), roundi(plane.y * ol))
+	vp_lo.size = pl
+	vp_lo.canvas_transform = Transform2D(0.0, Vector2(pl) / plane, 0.0, Vector2.ZERO)
+	vp_lo.oversampling_override = ol
 	var bs := Vector2i(roundi(shown.x * o), roundi(shown.y * o))
 	bg_vp.size = bs
 	bg_vp.canvas_transform = Transform2D(0.0, Vector2(bs) / shown, 0.0, Vector2.ZERO)
@@ -393,18 +420,26 @@ func _process(dt: float) -> void:
 	if k.x > 0.0 and k.y > 0.0:
 		fr = tl - tl.floor()
 		ss += fr / k
+	var vfr := fr * maxf(vp_mult, 1.0) # set 342e TEST: the screen fraction in card-viewport pixels
 	for v: SubViewport in [vp, mask_vp, back_vp, frame_vp, chip_vp, win_vp]:
 		var ct := v.canvas_transform
-		if not ct.origin.is_equal_approx(fr):
-			ct.origin = fr
+		if not ct.origin.is_equal_approx(vfr):
+			ct.origin = vfr
 			v.canvas_transform = ct
+	var lt := vp_lo.canvas_transform
+	if not lt.origin.is_equal_approx(fr):
+		lt.origin = fr
+		vp_lo.canvas_transform = lt
 	m.set_shader_parameter("snap_shift", ss)
+	var tn := clampf(maxf(absf(tilt.x), absf(tilt.y)) / maxf(soft_full_tilt, 1e-3), 0.0, 1.0)
+	m.set_shader_parameter("hi_mix", clampf(maxf(absf(tilt.x), absf(tilt.y)) / maxf(mix_full_tilt, 1e-3), 0.0, 1.0)) # set 342e (owner J1): flat = vp_lo (the still card's pixels), tilted = the sharper vp
 	if _pic_base.size() == 4:
-		var pic := card.get_node("Card/ClipMask/Pic") as Control
 		var d := -tilt * parallax_px
-		# set 342b: the node stays put (the snapping viewport would move it in whole units); the shader slides the drawing
-		(pic.material as ShaderMaterial).set_shader_parameter("shift", Vector2(-d.x if bool(pic.get("flip_h")) else d.x, d.y))
-		(pic.material as ShaderMaterial).set_shader_parameter("soft", clampf(maxf(absf(tilt.x), absf(tilt.y)) / maxf(soft_full_tilt, 1e-3), 0.0, 1.0))
+		for kc: Control in [card, card_lo]:
+			var pic := kc.get_node("Card/ClipMask/Pic") as Control
+			# set 342b: the node stays put (the snapping viewport would move it in whole units); the shader slides the drawing
+			(pic.material as ShaderMaterial).set_shader_parameter("shift", Vector2(-d.x if bool(pic.get("flip_h")) else d.x, d.y))
+			(pic.material as ShaderMaterial).set_shader_parameter("soft", tn)
 	_place_layers()
 	if _fire and rig != null:
 		rig.amount = hover * live_strength

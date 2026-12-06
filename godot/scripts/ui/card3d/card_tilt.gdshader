@@ -5,6 +5,9 @@ shader_type canvas_item;
 render_mode blend_premul_alpha;
 
 uniform sampler2D card_tex : filter_linear, repeat_disable;
+uniform sampler2D card_lo_tex : filter_linear, repeat_disable; // set 342e (owner J1): the same card at the screen scale (flat = the still card's pixels)
+uniform float ss_spread = 0.5; // set 342f: tap spread as a share of the pixel footprint (1 = whole pixel = softer; card_tex is vp_mult × so 0.5 ≈ one texel apart)
+uniform float hi_mix = 1.0; // 0 = card_lo_tex (flat), 1 = card_tex (drawn at vp_mult ×, sharper when tilted); 342f: full by mix_full_tilt (narrow — the two pictures' edges differ, a wide blend doubled them)
 // round 7 (window): the card body is drawn flat behind the card (bg_tex, this rect's UV) and seen only through the window
 // shape (mask_tex, card UV). Viewport pictures are premultiplied (drawn onto a clear target).
 uniform sampler2D bg_tex : filter_linear, repeat_disable;
@@ -43,10 +46,16 @@ void fragment() {
 	float t = dot(c, n) / dot(r, n);
 	vec3 hit = r * t - c;
 	vec2 cuv = vec2(dot(hit, u), dot(hit, v)) / card_size + 0.5;
+	// set 342f (owner B1+): viewport textures have no mipmaps, so card_tex is read with a 4-tap rotated-grid supersample
+	// spread over this pixel's footprint (screen derivatives, taken before any branch) = a manual mip/anisotropic filter
+	vec2 ddx = dFdx(cuv) * ss_spread;
+	vec2 ddy = dFdy(cuv) * ss_spread;
 	if (cuv.x < 0.0 || cuv.x > 1.0 || cuv.y < 0.0 || cuv.y > 1.0 || t <= 0.0) {
 		COLOR = vec4(0.0);
 	} else {
-		vec4 c = texture(card_tex, cuv);
+		vec4 hi = 0.25 * (texture(card_tex, cuv + ddx * 0.125 + ddy * 0.375) + texture(card_tex, cuv - ddx * 0.125 - ddy * 0.375)
+			+ texture(card_tex, cuv + ddx * 0.375 - ddy * 0.125) + texture(card_tex, cuv - ddx * 0.375 + ddy * 0.125));
+		vec4 c = mix(texture(card_lo_tex, cuv), hi, hi_mix);
 		float m = texture(mask_tex, cuv).a;
 		float f = texture(frame_tex, cuv).a;
 		// round 9c (owner J1 K1): one light spot at the frame corner nearest the viewer; frame + rim fade from it, the far
