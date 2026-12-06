@@ -1,0 +1,16 @@
+import numpy as np,sys
+from PIL import Image
+D=sys.argv[1]
+a=Image.open(D+'/vp2x.png').convert('L'); b=Image.open(D+'/vp1x.png').convert('L')
+a1=np.asarray(a.resize(b.size,Image.BOX)).astype(float); b1=np.asarray(b).astype(float)
+y=174; band=slice(y-8,y+8)
+def sh(p,q):
+    best=None
+    for s in np.arange(-2,2.01,0.25):
+        x=np.arange(len(q)); qi=np.interp(x+s,x,q); e=((p-qi)**2).mean(); best=(e,s) if best is None or e<best[0] else best
+    return best[1]
+W=b1.shape[1]; print('mean diff',round(np.abs(a1-b1).mean(),3))
+print('x-block shift:',[sh(a1[band,i:i+16].mean(0),b1[band,i:i+16].mean(0)) for i in range(0,W-16,16)])
+Z=6; ys=(y-12,y+12)
+top=Image.fromarray(a1[ys[0]:ys[1]].astype(np.uint8)).resize((W*Z,24*Z),Image.NEAREST); bot=Image.fromarray(b1[ys[0]:ys[1]].astype(np.uint8)).resize((W*Z,24*Z),Image.NEAREST)
+S=Image.new('L',(W*Z,top.height*2+6),255); S.paste(top,(0,0)); S.paste(bot,(0,top.height+6)); S.save(sys.argv[2])
