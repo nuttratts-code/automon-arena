@@ -49,6 +49,7 @@ V1.3 · 30 Nov 2026 (set 318 doc audit: r6 .blend gone) · V1.2 · 17 Nov 2026 (
 - **Editor** (owner arranging a scene): the non-console exe beside it, `<Godot_v4.7.2-stable_win64.exe> --path godot -e res://scenes/<scene>.tscn`, in the background.
 - **Fresh copy / checkout:** `<godot> --headless --import --path <dir>` before the first shot or test (set 215 import trap, set 216 MCP addon parse errors).
 - **Tests:** `TESTS_ONLY=ui,project <godot> --headless --path godot -s res://tests/run.gd` while developing; CI runs all.
+- **Hang guard (owner A1 B1 C1, 6 Dec):** every headless Godot run Claude starts (tests, shots, samples, import) goes through `bash .claude/scripts/godot-run.sh <godot> <args…>` — limit 60 s (`TESTS_ONLY` tests) · `LIMIT=240` (shots / sample runs) · `LIMIT=900` (the full ~11-min run); on a hang it kills the whole Godot process tree (never by image name — the owner's editor stays open), retries once, then prints `HUNG TWICE` + the log tail → tell the owner where it hung. Output goes to a log file (`LOG=…`), so never pipe the run into `grep | head`.
 - The owner's PC is in dark mode → plain shots are dark; add `--light` for the light theme (set 212).
 
 ## 8. Shader traps (gl_compatibility, set 239)
