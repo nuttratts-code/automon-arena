@@ -49,3 +49,5 @@ Rebuild: cp -r r38port/godot g (drop MCPRuntimeServer line) → python r1-patch-
 ## R7c (6 Dec, set 342l — owner F5 on M2: "rhino still the same")
 - Frames lc_rhino2/3 (sheet s342l-rhino-hover-frames-N1.png): with M2 the lifted picture = placed picture when flat; what differs while lifted = the TILT itself (card read through the 3D tilt, 0.1 rad at hover → perspective resample, linear filter → uneven/blurred art pixels). Owner N1: creature parallax slide off → sample parallax_px 0.0 (was 5.0) — frames show almost no change (slide was ~0.5 unit at this tilt), so N1 alone will not fix what the owner sees.
 - **Next (new chat):** owner F5 with N1 to confirm; if still "another frame": options = O1 sharper tilt read for the creature (sharp-bilinear on card_lo_tex in card_tilt.gdshader: keep art pixels square, blend only ~1 px at edges) · O2 smaller hover tilt (max_rot) · O3 no tilt while lifted. Then port (owner yes first) → lift/shake level → merge-code.
+
+- R7d (owner P1): N1 reverted — sample parallax_px back to 5.0; M2 (whole card 1x) + J1 kept. Next = O1–O3 question only if the owner still sees "another frame".
