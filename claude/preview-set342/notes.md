@@ -51,3 +51,8 @@ Rebuild: cp -r r38port/godot g (drop MCPRuntimeServer line) → python r1-patch-
 - **Next (new chat):** owner F5 with N1 to confirm; if still "another frame": options = O1 sharper tilt read for the creature (sharp-bilinear on card_lo_tex in card_tilt.gdshader: keep art pixels square, blend only ~1 px at edges) · O2 smaller hover tilt (max_rot) · O3 no tilt while lifted. Then port (owner yes first) → lift/shake level → merge-code.
 
 - R7d (owner P1): N1 reverted — sample parallax_px back to 5.0; M2 (whole card 1x) + J1 kept. Next = O1–O3 question only if the owner still sees "another frame".
+
+## R8 (6 Dec, set 342m — owner: rhino ✅ pass (M2 + J1 + parallax 5.0); timing)
+- Owner A1: lift 0.30 → 0.18 s · drop 0.45 → 0.25 s (card3d.gd `lift_in_s` / `lift_out_s`, was hard-coded in the hover move_toward).
+- Owner B1: hover bob, no rotation = new shake_mode 3 (default now): bob ±`bob_px` 1.0 SCREEN px x/y, rounded to whole screen px, only once fully lifted (e = 1) so the s342j C1 lift steps stay. Sample only (s342h/g, backup card3d.gd.bak-s342m), headless parse OK.
+- **Next:** owner F5 → port M2 + J1 + R8 into r38port (owner yes first) → merge-code.
