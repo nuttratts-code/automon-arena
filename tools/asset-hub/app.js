@@ -452,6 +452,7 @@ function render() {
   if (ui.tab === 'library') return renderLibrary(m);
   if (ui.tab === 'queue') return renderQueue(m);
   if (ui.tab === 'team') return renderTeam(m);
+  if (ui.tab === 'cards') return renderCards(m); // set 342: cards.js
   if (it && (ui.tab === 'other') === (it.kind !== 'character')) return renderItem(m, it);
   renderBoard(m);
 }

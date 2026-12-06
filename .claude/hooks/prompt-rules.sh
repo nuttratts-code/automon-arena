@@ -24,7 +24,7 @@ echo "- EVERY owner order (each message, not only set start; owner rule set 299,
 echo "- Open the CLAUDE.md topic-table skill for this task BEFORE working (UI → ui-work · bug → find-cause · values → balance-import · code → merge-code)."
 echo "- HARD 3 gate before main · 5 cause before fix · 6 values need AMCFG1+cfgdiff · 8 ripple line · 9 security + secret grep."
 if [ "$k" -ge 200 ] 2>/dev/null; then
-  echo "⛔ STOP — HARD RULE 1: chat ${k}k tokens ≥ 200k (owner set 339b, 4 Dec). Do NOT ask the owner: push what is done, put this order into the next-chat paste-message, run skill close-out NOW and open the New-task card (same set number)."
+  echo "⛔ STOP — HARD RULE 1: chat ${k}k tokens ≥ 200k (owner set 339b, 4 Dec). Do NOT ask the owner: push what is done, put this order into the next-chat paste-message, run skill close-out NOW and give the paste-message only — never start_session (owner 6 Dec, same set number)."
 elif [ "$k" -ge 170 ] 2>/dev/null; then
   echo "⚠ HARD RULE 1: chat ${k}k tokens ≥ 170k → estimate this order: if it would push the chat past 200k, do NOT start it — close out and carry it to the next chat without asking (owner set 339b). Else finish it, push, and tell the owner in Thai this is the last round."
 elif [ "$n" -ge 15 ] 2>/dev/null; then
