@@ -1,6 +1,6 @@
 # workflow · GDScript notes for the Godot port
 
-V1.3 · 30 Nov 2026 (set 318 doc audit: r6 .blend gone) · V1.2 · 17 Nov 2026 (set 239: §8 shader traps) · V1.1 · 13 Nov 2026 (set 219 F1: §7 Running Godot = the one place for the engine binary; skills point here) · V1.0 · 12 Nov 2026 (set 209, user C2a: our own short file instead of an outside Godot skill — review-2026-11-12-skills.md). Only what this project learned in sets 192–208; each line names where it came from. Generic Godot patterns (gameplay autoloads, event bus, object pools, component nodes) are NOT our structure — do not introduce them without a rule-change round.
+V1.4 · 7 Dec 2026 (set 342zh A2: §7 frame sheets of a timed effect) · V1.3 · 30 Nov 2026 (set 318 doc audit: r6 .blend gone) · V1.2 · 17 Nov 2026 (set 239: §8 shader traps) · V1.1 · 13 Nov 2026 (set 219 F1: §7 Running Godot = the one place for the engine binary; skills point here) · V1.0 · 12 Nov 2026 (set 209, user C2a: our own short file instead of an outside Godot skill — review-2026-11-12-skills.md). Only what this project learned in sets 192–208; each line names where it came from. Generic Godot patterns (gameplay autoloads, event bus, object pools, component nodes) are NOT our structure — do not introduce them without a rule-change round.
 
 ## 1. The port (plan-godot-migration §2–§3)
 - The JS core is the reference. A src/core file with a "change both" comment has a twin in godot/scripts — edit both in one commit, then skill `port-parity`.
@@ -51,6 +51,7 @@ V1.3 · 30 Nov 2026 (set 318 doc audit: r6 .blend gone) · V1.2 · 17 Nov 2026 (
 - **Tests:** `TESTS_ONLY=ui,project <godot> --headless --path godot -s res://tests/run.gd` while developing; CI runs all.
 - **Hang guard (owner A1 B1 C1, 6 Dec):** every headless Godot run Claude starts (tests, shots, samples, import) goes through `bash .claude/scripts/godot-run.sh <godot> <args…>` — limit 60 s (`TESTS_ONLY` tests) · `LIMIT=240` (shots / sample runs) · `LIMIT=900` (the full ~11-min run); on a hang it kills the whole Godot process tree (never by image name — the owner's editor stays open), retries once, then prints `HUNG TWICE` + the log tail → tell the owner where it hung. Output goes to a log file (`LOG=…`), so never pipe the run into `grep | head`.
 - The owner's PC is in dark mode → plain shots are dark; add `--light` for the light theme (set 212).
+- **Frame sheets of a timed effect (set 342zh, owner A2):** take each frame on the effect's own clock (its `t` / elapsed var), never the wall clock, with `Engine.time_scale = 0.2` while capturing; keep `root.get_texture().get_image()` in memory and `save_png` only after the effect ends — `save_png` stalls ~0.3 s per frame, so the first s342zh try shot every wall-clock mark before the effect started. Example: `tools/card3d_test/s342zh_probe.gd` (`_timeline`) in automon-scratch/s342h/g.
 
 ## 8. Shader traps (gl_compatibility, set 239)
 - `pow(x, 2.0)` with x < 0 is undefined in GLSL → NaN. In a vertex shader the mesh vanishes (set 239 v36: grass gone until each gust peak). Square by hand: `x * x`.
