@@ -29,3 +29,11 @@ Owner first asked "real or mock?": real — board chips = prep.card_vals(app.cm[
 ## Owner next
 - Stop the running game in the open editor (PID 14596) and press F5 again (old scripts are loaded) → F6 → buy the PL-7 card.
 - Decide: the 4-chip row touching the card frame's inner edge — keep, or shrink.
+
+## Round 2 — owner: "chip 4 sits apart" (cause found, D1 picked, not fixed yet)
+- Evidence (a_before_f6, y 468, sheet s342zl_gap_cause_x12.png): 1|2 = 2 dark px, no ground · 2|3 = 1 dark px · 3|4 = dark, ground (111,107,90), dark.
+- Cause: viewport 854×480 stretched to 1600×900 (canvas_items) → 1 unit = 1.874 px; CHIP_GAP 0.904 = 1.69 px and chip x / widths
+  (multiples of 0.452) land on fractional pixels → the same gap rasterises with 0 or 1 ground px. Old code had it too (3-chip rows).
+- Owner D1: snap every chip left edge to a whole screen pixel + the same whole-pixel gap (round(0.904 × scale)), width rounded
+  to whole px; board (prep._unit_chips) + cards (shop_card._chips; card3d renders in its own viewport → use its own scale).
+  Check: probe prints every gap in px on board + card at 1600×900 (and one other window size); all equal before showing.
