@@ -2,6 +2,7 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 342zn · resting 3D card picture on whole screen px (sample) · files/areas: automon-scratch/s342h/g (card3d.gd, shop_card.gd), claude/preview-set342/s342zn/
 - **342zm (8 Dec, PC · sample s342h/g, no gate · values same · *.bak-s342zm):** chips on whole screen px (Node2D holders + px_snap) on board + cards; every gap 2 px at 1600 + 1920 (measured). Owner: "จัดการ์ดด้วย" → **Next 342zn: resting 3D card picture on whole screen px, 1 px/texel** — claude/preview-set342/s342zm/notes.md.
 - **Set 339 OPEN (4 Dec, PC · WIP claude/r38-port-325 f388ceff · worktree automon-scratch/r38port · no gate/publish · values unchanged):** whole gui327 shop look → r38port, steps 1–7 done (339d–339k). **Next 339l:** round/trophy/lives box — 4 placement ideas as PIL mocks (ui-preview) → ask owner to carry p1 card + emblem B into r38port → step 8 look round → step 9 merge. Full rounds: archive/relay/relay-2026-12-07-s342.md.
 - Sets 326–338 (shop sample loop: card frames, chips, part scenes, plate recipe; 338 master frames → plan-set339) → archive/relay/relay-2026-12-03-shop.md · recipe claude/preview-set337/notes.md.
