@@ -1,0 +1,7 @@
+# s339l round 2 (8 Dec, PC) — long numbers on V3 chips (sample s342h/g, not in git · values same)
+- Owner picks: **A** = box/round/trophy/heart mocks REMOVED from 339l ("owner will say when") · **B1** = ui-preview §11 newest-sample rule (main 94232762) · **C1** = display-only cheat.
+- Sample change (owner C1): `scripts/ui/prep.gd` `long_test` + `LONG_TEST_HP [999, 1200, 12000]` in `card_vals` — PL-7 shows hp 999/1.2K/12K · atk 999 · x10 · burn 99 (4 chips, one row); fight unchanged. Backup `prep.gd.bak-s339l2`. Never port.
+- Shots: `tools/card3d_test/s339l_long_probe.gd` (copy here as .gd.txt; = s342zm_probe + card rects + arg hp idx) at 1600×900 and 1920×1080 (window 1920×1061) → `automon-scratch/out/s339l_long/` → `s339l_long_sheet.py` → `s339l-long-chips-x3.png` (on-screen crops ×3).
+- Result: gaps between chips **2 px everywhere** (shop, bench, board, both sizes). Room to the card frame (coloured frame line, measured in the card picture vp_lo = 1:1 screen px): 999 and 12K = **0 / +1 px** (the 999 row is exactly the frame width: 183 px at 1600, 214 at 1920) · **1.2K = −2 px each side** (row 187 / 219 px) → sticks out over the frame on shop + bench cards, both sizes. Board has no frame: OK.
+- Cause: chip width follows its text; "1.2K" is 4–5 px wider than "999"/"12K", and the 999 row already fills the frame edge to edge → any wider number sticks out (also 2+ wide numbers in one row).
+- Waiting for the owner: fix option for 1.2K (nothing changed yet).
