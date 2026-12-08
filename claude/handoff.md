@@ -2,6 +2,7 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 339l r2 · long-number chip test + round/trophy/lives box mocks · files/areas: sample s342h/g (not in git), claude/preview-set339/s339l/ · r38port untouched until owner picks (8 Dec, PC)
 - **339l (8 Dec, PC · r38port 0791738f = main merged · no gate/publish · values same):** chips V3 put in sample s342h/g (owner D2; long numbers untested) · placement mocks redo on the NEWEST sample only (owner) — clean base needs the node that draws the visible box (not Tray/Info). Notes claude/preview-set339/s339l/notes.md. **Next: 339l mocks round 2.**
 - **342zp (8 Dec, PC · sample s342h/g, probes only, no game code change · values same):** row already centred on the visible frame (342zo offset was vs the mask) · B3b samples V1–V3 → owner **V3** (+ board chips; test long numbers at the port) · D1: text = vp_lo oversampling 1.87354 ≠ window 1.875 (fix at port) · right column = far layer at 2× (try later). Notes claude/preview-set342/s342zp/notes.md. **Next: 339l** (below).
 - **342zo (8 Dec · sample s342h/g, measure only):** resting 3D cards 1:1 after hover/drag · chip gaps 2 px on screen — claude/preview-set342/s342zo/notes.md.
