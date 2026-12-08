@@ -22,4 +22,4 @@ press: new shop all locked. Sheet s339t-1600-flow.png. 1920 not run (owner: samp
 - Sample keeps the button state only in memory: a resumed run (save → load) starts with the button off. Real port = a run-state field
   (save format → ripple check).
 - New round not clicked in the probe; shop.gd keeps locked cards on a new round (s339s), `lock_run` is the same P → button stays.
-- Open for owner: lock button on the card detail stays removed (s339s B2) — bring back? A per-card lock would make "ปลดล็อก" with mixed cards normal.
+- Owner (after the sheet): **no lock button on the card detail** — the whole-shop button is the only way to lock (s339s B2 kept).
