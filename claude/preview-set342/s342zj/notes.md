@@ -24,5 +24,15 @@ bench, because a Lv2 merge needs 3 copies — mergeCount 3). Backup prep.gd.bak-
   height unchanged (head.y − 20); the glow follows. After: group − row = 0.0 in every frame (s342zj-bounce-before-after-x2.png).
 - Not changed: style 1 / 3, landing, the bounce height (still over the message strip on a front-row unit = owner question B).
 
+## ③ Star colours — listed (s342zj-star-colours.png), owner picks for 342zk
+- Now: Lv2 ★★ warm white #FFF0D1 (shop_card STAR_SILVER: bench/shop card stars + word, board row, level-up fx, switch light) ·
+  Lv3 ★★★ gold #FFDB1F (STAR_GOLD, same 4 spots) · Lv1 light silver #9EB8E6 (switch light only, drag_card FX_COL[0]) ·
+  battle/popup stars old gold #FFD94D (unit_view STAR) · outline #14120F size 6 + shadow 60 %. drag_card FX_COL = a 2nd copy of
+  the Lv2/Lv3 values. Not star: merge orbs / summon / merge card = tribe colour; shop duplicate glow #FFCC6B.
+- Owner (8 Dec): A = SWAP Lv1 (no star) ↔ Lv2 colours · B1 = option sheet (4–6 per group, on the real card + board) · C1 = the
+  switch light uses the star colours (one value, no 2nd copy).
+- ⚠ Conflict to confirm in 342zk BEFORE editing: s342zb G1 (owner swapped: ★ light silver · ★★ warm white) and s342zc C1
+  (★★ silver → warm white) — the swap reverses both.
+
 ## Open for the owner
 - Play: F6 → buy card 1 onto PL-7 → centred bounce + landing + 2 rows OK? · B / C from s342zi still open.
