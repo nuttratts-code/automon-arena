@@ -7,3 +7,6 @@
 - Looks: 1 px digits dot 2 · 2 px digits + small coin · 3 px digits dot 3 · 4 IBM Plex Sans Thai SemiBold 22 + 2 px dark outline. Green (96,222,104) · red (255,84,72) · bottom 2 rows ×0.78 like px_num.
 - Motion (sheet only): appear → rise ~24 px in 0.7 s → fade. Found: at 24 px the number reaches the panel's gold frame line (motion strip last frame) → ask owner: stop inside the frame (~16 px) or cross it.
 - critique/tells: small-part list sheet round (3b) — tells counted at the in-game round.
+# round 2 (8 Dec)
+- Owner E: **look 4, dark outline removed, matched to the gold value** · F1 rise 16 px (stops inside the panel frame).
+- `s339m_goldfloat_r2.py` (same args): IBM Plex Sans Thai SemiBold, gold Label shadow (0,0.02,0.06,0.85) y+1 unit = 2 px, no outline · 4 looks = size 33 px (= value, 15 × 1061/480) / 26 px (0.8) × bright / soft colours (soft red 255,128,112 · soft green 150,232,140). PIL draws crisp text; the game draws the value through vp_lo, so in-game the float will look like the value (slightly soft).
