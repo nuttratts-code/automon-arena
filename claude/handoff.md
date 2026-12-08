@@ -2,6 +2,7 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 339u (detail) · shop card detail as a fixed battle-style panel, mock first (D2) · files/areas: claude/preview-set339/s339u-detail · sample s342h/g only
 - **339t-lock (8 Dec, PC · sample s342h/g only · r38port untouched · no gate/publish · values same):** pick mode dropped → ONE button locks the whole shop, holds ปลดล็อก until pressed (A1 B2 C2) · no card-detail lock (owner) · probe s339t_lock.gd 1600. **Next:** owner picks (paste-message). Notes claude/preview-set339/s339t-lock/notes.md.
 - **339s (8 Dec):** lock pick mode in sample (replaced by 339t-lock) · 3D chips already dim (measured). Notes claude/preview-set339/s339s/notes.md · 339r line → archive/relay/relay-2026-12-07-s342.md.
 - **Set 339 OPEN (4 Dec, PC · WIP claude/r38-port-325 f388ceff · worktree automon-scratch/r38port · no gate/publish · values unchanged):** whole gui327 shop look → r38port, steps 1–7 done (339d–339k). **Next:** sample rounds in s342h/g (newest = 339p line) → ask owner to carry into r38port → step 8 look round → step 9 merge (round-box mocks dropped 339l r2). Full rounds: archive/relay/relay-2026-12-07-s342.md.
