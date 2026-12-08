@@ -2,6 +2,7 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 342zk · star colour swap Lv1 ↔ Lv2 (sample sheet) · files/areas: automon-scratch/s342h/g scripts (shop_card / drag_card / board_star_fx / unit_view stars), claude/preview-set342/s342zk/ · values unchanged
 - **342zj (8 Dec, PC · sample automon-scratch/s342h/g only, no gate · values unchanged · backups *.bak-s342zj):** F6 test key (PL-7 board + bench + shop card, +50 gold) · style-2 bounce centred on the feet/row line (was picture centre, −13.9 UI px on PL-7) — claude/preview-set342/s342zj/notes.md. **Next 342zk:** star colour swap Lv1 ↔ Lv2 (owner A · B1 sheet · C1) — confirm first: reverses s342zb G1 / s342zc C1.
 - **Set 339 OPEN (4 Dec, PC · WIP claude/r38-port-325 f388ceff · worktree automon-scratch/r38port · no gate/publish · values unchanged):** whole gui327 shop look → r38port, steps 1–7 done (339d–339k). **Next 339l:** round/trophy/lives box — 4 placement ideas as PIL mocks (ui-preview) → ask owner to carry p1 card + emblem B into r38port → step 8 look round → step 9 merge. Full rounds: archive/relay/relay-2026-12-07-s342.md.
 - Set 338 (master frames) → folded into plan-set339 (archive/relay/relay-2026-12-03-shop.md).
