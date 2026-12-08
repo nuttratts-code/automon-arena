@@ -17,3 +17,4 @@
 ## After (out_339o2, sheet s339o-after.png)
 - Real time: y steps of 1 px (one 2 px step at the start), no unit jumps; rise starts 0.11–0.13 s after the action (waits out the 48–69 ms frame; told the owner ~0.05 s before measuring).
 - Digits: 9→13 / 95→103 gap 11–14 px after the count, never overlapping; 13→9 float stays right of the old "13" (28–33 px after the count down).
+- **Owner OK (8 Dec):** "โอเค ใช้แบบนี้" — A1 · B1 · E1 kept in the sample. Port only on the owner's order.
