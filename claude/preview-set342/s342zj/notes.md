@@ -14,5 +14,15 @@ bench, because a Lv2 merge needs 3 copies — mergeCount 3). Backup prep.gd.bak-
   chips on 2 rows + ★★ on top (s342zj_f6_lv2.png).
 - NOT checked: the key pressed by hand in the editor-run game window, the star landing frames on PL-7 (same code as s342zi).
 
+## ② Style-2 bounce not centred (owner, 8 Dec: "the 2-star bounce isn't in the centre?") → A1
+- Measured (probe tools/card3d_test/s342zj_bounce.gd, PL-7 Lv2 buy-merge, frames on the effect clock at 0.2×): the big stars
+  held at x 435.9 while the feet / chips / real star row sat at 449.5–449.7 UI px → −13.9 UI px (≈26 px at 1600×900), then slid
+  right while shrinking.
+- Cause: _s2 centred the big stars on `head` = centre of the creature's drawn picture (frame 0, whole bbox incl. the peacock's
+  tail fan, set in s342zh prep._star_fx) while the landing row + chips are centred on the feet point. Symmetric art = no gap.
+- Fix A1 (board_star_fx.gd _s2, backup .bak-s342zj): top.x = the real row's centre ((dst[0] + dst[n-1]) / 2, read every frame),
+  height unchanged (head.y − 20); the glow follows. After: group − row = 0.0 in every frame (s342zj-bounce-before-after-x2.png).
+- Not changed: style 1 / 3, landing, the bounce height (still over the message strip on a front-row unit = owner question B).
+
 ## Open for the owner
-- Play: F6 → buy card 1 onto PL-7 → landing + 2 rows OK? · B / C from s342zi still open.
+- Play: F6 → buy card 1 onto PL-7 → centred bounce + landing + 2 rows OK? · B / C from s342zi still open.
