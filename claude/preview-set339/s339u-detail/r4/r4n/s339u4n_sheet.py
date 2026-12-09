@@ -17,7 +17,7 @@ def stack(ims, horiz=False, gap=16):
 for R, (ps, s3, tw) in TH.items():
     log = open(f"{LOG}/s339u4n_check_{R}.log", encoding="utf-8", errors="ignore").read()
     d1, d2 = [float(v) for v in re.findall(r"S339U4N_DIV 2_board2 screen_x=([\d.]+)", log)]
-    tl = d1 - s3 * ps; tr_ = tl + tw * ps
+    tl = d1 - 19.0 * ps; tr_ = tl + tw * ps   # B-A1: gem slot = GEM_W 11 + 4 + 4
     im2 = Image.open(f"{OUT}/c{R}_2_board2.png").convert("RGB")
     best = None   # divider = a vertical run of lit pixels, 14 UI tall, within 3 px of the logged x (canvas offset)
     for x in range(int(d1) - 5, int(d1) + 6):
@@ -36,7 +36,7 @@ for R, (ps, s3, tw) in TH.items():
         dd = ImageDraw.Draw(c)
         for x in (tl, tr_):   # table edges (yellow ticks)
             X = int((x - box[0]) * 3); dd.line((X, 0, X, 12), fill=(255, 220, 0)); dd.line((X, c.height - 12, X, c.height), fill=(255, 220, 0))
-        hdr.append(lab(c, f"B1 {t} · {R} ×3 (ขีดเหลือง = ขอบตารางค่า)"))
+        hdr.append(lab(c, f"B1 (B-A1) {t} · {R} ×3"))
     # A: whole screen while dragging, half size
     A = []
     for n, t in (("3_dragging", "A ลากตัวบนสนาม (เคยมีเส้นขาว)"), ("6_bench_dragging", "A ลากการ์ดม้านั่ง ขณะแผงตัวบนสนามเปิดอยู่")):
@@ -57,7 +57,7 @@ for R, (ps, s3, tw) in TH.items():
         fc = (top + bot) / 2; sc = (sy0 + sy1) / 2
         for y, colr in ((fc, (60, 255, 90)), (sc, (255, 60, 60))):
             Y = int((y - y0) * 3); dd.line((int((px - x0) * 3), Y, int((px + pw - x0) * 3), Y), fill=colr, width=2)
-    C = lab(cc, f"C ★ ตอนนี้ · {R} ×3 · เขียว = กลางพื้นปุ่ม · แดง = กลางดาว(+ขอบดำ) → ดาวต่ำกว่ากลาง")
+    C = lab(cc, f"C ดาวบนปุ่ม หลังแก้ · {R} ×3 · เขียว = กลางพื้นปุ่ม · แดง = กลางดาว(+ขอบดำ)")
     sheet = stack([stack(hdr), stack(A, horiz=True), C])
     sheet.save(f"{DST}/s339u4n-{R}-sheet.png")
     print(R, sheet.size, "header y", hy0, hy1, "table", round(tl), round(tr_))
