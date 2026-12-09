@@ -50,3 +50,9 @@ Owner correction (mid-round): "ทำไมเอาเข้าเกมเล�
 - s339u4g_mock.py = r4f script with PER = 2 (4 rows). Measured: column 11.5 → 94.5 UI (card bottom 99, fits, font 9 kept) · panel 1920 = 252.7 UI (px 1225–1784, moved left 41.2) · 1600 = 256.6 UI (px 1019–1500, moved left 43.9). Skill text font 8 now wraps to 2 lines (room 55.8).
 - Covers: battle-info icons (as before) + the front half of the column-3 bottom unit (Firasheep head + its 3rd chip); the column-3 top unit is free again.
 - Found (not fixed): at 1600 the skill line breaks inside the word "ไม่รวม" ("(ไม่" | "รวม…") — layout_skill line break in the shared mock helper.
+
+## r4h (9 Dec, PC) — panel grows RIGHT (owner after r4g: "why not move right, why keep the gap?")
+- Why r4g grew left: J2 (owner pick in r4f) kept the right edge, which lines up with the shop strip's right edge (~1784 px at 1920). Owner pick K1: keep the K2 LEFT edge, grow right to the r4g measured width.
+- s339u4h_mock.py (reuses s339u4g_mock; s339u4g sheet labels/subtitle became module vars TAG/LABELS/SUB — r4g sheets re-rendered byte-identical). Measured: 1920 = 252.7 UI, px 1316–1875, right gap 45 px · 1600 = 256.6 UI, px 1101–1582, right gap 18 px. Column 2 per row ends 94.5 (card 99). Black strip at the right of the sheet crops = beyond the screen edge.
+- Covers: only what the original K2 panel covered (battle-info icons right of the book icon) + empty grass at the right; no unit covered. Right edge no longer on the shop-strip line; the two screens' right gaps differ (45 vs 18 px).
+- Still open: 1600 skill line breaks inside "ไม่รวม".

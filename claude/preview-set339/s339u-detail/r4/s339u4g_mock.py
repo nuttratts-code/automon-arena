@@ -127,6 +127,9 @@ def build_f(R, c, stats, long_card):
     rep.update(panel_w=round(x1 - x0, 1), panel_left_px=round(x0 * sc), panel_right_px=round(x1 * sc), screen_px=cfg["wh"][0], k2_w=round(cfg["panel"][2] - cfg["panel"][0], 1), moved_left=round(cfg["panel"][0] - x0, 1))
     return out.convert("RGB"), rep
 
+TAG = "r4g"; LABELS = ("r4f รอบที่แล้ว (แถวละ 4)", "r4g · แถวละ 2 · PT-6 ค่าเดิม", "r4g · แถวละ 2 · ค่ายาวครบ 8 ช่อง")
+def SUB(lr): return "แผงกว้าง %.0f หน่วย (เดิม %.0f) ขอบขวาที่เดิม ขยับขอบซ้ายไปทางซ้าย %.0f หน่วย (J2)" % (lr["panel_w"], lr["k2_w"], lr["moved_left"])
+
 def sheet(R, e_img, nimg, limg, rep, out):
     sc = M.RES[R]["wh"][1] / 480.0
     x0, y0, x1, y1 = panel_rect(R); fx0 = F4.panel_rect(R)[0]
@@ -140,9 +143,9 @@ def sheet(R, e_img, nimg, limg, rep, out):
     W = max(3 * cw + 4 * g, zc.width + 2 * g); H = hd + ch + lab + g + lab + zc.height + g
     S = Image.new("RGB", (W, H), (18, 22, 28)); d = ImageDraw.Draw(S)
     fb = ImageFont.truetype(M.FONTF[True], 30, layout_engine=ImageFont.Layout.RAQM); fr = ImageFont.truetype(M.FONTF[False], 24, layout_engine=ImageFont.Layout.RAQM)
-    d.text((g, 10), "s339u-detail r4g · ภาพจำลอง PIL (ไม่ใช่ Godot) · %s · 1:1" % M.RES[R]["key"], font=fb, fill=(235, 238, 242))
-    d.text((g, 46), "ค่าสมมติทั้งหมด (ไม่ใช่ค่าเกม) · ขาว = ค่าพื้น · เขียว = ได้เพิ่ม · แผงกว้าง %.0f หน่วย (เดิม %.0f) ขอบขวาที่เดิม ขยับขอบซ้ายไปทางซ้าย %.0f หน่วย (J2)" % (lr["panel_w"], lr["k2_w"], lr["moved_left"]), font=fr, fill=(200, 210, 220))
-    for i, (im, t) in enumerate(zip((e_img, nimg, limg), ("r4f รอบที่แล้ว (แถวละ 4)", "r4g · แถวละ 2 · PT-6 ค่าเดิม", "r4g · แถวละ 2 · ค่ายาวครบ 8 ช่อง"))):
+    d.text((g, 10), "s339u-detail %s · ภาพจำลอง PIL (ไม่ใช่ Godot) · %s · 1:1" % (TAG, M.RES[R]["key"]), font=fb, fill=(235, 238, 242))
+    d.text((g, 46), "ค่าสมมติทั้งหมด (ไม่ใช่ค่าเกม) · ขาว = ค่าพื้น · เขียว = ได้เพิ่ม · " + SUB(lr), font=fr, fill=(200, 210, 220))
+    for i, (im, t) in enumerate(zip((e_img, nimg, limg), LABELS)):
         X = g + i * (cw + g)
         d.text((X, hd + 4), t, font=fr, fill=(200, 210, 220))
         S.paste(im.crop(bx), (X, hd + lab))
