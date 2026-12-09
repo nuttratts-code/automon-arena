@@ -226,3 +226,4 @@ Owner correction (mid-round): "ทำไมเอาเข้าเกมเล�
 - Found, not changed: the viewport's final transform scales X by 2.211982 (1920) / 1.873536 (1600) but Y by px_s 2.210417 / 1.875 (868 / 854 UI wide) → `_snap()` uses px_s for x too, so "whole px" x spots drift up to ~1 px on the panel's side of the screen. A fix (x scale from the final transform) touches every _snap user (icons, stars, badge) → owner pick.
 - gdscript.md V1.6 (owner A2): §5 line "static non-whole-unit offsets need the holder too".
 - Next: owner looks at the sheets (OK / changes) · owner pick on the x-scale finding.
+- **Owner (10 Dec): sheets ผ่าน** (mock | real OK at 1920 + 1600). B1 (fix the `_snap` x scale now in s342h/g, every _snap user may move ≤ 1 px → re-shoot + sheet) / B2 (note it, fix at the port) not answered — chat 304k ≥ 200k → close-out. Next chat: ask B1/B2 first.
