@@ -2,6 +2,7 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 339 · 339u-detail r4e (PIL mock only, stat block + runes beside the card) · files/areas: claude/preview-set339/s339u-detail/r4/ (9 Dec, PC)
 - **339u-detail r4d (9 Dec, PC · OPEN · MOCK only · no gate/publish · values same):** CD chip K3; PT-6 card with all 8 chips (ROW_N 4) next to the normal card → r4/s339u4d-*; owner: chips may overlap the frame. **Next r4e:** column beside the card = r3 stat block + runes worn, numbers "base (+bonus)" white/green (e.g. 80 (+20)), fake values. Notes r4/notes.md r4d.
 - **Set 339 OPEN (4 Dec, PC · WIP claude/r38-port-325 f388ceff · worktree automon-scratch/r38port · no gate/publish · values unchanged):** whole gui327 shop look → r38port, steps 1–7 done (339d–339k). **Next:** sample rounds in s342h/g (newest = 339p line) → ask owner to carry into r38port → step 8 look round → step 9 merge (round-box mocks dropped 339l r2). Full rounds: archive/relay/relay-2026-12-07-s342.md.
 - Sets 326–338 (shop sample loop: card frames, chips, part scenes, plate recipe; 338 master frames → plan-set339) → archive/relay/relay-2026-12-03-shop.md · recipe claude/preview-set337/notes.md.
