@@ -3,8 +3,8 @@
 # Measures the lift per frame by matching the card's inside band against frame 00 (whole screen px).
 import sys, numpy as np
 from PIL import Image, ImageDraw, ImageFont
-SRC = "D:/GitHub/automon-scratch/s342h/out_s339u4m"
-OUT = sys.argv[1]
+SRC = sys.argv[2] if len(sys.argv) > 2 else "D:/GitHub/automon-scratch/s342h/out_s339u4m"
+OUT = sys.argv[1]; SUF = sys.argv[3] if len(sys.argv) > 3 else ""
 F = ImageFont.truetype("C:/Windows/Fonts/tahoma.ttf", 18); FB = ImageFont.truetype("C:/Windows/Fonts/tahomabd.ttf", 22)
 # cell rects in UI units from s339u4m_check logs (S339U4M lines); ks = screen h / 480
 CASES = {"1600x900": (1.875, {"1_shop": (378.21, 17.0, 107.0, 92.0), "2_bench": (278.2595, 376.8006, 99.082, 85.0994)}),
@@ -50,7 +50,8 @@ for R, (ks, cs) in CASES.items():
         nr = (len(tiles) + COLS - 1) // COLS
         bw = COLS * (tw + gap) + gap; bh = hdr + nr * (tiles[0].height + gap)
         b = Image.new("RGB", (bw, bh), (14, 15, 19)); d = ImageDraw.Draw(b)
-        d.text((gap, 8), "%s · จอ %s · ภาพต่อกันทีละเฟรม (เวลาจริงห่าง > 1/60 วิ เพราะบันทึกภาพช้า) · เส้นแดงประ = ขอบบนการ์ดตอนนิ่ง · เส้นฟ้า = ขอบบนตอนยก" % (NAME[case], R), font=FB, fill=(255, 220, 140))
+        tt = " ภาพละ 1/60 วิ (ล็อกเวลา)" if SUF else " (เวลาจริงห่าง > 1/60 วิ เพราะบันทึกภาพช้า)"
+        d.text((gap, 8), ("%s · จอ %s · ภาพต่อกันทีละเฟรม" % (NAME[case], R)) + tt + " · เส้นแดงประ = ขอบบนการ์ดตอนนิ่ง · เส้นฟ้า = ขอบบนตอนยก", font=FB, fill=(255, 220, 140))
         for i, t in enumerate(tiles):
             b.paste(t, (gap + (i % COLS) * (tw + gap), hdr + (i // COLS) * (t.height + gap)))
         blocks.append(b)
@@ -58,4 +59,4 @@ for R, (ks, cs) in CASES.items():
     sheet = Image.new("RGB", (max(b.width for b in blocks), sum(b.height for b in blocks)), (14, 15, 19))
     y = 0
     for b in blocks: sheet.paste(b, (0, y)); y += b.height
-    sheet.save("%s/s339u4m-%s-pop-frames.png" % (OUT, R))
+    sheet.save("%s/s339u4m%s-%s-pop-frames.png" % (OUT, SUF, R))
