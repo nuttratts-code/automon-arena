@@ -24,3 +24,8 @@ Owner correction (mid-round): "ทำไมเอาเข้าเกมเล�
 - Result: skill font 8 on every card at 1920 + 1600 (need ≤ 46 of 120.8 UI → the box is mostly empty). 4-chip rows (PL-1, HL-1) fill most of the card width.
 - Open (owner): CD plate colour K1 silver (used in the panels) / K2 ice blue / K3 pink → s339u4c-cd-chips.png.
 - Files: s339u4c-{1920,1600}-sheet.png (top row r4b V1, bottom row r4c V1) · s339u4c-cd-chips.png · mock_report_r4c.json · full-screen PT-6 s339u4c-{1920,1600}-full-PT6.png (untracked).
+
+## r4d (9 Dec, PC) — one card with every chip, PIL mock, outside only (owner picks A1 PT-6 · B2 long display-only numbers · C1 ROW_N 4 · D1 next to the normal card)
+- s339u4d_mock.py (imports s339u4c_mock + chips): CD_USE = K3 pink (236, 120, 186). Normal PT-6 = r4c recipe in K3 (HP 80 · ATK 6 · CD 5). All-8 PT-6 = HP 999 · ATK 999 · CD 12.5 · ×10 · burn 99 · shock 99 · armor 99 · heal 99 (fake, widest forms; "1.2K" cannot be drawn — the PIL glyph set has no K). Rows by shop_card.gd ROW_N 4: bottom row hp · atk · cd · multi, row above burn · shock · armor · heal, step round(ROW_STEP 10.46 × sx).
+- Found: with the widest numbers the bottom row is wider than the card — 1920: 223 px row on a 237 px card (starts 8 px in, ends 6 px from the right edge) · 1600: 191 px on 201 px (2 px / 8 px) → the row covers the blue card frame on both sides. Row above (190 / 162 px) fits. Real values today stay well inside (widest real row PL-7 96.73 card units, s342zl). Skill text unchanged (font 8, need 33 of 120.8). Not fixed — owner decides.
+- Files: s339u4d-{1920,1600}-sheet.png (left normal, right all 8, ×3 card zoom below) · mock_report_r4d.json · full screens s339u4d-{1920,1600}-full-PT6-all8.png (untracked).
