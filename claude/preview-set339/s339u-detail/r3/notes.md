@@ -15,4 +15,4 @@ Owner picks: **A3** show both frames (A1 = whole P6 plate · A2 = shop gold fram
 - Short cards (no skill) leave an empty skill box ~60 tall (panel height fixed by K2).
 - A1: P6 is see-through like in battle (×0.84) — the 📖 0 counter behind shows faintly through the picture box.
 Sheet: s339u3-sheet.png (1920 full A1 · 1:1 A1 and A2 PL-1 / WY-2 owned / PT-6 · 1600 full A1 · 1:1 1600 PT-6 A1 + A2, WN-8 Lv2).
-**Next:** owner picks A1 or A2 + comments → round 4 or done (port only on owner order).
+**Owner pick (9 Dec): A1** (whole P6 plate; A2 dropped). **Next:** owner comments on A1 → round 4 or done (port only on owner order).
