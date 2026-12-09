@@ -25,11 +25,11 @@ def cell_w(p):                    # fixed cell width = widest long-case cell (ic
     isz = 12 * E.ICON_PX / p.s
     return max(isz + 2 + E.val_w(p, LONG[k], GFS) for k in ORDER8) + 1
 
-def panel_rect(R):                # K2 rect grown to the right so 4 long cells fit beside the card
+def panel_rect(R):                # owner J2 (9 Dec): width = measured need per screen (B1), right edge stays at the K2 x1, panel grows LEFT
     cfg = M.RES[R]; x0, y0, x1, y1 = cfg["panel"]; sc = cfg["wh"][1] / 480.0
     p = M.P(sc, cfg["panel"], Image.new("RGB", cfg["wh"]))
     need = IX + 4 * cell_w(p) + 3 * GAP + 8
-    return (x0, y0, max(x1, x0 + need), y1)
+    return (min(x0, x1 - need), y0, x1, y1)
 
 def star_img(on):
     w = len(STAR[0]) + 2; im = Image.new("RGBA", (w, w))
@@ -108,8 +108,8 @@ def build_f(R, c, stats, long_card):
     cl.paste(cl.crop((0, 2 * ha - hb, cl.width, ha)), (0, ha))
     scene = base.copy()
     # the old probe panel sits at the K2 rect: cover it with the closed shot, then draw the wider panel
-    ox1 = cfg["panel"][2]
-    scene.paste(closed.crop((int(x0 * sc) - 14, int(y0 * sc) - 14, int(ox1 * sc) + 16, int(y1 * sc) + 16)), (int(x0 * sc) - 14, int(y0 * sc) - 14))
+    ox0 = cfg["panel"][0]
+    scene.paste(closed.crop((int(ox0 * sc) - 14, int(y0 * sc) - 14, int(x1 * sc) + 16, int(y1 * sc) + 16)), (int(ox0 * sc) - 14, int(y0 * sc) - 14))
     scene.paste(cl, (int(x0 * sc), int(y0 * sc)))
     p = M.P(sc, rect, scene)
     M.fill_p6(p)
@@ -119,7 +119,7 @@ def build_f(R, c, stats, long_card):
     rep.update(lower(p, c))
     M.frame(p, c, (107 - 9.0) / 460.0)
     out = scene.convert("RGBA"); out.alpha_composite(p.img, (p.ox, p.oy))
-    rep.update(panel_w=round(x1 - x0, 1), panel_right_px=round(x1 * sc), k2_w=round(cfg["panel"][2] - x0, 1))
+    rep.update(panel_w=round(x1 - x0, 1), panel_left_px=round(x0 * sc), panel_right_px=round(x1 * sc), screen_px=cfg["wh"][0], k2_w=round(cfg["panel"][2] - cfg["panel"][0], 1), moved_left=round(cfg["panel"][0] - x0, 1))
     return out.convert("RGB"), rep
 
 def sheet(R, e_img, nimg, limg, rep, out):
@@ -135,7 +135,7 @@ def sheet(R, e_img, nimg, limg, rep, out):
     S = Image.new("RGB", (W, H), (18, 22, 28)); d = ImageDraw.Draw(S)
     fb = ImageFont.truetype(M.FONTF[True], 30, layout_engine=ImageFont.Layout.RAQM); fr = ImageFont.truetype(M.FONTF[False], 24, layout_engine=ImageFont.Layout.RAQM)
     d.text((g, 10), "s339u-detail r4f · ภาพจำลอง PIL (ไม่ใช่ Godot) · %s · 1:1" % M.RES[R]["key"], font=fb, fill=(235, 238, 242))
-    d.text((g, 46), "ค่าสมมติทั้งหมด (ไม่ใช่ค่าเกม) · ขาว = ค่าพื้น · เขียว = ได้เพิ่ม · แผงกว้าง %.0f หน่วย (เดิม %.0f) ขยายไปทางขวา" % (lr["panel_w"], lr["k2_w"]), font=fr, fill=(200, 210, 220))
+    d.text((g, 46), "ค่าสมมติทั้งหมด (ไม่ใช่ค่าเกม) · ขาว = ค่าพื้น · เขียว = ได้เพิ่ม · แผงกว้าง %.0f หน่วย (เดิม %.0f) ขอบขวาที่เดิม ขยับขอบซ้ายไปทางซ้าย %.0f หน่วย (J2)" % (lr["panel_w"], lr["k2_w"], lr["moved_left"]), font=fr, fill=(200, 210, 220))
     for i, (im, t) in enumerate(zip((e_img, nimg, limg), ("r4e รอบที่แล้ว", "r4f · PT-6 ค่าเดิม", "r4f · ค่ายาวครบ 8 ช่อง"))):
         X = g + i * (cw + g)
         d.text((X, hd + 4), t, font=fr, fill=(200, 210, 220))
