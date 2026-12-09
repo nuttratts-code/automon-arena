@@ -56,3 +56,4 @@ Owner correction (mid-round): "ทำไมเอาเข้าเกมเล�
 - s339u4h_mock.py (reuses s339u4g_mock; s339u4g sheet labels/subtitle became module vars TAG/LABELS/SUB — r4g sheets re-rendered byte-identical). Measured: 1920 = 252.7 UI, px 1316–1875, right gap 45 px · 1600 = 256.6 UI, px 1101–1582, right gap 18 px. Column 2 per row ends 94.5 (card 99). Black strip at the right of the sheet crops = beyond the screen edge.
 - Covers: only what the original K2 panel covered (battle-info icons right of the book icon) + empty grass at the right; no unit covered. Right edge no longer on the shop-strip line; the two screens' right gaps differ (45 vs 18 px).
 - Still open: 1600 skill line breaks inside "ไม่รวม".
+- Owner (9 Dec): the "ไม่รวม" line-break fix = not now (parked).
