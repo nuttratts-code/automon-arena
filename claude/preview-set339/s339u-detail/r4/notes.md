@@ -70,3 +70,7 @@ Owner correction (mid-round): "ทำไมเอาเข้าเกมเล�
 
 ## r4k (9 Dec, PC) — owner: "เอาเข้าไปเลย มันผ่านแล้ว"
 - Owner saw the OLD panel: editor Play runs scenes/main.tscn (no -s script). Picks H1 s342h game code · I1 real values · J no buy/sell/คำศัพท์. Plan: claude/plan-set339u-r4k.md (not started — chat size).
+- **Done (r4k chat 2):** owner picks B1 ★ tabs tappable (view that Lv; rune numbers only at the unit's own Lv, as web) · C number = innate value, (+n) green = everything added (permanent + runes) · D1 no runes / shop / bench → no rune box, skill box runs to the bottom.
+- s342h/g: new `scripts/ui/detail_panel.gd` (Control; s339u3/u4/u4i drawing, real values, own place K1/K2, F1 HUD buttons under it faded) · `scripts/ui/prep.gd` (backup prep.gd.bak-s339u4k): `_refresh_card` opens dpanel (no card.fill → no buy/sell/คำศัพท์, J), old `card` = open/close flag kept off-screen, `card` hidden → panel closes, taps on the panel keep it open, `_place_card` skipped.
+- Check: tools/card3d_test/s339u4k_check.gd (main.tscn = what editor Play runs) at 1920×1061 — shop SF-1 · bench PL-1 · board WY-2 with 2 runes + perm hp 5 atk 1 → "100 (+5)", "2 (+1)" · ★★ tab · WN-8 Lv2 · no-skill HL-1 · tap away closes, HUD back; no script errors. Sheet s339u4k-1920-sheet6.png · s339u4k-1920-open-closed.png · log s342h/s339u4k_1920.log.
+- Hidden (I1, Godot lacks): per-rune stat line ("HP +20") → names only, one rune colour. Test runes T1/T3 are economy runes (rb all 0) → a stat rune's green number not yet seen on screen.

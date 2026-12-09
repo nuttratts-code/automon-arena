@@ -9,8 +9,8 @@ Where: automon-scratch/s342h/g only (untracked sample). Repo untouched → no ga
 - Real values: base = PREP.card_vals(c, level) + T.unit_of(...cdMs); bonus = ctx["rb"] (board units only; shop/bench = none) + perm; runes worn = app.runes_on(u) (names, " (คู่)" for pair).
 
 ## Steps (tick when done + notes pushed)
-1. [ ] Backup prep.gd → prep.gd.bak-s339u4k. New `scripts/ui/detail_panel.gd` (extends Control): copy the drawing helpers needed from s339u3/s339u4/s339u4i (only those used by `_build_i`), px_s = viewport height / 480. Check: Godot parse OK (script_check / editor console).
-2. [ ] `_stats` with real values: base + bonus from ctx rb/perm ("+n" green only when ≠ 0) · rune box = app.runes_on(u) (box hidden or "ไม่มีรูน" when none / shop / bench — ask owner if unsure) · no FAKE_BONUS / RUNES / LONG in game code.
-3. [ ] prep.gd `_refresh_card()`: fill + show the detail panel instead of the old `card` (keep `card` hidden; every `card.visible = false` also hides the panel); no buy/sell/คำศัพท์ (J). Taps on empty space close it as before. HUD buttons under it hidden (F1).
-4. [ ] Editor Play (MCP game_start, 1920×1061 window) → tap shop PL-1, bench, board unit with runes, WN-8 Lv2, no-skill unit → runtime_screenshot each; compare with r4i sheet; console without errors.
-5. [ ] Notes r4/notes.md r4k + shots → main; Relay line; tell owner which values are hidden (I1).
+1. [x] Backup prep.gd → prep.gd.bak-s339u4k. New `scripts/ui/detail_panel.gd` (extends Control): copy the drawing helpers needed from s339u3/s339u4/s339u4i (only those used by `_build_i`), px_s = viewport height / 480. Check: Godot parse OK (script_check / editor console).
+2. [x] `_stats` with real values: base + bonus from ctx rb/perm ("+n" green only when ≠ 0) · rune box = app.runes_on(u) (box hidden or "ไม่มีรูน" when none / shop / bench — ask owner if unsure) · no FAKE_BONUS / RUNES / LONG in game code.
+3. [x] prep.gd `_refresh_card()`: fill + show the detail panel instead of the old `card` (keep `card` hidden; every `card.visible = false` also hides the panel); no buy/sell/คำศัพท์ (J). Taps on empty space close it as before. HUD buttons under it hidden (F1).
+4. [x] Editor Play (MCP game_start, 1920×1061 window) → tap shop PL-1, bench, board unit with runes, WN-8 Lv2, no-skill unit → runtime_screenshot each; compare with r4i sheet; console without errors.
+5. [x] Notes r4/notes.md r4k + shots → main; Relay line; tell owner which values are hidden (I1).
