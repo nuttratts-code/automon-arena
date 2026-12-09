@@ -44,3 +44,9 @@ Owner correction (mid-round): "ทำไมเอาเข้าเกมเล�
 - **r4f DONE (9 Dec, PC, owner A1 + B1):** panel_rect() now keeps the K2 right edge (x1) and grows LEFT: x0 = x1 − need; width = measured need per screen (B1): 1920 = 380.4 UI (px 943–1784 of 1920, moved left 168.9 UI) · 1600 = 388.2 UI (px 772–1500 of 1600, moved left 175.5 UI). Right margin same as before (~136 px on 1920). Sheets s339u4f-{1920,1600}-sheet.png (r4e | r4f normal | r4f long + zoom ×2) · s339u4f-{1920,1600}-cover-check.png = no-panel shot with old (blue) / new (red) rect.
 - What the wider panel covers (cover-check): the old rect already covered the battle-info icons (scroll 0 · skull 100 % · note); the new left part covers the **3rd board column of the owner's own team** — top-row unit (teal one, its left edge still sticks out ~25 px at x 920) and bottom-row Firasheep with its chips. The panel fill is see-through, so the Firasheep shows faintly behind the skill + rune boxes (mock reflects the probe panel's alpha).
 - Open for the owner: accept covering column 3 / make the fill solid / other placement.
+
+## r4g (9 Dec, PC) — 2 cells per row (owner after r4f)
+- Picks: C1 width = measured need per screen, right edge kept (J2) · D1 order kept (HP·ATK / CD·× / burn·shock / armor·heal) · E1 sheet r4f | r4g normal | r4g long + zoom ×2, 1920 + 1600 + cover-check.
+- s339u4g_mock.py = r4f script with PER = 2 (4 rows). Measured: column 11.5 → 94.5 UI (card bottom 99, fits, font 9 kept) · panel 1920 = 252.7 UI (px 1225–1784, moved left 41.2) · 1600 = 256.6 UI (px 1019–1500, moved left 43.9). Skill text font 8 now wraps to 2 lines (room 55.8).
+- Covers: battle-info icons (as before) + the front half of the column-3 bottom unit (Firasheep head + its 3rd chip); the column-3 top unit is free again.
+- Found (not fixed): at 1600 the skill line breaks inside the word "ไม่รวม" ("(ไม่" | "รวม…") — layout_skill line break in the shared mock helper.
