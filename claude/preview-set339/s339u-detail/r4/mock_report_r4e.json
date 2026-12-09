@@ -1,0 +1,34 @@
+{
+ "1920": {
+  "line1_w": 70.7,
+  "hp_fs": 14,
+  "hp_w": 68.2,
+  "grid_fs": 9,
+  "cell_w": 39.3,
+  "cell_need": 37.2,
+  "col_bottom": 118,
+  "col_w": 82.5,
+  "runes_y": 122,
+  "runes_bottom": 183,
+  "skill_fs": 8,
+  "skill_over": 0,
+  "skill_need": 33,
+  "skill_room": 36.8
+ },
+ "1600": {
+  "line1_w": 70.8,
+  "hp_fs": 14,
+  "hp_w": 68.2,
+  "grid_fs": 9,
+  "cell_w": 39.9,
+  "cell_need": 39.2,
+  "col_bottom": 118,
+  "col_w": 83.7,
+  "runes_y": 122,
+  "runes_bottom": 183,
+  "skill_fs": 8,
+  "skill_over": 0,
+  "skill_need": 33,
+  "skill_room": 36.8
+ }
+}
