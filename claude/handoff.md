@@ -2,6 +2,7 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 339 · 339u-detail r4c (PIL mock, outside only) · files/areas: claude/preview-set339/s339u-detail/r4/
 - **339u-detail r4b (9 Dec, PC · OPEN · MOCK only · no gate/publish · values same):** PIL sheets V1/V2/V3 done (r4/s339u4b-*-sheet.png; V2/V3 long skills → font 5). Owner new order (not started, chat 234k): remove buy/sell button, footer (แตะพื้นที่ว่าง · คำศัพท์) and row line; add a cooldown chip on the card → **Next r4c:** ask unsure points, then PIL mock (s339u4_mock.py). Notes r4/notes.md.
 - **Set 339 OPEN (4 Dec, PC · WIP claude/r38-port-325 f388ceff · worktree automon-scratch/r38port · no gate/publish · values unchanged):** whole gui327 shop look → r38port, steps 1–7 done (339d–339k). **Next:** sample rounds in s342h/g (newest = 339p line) → ask owner to carry into r38port → step 8 look round → step 9 merge (round-box mocks dropped 339l r2). Full rounds: archive/relay/relay-2026-12-07-s342.md.
 - Sets 326–338 (shop sample loop: card frames, chips, part scenes, plate recipe; 338 master frames → plan-set339) → archive/relay/relay-2026-12-03-shop.md · recipe claude/preview-set337/notes.md.
