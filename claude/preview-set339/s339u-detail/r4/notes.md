@@ -64,3 +64,9 @@ Owner correction (mid-round): "ทำไมเอาเข้าเกมเล�
 - Measured: panel 1920 = 254.7 UI, px 1316–1879, right gap 41 px · 1600 = 258.6 UI, px 1101–1586, right gap 14 px → Godot 2 UI wider than the mock (Godot font measures the long cell ~1 UI wider: 60.9 vs 59.8 at 1920). Column 11.5 → 94.5 (card 99) on every unit; skill font 8 everywhere (PT-6 need 33, WN-8 Lv2 need 46 of 55.8).
 - Looks the same as the mock side by side (plates, chips, stars, runes, frame). PL-1 and HL-1 have no skill label → "ไม่มีสกิล". 1600: the "(ไม่ | รวม" break shows in Godot too (parked).
 - Files: s339u4i-{1920,1600}-sheet.png (row 1 PT-6 mock | game, long mock | game · row 2 PL-1 shop, WY-2 owned, WN-8 Lv2, no skill HL-1) · s339u4i_compare.py · mock_report_r4i_{1920,1600}.json.
+
+## r4j (9 Dec 14:31, PC, unrecorded chat — found by r4k) — live mode
+- s339u4i_panel.gd arg 3 = "live": the real s342h game window stays open; tap a shop / bench / board card → the r4i panel opens for that unit (game card moved off-screen), tap elsewhere closes. Fake bonus/runes. Backup before it: automon-scratch/bak339u4j_s339u4i_panel.gd. Log s342h/out_s339u4j_live.log.
+
+## r4k (9 Dec, PC) — owner: "เอาเข้าไปเลย มันผ่านแล้ว"
+- Owner saw the OLD panel: editor Play runs scenes/main.tscn (no -s script). Picks H1 s342h game code · I1 real values · J no buy/sell/คำศัพท์. Plan: claude/plan-set339u-r4k.md (not started — chat size).
