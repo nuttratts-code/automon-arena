@@ -2,6 +2,7 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 339u-detail r4l · detail panel fix + look (sample s342h/g only: detail_panel.gd, prep.gd, tools/card3d_test) · PC 9 Dec
 - **339u-detail r4k (9 Dec, PC · OPEN · SAMPLE s342h/g only · no gate/publish · values same):** r4i panel = tap panel of s342h (detail_panel.gd + prep.gd, bak-s339u4k). Owner bug: empty bench → panel runs to the screen bottom (bench_hand hides empty slots → bench_t 1e9). Owner F1: bottom = bench row top even when empty. **Next: claude/plan-set339u-r4k.md step 6.** Notes r4/notes.md r4k.
 - **Set 339 OPEN (4 Dec, PC · WIP claude/r38-port-325 f388ceff · worktree automon-scratch/r38port · no gate/publish · values unchanged):** whole gui327 shop look → r38port, steps 1–7 done (339d–339k). **Next:** sample rounds in s342h/g (newest = 339p line) → ask owner to carry into r38port → step 8 look round → step 9 merge (round-box mocks dropped 339l r2). Full rounds: archive/relay/relay-2026-12-07-s342.md.
 - Sets 326–338 (shop sample loop: card frames, chips, part scenes, plate recipe; 338 master frames → plan-set339) → archive/relay/relay-2026-12-03-shop.md · recipe claude/preview-set337/notes.md.
