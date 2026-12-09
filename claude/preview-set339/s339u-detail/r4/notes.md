@@ -227,3 +227,7 @@ Owner correction (mid-round): "ทำไมเอาเข้าเกมเล�
 - gdscript.md V1.6 (owner A2): §5 line "static non-whole-unit offsets need the holder too".
 - Next: owner looks at the sheets (OK / changes) · owner pick on the x-scale finding.
 - **Owner (10 Dec): sheets ผ่าน** (mock | real OK at 1920 + 1600). B1 (fix the `_snap` x scale now in s342h/g, every _snap user may move ≤ 1 px → re-shoot + sheet) / B2 (note it, fix at the port) not answered — chat 304k ≥ 200k → close-out. Next chat: ask B1/B2 first.
+
+### r4r cont. 4 (10 Dec, PC, new chat) — owner **B2**: the `_snap` x-scale finding is noted, fixed at the port (C scope question skipped → ask it at the port)
+- **Port note:** detail_panel.gd turns panel-local UI x into screen px with `px_s` (= root.size.y / 480, the Y scale), but the final transform scales X by root.size.x / UI width (1920: 2.211982 vs 2.210417 · 1600: 1.873536 vs 1.875) → whole-px x spots drift up to ~1 px on the panel's (right) side. x users of px_s: `_snap()` (→ `_tex` icons / stars / badge, tribe icon + name x in `_tribe_line`) · J2 divider `cx := roundf(o.x + (x0 + TRIBE_GAP / 2.0) * px_s - 0.5)` + its width `Vector2(1.0, n) / px_s` · the other divider `cx := roundf(o.x + (x0 + gap / 2.0) * px_s - 0.5)` + `r.size`. Fix at the port: x scale from the final transform (e.g. `get_viewport_transform().x.x`), y keeps px_s; ask the owner first C1 (every x spot, dividers too — Claude's pick) / C2 (`_snap` only); every moved spot ≤ 1 px → re-shoot + before|after at 1920 + 1600.
+- Next: owner names the next sample round.
