@@ -29,5 +29,5 @@ A1 sample group 1+2 · B1 gear top-right, "⋯" removed · C1 "give up run" (one
 - r3/s347r3_key.py = r2 key + one family scale (skull 76 px): cloche HUD texture 87×59 (shorter than the skull 81×80 — kept as GPT sized it; scaling it to full height would make it ~130 px wide). Zoom 4×: no pink fringe.
 - Shots: s342h/g tools/s347/s347r2_shot.gd with icon dir r3/gpt/gptN → r2 mock with S347_GEAR → r3/s347r3-1-icons-gpt{1,2}.png · compare r3/s347r3-2-icons-compare.png (r2 ปิ่นโต / cloche 1 / cloche 2).
 - A3 done: recipe in claude/workflow/chatgpt.md "Icon sets".
-- **Waiting:** owner pick cloche 1 / 2 (or a size change). Then r3b How to play (rules + hotkey list + icon legend) in the next chat.
+- **Owner G1 (chat 3):** cloche attempt 1, size as is → final family = r3/gpt/gpt1 (rune.png = cloche, enemy · legend · gear.png). Port notes r2 still apply (rune.png becomes the cloche, not the ปิ่นโต). Next: r3b How to play (rules + hotkey list + icon legend) in the next chat.
 - Then r3 How to play (rules + hotkey list + icon legend).
