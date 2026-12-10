@@ -236,3 +236,4 @@ Owner correction (mid-round): "ทำไมเอาเข้าเกมเล�
 - Sheet r4r/s339u4r4-drop-cut-sheet.png (r4r/s339u4r4_drop_sheet.py): cut off | cut on | diff ×4, 1920 + 1600, hover + pick, + bench row.
 - **Port note:** carry card3d.gd drop clip + shop_card3d.gd plate/_line_row + prep.gd s3.plate; PLATE_LINE_ROWS follows the shop border picture (new border art → re-measure).
 - Next: owner looks at the sheet (OK / changes).
+- **cont. 5 (10 Dec, new chat): owner OK** on the sheet (picked "A1 ชีต OK") → the drop cut at the shop gold line stays as built in s342h/g; carry at the port per the port note above. Next: owner's next order.
