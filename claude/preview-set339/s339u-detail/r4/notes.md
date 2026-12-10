@@ -248,4 +248,4 @@ Owner correction (mid-round): "ทำไมเอาเข้าเกมเล�
   - Live check r4r/s339u4r5c_live.gd (log s342h/s339u4r5c_live.log): RigWarm gone after 0.5 s; 6 taps (bolt, spirit ×2, fiend ×2, steel) → live 1, amount = TRIBE_LIVE strength, crops 0.4 s apart differ 7–13 k px (bolt 163 px: bolt events are rare, freq 0.25) → r4r/s339u4r5c-live-pairs.png. Owner checks in the open editor (F2, no sheet).
   - Port note: carry live_hold + the warm-up with the panel.
 - Next: owner tries it in the editor (OK / changes).
-
+- **Owner OK 5c (10 Dec): "ผ่าน"** — live panel background stays (port note above). Next: owner's next order.
