@@ -1,0 +1,80 @@
+--- card3d/card3d.gd.bak-s339u4r5c	2026-12-10 12:21:33.829415000 +0700
++++ card3d/card3d.gd	2026-12-10 12:21:48.854225500 +0700
+@@ -122,6 +122,8 @@
+ var hover := 0.0
+ var drive := false # s342r ② (owner A1): drag_card.gd holds this card up and sets the tilt itself (drive_tilt), the pointer spot is ignored
+ var drive_tilt := Vector2.ZERO
++var live_hold := 0.0 # s339u-detail r4r 5c (owner E1 D1): 1 = the tribe background lives as on a hovered card, no tilt (detail-panel card)
++var _live := 0.0
+ var allow := true # s342j B1: shop_card3d.gd says whether this card may react (a popup over the shop = false)
+ var _hm := 0.0 # s342j: 2x picture share; 1 while lifted/tilted, eases to 0 only once the card is down and flat
+ static var all_lo := true ## s342l TEST (owner M2): the whole card reads the 1x picture; key Y toggles (off = J1 chips only)
+@@ -565,7 +567,7 @@
+ 	_deal_t = _st + delay
+ 
+ func settled() -> bool:
+-	return (_st - _deal_t) > DEAL_T and _sway <= 0.0 and not _sway_on and _glow <= 0.0 and _glow_kind == 0 and hover <= 0.0 and ((_pk <= 0.0 and not pick_on) or (_pk >= 1.0 and pick_on)) and tilt.length() < 0.0005 and _hm <= 0.0 and (not _fire or rig == null or hover <= 0.0)
++	return (_st - _deal_t) > DEAL_T and _sway <= 0.0 and not _sway_on and _glow <= 0.0 and _glow_kind == 0 and hover <= 0.0 and ((_pk <= 0.0 and not pick_on) or (_pk >= 1.0 and pick_on)) and tilt.length() < 0.0005 and _hm <= 0.0 and (not _fire or rig == null or (hover <= 0.0 and _live <= 0.0))
+ 
+ func _input(e: InputEvent) -> void:
+ 	if e is InputEventScreenTouch:
+@@ -770,6 +772,7 @@
+ 			(pic.material as ShaderMaterial).set_shader_parameter("shift", Vector2(-d.x if bool(pic.get("flip_h")) else d.x, d.y))
+ 			(pic.material as ShaderMaterial).set_shader_parameter("soft", tn)
+ 	_place_layers()
++	_live = move_toward(_live, live_hold, dt / lift_in_s) # 5c: eases in like a hover lift
+ 	if _fire and rig != null:
+-		rig.amount = hover * live_strength
++		rig.amount = maxf(hover, _live) * live_strength
+ 		rig.set("freq", live_freq)
+--- detail_panel.gd.bak-s339u4r5c	2026-12-10 12:21:33.905888400 +0700
++++ detail_panel.gd	2026-12-10 12:21:59.104992100 +0700
+@@ -71,6 +71,32 @@
+ 	name = "DetailPanel"
+ 	visible = false
+ 	mouse_filter = Control.MOUSE_FILTER_STOP
++	_warm.call_deferred()
++
++# r4r 5c (owner A1): the panel card's tribe rigs run live (5c) → draw each rig live once at shop entry in a hidden
++# SubViewport, so its shaders (flame / ore / bolt / wind / spirit / fiend smoke + mist + additive sparks) are compiled
++# before the first tap; freed after a few frames. Pictures are already cached by shop_card3d._ready (s342n).
++func _warm() -> void:
++	var sv := SubViewport.new()
++	sv.name = "RigWarm"
++	sv.size = Vector2i(96, 128)
++	sv.transparent_bg = true
++	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
++	add_child(sv)
++	for s in ["fire", "ore", "bolt", "wind", "spirit", "fiend"]:
++		var b := NineFrame.new()
++		b.size = Vector2(96, 128)
++		sv.add_child(b)
++		var r: Control = load("res://scripts/ui/card3d/%s_rig.gd" % s).new()
++		r.set("body", b)
++		b.add_child(r)
++		if r.get("base_tex") != null: b.texture = r.get("base_tex")
++		r.set("amount", 1.0)
++	for i in 4:
++		await get_tree().process_frame
++	if is_instance_valid(sv) and sv.get_parent() == self:   # _build / close may have freed it already
++		remove_child(sv)
++		sv.queue_free()
+ 
+ # ---------- open / close ----------
+ var _key := ""
+@@ -405,6 +431,7 @@
+ 	c3.set("_sway_on", true)   # up-star sway (6°) always
+ 	c3.set("_glow_kind", 0)    # sway only, no glowing edge
+ 	c3.set("allow", false)     # B1: no lift / tilt under the mouse
++	c3.set("live_hold", 1.0)   # r4r 5c (owner E1 D1): tribe background + rig live as on the hovered shop card
+ 	c3.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	c3.match_card(cd)
+ 	c3.set_live(true)
+@@ -432,6 +459,7 @@
+ 	c3.set("_sway_on", true)
+ 	c3.set("_glow_kind", 0)
+ 	c3.set("allow", false)
++	c3.set("live_hold", 1.0)   # r4r 5c
+ 	c3.match_card(cd)
+ 	c3.set_live(true)
+ 	return hold
