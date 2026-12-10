@@ -13,7 +13,7 @@ Publishing is a stop point (rule A1): tell the user what will be published befor
 1. **Who:** `Artifact read` each Links URL in claude/handoff.md (Artifact list does not show shared artifacts — never conclude "no access" from a list).
    - Header "writer" → this chat publishes.
    - "not found"/not writer → do not publish. Relay: `publish pending`. Give the user the paste-message from relay.md "Publish workflow" (for the old chat opened from the Balance Room page). Skip to step 6.
-   - runlog viewer belongs to the 2nd account; game/balance room/check to the main account.
+   - game/balance room/check belong to the main account; the 2nd account is an invited Editor (writer) of all three since set 345b, so both accounts publish them. The runlog viewer is the 2nd account's private page: the main account cannot open it (owner B1, set 345b: leave).
 2. **Latest main:** `git fetch origin` → `git checkout main && git pull` (or a clean worktree of origin/main; remove it after the publish — worktree cleanup (chat-start step 4)). Read incoming commits: another chat's work → tell the user.
 3. **Gate (HARD RULE 3):** `cd src && node tools/bootstrap.mjs setup` (skip if it passed on these exact files) → `node tools/bootstrap.mjs gate` → GATE: PASS on this exact commit. FAIL / cannot run → do not publish, tell the user.
 4. **CI (set 153 G1):** newest GitHub Actions run on main for a commit that changed code is green and no code changed after it (cloud: GitHub MCP actions_list · PC: skill ci-check, gh first; docs-only commits have no run).

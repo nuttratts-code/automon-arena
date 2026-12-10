@@ -19,7 +19,7 @@ Scope: tools/asset-hub (app.js, server.mjs, check.js, hub_add.py, sketch_prep.py
 | F4 | app.js propAccept / applyMoves | a step proposal can still be accepted while the piece tab shows → paints into the piece, not the picture |
 | F6 | app.js applyMoves | accepted step pixels go into the chosen layer even when it is hidden → they vanish on save |
 
-## Owner picks (the fix changes what the owner sees)
+## Owner picks (the fix changes what the owner sees) — DECIDED 10 Dec (set 339u-detail 5c chat): **A1 · B1 · C1 · D1** (all recommended); code set still to do = these 4 + F1–F4, F6 above (tools/asset-hub, merge-code gate + a browser check on a hub test copy with pictures)
 - **A — F5 step 1 drops small black details:** every line-slider stop removes eye dots / nostrils that were black in the ★ (verified with node; set 312 `lines(★)` kept them). A1 always keep the ★'s black pixels, drop only colour-border bits (recommended) · A2 add a "black lines only" stop at the left of the slider · A3 keep as is.
 - **B — F8 messages hidden behind the pixel editor:** toast + save flash sit under the dialog/backdrop → errors (no corners for AA, GPT without ★, upload failed) show nothing. B1 show messages inside the open editor (recommended) · B2 keep.
 - **C — F11 grey view hides marker colours:** ขาวดำ turns the cyan (auto fix) / orange (no auto fix) / yellow (focus) marks into near-equal greys. C1 draw the marks above the grey filter (recommended) · C2 tell them apart by shape/dash · C3 keep.
