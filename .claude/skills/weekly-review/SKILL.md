@@ -17,6 +17,7 @@ Put this first in the report (≤ 15 lines). Numbers are estimates from git — 
 2. **Numbers, this week vs last week** (`git log --since/--until` on origin/main):
    - rework ≈ commits whose subject says fix / follow-up / undo / redo / revert / again / wrong ÷ all commits;
    - landed ≈ commits touching godot/ src/ tools/ ÷ all commits (the rest = docs, samples, art);
+   - chats on the PC (set 344 A2): `python .claude/skills/weekly-review/chat_sizes.py` → chats, peak buckets, > 200k / > 250k, median calls, fixed load (first call), context read — this week vs last week (PC only; cloud = "not shown");
    - open decisions: every `open` row in claude/reviews.md + handoff "Open decisions" with its age; > 7 days → list it for the owner.
 3. **Did last week's fixes work?** For each item of the previous weekly review: did the same mistake happen again this week (evidence or "not shown")? A repeat = text is not enough → propose a skill step, merge-code check or hook (§3b rule "missed twice").
 4. **One experiment:** end the report with ONE recommended change for next week (the item with the biggest effect), and name how next week's part 0 will tell if it worked. Other items stay A/B as usual, but say which one is the experiment.
@@ -92,7 +93,7 @@ Evidence = git + Relay archives only (say "not shown ≠ unused"). Steps:
 
 ## 8. Round 3 (always after round 2, owner set 249) — token cost vs result (set 220; owner: "จุดไหนใช้เปลืองและไม่คุ้มกับงานที่ออกมาที่สุด")
 Claude cannot see token counts → rank by file bytes + counts, label them estimates. Table columns: where · size/count · what came out (landed on main? decided? parked?) · verdict. Check each time:
-- **Fixed load per chat:** CLAUDE.md bytes · Relay hook output · all skill descriptions · handoff.md.
+- **Fixed load per chat** (median first call from `chat_sizes.py`, set 344 A2): CLAUDE.md bytes · Relay hook output · all skill descriptions · handoff.md.
 - **Subagent work:** anything that starts subagents (each re-reads CLAUDE.md + sources). The brainstorm skill was deleted for this (set 220 A, owner order) — ideas are answered in the chat now.
 - **Loops:** sample/look rounds per set (rounds, chats, screenshots read as images) vs what reached main.
 - **Rewrites:** files regenerated often (instructions.md → only at the weekly review, set 220 D1).
