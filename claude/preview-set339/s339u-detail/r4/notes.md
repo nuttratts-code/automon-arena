@@ -241,3 +241,4 @@ Owner correction (mid-round): "ทำไมเอาเข้าเกมเล�
 - Edit (backups *.gd.bak-s339u4r5; diff r4r/s339u4r5_hold.diff): shop_card3d.gd `held = vp.gui_is_dragging()` → no card gets `want` (force_sell keeps the shot-only row skip) · bench_hand.gd `_top_keep` = the top card at pick-up stays on top while held · round_box.gd `over` false while dragging. Check: --check-only parse of the 3 scripts, 0 errors; no scripted drag test — owner tries it in the opened editor (F5).
 - **Port note:** carry the 3 edits (rule = while a drag is held, hover reactions are off everywhere; drop-target signs stay).
 - Next: owner tries it live (OK / changes).
+- **Owner OK 5b (10 Dec): "ผ่าน"** — held-drag fix stays (port note above). Owner asked: would a 3D background on the detail-panel card bring the stutter back? Answer: not if built once in the kept holder (_keep) + shaders warmed up before the first tap; cost to re-measure with the r4r twitch/split probes.
