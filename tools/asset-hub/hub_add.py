@@ -113,11 +113,12 @@ def main():
             'licence': hub['settings'].get('licences', ['AI placeholder - UNVERIFIED'])[0],
             'promptId': prompts[-1]['id'] if prompts else None,
             'meta': {'cols': cols, 'rows': rows, 'fw': fw, 'fh': fh, 'n': cols * rows, 'ms': o.ms}, **({'flip': True} if o.flip else {})})
-    old = it.get('shadow') or {}
+    skey = 'shadow3' if o.form == 3 else 'shadow'  # set 317: form 3 keeps its own shadow since set 267 (was always written to the form-1 key)
+    old = it.get(skey) or {}
     f1 = img.crop((0, 0, fw, fh))
     kept = keep_feet(it, old, f1)
     feet = kept or guess_feet(f1)
-    it['shadow'] = {'feet': feet, 'oval': {**DEFAULT['oval'], **(old.get('oval') or {}), 'on': False},  # under-feet oval always off (owner rule)
+    it[skey] = {'feet': feet, 'oval': {**DEFAULT['oval'], **(old.get('oval') or {}), 'on': False},  # under-feet oval always off (owner rule)
                     'cast': {**DEFAULT['cast'], **(old.get('cast') or {})}, 'size': [fw, fh], 'round': rid,
                     **({'face': old['face']} if old.get('face') else {})}  # set 248: cast offsets already in the facing-right view
     how = f"kept from {old.get('round')}" if kept else 'guessed'
@@ -126,7 +127,7 @@ def main():
     with open(tmp, 'w', encoding='utf-8', newline='\n') as f:
         f.write(json.dumps(hub, ensure_ascii=False, indent=1) + '\n')
     os.replace(tmp, HUB)
-    print(f'hub: {o.item} + frames round {rid} ({cols * rows} × {fw}x{fh}, {o.ms} ms) · shadow feet {feet} ({how}) on it · rev {hub["rev"]}')
+    print(f'hub: {o.item} + frames round {rid} ({cols * rows} × {fw}x{fh}, {o.ms} ms) · {skey} feet {feet} ({how}) on it · rev {hub["rev"]}')
 
 
 if __name__ == '__main__':

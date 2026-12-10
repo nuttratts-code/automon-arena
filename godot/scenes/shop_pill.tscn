@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/nine_frame.gd" id="1_nine"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/pill_fr_hp_mute.png" id="2_pill"]
+
+[node name="Pill" type="Control"]
+custom_minimum_size = Vector2(26, 13)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 26.0
+offset_bottom = 13.0
+mouse_filter = 2
+
+[node name="Frame" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_nine")
+texture = ExtResource("2_pill")
+mode = 1
+end_frac = 0.42
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_offset = Vector2(0.3, 1.5)
+shadow_grow = 0.4
+
+[node name="Num" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.31
+offset_bottom = 0.31
+theme_type_variation = &"PillNum"
+text = "10"
+horizontal_alignment = 1
+vertical_alignment = 1

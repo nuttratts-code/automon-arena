@@ -1,0 +1,14 @@
+Do not run any commands or read files. Use your image generation tool.
+
+Context: our own original creature auto-battler game, empty shop-card frame art, cut out and used directly in the engine. This is a 2x-size master that we will downscale by half.
+
+You get, per card: a GEOMETRY template (1536x1024, one card 920x800 at left 308 top 112, rim exactly 16 px, 45-degree 60 px cuts ONLY top-left and bottom-right, bottom band 112 px under a straight 16 px separator line, flat pure green #00FF00 picture area and background) and a LOOK reference (the bevelled metal material we picked, shown at the same scale).
+
+Card 1 (mute): image 1 = geometry, image 2 = look.
+Card 2 (unc): image 3 = geometry, image 4 = look.
+Make 2 separate image(s), one per card, in the same order.
+Task for each card: paint the LOOK material on the GEOMETRY exactly.
+- Rim stays 16 px at this size. Fit the bevel inside it: bright highlight on the outer top/left, mid tone, darker on bottom/right and a thin dark inner line. Outer edge exactly on the template outer edge, inner edge exactly on the template inner edge. Do not grow outward or inward.
+- Separator line 16 px with the same bevel. Band: the template's dark-left to light-right gradient in the rarity colour, add a soft glossy sheen like the look reference.
+- Picture area and background flat pure #00FF00. No drop shadow, glow, sparkles, gems, text, icons, coins.
+Output each card as its own 1536x1024 image, card at the same place as its template.

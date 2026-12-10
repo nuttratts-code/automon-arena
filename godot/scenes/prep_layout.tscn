@@ -1,174 +1,392 @@
 [gd_scene format=3 uid="uid://7e66re0tc0k"]
 
-[ext_resource type="Script" uid="uid://cd42a177odfy0" path="res://scripts/ui/shape.gd" id="1_npxyy"]
+[ext_resource type="Theme" path="res://data/ui_shop/shop_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/nine_frame.gd" id="2_nine"]
+[ext_resource type="Script" path="res://scripts/ui/fight_swords.gd" id="3_swords"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/plate.png" id="4_plate"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/btn_reroll.png" id="5_reroll"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/btn_lock.png" id="6_lock"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/bench_tray.png" id="7_tray"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/bench_socket.png" id="8_socket"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/fight_btn.png" id="9_fight"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/coin.png" id="10_coin"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/icon_reroll.png" id="11_ireroll"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/icon_lock_open.png" id="12_ilock"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/icon_trophy.png" id="13_trophy"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/icon_heart.png" id="14_heart"]
 
-[node name="Layout" type="Control" unique_id=1664046534]
+[node name="Layout" type="Control"]
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("1_theme")
 
-[node name="Top" type="Control" parent="." unique_id=1793538338]
-anchors_preset = 0
+[node name="Top" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 10
 anchor_right = 1.0
 offset_left = 16.0
 offset_top = 12.0
 offset_right = -16.0
 offset_bottom = 81.0
+grow_horizontal = 2
 mouse_filter = 2
 
-[node name="HudTitle" type="Label" parent="Top" unique_id=698467804]
+[node name="OddsTag" type="Control" parent="Top"]
 layout_mode = 1
-offset_right = 170.0
-offset_bottom = 40.0
-theme_override_font_sizes/font_size = 14
-vertical_alignment = 1
-clip_text = true
-text_overrun_behavior = 3
-metadata/ink = "ink"
-metadata/font = "display"
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.22
+offset_top = 94.01
+offset_right = -171.38
+offset_bottom = 126.01
+script = ExtResource("2_nine")
+texture = ExtResource("4_plate")
+margin_px = 80.0
+corner_scale = 0.08
+grow_left = 4.93
+grow_top = 8.0
+grow_right = 2.72
+grow_bottom = -9.3
+tint = Color(1, 1, 1, 0.97)
 
-[node name="ChipHearts" type="PanelContainer" parent="Top" unique_id=666061231]
+[node name="ShopPlate" type="Control" parent="Top"]
 layout_mode = 1
-offset_left = 178.0
-offset_top = 2.0
-offset_right = 248.0
-offset_bottom = 38.0
-metadata/sty = "chip:heart-bg"
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -364.29
+offset_top = 3.0
+offset_right = 370.21
+offset_bottom = 99.0
+script = ExtResource("2_nine")
+texture = ExtResource("4_plate")
+margin_px = 80.0
+corner_scale = 0.26
+grow_left = 9.08
+grow_top = 5.2
+grow_right = 2.87
+grow_bottom = 5.0
+tint = Color(1, 1, 1, 0.9)
 
-[node name="Row" type="HBoxContainer" parent="Top/ChipHearts" unique_id=1383018169]
-layout_mode = 2
-theme_override_constants/separation = 6
+[node name="Gut" type="ColorRect" parent="Top"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -155.99
+offset_top = 8.94
+offset_right = -154.99
+offset_bottom = 92.33
+mouse_filter = 2
+color = Color(0.788, 0.643, 0.361, 0.5)
 
-[node name="Icon" type="TextureRect" parent="Top/ChipHearts/Row" unique_id=689102719]
-texture_filter = 1
-custom_minimum_size = Vector2(20, 20)
+[node name="ChipGold" type="HBoxContainer" parent="Top"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -356.59
+offset_top = 2.85
+offset_right = -170.39
+offset_bottom = 28.85
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="Top/ChipGold"]
+custom_minimum_size = Vector2(16, 14)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_coin")
 expand_mode = 1
 stretch_mode = 5
-metadata/art = "ui/heart"
 
-[node name="Value" type="Label" parent="Top/ChipHearts/Row" unique_id=2027279629]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "0"
-metadata/ink = "heart-ink"
-metadata/font = "display"
-
-[node name="ChipGold" type="PanelContainer" parent="Top" unique_id=272530056]
-layout_mode = 1
-offset_left = 256.0
-offset_top = 2.0
-offset_right = 384.0
-offset_bottom = 38.0
-metadata/sty = "chip:gold-bg"
-
-[node name="Row" type="HBoxContainer" parent="Top/ChipGold" unique_id=1915739120]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Icon" type="TextureRect" parent="Top/ChipGold/Row" unique_id=1165402481]
-texture_filter = 1
-custom_minimum_size = Vector2(20, 20)
+[node name="Value" type="Label" parent="Top/ChipGold"]
 layout_mode = 2
 size_flags_vertical = 4
+theme_type_variation = &"ShopGold"
+text = "0"
+vertical_alignment = 1
+
+[node name="Gap" type="Control" parent="Top/ChipGold"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="NextGold" type="Label" parent="Top/ChipGold"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"ShopNext"
+vertical_alignment = 1
+
+[node name="Reroll" type="Button" parent="Top"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -364.29
+offset_top = 24.35
+offset_right = -162.48
+offset_bottom = 62.75
+tooltip_text = "สุ่มใหม่"
+focus_mode = 0
+
+[node name="Frame" type="Control" parent="Top/Reroll"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("2_nine")
+texture = ExtResource("5_reroll")
+mode = 2
+hover_gain = 1.12
+
+[node name="Row" type="HBoxContainer" parent="Top/Reroll"]
+layout_mode = 1
+anchor_right = 0.62
+anchor_bottom = 1.0
+offset_left = 9.2
+offset_right = -2.8
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Top/Reroll/Row"]
+layout_mode = 2
+theme_type_variation = &"RerollName"
+text = "สุ่มใหม่"
+vertical_alignment = 1
+
+[node name="Gap" type="Control" parent="Top/Reroll/Row"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Coin" type="TextureRect" parent="Top/Reroll/Row"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_coin")
 expand_mode = 1
 stretch_mode = 5
-metadata/art = "ui/gold"
 
-[node name="Value" type="Label" parent="Top/ChipGold/Row" unique_id=146357456]
+[node name="RerollCost" type="Label" parent="Top/Reroll/Row"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "0"
-metadata/ink = "gold-ink"
+theme_type_variation = &"RerollCost"
+text = "1"
+vertical_alignment = 1
+
+[node name="RerollIcon" type="TextureRect" parent="Top/Reroll"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -34.8
+offset_top = 4.0
+offset_right = -4.8
+offset_bottom = 34.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("11_ireroll")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Lock" type="Button" parent="Top"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -364.29
+offset_top = 65.46
+offset_right = -162.48
+offset_bottom = 94.56
+tooltip_text = "ล็อก"
+focus_mode = 0
+
+[node name="Frame" type="Control" parent="Top/Lock"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("2_nine")
+texture = ExtResource("6_lock")
+mode = 2
+hover_gain = 1.12
+
+[node name="LockText" type="Label" parent="Top/Lock"]
+layout_mode = 1
+anchor_right = 0.62
+anchor_bottom = 1.0
+offset_left = 9.2
+offset_right = -2.8
+theme_type_variation = &"ShopTitle"
+text = "ล็อก"
+vertical_alignment = 1
+
+[node name="LockIcon" type="TextureRect" parent="Top/Lock"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -25.3
+offset_top = 4.55
+offset_right = -10.3
+offset_bottom = 24.55
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("12_ilock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Dock" type="PanelContainer" parent="Top"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -153.79
+offset_top = 3.0
+offset_right = 370.21
+offset_bottom = 99.0
+
+[node name="Shop" type="HBoxContainer" parent="Top/Dock"]
+layout_mode = 2
+theme_override_constants/separation = -4
+alignment = 1
+
+[node name="SellHint" type="PanelContainer" parent="Top/Dock"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+metadata/sty = "sell_hint"
+
+[node name="SellText" type="Label" parent="Top/Dock/SellHint"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/ink = "bad"
 metadata/font = "display"
 
-[node name="NextGold" type="Label" parent="Top/ChipGold/Row" unique_id=1591306872]
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-vertical_alignment = 1
-metadata/ink = "gold-ink"
+[node name="ShopOdds" type="Button" parent="Top"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.22
+offset_top = 94.01
+offset_right = -171.38
+offset_bottom = 126.01
+tooltip_text = "โอกาสเจอ:"
+focus_mode = 0
+flat = true
 
-[node name="HudButtons" type="HBoxContainer" parent="Top" unique_id=1303493436]
+[node name="OddsRow" type="HBoxContainer" parent="Top/ShopOdds"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="OddsLv" type="Label" parent="Top/ShopOdds/OddsRow"]
+layout_mode = 2
+theme_type_variation = &"OddsLv"
+text = "Lv.1"
+vertical_alignment = 1
+
+[node name="OddsDiv" type="ColorRect" parent="Top/ShopOdds/OddsRow"]
+custom_minimum_size = Vector2(1, 9)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.788, 0.643, 0.361, 1)
+
+[node name="HudButtons" type="HBoxContainer" parent="Top"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -360.0
-offset_top = 2.0
-offset_bottom = 38.0
+offset_top = 134.0
+offset_right = -88.0
+offset_bottom = 172.0
 grow_horizontal = 0
 theme_override_constants/separation = 8
 alignment = 2
 
-[node name="HiBar" type="Button" parent="Top/HudButtons" unique_id=667684846]
+[node name="HiBar" type="Button" parent="Top/HudButtons"]
 visible = false
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 metadata/sty = "glass_btn"
 
-[node name="RuneBtn" type="Button" parent="Top/HudButtons" unique_id=442294253]
+[node name="RuneBtn" type="Button" parent="Top/HudButtons"]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-metadata/sty = "glass_btn"
 
-[node name="ReplayBtn" type="Button" parent="Top/HudButtons" unique_id=970964790]
+[node name="ReplayBtn" type="Button" parent="Top/HudButtons"]
 visible = false
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-metadata/sty = "glass_btn"
 
-[node name="DiffBtn" type="Button" parent="Top/HudButtons" unique_id=2113624084]
+[node name="DiffBtn" type="Button" parent="Top/HudButtons"]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-metadata/sty = "glass_btn"
 
-[node name="LegendBtn" type="Button" parent="Top/HudButtons" unique_id=1945845834]
+[node name="LegendBtn" type="Button" parent="Top/HudButtons"]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 text = "?"
-metadata/sty = "glass_btn"
 
-[node name="MenuBtn" type="Button" parent="Top/HudButtons" unique_id=477605560]
+[node name="MenuBtn" type="Button" parent="Top/HudButtons"]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 text = "⋯"
-metadata/sty = "glass_btn"
 
-[node name="MsgBar" type="PanelContainer" parent="Top" unique_id=1485444233]
+[node name="MsgBar" type="PanelContainer" parent="Top"]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 45.0
-offset_bottom = 69.0
+offset_top = 124.0
+offset_bottom = 148.0
+grow_horizontal = 2
 
-[node name="Msg" type="Label" parent="Top/MsgBar" unique_id=1519009729]
+[node name="Msg" type="Label" parent="Top/MsgBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 clip_text = true
 text_overrun_behavior = 3
 metadata/ink = "ink"
 
-[node name="Field" type="Control" parent="." unique_id=37819984]
-anchors_preset = 0
+[node name="Field" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
 offset_top = 48.0
 offset_right = -16.0
 offset_bottom = -152.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="Board" type="Control" parent="Field" unique_id=1892763011]
-anchors_preset = 0
+[node name="Board" type="Control" parent="Field"]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="ColBack" type="Label" parent="Field/Board" unique_id=2005968089]
+[node name="ColBack" type="Label" parent="Field/Board"]
 visible = false
 layout_mode = 0
 theme_override_font_sizes/font_size = 13
@@ -178,7 +396,7 @@ metadata/ink = "ink"
 metadata/font = "body_b"
 metadata/sty = "floor_label"
 
-[node name="ColMid" type="Label" parent="Field/Board" unique_id=111674171]
+[node name="ColMid" type="Label" parent="Field/Board"]
 visible = false
 layout_mode = 0
 theme_override_font_sizes/font_size = 13
@@ -188,7 +406,7 @@ metadata/ink = "ink"
 metadata/font = "body_b"
 metadata/sty = "floor_label"
 
-[node name="ColFront" type="Label" parent="Field/Board" unique_id=1814029668]
+[node name="ColFront" type="Label" parent="Field/Board"]
 visible = false
 layout_mode = 0
 theme_override_font_sizes/font_size = 13
@@ -198,24 +416,24 @@ metadata/ink = "ink"
 metadata/font = "body_b"
 metadata/sty = "floor_label"
 
-[node name="TribeRow" type="Button" parent="Field" unique_id=407499943]
-layout_mode = 1
-offset_top = 12.0
-offset_right = 40.0
-offset_bottom = 64.0
+[node name="TribeRow" type="Button" parent="Field"]
+layout_mode = 0
+offset_left = -5.4
+offset_top = 91.3
+offset_right = 45.6
+offset_bottom = 267.3
 tooltip_text = "เผ่า"
 focus_mode = 0
 flat = true
 
-[node name="TribeChips" type="GridContainer" parent="Field/TribeRow" unique_id=2146166681]
+[node name="TribeChips" type="GridContainer" parent="Field/TribeRow"]
 layout_mode = 0
 mouse_filter = 2
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 4
-columns = 99
+theme_override_constants/v_separation = 3
 
-[node name="Tray" type="Control" parent="." unique_id=1340247455]
-anchors_preset = 0
+[node name="Tray" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -223,117 +441,186 @@ offset_left = 16.0
 offset_top = -150.0
 offset_right = -16.0
 offset_bottom = -12.0
+grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="Bench" type="VBoxContainer" parent="Tray" unique_id=238655539]
+[node name="BenchTray" type="Control" parent="Tray"]
 layout_mode = 1
-offset_top = -212.0
-offset_right = 150.0
-offset_bottom = 32.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -153.23
+offset_top = 64.09
+offset_right = 179.43
+offset_bottom = 130.09
+script = ExtResource("2_nine")
+texture = ExtResource("7_tray")
+margin_px = 64.0
+corner_scale = 0.139
+grow_left = 9.81
+grow_top = 10.0
+grow_right = 10.18
+grow_bottom = 10.11
+
+[node name="Bench" type="HBoxContainer" parent="Tray"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -153.23
+offset_top = 64.09
+offset_right = 179.43
+offset_bottom = 130.09
 theme_override_constants/separation = 4
 
-[node name="ShopOdds" type="Button" parent="Tray" unique_id=2027766608]
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -170.0
-offset_top = 12.0
-offset_right = 170.0
-offset_bottom = 40.0
-tooltip_text = "โอกาสเจอ:"
-flat = true
-
-[node name="OddsRow" type="HBoxContainer" parent="Tray/ShopOdds" unique_id=2029681361]
+[node name="Info" type="MarginContainer" parent="Tray"]
 layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
+offset_left = 3.7
+offset_top = 102.25
+offset_right = 174.4
+offset_bottom = 133.25
+grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 10
-alignment = 1
 
-[node name="Reroll" type="Button" parent="Tray" unique_id=846133212]
-layout_mode = 1
-offset_top = 62.0
-offset_right = 96.0
-offset_bottom = 138.0
-tooltip_text = "สุ่มใหม่"
-metadata/sty = "glass_btn"
-
-[node name="Col" type="VBoxContainer" parent="Tray/Reroll" unique_id=726824660]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-theme_override_constants/separation = 2
-alignment = 1
-
-[node name="RerollIcon" type="Control" parent="Tray/Reroll/Col" unique_id=1194527923]
-texture_filter = 1
-custom_minimum_size = Vector2(26, 26)
+[node name="Frame" type="Control" parent="Tray/Info"]
 layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-script = ExtResource("1_npxyy")
-kind = "reroll"
-token = "ink"
+script = ExtResource("2_nine")
+texture = ExtResource("8_socket")
+margin_px = 34.0
+corner_scale = 0.24
+grow_left = 9.4
+grow_top = 6.65
+grow_right = 6.0
+grow_bottom = 7.35
 
-[node name="RerollCost" type="Label" parent="Tray/Reroll/Col" unique_id=1272569734]
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-horizontal_alignment = 1
-metadata/ink = "gold-ink"
-metadata/font = "display"
-
-[node name="Dock" type="PanelContainer" parent="Tray" unique_id=220526053]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -282.0
-offset_top = 40.0
-offset_right = 282.0
-offset_bottom = 138.0
-
-[node name="Shop" type="HBoxContainer" parent="Tray/Dock" unique_id=144144641]
-layout_mode = 2
-theme_override_constants/separation = 6
-alignment = 1
-
-[node name="SellHint" type="PanelContainer" parent="Tray/Dock" unique_id=157121599]
-visible = false
+[node name="Row" type="HBoxContainer" parent="Tray/Info"]
 layout_mode = 2
 mouse_filter = 2
-metadata/sty = "sell_hint"
+theme_override_constants/separation = 0
 
-[node name="SellText" type="Label" parent="Tray/Dock/SellHint" unique_id=728286236]
+[node name="HudTitle" type="Label" parent="Tray/Info/Row"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-horizontal_alignment = 1
+theme_type_variation = &"HudBig"
+text = "รอบ 1"
 vertical_alignment = 1
-metadata/ink = "bad"
-metadata/font = "display"
 
-[node name="Fight" type="Button" parent="Tray" unique_id=742316331]
+[node name="Gap1" type="Control" parent="Tray/Info/Row"]
+custom_minimum_size = Vector2(5.1, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Div" type="ColorRect" parent="Tray/Info/Row"]
+custom_minimum_size = Vector2(1, 21)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.788, 0.643, 0.361, 0.6)
+
+[node name="Gap2" type="Control" parent="Tray/Info/Row"]
+custom_minimum_size = Vector2(4.5, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ChipWins" type="HBoxContainer" parent="Tray/Info/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Tray/Info/Row/ChipWins"]
+custom_minimum_size = Vector2(19, 17)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("13_trophy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Tray/Info/Row/ChipWins"]
+layout_mode = 2
+theme_type_variation = &"HudWins"
+text = "0/10"
+vertical_alignment = 1
+
+[node name="Gap3" type="Control" parent="Tray/Info/Row"]
+custom_minimum_size = Vector2(9.1, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ChipHearts" type="HBoxContainer" parent="Tray/Info/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Tray/Info/Row/ChipHearts"]
+custom_minimum_size = Vector2(19, 17)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("14_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Tray/Info/Row/ChipHearts"]
+layout_mode = 2
+theme_type_variation = &"HudHearts"
+text = "5"
+vertical_alignment = 1
+
+[node name="Gap4" type="Control" parent="Tray/Info/Row"]
+custom_minimum_size = Vector2(2, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Fight" type="Button" parent="Tray"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -96.0
-offset_top = 62.0
-offset_bottom = 138.0
+offset_left = -152.2
+offset_top = 71.7
+offset_right = 1.8
+offset_bottom = 137.7
 grow_horizontal = 0
-metadata/sty = "primary"
+focus_mode = 0
+theme_type_variation = &"FightButton"
 
-[node name="FightTitle" type="Label" parent="Tray/Fight" unique_id=955502479]
-layout_mode = 0
+[node name="Frame" type="Control" parent="Tray/Fight"]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 18
+script = ExtResource("2_nine")
+texture = ExtResource("9_fight")
+mode = 1
+grow_left = 2.0
+grow_top = 2.0
+grow_right = 2.0
+grow_bottom = 2.0
+hover_gain = 1.12
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_offset = Vector2(0, 5)
+shadow_grow = 2.0
+
+[node name="Swords" type="Control" parent="Tray/Fight"]
+layout_mode = 0
+offset_left = 40.18
+offset_top = 16.52
+offset_right = 69.94
+offset_bottom = 46.28
+script = ExtResource("3_swords")
+
+[node name="FightTitle" type="Label" parent="Tray/Fight"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.6
+offset_top = -1.5
+offset_right = 5.8
+offset_bottom = -1.5
+theme_type_variation = &"FightTitle"
+text = "เริ่มสู้"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-metadata/ink = "on-accent"
-metadata/font = "display"

@@ -1,0 +1,15 @@
+Do not run any commands or read files. Use only the two attached images.
+
+Context: my own ORIGINAL creature auto-battler (pixel-art creatures in a lit 3D arena, dark slate UI). I am redesigning the SHOP CARD and the STAT CHIPS. I want concept mock-ups only (ideas), not final assets.
+
+Image 1 = our current shop row (real game render): 4 shop cards (creature on a painted tribe-coloured background, rarity-coloured frame, name bottom-left, price + coin bottom-right) and a row of stat chips above the name; lower half shows the same chips on the bench and on the battlefield.
+Image 2 = a blurred reference from ANOTHER game. Take ONLY the idea: thin rarity-coloured frame edge + a bottom band FILLED with the rarity colour, name on the left, price on the right. Do NOT copy its look, shapes, ornaments or the gem/crest on top (no gems, no top ornament at all).
+
+Design brief:
+1. New shop card frame: thin edge in the rarity colour, bottom band filled with the rarity colour (subtle gradient ok), name left, price + coin right inside the band. Keep our motif: chamfered rectangle with ONLY the top-left and bottom-right corners cut (other two corners square). The creature stays full-bleed on its painted tribe background above the band.
+2. Rarity colours (keep these 5 hues): grey (common), green (uncommon), blue (rare), purple (epic), gold (legendary).
+3. Stat chips "style D": solid matte colour capsule + white icon + white number (hp = green heart, attack = red sword, multi-hit = purple crossed swords, burn = orange flame, armor = blue shield, shock = yellow bolt, heal = teal plus). Restyle them so they belong to the new frame (same chamfer motif welcome). They sit just ABOVE the name band, under the creature's feet, and the SAME chip must work in 3 places: shop card, small bench slot, and on the open battlefield floor (must stay readable on a bright stone/grass floor at small size).
+4. A card can show up to 4 chips (e.g. hp 100, atk 10, multi x2, burn 2); today 4 chips are wider than the card and touch the frame. Propose a layout that fits 4 chips cleanly (and still looks good with 2).
+5. Avoid "AI-made" tells: no glow, no heavy bevel/emboss, no drop shadows, no gloss highlights, crisp flat shapes, pixel-friendly.
+
+Output: Use your image generation tool to make 2 separate images, each a different direction. Each image = a row of 5 shop cards (one per rarity, creatures can be simple original placeholder pixel creatures) plus, below them, the same chips shown on a small bench slot and on a stone/grass floor. Then in text: 3-6 short bullets per direction explaining the frame + chip choices and how 4 chips fit.

@@ -1,0 +1,2 @@
+# units — creature pictures from the asset hub (set 323, owner C1)
+Written by `python -I tools/asset-hub/export_pics.py <hub folder>` (default art/hub): the form-1 picture in use per character (same pick as the hub server usedPicS), cropped to solid pixels — no resize, recolour or flip (facing = unit_shadows.json "mirror"). PixelLab pictures; owner accepted the AI risk (set 323 E1), art/PROVENANCE.csv + credits "ai_art". Re-run after the owner changes a ★ picture in the hub.

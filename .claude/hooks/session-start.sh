@@ -26,12 +26,22 @@ br=$(git branch --show-current 2>/dev/null)
 if [ -n "$br" ] && [ "$br" != main ]; then
   nb=$(git log --oneline "HEAD..$ref" -- CLAUDE.md .claude claude/workflow 2>/dev/null | wc -l)
   [ "${nb:-0}" -gt 0 ] 2>/dev/null && echo "⚠ rules: branch $br is missing $nb rule commit(s) from main (CLAUDE.md/.claude/claude/workflow) → git merge origin/main first (chat-start step 5)"
+elif [ "$br" = main ]; then
+  # Set 343 B2: the PC home folder on main fell 131 commits behind unseen -> new chats loaded an old CLAUDE.md.
+  nm=$(git rev-list --count "HEAD..$ref" 2>/dev/null)
+  [ "${nm:-0}" -gt 0 ] 2>/dev/null && echo "⚠ home folder: main is $nm commit(s) behind $ref → git merge --ff-only origin/main now (chat-start step 4b; clash → ask the owner; this chat loaded the old CLAUDE.md → re-read its changed lines after)"
 fi
 # Set 250 daily brief: once per day per PC (stamp in the git dir, never committed) → skill daily-brief.
 gd=$(git rev-parse --git-common-dir 2>/dev/null); today=$(date +%F 2>/dev/null)
 if [ -n "$gd" ] && [ -n "$today" ] && [ "$(cat "$gd/automon-daily" 2>/dev/null)" != "$today" ]; then
-  echo "🌅 DAILY: first chat today ($today) → run skill daily-brief after the Relay, before proposing work"
+  echo "🌅 DAILY: first chat today ($today) → run skill daily-brief after the Relay, before proposing work (PC; cloud session: only if the owner asks — chat-start 5b)"
   echo "$today" > "$gd/automon-daily" 2>/dev/null
+fi
+# Set 344 A1: owner rules lived only in Claude's memory 4 weeks running -> every memory file ends with "Doc: <file §>" (close-out 0b).
+md="$HOME/.claude/projects/D--GitHub-automon-arena/memory"
+if [ -d "$md" ]; then
+  miss=$(grep -L '^Doc:' "$md"/*.md 2>/dev/null | grep -v '/MEMORY\.md$' | sed 's#.*/##; s#\.md$##' | tr '\n' ' ')
+  [ -n "$miss" ] && echo "⚠ memory without Doc: line: $miss→ copy each owner rule into its skill/doc, then add 'Doc: <file §>' to the memory file (close-out 0b)"
 fi
 echo "=== current branch: $(git branch --show-current 2>/dev/null) ==="
 exit 0

@@ -388,12 +388,9 @@ h3.rgroup { margin: 16px 0 6px; font-size: 15px; display: flex; align-items: bas
 .pxed-col { display: flex; flex-direction: column; gap: 8px; }
 .pxed-mrot + input[type=range] { width: 100%; }
 .pxed-side .seg button[aria-label] { min-width: 32px; }
-@media (min-width: 1500px) {
-  .pxed { grid-template-columns: minmax(0, 1fr) 600px; }
-  .pxed-side { flex-direction: row; gap: 16px; overflow: hidden; }
-  .pxed-col { flex: 1; min-width: 0; overflow-y: auto; padding-right: 2px; }
-  .pxed-col + .pxed-col { border-left: 1px solid var(--line); padding-left: 14px; }
-}
+/* set 315 (owner A1): tools + layers stay ONE column at every width, so the picture column keeps the free width (two side columns left a 280 px canvas at 1600 px) */
+.pxed-col { display: flex; flex-direction: column; gap: 8px; }
+.pxed-col + .pxed-col { border-top: 1px solid var(--line); padding-top: 10px; }
 .gap-tools { gap: 6px; flex-wrap: wrap; }
 /* owner set 258: concept + idle briefs (Thai, owner ticks before Claude generates) */
 .briefs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -485,3 +482,79 @@ button.pxi[aria-pressed="true"] .mk { color: #ff8a8a; }
 .pxpal .sw { width: 18px; height: 18px; border-radius: 3px; border: 1px solid #0006; }
 .pxpal .sw.ol { outline: 2px solid var(--ink); outline-offset: 1px; }
 .replyimg { display: block; max-width: 100%; max-height: 420px; image-rendering: pixelated; margin-top: 8px; border-radius: var(--r); border: 1px solid var(--line); }
+
+/* grey view (owner set 309 B1 C1): value check only — pictures, canvases and colour swatches shown in greyscale, painting still uses real colours, files unchanged */
+html.grey :is(img, canvas, video, .stage, .sw, .pxed-sw, .pxed-cur, .pxed-dot, input[type="color"]) { filter: grayscale(1); }
+/* set 312 "ทำตามขั้น" (Derek Yu basics order, plan-hub-derek-steps.md) = third column of the pixel editor; the ขาวดำ switch is back in the zoom row */
+.pxed { grid-template-columns: minmax(0, 1fr) 290px 300px; }
+@media (min-width: 1500px) { .pxed { grid-template-columns: minmax(0, 1fr) 300px 330px; } }
+@media (max-width: 1100px) { .pxed { grid-template-columns: minmax(0, 1fr) 290px; } .pxed-ds { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 10px; } }
+@media (max-width: 900px) { /* phone / narrow: one column that scrolls as a whole (stage, tools, then ทำตามขั้น) */
+  .pxed { display: flex; flex-direction: column; overflow-y: auto; }
+  .pxed > *, .pxed-main { flex: none; }
+  .pxed-main .pxed-stage { flex: none; height: 56vh; }
+  .pxed-side, .pxed-ds { overflow: visible; }
+}
+.pxed-ds { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; padding: 0 2px 0 14px; border-left: 1px solid var(--line); }
+.ds-top h4 { margin: 0; font-size: 16px; }
+.ds-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.ds-step { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0 4px; min-height: 48px; font-size: 12px; line-height: 1.15; border: 0; border-radius: 0; border-left: 1px solid var(--line); background: var(--panel); color: var(--dim); }
+.ds-step:first-child { border-left: 0; }
+.ds-step b { font-size: 16px; color: var(--ink); }
+.ds-step.on { background: #3b4351; color: var(--ink); box-shadow: inset 0 -3px 0 #8cc8ff; }
+.ds-body { display: flex; flex-direction: column; gap: 8px; }
+.ds-body h5 { margin: 0; font-size: 15px; }
+.ds-hint { margin: 0; color: var(--dim); line-height: 1.45; }
+.ds-msg { margin: 0; color: var(--warn); }
+.ds-msg[hidden], .ds-prop[hidden], .pxed-ds .switch[hidden] { display: none; }
+.ds-act { display: flex; flex-wrap: wrap; gap: 6px; }
+.ds-extra { display: flex; flex-direction: column; gap: 6px; }
+.ds-ramp { display: flex; gap: 4px; align-items: center; }
+.ds-ramp .pxed-sw { width: 30px; min-height: 30px; }
+.pxed-sw.ds-mid { outline: 2px solid var(--ink); outline-offset: 1px; }
+.ds-extra-sw { padding-right: 6px; margin-right: 2px; border-right: 2px solid var(--line); display: inline-flex; }
+.ds-balls { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border-radius: var(--r); background: #8f97a3; }
+.ds-ball { image-rendering: pixelated; width: 114px; height: auto; }
+.ds-prop { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 8px; border: 2px solid #4de1ff; background: rgba(77,225,255,.08); }
+.ds-proprow { gap: 6px; flex-wrap: wrap; }
+.pxed-ds .switch { align-self: flex-start; }
+.ds-nav { margin-top: auto; padding-top: 6px; border-top: 1px solid var(--line); }
+.ds-nav button { font-size: 13px; }
+/* set 313 G1: step 1 line slider (น้อย → มาก) · H1: line sketch box beside the picture = a white "paper" sheet next to the dark stage */
+.ds-ln { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+.ds-lnrange { width: 100%; accent-color: #8cc8ff; min-height: 28px; }
+.ds-lnval { margin-top: -4px; }
+.pxed-stagerow { display: flex; gap: 10px; flex: 1; min-height: 0; }
+.pxed-stagerow .pxed-stage { flex: 1; min-width: 0; }
+.pxed-sk { flex: 0 0 clamp(220px, 30%, 420px); display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
+.pxed-sk[hidden], .pxed-skbig[hidden], .pxed-skimg[hidden], .pxed-skempty[hidden] { display: none; }
+.pxed-skhead h4 { margin: 0; font-size: 15px; }
+.pxed-skhead button { min-width: 32px; min-height: 32px; padding: 0 6px; }
+.pxed-skpaper { display: grid; place-items: center; padding: 8px; background: #fbfaf7; border: 1px solid #d9d5cc; border-radius: 6px; box-shadow: 0 1px 0 #0003; cursor: zoom-in; aspect-ratio: 1; width: 100%; flex: none; }
+.pxed-skpaper:hover { border-color: #8cc8ff; }
+.pxed-skimg { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pxed-skempty { color: #5b5f66; margin: 0; padding: 12px; text-align: center; line-height: 1.5; }
+.pxed-skinfo, .pxed-skstate { margin: 0; }
+.pxed-skstate.bad { color: var(--warn); }
+.pxed-skacts { gap: 6px; flex-wrap: wrap; }
+.pxed-skstyle { align-self: flex-start; font-size: 13px; }
+.pxed-skbig { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #000c; cursor: zoom-out; padding: 3vh 3vw; }
+.pxed-skbigimg { max-width: 94vw; max-height: 94vh; background: #fbfaf7; border-radius: 6px; }
+@media (max-width: 1100px) { .pxed-sk { flex-basis: clamp(200px, 34%, 340px); } }
+@media (max-width: 900px) { .pxed-stagerow { flex-direction: column; flex: none; } .pxed-stagerow .pxed-stage { flex: none; height: 56vh; } .pxed-sk { flex: none; overflow: visible; } .pxed-skpaper { max-width: 360px; } }
+/* set 342: shop card tab */
+.card-layout { display: grid; grid-template-columns: 640px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 8px; }
+.card-ed { min-width: 0; position: sticky; top: 70px; display: flex; flex-direction: column; gap: 10px; }
+.card-title { margin: 0; font-size: 18px; }
+.card-wrap { background: #12151a; border: 1px solid var(--line); border-radius: var(--r); display: flex; justify-content: center; padding: 6px; }
+.card-cv { display: block; width: 100%; max-width: 666px; height: auto; cursor: grab; touch-action: none; image-rendering: auto; }
+.card-cv.grabbing { cursor: grabbing; }
+.card-field { display: inline-flex; align-items: center; gap: 8px; }
+.card-field input[type=range] { width: clamp(110px, 32vw, 260px); }
+.card-field .num { width: 76px; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.card-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; background: var(--panel); }
+.card-tile.on { border-color: #ffd34d; box-shadow: 0 0 0 2px #ffd34d inset; }
+.card-tcv { display: block; width: 100%; height: auto; }
+.card-mark { position: absolute; top: 4px; right: 6px; color: #ffd34d; font-size: 12px; }
+@media (max-width: 1100px) { .card-layout { grid-template-columns: minmax(0, 1fr); } .card-ed { position: static; } }

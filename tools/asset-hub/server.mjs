@@ -31,12 +31,14 @@ const EXT = {
   mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
   glb: 'model/gltf-binary', pxo: 'application/octet-stream', txt: 'text/plain; charset=utf-8',
 };
-const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js' };
+const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js', '/cards.js': 'cards.js' };
+const CARD_DIR = path.join(HERE, 'card'); // set 342: shop card pieces (copies of r38port godot/data/ui_shop + ui_icons), read-only
+const CARD_PIC = /^[a-z0-9_-]{1,40}\.png$/;
 // still batch picker (owner A2, set 260): batches stay OUTSIDE the repo (style.png = outside sprite, security.md part 2);
 // picks are saved in the repo so Claude reads them (latest.json) + every change kept (history.jsonl).
 const STILL_BATCHES = process.env.STILL_BATCHES ? path.resolve(process.env.STILL_BATCHES) : path.resolve(HERE, '..', '..', '..', 'automon-scratch', 'still-batches');
 const PICKS_DIR = path.join(HUB_DIR, 'stillpicks');
-const SLOTS = ['still', 'cut', 'veoin', 'video', 'frames', 'file', 'icon']; // icon = diamond crop for the shop / bench (set 246)
+const SLOTS = ['still', 'cut', 'veoin', 'video', 'frames', 'file', 'icon', 'sketch']; // icon = diamond crop for the shop / bench (set 246) · sketch = line sketch beside the pixel editor (set 313 H1; by gpt or owner, never starred)
 const MAX_UPLOAD = 600 * 1024 * 1024;
 const LICENCE_DEFAULT = 'AI placeholder - UNVERIFIED';
 // owner A1 (set 240 follow-up): the "ตัดเฟรม + สร้างเงา" button runs Claude's two scripts here, no chat needed.
@@ -112,6 +114,129 @@ async function runFrames(id, rid, form, move) {
 }
 
 // ---------- hub file ----------
+// ---------- set 313 D2: "ร่างเส้นด้วย GPT" (owner-confirmed HARD RULE 9 exception · guards: claude/workflow/security.md) ----------
+// The ★ still of a form (x16 on white) + the owner's line-style picture go to OpenAI through the owner's own Codex CLI login, only after
+// the owner confirms on the page. Fixed brief (no page text inside), fixed argument list, no shell, empty temp folder, one job, 10 min cap,
+// pinned codex version; the returned PNG is checked (signature, size, pixel size) before it becomes a `sketch` round (by gpt, never starred).
+const CODEX_PIN = '0.172.0'; // claude/workflow/chatgpt.md: upgrade only with the owner's OK
+const CODEX_HOME = process.env.CODEX_HOME ? path.resolve(process.env.CODEX_HOME) : path.join(os.homedir(), '.codex');
+const SKETCH_PY = path.join(HERE, 'sketch_prep.py');
+const SKETCH_STYLE_DEFAULT = path.resolve(HERE, '..', '..', 'art', 'hub', 'sketch_style.png'); // the owner's own line drawing (set 313 sample)
+const SKETCH_STYLE_RE = /^hub\/_sketch\/style_[0-9a-f]{8}\.png$/;
+const SKETCH_MAX = 20 * 1024 * 1024, SKETCH_PX = 4096;
+export const SKETCH_LICENCE = 'AI (owner accepted risk, set 219 D)';
+export const SKETCH_BRIEF = `Do not run any commands or read files. Use your image generation tool to make 1 image.
+
+Context: an original creature auto-battler game. Image 1 is our own creature: a small pixel sprite, shown enlarged on white. Image 2 is the artist's own black line drawing, used ONLY as the line style target.
+
+Task: redraw the creature of image 1 as clean black line art in the line style of image 2.
+- Pure black lines on a plain white background. No colour, no fill, no shading, no grey.
+- Add inner lines like image 2 does: muscle groups, overlapping legs, the borders of every part and marking of the creature, and the face (eye, brow, nostril, mouth).
+- KEEP the exact silhouette, pose and proportions of image 1: same head size, same leg positions, same position and size of every part. Do not add or remove any part, no extra props or background.
+- Square image, the creature placed and framed exactly like image 1 (same position and size inside the square).
+`;
+// tests only (never set on the owner's PC): HUB_CODEX_FAKE = a fixture PNG; a tiny node script stands in for codex with the same arguments
+const FAKE_CODEX = [
+  "const fs=require('fs'),path=require('path');const a=process.argv.slice(1);",
+  "if(a[1]==='--version'){console.log('codex-cli " + '0.172.0' + "');process.exit(0)}",
+  "let inp='';process.stdin.on('data',(d)=>{inp+=d});process.stdin.on('end',()=>{",
+  "const imgs=a.filter((v,i)=>a[i-1]==='-i');",
+  "if(!inp.includes('Use your image generation tool')||imgs.length!==2||!imgs.every((f)=>fs.existsSync(f))||fs.readdirSync('.').length!==2){console.error('fake codex: bad call');process.exit(3)}",
+  "const d=path.join(process.env.CODEX_HOME,'generated_images','fake-'+Date.now());fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,'exec-1.png'),fs.readFileSync(a[0]));",
+  "fs.writeFileSync(a[a.indexOf('-o')+1],'done')});",
+].join('\n');
+let skJob = null, codexInfo = null; // skJob = { item, form, state: 'run' | 'done' | 'error', step, msg, round, t }
+const localReq = (req) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+const sketchStylePath = (hub) => (SKETCH_STYLE_RE.test(hub.settings?.sketchStyle || '') ? resolveFile(hub.settings.sketchStyle) : SKETCH_STYLE_DEFAULT);
+function runCmd(cmd, args, o = {}) { // no shell; resolves { code, out, err }
+  return new Promise((resolve) => {
+    let out = '', err = '', done = false;
+    const p = spawn(cmd, args, { windowsHide: true, cwd: o.cwd, env: process.env, stdio: ['pipe', 'pipe', 'pipe'] });
+    const kill = setTimeout(() => { err += ' (หมดเวลา)'; p.kill(); }, o.ms || 30000);
+    const fin = (code) => { if (done) return; done = true; clearTimeout(kill); resolve({ code, out, err }); };
+    p.stdout.on('data', (d) => { out += d; if (out.length > 1e6) out = out.slice(-1e5); });
+    p.stderr.on('data', (d) => { err += d; if (err.length > 1e6) err = err.slice(-1e5); });
+    p.on('error', (e) => { err += e.message; fin(-1); });
+    p.on('close', fin);
+    p.stdin.on('error', () => {});
+    p.stdin.end(o.input || '');
+  });
+}
+function codexCmd() { // [exe, leading args] or null — codex.exe / codex on PATH, or node + the npm package script (a .cmd shim would need a shell)
+  if (process.env.HUB_CODEX_FAKE) return [process.execPath, ['-e', FAKE_CODEX, path.resolve(process.env.HUB_CODEX_FAKE)]];
+  for (const dir of (process.env.PATH || '').split(path.delimiter).filter(Boolean)) {
+    const exe = path.join(dir, process.platform === 'win32' ? 'codex.exe' : 'codex');
+    try { if (fs.statSync(exe).isFile()) return [exe, []]; } catch { /* not here */ }
+    const js = path.join(dir, 'node_modules', '@openai', 'codex', 'bin', 'codex.js');
+    if (process.platform === 'win32' && fs.existsSync(path.join(dir, 'codex.cmd')) && fs.existsSync(js)) return [process.execPath, [js]];
+  }
+  return null;
+}
+async function codexState() { // success cached for the server's life; a failure is checked again after 60 s (set 317: one slow `codex --version` no longer turns the button off until restart)
+  if (codexInfo && (codexInfo.can || Date.now() - codexInfo.t < 60000)) return codexInfo;
+  const c = codexCmd();
+  if (!c) return (codexInfo = { can: false, t: Date.now(), why: 'ไม่พบโปรแกรม Codex ในเครื่องนี้ (ปุ่มนี้ใช้ได้บน PC ที่ติดตั้ง Codex เท่านั้น)' });
+  const r = await runCmd(c[0], [...c[1], '--version'], { ms: 20000 });
+  const v = (/(\d+\.\d+\.\d+)/.exec(r.out) || [])[1] || '';
+  if (v !== CODEX_PIN) return (codexInfo = { can: false, t: Date.now(), why: v ? `Codex รุ่น ${v} ไม่ใช่รุ่นที่ตกลงไว้ (${CODEX_PIN}) · เปลี่ยนรุ่นต้องให้เจ้าของโอเคก่อน` : 'เรียก Codex ไม่ได้' });
+  return (codexInfo = { can: true, why: '', ver: v, cmd: c });
+}
+export function pngInfo(buf) { // null unless a real PNG within the limits
+  if (!Buffer.isBuffer(buf) || buf.length < 33 || buf.length > SKETCH_MAX) return null;
+  if (!buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) || buf.toString('latin1', 12, 16) !== 'IHDR') return null;
+  const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
+  return w >= 1 && h >= 1 && w <= SKETCH_PX && h <= SKETCH_PX ? { w, h } : null;
+}
+function newestPng(dir, since) { // newest PNG in <CODEX_HOME>/generated_images/<session>/ written after `since`
+  let best = null;
+  if (!fs.existsSync(dir)) return null;
+  for (const s of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!s.isDirectory()) continue;
+    for (const f of fs.readdirSync(path.join(dir, s.name))) {
+      if (!/\.png$/i.test(f)) continue;
+      const p = path.join(dir, s.name, f), st = fs.lstatSync(p);
+      const t = Math.max(st.mtimeMs, st.birthtimeMs || 0); // a copied file keeps its old write time on Windows; its birth time is new
+      if (st.isFile() && t >= since && (!best || t > best.t)) best = { p, t };
+    }
+  }
+  return best && best.p;
+}
+async function runSketch(id, form) {
+  const t0 = Date.now() - 2000, step = (s) => { skJob.step = s; };
+  let tmp = null;
+  try {
+    const hub0 = readHub(), it0 = hub0.items[id], still = it0 && usedPicS(it0, form), sp = still && resolveFile(still.file), stP = sketchStylePath(hub0);
+    if (!sp || !fs.existsSync(sp)) throw new Error('ร่างนี้ยังไม่มีภาพนิ่ง ★');
+    if (!stP || !fs.existsSync(stP)) throw new Error('ไม่พบภาพแบบเส้น');
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-sketch-')); // fresh EMPTY folder = Codex's working folder (no repo, no other files)
+    step('เตรียมภาพ');
+    await runPy([SKETCH_PY, sp, stP, tmp]);
+    step('GPT กำลังวาด (2–4 นาที)');
+    const [cmd, pre] = codexInfo.cmd;
+    const r = await runCmd(cmd, [...pre, 'exec', '--skip-git-repo-check', '--ephemeral', '-s', 'read-only', '-i', 'creature.png', '-i', 'style.png', '-o', 'out.txt', '-'],
+      { cwd: tmp, input: SKETCH_BRIEF, ms: 10 * 60 * 1000 });
+    if (r.code !== 0) throw new Error('Codex หยุดกลางทาง: ' + ((r.err || r.out).trim().split('\n').slice(-2).join(' ').slice(0, 300) || 'exit ' + r.code));
+    step('ตรวจภาพที่ได้');
+    const got = newestPng(path.join(CODEX_HOME, 'generated_images'), t0);
+    if (!got) throw new Error('GPT ไม่ได้ส่งภาพกลับมา');
+    const buf = fs.readFileSync(got), info = pngInfo(buf);
+    if (!info) throw new Error('ไฟล์ที่ได้ไม่ใช่ภาพ PNG ที่ใช้ได้');
+    const hub = readHub(), it = hub.items[id]; // read again: the owner may have saved while GPT worked
+    if (!it) throw new Error('ไม่พบตัวนี้แล้ว');
+    const hash = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 8), name = `sketch_f${form}_${today()}_${hash}.png`, dir = path.join(FILES, id);
+    fs.mkdirSync(dir, { recursive: true });
+    if (!fs.existsSync(path.join(dir, name))) fs.writeFileSync(path.join(dir, name), buf, { flag: 'wx' });
+    const nr = { id: 'r' + crypto.randomBytes(4).toString('hex'), slot: 'sketch', form, file: `hub/${id}/${name}`, orig: `gpt_${info.w}x${info.h}.png`, t: new Date().toISOString(),
+      by: 'gpt', note: `ร่างเส้นด้วย GPT (Codex ${CODEX_PIN}) จากภาพ ★ ${String(still.t || '').slice(0, 10)}`, star: false, archived: false, licence: SKETCH_LICENCE, from: still.id };
+    it.rounds.push(nr); hub.rev += 1; writeHub(hub);
+    skJob = { ...skJob, state: 'done', step: 'เสร็จ', round: nr.id };
+  } catch (e) {
+    skJob = { ...skJob, state: 'error', msg: String(e.message || e).slice(0, 400) };
+  } finally {
+    if (tmp) try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* temp folder: the OS clears it later */ }
+  }
+}
+
 export function emptyHub() {
   return {
     v: 1, rev: 0,
@@ -153,7 +278,10 @@ function gameInfo() {
     for (const c of g.derived?.characters || []) {
       if (!ID_RE.test(c.id)) continue;
       const sk = Array.isArray(lb.skills?.[c.id]) ? lb.skills[c.id] : [];
+      const lv1 = (v) => { const x = Array.isArray(v) ? v[0] : v; return Number.isFinite(x) ? x : 0; }; // set 342 card tab: level-1 stat chips (prep.gd card_vals)
       out[c.id] = { name: str(c.name, 80), tribe: str(c.tribe, 40), rarity: str(c.rarity, 40),
+        extraTribes: Array.isArray(c.extraTribes) ? c.extraTribes.slice(0, 3).map((t) => str(t, 40)) : [], price: Number.isFinite(c.price) ? c.price : 0,
+        vals: { hp: lv1(c.hp), atk: lv1(c.atk), multi: lv1(c.multi), burn: lv1(c.burn), shock: lv1(c.shock), armor: lv1(c.armorHit), heal: lv1(c.healHit) },
         skills: sk.map((x) => (Array.isArray(x?.text) ? x.text.slice(0, 3).map((t) => str(t, 400)) : [])).filter((t) => t.length) };
     }
   } catch { /* data missing: the page shows no skills */ }
@@ -174,6 +302,8 @@ export function validateHub(h) {
       if (!SLOTS.includes(r.slot)) err.push(`${id}: bad slot ${r.slot}`);
       if (typeof r.file !== 'string' || !/^(hub|lib)\//.test(r.file) || r.file.includes('..')) err.push(`${id}: bad file ${r.file}`);
       if (r.flip != null && typeof r.flip !== 'boolean') err.push(`${id}: flip must be true/false`);
+      if (r.checks != null && (typeof r.checks !== 'object' || Array.isArray(r.checks) || Object.entries(r.checks).some(([k, v]) => !/^[1-6]\.[a-z]{2,12}$/.test(k) || v !== true))) err.push(`${id}: checks must be {'step.tick': true}`); // set 310 A1: owner ticks of the old step check (panel removed set 312; old rounds may still carry it)
+      if (r.dstep != null && !(Number.isInteger(r.dstep) && r.dstep >= 1 && r.dstep <= 6)) err.push(`${id}: dstep must be a whole number 1-6`); // set 312: the ทำตามขั้น step this round reached
     }
     if (it.thumb != null && (typeof it.thumb !== 'string' || !ID_RE.test(it.thumb))) err.push(`${id}: bad thumb`);
     if (it.name != null && (typeof it.name !== 'string' || [...it.name].length > NAME_MAX)) err.push(`${id}: name must be text, at most ${NAME_MAX} characters`);
@@ -196,8 +326,11 @@ export function validateHub(h) {
     const of = it.offset;
     if (of != null && (typeof of !== 'object' || !Number.isFinite(of.x) || !Number.isFinite(of.y))) err.push(`${id}: offset must be {x, y}`);
     if (it.rot != null && (!Number.isFinite(it.rot) || it.rot < -180 || it.rot > 180)) err.push(`${id}: rot must be a number -180..180`);
+    for (const key of ['card', 'card3']) { const v = it[key]; if (v != null && (typeof v !== 'object' || ![v.x, v.y, v.k].every(Number.isFinite) || Math.abs(v.x) > 60 || Math.abs(v.y) > 60 || v.k < 0.2 || v.k > 4)) err.push(`${id}: ${key} must be {x, y ±60, k 0.2..4}`); } // set 342 card tab
     for (const [key, v] of [['scale', sc], ['scale3', it.scale3]]) if (v != null && (typeof v !== 'object' || typeof v.k !== 'number' || !Number.isFinite(v.k) || v.k <= 0 || v.k > 8)) err.push(`${id}: ${key}.k must be a number 0..8`);
   }
+  const ss = h.settings?.sketchStyle;
+  if (ss != null && ss !== '' && (typeof ss !== 'string' || !SKETCH_STYLE_RE.test(ss))) err.push('settings.sketchStyle must be hub/_sketch/style_<hash>.png'); // set 313
   const tm = h.settings?.team;
   if (tm != null && (typeof tm !== 'object' || !Array.isArray(tm.ids) || tm.ids.length !== 6 || tm.ids.some((x) => x !== '' && !ID_RE.test(x)))) err.push('settings.team.ids must be 6 ids');
   if (tm?.forms != null && (!Array.isArray(tm.forms) || tm.forms.length !== 6 || tm.forms.some((f) => f !== 1 && f !== 3))) err.push('settings.team.forms must be 6 numbers, 1 or 3'); // set 267 B1
@@ -206,7 +339,7 @@ export function validateHub(h) {
 
 // ---------- godot export (E1: feet + oval + cast; A1: one oval) ----------
 export function shadowExport(hub) {
-  const units = {}, scale = {}, names = {}, units_f3 = {}, scale_f3 = {};
+  const units = {}, scale = {}, names = {}, units_f3 = {}, scale_f3 = {}, card = {}, card_f3 = {};
   function unitOf(it, form) { // set 267 C1: one shadow per form (shadow = form 1, shadow3 = form 3)
       const s = it[form === 3 ? 'shadow3' : 'shadow'], o = s.oval || {}, c = s.cast || {};
       const castOf = (cc) => ({ len: num(cc.len, 0, 2, 1), str: num(cc.str, 0, 1, 0.5), ox: num(cc.ox, -1, 1, 0), oy: num(cc.oy, -1, 1, 0), blur: num(cc.blur, 0, 1, 0.3),
@@ -237,6 +370,7 @@ export function shadowExport(hub) {
     }
     if (it.kind !== 'character') continue;
     if (it.scale3 && typeof it.scale3 === 'object') { const sz = it.scale3.size; scale_f3[it.id] = { k: num(it.scale3.k, 0.05, 8, 1), size: Array.isArray(sz) ? [Math.round(num(sz[0], 1, 8192, 1)), Math.round(num(sz[1], 1, 8192, 1))] : [0, 0] }; } // set 267 B1: form-3 size
+    for (const [key, out] of [['card', card], ['card3', card_f3]]) { const v = it[key]; if (v && typeof v === 'object') out[it.id] = { x: +num(v.x, -60, 60, 0).toFixed(2), y: +num(v.y, -60, 60, 0).toFixed(2), k: +num(v.k, 0.2, 4, 1).toFixed(3) }; } // set 342 card tab
     if (it.shadow) units[it.id] = unitOf(it, 1);
     if (it.shadow3) units_f3[it.id] = unitOf(it, 3);
   }
@@ -254,6 +388,9 @@ export function shadowExport(hub) {
     scale_f3,
     names_note: 'set 248 asset-hub still step: display name per creature; Godot uses it in place of the game.json name (screens + messages), the save data hash stays on the game.json names.',
     names,
+    card_note: 'set 342 asset-hub card tab: where the picture sits in its own shop card (scenes/shop_card.tscn Card/ClipMask/Pic). x, y = card units (card 101 x 88) the picture bottom centre moves from the auto fit (fit keeping shape, feet on the box bottom, centred); k = size x the auto fit. Absent = auto fit. card = form 1, card_f3 = form 3.',
+    card,
+    card_f3,
   };
 }
 
@@ -442,6 +579,8 @@ function readJsonLine(l) { try { return JSON.parse(l); } catch { return null; } 
 // ---------- server ----------
 async function handle(req, res) {
   const u = new URL(req.url, 'http://127.0.0.1');
+  // set 317: only our own host names (DNS rebinding: a web page re-pointing its own name at 127.0.0.1 could otherwise read hub.json + art through the GETs)
+  if (req.headers.host !== `127.0.0.1:${PORT}` && req.headers.host !== `localhost:${PORT}`) return send(res, 403, { error: 'host' });
   // only our own page may call the API (blocks other sites in the same browser from writing files)
   if (req.method !== 'GET' && req.headers.origin && req.headers.origin !== `http://127.0.0.1:${PORT}` && req.headers.origin !== `http://localhost:${PORT}`) return send(res, 403, { error: 'origin' });
   if (req.method === 'GET' && PAGE[u.pathname]) return sendFile(req, res, path.join(HERE, PAGE[u.pathname]));
@@ -449,6 +588,7 @@ async function handle(req, res) {
     const p = resolveFile(u.pathname.slice(3));
     return p ? sendFile(req, res, p) : send(res, 400, { error: 'bad path' });
   }
+  if (req.method === 'GET' && u.pathname.startsWith('/card/')) { const n = u.pathname.slice(6); return CARD_PIC.test(n) ? sendFile(req, res, path.join(CARD_DIR, n)) : send(res, 400, { error: 'bad path' }); }
   if (req.method === 'GET' && u.pathname === '/api/hub') return send(res, 200, readHub());
   if (req.method === 'GET' && u.pathname === '/api/library') return send(res, 200, libraryList());
   if (req.method === 'GET' && u.pathname === '/api/job') return send(res, 200, job || {});
@@ -479,6 +619,38 @@ async function handle(req, res) {
     return send(res, 202, job);
   }
 
+  // set 313 D2: GPT line sketch — state for the page, then the run (this machine + our own page only, one job at a time)
+  if (u.pathname === '/api/sketch' || u.pathname === '/api/sketchstyle') {
+    if (!localReq(req)) return send(res, 403, { error: 'local only' });
+    if (req.method === 'POST' && req.headers.origin !== `http://127.0.0.1:${PORT}` && req.headers.origin !== `http://localhost:${PORT}`) return send(res, 403, { error: 'origin' });
+  }
+  if (req.method === 'GET' && u.pathname === '/api/sketch') {
+    const c = await codexState();
+    return send(res, 200, { can: c.can, why: c.why, ver: c.ver || '', job: skJob || {} });
+  }
+  if (req.method === 'POST' && u.pathname === '/api/sketch') {
+    if (skJob?.state === 'run') return send(res, 429, { error: 'GPT กำลังร่างอยู่ 1 งาน รอให้เสร็จก่อน' });
+    const id = u.searchParams.get('item') || '', form = Number(u.searchParams.get('form') || 1);
+    if (!ID_RE.test(id) || ![1, 3].includes(form)) return send(res, 400, { error: 'bad fields' });
+    const it = readHub().items[id];
+    if (!it || it.kind !== 'character' || !usedPicS(it, form)) return send(res, 404, { error: 'ร่างนี้ยังไม่มีภาพนิ่ง ★' });
+    const c = await codexState();
+    if (!c.can) return send(res, 400, { error: c.why });
+    skJob = { item: id, form, state: 'run', step: 'เริ่ม', msg: '', t: new Date().toISOString() };
+    runSketch(id, form);
+    return send(res, 202, skJob);
+  }
+  if (req.method === 'GET' && u.pathname === '/api/sketchstyle') return sendFile(req, res, sketchStylePath(readHub()));
+  if (req.method === 'POST' && u.pathname === '/api/sketchstyle') { // the owner replaces the line-style picture sent with every GPT sketch
+    const buf = await readBody(req, SKETCH_MAX);
+    if (!pngInfo(buf)) return send(res, 400, { error: 'ภาพแบบเส้นต้องเป็นไฟล์ PNG (ไม่เกิน 4096 px)' });
+    const rel = `hub/_sketch/style_${crypto.createHash('sha1').update(buf).digest('hex').slice(0, 8)}.png`, dst = resolveFile(rel);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    if (!fs.existsSync(dst)) fs.writeFileSync(dst, buf, { flag: 'wx' });
+    const hub = readHub(); hub.settings.sketchStyle = rel; hub.rev += 1; writeHub(hub);
+    return send(res, 200, hub);
+  }
+
   if (req.method === 'POST' && u.pathname === '/api/hub') {
     const next = JSON.parse((await readBody(req, 8e6)).toString('utf8'));
     const cur = readHub();
@@ -498,6 +670,7 @@ async function handle(req, res) {
     const move = u.searchParams.get('move') || '';
     const from = u.searchParams.get('from') || '';
     if ((from && !ID_RE.test(from)) || !ID_RE.test(id) || !SLOTS.includes(slot) || !EXT[ext] || ![0, 1, 3].includes(form) || (move && !ID_RE.test(move))) return send(res, 400, { error: 'bad upload fields' });
+    if (slot === 'sketch' && !['png', 'jpg', 'jpeg', 'webp'].includes(ext)) return send(res, 400, { error: 'ภาพร่างต้องเป็นไฟล์ภาพ png / jpg / webp' });
     const hub = readHub();
     const it = hub.items[id];
     if (!it) return send(res, 404, { error: 'no such item' });
@@ -517,7 +690,7 @@ async function handle(req, res) {
       promptId: it.prompts.length ? it.prompts[it.prompts.length - 1].id : undefined,
       from: from && it.rounds.some((x) => x.id === from) ? from : undefined, // cut made from this still (ตัดพื้น button)
     };
-    if (slot !== 'file' && u.searchParams.get('nostar') !== '1') { starOnly(it, r); r.star = true; } // nostar=1: web pixel-editor saves wait for the owner's ★ // owner A1 (set 241): newest upload = ★ used; art/library copy waits for a manual ★ or the Godot export
+    if (slot !== 'file' && slot !== 'sketch' && u.searchParams.get('nostar') !== '1') { starOnly(it, r); r.star = true; } // nostar=1: web pixel-editor saves wait for the owner's ★ // owner A1 (set 241): newest upload = ★ used; art/library copy waits for a manual ★ or the Godot export
     it.rounds.push(r);
     hub.rev += 1;
     writeHub(hub);

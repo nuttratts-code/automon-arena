@@ -1,27 +1,33 @@
 # Reviews index
 
-V2.0 · 19 Nov 2026 (set 251: runerun3000 · econ55 · project-audit → archive, decided; rune names/text kept open for later) · V1.9 · 19 Nov 2026 (set 249: weekly row + lumina/meowa rows) · V1.8 · 13 Nov 2026 (set 220: token-cost row; brainstorm skill deleted) · V1.7 · 13 Nov 2026 (set 219: skills audit row) · V1.6 · 13 Nov 2026 (set 218 weekly F1: weekly + hd2d-gaps rows; godot-mcp, prep-ui, ui-ease → archive) · V1.5 · 12 Nov 2026 (set 209: skills research row) · V1.4 · 10 Nov 2026 (set 189: mobile row → Godot list, UI notes row) · V1.3 · 10 Nov 2026 (set 183: ui-ease row done) · V1.2 · 10 Nov 2026 (set 181: 4 unchecked rows resolved, 2 → archive) · V1.1 (set 180: 9–10 Nov files indexed, 7 finished files → archive) · V1.0 · 8 Nov 2026 (set 139 round 2, A1). Open reviews stay in claude/ root; when the user decides, move the file to archive/reviews/ and flip its row here. Status = open / decided.
+V2.2 · 30 Nov 2026 (set 318 chat 4: docaudit review closed → archive) · V2.1 · 30 Nov 2026 (set 318 doc audit: 7 reviews closed/archived G4-02…07, kept-linked exception G4-09) · V2.0 · 19 Nov 2026 (set 251: runerun3000 · econ55 · project-audit → archive, decided; rune names/text kept open for later) · V1.9 · 19 Nov 2026 (set 249: weekly row + lumina/meowa rows) · V1.8 · 13 Nov 2026 (set 220: token-cost row; brainstorm skill deleted) · V1.7 · 13 Nov 2026 (set 219: skills audit row) · V1.6 · 13 Nov 2026 (set 218 weekly F1: weekly + hd2d-gaps rows; godot-mcp, prep-ui, ui-ease → archive) · V1.5 · 12 Nov 2026 (set 209: skills research row) · V1.4 · 10 Nov 2026 (set 189: mobile row → Godot list, UI notes row) · V1.3 · 10 Nov 2026 (set 183: ui-ease row done) · V1.2 · 10 Nov 2026 (set 181: 4 unchecked rows resolved, 2 → archive) · V1.1 (set 180: 9–10 Nov files indexed, 7 finished files → archive) · V1.0 · 8 Nov 2026 (set 139 round 2, A1). Open reviews stay in claude/ root; when the user decides, move the file to archive/reviews/ and flip its row here. Status = open / decided.
+
+Exception (set 318 G4-09): a decided review that code or a rule doc still links to stays in claude/ as "decided (kept: linked)" (bosskits, bosstribe, brainstorm-boss) — moving it would mean editing code comments (gate).
 
 | File | Topic | Status |
 | --- | --- | --- |
-| archive/reviews/review-2026-11-27-weekly.md | Set 304 weekly review 20–27 Nov: step 8 still not moved (34 days left), rework 3 %, landed 7 % · A memory-only owner rules · B .import ignore · C rule docs edited mid-loop · D Relay trim · E instructions.md · F skill sizes · G hygiene · X dated plan to 31 Dec | decided set 304: A1 B1 C1 D1 E1 F1 G1 X1 (4 / 14 / 21 Dec) — applied |
+| archive/reviews/review-2026-11-29-docaudit.md | Set 318 full doc audit (4 groups, 87 findings + set 319 fold-in) — FACT fixed, every DEC = A1 (owner B1); plan-set309/318 archived; code-side leftovers → handoff งานรอรวม | decided |
+| archive/reviews/review-2026-12-03-weekly.md | Weekly review 26 Nov – 3 Dec (set 340): A1 memory rules → ui-preview + close-out 0b · B1 hook 220k/250k (experiment) · C3 · D1 · E2 · F skill trims | decided (applied set 340) |
+| archive/reviews/review-2026-12-10-weekly.md | Weekly review 3–10 Dec (set 344): A1 memory Doc lines + hook (experiment) · B1 UI marker in merge-code · C3 · D1 CLAUDE.md history → archive · E2 MVP1.5 → 31 Jan 2027 · F rule test 3/3 pass | decided |
+| archive/reviews/review-2026-11-29-hub-code.md | Hub code review (set 317, max): 13 findings — 4 fixed set 317 · owner picks A1 B1 C1 D1 (10 Dec) · code set pending (handoff งานรอรวม) | decided |
+| archive/reviews/review-2026-11-27-weekly.md | Set 304 weekly review 20–27 Nov: step 8 still not moved (34 days left), rework 3 %, landed 7 % · A memory-only owner rules · B .import ignore · C rule docs edited mid-loop · D Relay trim · E instructions.md · F skill sizes · G hygiene · X dated plan to 31 Dec | decided set 304: A1 B1 C1 D1 E1 F1 G1 X1 (4 / 14 / 21 Dec) — applied · set 306 Y1 Z1 (fewer calls rule, unused connectors off) |
 | archive/reviews/review-2026-11-19-weekly-p0.md | Set 250 weekly part 0 (first run): MVP1.5 plan vs 31 Dec, rework 8 %, landed 11 %, 4 repeats from last week → X1 hook warnings · T2 itch.io waits for 3D | decided |
 | archive/reviews/review-2026-11-19-weekly-r23.md | Set 250 weekly review rounds 2+3 G–L (Relay trim · decided reviews archived · ui-work kept full for local tools · char-idle/art-look bodies → *-ref.md · Relay entry ≤ 400 chars) | decided |
 | archive/reviews/review-2026-11-19-weekly.md | Set 249 weekly review A–F (D:\GitHub sessions skipped rules → parent CLAUDE.md note · art direction: ask before art-style edit · HARD RULE 3 follow-ups need own gate · char-idle description · instructions V6.3 · hygiene) — applied | decided |
-| review-2026-11-14-lumina.md | Luminati three.js HD-2D engine vs set 217 arena — ideas only | open (ideas) |
-| review-2026-11-14-meowa-template.md | HD2D-template-meowa (Godot) vs set 217 arena — ideas only | open (ideas) |
+| archive/reviews/review-2026-11-14-lumina.md | Luminati three.js HD-2D engine vs set 217 arena — ideas only | decided (reference) |
+| archive/reviews/review-2026-11-14-meowa-template.md | HD2D-template-meowa (Godot) vs set 217 arena — ideas only | decided (reference) |
 | archive/reviews/review-2026-11-13-token-cost.md | Set 220 token cost vs result — A brainstorm deleted · B/C left (owner) · D1 instructions only at weekly review · E1 art-look/asset-3d reference split out | decided |
 | archive/reviews/review-2026-11-13-skills-audit.md | Set 219 skills + rule docs audit A–I — A1 B1 E1 F1 G1 H1 I2 applied; D: AI art (Gemini / Hunyuan3D) ships, owner accepted the licence risk | decided |
 | archive/reviews/review-2026-11-13-weekly.md | Set 218 weekly review A–I (sample branch push, asset-3d restore, sample mode, ripple line, handoff size) — owner picked all recommended, applied set 218 | decided |
-| review-2026-11-14-hd2d-gaps.md | Set 217 battle-scene look gaps vs HD-2D reference, phases 0–7 — camera A2 picked; phases open on the sample branch | open |
+| archive/reviews/review-2026-11-14-hd2d-gaps.md | Set 217 battle-scene look gaps vs HD-2D reference, phases 0–7 — camera A2 picked; phases open on the sample branch | closed (set 318) |
 | archive/reviews/review-2026-11-12-prep-ui.md | Set 213 prep/battle spacing review — R1+R2 built set 213 (merge 62c2339) | decided |
 | archive/reviews/review-2026-11-11-godot-mcp.md | Godot MCP options (set 208) — owner tried NPGameDev toolkit as dev-only addon (set 208 E1/F2) | decided |
 | archive/reviews/review-2026-11-12-skills.md | Set 209 extra skills research — user picked A2 (7 installed skills in runbooks) · B1–B3 (godot-play draft, godot-release, port-parity) applied; C2a = no outside skill, own workflow/gdscript.md | decided (open: godot-play live run) |
 | archive/reviews/review-2026-11-10-project-audit.md | Set 180 whole-project audit (A–E) — A1/A5/B1–B6 done set 180; set 251 owner B1: closed, rest stale after web freeze; README + LICENSE + src/lab cleanup → backlog small set; repo Private = owner | decided |
-| review-2026-11-10-mobile.md | Step 6 mobile check of the game page (set 175) — sets 176/179 fixed part; rest parked for Godot (set 189 C1, web UI frozen) | parked → Godot |
-| review-2026-11-10-ui-test-notes.md | Set 187 UI test notes = Godot UI list since set 189 C1 (web UI frozen) | open (Godot) |
+| archive/reviews/review-2026-11-10-mobile.md | Step 6 mobile check of the game page (set 175) — sets 176/179 fixed part; rest parked for Godot (set 189 C1, web UI frozen) | closed (set 318) |
+| archive/reviews/review-2026-11-10-ui-test-notes.md | Set 187 UI test notes = Godot UI list since set 189 C1 (web UI frozen) | closed (set 318) |
 | archive/reviews/review-2026-11-10-brainstorm-gamelog.md | Set 177 game-log brainstorm — user picked A1 B1 C1 (stats tab built; feeling tap + build label parked) | decided (parked items) |
-| review-2026-11-10-brainstorm-art-workflow.md | Art workflow brainstorm — draft plan only, start after MVP1 | open (parked) |
+| archive/reviews/review-2026-11-10-brainstorm-art-workflow.md | Art workflow brainstorm — draft plan only, start after MVP1 | closed (set 318) |
 | review-2026-11-09-brainstorm-boss.md | Set 168 boss brainstorm — user picked A3 B2 C2 D1 E1 F1 G1 H1 (combat-rules C-17.6) | decided (kept: linked from combat-rules) |
 | review-2026-11-09-bosskits.md | Set 168 boss kit draft v1 — approved I1 (linked from core/stage.js) | decided (kept: linked from code) |
 | review-2026-11-09-bosstribe.md | Set 167 boss win % by team tribe — input of the boss brainstorm | decided (kept: linked) |
@@ -38,7 +44,7 @@ V2.0 · 19 Nov 2026 (set 251: runerun3000 · econ55 · project-audit → archive
 | archive/reviews/review-2026-11-09-cfgdiff-rev52.md | cfgdiff AMCFG1 rev52 (21 cells) | decided |
 | archive/reviews/review-2026-11-09-cfgdiff-rev50.md | cfgdiff AMCFG1 rev50 (20 cells) | decided |
 | review-2026-11-08-runenames.md | Rune names v3 — left: C5 U6 D1–D6 T8 C8 U7 + item-like names; owner set 251: decide later (at the Godot rune port) | open (later) |
-| review-2026-11-08-runetext.md | Rune text rewrite — applied set 145; kept open with rune names (owner set 251: runes later) | open (later) |
+| archive/reviews/review-2026-11-08-runetext.md | Rune text rewrite — applied set 145; kept open with rune names (owner set 251: runes later) | decided (applied set 145) |
 | archive/reviews/review-2026-11-08-workflow-audit2.md | Set 153 workflow audit round 2 (F–K) — all recommended picks applied | decided |
 | archive/reviews/review-2026-11-08-weekly.md | Set 151 2-week review W1–W10 — applied | decided |
 | archive/reviews/review-2026-11-08-boss-resisted.md | Set 149 boss A1 re-measure after R3 rounding — measure only | decided |

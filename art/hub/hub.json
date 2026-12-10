@@ -1,6 +1,6 @@
 {
  "v": 1,
- "rev": 2064,
+ "rev": 2346,
  "settings": {
   "moves": [
    "idle",
@@ -260,7 +260,7 @@
      "t": "2026-11-20T07:29:55.099Z",
      "by": "claude",
      "note": "ชุดเจน 13c18a50 g01 (ตัวเต็ง · ประวัติ: batches/2026-11-20_13c18a50)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -573,7 +573,7 @@
      "t": "2026-11-20T17:22:35.351Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-20",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "promptId": "p2"
@@ -715,7 +715,8 @@
      "meta": {
       "from": "rc1a11a25",
       "set": 298
-     }
+     },
+     "library": "lib/characters/HL-1/HL-1_still_f1_2026-11-24_4766af52.png"
     },
     {
      "id": "re62562c7",
@@ -734,6 +735,210 @@
       "from": "rd837981b",
       "set": 298
      }
+    },
+    {
+     "id": "r1f462a40",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-1/still_f1_2026-11-24_f9b27d66.png",
+     "orig": "HL-1_f1_claude_clean_edit_edit_edit_edit.png",
+     "t": "2026-11-24T11:27:19.622Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "ra0e7e6ca",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-1/still_f1_2026-11-24_0fb0d836.png",
+     "orig": "HL-1_f1_claude_clean_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-24T11:28:25.067Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "rd7afeb9c",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-1/still_f3_2026-11-24_cd827a31.png",
+     "orig": "HL-1_f3_claude_clean_edit.png",
+     "t": "2026-11-24T11:29:34.598Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "rd8925d2b",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-1/still_f3_2026-11-24_e2dc8fde.png",
+     "orig": "HL-1_f3_claude_clean_edit_edit.png",
+     "t": "2026-11-24T12:06:08.605Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "rc923a7b6",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-1/still_f1_2026-11-29_e5a667cf.png",
+     "orig": "tablet_HL-1_f1.png",
+     "t": "2026-11-29T06:56:40.255Z",
+     "by": "owner",
+     "note": "แก้บนแท็บเล็ต (set 305) จาก ra0e7e6ca",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2",
+     "checks": {
+      "1.readable": true,
+      "1.shape": true,
+      "1.gaps": true,
+      "2.inner": true,
+      "2.jagok": true
+     }
+    },
+    {
+     "id": "r6bc98c3e",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-1/still_f3_2026-11-29_d5d95ce2.png",
+     "orig": "tablet_HL-1_f3.png",
+     "t": "2026-11-29T06:56:40.293Z",
+     "by": "owner",
+     "note": "แก้บนแท็บเล็ต (set 305) จาก rd8925d2b",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "rcbc19669",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/HL-1/sketch_f3_2026-11-29_84989ae8.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T13:10:01.939Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r6bc98c3e"
+    },
+    {
+     "id": "rd7872869",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-1/still_f3_2026-11-29_17aeffd2.png",
+     "orig": "tablet_HL-1_f3_edit.png",
+     "t": "2026-11-29T15:07:58.100Z",
+     "by": "owner",
+     "note": "",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2",
+     "library": "lib/characters/HL-1/HL-1_still_f3_2026-11-29_17aeffd2.png"
+    },
+    {
+     "id": "r64304f51",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/HL-1/sketch_f1_2026-11-29_70626892.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rc923a7b6"
+    },
+    {
+     "id": "r742abfcf",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-1/still_f3_2026-11-29_e331a62a.png",
+     "orig": "tablet_HL-1_f3_edit_edit.png",
+     "t": "2026-11-29T15:26:58.077Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r67e23c02",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-1/still_f3_2026-11-29_57bd6f37.png",
+     "orig": "tablet_HL-1_f3_edit_edit_edit.png",
+     "t": "2026-11-29T15:28:55.864Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r32c1464a",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-1/still_f1_2026-11-29_0bebcb13.png",
+     "orig": "tablet_HL-1_f1_edit.png",
+     "t": "2026-11-29T15:53:29.078Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r12d51e32",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-1/still_f1_2026-11-29_e0ed17b0.png",
+     "orig": "tablet_HL-1_f1_edit_edit.png",
+     "t": "2026-11-29T15:54:02.463Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r506d2e45",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-1/still_f3_2026-11-30_35e70bd5.png",
+     "orig": "tablet_HL-1_f3_edit_edit_edit_edit.png",
+     "t": "2026-11-30T12:22:02.104Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
     }
    ],
    "notes": "",
@@ -956,20 +1161,6 @@
      "iconN": 30
     },
     {
-     "id": "rf5d13d9e",
-     "slot": "still",
-     "form": 1,
-     "file": "hub/HL-2/still_f1_2026-11-20_e3c0a941.png",
-     "orig": "fa77cc8c_g11_edit_edit_edit_edit.png",
-     "t": "2026-11-20T12:31:56.545Z",
-     "by": "owner",
-     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-20",
-     "star": false,
-     "archived": false,
-     "licence": "AI placeholder - UNVERIFIED",
-     "promptId": "p1"
-    },
-    {
      "id": "r1d8e7a06",
      "slot": "still",
      "form": 1,
@@ -1079,7 +1270,7 @@
      "t": "2026-11-22T14:18:27.393Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน 42c4926d g09 (ตัวเต็ง · ประวัติ: batches/2026-11-22_42c4926d)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -1098,7 +1289,7 @@
      "t": "2026-11-23T08:16:02.030Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-20",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "promptId": "p1"
@@ -1138,6 +1329,132 @@
       "from": "r0431a9eb",
       "set": 298
      }
+    },
+    {
+     "id": "r88ed0c2a",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-2/still_f1_2026-11-24_62242165.png",
+     "orig": "HL-2_f1_claude_clean_edit.png",
+     "t": "2026-11-24T11:43:18.181Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p1"
+    },
+    {
+     "id": "r298e741a",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-2/still_f3_2026-11-24_1fe7c782.png",
+     "orig": "HL-2_f3_claude_clean_edit.png",
+     "t": "2026-11-24T11:51:39.939Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p1"
+    },
+    {
+     "id": "r8638908a",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-2/still_f3_2026-11-24_8e693796.png",
+     "orig": "HL-2_f3_claude_clean_edit_edit.png",
+     "t": "2026-11-24T11:56:42.631Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p1"
+    },
+    {
+     "id": "r61cda335",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/HL-2/sketch_f1_2026-11-29_2a56176b.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r88ed0c2a"
+    },
+    {
+     "id": "r6dfb75b8",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/HL-2/sketch_f3_2026-11-29_06dd5b08.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r8638908a"
+    },
+    {
+     "id": "r9f105d0f",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-2/still_f1_2026-11-29_dfd4061d.png",
+     "orig": "HL-2_f1_claude_clean_edit_edit.png",
+     "t": "2026-11-29T15:56:22.084Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p1"
+    },
+    {
+     "id": "r4ae31bdc",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-2/still_f1_2026-11-29_27fb2f4b.png",
+     "orig": "HL-2_f1_claude_clean_edit_edit_edit.png",
+     "t": "2026-11-29T15:58:46.050Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p1"
+    },
+    {
+     "id": "r193cfbb2",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-2/still_f3_2026-11-29_7bfafe4f.png",
+     "orig": "HL-2_f3_claude_clean_edit_edit_edit.png",
+     "t": "2026-11-29T16:00:43.167Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p1"
+    },
+    {
+     "id": "ra0dfc92e",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-2/still_f3_2026-11-29_b1312c87.png",
+     "orig": "HL-2_f3_claude_clean_edit_edit_edit_edit.png",
+     "t": "2026-11-29T16:02:03.258Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p1"
     }
    ],
    "notes": "",
@@ -1274,7 +1591,7 @@
   "HL-3": {
    "id": "HL-3",
    "kind": "character",
-   "name": "barvier",
+   "name": "Barvier",
    "tribe": "steel",
    "tribe2": "",
    "rarity": "uncommon",
@@ -1351,7 +1668,7 @@
      "t": "2026-11-23T07:35:58.669Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-21",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -1364,7 +1681,7 @@
      "t": "2026-11-23T07:37:15.200Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-23",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -1401,6 +1718,126 @@
       "from": "r75147243",
       "set": 298
      }
+    },
+    {
+     "id": "r7e308963",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-3/still_f1_2026-11-24_f9774485.png",
+     "orig": "HL-3_f1_claude_clean_edit.png",
+     "t": "2026-11-24T12:12:31.993Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rf71d32c7",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-3/still_f3_2026-11-24_5720d616.png",
+     "orig": "HL-3_f3_claude_clean_edit.png",
+     "t": "2026-11-24T12:17:29.950Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rc685f72a",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-3/still_f3_2026-11-24_0b5710b3.png",
+     "orig": "HL-3_f3_claude_clean_edit_edit.png",
+     "t": "2026-11-24T12:20:27.716Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r6907591c",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-3/still_f1_2026-11-24_478dd753.png",
+     "orig": "HL-3_f1_claude_clean_edit_edit.png",
+     "t": "2026-11-24T12:21:20.744Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rfe6aa6a0",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/HL-3/sketch_f1_2026-11-29_7f02b278.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r6907591c"
+    },
+    {
+     "id": "r7c5a5ed5",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/HL-3/sketch_f3_2026-11-29_c3cb5f7d.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rc685f72a"
+    },
+    {
+     "id": "r9b592c11",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-3/still_f3_2026-11-29_613d8e7c.png",
+     "orig": "HL-3_f3_claude_clean_edit_edit_edit.png",
+     "t": "2026-11-29T15:35:49.398Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 4 จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 4
+    },
+    {
+     "id": "r3c9b636e",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-3/still_f1_2026-11-29_6ef0eae9.png",
+     "orig": "HL-3_f1_claude_clean_edit_edit_edit.png",
+     "t": "2026-11-29T16:03:13.623Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rce15b175",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-3/still_f1_2026-11-29_85c39a14.png",
+     "orig": "HL-3_f1_claude_clean_edit_edit_edit_edit.png",
+     "t": "2026-11-29T16:04:42.442Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
     }
    ],
    "notes": "",
@@ -1526,7 +1963,7 @@
      "t": "2026-11-21T17:38:53.809Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-21",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "flip": true
@@ -1585,7 +2022,7 @@
      "t": "2026-11-23T08:29:39.468Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-23",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -1660,6 +2097,145 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rcab3f416",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-4/still_f1_2026-11-24_216cc3fa.png",
+     "orig": "HL-4_f1_claude_blackline_edit.png",
+     "t": "2026-11-24T12:26:42.498Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "flip": true
+    },
+    {
+     "id": "r0b504368",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-4/still_f3_2026-11-24_0dae370f.png",
+     "orig": "HL-4_f3_claude_blackline_edit.png",
+     "t": "2026-11-24T12:38:18.341Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r494e91b3",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-4/still_f1_2026-11-24_6e52c5fc.png",
+     "orig": "HL-4_f1_claude_blackline_edit_edit.png",
+     "t": "2026-11-24T12:40:40.229Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "flip": true
+    },
+    {
+     "id": "r29989954",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-4/still_f1_2026-11-24_cc117a28.png",
+     "orig": "HL-4_f1_claude_blackline_edit_edit_edit.png",
+     "t": "2026-11-24T12:41:42.304Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "flip": true
+    },
+    {
+     "id": "r101ce5d9",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/HL-4/sketch_f1_2026-11-29_c57b2762.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r29989954"
+    },
+    {
+     "id": "reeaa6948",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/HL-4/sketch_f3_2026-11-29_d61a4865.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r0b504368"
+    },
+    {
+     "id": "r142dfb23",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-4/still_f1_2026-11-29_e1d7ae22.png",
+     "orig": "HL-4_f1_claude_blackline_edit_edit_edit_edit.png",
+     "t": "2026-11-29T16:07:49.505Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "flip": true
+    },
+    {
+     "id": "r824dc649",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-4/still_f1_2026-11-29_c0ad8f35.png",
+     "orig": "HL-4_f1_claude_blackline_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-29T16:09:00.792Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "flip": true
+    },
+    {
+     "id": "r7d218541",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-4/still_f1_2026-11-29_1854a512.png",
+     "orig": "HL-4_f1_claude_blackline_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-29T16:09:28.488Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "flip": true
+    },
+    {
+     "id": "r51b65fc8",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-4/still_f1_2026-11-29_fddcb16f.png",
+     "orig": "HL-4_f1_claude_blackline_edit_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-29T16:11:29.355Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "flip": true
     }
    ],
    "notes": "",
@@ -1798,7 +2374,7 @@
      "t": "2026-11-22T04:54:55.227Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-22",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -1855,7 +2431,7 @@
      "t": "2026-11-23T09:03:39.648Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-23",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -1874,7 +2450,8 @@
      "meta": {
       "from": "r1527c05c",
       "set": 298
-     }
+     },
+     "library": "lib/characters/HL-5/HL-5_still_f1_2026-11-24_dfb250fc.png"
     },
     {
      "id": "r3a94a80d",
@@ -1892,6 +2469,125 @@
       "from": "r9dce119e",
       "set": 298
      }
+    },
+    {
+     "id": "r4cda4127",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-5/still_f1_2026-11-24_d1aad2d7.png",
+     "orig": "HL-5_f1_claude_clean_edit.png",
+     "t": "2026-11-24T12:48:21.915Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r10e875f6",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-5/still_f3_2026-11-24_55742f5b.png",
+     "orig": "HL-5_f3_claude_clean_edit.png",
+     "t": "2026-11-24T13:08:18.224Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r85ce6608",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-5/still_f3_2026-11-24_02340a0f.png",
+     "orig": "HL-5_f3_claude_clean_edit_edit.png",
+     "t": "2026-11-24T13:11:06.957Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "re420147d",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-5/still_f3_2026-11-24_00bab75d.png",
+     "orig": "HL-5_f3_claude_clean_edit_edit_edit.png",
+     "t": "2026-11-24T13:16:18.278Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "read34500",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-5/still_f3_2026-11-24_1200709b.png",
+     "orig": "HL-5_f3_claude_clean_edit_edit_edit_edit.png",
+     "t": "2026-11-24T13:16:56.800Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rdbb00e15",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-5/still_f3_2026-11-24_93219580.png",
+     "orig": "HL-5_f3_claude_clean_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-24T13:17:04.816Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r6516e9e8",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/HL-5/sketch_f1_2026-11-29_80f97340.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r4cda4127"
+    },
+    {
+     "id": "r0c69d03a",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/HL-5/sketch_f3_2026-11-29_08389f07.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rdbb00e15"
+    },
+    {
+     "id": "rdfd336ea",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-5/still_f3_2026-11-29_25b08118.png",
+     "orig": "HL-5_f3_claude_clean_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-29T15:38:29.414Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
     }
    ],
    "notes": "",
@@ -2030,7 +2726,7 @@
      "t": "2026-11-22T12:57:45.053Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-22",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -2087,7 +2783,7 @@
      "t": "2026-11-23T08:09:58.485Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-23",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -2123,7 +2819,8 @@
      "meta": {
       "from": "rb8f78b95",
       "set": 298
-     }
+     },
+     "library": "lib/characters/HL-6/HL-6_still_f3_2026-11-24_7b21cee5.png"
     },
     {
      "id": "rd17db5b8",
@@ -2159,7 +2856,62 @@
       "from": "rb8f78b95",
       "set": 298,
       "kind": "blackline"
-     }
+     },
+     "library": "lib/characters/HL-6/HL-6_still_f3_2026-11-24_1b9606c6.png"
+    },
+    {
+     "id": "r97b2a95a",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-6/still_f1_2026-11-24_8599f41d.png",
+     "orig": "HL-6_f1_claude_blackline_edit_edit_edit.png",
+     "t": "2026-11-24T13:14:37.839Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rae2ead37",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-6/still_f3_2026-11-24_61304f29.png",
+     "orig": "HL-6_f3_claude_blackline_edit.png",
+     "t": "2026-11-24T13:18:57.101Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rfd061fe3",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/HL-6/sketch_f1_2026-11-29_6d755373.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r97b2a95a"
+    },
+    {
+     "id": "rbfb6a675",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/HL-6/sketch_f3_2026-11-29_1c13654b.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rae2ead37"
     }
    ],
    "notes": "",
@@ -2342,7 +3094,7 @@
      "t": "2026-11-23T09:08:47.080Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-23",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -2414,7 +3166,49 @@
       "from": "rd99a0157",
       "set": 298,
       "kind": "blackline"
-     }
+     },
+     "library": "lib/characters/HL-7/HL-7_still_f3_2026-11-24_0154df37.png"
+    },
+    {
+     "id": "r0c8cb764",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-7/still_f3_2026-11-24_45acbcef.png",
+     "orig": "HL-7_f3_claude_blackline_edit.png",
+     "t": "2026-11-24T13:21:41.286Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "reac1930b",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/HL-7/sketch_f1_2026-11-29_28b31fae.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rf1499976"
+    },
+    {
+     "id": "r15c2e8be",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/HL-7/sketch_f3_2026-11-29_adf2fd3e.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r0c8cb764"
     }
    ],
    "notes": "",
@@ -2566,7 +3360,7 @@
      "t": "2026-11-22T11:01:54.058Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-22",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -2597,7 +3391,7 @@
      "t": "2026-11-23T09:09:58.910Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-22",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -2670,6 +3464,112 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r7476eecc",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-8/still_f1_2026-11-24_ffd2fa79.png",
+     "orig": "HL-8_f1_claude_blackline_edit.png",
+     "t": "2026-11-24T13:25:10.775Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rf79dfed8",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/HL-8/still_f1_2026-11-24_109a47ac.png",
+     "orig": "HL-8_f1_claude_blackline_edit_edit.png",
+     "t": "2026-11-24T13:25:50.302Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r4325468c",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-8/still_f3_2026-11-24_9a449388.png",
+     "orig": "HL-8_f3_claude_blackline_edit.png",
+     "t": "2026-11-24T13:34:14.158Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r77f816ac",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-8/still_f3_2026-11-24_a4873d1b.png",
+     "orig": "HL-8_f3_claude_blackline_edit_edit.png",
+     "t": "2026-11-24T13:36:52.215Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r50fd8dc9",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-8/still_f3_2026-11-24_57b5a6e4.png",
+     "orig": "HL-8_f3_claude_blackline_edit_edit_edit.png",
+     "t": "2026-11-24T14:15:12.411Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r518eca80",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-8/still_f3_2026-11-29_455b5c33.png",
+     "orig": "tablet_HL-8_f3.png",
+     "t": "2026-11-29T06:56:40.324Z",
+     "by": "owner",
+     "note": "แก้บนแท็บเล็ต (set 305) จาก r50fd8dc9",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r029750a5",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/HL-8/sketch_f1_2026-11-29_9b18b387.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rf79dfed8"
+    },
+    {
+     "id": "r29968df8",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/HL-8/sketch_f3_2026-11-29_741ec700.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r518eca80"
     }
    ],
    "notes": "",
@@ -3000,7 +3900,7 @@
      "t": "2026-11-20T08:12:14.596Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-20",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "promptId": "p2",
@@ -3214,7 +4114,7 @@
      "t": "2026-11-20T18:00:04.456Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-20",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "promptId": "p2"
@@ -3371,14 +4271,15 @@
       "fw": 72,
       "fh": 62,
       "n": 8,
-      "ms": 150,
+      "ms": 50,
       "pad": [
        12,
        12,
        12,
        2
       ]
-     }
+     },
+     "library": "lib/characters/PL-1/PL-1_frames_idle_f1_2026-11-21_7b989dae.png"
     },
     {
      "id": "rff502797",
@@ -3453,6 +4354,160 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r06be02c9",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-1/still_f1_2026-11-29_2c3d36f7.png",
+     "orig": "tablet_PL-1_f1.png",
+     "t": "2026-11-29T06:56:40.355Z",
+     "by": "owner",
+     "note": "แก้บนแท็บเล็ต (set 305) จาก r14cd146c",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r3fe6b274",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-1/still_f3_2026-11-29_37a873dd.png",
+     "orig": "tablet_PL-1_f3.png",
+     "t": "2026-11-29T06:56:40.385Z",
+     "by": "owner",
+     "note": "แก้บนแท็บเล็ต (set 305) จาก re708bd84",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r5985cf88",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PL-1/sketch_f3_2026-11-29_1dcaa9c3.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T13:10:01.945Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r3fe6b274"
+    },
+    {
+     "id": "r6fdcd838",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PL-1/sketch_f1_2026-11-29_6e4811d7.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r06be02c9"
+    },
+    {
+     "id": "ra0490c86",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-1/still_f1_2026-11-29_d49955be.png",
+     "orig": "tablet_PL-1_f1_edit.png",
+     "t": "2026-11-29T16:17:19.928Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r1e27679e",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-1/still_f3_2026-11-29_74e77d2b.png",
+     "orig": "tablet_PL-1_f3_edit.png",
+     "t": "2026-11-29T16:23:54.003Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r45feeab9",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-1/still_f3_2026-11-29_0b434fc1.png",
+     "orig": "tablet_PL-1_f3_edit_edit.png",
+     "t": "2026-11-29T16:24:20.344Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r224367b6",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-1/still_f3_2026-11-29_9623ca90.png",
+     "orig": "tablet_PL-1_f3_edit_edit_edit.png",
+     "t": "2026-11-29T16:29:03.152Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r16398521",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-1/still_f3_2026-11-29_f15e773c.png",
+     "orig": "PL-1_f3_px.png",
+     "t": "2026-11-29T16:33:38.651Z",
+     "by": "claude",
+     "note": "",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r4dccc302",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-1/still_f3_2026-11-29_851ad0dd.png",
+     "orig": "PL-1_f3_px_edit.png",
+     "t": "2026-11-29T16:37:31.553Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "ree6a229d",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-1/still_f3_2026-11-29_b6fa9ed2.png",
+     "orig": "PL-1_f3_px_edit_edit.png",
+     "t": "2026-11-29T16:40:20.027Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
     }
    ],
    "notes": "",
@@ -3641,7 +4696,7 @@
      "t": "2026-11-21T15:06:42.833Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-21",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -3672,7 +4727,7 @@
      "t": "2026-11-22T14:51:40.120Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน d98b6cf9 g05 (ตัวเต็ง · ประวัติ: batches/2026-11-22_d98b6cf9)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -3734,6 +4789,73 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rf7f78125",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-2/still_f1_2026-11-29_ac2c1f10.png",
+     "orig": "tablet_PL-2_f1.png",
+     "t": "2026-11-29T06:56:40.414Z",
+     "by": "owner",
+     "note": "แก้บนแท็บเล็ต (set 305) จาก r537ae848",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r82391d79",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-2/still_f3_2026-11-29_fce0f7db.png",
+     "orig": "tablet_PL-2_f3.png",
+     "t": "2026-11-29T06:56:40.443Z",
+     "by": "owner",
+     "note": "แก้บนแท็บเล็ต (set 305) จาก r3eacec79",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r48764c38",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PL-2/sketch_f1_2026-11-29_bdf64466.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rf7f78125"
+    },
+    {
+     "id": "r603c3f34",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PL-2/sketch_f3_2026-11-29_3bbca14d.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r82391d79"
+    },
+    {
+     "id": "r731ef199",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-2/still_f3_2026-11-29_05b32286.png",
+     "orig": "tablet_PL-2_f3_edit.png",
+     "t": "2026-11-29T16:16:20.528Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
     }
    ],
    "notes": "",
@@ -3860,7 +4982,7 @@
      "t": "2026-11-20T08:37:08.310Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-20",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "check": {}
@@ -3970,7 +5092,7 @@
      "t": "2026-11-23T09:15:36.610Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-22",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -4025,6 +5147,99 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r1b065a62",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-3/still_f1_2026-11-29_ede1a742.png",
+     "orig": "tablet_PL-3_f1.png",
+     "t": "2026-11-29T06:56:40.471Z",
+     "by": "owner",
+     "note": "แก้บนแท็บเล็ต (set 305) จาก r90ef2c86",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "re52f7670",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-3/still_f3_2026-11-29_7e24d651.png",
+     "orig": "tablet_PL-3_f3.png",
+     "t": "2026-11-29T06:56:40.498Z",
+     "by": "owner",
+     "note": "แก้บนแท็บเล็ต (set 305) จาก r91b6ad95",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rd163be7c",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PL-3/sketch_f1_2026-11-29_4483f028.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r1b065a62"
+    },
+    {
+     "id": "re8613702",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PL-3/sketch_f3_2026-11-29_50f4f7a8.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "re52f7670"
+    },
+    {
+     "id": "rf852d5ad",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-3/still_f1_2026-11-29_3791128a.png",
+     "orig": "tablet_PL-3_f1_edit.png",
+     "t": "2026-11-29T16:44:35.345Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r78b3e570",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-3/still_f1_2026-11-29_3c4daa0f.png",
+     "orig": "tablet_PL-3_f1_edit_edit.png",
+     "t": "2026-11-29T16:44:42.946Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rba4561c9",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-3/still_f3_2026-11-29_d9875138.png",
+     "orig": "tablet_PL-3_f3_edit.png",
+     "t": "2026-11-29T17:27:09.964Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
     }
    ],
    "notes": "",
@@ -4231,7 +5446,7 @@
      "t": "2026-11-22T13:03:20.615Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-22",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -4244,7 +5459,7 @@
      "t": "2026-11-23T07:58:32.808Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน 0baad8e2 g15 (ตัวเต็ง · ประวัติ: batches/2026-11-23_0baad8e2)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -4306,6 +5521,73 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r83ce9f68",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-4/still_f1_2026-11-29_59e2bb5b.png",
+     "orig": "tablet_PL-4_f1.png",
+     "t": "2026-11-29T06:56:40.528Z",
+     "by": "owner",
+     "note": "แก้บนแท็บเล็ต (set 305) จาก r22cd84ae",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "race0ca71",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-4/still_f3_2026-11-29_b4e82638.png",
+     "orig": "tablet_PL-4_f3.png",
+     "t": "2026-11-29T06:56:40.558Z",
+     "by": "owner",
+     "note": "แก้บนแท็บเล็ต (set 305) จาก r2df3fe41",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r72f25b74",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PL-4/sketch_f1_2026-11-29_a58dafe0.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r83ce9f68"
+    },
+    {
+     "id": "rd55b6df4",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PL-4/sketch_f3_2026-11-29_ab554c9e.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "race0ca71"
+    },
+    {
+     "id": "re4ce4c54",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-4/still_f1_2026-11-29_76751899.png",
+     "orig": "tablet_PL-4_f1_edit.png",
+     "t": "2026-11-29T17:28:43.799Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
     }
    ],
    "notes": "",
@@ -4483,7 +5765,7 @@
      "t": "2026-11-21T17:56:26.966Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-21",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -4496,7 +5778,7 @@
      "t": "2026-11-22T15:25:35.278Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน e652e068 g06 (ตัวเต็ง · ประวัติ: batches/2026-11-22_e652e068)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -4558,6 +5840,91 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rbe76eeb9",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PL-5/sketch_f1_2026-11-29_8a38a77a.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r9dae6371"
+    },
+    {
+     "id": "r3a91eedf",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PL-5/sketch_f3_2026-11-29_77011db2.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rb00fe3d8"
+    },
+    {
+     "id": "r67e84b3a",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-5/still_f1_2026-11-29_6246ce7c.png",
+     "orig": "df978d17_g20_edit_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-29T16:55:15.950Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 2
+    },
+    {
+     "id": "r7e4bcd37",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-5/still_f1_2026-11-29_92881520.png",
+     "orig": "df978d17_g20_edit_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-29T17:06:00.948Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rcc44877c",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-5/still_f1_2026-11-29_8fc4bd08.png",
+     "orig": "df978d17_g20_edit.png",
+     "t": "2026-11-29T17:12:47.349Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-21",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 2,
+     "library": "lib/characters/PL-5/PL-5_still_f1_2026-11-29_8fc4bd08.png"
+    },
+    {
+     "id": "r9f02361a",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-5/still_f3_2026-11-29_d5fcb833.png",
+     "orig": "PL-5_f3_claude_blackline_edit.png",
+     "t": "2026-11-29T17:36:17.388Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 2,
+     "library": "lib/characters/PL-5/PL-5_still_f3_2026-11-29_d5fcb833.png"
     }
    ],
    "notes": "",
@@ -4632,7 +5999,10 @@
      56
     ],
     "round": "rb00fe3d8"
-   }
+   },
+   "palette": [
+    "#ffffff"
+   ]
   },
   "PL-6": {
    "id": "PL-6",
@@ -4670,7 +6040,7 @@
      "t": "2026-11-22T13:54:42.337Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-22",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -4683,7 +6053,7 @@
      "t": "2026-11-23T09:00:52.249Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน 548cd844 g04 (ตัวเต็ง · ประวัติ: batches/2026-11-23_548cd844)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -4745,6 +6115,86 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rfb55dfde",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PL-6/sketch_f1_2026-11-29_d266a3f5.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rbc032ab7"
+    },
+    {
+     "id": "r46e81eab",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PL-6/sketch_f3_2026-11-29_63818e05.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-23",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r247bcc96"
+    },
+    {
+     "id": "rdc18c74b",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-6/still_f1_2026-11-29_30073586.png",
+     "orig": "PL-6_f1_claude_blackline_edit.png",
+     "t": "2026-11-29T17:14:46.650Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r056a1f4a",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-6/still_f3_2026-11-29_ba55c7ba.png",
+     "orig": "PL-6_f3_claude_blackline_edit.png",
+     "t": "2026-11-29T17:45:00.952Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rcd123a29",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-6/still_f3_2026-11-29_5355980c.png",
+     "orig": "PL-6_f3_claude_blackline_edit_edit.png",
+     "t": "2026-11-29T17:46:39.669Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r4297e23c",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-6/still_f3_2026-11-30_a1b1d104.png",
+     "orig": "PL-6_f3_claude_blackline_edit_edit_edit.png",
+     "t": "2026-11-30T12:18:54.535Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
     }
    ],
    "notes": "",
@@ -4857,7 +6307,7 @@
      "t": "2026-11-22T05:01:12.664Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-22",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -4870,7 +6320,7 @@
      "t": "2026-11-22T16:19:10.935Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน a4687b6a g07 (ตัวเต็ง · ประวัติ: batches/2026-11-22_a4687b6a)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -4895,7 +6345,8 @@
      "meta": {
       "from": "rfcec6c21",
       "set": 298
-     }
+     },
+     "library": "lib/characters/PL-7/PL-7_still_f1_2026-11-24_c5edc9ba.png"
     },
     {
      "id": "r42ea6067",
@@ -4914,6 +6365,62 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r38a48c85",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PL-7/sketch_f1_2026-11-29_6f0a7730.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rfcec6c21"
+    },
+    {
+     "id": "r25ceb736",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PL-7/sketch_f3_2026-11-29_4c967ec6.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r34a0300f"
+    },
+    {
+     "id": "r39fe67a0",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-7/still_f1_2026-11-29_b64af622.png",
+     "orig": "PL-7_f1_claude_clean_edit.png",
+     "t": "2026-11-29T17:16:44.891Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "rdbbe8d7c",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-7/still_f3_2026-11-29_a4bf1a87.png",
+     "orig": "a4687b6a_g07_edit.png",
+     "t": "2026-11-29T17:53:49.623Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-22",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 2,
+     "library": "lib/characters/PL-7/PL-7_still_f3_2026-11-29_a4bf1a87.png"
     }
    ],
    "notes": "",
@@ -5026,7 +6533,7 @@
      "t": "2026-11-22T08:47:36.254Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-22",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -5039,7 +6546,7 @@
      "t": "2026-11-22T17:43:54.472Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน d0c784a0 g08 (ตัวเต็ง · ประวัติ: batches/2026-11-23_d0c784a0)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -5101,6 +6608,86 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rc0b0cb0f",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PL-8/sketch_f1_2026-11-29_6673539d.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "re028dcb7"
+    },
+    {
+     "id": "r21189ac1",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PL-8/sketch_f3_2026-11-29_83f6a36f.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "ra0de83dd"
+    },
+    {
+     "id": "r45106ea1",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/PL-8/still_f1_2026-11-29_f2989a76.png",
+     "orig": "PL-8_f1_claude_clean_edit.png",
+     "t": "2026-11-29T17:25:20.819Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r420c1075",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-8/still_f3_2026-11-29_1b718cde.png",
+     "orig": "PL-8_f3_claude_blackline_edit.png",
+     "t": "2026-11-29T18:06:21.329Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r7f51358a",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-8/still_f3_2026-11-29_14b6696e.png",
+     "orig": "PL-8_f3_claude_blackline_edit_edit.png",
+     "t": "2026-11-29T18:07:02.926Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "r8cebbb54",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-8/still_f3_2026-11-30_3c071424.png",
+     "orig": "PL-8_f3_claude_blackline_edit_edit_edit.png",
+     "t": "2026-11-30T12:19:30.079Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
     }
    ],
    "notes": "",
@@ -5496,7 +7083,7 @@
      "t": "2026-11-20T08:08:53.685Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-20",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "promptId": "p2",
@@ -5617,7 +7204,7 @@
      "t": "2026-11-20T18:14:42.997Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-20",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "promptId": "p2"
@@ -5797,6 +7384,142 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r9d478184",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/SF-1/sketch_f1_2026-11-29_3cfe39c2.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r2f14ec0e"
+    },
+    {
+     "id": "r18eebfcb",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/SF-1/sketch_f3_2026-11-29_2352a2d8.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r6ff9e868"
+    },
+    {
+     "id": "r780c876e",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-1/still_f1_2026-11-30_5e5b9a45.png",
+     "orig": "357dccc0_g21_edit_edit.png",
+     "t": "2026-11-30T12:27:05.891Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2",
+     "dstep": 2,
+     "flip": true
+    },
+    {
+     "id": "r88acd80a",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-1/still_f1_2026-11-30_5e5b9a45.png",
+     "orig": "357dccc0_g21_edit_edit_edit.png",
+     "t": "2026-11-30T12:27:50.626Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-30",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2",
+     "dstep": 2,
+     "flip": true,
+     "library": "lib/characters/SF-1/SF-1_still_f1_2026-11-30_5e5b9a45.png"
+    },
+    {
+     "id": "r9e441c86",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-1/still_f1_2026-11-30_814245bf.png",
+     "orig": "357dccc0_g21_edit_edit_edit_edit.png",
+     "t": "2026-11-30T12:28:31.855Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-30",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2",
+     "dstep": 2,
+     "flip": true,
+     "library": "lib/characters/SF-1/SF-1_still_f1_2026-11-30_814245bf.png"
+    },
+    {
+     "id": "r830a38b7",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-1/still_f3_2026-11-30_b875ba75.png",
+     "orig": "70679cc9_g09_edit_edit_edit.png",
+     "t": "2026-11-30T12:45:03.573Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r80313544",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-1/still_f3_2026-11-30_c472e034.png",
+     "orig": "70679cc9_g09_edit_edit_edit_edit.png",
+     "t": "2026-11-30T12:46:51.433Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-30",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "rd59411d4",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-1/still_f3_2026-11-30_364357da.png",
+     "orig": "70679cc9_g09_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-30T12:49:48.776Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-30",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2",
+     "dstep": 2
+    },
+    {
+     "id": "r5e4c6014",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-1/still_f3_2026-11-30_18281f2c.png",
+     "orig": "70679cc9_g09_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-30T12:52:54.947Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-30",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2",
+     "dstep": 2
     }
    ],
    "notes": "",
@@ -5984,7 +7707,7 @@
      "t": "2026-11-21T15:17:14.967Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-21",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -5997,7 +7720,7 @@
      "t": "2026-11-22T14:40:11.823Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน dc6955bb g06 (ตัวเต็ง · ประวัติ: batches/2026-11-22_dc6955bb)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -6041,6 +7764,93 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r9ed019d2",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/SF-2/sketch_f1_2026-11-29_41aec467.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r98be21b0"
+    },
+    {
+     "id": "rce6af563",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/SF-2/sketch_f3_2026-11-29_4a4da79d.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rfed40205"
+    },
+    {
+     "id": "r29250a48",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-2/still_f1_2026-11-30_2f3f245b.png",
+     "orig": "1f095bcd_g15_edit_edit.png",
+     "t": "2026-11-30T12:56:40.226Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-21",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 2,
+     "library": "lib/characters/SF-2/SF-2_still_f1_2026-11-30_2f3f245b.png"
+    },
+    {
+     "id": "r571cec9f",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-2/still_f3_2026-11-30_2abcb752.png",
+     "orig": "dc6955bb_g06_edit.png",
+     "t": "2026-11-30T13:07:58.685Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5
+    },
+    {
+     "id": "rb7883590",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-2/still_f3_2026-11-30_80d5eb0c.png",
+     "orig": "dc6955bb_g06_edit_edit.png",
+     "t": "2026-11-30T13:08:38.466Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-30",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5,
+     "library": "lib/characters/SF-2/SF-2_still_f3_2026-11-30_80d5eb0c.png"
+    },
+    {
+     "id": "r5a679beb",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-2/still_f3_2026-11-30_3e42d7df.png",
+     "orig": "dc6955bb_g06_edit_edit_edit.png",
+     "t": "2026-11-30T13:10:38.429Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-30",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5,
+     "library": "lib/characters/SF-2/SF-2_still_f3_2026-11-30_3e42d7df.png"
     }
    ],
    "notes": "",
@@ -6167,7 +7977,7 @@
      "t": "2026-11-20T12:31:09.131Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-20",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -6315,7 +8125,7 @@
      "t": "2026-11-22T14:18:27.827Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน 32a6699a g11 (ตัวเต็ง · ประวัติ: batches/2026-11-22_32a6699a)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -6341,6 +8151,135 @@
       "from": "r33b3895d",
       "set": 298
      }
+    },
+    {
+     "id": "r6de4156b",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/SF-3/sketch_f3_2026-11-29_3ba6562a.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T13:10:01.955Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rd76bc3f4"
+    },
+    {
+     "id": "r6b2940c5",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/SF-3/sketch_f1_2026-11-29_6d2686a4.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r33b3895d"
+    },
+    {
+     "id": "r1906a3bd",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-3/still_f1_2026-11-30_1fb089b0.png",
+     "orig": "f500429e_g24_edit_edit_edit.png",
+     "t": "2026-11-30T13:13:46.528Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "ree7117c2",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-3/still_f1_2026-11-30_8d545345.png",
+     "orig": "f500429e_g24_edit_edit_edit_edit.png",
+     "t": "2026-11-30T13:16:18.127Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-30",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5,
+     "library": "lib/characters/SF-3/SF-3_still_f1_2026-11-30_8d545345.png"
+    },
+    {
+     "id": "rbe5ec8f8",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-3/still_f3_2026-11-30_b3243704.png",
+     "orig": "32a6699a_g11_edit.png",
+     "t": "2026-11-30T13:51:14.702Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5
+    },
+    {
+     "id": "r3b0ad3b2",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-3/still_f3_2026-11-30_65939ec8.png",
+     "orig": "32a6699a_g11_edit_edit.png",
+     "t": "2026-11-30T13:52:20.198Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-30",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5
+    },
+    {
+     "id": "r46522fd4",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-3/still_f3_2026-11-30_488bfa1a.png",
+     "orig": "32a6699a_g11_edit_edit_edit.png",
+     "t": "2026-11-30T13:53:19.607Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-30",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5,
+     "library": "lib/characters/SF-3/SF-3_still_f3_2026-11-30_488bfa1a.png"
+    },
+    {
+     "id": "r045daa1f",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-3/still_f3_2026-11-30_07cd628c.png",
+     "orig": "32a6699a_g11_edit_edit_edit_edit.png",
+     "t": "2026-11-30T13:56:11.808Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-30",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5,
+     "library": "lib/characters/SF-3/SF-3_still_f3_2026-11-30_07cd628c.png"
+    },
+    {
+     "id": "r42d2a67d",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-3/still_f3_2026-11-30_d2960a89.png",
+     "orig": "32a6699a_g11_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-30T14:01:32.043Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-30",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5,
+     "library": "lib/characters/SF-3/SF-3_still_f3_2026-11-30_d2960a89.png"
     }
    ],
    "notes": "",
@@ -6461,7 +8400,10 @@
      56
     ],
     "round": "rd76bc3f4"
-   }
+   },
+   "palette": [
+    "#895c01"
+   ]
   },
   "SF-4": {
    "id": "SF-4",
@@ -6512,7 +8454,7 @@
      "t": "2026-11-22T14:29:47.192Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-22",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -6525,7 +8467,7 @@
      "t": "2026-11-23T07:58:57.550Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน fa57185b g05 (ตัวเต็ง · ประวัติ: batches/2026-11-23_fa57185b)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -6587,6 +8529,93 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r6ebc0444",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/SF-4/sketch_f1_2026-11-29_0078fddc.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rf030c8dc"
+    },
+    {
+     "id": "r9cf0c465",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/SF-4/sketch_f3_2026-11-29_9658a9fb.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-23",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r723d1f73"
+    },
+    {
+     "id": "rc2271094",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-4/still_f1_2026-11-30_5d4fc2bf.png",
+     "orig": "5e5ffb6f_g13_edit_edit_edit.png",
+     "t": "2026-11-30T16:03:45.399Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-22",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 2,
+     "library": "lib/characters/SF-4/SF-4_still_f1_2026-11-30_5d4fc2bf.png"
+    },
+    {
+     "id": "r726ccfd3",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-4/still_f3_2026-11-30_7032cb6a.png",
+     "orig": "fa57185b_g05_edit.png",
+     "t": "2026-11-30T16:11:03.200Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-23",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5,
+     "library": "lib/characters/SF-4/SF-4_still_f3_2026-11-30_7032cb6a.png"
+    },
+    {
+     "id": "rf854be8f",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-4/still_f3_2026-11-30_409ed4f9.png",
+     "orig": "fa57185b_g05_edit_edit.png",
+     "t": "2026-11-30T16:12:01.625Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-30",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5,
+     "library": "lib/characters/SF-4/SF-4_still_f3_2026-11-30_409ed4f9.png"
+    },
+    {
+     "id": "r315e80c3",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-4/still_f3_2026-11-30_db41ae5a.png",
+     "orig": "fa57185b_g05_edit_edit_edit.png",
+     "t": "2026-11-30T16:12:57.383Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-30",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5
     }
    ],
    "notes": "",
@@ -6764,7 +8793,7 @@
      "t": "2026-11-21T18:08:23.164Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-21",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -6777,7 +8806,7 @@
      "t": "2026-11-22T15:25:35.508Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน 1b218d84 g14 (ตัวเต็ง · ประวัติ: batches/2026-11-22_1b218d84)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -6821,6 +8850,78 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rad3db554",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/SF-5/sketch_f1_2026-11-29_13082426.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rd64ca38d"
+    },
+    {
+     "id": "ra28fec8b",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/SF-5/sketch_f3_2026-11-29_a6db8e15.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rc542c969"
+    },
+    {
+     "id": "r5b0ddecf",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-5/still_f1_2026-11-30_24e3531b.png",
+     "orig": "4e18acac_g03_edit_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-30T16:16:18.383Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 2
+    },
+    {
+     "id": "r9899a998",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-5/still_f1_2026-11-30_da52a705.png",
+     "orig": "4e18acac_g03_edit_edit_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-11-30T16:18:34.127Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-30",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 2,
+     "library": "lib/characters/SF-5/SF-5_still_f1_2026-11-30_da52a705.png"
+    },
+    {
+     "id": "rcbe6761c",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-5/still_f3_2026-11-30_a3ed1fa9.png",
+     "orig": "1b218d84_g14_edit.png",
+     "t": "2026-11-30T16:30:46.009Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-22",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 2,
+     "library": "lib/characters/SF-5/SF-5_still_f3_2026-11-30_a3ed1fa9.png"
     }
    ],
    "notes": "",
@@ -6959,7 +9060,7 @@
      "t": "2026-11-22T16:19:11.152Z",
      "by": "claude",
      "note": "ร่าง 3 · ชุดเจน e1c54665 g02 (ตัวเต็ง · ประวัติ: batches/2026-11-22_e1c54665)",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "meta": {
@@ -7021,6 +9122,47 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r638b6688",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/SF-6/sketch_f1_2026-11-29_29745088.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "re22bf9b2"
+    },
+    {
+     "id": "rcc3fd0f6",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/SF-6/sketch_f3_2026-11-29_68068143.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r2dcd1065"
+    },
+    {
+     "id": "r179cc8a8",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-6/still_f3_2026-11-30_212b0bc6.png",
+     "orig": "e1c54665_g02_edit.png",
+     "t": "2026-11-30T16:36:11.791Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-22",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
     }
    ],
    "notes": "",
@@ -7208,6 +9350,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "ra51f4597",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/SF-7/sketch_f1_2026-11-29_607ce19a.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rdb369f08"
+    },
+    {
+     "id": "rb96a1a05",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/SF-7/sketch_f3_2026-11-29_f035da56.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-23",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rdb558966"
     }
    ],
    "notes": "",
@@ -7455,6 +9625,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rc00f893d",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/SF-8/sketch_f1_2026-11-29_dd3a048f.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rcdecd91f"
+    },
+    {
+     "id": "radd87492",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/SF-8/sketch_f3_2026-11-29_bcfa91f7.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rf5872b1f"
     }
    ],
    "notes": "",
@@ -8024,6 +10222,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rcf9f81e9",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WY-1/sketch_f3_2026-11-29_6f2687ec.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T13:10:01.953Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r386a22e3"
+    },
+    {
+     "id": "r54ef1b9e",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WY-1/sketch_f1_2026-11-29_cbff80c3.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r57d3a9c4"
     }
    ],
    "notes": "",
@@ -8341,6 +10567,34 @@
       "from": "rcf8cc19a",
       "set": 298
      }
+    },
+    {
+     "id": "ra5ee046a",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WY-2/sketch_f1_2026-11-29_febe1c6f.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rcf8cc19a"
+    },
+    {
+     "id": "r2cecd406",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WY-2/sketch_f3_2026-11-29_e82e12d0.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r9af7b079"
     }
    ],
    "notes": "",
@@ -8589,6 +10843,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r1c8125ba",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WY-3/sketch_f1_2026-11-29_599148f8.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rac8d2049"
+    },
+    {
+     "id": "rbb52d05d",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WY-3/sketch_f3_2026-11-29_a0c14765.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r0959a555"
     }
    ],
    "notes": "",
@@ -8740,6 +11022,34 @@
       "from": "r37a852d5",
       "set": 298
      }
+    },
+    {
+     "id": "ra8a19b22",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WY-4/sketch_f1_2026-11-29_3616e9e7.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r37a852d5"
+    },
+    {
+     "id": "r3a2f3dc3",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WY-4/sketch_f3_2026-11-29_34d202c6.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-23",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r827548f2"
     }
    ],
    "notes": "",
@@ -8891,6 +11201,34 @@
       "from": "rd44e9346",
       "set": 298
      }
+    },
+    {
+     "id": "r0a61a6ee",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WY-5/sketch_f1_2026-11-29_94310ba1.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rd44e9346"
+    },
+    {
+     "id": "re0f5424e",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WY-5/sketch_f3_2026-11-29_bc783514.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r4be0db0e"
     }
    ],
    "notes": "",
@@ -9068,6 +11406,34 @@
       "from": "r62feeb74",
       "set": 298
      }
+    },
+    {
+     "id": "r30deb16b",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WY-6/sketch_f1_2026-11-29_6c694d66.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r62feeb74"
+    },
+    {
+     "id": "r884e5007",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WY-6/sketch_f3_2026-11-29_b761e635.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r1d94de8c"
     }
    ],
    "notes": "",
@@ -9268,6 +11634,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r580aa918",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WY-7/sketch_f1_2026-11-29_a4751e0f.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r0e913864"
+    },
+    {
+     "id": "r5b52a43a",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WY-7/sketch_f3_2026-11-29_a8d7fad2.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-23",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rd7f1b92d"
     }
    ],
    "notes": "",
@@ -9488,6 +11882,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rfc1215c9",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WY-8/sketch_f1_2026-11-29_4efa2e4a.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r49756470"
+    },
+    {
+     "id": "rfbd87927",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WY-8/sketch_f3_2026-11-29_da269363.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rfef63e53"
     }
    ],
    "notes": "",
@@ -10133,6 +12555,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r4b5a4f26",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PT-1/sketch_f3_2026-11-29_48f76f69.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T13:10:01.948Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r97eae9b2"
+    },
+    {
+     "id": "r2ae88ea9",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PT-1/sketch_f1_2026-11-29_72953268.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r34bffc70"
     }
    ],
    "notes": "",
@@ -10513,6 +12963,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rbc69616a",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PT-2/sketch_f1_2026-11-29_f8ec8a50.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rde6ba454"
+    },
+    {
+     "id": "ra7b316f3",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PT-2/sketch_f3_2026-11-29_74342d4a.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rca969ea2"
     }
    ],
    "notes": "",
@@ -10758,6 +13236,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "reb650114",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PT-3/sketch_f1_2026-11-29_faca32d3.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r5ac10bec"
+    },
+    {
+     "id": "rc9e5c32c",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PT-3/sketch_f3_2026-11-29_7fad349d.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rd635c4b0"
     }
    ],
    "notes": "",
@@ -10940,6 +13446,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r950d0053",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PT-4/sketch_f1_2026-11-29_994c88f2.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r2038864b"
+    },
+    {
+     "id": "r0ab53f9d",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PT-4/sketch_f3_2026-11-29_038900bc.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-23",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rb70f90b6"
     }
    ],
    "notes": "",
@@ -11153,6 +13687,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rd78ede52",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PT-5/sketch_f1_2026-11-29_f0a37776.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r803157b7"
+    },
+    {
+     "id": "r4ad7df66",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PT-5/sketch_f3_2026-11-29_25261045.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rce352af7"
     }
    ],
    "notes": "",
@@ -11340,6 +13902,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rb2d18949",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PT-6/sketch_f1_2026-11-29_827e34da.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rfde74993"
+    },
+    {
+     "id": "r285915ff",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PT-6/sketch_f3_2026-11-29_b16e61a2.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r1b2f018c"
     }
    ],
    "notes": "",
@@ -11527,6 +14117,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r08301fe3",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PT-7/sketch_f1_2026-11-29_e9c255fc.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rb133e4be"
+    },
+    {
+     "id": "r3bb5e50d",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PT-7/sketch_f3_2026-11-29_102a4bcf.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-23",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r5361cb42"
     }
    ],
    "notes": "",
@@ -11714,6 +14332,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r9061cac6",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/PT-8/sketch_f1_2026-11-29_9474d23d.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r3091d390"
+    },
+    {
+     "id": "rd5e18a0b",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/PT-8/sketch_f3_2026-11-29_b8c2d6c1.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r0558e732"
     }
    ],
    "notes": "",
@@ -12467,6 +15113,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r3d7a6d60",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WN-1/sketch_f3_2026-11-29_6d55600a.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T13:10:01.950Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r77aa885f"
+    },
+    {
+     "id": "ra8c11bc0",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WN-1/sketch_f1_2026-11-29_4f98fd0d.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rf3dd6601"
     }
    ],
    "notes": "",
@@ -12859,6 +15533,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r1833907d",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WN-2/sketch_f1_2026-11-29_2838c982.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-20",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r313f22d6"
+    },
+    {
+     "id": "r0376e214",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WN-2/sketch_f3_2026-11-29_fc56127e.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rb05a9852"
     }
    ],
    "notes": "",
@@ -13101,6 +15803,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r30da1595",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WN-3/sketch_f1_2026-11-29_724dbbfa.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r00a7c775"
+    },
+    {
+     "id": "r5b8629c3",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WN-3/sketch_f3_2026-11-29_58b92c8c.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r47a1321c"
     }
    ],
    "notes": "",
@@ -13314,6 +16044,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r605e7db1",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WN-4/sketch_f1_2026-11-29_79f8aeb9.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rbcc107e4"
+    },
+    {
+     "id": "r8f794153",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WN-4/sketch_f3_2026-11-29_a59c5bfd.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-23",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r7ef84b87"
     }
    ],
    "notes": "",
@@ -13504,6 +16262,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r149e33a9",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WN-5/sketch_f1_2026-11-29_4dca60d0.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-21",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r0b99a2e1"
+    },
+    {
+     "id": "r02a23268",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WN-5/sketch_f3_2026-11-29_38e1ad8e.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r2f57f987"
     }
    ],
    "notes": "",
@@ -13717,6 +16503,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rf367a2d6",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WN-6/sketch_f1_2026-11-29_897053b7.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r61d3ef9c"
+    },
+    {
+     "id": "rc44609dc",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WN-6/sketch_f3_2026-11-29_fe5f5aea.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "rfdf7573c"
     }
    ],
    "notes": "",
@@ -13917,6 +16731,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "rca4b7ebb",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WN-7/sketch_f1_2026-11-29_cdffe4f4.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r9b8f5639"
+    },
+    {
+     "id": "rccc03885",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WN-7/sketch_f3_2026-11-29_69f22683.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-23",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r0b1531b3"
     }
    ],
    "notes": "",
@@ -14148,6 +16990,34 @@
       "set": 298,
       "kind": "blackline"
      }
+    },
+    {
+     "id": "r2f5e70a4",
+     "slot": "sketch",
+     "form": 1,
+     "file": "hub/WN-8/sketch_f1_2026-11-29_0d96ace3.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r49a0564a"
+    },
+    {
+     "id": "rc7d5cd98",
+     "slot": "sketch",
+     "form": 3,
+     "file": "hub/WN-8/sketch_f3_2026-11-29_45382670.png",
+     "orig": "gpt_1254x1254.png",
+     "t": "2026-11-29T15:18:47.101Z",
+     "by": "gpt",
+     "note": "ร่างเส้นด้วย GPT (Codex, ชุด 314) จากภาพ ★ 2026-11-22",
+     "star": false,
+     "archived": false,
+     "licence": "AI (owner accepted risk, set 219 D)",
+     "from": "r7a06b912"
     }
    ],
    "notes": "",
@@ -14345,6 +17215,18 @@
    "text": "ตรวจภาพนิ่งร่าง 1 (2026-11-18) ตามกฎ ถ้าผ่าน ตัดพื้น + ทำภาพส่ง Veo + เขียนพรอมต์วิดีโอ",
    "state": "open",
    "reply": ""
+  },
+  {
+   "id": "q1s8rzpaf",
+   "item": "PL-1",
+   "task": "eyecheck",
+   "round": "r3e7878d8",
+   "step": "still",
+   "form": 3,
+   "t": "2026-11-29T16:30:06.023Z",
+   "state": "open",
+   "reply": "",
+   "text": "ดูภาพนิ่ง 2026-11-29 ด้วยตา: อ่านออกไหม สี ขอบดำ เงา\nผลตรวจอัตโนมัติ:\n- ควรดู: ภาพ 1240×1269 ไม่ใช่ภาพพิกเซล (ใหญ่เกิน 256 px และไม่ใช่ภาพขยายเท่าตัว) ตรวจข้อพิกเซลไม่ได้"
   }
  ]
 }

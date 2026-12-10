@@ -1,6 +1,6 @@
 # UI pattern library — what similar games do, what to copy as an idea, what to avoid
 
-V2.3 · 27 Nov 2026 (set 302, owner set 301 B1: Fight = exactly the owner target picture S301-owner-target.webp — dark blue plate, gold frame, glowing cyan inner edge, crossed swords; DO 39 + §4 glow row + §6 + L3 follow) · V2.2 · 27 Nov 2026 (set 300 review, owner B/C "adjust as fits" → kept owner picks: DO 39 Fight = brightest raised plate in the set 212 pale blue, S1 cut size from the set 299 sample; D1 no desaturation; E1 nine clarity fixes: px unit, S2 even, M1 two speeds, M2 motion priority, C1 meaning colours apart, one scrim, L3 measure + art-look boundary, T1 per font, I3 wording) · V2.1 · 27 Nov 2026 (set 300 side-task, owner A1: §10 craft rules — light/value, colour, shape, Thai type, motion, readability over 3D; Gemini second opinion; GitHub game-UI skills looked at, none installed) · V2.0 · 26 Nov 2026 (set 299 side-task, owner: "study TFT UX/UI in detail — why it looks smoother than ours": TFT craft lines [S: TFT UI designer portfolio] in §1 + DO 33–40 polish techniques; Gemini second opinion merged) · V1.9 · 24 Nov 2026 (set 299, owner: two-opposite-cut-corner box = main shape for every design, §6 motif line) · V1.8 · 24 Nov 2026 (docs side-task beside set 293, owner A1: §9 sources opened — A7–A12 added: flash limit, 15 mm phone targets, looks-tappable, stationary targets, settings remembered, text/UI size option) · V1.7 · 23 Nov 2026 (set 290, owner A1: §9 usability + accessibility rules — Game Accessibility Guidelines basic tier, Pinelle CHI 2008, NN/g game heuristics; §5 step 6 walks §9) · V1.6 · 12 Nov 2026 (owner order: study both Octopath versions — §1d, console original + mobile COTC, 9 screens; O1–O6) · V1.5 · 12 Nov 2026 (owner order "study 4–5 games like ours": §1c — Dota Underlords mobile · FF Resonance · Triangle Strategy · Balatro · Marvel Snap, ~20 screens seen on Game UI Database; DO 25–32; hub H9–H10) · V1.4 · 12 Nov 2026 (owner order: one UI knowledge hub — §0 where to look up other games' screens + how, §7 hub/home screen + result screen patterns, §8 idea mode; skill step "owner says an idea → find 2–3 real-game ideas") · V1.3 · 12 Nov 2026 (set 212: §6 glass / motif / temperature closed by the owner's set 208 picks, built in Godot) · V1.2 · 12 Nov 2026 (set 211: tell fix never changes what the owner picked) · V1.1 · 12 Nov 2026 (set 210: §1b screens actually seen — 3 owner screenshots + 6 found by Claude; DO 19–24 added) · V1.0 · 12 Nov 2026 (set 210, user order: research the UX/UI of games close to ours, focus Final Fantasy Resonance · Auto Chess · TFT, so designs stop looking AI-made and look professional). Runbook: skill `ui-patterns`. Open this file before any design sample (ui-preview) or UI build (ui-work) for the Godot game.
+V2.8 · 1 Dec 2026 (set 327: §1e TFT deep study, whole game, PC vs mobile, compare table, visual language) · V2.7 · 30 Nov 2026 (set 323: §11 shop screen as built) · V2.6 · 30 Nov 2026 (set 318 chat 4: §10 T1 font is chosen) · V2.5 · 30 Nov 2026 (set 318 chat 3: fonts recorded · shape motif pointer · art-style §2 link) · V2.4 · 30 Nov 2026 (set 318 doc audit: S301 picture on the owner PC) · V2.3 · 27 Nov 2026 (set 302, owner set 301 B1: Fight = exactly the owner target picture S301-owner-target.webp — dark blue plate, gold frame, glowing cyan inner edge, crossed swords; DO 39 + §4 glow row + §6 + L3 follow) · V2.2 · 27 Nov 2026 (set 300 review, owner B/C "adjust as fits" → kept owner picks: DO 39 Fight = brightest raised plate in the set 212 pale blue, S1 cut size from the set 299 sample; D1 no desaturation; E1 nine clarity fixes: px unit, S2 even, M1 two speeds, M2 motion priority, C1 meaning colours apart, one scrim, L3 measure + art-look boundary, T1 per font, I3 wording) · V2.1 · 27 Nov 2026 (set 300 side-task, owner A1: §10 craft rules — light/value, colour, shape, Thai type, motion, readability over 3D; Gemini second opinion; GitHub game-UI skills looked at, none installed) · V2.0 · 26 Nov 2026 (set 299 side-task, owner: "study TFT UX/UI in detail — why it looks smoother than ours": TFT craft lines [S: TFT UI designer portfolio] in §1 + DO 33–40 polish techniques; Gemini second opinion merged) · V1.9 · 24 Nov 2026 (set 299, owner: two-opposite-cut-corner box = main shape for every design, §6 motif line) · V1.8 · 24 Nov 2026 (docs side-task beside set 293, owner A1: §9 sources opened — A7–A12 added: flash limit, 15 mm phone targets, looks-tappable, stationary targets, settings remembered, text/UI size option) · V1.7 · 23 Nov 2026 (set 290, owner A1: §9 usability + accessibility rules — Game Accessibility Guidelines basic tier, Pinelle CHI 2008, NN/g game heuristics; §5 step 6 walks §9) · V1.6 · 12 Nov 2026 (owner order: study both Octopath versions — §1d, console original + mobile COTC, 9 screens; O1–O6) · V1.5 · 12 Nov 2026 (owner order "study 4–5 games like ours": §1c — Dota Underlords mobile · FF Resonance · Triangle Strategy · Balatro · Marvel Snap, ~20 screens seen on Game UI Database; DO 25–32; hub H9–H10) · V1.4 · 12 Nov 2026 (owner order: one UI knowledge hub — §0 where to look up other games' screens + how, §7 hub/home screen + result screen patterns, §8 idea mode; skill step "owner says an idea → find 2–3 real-game ideas") · V1.3 · 12 Nov 2026 (set 212: §6 glass / motif / temperature closed by the owner's set 208 picks, built in Godot) · V1.2 · 12 Nov 2026 (set 211: tell fix never changes what the owner picked) · V1.1 · 12 Nov 2026 (set 210: §1b screens actually seen — 3 owner screenshots + 6 found by Claude; DO 19–24 added) · V1.0 · 12 Nov 2026 (set 210, user order: research the UX/UI of games close to ours, focus Final Fantasy Resonance · Auto Chess · TFT, so designs stop looking AI-made and look professional). Runbook: skill `ui-patterns`. Open this file before any design sample (ui-preview) or UI build (ui-work) for the Godot game.
 
 **Legal line (CLAUDE.md scope):** this file records layout ideas and principles only. Never copy another game's names, art, icons, frames, fonts, texts or exact screen. A pattern used by 3+ games (shop row at the bottom, cost colours, star ranks) is a genre convention and is safe as an idea; a look owned by one game is not.
 
@@ -16,7 +16,7 @@ Look here first: Game UI Database for "many games, one screen type", interfacein
 |---|---|---|---|
 | **interfaceingame.com** | 406 games, every screenshot titled + tagged (Menu 6347 · In game 5366 · Overlay 3021 · Stats 2021 · Progress 1400 · Inventory 1284 · Store 729 · Lobby 217). `/games/` filters: Platform → Mobile (34 games), Genre, Theme. Clips too. | Built-in browser. URL patterns `/games/<slug>/` (title list) and `/screenshots/<slug>-<screen-title>/` (one shot, e.g. `brawl-stars-main-menu`, `teamfight-tactics-mobile-main-menu`, `dota-underlords-mobile-game-summary`). **Trap:** the first capture after a page load is black — wait 3 s, then `zoom` the region 0,40–800,500 twice; the second one shows the image. WebFetch sees only titles/tags, no images. Some slugs 404 (marvel-snap, afk-arena, hearthstone shot pages) → open the game page and use the link. | Best for real shipped mobile screens |
 | **gameuidatabase.com** (Game UI Database 2.0, Edd Coates) — **main hub** (owner pick 12 Nov 2026) | Largest, updated daily: 1,995 games · 79,532 screens · 2,566 videos (homepage, 12 Nov 2026). Screen categories: Title & System menus (title, mode & screen select, load/save, loading, settings), Modals & overlays (popups, tutorial, character intro, feature unlocked), Game states (rewards & experience, pause, change party, world map), Stats & resources (inventory, equipping, buying & trading home/browse/confirm), HUD (vitals, rank & position, enemy health, notifications, timer, objectives, minimap). Search box takes games, filters, #hex colours and text inside images. Game tags: platform, genre, look (e.g. "3D Stylized", "Retro", "Flat 2.0"). Free, no login for browsing. | WebFetch gets 403 → **built-in browser works**: `get_page_text` on a game page (`gameData.php?id=N`) lists every screen title by category (cheap); `zoom` to view a screen (first capture after load can be blank → capture again). **Final Fantasy Resonance = id 2598, ~70 screens** (title, party/class change, 4 rewards, inventory, equip, shop home/browse/confirm, world map, battle HUD, targeting, tutorials) — the screens §1 never had. | Best for "how do 20 games solve screen X"; first stop |
-| YouTube gameplay / GDC Vault talks | Flow, motion, timing, what happens after a tap | Search by game + screen; read transcripts only when the owner sends a link (youtube-transcriber skill) | Motion/flow questions |
+| YouTube gameplay / GDC Vault talks | Flow, motion, timing, what happens after a tap | Search by game + screen; read transcripts only when the owner sends a link (the youtube-transcriber skill is not installed in this repo or on the PC — set 318; ask the owner for the transcript or read the page) | Motion/flow questions |
 | Mobbin | Real app screens (not games) | Only for plain patterns: settings, lists, forms, onboarding | Low for game look |
 | Dribbble · Behance · ArtStation · Pinterest | Concept shots, mostly never shipped | Ideas for material/ornament only; a concept is not proof a layout works (Behance blocked WebFetch before) | Low |
 | The Spriters Resource and other ripped-asset sites | Ripped game art | **Never** — no licence (HARD RULE 9 part 2) | — |
@@ -123,7 +123,7 @@ Owner screenshots [O] · found by Claude [C] (interfaceingame.com 4K captures; M
 4. Money actions under the thumbs (bottom corners on phones).
 5. Cost tier = frame or text colour; trait icons on the shop item itself.
 6. Odds strip touching the shop.
-7. One shape motif per game (FF diamond · TFT hexagon · Auto Chess round/chess piece · SAP thick-outline rounded block). **Ours is not chosen yet (§6) and must not be the diamond or the hexagon.**
+7. One shape motif per game (FF diamond · TFT hexagon · Auto Chess round/chess piece · SAP thick-outline rounded block). **Ours = cut corners (closed in §6, sets 212 / 299: main box = two opposite cut corners) — never the diamond or the hexagon.**
 
 ## 1c. Five games like ours, screens seen on Game UI Database [C: gameuidatabase, 12 Nov 2026]
 
@@ -188,6 +188,59 @@ The HD-2D line our look comes from. Champions of the Continent (COTC, id 1533) i
 
 ---
 
+## 1e. TFT deep study — whole game, PC vs mobile (set 327, 1 Dec 2026, owner order "study TFT UX/UI in detail")
+
+Seen: 10 TFT mobile 4K captures on interfaceingame.com [C] (prepare fight · buy champion · sell champion · trait info · damage dealt · carousel + 4 menu screens listed only) · Riot posts [S] (9.24 interface update, Dec 2019 · mobile update, Feb 2020). PC lines = owner screenshot of set 210 [O] or [K]. Game UI Database blocked by a bot check this time; Behance + item-bench portfolio pages failed (403 / gone).
+
+**Mobile screen map, shop closed (prep) [C]**
+- Top-left: a pill with two icons + a yellow number badge (meaning not checked) and a round emote button. Top-right: two round buttons (cosmetics/settings) + a pill toggle (combat stats ↔ players).
+- Top-centre: stage plate "3-3" + one row of round-type icons for the stage (done = dim, now = gold, monster/carousel rounds have their own icon) + timer; a thin cyan time bar under it. In combat and on the carousel the plate shrinks to that bar only.
+- Left edge: traits. Hex badge (tier colour when active, grey when not) + trait NAME + "have/next" (3/5). Active traits first, inactive greyed below. Tap → card beside the list (never over it): title, rule text, tier lines (reached = white, next = grey), portraits of the trait's units with owned ones lit.
+- Right edge: scoreboard, 8 rows sorted by HP: small name above, HP number, round portrait with a coloured ring.
+- Board: **unit cap "4/5" drawn as huge glowing numerals on the empty enemy half of the floor during prep**; hex grid shows only while dragging. Player avatar stands in a board corner with name + level + XP bar.
+- Bench = the stone ledge along the bottom of the arena; units stand on it, no boxes.
+- Bottom-left: big round "Buy XP" thumb button (label + cost), XP ring around it, level in a small circle on its corner, "18/20" XP text above.
+- Bottom-right: big round gold disc (coin + "11") with a streak badge (flame + number) on its corner.
+
+**Shop open [C, S]** — opens by itself at the start of each round, NEAR THE TOP, over the enemy half, so you can still place units while buying [S]. 5 cards across the full width (~30 % of the height); big art, the unit's traits written ON the art (icon + name, white with shadow) bottom-left, footer bar in the cost colour with name left and coin + cost right. Odds strip (5 coloured marks + %) under the shop at the right, lock + one round button beside it. Refresh = round gold button stacked above the gold disc. The stage plate hides while the shop is open; only the timer stays [S: "keep the battlefield view complete"]. Left edge swaps to the item grid (2 columns of item icons).
+
+**Unit pieces [C]** — bar over each unit: a small chevron tab at the left (star level lives in it) + segmented green HP + thin blue mana under. Unit info = a DOCKED full-height panel on the right edge: portrait + stars + cost chip, HP bar with "500 / 500", traits (icon + name), ability (icon + name), 3 item squares. Damage chart = collapsible right-edge panel with a tab arrow: portrait + stars + number + bar per unit, 3 tab icons under it (dealt / taken / healing).
+
+**Carousel [C]** — shared round island; every player's avatar has name + level over it; one big round action button bottom-right; scoreboard stays on the right.
+
+**PC vs mobile — what Riot changed and why**
+1. Shop: always-on bar at the bottom (mouse reach) [O] → drawer at the top, opened by a button, auto-opens each round [S]. Why: a fixed shop would eat the board.
+2. Stage tracker → time only while the shop is open [S].
+3. A layout grid that pushes every button to the screen edges for one- or two-hand holding [S]; the centre is only the board.
+4. Money actions → large round thumb buttons in the two bottom corners [C]; PC stacks Refresh / Buy XP at the shop's left, lock at the shop's right corner, gold on a tab above the shop [O, S].
+5. Hover tooltips → tap; information goes to docked side panels, never under the finger [C]. Players on PC asked for the dock to be optional [S, §1].
+6. Chat dropped on mobile (keyboard would cover the screen); emote menu rebuilt for touch [S].
+7. Items get their own finger-sized inventory column; drag to preview / equip / combine like PC [S]. 2024 PC item bench = left toolbar, 20 slots, hold to combine [S-search].
+8. Same game look on both (parity), mobile a bit brighter and more approachable [S].
+9. Habit buttons: 9.24 swapped Buy XP / Refresh once (3–5 games to re-learn) and promised no more swaps [S].
+
+**Visual language — shape, material, light (4K crops, set 327 [C])**
+- **Shape follows job:** every TAP thing is round (circle thumb buttons, capsule pills, round icon buttons); every READ thing is a near-square rectangle (cards, docked info panel, tooltip); the hexagon is kept for identity only (trait badges, board tiles, odds marks); the stage plate is a trapezoid with angled ends.
+- **Material:** one base = very dark teal-slate, near-opaque; lists (scoreboard rows, odds strip) are NOT boxes but dark translucent bands that fade out toward the board. Icons flat, one colour (cream or teal), no gradient.
+- **Gold = "you can press this":** a thin gold/bronze ring sits on every round button and pill, with a dark outer stroke that cuts it off the scene. Read-only panels (info dock, tooltip) have no gold — only a hairline or nothing.
+- **Light = value or state, never decoration:** the UI is flat (no bevel, no gloss). Lit things: the Refresh button (gold dome — lighter top, darker rim), the 5-cost card (warm footer gradient + sparkles), the streak (flames round the portrait), an active trait (filled badge colour). Everything else is matte.
+- **Colour budget:** saturated colour only on the cost tiers (grey/green/blue/purple/gold card frame + footer) and HP/mana bars; panels and text stay neutral (cream text, dark shadow under small text).
+- **Shadow:** soft drop shadow under the round buttons + a dark outline ring, so they float above the bright board; panels cast none.
+- **Temperature:** sunlit warm board vs cool dark-teal UI (same lesson as FF, §1b).
+
+**Against our prep screen (r38 shot, set 326) — idea level, owner decides**
+| Spot | TFT | Ours now | Idea |
+|---|---|---|---|
+| Unit cap | huge "4/5" on the floor, prep only | none (slots show only while dragging, B1) | count on the floor in prep |
+| Star on board units | in the HP-bar tab | stars on bench only | small star mark at the feet / bar |
+| Mid-field icons | nothing mid-field; stage plate top-centre | 3 white icons mid-right | move into a top plate with labels |
+| Money buttons | big thumb circles, bottom corners | reroll + lock = rows inside the shop, top-left | reroll near a thumb (fight stays BR) |
+| Gold | big number bottom-right + streak | small, shop top-left | bigger, nearer the thumbs |
+| Traits | name + have/next, active first, tap card with tiers | icon + count only | add names or a tap card with tiers |
+| Shop | hidden when not buying, auto-opens | always shown | keep (we have no round timer) or add a hide |
+| Bench | ledge of the arena, no boxes | recessed sockets (R1) | keep R1 or try a ledge |
+| Unit info | docked side panel | (check) | dock on the right edge |
+
 ## 2. DO — patterns worth using (idea level)
 
 Layout
@@ -205,13 +258,13 @@ Information
 10. Cut content before shrinking it (Hearthstone's 7 minions).
 
 Feel
-11. Material, not flat boxes: the UI should look like it is made of something from the game's world (wood, stone, metal, cloth, paper) with one consistent light direction — the same top-left light as the sprites (art-style §5).
+11. Material, not flat boxes: the UI should look like it is made of something from the game's world (wood, stone, metal, cloth, paper) with one consistent light direction — the same top light as the sprites (art-style §2, set 309 F1).
 12. Every tap answers within ~100 ms with a small physical move (press-in, snap, slide); big juice only on rare events (star-up, legend, boss kill). Feedback after structure is stable, not before.
 13. Motion uses ease-out; springs only for things that would bounce in the real world (a dropped unit, a coin).
 14. Warnings by one small animated element (pulse, colour shift), not a text banner (FF Resonance minimap ring).
 
 Craft
-15. A written system before pixels: spacing unit (4/8 px), 2 fonts max (one display with character, one plain for numbers/body), 3–4 text sizes with clear steps (≥ 1.25×), one icon style (same stroke/outline weight, same pixel density as the sprites).
+15. A written system before pixels: spacing unit (4/8 px), 2 fonts max (one display with character, one plain for numbers/body — ours since set 196: display Mitr · body IBM Plex Sans Thai · numbers IBM Plex Mono, the mono face only for digits), 3–4 text sizes with clear steps (≥ 1.25×), one icon style (same stroke/outline weight, same pixel density as the sprites).
 16. Pixel-art consistency: UI art at the same pixel size as the sprites, integer scaling only, no smooth-scaled pixel icons next to crisp ones, no vector icons mixed with pixel icons.
 17. Check every screen with the game running behind it, at phone size, late-game state (ui.md phone audit).
 18. One set of art = one hand. A new asset that looks different from its neighbours is redone or removed.
@@ -241,7 +294,7 @@ Polish techniques (V2.0, TFT study 26 Nov 2026 — why a HUD reads "smooth"; ide
 36. **Text never sits bare on art:** a soft dark patch / gradient under stats and names (TFT paints it into the crop); stat numbers in one fixed strip, not floating over the creature.
 37. **Crop per creature, by hand:** each card shows the creature's face / identity; one generic scale + clip shows a wall's grey smear. Store the crop per creature (hub setting at ทำจริง).
 38. **Tier colour as light inside the card** (backdrop glow, gem, name sheen) while the frame stays calm — or the frame colour, but never both loud.
-39. **Main action looks pressable:** Fight = a raised game object (frame + thickness, S2) that wins the screen by its own frame + glow + size, **owner set 301 B1 (set 302): exactly as the owner target picture `claude/preview-set301/S301-owner-target.webp`** — dark blue plate (#13456a → #0a2238), gold frame, glowing cyan inner edge (#6fe0ff), crossed-swords icon left of the label, the only shape with four cut corners (sample r43, claude/ui-sample-268 note 221). It is no longer required to be the brightest plate in grey (replaces the set 212 / set 300 pale-blue brightest-plate rule); a flat grey box still reads as disabled. Empty bench slots = recessed sockets (inner shadow) with a "+" mark (owner target), not see-through boxes.
+39. **Main action looks pressable:** Fight = a raised game object (frame + thickness, S2) that wins the screen by its own frame + glow + size, **owner set 301 B1 (set 302): exactly as the owner target picture (owner's PC only, set 318 D1) `claude/preview-set301/S301-owner-target.webp`** — dark blue plate (#13456a → #0a2238), gold frame, glowing cyan inner edge (#6fe0ff), crossed-swords icon left of the label, the only shape with four cut corners (sample r43, claude/ui-sample-268 note 221). It is no longer required to be the brightest plate in grey (replaces the set 212 / set 300 pale-blue brightest-plate rule); a flat grey box still reads as disabled. Empty bench slots = recessed sockets (inner shadow) with a "+" mark (owner target), not see-through boxes.
 40. **Motion language written once:** press-in on tap, cards slide in with a small stagger (30–50 ms), ease-out, near-upgrade state animated, phase banner on phase change. Small and consistent beats big and random.
 
 ## 3. DON'T — genre failures
@@ -298,9 +351,9 @@ Why it happens: a model falls back to the most common pattern when nobody decide
 6. **Genre check** against §3 (board visible, tap sizes, tooltip place, fixed buttons) + §9 A2 contrast · A3 greyscale · A6/A8 tap alternative + size · A7 flash rate · A10 still targets · C3 confirm/undo (V1.8).
 7. Show the owner with one line: references used · three decisions · tells left and why.
 
-## 6. Open points for the owner (not decided)
+## 6. Open points for the owner (struck-through items are closed)
 - ~~Glass panels~~ → **closed set 212:** near-solid panels (alpha 0.94, prep.gd GLASS). Emoji in game screens: still to audit.
-- Display font: none chosen yet; needs a Thai-capable face with a licence (HARD RULE 9 part 2).
+- ~~Display font~~ → **closed (set 318, owner A1):** display Mitr · body IBM Plex Sans Thai · numbers IBM Plex Mono — shipped since set 196 (godot/scripts/ui/theme.gd, credits in test_credits).
 - UI material: which world material the frames are made of (links to art-look target sheet, Gate 1).
 - ~~Shape motif (DO 19)~~ → **closed set 212 (owner B1):** cut corners (chamfer, radius ≤ 7, theme.gd box) = the arena floor slabs. Same cut on every box stays a known tell (owner pick). **Set 299 (owner, 24 Nov): the MAIN shape from now on = box with TWO opposite cut corners (top-left + bottom-right, straight 45° cut, 1 px edge line) — the set 299 slot head frame / E4 card (`_cutpts299` in the g286 sample). Every new design (cards, chips, buttons, panels, frames, tags) uses this shape; rounded corners / diamonds only when the owner asks.**
 - ~~UI temperature (DO 20)~~ → **closed set 212 (owner R5-A2):** cool slate panels + steel-blue line + pale blue Fight plate (godot/data/tone.json). Revisit only if art-look Gate 1 changes the arena light. · **Fight colour reopened set 301 B1:** dark blue + gold frame + cyan glow (DO 39); panels in the owner target = dark navy + gold trim (sample r43, not yet ทำจริง).
@@ -411,7 +464,7 @@ Owner order: "how do pro game UIs handle light, colour and shape — find detail
 - S4. **Icon silhouette test** [K]: fill each icon solid black at its real size; still recognisable = pass.
 
 **Type (Thai + numbers)**
-- T1. **Thai stacks four levels** (below-vowel · consonant · above-vowel · tone mark) [G + K]: line spacing ≥ 25–30 % of the font size top and bottom; no vertical clipping on labels; test with "ที่ น้ำ ปู่ ญี่ปุ่น". The 25–30 % is a starting value: the Thai font is not chosen yet (§6) — measure again on the chosen font.
+- T1. **Thai stacks four levels** (below-vowel · consonant · above-vowel · tone mark) [G + K]: line spacing ≥ 25–30 % of the font size top and bottom; no vertical clipping on labels; test with "ที่ น้ำ ปู่ ญี่ปุ่น". The 25–30 % is a starting value: measure it on our fonts (Mitr display · IBM Plex Sans Thai body, §6) before fixing it.
 - T2. **Thai line breaks** [G + K]: Thai has no spaces — Godot's Advanced TextServer with the ICU break data must be on (check the export includes it), or lines break mid-word.
 - T3. **Fixed-width digits** [K] for gold, HP, prices and timers, so numbers do not jitter while they change.
 
@@ -435,6 +488,16 @@ Owner order: "how do pro game UIs handle light, colour and shape — find detail
 - I3. **Tap = info stays** (§9 B6). Gemini proposed "short tap = buy, hold = info"; **not taken (27 Nov):** Claude recommended keeping §9 B6 and the owner accepted the merged list with that note (A1) — tap-to-buy causes mis-buys and makes hold the only info path.
 
 **GitHub skills looked at (27 Nov 2026, not installed):** openai/plugins `game-ui-frontend` (useful: HUD budget, playfield protection, reduced motion; web-only otherwise) · omer-metin `game-ui-design` (generic persona text) · Donchitos `ux-design` (studio workflow, runs a bash helper on every call — risk).
+
+## 11. Shop screen as built (set 323, 30 Nov 2026 — from the set 307→322 sample loop, final eq11)
+Look decisions the owner picked in the sample (keep them; a change = ask, §5 step 5):
+- Painted pieces (ChatGPT, godot/data/ui_shop/) drawn as 9-slice with a corner scale (nine_frame.gd), not flat boxes: main plate · Lv/odds tag tucked under it · bench tray · sockets · card body (tribe colour) + rarity frame · 3-slice pills and Fight.
+- Card: tribe coin left of the name, coin + price right (red when you cannot pay), creature picture right 3/4 with feet on the body glow, stat pills in a left column (order hp atk multi burn shock armor heal). Locked card = gold ring; owned = small gold mark; star-up = gold "อัปดาว" tag.
+- Fight = DO 39 (dark blue plate, gold frame, cyan inner edge, crossed swords) — the only glowing thing.
+- Fonts: Mitr (titles, gold, HUD) + IBM Plex Sans Thai SemiBold (names, numbers, tabular figures for prices). Text centred by visible ink (H1, ±0.5 unit, measured on a flat black shot).
+- One look in light AND dark mode (D1); other screens keep their modes.
+- Spacing A2: screen edge 12 · group gap 12 · same-type gap 6 · inner pad 8.
+Known limits (set 323 shots): on small phones (667×375, 844×390) card numbers / pills / Lv row render at 7 px and the Lock button is 22 px high (§9 A8 says ≥ 24) — owner's sample was judged at 1688×780; the HUD stat row (right) can overlap tall board units on small phones (old arena, B1).
 
 ## Sources (read 12 Nov 2026)
 - Zachary Roberson, Teamfight Tactics UI Design (portfolio, read 26 Nov 2026): https://zacharyrobes.com/teamfight-tactics-ui-design

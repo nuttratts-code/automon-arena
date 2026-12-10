@@ -89,7 +89,13 @@ with sync_playwright() as p:
     check("team: no lock switch / feet button", pg.locator(".insp .switch", has_text="ล็อคตำแหน่ง").count() == 0 and pg.locator(".insp button", has_text="ปรับจุดเท้า").count() == 0)
     check("team: size control kept", pg.locator(".insp input[type=range]").count() >= 1)
     check("team: shadow info line", "แท็บเงา" in (pg.locator(".shadowinfo").text_content() or ""))
-    nfr = pg.evaluate("(()=>{const t=teamCfg();return t.ids.filter(id=>id&&hub.items[id]&&pick(hub.items[id],'frames',1,'idle')).length})()")
+    # set 342: count frames of the form each slot shows (owner data may set slots to ร่าง 3 without frames yet);
+    # none → show every slot as ร่าง 1 in memory only (nothing saved) so playback is still tested
+    nfr_js = "(()=>{const t=teamCfg();return t.ids.filter((id,k)=>id&&hub.items[id]&&pick(hub.items[id],'frames',(t.forms||[])[k]||1,'idle')).length})()"
+    nfr = pg.evaluate(nfr_js)
+    if nfr == 0:
+        pg.evaluate("(()=>{const t=teamCfg();t.forms=t.ids.map(()=>1);render()})()"); pg.wait_for_timeout(2500)
+        nfr = pg.evaluate(nfr_js)
     pg.screenshot(path=f"{OUT}/team_a.png")
     px = lambda: pg.evaluate("(()=>{const c=document.querySelector('.team-cv');return [...c.getContext('2d').getImageData(0,0,c.width,c.height).data].reduce((a,v,i)=>(a+v*(i%97))%1000000007,0)})()")
     f0 = px(); pg.wait_for_timeout(700); f1 = px()

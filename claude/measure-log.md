@@ -1,8 +1,25 @@
 # Measurement log per task set (Automon Arena)
 
-> Set 285 note: creature IDs in this file use the OLD numbering (before 23 Nov 2026). Old→new map: HL 7→6 8→7 6→8 · PL 3→2 2→3 7→4 4→5 8→6 5→7 6→8 · PT/WN/WY 7→4 4→5 5→6 8→7 6→8 · SF 3→2 2→3 7→4 4→5 5→6 8→7 6→8 (-1 unchanged; claude/plan-set285.md).
+> Set 285 note: creature IDs in this file use the OLD numbering (before 23 Nov 2026). Old→new map: HL 7→6 8→7 6→8 · PL 3→2 2→3 7→4 4→5 8→6 5→7 6→8 · PT/WN/WY 7→4 4→5 5→6 8→7 6→8 · SF 3→2 2→3 7→4 4→5 5→6 8→7 6→8 (-1 unchanged; claude/archive/plan-set285.md).
 
-V1.6 · 7 Nov 2026 (set 127 build G3 added) · holds detailed measurement results moved out of handoff.md to keep it short · open only to look up past numbers or compare · in-game values are in combat-rules.md (section "default values to test") and tribe-rules.md · older versions: git log
+V1.7 · 30 Nov 2026 (set 318 doc audit: newest on top) · V1.6 · 7 Nov 2026 (set 127 build G3 added) · holds detailed measurement results moved out of handoff.md to keep it short · open only to look up past numbers or compare · in-game values are in combat-rules.md (section "default values to test") and tribe-rules.md · older versions: git log
+
+## Set 133 (7 Nov) — new shop odds table (user, AMCFG1 rev 23) · runerun 600, same harness both sides
+| | old table (main 2405105) | new table (botgen 2400 regen) |
+|---|---|---|
+| run cleared | 32.2% | 30.3% |
+| normal rounds won | 52.2% | 51.0% |
+| boss k1 / k2 / k3 won | 63.3 / 84.7 / 81.1% | 77.7 / 78.4 / 82.8% |
+| second chance used | 90.8% | 92.8% |
+| first Lv3 common: runs · median round | 19.5% · r11 | 87.0% · r7 |
+| first Lv3 uncommon | 12.5% · r13 | 32.2% · r10 |
+| first Lv3 very rare / legend | 31.0% r13 / 2.8% r19 | 20.2% r16 / 0.3% r20 |
+Note: the feared "bosses harder" did not happen (k1 easier: more Lv2/Lv3 commons by round 5).
+- 8 Nov 2026 set 136 (step 5.5, lab/econ55.mjs 3000 runs, runerun flow): permanent sources PL-2 +12/+22 pts r6-15 · PT-3 +26.5 r16-20 · HL-4 −15/−35 · SF-7 −10/−38 · WY-3 −29 r1-5 · WN-1/WN-2 ≈0 · shock team p90 ≤7 (no runaway) · Lv1 legends −4/−5 pts r11+. Details: claude/archive/reviews/review-2026-11-08-econ55.md.
+- 8 Nov 2026 set 137 (after AMCFG1 rev 32 import + botgen): runerun 600: cleared 23.7% · normal won 49.7% · k1 68.2% · k2 reached 71.7% won 71.6% · k3 reached 10.5% won 68.6% · second chance 94.0% · econ55 3000: PL-2 +31 pts r11-15 · PT-3 +22 r16-20 · HL-4/SF-7 better but SF-7 still −5…−25. Details: claude/archive/reviews/review-2026-11-08-econ55.md
+- 8 Nov 2026 set 144 (runerun 3000, set 142b values): normal won 46.2% (same as 142b → what-if replays do not change the run) · rune what-if uplift: S5 +38.4 · C7 +14.9 · C1 +14.2 · U6 +11.2 · F6 +10.0 · X7 +9.6 · U2 +7.8 · median common 3.1 / rare 1.7 / legend 4.5 · U4 −5.3 · X6 −2.2 (claude/archive/reviews/review-2026-11-08-runes.md)
+- 8 Nov 2026 set 147 (R3 rounding + rev39 import + botgen): runerun 3000 cleared 14.2% · normal 45.2% · k1 64.7 · k2 51.9 · k3 47.7 · R3 alone: k1 +5.4 (59.3→64.7), normal −0.8, S7/S8/T11 uplift +1 pt each · charstat no abnormal mover (claude/archive/reviews/review-2026-11-08-r3-rounding.md).
+- 9 Nov 2026 set 167 (AMCFG1 rev 52 import, user measured in the Balance Room 9 Nov 10:36Z): n 12000 seed 4242 · check ① MATCH · ② aborted 0 · out PL-8 WY-8 · near PL-1 SF-1 SF-3 SF-6 WN-1 WY-1 WY-5 (user intent, passed) · changed: HL-5 52.8 · PL-2 41.6 · PL-3 42.1 · PL-4 49.7 · PT-2 45.2 · PT-6 66.7 · PT-7 46.5 · SF-4 53.1 · WY-7 45.1 · bosses kept (game side, set 150b) · botgen rebuilt.
 
 ## Set 127 build · G3 (7 Nov 2026 · R2 sell −1 copy/merge + R1 floor + set 128 lock, new bot teams)
 `node lab/runerun.mjs 600` (simple player bot, runes on) · same bot teams both columns · set 119 reference (10→5 hearts, no lock, full refund): cleared 18.5% · normal won 45.5% · second chance 93% · k1 54.5% · k2 reached 53% won 66.5%.
@@ -98,20 +115,3 @@ Scope: all HL PL SF WY + PT-1 · edits as user chose (SF-5 self down + shock eve
 - 7 Nov 2026 set 129 after import rev 21 + botgen + bossrun (floor 80/60): cleared 45.5% · normal won 59.4% · second chance 83.2% · k1 won 82.3% · k2 reached 89.5% won 81.2% · k3 reached 14.2% won 75.3%.
 
 - set 132 (7 Nov): floor 100 −20/loss from 2 losses (min 40) + bossrun 600 60 62 50 --write → runerun 600: cleared 32.2% · normal won 52.2% · k1 63.3% · k2 reached 67.5% won 84.7% · second chance 90.8%
-
-## Set 133 (7 Nov) — new shop odds table (user, AMCFG1 rev 23) · runerun 600, same harness both sides
-| | old table (main 2405105) | new table (botgen 2400 regen) |
-|---|---|---|
-| run cleared | 32.2% | 30.3% |
-| normal rounds won | 52.2% | 51.0% |
-| boss k1 / k2 / k3 won | 63.3 / 84.7 / 81.1% | 77.7 / 78.4 / 82.8% |
-| second chance used | 90.8% | 92.8% |
-| first Lv3 common: runs · median round | 19.5% · r11 | 87.0% · r7 |
-| first Lv3 uncommon | 12.5% · r13 | 32.2% · r10 |
-| first Lv3 very rare / legend | 31.0% r13 / 2.8% r19 | 20.2% r16 / 0.3% r20 |
-Note: the feared "bosses harder" did not happen (k1 easier: more Lv2/Lv3 commons by round 5).
-- 8 Nov 2026 set 136 (step 5.5, lab/econ55.mjs 3000 runs, runerun flow): permanent sources PL-2 +12/+22 pts r6-15 · PT-3 +26.5 r16-20 · HL-4 −15/−35 · SF-7 −10/−38 · WY-3 −29 r1-5 · WN-1/WN-2 ≈0 · shock team p90 ≤7 (no runaway) · Lv1 legends −4/−5 pts r11+. Details: claude/archive/reviews/review-2026-11-08-econ55.md.
-- 8 Nov 2026 set 137 (after AMCFG1 rev 32 import + botgen): runerun 600: cleared 23.7% · normal won 49.7% · k1 68.2% · k2 reached 71.7% won 71.6% · k3 reached 10.5% won 68.6% · second chance 94.0% · econ55 3000: PL-2 +31 pts r11-15 · PT-3 +22 r16-20 · HL-4/SF-7 better but SF-7 still −5…−25. Details: claude/archive/reviews/review-2026-11-08-econ55.md
-- 8 Nov 2026 set 144 (runerun 3000, set 142b values): normal won 46.2% (same as 142b → what-if replays do not change the run) · rune what-if uplift: S5 +38.4 · C7 +14.9 · C1 +14.2 · U6 +11.2 · F6 +10.0 · X7 +9.6 · U2 +7.8 · median common 3.1 / rare 1.7 / legend 4.5 · U4 −5.3 · X6 −2.2 (claude/archive/reviews/review-2026-11-08-runes.md)
-- 8 Nov 2026 set 147 (R3 rounding + rev39 import + botgen): runerun 3000 cleared 14.2% · normal 45.2% · k1 64.7 · k2 51.9 · k3 47.7 · R3 alone: k1 +5.4 (59.3→64.7), normal −0.8, S7/S8/T11 uplift +1 pt each · charstat no abnormal mover (claude/archive/reviews/review-2026-11-08-r3-rounding.md).
-- 9 Nov 2026 set 167 (AMCFG1 rev 52 import, user measured in the Balance Room 9 Nov 10:36Z): n 12000 seed 4242 · check ① MATCH · ② aborted 0 · out PL-8 WY-8 · near PL-1 SF-1 SF-3 SF-6 WN-1 WY-1 WY-5 (user intent, passed) · changed: HL-5 52.8 · PL-2 41.6 · PL-3 42.1 · PL-4 49.7 · PT-2 45.2 · PT-6 66.7 · PT-7 46.5 · SF-4 53.1 · WY-7 45.1 · bosses kept (game side, set 150b) · botgen rebuilt.

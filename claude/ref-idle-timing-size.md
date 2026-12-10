@@ -56,3 +56,10 @@ Same source, `AnimData.xml` of every species (all animations are listed there ev
 
 tools/asset-hub/check.js run on frame 1 (side row) of 298 random reference idles vs our 64 starred stills: stray single pixels per 100 body px 4.0 (p90 7.3) vs ours 2.0 · L corners per 100 body px 0.7 (p75 1.3) vs 0.7 · one pure-black outline 99.7 % vs 69 % · edge warn/bad 9 % vs 44 % · colours 11 vs 11 · darkest body shade − outline luminance 0.22 (0.14–0.30) · hue shift between shades 10° (6–14) · hue families 2 (2–3).
 → check.js now warns on strays only above 7.3 / 100 body px, on L corners above 1.3 / 100, and adds `olblack` when the outline is not pure #000000. Single pixels are texture, not a defect.
+
+## 4b. Step check calibration (set 310, owner B2)
+
+`PXC.metrics` (tools/asset-hub/check.js — removed with the set 310 step check in set 312; numbers kept for reference) on frame 1 (side row) of 978 reference idles (one per species folder) vs our 96 starred stills (form 1 + 3). p10 / p50 / p90:
+thin1 (1-px strand px per 100 body px) 0 / 0 / 0, p99 1.2 vs ours p90 0.7 · legs (share of bottom-30 % rows with a gap) 0 / 0.2 / 0.75 vs 0.14 / 0.58 / 0.93 · jaggy (run bumps per 100 edge px) 0 / 1.2 / 4.0 vs 0 / 0.9 / 1.8 · merge (smallest middle-L* gap of touching colour families) 3.2 / 17.1 / 41.8 vs 3.8 / 20.0 / 43.8 · pillow (ring vs middle, darkest side) −0.21 / −0.06 / 0.035 vs −0.32 / −0.11 / 0.04 · band (% of ring 2) 0 / 0 / 6.5 vs 0 / 0 / 8.1 · black inside the body (%) 4.3 / 10.5 / 17.4 vs 3.0 / 9.7 / 18.1 · idle volume change over the frames 0.03 (p50) / 0.12 (p90).
+→ warn above PMD p90 (thin1 above p99 1.2, since p90 = 0) · merge below p10 3.2 (the fix helper aims for ≥ 8) · volume above 0.12 · legs = info only (a quarter of the reference has no gap). Each new check flags about 10 % of the reference, as set 298. Inner black is normal texture in the reference (median 10 %); HL-1 at 19–23 % is above p90.
+

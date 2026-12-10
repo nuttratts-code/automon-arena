@@ -97,3 +97,27 @@ Standing owner answer B (set 220) said "look loops are rare → leave". **This w
 
 ## Monthly rule test (§9)
 Not this week — first weekly review of December.
+
+## Added after the decision — this chat's token use (owner B1, explain-usage on the transcript)
+Effective units (cache read ×0.1 · cache write ×2 · output ×5) for this chat, 56 model calls, ≈ 1.7 M total:
+| Group | ≈ units | share |
+|---|---|---|
+| Fixed instructions re-read every call (system prompt + app tool lists + skill/plugin list + CLAUDE.md + memory ≈ 98k tokens before any work) | 630k | 36 % |
+| Re-reading the growing chat (thinking carried along, cache rewrites — cannot be split further) | 530k | 31 % |
+| Claude's own writing (thinking, replies, edit scripts) | 300k | 17 % |
+| Shell commands + results (git log / grep) | 145k | 8 % |
+| File reads / writes (char-idle 18 KB read, review file, scripts) | 60k | 4 % |
+| Skills loaded (chat-start, weekly-review) | 45k | 3 % |
+| Questions, task list, wrap-up | 20k | 1 % |
+Findings: ① the fixed load (~98k tokens, CLAUDE.md is only ~7k of it) is paid again on every model call → the number of calls is the main lever: 56 calls × ~10k = ~550k. Many small greps = many calls. ② The chat was already ~194k at the owner's 2nd message, so a weekly review cannot fit rounds 1–3 + apply + more in one chat.
+### Y. (new, for the next chat) cut the per-call fixed load
+- Y1: check which connectors/plugins load every chat (Figma, Blender, Pixelwright, Playwright, Godot MCP, Chrome, computer-use, docs, firecrawl/design plugins) and turn off the ones a normal Automon chat never uses (owner turns them on when needed) + Claude batches checks into fewer, bigger commands.
+- Y2: only the batching habit (no connector change).
+- Y3: nothing.
+
+### Y result (set 306, 27 Nov)
+- Measured: first call of 6 recent chats = 96–98k tokens fixed (≈46k shared system part + ≈50k project part); this chat 96.3k.
+- Use in 126 transcripts / 14 days: Chrome 3 chats · frontend-design 5 · design plugin 2 (ui-work 4f critique) · Figma 1 · computer-use 1 · Playwright plugin 1 call · Godot MCP 1 call · Pixelwright, Blender, Claude Docs, firecrawl, scheduled-tasks 0.
+- Estimate: unused connectors/plugins ≈ 10k of the 96k (tool names + server instructions + skill list) → ~3–5 % per chat; cutting calls 56 → ~40 saves ~15–20 % (each call re-reads fixed load + chat).
+- Owner Y1 + Z1: CLAUDE.md Token saving "Fewer model calls" bullet (instructions V6.6); owner turns off Pixelwright, Blender extension, Claude Docs, firecrawl, Playwright plugin (account/app level — Claude cannot toggle them); design plugin kept because ui-work 4f uses it (Claude's list had it by mistake); local `.mcp.json` GODOT_MCP_PROJECT_PATH pointed at the old OneDrive folder → D:/GitHub/automon-arena/godot.
+- Check next weekly review: first-call fixed load (target < 90k) and calls per chat.

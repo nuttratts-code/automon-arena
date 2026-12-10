@@ -9,7 +9,7 @@ description: Import game values from the Balance Room (นำค่าเข้�
 Stop first if the handoff Relay says `บาลานซ์: กำลังปรับ` (HARD RULE 4). All commands run in `src/`. Heavy jobs (botgen, bossrun, gate) run ONE at a time in the background (2 cores); do light work meanwhile.
 
 ## A. Ask up front (one AskUserQuestion round, rule A1)
-1. Fresh AMCFG1 (set 166): **main account** (Balance Room `Artifact read` = writer) → ask only "กด 💾 แล้วหรือยัง", then read `config/main` + `results/latest` + open `ideas` with ArtifactData and build `amcfg.txt` yourself (format: balance-import.md §00 step 1). **2nd account** → ask the user: Balance Room → 💾 → "คัดลอกค่าให้ Claude" → paste. Save it to the scratchpad as `amcfg.txt`.
+1. Fresh AMCFG1 (set 166): **any account that can read the db** (both since set 345b A1: Balance Room `get_artifact` role owner/editor) → ask only "กด 💾 แล้วหรือยัง", then read `config/main` + `results/latest` + open `ideas` with ArtifactData and build `amcfg.txt` yourself (format: balance-import.md §00 step 1). **db read fails** → ask the user: Balance Room → 💾 → "คัดลอกค่าให้ Claude" → paste. Save it to the scratchpad as `amcfg.txt`.
    - Main account, exact steps (set 168, tested): ArtifactData `get` config/main + `get` results/latest + `list` ideas, each with `out_dir: <scratch>/db` → then build the code (skips the hidden `.<id>.json,by-others` marker files the tool also writes, which are empty):
      `node -e 'const fs=require("fs"),D=process.argv[1],st=o=>{const x={...o};for(const k in x)if(k.startsWith("__"))delete x[k];return x},rd=f=>{const t=fs.readFileSync(f,"utf8");if(!t.trim())return null;const j=JSON.parse(t);return j.data||j};const c=st(rd(D+"/config/main.json")),l=st(rd(D+"/results/latest.json")),i=fs.readdirSync(D+"/ideas").filter(f=>!f.startsWith(".")).map(f=>rd(D+"/ideas/"+f)).filter(Boolean).map(st).filter(x=>["รอ Claude","ต้องเลือกก่อน"].includes(x.status)).slice(0,50);fs.writeFileSync(D+"/../amcfg.txt","AMCFG1 "+JSON.stringify({v:1,config:c,measured:l&&l.at?{at:l.at,edits:l.edits}:null,ideas:i}));console.log("rev",c.rev,"saved",c.savedAt,"ideas",i.length)' <scratch>/db`
 2. If characters or tribes changed: the user must have pressed "วิเคราะห์" before 💾 (check ①, set 153 I1).
@@ -32,7 +32,7 @@ Stop first if the handoff Relay says `บาลานซ์: กำลังป�
 
 ## E. Gate → merge → publish
 12–13. **Merge through skill `merge-code`** (set 211 A — this step used to merge on its own and skipped the security grep, code review and the CI check): its setup → gate ONCE → merge (no user OK needed) → CI green. Heavy jobs still one at a time in the background. FAIL → stop, tell the user (HARD RULE 5; false FAIL → publish.md §9.3). merge-code ends with close-out — run step 14–16 below first.
-14. Publish: run the `publish-pages` skill (game + Balance Room so page defaults = game values; check page if tests changed). Publishing = a stop point: tell the user first.
+14. Publish: run the `publish-pages` skill — the Balance Room so page defaults = game values (+ the check page if tests changed); the web game page stays v132 unless the owner orders it (owner set 319 B1, publish.md E1). Publishing = a stop point: tell the user first.
 15. Owner account: clear config/main (chars/tribes {}, bump rev + savedAt, appliedAt/appliedNote).
 
 ## F. Tell the user (Thai)

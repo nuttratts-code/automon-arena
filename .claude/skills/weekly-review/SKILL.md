@@ -9,14 +9,15 @@ description: Weekly review / workflow audit (รีวิวสัปดาห�
 Report first, edit only after the user picks. Read with grep / `sed -n`, never whole large files. Reply format, labels and buttons: CLAUDE.md + claude/workflow/replies.md.
 
 ## 0. Start
-`git fetch origin` → read the handoff Relay → push the 🔒 lock line (relay.md) → work on main for docs (docs-only, relay.md).
+`git fetch origin` → read the handoff Relay → push the 🔒 lock line (relay.md) → docs go to main from a clean worktree of origin/main (chat-start step 4; relay.md set 218 A1).
 
 ## 0b. Part 0 — progress + 3 numbers (set 250 R2, owner; from retro practice: compare with the plan, track rework, one experiment a week)
 Put this first in the report (≤ 15 lines). Numbers are estimates from git — say so.
-1. **Plan vs deadline:** open steps of claude/plan-godot-migration.md + build-plan step 7 vs the MVP1.5 target (31 Dec 2026, set 193 C1; art P5 not counted). Weeks left · steps left · did any step move this week? Behind → warn + suggest cuts (CLAUDE.md Scope).
+1. **Plan vs deadline:** open steps of claude/plan-godot-migration.md + build-plan step 7 vs the MVP1.5 target (31 Jan 2027, owner set 344 E2; art P5 not counted). Weeks left · steps left · did any step move this week? Behind → warn + suggest cuts (CLAUDE.md Scope).
 2. **Numbers, this week vs last week** (`git log --since/--until` on origin/main):
    - rework ≈ commits whose subject says fix / follow-up / undo / redo / revert / again / wrong ÷ all commits;
    - landed ≈ commits touching godot/ src/ tools/ ÷ all commits (the rest = docs, samples, art);
+   - chats on the PC (set 344 A2): `python .claude/skills/weekly-review/chat_sizes.py` → chats, peak buckets, > 200k / > 250k, median calls, fixed load (first call), context read — this week vs last week (PC only; cloud = "not shown");
    - open decisions: every `open` row in claude/reviews.md + handoff "Open decisions" with its age; > 7 days → list it for the owner.
 3. **Did last week's fixes work?** For each item of the previous weekly review: did the same mistake happen again this week (evidence or "not shown")? A repeat = text is not enough → propose a skill step, merge-code check or hook (§3b rule "missed twice").
 4. **One experiment:** end the report with ONE recommended change for next week (the item with the biggest effect), and name how next week's part 0 will tell if it worked. Other items stay A/B as usual, but say which one is the experiment.
@@ -33,24 +34,25 @@ Put this first in the report (≤ 15 lines). Numbers are estimates from git — 
   Cloud clones are shallow (set 218 I1: 58 commits) → first `git fetch -q --shallow-since="$(date -d '8 days ago' +%F)" origin main`.
   `B=$(git rev-list -1 --before='7 days ago' origin/main); [ -n "$B" ] || B=$(git rev-list --max-parents=0 origin/main | tail -1); git diff --stat $B origin/main -- CLAUDE.md claude/workflow* claude/ops-rules.md .claude/skills`
   (the fallback is the first commit, for when the history is younger than 7 days). A full deep audit of everything only when the user asks for it.
+- **Full doc audit recipe (set 318, owner A2):** 4 groups — ① rules & workflow (CLAUDE.md, workflow/*, skills, hooks) · ② Thai game docs vs code (combat/tribe/shop-merge/build-plan vs src/core) · ③ art / UI / plans (art-style, ui-patterns, plan-*.md, *-ref.md) · ④ old reviews + READMEs. Report `claude/review-YYYY-MM-DD-docaudit.md`: every item = FACT (provable → fix without asking) or DEC (owner picks A/B), with file:line + evidence, plus an "unread" list per group. Run it inline across 2 chats (one or two groups each) — set 318 used 4 subagents: ~1.1M tokens and the account 5-hour limit cut them short. Re-check each item before fixing; fold in any parallel docs branch first.
 
 ## 3. Audit checklist (each point found a real problem in sets 152–153)
 1. **Same rule in several places** → drift. Grep the key phrases (gate, publish, close-out, 🔒, CI, AMCFG1, merge, measure) across the docs; the full text should live in one place and the others only point to it.
 2. **Rule against rule:** a rule whose literal trigger fires on another rule's routine step (e.g. close-out "every merge to main" vs the lock-line push to main at chat start). Check: ask up front vs ~15 turns; merge without asking vs "user OK"; who may publish.
 3. **Rule a chat never sees:** a rule written only in a topic file whose "open when" in CLAUDE.md does not cover the moment it applies (e.g. the lock line was only in relay.md).
-4. **Rule impossible in some state:** e.g. CI check on a docs-only commit (CI skips claude/**, art/**, *.md — .github/workflows/tests.yml) · check ① with an old results/latest · the 2nd account cannot read the Balance Room db.
+4. **Rule impossible in some state:** e.g. CI check on a docs-only commit (CI skips claude/**, art/**, *.md — .github/workflows/tests.yml) · check ① with an old results/latest.
 5. **Doc vs code:** every script/command named in the docs exists:
-   `grep -ohE '(tools|lab|tests)/[a-z0-9_-]+\.(mjs|js|py)' CLAUDE.md claude/workflow.md claude/workflow/*.md claude/ops-rules.md | sort -u | while read f; do [ -e src/$f ] || [ -e godot/$f ] || [ -e $f ] || echo MISSING $f; done`
+   `grep -ohE '(tools|lab|tests)/[a-z0-9_-]+\.(mjs|js|py)' CLAUDE.md claude/workflow.md claude/workflow/*.md claude/ops-rules.md .claude/skills/*/SKILL.md | sort -u | while read f; do [ -e src/$f ] || [ -e godot/$f ] || [ -e tools/asset-hub/$f ] || [ -e $f ] || echo MISSING $f; done` (a path written `<branch>:path` lives on a sample branch — check it with `git ls-tree -r --name-only origin/<branch>`)
    · claims like "X uses Y" checked with grep of imports (e.g. which lab tools import runPlayStats) · bootstrap modes and flags (`grep -n "mode ===" src/tools/bootstrap.mjs`) · times and counts in docs (gate, botgen, bot teams) vs code or the last real run.
 5b. **Missed ripples (set 186 A1):** this week's fixes that were found AFTER a set closed ("doc said X, game never did", old name in a test, stale version) → which ripple.md map row would have caught it; add/extend that row. Commits on main without a `ripple:` line that changed behaviour/values/names → list them.
 6. **Stale text:** tool names that no longer exist (e.g. `get_artifact`) · links to moved sections ("CLAUDE.md 'X'") · paths (archive folders) · numbered handoff items that no longer exist · "Project only" style notes · old decisions overruled by newer ones.
-7. **Review hygiene:** every claude/review-*.md has a row in reviews.md · drafts "waiting for the user" are listed in handoff "Open decisions" · decided/applied files are moved to claude/archive/reviews/ · after `git mv`, grep the old name and fix references.
+7. **Review hygiene:** every claude/review-*.md has a row in reviews.md · drafts "waiting for the user" are listed in handoff "Open decisions" · decided/applied files are moved to claude/archive/reviews/ (except "decided (kept: linked)" ones that code or rule docs link to, reviews.md header, set 318) · after `git mv`, grep the old name and fix references.
 8. **Thai summary (set 220 D1):** claude/instructions.md is regenerated HERE, once per weekly review, from the current CLAUDE.md (not after every CLAUDE.md change; the owner asks → any time).
 9. **handoff:** Relay = newest 2 sets + open WIP sets (set 211 B1) · no finished lines left in the Relay · Publish line = current only · counts/facts in State still true · set numbers not used twice (a duplicate = parallel chats → tell the user).
 
 ## 3b. Rule compliance — were the rules actually followed? (set 158, user request)
 The audit above checks the TEXT of the rules; this checks the WORK of the week against them. Sources: this week's Relay entries (handoff + claude/archive/relay/) and `git log`/`git diff` on origin/main — Claude cannot read old chats, so a rule with no trace counts as "not shown" (say so, don't call it proven). Per set of the week:
-1. **UI (ui.md / skill ui-work):** `git log --since='7 days ago' --format=%h origin/main -- src/game src/lab/balance 'src/*.template.html' src/lab/*.template.html` → each of those sets' Relay line has `UI: design skill ✓ · shots ✓`; reset/delete buttons were asked up front (no "built twice").
+1. **UI (ui.md / skill ui-work):** `git log --since='7 days ago' --format=%h origin/main -- src/game src/lab/balance 'src/*.template.html' src/lab/*.template.html godot/scenes godot/scripts/ui 'tools/asset-hub/*.html' 'tools/asset-hub/*.js' tools/asset-hub/style.css` → each of those sets' Relay line has the ui-work step 6 tag (`UI: design skill ✓ · shots … ✓ · critique ✓`); reset/delete buttons were asked up front (no "built twice").
 2. **Gate (HARD RULE 3/5):** every code merge names GATE: PASS on that commit; a first-run FAIL or "re-run PASS" has its cause written down (set 149 did not).
 3. **New core/game files (HARD RULE 2):** `git log --since='7 days ago' --diff-filter=A --name-only --format= origin/main -- src/core src/game` → each one is in `CORE` in src/build.mjs.
 4. **Values (HARD RULE 6):** a set that changed game values has its cfgdiff review file + the "cells to set back" user todo; boss values written only after a shown before/after (bossrun --fit report → user picks; set 170).
@@ -73,7 +75,7 @@ Each miss → a report item: rule · set · evidence · why it was missed (rule 
 - handoff: add the set to the Relay (move the oldest to claude/archive/relay/), update Doc versions; code fixes found by the audit go to "งานรอรวม", not into this docs set.
 - Every push to main goes from a clean worktree of origin/main (relay.md set 218 A1); `git cherry-pick` has no `-q` (a failed cherry-pick silently skipped the push in set 218).
 - Push to main. Push rejected → `git fetch` + `git merge origin/main` (never rebase), read the incoming commits first (another chat may be working → tell the user).
-- Docs-only = no gate, no close-out (HARD RULE 1 B1).
+- Docs-only = no gate; docs-only commits do not trigger close-out by themselves (HARD RULE 1 B1) — the other triggers (~15 turns, 200k tokens, owner says done) still apply.
 
 ## 6. Cost
 - **Every weekly review = round 1 → round 2 (§7) → round 3 (§8), always in that order (owner set 249).** Rounds 2–3 may run in the next chat (round 1 ends with close-out → the paste-prompt names "รีวิวสัปดาห์ รอบ 2+3"). If a round would need reading code tool by tool, say so in 1–2 Thai lines (cost vs benefit) but still run it unless the owner says skip.
@@ -91,7 +93,7 @@ Evidence = git + Relay archives only (say "not shown ≠ unused"). Steps:
 
 ## 8. Round 3 (always after round 2, owner set 249) — token cost vs result (set 220; owner: "จุดไหนใช้เปลืองและไม่คุ้มกับงานที่ออกมาที่สุด")
 Claude cannot see token counts → rank by file bytes + counts, label them estimates. Table columns: where · size/count · what came out (landed on main? decided? parked?) · verdict. Check each time:
-- **Fixed load per chat:** CLAUDE.md bytes · Relay hook output · all skill descriptions · handoff.md.
+- **Fixed load per chat** (median first call from `chat_sizes.py`, set 344 A2): CLAUDE.md bytes · Relay hook output · all skill descriptions · handoff.md.
 - **Subagent work:** anything that starts subagents (each re-reads CLAUDE.md + sources). The brainstorm skill was deleted for this (set 220 A, owner order) — ideas are answered in the chat now.
 - **Loops:** sample/look rounds per set (rounds, chats, screenshots read as images) vs what reached main.
 - **Rewrites:** files regenerated often (instructions.md → only at the weekly review, set 220 D1).

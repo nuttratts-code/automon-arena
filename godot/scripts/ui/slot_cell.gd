@@ -24,14 +24,7 @@ func _init() -> void:
 
 func look(filled: bool, shop: bool = false, locked: bool = false, cant: bool = false) -> void:
 	var line := TH.c("line") if filled else TH.c("arena-line")
-	var bg := Color(TH.c("panel"), GLASS) if filled else Color(0, 0, 0, 0) # set 207 P2: see-through over the arena
-	var bw := 1 if filled else 2
-	if shop:
-		bg = Color(TH.c("panel"), GLASS)
-		line = TH.c("line")
-		bw = 1
-		if owned and filled: # set 207 P9 (user G2): you already own this kind → yellowish card
-			bg = Color(TH.c("gold-bg"), 0.88)
+	var bw := 0
 	if locked:
 		line = TH.c("gold")
 		bw = 2
@@ -47,16 +40,17 @@ func look(filled: bool, shop: bool = false, locked: bool = false, cant: bool = f
 	if drop_ok:
 		line = TH.c("ok")
 		bw = 3
-	var st := TH.box(bg, line.darkened(0.22) if bw == 1 else line, 10, bw, 3, 2)
-	if filled or shop: # set 213 (H1): bench rows + shop cards (sold slots too) sit on the table as plates
-		TH.ledge(st, false)
+	# set 323: bench sockets + shop cards are painted (scenes/bench_socket.tscn, shop_card.tscn) → the cell itself is clear and
+	# only a state (locked / merge target / tribe highlight / picked / drop ok) draws a coloured ring over the painting
+	var st := TH.box(Color(0, 0, 0, 0), line if bw > 0 else Color(0, 0, 0, 0), 10, bw, 0, 0)
+	st.set_border_width_all(bw)
 	if not stage_slot.is_empty(): # set 207 P0: arena cells draw no 2D frame — every state lights the tile's rune rim only
 		var lit := locked or mergeable or hi > 0 or picked or drop_ok
 		st = TH.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 10, 0, 3, 2)
 		if stage != null:
 			stage.tint(int(stage_slot[0]), int(stage_slot[1]), int(stage_slot[2]), line if lit else null)
 	add_theme_stylebox_override("panel", st)
-	modulate = Color(1, 1, 1, 0.35) if hi < 0 else Color(1, 1, 1, 0.55) if cant else Color.WHITE
+	modulate = Color(1, 1, 1, 0.35) if hi < 0 else Color.WHITE # set 320 A1: an unaffordable card is not faded (red price only)
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
