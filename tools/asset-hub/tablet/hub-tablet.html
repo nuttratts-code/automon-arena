@@ -163,7 +163,8 @@ function ask(text, buttons) {
 }
 
 // ---------- data ----------
-function editsFor(key) { return S.edits.filter((e) => e.key === key).sort((a, b) => (a.t < b.t ? 1 : -1)); }
+function curRound(key) { const p = S.pics.find((x) => x.key === key); return p ? p.round : ''; }
+function editsFor(key) { const r = curRound(key); return S.edits.filter((e) => e.key === key && e.round === r).sort((a, b) => (a.t < b.t ? 1 : -1)); } // only edits made on the current ★ (set 308b A1)
 function latestUrl(p) { const e = editsFor(p.key)[0]; return e ? blobUrl(e.asset) : blobUrl(p.asset); }
 function ownColors(item) { return S.ownPal[item] || []; }
 
@@ -205,7 +206,7 @@ async function connect() {
 function render() {
   if (S.view === 'edit' && E) return; // editor manages itself
   const bar = $('bar'), main = $('main');
-  const edited = new Set(S.edits.map((e) => e.key));
+  const edited = new Set(S.edits.filter((e) => e.round === curRound(e.key)).map((e) => e.key));
   bar.replaceChildren(
     h('h1', null, 'แก้พิกเซลภาพนิ่ง'),
     h('span', { class: 'dim' }, `แก้แล้ว ${S.pics.filter((p) => edited.has(p.key)).length}/${S.pics.length}`),
