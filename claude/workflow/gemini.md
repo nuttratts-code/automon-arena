@@ -10,9 +10,9 @@ Claude asks Google Gemini for a second opinion and merges it with its own ideas.
 ## How (Windows PC only)
 - Tool: **Antigravity CLI `agy`** (the owner's own Google install, `%LOCALAPPDATA%\agy\bin\agy`). Gemini CLI 0.70.0 was tried and removed on 24 Nov: Google blocks personal accounts there ("migrate to Antigravity").
 - Run from an EMPTY folder in the scratchpad, never from the repo:
-  `cd <scratchpad>/gemini-empty && agy -p "<question>" --model gemini-3.8-flash-high --mode plan --sandbox --output-format json --print-timeout 150s`
-- Model is ALWAYS given with `--model` (so Claude knows which model answered); `agy models` lists the choices. Default = `gemini-3.8-flash-high`; the owner may name another.
-- Gemini 4 Neon (owner wants it, 24 Nov; owner chose Flash for now): not in `agy models` on the owner's Google sign-in. agy 1.5.12 shows Neon with `GEMINI_API_KEY` (billed in AI Studio — owner OK first) or after re-sign-in with the AI Pro account. When it appears: make it the default here.
+  `cd <scratchpad>/gemini-empty && agy -p "<question>" --model gemini-4-neon-high --mode plan --sandbox --output-format json --print-timeout 150s`
+- Model is ALWAYS given with `--model` (so Claude knows which model answered); `agy models` lists the choices. Default = `gemini-4-neon-high` (owner I1, set 346, 10 Dec; `gemini-3.8-flash-high` is gone from agy); the owner may name another.
+- Gemini 4 Neon: listed in `agy models` on the owner's Google sign-in since 10 Dec (set 346; ids gemini-4-neon-low/medium/high/xhigh) → default above. Older answers named Flash or Hydrogen (sets 293–342).
 - Read `response` from the JSON; tell the owner the model + `usage.total_tokens` in one line.
 - Pictures cannot be sent (set 293): agy tries a shell tool to open an image file and headless plan mode denies it ("command permission"). Describe the screen in words and start the prompt with "Do not use any tools or files"; tell the owner Gemini judged from the description. Check its claims against the real shot (it read 11 px as screen pixels; at 854 base it is ~25 px on 1920).
 - The question must stand alone: a short description of the game/screen/problem + the options Claude already has. Gemini cannot see the repo.
