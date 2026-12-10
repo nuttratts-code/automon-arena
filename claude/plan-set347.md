@@ -11,9 +11,9 @@ Kind: SAMPLE loop (skill ui-preview), outside first (PIL mocks on a fresh shot o
 - Claude's calls (owner may change any round): gear icon = placeholder until the spot is OK'd, then a sample sheet before one GPT icon call (memory show-sample-before-gpt) · Quit has no confirm, a line "auto-saved" under the menu · floating HUD icons (runes 0, difficulty %) untouched.
 
 ## Steps
-1. [ ] Fresh 1600×900 shop shot from s342h/g (tools/s347/s347_shot.gd, closed shop, rest state).
-2. [ ] Round 1 PIL mocks (claude/preview-set347/r1/s347r1_mock.py, painted pieces only: m338 reroll/lock/info plates, no code-drawn lines): ① shop + gear + key hints ② pause menu TH + EN ③ settings ④ give-up confirm → ui-patterns before/after + design-critique → send.
-3. [ ] Round 2+: owner edits · How to play page (rules + hotkey list + icon legend).
+1. [x] Fresh 1600×900 shop shot from s342h/g (tools/s347/s347_shot.gd, closed shop, rest state).
+2. [x] Round 1 PIL mocks (claude/preview-set347/r1/s347r1_mock.py, painted pieces only: m338 reroll/lock/info plates, no code-drawn lines): ① shop + gear + key hints ② pause menu TH + EN ③ settings ④ give-up confirm → ui-patterns before/after + design-critique → send.
+3. [ ] Round 2+: owner edits · How to play page (rules + hotkey list + icon legend). r2 (chat 2): A1 key badges removed (keys still work) · B all 4 old icons (book/skull/notepad/gear) · C1 book → ปิ่นโต · D1 How to play = r3 → notes.md r2.
 4. [ ] Gear (and any new) icon: sample sheet → owner edits → one GPT icon call (chatgpt.md "Icon sets").
 5. [ ] ทำจริง only on the owner's word (no port question, ui-preview 5c ①).
 
