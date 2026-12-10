@@ -37,5 +37,11 @@ if [ -n "$gd" ] && [ -n "$today" ] && [ "$(cat "$gd/automon-daily" 2>/dev/null)"
   echo "🌅 DAILY: first chat today ($today) → run skill daily-brief after the Relay, before proposing work (PC; cloud session: only if the owner asks — chat-start 5b)"
   echo "$today" > "$gd/automon-daily" 2>/dev/null
 fi
+# Set 344 A1: owner rules lived only in Claude's memory 4 weeks running -> every memory file ends with "Doc: <file §>" (close-out 0b).
+md="$HOME/.claude/projects/D--GitHub-automon-arena/memory"
+if [ -d "$md" ]; then
+  miss=$(grep -L '^Doc:' "$md"/*.md 2>/dev/null | grep -v '/MEMORY\.md$' | sed 's#.*/##; s#\.md$##' | tr '\n' ' ')
+  [ -n "$miss" ] && echo "⚠ memory without Doc: line: $miss→ copy each owner rule into its skill/doc, then add 'Doc: <file §>' to the memory file (close-out 0b)"
+fi
 echo "=== current branch: $(git branch --show-current 2>/dev/null) ==="
 exit 0

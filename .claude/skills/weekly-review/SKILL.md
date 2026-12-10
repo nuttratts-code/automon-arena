@@ -13,7 +13,7 @@ Report first, edit only after the user picks. Read with grep / `sed -n`, never w
 
 ## 0b. Part 0 — progress + 3 numbers (set 250 R2, owner; from retro practice: compare with the plan, track rework, one experiment a week)
 Put this first in the report (≤ 15 lines). Numbers are estimates from git — say so.
-1. **Plan vs deadline:** open steps of claude/plan-godot-migration.md + build-plan step 7 vs the MVP1.5 target (31 Dec 2026, set 193 C1; art P5 not counted). Weeks left · steps left · did any step move this week? Behind → warn + suggest cuts (CLAUDE.md Scope).
+1. **Plan vs deadline:** open steps of claude/plan-godot-migration.md + build-plan step 7 vs the MVP1.5 target (31 Jan 2027, owner set 344 E2; art P5 not counted). Weeks left · steps left · did any step move this week? Behind → warn + suggest cuts (CLAUDE.md Scope).
 2. **Numbers, this week vs last week** (`git log --since/--until` on origin/main):
    - rework ≈ commits whose subject says fix / follow-up / undo / redo / revert / again / wrong ÷ all commits;
    - landed ≈ commits touching godot/ src/ tools/ ÷ all commits (the rest = docs, samples, art);
@@ -74,7 +74,7 @@ Each miss → a report item: rule · set · evidence · why it was missed (rule 
 - handoff: add the set to the Relay (move the oldest to claude/archive/relay/), update Doc versions; code fixes found by the audit go to "งานรอรวม", not into this docs set.
 - Every push to main goes from a clean worktree of origin/main (relay.md set 218 A1); `git cherry-pick` has no `-q` (a failed cherry-pick silently skipped the push in set 218).
 - Push to main. Push rejected → `git fetch` + `git merge origin/main` (never rebase), read the incoming commits first (another chat may be working → tell the user).
-- Docs-only = no gate; docs-only commits do not trigger close-out by themselves (HARD RULE 1 B1) — the other triggers (~15 turns, 250k tokens, owner says done) still apply.
+- Docs-only = no gate; docs-only commits do not trigger close-out by themselves (HARD RULE 1 B1) — the other triggers (~15 turns, 200k tokens, owner says done) still apply.
 
 ## 6. Cost
 - **Every weekly review = round 1 → round 2 (§7) → round 3 (§8), always in that order (owner set 249).** Rounds 2–3 may run in the next chat (round 1 ends with close-out → the paste-prompt names "รีวิวสัปดาห์ รอบ 2+3"). If a round would need reading code tool by tool, say so in 1–2 Thai lines (cost vs benefit) but still run it unless the owner says skip.

@@ -1,4 +1,4 @@
-# Weekly review — 3 – 10 Dec 2026 (set 344) · DRAFT, waiting for the owner's picks
+# Weekly review — 3 – 10 Dec 2026 (set 344) · DECIDED 10 Dec: A1 (experiment, replaces C) · B1 · C3 · D1 · E2 (31 Jan 2027) · F = owner ran the 3 tests: pass — applied set 344
 
 Numbers are estimates from git (origin/main + origin/claude/r38-port-325) and the PC chat transcripts (file date in the window). "Not shown" ≠ proven.
 
@@ -96,3 +96,12 @@ close-out 109 (≈ one per chat) · find-cause 9 · ui-preview 9 · chat-start 5
 | Fixed load per call | CLAUDE.md 26.4 KB · first call 87k | — | item D |
 | Close-out per chat | 109 close-out commits, ~6–10 calls each | relay for the next chat | needed; no change |
 | weekly-review skill | 16.8 KB (largest skill) | loaded once a week | leave |
+
+## Applied (set 344)
+- A1: standard glow recipe → claude/workflow/ui.md (+ art-look step 5 pointer) · zoom-check → ui-preview 5c ⑩ · all 32 memory files end with `Doc: <file §>` (2 say "none": arena-camera-reference = reference, still-latest-recipe = memory only, candidate for char-idle) · SessionStart hook prints `⚠ memory without Doc: line: …` (tested with a temp file) · close-out 0b adds the Doc line. **Experiment for next week (C was declined):** next part 0 counts memory files without `Doc:` (target 0) and owner rules found only in memory.
+- B1: merge-code step 5 checks the UI marker when the diff touches UI paths.
+- C3: nothing (hook stays per-message).
+- D1: 15 history blocks → claude/archive/claude-md-history.md; HARD RULE 1 text now matches owner 339b (200k, close-out without asking) and the 6 Dec paste-message rule (stale "250k" and "New-task card" removed); "~96k" → "~87k". CLAUDE.md 26.5 → 25.1 KB (−1.4 KB, less than the 3–4 KB estimate: most lines carry rule text, not history).
+- E2: MVP1.5 target 31 Jan 2027 in CLAUDE.md Scope, build-plan V1.63 (also: r38 "14 ธ.ค." → on the owner's order, set 339n), plan-godot-migration, chat-start, daily-brief (itch.io warning from 10 Jan 2027), weekly-review, art-look, handoff. **Not changed:** plan step 9 "itch.io Draft by 21 Dec" (owner set 304 X1) — ask the owner if it should move with the target.
+- F: monthly rule test of 3 Dec = 3/3 pass (owner, 10 Dec).
+- Facts: close-out mid-set trigger text (220k → 170k/200k) · instructions.md V6.8 synced to this week's CLAUDE.md changes (edited sections only).
