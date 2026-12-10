@@ -30,4 +30,6 @@ A1 sample group 1+2 · B1 gear top-right, "⋯" removed · C1 "give up run" (one
 - Shots: s342h/g tools/s347/s347r2_shot.gd with icon dir r3/gpt/gptN → r2 mock with S347_GEAR → r3/s347r3-1-icons-gpt{1,2}.png · compare r3/s347r3-2-icons-compare.png (r2 ปิ่นโต / cloche 1 / cloche 2).
 - A3 done: recipe in claude/workflow/chatgpt.md "Icon sets".
 - **Owner G1 (chat 3):** cloche attempt 1, size as is → final family = r3/gpt/gpt1 (rune.png = cloche, enemy · legend · gear.png). Port notes r2 still apply (rune.png becomes the cloche, not the ปิ่นโต). Next: r3b How to play (rules + hotkey list + icon legend) in the next chat.
-- Then r3 How to play (rules + hotkey list + icon legend).
+## Chat 4 (10 Dec, PC) — owner: r3b How to play PARKED ("เอาไว้ก่อนค่อยทำทีหลัง"; its A/B/C picks never asked again until the owner reopens it)
+- Owner order: "เอาเข้าหน้าเทสใน Godot" → picks **F1** build it in the sample `automon-scratch/s342h/g` (not r38port) · **G1** everything agreed: gear top-right (⋯ removed) · pause menu centred + dimmed scene · settings (r1 ③) · give-up confirm (C1, → run-end screen) · quit + "บันทึกอัตโนมัติแล้ว" · 4 GPT icons r3/gpt/gpt1 (cloche · skull · notepad · gear; port notes r2) · hotkeys R F Space Esc, no badges (r2 A1) · **H1** "วิธีเล่น" row hidden until the page exists · **I1** new chat (this one at 128k).
+- Unknown for the build chat: ask before editing (owner rule set 299) where the r1 mocks leave a gap (e.g. which settings rows actually work in the sample, Esc order when a popup is open).
