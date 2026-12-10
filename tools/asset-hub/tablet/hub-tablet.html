@@ -91,6 +91,18 @@ button:disabled { opacity: .45; cursor: default; }
 .modal { position: fixed; inset: 0; background: rgba(10,12,16,.7); display: grid; place-items: center; z-index: 40; padding: 16px; }
 .modal .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
 .modal .box p { margin: 0; }
+.stbadges { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; z-index: 1; }
+.stbadges span { background: rgba(27,31,38,.9); border: 1px solid var(--accent); color: var(--accent); border-radius: 99px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
+.tools + .tools { margin-top: 6px; }
+.opts { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.selbox { border: 1px solid var(--accent); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
+.selbox h3 { margin: 0; color: var(--accent); }
+.hint { font-size: 13px; color: var(--dim); }
+.nudge { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 4px; flex: none; }
+.nudge button { padding: 0; min-width: 44px; font-size: 18px; }
+.fbtns { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.fbtns button { padding: 4px 8px; font-size: 13px; white-space: nowrap; }
+.seg.mini button { min-height: 40px; padding: 2px 12px; font-size: 13px; }
 @media (max-width: 900px) {
   .ed { grid-template-columns: 1fr; grid-template-rows: minmax(0, 58fr) minmax(0, 42fr); }
   .side { border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-content: start; }
@@ -261,12 +273,26 @@ async function openEditor(p, verAsset) {
   const prev = E;
   E = {
     p, asset, w: px.w, h: px.h, data: new Uint8ClampedArray(px.data), base: new Uint8ClampedArray(px.data),
-    undo: [], redo: [], dirty: false, pickable: S.extra.some((x) => x.asset === asset), tool: prev?.tool === 'pick' ? 'pen' : (prev?.tool || 'pen'), color: prev?.color || '#000000',
+    undo: [], redo: [], dirty: false, pickable: S.extra.some((x) => x.asset === asset), tool: prev?.tool && prev.tool !== 'pick' ? prev.tool : 'pen', color: prev?.color || '#000000',
     z: 8, ox: 0, oy: 0, grid: lsGet('pxGrid', true), penOnly: lsGet('pxPen', false), compare: false, palEdit: false,
     ptrs: new Map(), stroke: null, pinch: null, fitted: false,
+    // set 308c: clean pencil (B2) · fill mode (B4) · alpha lock (E1) · mirror view (E2) · grey + ★ underlay (E3) · selection (B1)
+    pp: lsGet('pxPP', true), fillAll: lsGet('pxFillAll', false), lock: prev ? prev.lock : false,
+    grey: lsGet('pxGrey', false), ghostOn: lsGet('pxGhost', false), viewFlip: false, ghost: null,
+    sel: null, selEdges: null, float: null, fpix: null, selDrag: null, fdrag: null, tap: null, lpDone: false,
   };
   S.view = 'edit';
   buildEditor();
+  loadGhost(E);
+}
+async function loadGhost(ed) { // the ★ still (hub picture in use) for the faint underlay
+  try {
+    const g = await readPixels(blobUrl(ed.p.asset));
+    if (E !== ed || g.w !== ed.w || g.h !== ed.h) return;
+    const c = document.createElement('canvas'); c.width = g.w; c.height = g.h;
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(g.data), g.w, g.h), 0, 0);
+    ed.ghost = c; if (ed.ghostOn) draw();
+  } catch {}
 }
 function leaveEditor() {
   const go = () => { E = null; S.view = 'list'; render(); };
@@ -287,7 +313,7 @@ function buildEditor() {
     h('button', { id: 'saveBtn', class: 'primary', onclick: save }, 'บันทึก'),
     h('div', { class: 'vstrip', id: 'vstrip', role: 'group', 'aria-label': 'รุ่นของรูปนี้' }),
   ].filter(Boolean));
-  const stage = h('div', { class: 'stage', id: 'stage' }, h('canvas', { id: 'cv' }));
+  const stage = h('div', { class: 'stage', id: 'stage' }, h('canvas', { id: 'cv' }), h('div', { class: 'stbadges', id: 'stb', 'aria-live': 'polite' }));
   $('main').replaceChildren(h('div', { class: 'ed' }, stage, h('div', { class: 'side', id: 'side' })));
   E.pix = document.createElement('canvas'); E.pix.width = E.w; E.pix.height = E.h;
   E.basePix = document.createElement('canvas'); E.basePix.width = E.w; E.basePix.height = E.h;
@@ -301,8 +327,18 @@ function updateState() {
   st.textContent = E.dirty ? 'ยังไม่บันทึก' : E.pickable ? 'รุ่นของ Claude: กดบันทึก = ใช้รุ่นนี้' : 'ไม่มีงานค้าง';
   st.className = 'state' + (E.dirty ? ' dirty' : '');
   $('saveBtn').disabled = !(E.dirty || E.pickable) || !S.assets || !S.db;
-  if ($('undoB')) $('undoB').disabled = !E.undo.length;
+  if ($('undoB')) $('undoB').disabled = !E.undo.length && !E.float;
   if ($('redoB')) $('redoB').disabled = !E.redo.length;
+}
+function updateBadges() { // what is switched on, shown on the stage so a view never looks like a real change
+  const b = $('stb'); if (!b || !E) return;
+  const t = [];
+  if (E.viewFlip) t.push('⇋ ดูกลับข้างอยู่ (ไฟล์ไม่เปลี่ยน)');
+  if (E.grey) t.push('ขาวดำ');
+  if (E.ghostOn) t.push('★ เดิมจางข้างหลัง');
+  if (E.lock) t.push('🔒 ล็อกพื้นใส');
+  if (E.float) t.push('ชิ้นลอยอยู่ · ลากไปวาง แล้วกด ✓ วาง');
+  b.replaceChildren(...t.map((s) => h('span', null, s)));
 }
 function syncPix() {
   E.pix.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(E.data), E.w, E.h), 0, 0);
@@ -318,6 +354,14 @@ function zoomAt(nz, cx, cy) {
   nz = Math.min(64, Math.max(1, nz));
   const wx = (cx - E.ox) / E.z, wy = (cy - E.oy) / E.z;
   E.z = nz; E.ox = cx - wx * nz; E.oy = cy - wy * nz; draw();
+}
+const flipOn = () => !!E.p.flip !== !!E.viewFlip; // hub ⇋ and the mirror-view button together
+function greyOf(src) {
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const x = c.getContext('2d'); x.drawImage(src, 0, 0);
+  const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const l = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]); d[i] = d[i + 1] = d[i + 2] = l; }
+  x.putImageData(id, 0, 0); return c;
 }
 function draw() {
   const cv = $('cv'); if (!cv || !E) return;
@@ -336,8 +380,11 @@ function draw() {
   for (let yy = 0; yy * q < hh; yy++) for (let xx = (yy % 2); xx * q < w; xx += 2) x.fillRect(E.ox + xx * q, E.oy + yy * q, q, q);
   x.imageSmoothingEnabled = false;
   x.translate(E.ox, E.oy);
-  if (E.p.flip) { x.translate(w, 0); x.scale(-1, 1); }
-  x.drawImage(E.compare ? E.basePix : E.pix, 0, 0, w, hh);
+  if (flipOn()) { x.translate(w, 0); x.scale(-1, 1); }
+  const G = (c) => (E.grey ? greyOf(c) : c);
+  if (E.ghostOn && E.ghost && !E.compare) { x.globalAlpha = 0.3; x.drawImage(G(E.ghost), 0, 0, w, hh); x.globalAlpha = 1; }
+  x.drawImage(G(E.compare ? E.basePix : E.pix), 0, 0, w, hh);
+  if (E.float && !E.compare) x.drawImage(G(E.fpix), E.float.x * E.z, E.float.y * E.z, E.float.w * E.z, E.float.h * E.z);
   x.restore();
   if (E.grid && E.z >= 6) {
     x.strokeStyle = 'rgba(255,255,255,.09)'; x.lineWidth = 1; x.beginPath();
@@ -346,91 +393,318 @@ function draw() {
     x.stroke();
   }
   x.strokeStyle = cs.getPropertyValue('--line'); x.strokeRect(E.ox - .5, E.oy - .5, w + 1, hh + 1);
+  if (!E.compare) drawSelOverlay(x);
   const zl = $('zl'); if (zl) zl.textContent = '×' + (Math.round(E.z * 10) / 10);
+}
+function drawSelOverlay(x) { // selection, floating piece and the box / loop being dragged, in file space mirrored like the picture
+  const z = E.z, D = E.selDrag;
+  if (!E.sel && !E.float && !(D && D.moved)) return;
+  x.save(); x.translate(E.ox, E.oy); if (flipOn()) { x.translate(E.w * z, 0); x.scale(-1, 1); }
+  const ants = (path) => { x.lineWidth = 2; for (const [col, off] of [['#000', 0], ['#fff', 4.5]]) { x.setLineDash([4.5, 4.5]); x.lineDashOffset = off; x.strokeStyle = col; x.beginPath(); path(); x.stroke(); } x.setLineDash([]); };
+  if (E.sel && E.selEdges) {
+    x.fillStyle = 'rgba(240,166,58,.18)'; x.beginPath();
+    for (let i = 0; i < E.sel.length; i++) if (E.sel[i]) x.rect((i % E.w) * z, Math.floor(i / E.w) * z, z, z);
+    x.fill();
+    ants(() => { for (const [a, b, c, d] of E.selEdges) { x.moveTo(a * z, b * z); x.lineTo(c * z, d * z); } });
+  }
+  if (E.float) { const f = E.float; x.strokeStyle = '#f0a63a'; x.lineWidth = 4; x.strokeRect(f.x * z - 2, f.y * z - 2, f.w * z + 4, f.h * z + 4); ants(() => x.rect(f.x * z, f.y * z, f.w * z, f.h * z)); }
+  if (D && D.moved) {
+    if (D.kind === 'sel') { const [x0, y0, x1, y1] = boxOf(D); ants(() => x.rect(x0 * z, y0 * z, (x1 - x0 + 1) * z, (y1 - y0 + 1) * z)); }
+    else ants(() => { D.path.forEach(([a, b], i) => (i ? x.lineTo(a * z, b * z) : x.moveTo(a * z, b * z))); x.closePath(); });
+  }
+  x.restore();
 }
 function drawPrev() {
   for (const k of [1, 2]) {
     const c = $('pv' + k); if (!c) continue;
     c.width = E.w * k; c.height = E.h * k;
     const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.save();
-    if (E.p.flip) { x.translate(c.width, 0); x.scale(-1, 1); }
-    x.drawImage(E.pix, 0, 0, c.width, c.height); x.restore();
+    if (flipOn()) { x.translate(c.width, 0); x.scale(-1, 1); }
+    x.drawImage(E.pix, 0, 0, c.width, c.height);
+    if (E.float) x.drawImage(E.fpix, E.float.x * k, E.float.y * k, E.float.w * k, E.float.h * k);
+    x.restore();
   }
 }
-function toPixel(cx, cy) {
-  let px = Math.floor((cx - E.ox) / E.z), py = Math.floor((cy - E.oy) / E.z);
-  if (E.p.flip) px = E.w - 1 - px;
-  return [px, py];
-}
+function toPixelF(cx, cy) { let fx = (cx - E.ox) / E.z; const fy = (cy - E.oy) / E.z; if (flipOn()) fx = E.w - fx; return [fx, fy]; }
+function toPixel(cx, cy) { const [fx, fy] = toPixelF(cx, cy); return [Math.floor(fx), Math.floor(fy)]; }
 const inside = (x, y) => x >= 0 && y >= 0 && x < E.w && y < E.h;
 function setPx(x, y, rgba) {
   if (!inside(x, y)) return;
   const i = (y * E.w + x) * 4; E.data[i] = rgba[0]; E.data[i + 1] = rgba[1]; E.data[i + 2] = rgba[2]; E.data[i + 3] = rgba[3];
 }
-function line(x0, y0, x1, y1, rgba) {
+function paint(x, y, rgba) { // E1 alpha lock: colour lands only where the picture already has colour (the eraser still erases)
+  if (!inside(x, y)) return;
+  if (E.lock && rgba[3] > 0 && E.data[(y * E.w + x) * 4 + 3] === 0) return;
+  setPx(x, y, rgba);
+}
+function lineCb(x0, y0, x1, y1, cb) {
   const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
   let err = dx + dy;
-  for (;;) { setPx(x0, y0, rgba); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
+  for (;;) { cb(x0, y0); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
 }
+function line(x0, y0, x1, y1, rgba) { lineCb(x0, y0, x1, y1, (x, y) => paint(x, y, rgba)); }
+function rectOutline(x0, y0, x1, y1, rgba) {
+  const a = Math.min(x0, x1), b = Math.max(x0, x1), c = Math.min(y0, y1), d = Math.max(y0, y1);
+  for (let x = a; x <= b; x++) { paint(x, c, rgba); paint(x, d, rgba); }
+  for (let y = c; y <= d; y++) { paint(a, y, rgba); paint(b, y, rgba); }
+}
+function ellipseRect(x0, y0, x1, y1, rgba) { // Bresenham ellipse inside the dragged box (A. Zingl, "A Rasterizing Algorithm for Drawing Curves")
+  let a = Math.abs(x1 - x0), b = Math.abs(y1 - y0), b1 = b & 1;
+  let dx = 4 * (1 - a) * b * b, dy = 4 * (b1 + 1) * a * a, err = dx + dy + b1 * a * a, e2;
+  if (x0 > x1) { x0 = x1; x1 += a; }
+  if (y0 > y1) y0 = y1;
+  y0 += (b + 1) >> 1; y1 = y0 - b1;
+  a = 8 * a * a; b1 = 8 * b * b;
+  do {
+    paint(x1, y0, rgba); paint(x0, y0, rgba); paint(x0, y1, rgba); paint(x1, y1, rgba);
+    e2 = 2 * err;
+    if (e2 <= dy) { y0++; y1--; err += dy += a; }
+    if (e2 >= dx || 2 * err > dy) { x0++; x1--; err += dx += b1; }
+  } while (x0 <= x1);
+  while (y0 - y1 < b) { paint(x0 - 1, y0, rgba); paint(x1 + 1, y0++, rgba); paint(x0 - 1, y1, rgba); paint(x1 + 1, y1--, rgba); }
+}
+function drawShape() { const s = E.stroke; if (s.shape === 'line') line(s.x0, s.y0, s.x1, s.y1, s.rgba); else if (s.shape === 'rect') rectOutline(s.x0, s.y0, s.x1, s.y1, s.rgba); else ellipseRect(s.x0, s.y0, s.x1, s.y1, s.rgba); }
+function strokeAdd(x, y) { // B2 clean pencil (pixel-perfect): the elbow pixel of an L made inside one stroke goes back to what it was
+  const s = E.stroke, pts = s.pts, last = pts[pts.length - 1];
+  if (last && last[0] === x && last[1] === y) return;
+  pts.push([x, y]); paint(x, y, s.rgba);
+  if (!E.pp || pts.length < 3) return;
+  const a = pts[pts.length - 3], b = pts[pts.length - 2], c = pts[pts.length - 1];
+  if (Math.abs(a[0] - c[0]) === 1 && Math.abs(a[1] - c[1]) === 1 && (b[0] === a[0] || b[1] === a[1]) && (b[0] === c[0] || b[1] === c[1])) {
+    if (inside(b[0], b[1])) { const i = (b[1] * E.w + b[0]) * 4; for (let k = 0; k < 4; k++) E.data[i + k] = s.before[i + k]; }
+    pts.splice(pts.length - 2, 1);
+  }
+}
+function strokeTo(px, py) { const l = E.stroke.pts[E.stroke.pts.length - 1]; if (!l) { strokeAdd(px, py); return; } lineCb(l[0], l[1], px, py, strokeAdd); }
 function fill(x, y, rgba) {
-  if (!inside(x, y)) return false;
+  if (!inside(x, y)) return;
   const d = E.data, W = E.w, i0 = (y * W + x) * 4;
   const t = [d[i0], d[i0 + 1], d[i0 + 2], d[i0 + 3]];
   const same = (i) => (t[3] === 0 ? d[i + 3] === 0 : d[i] === t[0] && d[i + 1] === t[1] && d[i + 2] === t[2] && d[i + 3] === t[3]);
-  if (t[0] === rgba[0] && t[1] === rgba[1] && t[2] === rgba[2] && t[3] === rgba[3]) return false;
+  if (t[0] === rgba[0] && t[1] === rgba[1] && t[2] === rgba[2] && t[3] === rgba[3]) return;
   const st = [[x, y]], seen = new Uint8Array(E.w * E.h);
   while (st.length) {
     const [cx, cy] = st.pop(); if (!inside(cx, cy)) continue;
     const k = cy * W + cx; if (seen[k]) continue; seen[k] = 1;
     if (!same(k * 4)) continue;
-    setPx(cx, cy, rgba); st.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+    paint(cx, cy, rgba); st.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
   }
-  return true;
 }
+function fillAll(x, y, rgba) { // B4: every pixel of the tapped colour, joined or not
+  if (!inside(x, y)) return;
+  const d = E.data, i0 = (y * E.w + x) * 4, t = [d[i0], d[i0 + 1], d[i0 + 2], d[i0 + 3]];
+  const marks = [];
+  for (let k = 0; k < E.w * E.h; k++) { const i = k * 4; if (t[3] === 0 ? d[i + 3] === 0 : d[i] === t[0] && d[i + 1] === t[1] && d[i + 2] === t[2] && d[i + 3] === t[3]) marks.push(k); }
+  for (const k of marks) paint(k % E.w, Math.floor(k / E.w), rgba);
+}
+function sameData(a, b) { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
 function pushUndo() { E.undo.push(new Uint8ClampedArray(E.data)); if (E.undo.length > 150) E.undo.shift(); E.redo = []; }
-function changed() { E.dirty = !E.data.every((v, i) => v === E.base[i]); syncPix(); updateState(); renderPalOnly(); }
-function doUndo() { if (!E.undo.length) return; E.redo.push(new Uint8ClampedArray(E.data)); E.data = E.undo.pop(); changed(); }
-function doRedo() { if (!E.redo.length) return; E.undo.push(new Uint8ClampedArray(E.data)); E.data = E.redo.pop(); changed(); }
+function commit() { if (!E.float && E.undo.length && sameData(E.undo[E.undo.length - 1], E.data)) E.undo.pop(); changed(); } // a step that changed nothing leaves no undo step
+function changed() { E.dirty = !!E.float || !sameData(E.data, E.base); syncPix(); updateState(); renderPalOnly(); }
+function doUndo() { if (E.float) { cancelFloat(); return; } if (!E.undo.length) return; const hadSel = !!E.sel; E.redo.push(new Uint8ClampedArray(E.data)); E.data = E.undo.pop(); setSel(null); changed(); if (hadSel) renderSide(); }
+function doRedo() { if (E.float) placeFloat(); if (!E.redo.length) return; const hadSel = !!E.sel; E.undo.push(new Uint8ClampedArray(E.data)); E.data = E.redo.pop(); setSel(null); changed(); if (hadSel) renderSide(); }
 const curRgba = () => (E.tool === 'erase' ? [0, 0, 0, 0] : [...hexRgb(E.color), 255]);
+const isSelTool = (t) => t === 'sel' || t === 'lasso';
+function setTool(k) { // like the hub: a new tool places the floating piece and drops the selection
+  if (E.float) placeFloat();
+  if (!isSelTool(k)) setSel(null);
+  E.tool = k; renderSide(); draw();
+}
 
+// ---------- B1 selection: box / loop → move, copy, paste, flip, turn 90°, 1-px nudge ----------
+function setSel(mask) {
+  if (mask && !mask.some((v) => v)) mask = null;
+  E.sel = mask; E.selEdges = null;
+  if (!mask) return;
+  const W = E.w, H = E.h, ed = [], m = (x, y) => x >= 0 && y >= 0 && x < W && y < H && mask[y * W + x];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (mask[y * W + x]) {
+    if (!m(x, y - 1)) ed.push([x, y, x + 1, y]);
+    if (!m(x, y + 1)) ed.push([x, y + 1, x + 1, y + 1]);
+    if (!m(x - 1, y)) ed.push([x, y, x, y + 1]);
+    if (!m(x + 1, y)) ed.push([x + 1, y, x + 1, y + 1]);
+  }
+  E.selEdges = ed;
+}
+function boxOf(D) { return [Math.max(0, Math.min(D.x0, D.x1)), Math.max(0, Math.min(D.y0, D.y1)), Math.min(E.w - 1, Math.max(D.x0, D.x1)), Math.min(E.h - 1, Math.max(D.y0, D.y1))]; }
+function finishSelDrag() {
+  const D = E.selDrag; E.selDrag = null;
+  if (!D.moved) { setSel(null); return; } // a tap = drop the selection
+  const W = E.w, H = E.h, m = new Uint8Array(W * H);
+  if (D.kind === 'sel' || D.path.length < 3) {
+    const [x0, y0, x1, y1] = boxOf(D);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[y * W + x] = 1;
+  } else { // loop: pixels whose centre is inside, plus the drawn line
+    const P = D.path;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const px = x + 0.5, py = y + 0.5; let ins = false;
+      for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+        const [xi, yi] = P[i], [xj, yj] = P[j];
+        if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) ins = !ins;
+      }
+      if (ins) m[y * W + x] = 1;
+    }
+    for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; lineCb(Math.floor(a[0]), Math.floor(a[1]), Math.floor(b[0]), Math.floor(b[1]), (x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) m[y * W + x] = 1; }); }
+  }
+  setSel(m);
+}
+function pieceOf(mask, cut) {
+  const W = E.w; let x0 = W, y0 = E.h, x1 = -1, y1 = -1;
+  for (let i = 0; i < mask.length; i++) if (mask[i]) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const fw = x1 - x0 + 1, fh = y1 - y0 + 1, fd = new Uint8ClampedArray(fw * fh * 4);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (mask[y * W + x]) {
+    const s = (y * W + x) * 4, o = ((y - y0) * fw + (x - x0)) * 4;
+    for (let k = 0; k < 4; k++) fd[o + k] = E.data[s + k];
+    if (cut) E.data.fill(0, s, s + 4);
+  }
+  return { x: x0, y: y0, w: fw, h: fh, data: fd };
+}
+function setFloat(f) {
+  E.float = f;
+  if (!f) { E.fpix = null; return; }
+  const c = document.createElement('canvas'); c.width = f.w; c.height = f.h;
+  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(f.data), f.w, f.h), 0, 0);
+  E.fpix = c;
+}
+function liftSel(cut) { // cut = ย้าย (the spot it came from turns clear) · copy = ก๊อป (the picture stays)
+  if (!E.sel) return;
+  pushUndo();
+  const f = pieceOf(E.sel, cut);
+  setFloat(f); S.clip = { ...f, data: new Uint8ClampedArray(f.data) };
+  setSel(null); changed(); renderSide();
+}
+function copySel() { if (!E.sel) return; const f = pieceOf(E.sel, false); S.clip = f; toast(`ก๊อปแล้ว ${f.w}×${f.h}`); renderSide(); }
+function placeFloat() {
+  const f = E.float; if (!f) return;
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const o = (y * f.w + x) * 4; if (f.data[o + 3] > 0) setPx(f.x + x, f.y + y, [f.data[o], f.data[o + 1], f.data[o + 2], f.data[o + 3]]); }
+  S.clip = { ...f, data: new Uint8ClampedArray(f.data) }; // the piece as placed (flipped / turned) is what วางชิ้นที่ก๊อป gives next
+  setFloat(null); E.fdrag = null; commit(); renderSide();
+}
+function cancelFloat() { if (!E.float) return; setFloat(null); E.fdrag = null; if (E.undo.length) E.data = E.undo.pop(); changed(); renderSide(); }
+function pasteClip() {
+  const c = S.clip; if (!c) return;
+  if (E.float) placeFloat();
+  let x = c.x, y = c.y;
+  if (x + c.w <= 0 || y + c.h <= 0 || x >= E.w || y >= E.h) { x = Math.round((E.w - c.w) / 2); y = Math.round((E.h - c.h) / 2); }
+  pushUndo(); setSel(null); setFloat({ x, y, w: c.w, h: c.h, data: new Uint8ClampedArray(c.data) });
+  if (!isSelTool(E.tool)) E.tool = 'sel';
+  changed(); renderSide();
+}
+function clearSel() { if (!E.sel) return; pushUndo(); for (let i = 0; i < E.sel.length; i++) if (E.sel[i]) E.data.fill(0, i * 4, i * 4 + 4); setSel(null); commit(); renderSide(); }
+function selectAll() { if (E.float) placeFloat(); setSel(new Uint8Array(E.w * E.h).fill(1)); if (!isSelTool(E.tool)) E.tool = 'sel'; renderSide(); draw(); }
+function dropSel() { setSel(null); renderSide(); draw(); }
+function nudge(dx, dy) { if (!E.float) return; if (flipOn()) dx = -dx; E.float.x += dx; E.float.y += dy; syncPix(); } // arrows follow the screen, also when shown mirrored
+function flipFloat(horiz) {
+  const f = E.float; if (!f) return;
+  const d = new Uint8ClampedArray(f.data.length);
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const s = ((horiz ? y : f.h - 1 - y) * f.w + (horiz ? f.w - 1 - x : x)) * 4; d.set(f.data.subarray(s, s + 4), (y * f.w + x) * 4); }
+  setFloat({ ...f, data: d }); syncPix();
+}
+function turnFloat() { // 90° clockwise as it looks on screen (exact, no new colours)
+  const f = E.float; if (!f) return;
+  const cw = !flipOn(), nw = f.h, nh = f.w, d = new Uint8ClampedArray(f.data.length);
+  for (let ny = 0; ny < nh; ny++) for (let nx = 0; nx < nw; nx++) { const ox = cw ? ny : f.w - 1 - ny, oy = cw ? f.h - 1 - nx : nx, s = (oy * f.w + ox) * 4; d.set(f.data.subarray(s, s + 4), (ny * nw + nx) * 4); }
+  setFloat({ x: f.x + Math.floor((f.w - nw) / 2), y: f.y + Math.floor((f.h - nh) / 2), w: nw, h: nh, data: d }); syncPix();
+}
+
+// ---------- stage input: pen / mouse / fingers (B3 gestures) ----------
+const GST = { max: 0, t0: 0, moved: false, lp: 0 };
+const touchCount = () => { let n = 0; for (const p of E.ptrs.values()) if (p.type === 'touch') n++; return n; };
+function cancelAction() { // a second finger (zoom) or a long press undoes what the first finger started
+  if (E.stroke) { E.data = E.stroke.before; E.undo.pop(); E.redo = E.stroke.redo; E.stroke = null; syncPix(); } // redo list kept: the first finger of a 3-finger tap must not wipe it
+  if (E.selDrag) { setSel(E.selDrag.prev); E.selDrag = null; draw(); }
+  if (E.fdrag) { E.float.x = E.fdrag.fx; E.float.y = E.fdrag.fy; E.fdrag = null; syncPix(); }
+  E.tap = null;
+}
+function longPress(id) { // B3: a finger held still for 0.45 s = eyedropper (paint tools and finger-pan only)
+  const p = E && E.ptrs.get(id);
+  if (!p || E.ptrs.size !== 1 || GST.moved) return;
+  if (!(E.pinch || ['pen', 'erase', 'fill', 'pick'].includes(E.tool))) return;
+  if (E.stroke && E.stroke.moved) return;
+  cancelAction(); E.lpDone = true;
+  const [px, py] = toPixel(p.x, p.y);
+  if (!inside(px, py)) return;
+  const i = (py * E.w + px) * 4;
+  if (E.data[i + 3] === 0) { toast('ตรงนั้นใส ไม่มีสีให้ดูด'); return; }
+  E.color = rgbHex(E.data[i], E.data[i + 1], E.data[i + 2]);
+  if (E.tool === 'erase' || E.tool === 'pick') E.tool = 'pen';
+  renderSide(); toast('ดูดสี ' + E.color);
+}
+function startAction(px, py, cx, cy) {
+  const t = E.tool;
+  if (t === 'pick' || t === 'fill') { E.tap = { px, py }; return; } // runs on lift, so a long press can still become the eyedropper
+  if (t === 'pen' || t === 'erase') {
+    E.stroke = { kind: 'free', before: new Uint8ClampedArray(E.data), redo: E.redo, pts: [], rgba: curRgba(), moved: false };
+    pushUndo(); strokeAdd(px, py); syncPix(); return;
+  }
+  if (t === 'line' || t === 'rect' || t === 'ellipse') {
+    E.stroke = { kind: 'shape', shape: t, before: new Uint8ClampedArray(E.data), redo: E.redo, x0: px, y0: py, x1: px, y1: py, rgba: [...hexRgb(E.color), 255], moved: false };
+    pushUndo(); drawShape(); syncPix(); return;
+  }
+  if (!isSelTool(t)) return;
+  if (E.float) {
+    const f = E.float;
+    if (px >= f.x && py >= f.y && px < f.x + f.w && py < f.y + f.h) { E.fdrag = { sx: px, sy: py, fx: f.x, fy: f.y }; return; }
+    placeFloat();
+  } else if (E.sel && inside(px, py) && E.sel[py * E.w + px]) { liftSel(true); E.fdrag = { sx: px, sy: py, fx: E.float.x, fy: E.float.y }; return; }
+  E.selDrag = { kind: t, x0: px, y0: py, x1: px, y1: py, path: [toPixelF(cx, cy)], prev: E.sel, moved: false };
+  setSel(null); draw();
+}
+function tapAction(px, py) {
+  if (E.tool === 'pick') { if (inside(px, py)) { const i = (py * E.w + px) * 4; if (E.data[i + 3] > 0) { E.color = rgbHex(E.data[i], E.data[i + 1], E.data[i + 2]); E.tool = 'pen'; renderSide(); } } return; }
+  if (E.tool === 'fill') { pushUndo(); (E.fillAll ? fillAll : fill)(px, py, curRgba()); commit(); }
+}
 function bindStage(stage) {
   const pos = (e) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   stage.addEventListener('pointerdown', (e) => {
-    stage.setPointerCapture(e.pointerId);
+    try { stage.setPointerCapture(e.pointerId); } catch {}
     const [cx, cy] = pos(e);
-    E.ptrs.set(e.pointerId, { x: cx, y: cy, type: e.pointerType });
+    E.ptrs.set(e.pointerId, { x: cx, y: cy, x0: cx, y0: cy, type: e.pointerType });
+    if (e.pointerType === 'touch') {
+      const n = touchCount();
+      if (n === 1) { GST.max = 1; GST.t0 = performance.now(); GST.moved = false; E.lpDone = false; } else GST.max = Math.max(GST.max, n);
+      clearTimeout(GST.lp);
+      if (n === 1) { const id = e.pointerId; GST.lp = setTimeout(() => longPress(id), 450); }
+    } else E.lpDone = false;
     const touchPan = E.penOnly && e.pointerType === 'touch';
-    if (E.ptrs.size >= 2 || touchPan) {
-      if (E.stroke) { E.data = E.stroke.before; E.undo.pop(); E.stroke = null; syncPix(); }
-      startPinch(); return;
-    }
+    if (E.ptrs.size >= 2 || touchPan) { cancelAction(); startPinch(); return; }
     if (e.button === 1 || e.button === 2) { startPinch(); return; }
     const [px, py] = toPixel(cx, cy);
-    if (E.tool === 'pick') {
-      if (inside(px, py)) { const i = (py * E.w + px) * 4; if (E.data[i + 3] > 0) { E.color = rgbHex(E.data[i], E.data[i + 1], E.data[i + 2]); E.tool = 'pen'; renderSide(); } }
-      return;
-    }
-    if (E.tool === 'fill') { pushUndo(); if (fill(px, py, curRgba())) changed(); else E.undo.pop(); return; }
-    E.stroke = { before: new Uint8ClampedArray(E.data), last: [px, py], moved: false };
-    pushUndo(); setPx(px, py, curRgba()); syncPix();
+    startAction(px, py, cx, cy);
   });
   stage.addEventListener('pointermove', (e) => {
     if (!E.ptrs.has(e.pointerId)) return;
     const [cx, cy] = pos(e); const p = E.ptrs.get(e.pointerId); p.x = cx; p.y = cy;
+    if (p.type === 'touch' && Math.hypot(cx - p.x0, cy - p.y0) > 10) { GST.moved = true; clearTimeout(GST.lp); }
     if (E.pinch) { movePinch(); return; }
-    if (!E.stroke) return;
-    const [px, py] = toPixel(cx, cy);
-    const [lx, ly] = E.stroke.last;
-    if (px !== lx || py !== ly) { line(lx, ly, px, py, curRgba()); E.stroke.last = [px, py]; E.stroke.moved = true; syncPix(); }
+    const [px, py] = toPixel(cx, cy), s = E.stroke;
+    if (s && s.kind === 'free') { const l = s.pts[s.pts.length - 1]; if (!l || l[0] !== px || l[1] !== py) { strokeTo(px, py); s.moved = true; syncPix(); } }
+    else if (s && s.kind === 'shape') { if (px !== s.x1 || py !== s.y1) { s.x1 = px; s.y1 = py; s.moved = true; E.data.set(s.before); drawShape(); syncPix(); } }
+    else if (E.fdrag) { const f = E.float, D = E.fdrag, nx = D.fx + px - D.sx, ny = D.fy + py - D.sy; if (nx !== f.x || ny !== f.y) { f.x = nx; f.y = ny; syncPix(); } }
+    else if (E.selDrag) {
+      const D = E.selDrag;
+      if (px !== D.x1 || py !== D.y1) { D.moved = true; D.x1 = px; D.y1 = py; }
+      if (D.kind === 'lasso') { const q = toPixelF(cx, cy), l = D.path[D.path.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) > 0.35) { D.path.push(q); D.moved = true; } }
+      draw();
+    }
   });
   const end = (e) => {
+    const p = E.ptrs.get(e.pointerId); if (!p) return;
     E.ptrs.delete(e.pointerId);
-    if (E.pinch) { if (E.ptrs.size === 0) E.pinch = null; else startPinch(); return; }
-    if (E.stroke) {
-      const same = E.stroke.before.every((v, i) => v === E.data[i]);
-      if (same) E.undo.pop(); else changed();
-      E.stroke = null;
+    if (p.type === 'touch') {
+      clearTimeout(GST.lp);
+      if (touchCount() === 0 && !GST.moved && GST.max >= 2 && performance.now() - GST.t0 < 400) { // B3: quick tap with 2 fingers = undo, 3 = redo
+        E.pinch = null; const n = GST.max; GST.max = 0;
+        if (n === 2) doUndo(); else doRedo();
+        return;
+      }
     }
+    if (E.pinch) { if (E.ptrs.size === 0) E.pinch = null; else startPinch(); return; }
+    if (e.type === 'pointercancel') { cancelAction(); return; }
+    if (E.tap && !E.lpDone) { const { px, py } = E.tap; E.tap = null; tapAction(px, py); }
+    E.tap = null;
+    if (E.stroke) { E.stroke = null; commit(); }
+    if (E.fdrag) E.fdrag = null;
+    if (E.selDrag) { finishSelDrag(); renderSide(); draw(); }
   };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
@@ -502,19 +776,27 @@ function switchForm(f) {
 }
 function renderSide() {
   const side = $('side'); if (!side || !E) return;
-  const T = [['pen', '✏️', 'ดินสอ'], ['erase', '🧽', 'ยางลบ'], ['fill', '🪣', 'เทสี'], ['pick', '💧', 'ดูดสี']];
+  const T1 = [['pen', '✏️', 'ดินสอ'], ['erase', '🧽', 'ยางลบ'], ['fill', '🪣', 'เทสี'], ['pick', '💧', 'ดูดสี']];
+  const T2 = [['line', '╱', 'เส้นตรง'], ['rect', '▭', 'สี่เหลี่ยม'], ['ellipse', '◯', 'วงรี']];
+  const T3 = [['sel', '⬚', 'เลือกกล่อง'], ['lasso', '➰', 'เลือกวาดเอง']];
+  const tb = (list) => h('div', { class: 'row tools' }, list.map(([k, ic, th]) => h('button', { class: E.tool === k ? 'on' : '', 'aria-pressed': E.tool === k ? 'true' : 'false', onclick: () => setTool(k) }, h('span', { class: 'ic', 'aria-hidden': 'true' }, ic), th)));
+  const opts = [];
+  if (E.tool === 'pen' || E.tool === 'erase') opts.push(h('label', { class: 'sw' }, h('input', { type: 'checkbox', id: 'ppSw', checked: E.pp, onchange: (e) => { E.pp = e.target.checked; lsSet('pxPP', E.pp); } }), 'เส้นสะอาด (ลบมุมซ้อนรูป L ให้เอง)'));
+  if (E.tool === 'fill') opts.push(h('div', { class: 'seg mini', role: 'group', 'aria-label': 'แบบเทสี' }, [[false, 'เทเฉพาะที่ติดกัน'], [true, 'เทสีนี้ทั้งภาพ']].map(([v, th]) => h('button', { class: E.fillAll === v ? 'on' : '', 'aria-pressed': E.fillAll === v ? 'true' : 'false', onclick: () => { E.fillAll = v; lsSet('pxFillAll', v); renderSide(); } }, th))));
+  opts.push(h('label', { class: 'sw' }, h('input', { type: 'checkbox', id: 'lockSw', checked: E.lock, onchange: (e) => { E.lock = e.target.checked; updateBadges(); } }), 'ล็อกพื้นใส (สีลงเฉพาะบนตัวละคร)'));
   const vers = versList();
   const hex = h('input', { type: 'text', id: 'hexIn', placeholder: '#rrggbb', 'aria-label': 'รหัสสี', maxlength: '7', class: 'mono',
     onkeydown: (e) => { if (e.key === 'Enter') { if (!addOwn(e.target.value)) e.target.classList.add('err'); } },
     oninput: (e) => e.target.classList.remove('err') });
   const own = hubAndOwn();
-  side.replaceChildren(
+  side.replaceChildren(...[
     h('section', null, h('h3', null, 'เครื่องมือ'),
-      h('div', { class: 'row tools' }, T.map(([k, ic, th]) => h('button', { class: E.tool === k ? 'on' : '', onclick: () => { E.tool = k; renderSide(); } }, h('span', { class: 'ic', 'aria-hidden': 'true' }, ic), th))),
+      tb(T1), tb(T2), tb(T3), h('div', { class: 'opts' }, opts),
       h('div', { class: 'row', style: 'margin-top:6px' },
         h('button', { id: 'undoB', onclick: doUndo, disabled: !E.undo.length }, '↶ ย้อน'),
         h('button', { id: 'redoB', onclick: doRedo, disabled: !E.redo.length }, '↷ ทำซ้ำ'),
         h('button', { onpointerdown: () => { E.compare = true; draw(); }, onpointerup: () => { E.compare = false; draw(); }, onpointerleave: () => { if (E.compare) { E.compare = false; draw(); } } }, 'กดค้าง = ดูก่อนแก้'))),
+    selSection(),
     h('section', null, h('h3', null, 'ส่งให้ GPT แก้ต่อ'),
       h('div', { class: 'row' },
         S.dl ? h('button', { onclick: gptExport }, '⬇ โหลดรูป') : null,
@@ -526,10 +808,13 @@ function renderSide() {
         h('button', { onclick: () => { const s = $('stage'); zoomAt(E.z - 1 || 1, s.clientWidth / 2, s.clientHeight / 2); }, 'aria-label': 'ย่อ' }, '−'),
         h('span', { class: 'mono', id: 'zl', style: 'min-width:44px;text-align:center' }, '×' + Math.round(E.z)),
         h('button', { onclick: () => { const s = $('stage'); zoomAt(E.z + 1, s.clientWidth / 2, s.clientHeight / 2); }, 'aria-label': 'ขยาย' }, '+'),
-        h('button', { onclick: () => { fit(); draw(); renderSide(); } }, 'พอดีจอ')),
+        h('button', { onclick: () => { fit(); draw(); renderSide(); } }, 'พอดีจอ'),
+        h('button', { class: E.viewFlip ? 'on' : '', 'aria-pressed': E.viewFlip ? 'true' : 'false', title: 'กลับซ้าย-ขวาไว้ดูสัดส่วน ไฟล์ไม่เปลี่ยน', onclick: () => { E.viewFlip = !E.viewFlip; syncPix(); renderSide(); } }, '⇋ กลับภาพดู')),
+      h('label', { class: 'sw' }, h('input', { type: 'checkbox', id: 'greySw', checked: E.grey, onchange: (e) => { E.grey = e.target.checked; lsSet('pxGrey', E.grey); draw(); updateBadges(); } }), 'ดูขาวดำ (เช็กแสงเงา)'),
+      h('label', { class: 'sw' }, h('input', { type: 'checkbox', id: 'ghostSw', checked: E.ghostOn, onchange: (e) => { E.ghostOn = e.target.checked; lsSet('pxGhost', E.ghostOn); draw(); updateBadges(); } }), 'ภาพ ★ เดิมจางๆ ข้างหลัง'),
       h('label', { class: 'sw' }, h('input', { type: 'checkbox', id: 'gridSw', checked: E.grid, onchange: (e) => { E.grid = e.target.checked; lsSet('pxGrid', E.grid); draw(); } }), 'เส้นตาราง'),
       h('label', { class: 'sw' }, h('input', { type: 'checkbox', id: 'penSw', checked: E.penOnly, onchange: (e) => { E.penOnly = e.target.checked; lsSet('pxPen', E.penOnly); } }), 'วาดด้วยปากกาเท่านั้น (นิ้ว = เลื่อน/ซูม)'),
-      h('div', { class: 'dim', style: 'font-size:13px' }, 'สองนิ้ว = ซูม + เลื่อนภาพ')),
+      h('div', { class: 'hint' }, 'สองนิ้วถ่าง/ลาก = ซูม + เลื่อนภาพ · แตะ 2 นิ้ว = ย้อน · แตะ 3 นิ้ว = ทำซ้ำ · นิ้วกดค้างบนภาพ = ดูดสี')),
     h('section', null, h('h3', null, 'สี'),
       h('div', { class: 'cur' }, h('div', { class: 'sw-big', style: E.tool === 'erase' ? 'background: repeating-conic-gradient(var(--chk1) 0 25%, var(--chk2) 0 50%) 0 0 / 12px 12px' : `background:${E.color}` }),
         h('span', { class: 'mono' }, E.tool === 'erase' ? 'ใส (ยางลบ)' : E.color)),
@@ -545,12 +830,40 @@ function renderSide() {
       h('div', { class: 'vers' }, vers.slice().reverse().map((v) => h('button', { class: v.asset === E.asset ? 'sel' : '', onclick: () => switchVer(v.asset) },
         h('img', { src: blobUrl(v.asset), alt: '', style: E.p.flip ? 'transform: scaleX(-1)' : null }), v.label,
         v.t ? h('span', { class: 'dim' }, new Date(v.t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : null)))),
-  );
-  drawPrev(); renderVStrip();
+  ].filter(Boolean));
+  drawPrev(); renderVStrip(); updateBadges(); updateState();
+}
+function selSection() { // B1: shows while a select tool is on, or a selection / floating piece exists
+  if (!(isSelTool(E.tool) || E.sel || E.float)) return null;
+  const kids = [h('h3', null, E.float ? 'ชิ้นที่ลอยอยู่' : 'เลือก')];
+  if (E.float) {
+    const nb = (lab, aria, dx, dy, area) => h('button', { 'aria-label': aria, style: 'grid-area:' + area, onclick: () => nudge(dx, dy) }, lab);
+    kids.push(h('div', { class: 'hint' }, 'ลากชิ้นบนภาพ หรือกดลูกศรเลื่อนทีละ 1 พิกเซล'),
+      h('div', { class: 'row', style: 'align-items:flex-start;gap:10px;flex-wrap:nowrap' },
+        h('div', { class: 'nudge' }, nb('↑', 'เลื่อนขึ้น', 0, -1, '1/2'), nb('←', 'เลื่อนซ้าย', -1, 0, '2/1'), nb('↓', 'เลื่อนลง', 0, 1, '2/2'), nb('→', 'เลื่อนขวา', 1, 0, '2/3')),
+        h('div', { class: 'fbtns' },
+          h('button', { onclick: () => flipFloat(true) }, '⇋ กลับซ้าย-ขวา'),
+          h('button', { onclick: () => flipFloat(false) }, '⇅ กลับบน-ล่าง'),
+          h('button', { onclick: turnFloat }, '⟳ หมุน 90°'))),
+      h('div', { class: 'row' }, h('button', { class: 'primary', onclick: placeFloat }, '✓ วาง'), h('button', { onclick: cancelFloat }, '✕ ยกเลิก')));
+  } else if (E.sel) {
+    kids.push(h('div', { class: 'hint' }, 'ลากในกรอบ = ย้ายชิ้น · แตะนอกกรอบ = เลิกเลือก'),
+      h('div', { class: 'row' },
+        h('button', { onclick: () => liftSel(true) }, '✂ ย้าย'),
+        h('button', { onclick: () => { liftSel(false); toast('ก๊อปแล้ว ลากชิ้นไปวาง'); } }, '⧉ ก๊อป'),
+        h('button', { onclick: clearSel }, '🗑 ลบในกรอบ'),
+        h('button', { onclick: dropSel }, '✕ เลิกเลือก')));
+  } else {
+    kids.push(h('div', { class: 'hint' }, E.tool === 'lasso' ? 'วาดวงรอบส่วนที่ต้องการบนภาพ' : 'ลากกล่องรอบส่วนที่ต้องการบนภาพ'),
+      h('div', { class: 'row' }, h('button', { onclick: selectAll }, 'เลือกทั้งภาพ'),
+        S.clip ? h('button', { onclick: pasteClip }, `📋 วางชิ้นที่ก๊อป ${S.clip.w}×${S.clip.h}`) : null));
+  }
+  return h('section', { class: 'selbox', 'aria-label': 'เลือก' }, kids);
 }
 // ---------- GPT round trip (set 308, owner A2) ----------
 async function gptExport() {
   if (!S.dl) { toast('โหลดรูปไม่ได้ในหน้านี้', false); return; }
+  if (E.float) placeFloat();
   const k = Math.max(1, Math.floor(1024 / Math.max(E.w, E.h)));
   const c = document.createElement('canvas'); c.width = E.w * k; c.height = E.h * k;
   const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
@@ -569,6 +882,8 @@ function bbox(d, w, h) {
 }
 async function gptImport(file) {
   if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 25e6) { toast('ใช้ได้เฉพาะรูป png / jpg / webp', false); return; }
+  if (E.float) placeFloat();
+  setSel(null);
   let img;
   const url = URL.createObjectURL(file);
   try { img = await loadImage(url); } catch (e) { toast('เปิดรูปไม่ได้', false); return; } finally { URL.revokeObjectURL(url); }
@@ -652,6 +967,7 @@ function switchVer(asset) {
   else go();
 }
 async function save() {
+  if (E && E.float) placeFloat();
   if (!E || !(E.dirty || E.pickable)) return;
   if (!S.assets || !S.db) { toast('บันทึกไม่ได้: ต้องเปิดหน้านี้บน claude.ai ด้วยบัญชีเจ้าของ', false); return; }
   const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
@@ -675,10 +991,16 @@ document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && k === 'KeyZ') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); }
   else if ((e.ctrlKey || e.metaKey) && k === 'KeyY') { e.preventDefault(); doRedo(); }
   else if ((e.ctrlKey || e.metaKey) && k === 'KeyS') { e.preventDefault(); save(); }
-  else if (k === 'KeyB') { E.tool = 'pen'; renderSide(); }
-  else if (k === 'KeyE') { E.tool = 'erase'; renderSide(); }
-  else if (k === 'KeyG') { E.tool = 'fill'; renderSide(); }
-  else if (k === 'KeyI') { E.tool = 'pick'; renderSide(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'KeyC') { e.preventDefault(); copySel(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'KeyX') { e.preventDefault(); liftSel(true); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'KeyV') { e.preventDefault(); pasteClip(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'KeyA') { e.preventDefault(); selectAll(); }
+  else if (e.ctrlKey || e.metaKey || e.altKey) return;
+  else if (E.float && k.startsWith('Arrow')) { e.preventDefault(); const n = e.shiftKey ? 10 : 1; nudge(k === 'ArrowLeft' ? -n : k === 'ArrowRight' ? n : 0, k === 'ArrowUp' ? -n : k === 'ArrowDown' ? n : 0); }
+  else if (k === 'Enter' && E.float) { e.preventDefault(); placeFloat(); }
+  else if (k === 'Escape') { if (E.float) cancelFloat(); else if (E.sel) dropSel(); }
+  else if ((k === 'Delete' || k === 'Backspace') && E.sel) { e.preventDefault(); clearSel(); }
+  else { const T = { KeyB: 'pen', KeyE: 'erase', KeyG: 'fill', KeyI: 'pick', KeyL: 'line', KeyU: 'rect', KeyO: 'ellipse', KeyM: 'sel', KeyQ: 'lasso' }[k]; if (T) setTool(T); }
 });
 window.addEventListener('beforeunload', (e) => { if (E && E.dirty) { e.preventDefault(); e.returnValue = ''; } });
 boot();
