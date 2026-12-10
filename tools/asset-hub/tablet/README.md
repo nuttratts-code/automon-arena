@@ -20,3 +20,6 @@ Private Artifact https://claude.ai/artifact/JuP4Jgm4HEpPNPWksVzrDS (owner only).
 
 ## Refresh from the hub (set 308b)
 Per `key`: hub ★ still (slot still, star, not archived, same form) ≠ pics.json `round` → upload that hub file as an asset (`upload_asset`, invited Editor: `shared_live` = the `read` value from `get_artifact`), set `round` `flip` `asset` `srcFile`; drop `extra` rows of those keys (set 308b B1); `palettes` = every hub `items[ID].palette`; `hubRev` = hub rev. First check the `edits` db for rows newer than the last pull (pull them into the hub first). Publish pics.json with `publish_files` from a session-readable copy (scratchpad).
+
+## Publish the page (set 308c)
+The 2nd account is an invited Editor of another organization's artifact: `get_artifact` (version + `read` = `already_open_to_outside_guests`) → `read_shared_artifact` with `limit: 3` only for the title ("Automon Pixel Tablet"; the owner is asked to approve) → copy `hub-tablet.html` to the scratchpad as `index.html` → `publish_files` with slug, `base_version`, `shared_live` = that read value, `artifact_title` (mode patch keeps pics.json). Run `e2e_tablet.py` first. The built-in browser pane is not signed in to claude.ai: the owner checks on the tablet.
