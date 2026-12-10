@@ -85,7 +85,14 @@ def gear(im):
     # top = shop plate frame top (28.1 − 5.2 UI grow = 18.4), size = Lock height square
     s = BTN_H; x = 1549.5 - s / 2; y = 18.4
     nine(im, "m338_lock", x, y, s, s, 40, CORNER)
-    text(im, "⚙", x + s / 2, y + s / 2 - 1, 36, INK, anchor="mm", f=SYM, bold=False)
+    gp = os.environ.get("S347_GEAR")                       # r2: GPT gear (owner F1 pale grey), 30 px tall, same soft shadow as the text
+    if gp:
+        g = Image.open(gp).convert("RGBA"); gh = 30; g = g.resize((round(g.width * gh / g.height), gh), Image.LANCZOS)
+        sh = Image.new("RGBA", g.size, SHD[:3] + (0,)); sh.putalpha(g.split()[3].point(lambda v: v * SHD[3] // 255))
+        gx, gy = round(x + s / 2 - g.width / 2), round(y + s / 2 - gh / 2)
+        im.alpha_composite(sh, (gx, gy + round(K))); im.alpha_composite(g, (gx, gy))
+    else:
+        text(im, "⚙", x + s / 2, y + s / 2 - 1, 36, INK, anchor="mm", f=SYM, bold=False)
     keycap(im, "Esc", x + s / 2, y + s + 6 + 13)
     return x, y, s
 

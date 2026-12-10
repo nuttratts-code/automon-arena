@@ -14,7 +14,7 @@ Kind: SAMPLE loop (skill ui-preview), outside first (PIL mocks on a fresh shot o
 1. [x] Fresh 1600×900 shop shot from s342h/g (tools/s347/s347_shot.gd, closed shop, rest state).
 2. [x] Round 1 PIL mocks (claude/preview-set347/r1/s347r1_mock.py, painted pieces only: m338 reroll/lock/info plates, no code-drawn lines): ① shop + gear + key hints ② pause menu TH + EN ③ settings ④ give-up confirm → ui-patterns before/after + design-critique → send.
 3. [ ] Round 2+: owner edits · How to play page (rules + hotkey list + icon legend). r2 (chat 2): A1 key badges removed (keys still work) · B all 4 old icons (book/skull/notepad/gear) · C1 book → ปิ่นโต · D1 How to play = r3 → notes.md r2.
-4. [ ] Gear (and any new) icon: sample sheet → owner edits → one GPT icon call (chatgpt.md "Icon sets").
+4. [ ] Gear (and any new) icon: sample sheet → owner edits → one GPT icon call (chatgpt.md "Icon sets"). r2: sheet ✓ · owner E1 F1 G1 ✓ · GPT call ✓ (2 attempts, 4 icons: ปิ่นโต · skull · notepad · gear) · waiting for the owner pick.
 5. [ ] ทำจริง only on the owner's word (no port question, ui-preview 5c ①).
 
 Security: mocks use only our own painted pieces + fonts already in the sample (IBM Plex Sans Thai, OFL); GPT call sends only the shop shot + brief (chatgpt.md Safety).
