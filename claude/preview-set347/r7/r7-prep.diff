@@ -1,0 +1,130 @@
+--- bak347r7/prep.gd	2026-12-11 16:29:03.323680500 +0700
++++ g/scripts/ui/prep.gd	2026-12-11 16:31:45.637177000 +0700
+@@ -387,11 +387,12 @@
+ 	boss_cnt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	boss_cnt.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.055))
+ 	boss_cnt.add_theme_constant_override("outline_size", 4)
+-	boss_cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+-	boss_cnt.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
++	boss_cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT # s347 r7 C1 (owner): the count starts just right of the skull (18x18 icon
++	boss_cnt.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM # at 5.55 → right edge 23.55) + 1.5 gap, so it never touches it; 2 digits grow right
+ 	side_boss.add_child(boss_cnt)
+ 	boss_cnt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+-	boss_cnt.offset_right = -2.0
++	boss_cnt.offset_left = 25.05
++	boss_cnt.offset_right = 14.0
+ 	boss_cnt.offset_bottom = 1.0
+ 	btn_menu.tooltip_text = TH.ui_text("s347_menu_tip")
+ 	tribe_btn.pressed.connect(func() -> void: # closed → open · open (tap on the strip, not a row) → closed
+@@ -578,13 +579,31 @@
+ 	if st == null or board_grid == null:
+ 		return
+ 	var o: Vector2 = board_grid.get_global_rect().position
+-	for row in 3:
+-		for lane in 2:
++	var empty := []
++	var filled := []
++	var has_run: bool = app.P is Dictionary and not (app.P as Dictionary).is_empty()
++	for lane in 2: # same order the cells were made in: far line first, near line on top
++		for row in [2, 1, 0]:
+ 			var cell: Control = cells["b_%d_%d" % [row, lane]]
+ 			cell.stage = st
+ 			var r: Rect2 = st.slot_rect(0, row, lane)
++			var ref := {"at": "board", "row": float(row), "lane": float(lane)}
++			if has_run and unit_at(ref) != null: # s347 r7 B1 (owner): a unit's cell takes taps on its drawn picture box (+ its chips), not on
++				# the tile + a fixed head height (the near line's tall box covered the far line's bodies: 45–76 % hit themselves)
++				var hr := _hit_rect(ref, row, lane)
++				if hr.size.x > 0.0:
++					r = hr
++				filled.append(cell)
++			else:
++				empty.append(cell)
+ 			cell.position = r.position - o
+ 			cell.size = r.size
++	if has_run and unit_at({"at": "xslot"}) != null: # the overflow slot keeps its tile box; empty = under the units too
++		filled.append(cells["x"])
++	else:
++		empty.append(cells["x"])
++	for cell in empty + filled: # s347 r7 B1: every unit's box sits above every empty tile box
++		board_grid.move_child(cell, board_grid.get_child_count() - 1)
+ 	var xr: Rect2 = st.slot_rect(0, -1, -1) # s342zf
+ 	(cells["x"] as Control).stage = st
+ 	(cells["x"] as Control).position = xr.position - o
+@@ -1416,6 +1435,7 @@
+ 	var st := P()
+ 	_merge_fly_start(st)
+ 	_snap_pos.call_deferred()
++	_place_cells_later.call_deferred() # s347 r7 B1
+ 	_sel_mt = {}
+ 	var sr: Variant = sel_ref() if _drag_from == null else null
+ 	if sr != null:
+@@ -1948,6 +1968,69 @@
+ 	var w := absf(b.x - a.x) * 0.8
+ 	return Rect2(Vector2((a.x + b.x) * 0.5 - w * 0.5, minf(a.y, b.y) + absf(b.y - a.y) * 0.42 - w * 0.5), Vector2(w, w))
+ 
++# s347 r7 B1 (owner): tap box of a board unit = the opaque pixels of all its idle frames, on screen, joined with its chip rows
++# (canvas px, same space as slot_rect). Empty Rect2 when the sprite is not there yet.
++var _used_px := {}
++func _hit_rect(ref: Dictionary, row: int, lane: int) -> Rect2:
++	var v: Variant = app.stage.unit("prep", _key(ref))
++	var cam := get_viewport().get_camera_3d()
++	if not (v is Dictionary) or cam == null or not (v.get("spr") is Sprite3D):
++		return Rect2()
++	var spr: Sprite3D = v["spr"]
++	var t := spr.texture
++	if t == null:
++		return Rect2()
++	var hf := maxi(1, spr.hframes)
++	var vf := maxi(1, spr.vframes)
++	var fw := float(t.get_width() / hf)
++	var fh := float(t.get_height() / vf)
++	var ck := "%d_%d_%d" % [t.get_instance_id(), hf, vf]
++	if not _used_px.has(ck): # union of every frame's used rect, in frame px (cached per texture)
++		var img := t.get_image()
++		var u := Rect2()
++		if img != null:
++			img = img.duplicate()
++			img.decompress()
++			for fy in vf:
++				for fx in hf:
++					var fr := img.get_region(Rect2i(int(fw) * fx, int(fh) * fy, int(fw), int(fh))).get_used_rect()
++					if fr.size.x > 0:
++						u = Rect2(fr) if u.size.x <= 0.0 else u.merge(Rect2(fr))
++		_used_px[ck] = u
++	var used: Rect2 = _used_px[ck]
++	if used.size.x <= 0.0:
++		return Rect2()
++	var xf := spr.global_transform # where it rests (a running summon light holds it sunk, see _pic_rect)
++	for n in SUMMON._live:
++		if is_instance_valid(n) and n.spr == spr:
++			xf.origin = spr.get_parent().global_transform * n.home
++	var bb := spr.get_aabb()
++	var x0 := used.position.x / fw
++	var x1 := used.end.x / fw
++	if spr.flip_h:
++		var a := 1.0 - x1
++		x1 = 1.0 - x0
++		x0 = a
++	var y0 := used.position.y / fh
++	var y1 := used.end.y / fh
++	var r := Rect2()
++	var first := true
++	for q in [Vector2(x0, y0), Vector2(x1, y0), Vector2(x0, y1), Vector2(x1, y1)]:
++		var lp := Vector3(bb.position.x + q.x * bb.size.x, bb.end.y - q.y * bb.size.y, bb.position.z)
++		var sp := cam.unproject_position(xf * lp)
++		r = Rect2(sp, Vector2.ZERO) if first else r.expand(sp)
++		first = false
++	if unit_chips != null: # the unit's own stat chips count as the unit (they hang from its feet)
++		for ch in unit_chips.get_children():
++			if ch is Control and ch.has_meta("rl") and ch.get_meta("rl") == Vector2i(row, lane) and (ch as Control).visible:
++				r = r.merge((ch as Control).get_global_rect())
++	return r
++
++func _place_cells_later() -> void: # s347 r7 B1: after a render the unit sprites change → tap boxes follow 2 frames later
++	await get_tree().process_frame
++	await get_tree().process_frame
++	place_cells()
++
+ func _snap_pos() -> void:
+ 	await get_tree().process_frame
+ 	var st := P()
