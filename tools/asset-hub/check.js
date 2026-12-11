@@ -249,7 +249,7 @@ const PXC = (() => {
       return { cols: byL, keys: new Set(ps.map((p) => p.k)), n, midL: mid.lab[0], mid };
     });
   }
-  // ---------- set 312: "ทำตามขั้น" — Derek Yu basics order (claude/plan-hub-derek-steps.md · prototype claude/preview-set312/steps.py) ----------
+  // ---------- set 312: "ทำตามขั้น" — Derek Yu basics order (claude/archive/plan-hub-derek-steps.md · prototype claude/preview-set312/steps.py) ----------
   // Pure functions on RGBA at native size. Every helper only PROPOSES: moves = [{x, y, to: [r, g, b, a]}] (to[3] = 0 = remove),
   // points = [{x, y, set: moves}] for point-by-point accept. Colours = the ★ still's own colours + one extra selout shade.
   const BL = 16 / 255; // darker than this = line black (the ramps leave it out)
@@ -283,8 +283,8 @@ const PXC = (() => {
   const diffMoves = (d, o, W, H) => { const ms = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = pxAt(d, W, x, y), b = pxAt(o, W, x, y); if (!same(a, b) && (a[3] || b[3])) ms.push({ x, y, to: b }); } return ms; };
 
   // step 1: line art from the ★ still = silhouette edge (solid px with an empty 4-neighbour) + black inner lines thinned to 1 px (Zhang-Suen).
-  // set 313 G1 (claude/plan-set313.md · prototype claude/preview-set313/lines.py): + borders between two colours whose contrast is at least
-  // `thr` (line on the darker side), floating bits shorter than `minlen` that do not touch the outline dropped. thr = Infinity = black lines only.
+  // set 313 G1 (claude/archive/plan-set313.md · prototype claude/preview-set313/lines.py): + borders between two colours whose contrast is at least
+  // `thr` (line on the darker side), floating colour-border bits shorter than `minlen` that do not touch the outline dropped (the ★ black px stay, set 348 A1). thr = Infinity = black lines only.
   function thinG(g, W, H) { // Zhang-Suen on a 0/1 grid, in place
     const G = (x, y) => (x >= 0 && y >= 0 && x < W && y < H ? g[y * W + x] : 0);
     for (let ch = true; ch;) {

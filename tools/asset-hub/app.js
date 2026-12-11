@@ -2369,7 +2369,7 @@ async function pixelEditor(it, r, opt = {}) {
     if (playOn) { playStep++; playT = setTimeout(tick, holdMs(Math.max(30, r.meta.ms || 150), (playStep - 1) % seq.length)); }
   }
   const zoomBtns = h('span', { class: 'seg' }, h('button', { 'aria-label': 'ซูมออก', onclick: () => zoomTo(z - 1) }, '−'), h('button', { 'aria-label': 'ซูมเข้า', onclick: () => zoomTo(z + 1) }, '+'));
-  // ---- set 312 "ทำตามขั้น" (claude/plan-hub-derek-steps.md · Derek Yu basics order; replaces the set 310 step check): third column of the editor.
+  // ---- set 312 "ทำตามขั้น" (claude/archive/plan-hub-derek-steps.md · Derek Yu basics order; replaces the set 310 step check): third column of the editor.
   // Every step works on the picture being edited; the ★ still of this form is only the reference (line art · colour ramps · light and dark).
   // Program actions propose → blink on the stage → accept (one undo step); only ★ colours + one extra selout shade. Save as usual = new round + `dstep`.
   const DSX = PXC.ds, LX = mirX ? -0.55 : 0.55; // light from top-front in what the screen shows (a mirrored file gets it from the other side)
@@ -2506,6 +2506,7 @@ async function pixelEditor(it, r, opt = {}) {
       L.data.data.set(m.to, i);
     }
     dirty = true; dsTouched = true; palette(); syncUi();
+    return true;
   }
   const openPts = () => prop.pts.map((p, k) => k).filter((k) => !prop.skip.has(k));
   function propNext(from, dir) { // the next point that is not skipped (dir 0 = this one if it is free)

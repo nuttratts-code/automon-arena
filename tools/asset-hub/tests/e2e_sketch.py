@@ -1,4 +1,4 @@
-"""Set 313 (plan claude/plan-set313.md): step 1 line slider (G1) + line sketch box beside the picture (H1) + "ร่างด้วย GPT" (D2, FAKE Codex).
+"""Set 313 (plan claude/archive/plan-set313.md): step 1 line slider (G1) + line sketch box beside the picture (H1) + "ร่างด้วย GPT" (D2, FAKE Codex).
 Run on the TEST copy only (README "Testing on a test copy"), with a server started with HUB_CODEX_FAKE=<fixture png> and CODEX_HOME=<empty temp>:
   python tests/e2e_sketch.py <outdir> [base_url]   (default http://127.0.0.1:5189)
 Never point it at the real hub: the GPT button would call the real Codex there. Needs SF-3 with a ★ form-3 still (owner data)."""

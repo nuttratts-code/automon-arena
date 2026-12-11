@@ -1,4 +1,4 @@
-"""Set 312 (plan claude/plan-hub-derek-steps.md): "ทำตามขั้น" panel in the pixel editor — the 6 Derek Yu steps played through the UI on SF-3 form 3 ★.
+"""Set 312 (plan claude/archive/plan-hub-derek-steps.md): "ทำตามขั้น" panel in the pixel editor — the 6 Derek Yu steps played through the UI on SF-3 form 3 ★.
 Run on the TEST copy only (README "Testing on a test copy"): python tests/e2e_steps.py <outdir> [base_url]  (default http://127.0.0.1:5188)
 Needs SF-3 with a ★ form-3 still (owner data). Writes one desktop shot per step + phone shots to <outdir>."""
 import sys, json
