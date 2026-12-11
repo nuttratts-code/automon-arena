@@ -1,0 +1,105 @@
+--- bak347r8e/stage3d.gd	2026-12-11 20:01:47.929892700 +0700
++++ s342h/g/scripts/ui/stage3d.gd	2026-12-11 20:13:03.680950700 +0700
+@@ -69,17 +69,32 @@
+ # column distance = back column + R8D_D - (back - COL_X) * R8D_K → B2 shift all 6 out (D) · B3 squeeze, back column fixed (K)
+ # · B4 half of each. Default 0 / 1 = today's slots. The prep camera keeps today's framing (prep_lens uses the default slots).
+ static var r8d_d := 0.0
+-static var r8d_k := 1.0
++static var r8d_k := 0.7268 # s347 r8f: SHOP squeeze K, solved at 1600 (1920 needs 0.7339); battle K = r8e_k_battle
+ static var r8d_b1 := false # B1: only the right column's tap zones are cut at the panel (prep._board_zones)
++# s347 r8f SAMPLE (owner A1 B1 C1, 11 Dec): shop and battle get their own slots. Shop = far line leads 1/2 squeezed gap
++# (r8e_lead 2) + its own K (r8d_k); battle stays as r8e (K 0.7929, lead 1/4 gap). cam_k = the camera k (0 shop … 1 battle),
++# set by set_k; slot_pos blends both tables, so units glide while the camera moves (set_k re-places them).
++static var cam_k := 0.0
++static var r8e_k_battle := 0.7929
++static var r8e_lead_battle := 1.0
++static func _kk() -> float:
++	return lerpf(r8d_k, r8e_k_battle, cam_k)
++static func _ll() -> float:
++	return lerpf(r8e_lead, r8e_lead_battle, cam_k)
+ static func col_x(row: int) -> float:
+ 	var back := float(COL_X[2])
+-	return back + r8d_d - (back - float(COL_X[row])) * r8d_k
++	return back + r8d_d - (back - float(COL_X[row])) * _kk()
+ 
++# s347 r8e SAMPLE (owner B3 + A1 B1, 11 Dec): the far line LEADS the near line by 1/4 of the (squeezed) near gap toward the
++# midline (r8e_lead +1; -1 = r7b, 1/4 gap further out). FAR_K keeps far gaps = near gaps on the prep screen; FAR_B0 = no stagger.
++# 0.6 = 1/4 of the 2.4 column step. r8e_k = the squeeze solved by tools/s347/s347r8d_shot.gd search (front zones end before the panel).
++const FAR_B0 := FAR_B - 0.6 * FAR_K
++static var r8e_lead := 2.0 # s347 r8f: shop lead 1/2 gap (r8e: 1 = 1/4)
+ static func slot_pos(side: int, row: int, lane: int) -> Vector3:
+ 	if row < 0:
+ 		return Vector3((-1.0 if side == 0 else 1.0) * XS_X, 0.0, (float(LANE_Z[0]) + float(LANE_Z[1])) / 2.0)
+ 	var cx := col_x(row) # s347 r8d
+-	var x := cx * FAR_K + FAR_B if lane == 0 else cx # s347 r7b: was COL_X + FAR_SHIFT
++	var x := FAR_K * (cx - 0.6 * _kk() * _ll()) + FAR_B0 if lane == 0 else cx # s347 r8e (r7b: cx * FAR_K + FAR_B)
+ 	return Vector3((-1.0 if side == 0 else 1.0) * x, 0.0, float(LANE_Z[lane]))
+ 
+ static func cam_basis() -> Basis:
+@@ -125,12 +140,16 @@
+ # lens crop (frustum offset) so your half fills PREP_BAND. Returns [camera origin, lens zoom, lens centre].
+ static func prep_lens(size: Vector2) -> Array:
+ 	var b := cam_basis()
+-	var keep := [r8d_d, r8d_k] # s347 r8d: frame on today's slots, so a variant moves the units on screen (not the camera)
++	var keep := [r8d_d, r8d_k, r8e_lead, cam_k] # s347 r8d/r8e (owner B1): frame on the r7b slots, so the units move on screen, not the camera
+ 	r8d_d = 0.0
+ 	r8d_k = 1.0
++	r8e_lead = -1.0
++	cam_k = 0.0
+ 	var pts := side_points([0])
+ 	r8d_d = keep[0]
+ 	r8d_k = keep[1]
++	r8e_lead = keep[2]
++	cam_k = keep[3]
+ 	var tgt := Rect2(PREP_BAND.position * size, PREP_BAND.size * size)
+ 	var full: Transform3D = fit_pose(pts, tgt, size)
+ 	var org := BATTLE_POS.lerp(full.origin, PREP_DOLLY)
+@@ -474,6 +493,7 @@
+ func set_k(v: float) -> void:
+ 	var was := k
+ 	k = clampf(v, 0.0, 1.0)
++	_r8f_glide() # s347 r8f: shop slots → battle slots with the camera
+ 	if fx != null and was <= 0.0 and k > 0.0:
+ 		fx.burst() # set 325: the flock bursts out of the bushes as the camera leaves prep for a fight
+ 	if cam != null:
+@@ -482,6 +502,30 @@
+ 	_foe_rise()
+ 	moved.emit()
+ 
++func _r8f_glide() -> void: # s347 r8f SAMPLE: move rims + units from the old blend of the slot tables to the new one
++	if is_equal_approx(cam_k, k):
++		return
++	var old := {}
++	for s in 2:
++		for row in 3:
++			for lane in 2:
++				old[key(s, row, lane)] = slot_pos(s, row, lane)
++	cam_k = k
++	for rk in old:
++		var p: Array = (rk as String).split(":")
++		var d: Vector3 = slot_pos(int(p[0]), int(p[1]), int(p[2])) - old[rk]
++		if rims.has(rk) and is_instance_valid(rims[rk]):
++			(rims[rk] as Node3D).position += d
++		for g in groups:
++			for id in groups[g]:
++				var v: Dictionary = groups[g][id]
++				if v.get("slot", "") != rk:
++					continue
++				v["home"] += d
++				for n in [v.get("spr"), v.get("shadow"), v.get("ring")]:
++					if n != null and is_instance_valid(n):
++						(n as Node3D).position += d
++
+ # set 207 P1: the prep pose shows only your half — the enemy tiles sit sunk under the plaza and rise in with the dolly
+ static func foe_rise_of(v: float) -> float: # 0 = hidden under the plaza … 1 = in place (reached halfway through the move)
+ 	return clampf(v / 0.5, 0.0, 1.0)
+@@ -793,7 +837,8 @@
+ 	sh.visible = vis
+ 	if ring != null:
+ 		ring.visible = vis
+-	groups[group][u["id"]] = {"spr": s, "shadow": sh, "ring": ring, "home": home, "side": side, "cid": cid}
++	groups[group][u["id"]] = {"spr": s, "shadow": sh, "ring": ring, "home": home, "side": side, "cid": cid,
++		"slot": "" if u.get("at") is Vector3 else key(side, int(u["row"]), int(u["lane"]))} # s347 r8f: glide key
+ 	if s.hframes > 1:
+ 		s.set_meta("idle", [int(sm9["n"]), float(sm9["ms"]), bool(sm9["pingpong"]), float(absi(hash(str(u["id"]))) % 1000) / 1000.0 * 1.2])
+ 
