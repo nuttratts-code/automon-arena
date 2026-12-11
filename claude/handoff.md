@@ -24,6 +24,7 @@ Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open W
 
 ## Pending bundle ("งานรอรวม")
 - **Hub-code fixes + next code set** → in progress as set 348 (branch claude/hub-code-348).
+- **Set 347 r8j F1 (owner 11 Dec):** battle slot rune mark ◆ kept at its old spot (old slot_rect top-left) while the tap cells became grid zones → place it properly later, in one go with the other sample fixes (notes.md r8j).
 - **Mid-January 2027 (moved with the MVP1.5 target, set 344 E2; set 250 T2; dates set 304 X1: 4 / 14 Dec; itch.io Draft 21 Jan 2027, set 345 A1):** if plan-godot-migration step 8 (3D scene) is not done → warn the owner: itch.io (step 9) is part of the MVP1.5 target (31 Jan 2027, set 344 E2); the build from set 203 can go up as a Draft.
 
 ## Doc versions
