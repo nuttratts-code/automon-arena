@@ -131,3 +131,4 @@ A1 sample group 1+2 · B1 gear top-right, "⋯" removed · C1 "give up run" (one
 - Cost of one table: gaps shrink (shop 62 → 38, battle 61 → 26 px) because the battle camera edge + shop panel now bind the same slots.
 - Shots r8i/s347r8i-0-before-after · -1-shop-1600 · -2-shop-1920 · -3-battle-1600. Port notes: ONE slot table (arena_r38.tscn Slots markers = this table), no glide.
 - **Next:** owner looks (Godot editor on s342h/g) → OK or fix round. Then A2 food menu (r7, per r6 comments) · battle tap zones: far cell bottom corners under near cells (pre-existing).
+- **Owner 11 Dec end of chat 16: r8i PASSED** ("ผ่าน") → next round r8j = battle tap zones (far cell bottom corners covered by near cells; pre-existing). Chat closed at 181k before starting it.
