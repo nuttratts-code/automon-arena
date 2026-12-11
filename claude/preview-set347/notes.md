@@ -101,3 +101,8 @@ A1 sample group 1+2 · B1 gear top-right, "⋯" removed · C1 "give up run" (one
 - **Checks (1600):** shop near gap 248.6 px · lead 125.1 / 125.4 / 125.8 = 0.503 ✓ · front zones end 1093.8 = target, panel 1101.3 · bodies end 1051 / 952 · battle slots = r8e to the 0.1 px ✓ · glide probe r8f/s347r8f_glide.gd: k 0 → 0.5 → 1 → 0, 6 units, drift 0.00000 ✓. 1920: zones end 1299 / 1152, panel 1316 ✓.
 - Shots r8f/s347r8f-0-before-after (r8e | r8f shop) · -1-shop-1600 · -2-shop-1920 · -3-battle-1600.
 - **Port notes:** shop and battle need separate slot tables (arena_r38.tscn Slots markers = battle; shop table in code) + the glide on the prep→battle camera move + test_ui / test_stage slot checks.
+
+## r8g (picked 11 Dec end of chat 13, not started — next chat) — owner shot: shop near row rings almost touch ("ชนกัน")
+- Owner: placement by the rings; far vs near row looks fine; the near row should move BACK (left, away from the midline) so it stops colliding.
+- **Picks:** A1 only the near row moves back, far row stays where r8f put it (far lead then > ½ gap) · B1 near gaps from the rings: no overlap, equal gaps (measure ring width on screen), shot to the owner · C1 the back near unit must not go over the left icon strip (if not enough room → tell the owner first).
+- Likely place: stage3d shop table (cam_k 0): a near-only col_x (own K / D) while the far x keeps today's value (compute far from the r8f near formula, not the new near). Check the front zones still end before the panel (s347r8d_shot search / none) + battle unchanged + glide probe r8f/s347r8f_glide.gd.
