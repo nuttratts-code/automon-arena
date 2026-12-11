@@ -1,0 +1,23 @@
+--- bak347r7b/stage3d.gd	2026-12-11 17:15:03.923658000 +0700
++++ g/scripts/ui/stage3d.gd	2026-12-11 17:15:26.932175300 +0700
+@@ -22,6 +22,10 @@
+ const COL_X := [1.8, 4.2, 6.6] # row 0 front … 2 back: distance from the midline
+ const LANE_Z := [-5.2, 3.2] # lane 0 = far line (top of the screen), lane 1 = near line
+ const FAR_SHIFT := 1.2 # the far lane stands this much further from the midline (staggered: nobody hides anybody)
++# s347 r7b SAMPLE (owner A1, 11 Dec): far lane x = COL_X * FAR_K + FAR_B → on the prep screen the far gaps = the near gaps and
++# every far slot sits the same 1/4 near gap further out (was FAR_SHIFT: +52 / -42 / -135 px, columns leaned both ways)
++const FAR_K := 1.367
++const FAR_B := -0.018
+ const ARENA := "res://art/arena_r38/arena_r38.tscn"
+ const ArenaFx := preload("res://scripts/ui/arena_fx.gd")
+ const UNIT_SHADOW := "res://art/arena_r38/shader/s239_unitshadow.gdshader"
+@@ -64,7 +68,8 @@
+ static func slot_pos(side: int, row: int, lane: int) -> Vector3:
+ 	if row < 0:
+ 		return Vector3((-1.0 if side == 0 else 1.0) * XS_X, 0.0, (float(LANE_Z[0]) + float(LANE_Z[1])) / 2.0)
+-	return Vector3((-1.0 if side == 0 else 1.0) * (float(COL_X[row]) + (FAR_SHIFT if lane == 0 else 0.0)), 0.0, float(LANE_Z[lane]))
++	var x := float(COL_X[row]) * FAR_K + FAR_B if lane == 0 else float(COL_X[row]) # s347 r7b: was COL_X + FAR_SHIFT
++	return Vector3((-1.0 if side == 0 else 1.0) * x, 0.0, float(LANE_Z[lane]))
+ 
+ static func cam_basis() -> Basis:
+ 	return Basis.from_euler(Vector3(deg_to_rad(-PITCH), 0.0, 0.0))

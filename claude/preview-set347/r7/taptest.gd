@@ -1,4 +1,4 @@
-# set 347 r7 find-cause: which control gets a click at each screen point over the prep board (measure only, no game change)
+# set 347 r7 (r7b: zone corners) find-cause: which control gets a click at each screen point over the prep board (measure only, no game change)
 # Run: <godot console> --path <s342h/g> --resolution 1600x900 -s <this file> -- <out dir>
 extends SceneTree
 
@@ -59,25 +59,40 @@ func _initialize() -> void:
 			var s: Rect2 = pr._pic_rect({"at": "board", "row": float(row), "lane": float(lane)})
 			print("HM_CELL %s %.1f %.1f %.1f %.1f  SPR %.1f %.1f %.1f %.1f" % [k, a.x, a.y, b.x, b.y, s.position.x, s.position.y, s.end.x, s.end.y])
 	# tap + drag checks with pushed mouse events (window px)
-	var owl := Vector2(330, 420)
-	await _click(owl)
-	print("T_TAP_OWL sel=", pr.sel)
-	await _click(Vector2(560, 440))
-	print("T_TAP_PEACOCK_LEG sel=", pr.sel)
-	await _click(Vector2(1300, 600))
-	# drag the owl (far back) onto the fish (near mid) = swap
+	# r7b: every zone, 5 points (centre + 4 corners 8 % in) → that slot's unit is picked
+	var ok := 0
+	var tot := 0
+	var zr := {}
+	for row in 3:
+		for lane in 2:
+			var k := "b_%d_%d" % [row, lane]
+			var c: Control = pr.cells[k]
+			var r := Rect2(ft * c.get_global_rect().position, ft * c.get_global_rect().size)
+			zr[k] = r
+			var uid = st["board"][row][lane]["uid"]
+			for q in [Vector2(0.5, 0.5), Vector2(0.08, 0.08), Vector2(0.92, 0.08), Vector2(0.08, 0.92), Vector2(0.92, 0.92)]:
+				await _click(Vector2(1450, 420)) # tap off the board first (clears the pick)
+				await _click(r.position + r.size * q)
+				tot += 1
+				if pr.sel is Dictionary and pr.sel.has("uid") and float(pr.sel["uid"]) == float(uid):
+					ok += 1
+				else:
+					print("T_MISS %s at %s sel=%s" % [k, str(q), str(pr.sel)])
+	print("T_TAP_ZONES %d/%d" % [ok, tot])
+	await _click(Vector2(1450, 420))
+	var A := "b_2_0"
+	var B := "b_1_1"
 	var before_a = str(st["board"][2][0]["id"]); var before_b = str(st["board"][1][1]["id"])
-	await _drag(owl, Vector2(680, 600))
-	print("T_DRAG_SWAP b20=%s->%s b11=%s->%s" % [before_a, st["board"][2][0]["id"] if st["board"][2][0] != null else null, before_b, st["board"][1][1]["id"] if st["board"][1][1] != null else null])
-	# empty one tile (front far = rhino) by moving it to the bench via state, then drag the worm onto that empty tile
-	var SH2 = load("res://scripts/shop.gd")
-	var rh = st["board"][0][0]
+	await _drag(zr[A].position + zr[A].size * Vector2(0.1, 0.1), zr[B].position + zr[B].size * Vector2(0.9, 0.85))
+	print("T_DRAG_SWAP_CORNERS b20=%s->%s b11=%s->%s" % [before_a, st["board"][2][0]["id"] if st["board"][2][0] != null else null, before_b, st["board"][1][1]["id"] if st["board"][1][1] != null else null])
+	var mv = st["board"][0][0]
 	st["board"][0][0] = null
-	st["bench"][0] = rh
+	st["board"][2][1] = null
 	pr.render()
 	await _wait(0.6)
-	await _drag(Vector2(290, 580), Vector2(850, 330))
-	print("T_DRAG_EMPTY b00=", st["board"][0][0]["id"] if st["board"][0][0] != null else null, " b21=", st["board"][2][1])
+	var fr: Rect2 = zr["b_1_0"]
+	await _drag(fr.get_center(), zr["b_0_0"].position + zr["b_0_0"].size * Vector2(0.9, 0.5)) # r7b G1: the top strip sells (kept rule)
+	print("T_DRAG_EMPTY_CORNER b00=", st["board"][0][0]["id"] if st["board"][0][0] != null else null, " b10=", st["board"][1][0])
 	await process_frame
 	root.get_texture().get_image().save_png(out + "/after_drag.png")
 	print("HM_DONE")

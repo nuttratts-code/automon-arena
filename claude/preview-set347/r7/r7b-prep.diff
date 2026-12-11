@@ -1,0 +1,82 @@
+--- bak347r7b/prep.gd	2026-12-11 17:15:03.926656200 +0700
++++ g/scripts/ui/prep.gd	2026-12-11 17:37:03.137783000 +0700
+@@ -310,6 +310,10 @@
+ 	btn_legend = _part(lay, "LegendBtn", "Button")
+ 	btn_menu = _part(lay, "GearBtn", "Button") # s347 r4 SAMPLE (owner B1): the gear top-right replaces "⋯"
+ 	msg_bar = _part(lay, "MsgBar", "PanelContainer")
++	if msg_bar != null: # s347 r7b H1 (owner): the message bar only shows text → taps go through to the board grid under it
++		msg_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
++		for n in msg_bar.find_children("*", "Control", true, false):
++			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	msg_label = _part(lay, "Msg", "Label")
+ 	tribe_btn = _part(lay, "TribeRow", "Button")
+ 	tribe_chips = _part(lay, "TribeChips", "GridContainer")
+@@ -582,20 +586,15 @@
+ 	var empty := []
+ 	var filled := []
+ 	var has_run: bool = app.P is Dictionary and not (app.P as Dictionary).is_empty()
++	var g := _board_zones(st)
+ 	for lane in 2: # same order the cells were made in: far line first, near line on top
+ 		for row in [2, 1, 0]:
+ 			var cell: Control = cells["b_%d_%d" % [row, lane]]
+ 			cell.stage = st
+-			var r: Rect2 = st.slot_rect(0, row, lane)
+-			var ref := {"at": "board", "row": float(row), "lane": float(lane)}
+-			if has_run and unit_at(ref) != null: # s347 r7 B1 (owner): a unit's cell takes taps on its drawn picture box (+ its chips), not on
+-				# the tile + a fixed head height (the near line's tall box covered the far line's bodies: 45–76 % hit themselves)
+-				var hr := _hit_rect(ref, row, lane)
+-				if hr.size.x > 0.0:
+-					r = hr
+-				filled.append(cell)
+-			else:
+-				empty.append(cell)
++			# s347 r7b E1 (owner B1 C1 D1): every board cell = one zone of a full grid, filled or empty (was r7 B1: the unit's
++			# picture box) → any point in a zone taps / drops onto that slot
++			var r: Rect2 = g[Vector2i(row, lane)]
++			empty.append(cell)
+ 			cell.position = r.position - o
+ 			cell.size = r.size
+ 	if has_run and unit_at({"at": "xslot"}) != null: # the overflow slot keeps its tile box; empty = under the units too
+@@ -604,6 +603,8 @@
+ 		empty.append(cells["x"])
+ 	for cell in empty + filled: # s347 r7 B1: every unit's box sits above every empty tile box
+ 		board_grid.move_child(cell, board_grid.get_child_count() - 1)
++	if filled.is_empty(): # s347 r7b: an empty overflow slot box goes under the grid zones (it covered the near front zone)
++		board_grid.move_child(cells["x"], 0)
+ 	var xr: Rect2 = st.slot_rect(0, -1, -1) # s342zf
+ 	(cells["x"] as Control).stage = st
+ 	(cells["x"] as Control).position = xr.position - o
+@@ -622,6 +623,33 @@
+ 		l.size = Vector2(w, l.get_combined_minimum_size().y)
+ 		l.position = Vector2(p.x - w / 2.0, p.y - l.size.y / 2.0) - o
+ 
++# s347 r7b E1 SAMPLE (owner B1 C1, 11 Dec): the board tap / drop grid, screen px (same space as slot_rect). Feet points =
++# slot_pos on screen. In a line: borders halfway between neighbouring feet, the outer cells as wide as the inner ones (half a
++# gap past the end feet). Line border = just under the far line's stat chips (the near units' heads stay theirs). Far zone =
++# one line step tall above that border · near zone = from the border to half a step under the near feet.
++func _board_zones(st: Node3D) -> Dictionary:
++	var f := {}
++	for lane in 2:
++		for row in 3:
++			f[Vector2i(row, lane)] = st.on_screen(ST3D.slot_pos(0, row, lane))
++	var step: float = f[Vector2i(0, 1)].y - f[Vector2i(0, 0)].y # far feet line → near feet line
++	var cut: float = f[Vector2i(0, 0)].y + SHOP_CARD_GD.CHIP_H + 2.0
++	var out := {}
++	for lane in 2:
++		var xs := [] # row 2 (back) is leftmost on our side
++		for row in [2, 1, 0]:
++			xs.append(f[Vector2i(row, lane)].x)
++		var gap: float = (xs[2] - xs[0]) / 2.0
++		var y0: float = cut - step if lane == 0 else cut
++		var y1: float = cut if lane == 0 else f[Vector2i(0, 1)].y + step / 2.0
++		if lane == 1 and bench_drop != null and bench_drop.is_visible_in_tree(): # s347 r7b F1 (owner): the bench drop band wins below
++			y1 = minf(y1, bench_drop.get_global_rect().position.y)
++		for i in 3:
++			var x0: float = (xs[i] - gap / 2.0) if i == 0 else (xs[i - 1] + xs[i]) / 2.0
++			var x1: float = (xs[i] + gap / 2.0) if i == 2 else (xs[i] + xs[i + 1]) / 2.0
++			out[Vector2i(2 - i, lane)] = Rect2(x0, y0, x1 - x0, y1 - y0)
++	return out
++
+ func _show_col_labels(on: bool) -> void:
+ 	for l in col_labels:
+ 		l.visible = on
