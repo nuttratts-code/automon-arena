@@ -322,9 +322,9 @@ const PXC = (() => {
   }
   function lines(star, W, H, thr = Infinity, minlen = 0) {
     const S = (x, y) => x >= 0 && y >= 0 && x < W && y < H && star[(y * W + x) * 4 + 3] > 0;
-    const g = new Uint8Array(W * H), edge = new Uint8Array(W * H);
+    const g = new Uint8Array(W * H), edge = new Uint8Array(W * H), blk = new Uint8Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (isLine(pxAt(star, W, x, y))) g[y * W + x] = 1;
+      if (isLine(pxAt(star, W, x, y))) g[y * W + x] = blk[y * W + x] = 1;
       if (S(x, y) && N4.some(([dx, dy]) => !S(x + dx, y + dy))) edge[y * W + x] = 1;
     }
     if (thr < Infinity) pairsOf(star, W, H, (a, b, x, y, x2, y2) => { if (pairContrast(a, b) >= thr) g[lum6(a) <= lum6(b) ? y * W + x : y2 * W + x2] = 1; });
@@ -339,7 +339,7 @@ const PXC = (() => {
           const i = st.pop(), cx = i % W, cy = (i / W) | 0; comp.push(i); if (edge[i]) touch = true;
           for (const [dx, dy] of RING) { const nx = cx + dx, ny = cy + dy, j = ny * W + nx; if (nx >= 0 && ny >= 0 && nx < W && ny < H && L[j] && !seen[j]) { seen[j] = 1; st.push(j); } }
         }
-        if (!touch && comp.length < minlen) for (const i of comp) L[i] = 0;
+        if (!touch && comp.length < minlen) for (const i of comp) if (!blk[i]) L[i] = 0; // set 348 A1 (F5): the ★'s own black px (eye dots, nostrils) stay; only colour-border bits go
       }
     }
     const o = new Uint8ClampedArray(W * H * 4);

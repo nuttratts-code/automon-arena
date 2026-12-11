@@ -284,6 +284,8 @@ dialog.pxed-dlg[open] #dlgBody { display: flex; flex-direction: column; min-heig
 .pxed { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; margin-top: 10px; align-items: stretch; flex: 1; min-height: 0; }
 .pxed-stage { overflow: auto; min-width: 0; min-height: 0; height: 100%; background: repeating-conic-gradient(#3a3f48 0 25%, #2c3038 0 50%) 0 0 / 16px 16px; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: safe center; padding: 10px; }
 .pxed-cv { image-rendering: pixelated; cursor: crosshair; touch-action: none; display: block; }
+.pxed-cvwrap { position: relative; } /* set 348 C1: the marks canvas sits exactly on the picture, clicks go through to it */
+.pxed-ov { position: absolute; inset: 0; pointer-events: none; display: block; }
 .pxed-cv.picking { cursor: copy; }
 .pxed-side { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; }
 .pxed-mode { font-size: 13px; padding: 8px 10px; border-radius: 6px; background: #ffffff0d; border: 1px solid var(--line); }
