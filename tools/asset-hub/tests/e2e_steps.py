@@ -166,7 +166,7 @@ with sync_playwright() as p:
         # ---- save: new round remembers the step; reopening continues there
         save_btn.click(); wait(pg, 1800)
         nr = pg.evaluate("fetch('/api/hub').then(r=>r.json()).then(h=>{const rs=h.items['SF-3'].rounds;return rs[rs.length-1]})")
-        check(f"{tag} saved as a new round with dstep 6, not starred", nr["id"] != rid and nr.get("dstep") == 6 and not nr.get("star"), {k: nr.get(k) for k in ("id", "dstep", "star")})
+        check(f"{tag} saved as a new round with dstep 6, starred (set 351)", nr["id"] != rid and nr.get("dstep") == 6 and nr.get("star") is True, {k: nr.get(k) for k in ("id", "dstep", "star")})
         pg.evaluate(f"(async()=>{{const it=hub.items['SF-3'];await pixelEditor(it,it.rounds.find(r=>r.id==='{nr['id']}'))}})()"); wait(pg, 1200)
         check(f"{tag} reopening that round continues at step 6 with the ★ ghost on", pg.locator(".ds-step").nth(5).get_attribute("aria-selected") == "true" and pg.locator(".pxed-ds .switch", has_text="ภาพ ★ จางๆ").get_attribute("aria-checked") == "true")
         bad = pg.evaluate("fetch('/api/hub').then(r=>r.json()).then(async h=>{const rs=h.items['SF-3'].rounds;rs[rs.length-1].dstep=9;const q=await fetch('/api/hub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(h)});return q.status})")

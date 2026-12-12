@@ -702,7 +702,7 @@ async function handle(req, res) {
       promptId: it.prompts.length ? it.prompts[it.prompts.length - 1].id : undefined,
       from: from && it.rounds.some((x) => x.id === from) ? from : undefined, // cut made from this still (ตัดพื้น button)
     };
-    if (slot !== 'file' && slot !== 'sketch' && u.searchParams.get('nostar') !== '1') { starOnly(it, r); r.star = true; } // nostar=1: web pixel-editor saves wait for the owner's ★ // owner A1 (set 241): newest upload = ★ used; art/library copy waits for a manual ★ or the Godot export
+    if (slot !== 'file' && slot !== 'sketch' && u.searchParams.get('nostar') !== '1') { starOnly(it, r); r.star = true; } // nostar=1: Claude / tablet uploads wait for the owner's ★ (web pixel-editor saves are always starred, set 351) // owner A1 (set 241): newest upload = ★ used; art/library copy waits for a manual ★ or the Godot export
     it.rounds.push(r);
     hub.rev += 1;
     writeHub(hub);

@@ -2338,12 +2338,12 @@ async function pixelEditor(it, r, opt = {}) {
       if (it.kind === 'character') q.set('form', String(r.form || ui.form));
       if (r.slot === 'cut' && r.from) q.set('from', r.from);
       if (r.move) q.set('move', r.move);
-      if (dsTouched) q.set('nostar', '1'); // set 312: a ทำตามขั้น round is never starred for the owner, so the ★ still stays the reference
+      // owner A2 (set 351): a ทำตามขั้น save is starred too, like every other save (set 312 had saved it unstarred → owner saw 'saved but no ★')
       hub = await api('/api/upload?' + q, { method: 'POST', body: blob });
       const nr = hub.items[it.id].rounds.at(-1);
       if (nr && fr) nr.meta = { ...r.meta }; // same frames layout, ms and ไป-กลับ
       if (nr) { if (dsTouched) nr.dstep = dsStep; nr.note = (fr ? `แก้พิกเซลเฟรม ${doneFr.join(', ')} บนเว็บ จาก ` : dsTouched ? `ทำตามขั้น ถึงขั้น ${dsStep} จาก ` : 'แก้พิกเซลบนเว็บ จาก ') + fmtDate(r.t); if (r.flip) nr.flip = true; if (r.iconPad) { nr.iconPad = r.iconPad; if (r.iconOpen) nr.iconOpen = r.iconOpen; if (r.iconN) nr.iconN = r.iconN; } await save(); ui.sel = r.slot === 'cut' || r.slot === 'icon' ? ui.sel : nr.id; }
-      dirty = false; toast(dsTouched ? `บันทึกเป็นรอบใหม่แล้ว (ขั้น ${dsStep}/6 · ยังไม่ติดดาว ภาพ ★ เดิมยังเป็นแบบ) เปิดรอบนี้เพื่อทำขั้นต่อ` : 'บันทึกแล้ว ใช้ภาพนี้แทนแล้ว (ภาพเดิมยังอยู่ในรายการ กด "ใช้รอบนี้" เพื่อกลับไปใช้)'); close(true); render();
+      dirty = false; toast(dsTouched ? `บันทึกเป็นรอบใหม่แล้ว (ขั้น ${dsStep}/6) ใช้ภาพนี้แทนแล้ว เปิดรอบนี้เพื่อทำขั้นต่อ` : 'บันทึกแล้ว ใช้ภาพนี้แทนแล้ว (ภาพเดิมยังอยู่ในรายการ กด "ใช้รอบนี้" เพื่อกลับไปใช้)'); close(true); render();
     } catch (e) { toast('บันทึกไม่ได้: ' + e.message); saveB.disabled = false; }
   }
   function zoomTo(nz) { // keep the middle of what you were looking at in the middle
@@ -2386,7 +2386,7 @@ async function pixelEditor(it, r, opt = {}) {
     { n: 6, short: 'selout', name: 'Selout', hint: 'เส้นด้านในเป็นสีเข้มของส่วนนั้น ขอบนอกฝั่งที่โดนแสงเป็นสีเข้มสุดของส่วนนั้น ด้านหลังและด้านล่างคงดำ แล้วใส่จุดสว่างจากภาพเดิม (ตา จมูก ประกาย)' },
   ];
   const okStep = (v) => Number.isInteger(v) && v >= 1 && v <= DS.length;
-  let dsStep = okStep(r.dstep) ? r.dstep : 1, dsTouched = okStep(r.dstep), // touched = a ทำตามขั้น round (opened from one, or a program action / the bucket button used) → saved unstarred
+  let dsStep = okStep(r.dstep) ? r.dstep : 1, dsTouched = okStep(r.dstep), // touched = a ทำตามขั้น round (opened from one, or a program action / the bucket button used) → saved with dstep + step note (starred like any save, set 351)
     ghost = okStep(r.dstep), starPx = null, starCv = null, R = null, starMsg = 'กำลังเปิดภาพ ★…';
   const W0 = W, H0 = H; // the real picture's size (the piece tab swaps W/H)
   const dsTabs = h('div', { class: 'ds-steps', role: 'tablist', 'aria-label': 'ขั้น' });
