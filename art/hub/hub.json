@@ -1,6 +1,6 @@
 {
  "v": 1,
- "rev": 2377,
+ "rev": 2378,
  "settings": {
   "moves": [
    "idle",
@@ -17288,7 +17288,26 @@
    "tribe2": "",
    "rarity": "boss",
    "prompts": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "id": "r7c5cde28",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/B1/still_f1_2026-12-12_7c5cde28.png",
+     "orig": "6d26dd64_g01.png",
+     "t": "2026-12-12T07:57:38.521Z",
+     "by": "claude",
+     "note": "ชุดเจน 6d26dd64 g01 (ตัวเต็ง · ประวัติ: batches/2026-12-12_6d26dd64)",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "meta": {
+      "batch": "batches/2026-12-12_6d26dd64",
+      "pick": "g01",
+      "styleSrc": "pmd-ref 0809"
+     }
+    }
+   ],
    "notes": "",
    "inGame": false,
    "shadow": null
