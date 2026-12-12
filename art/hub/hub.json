@@ -1,6 +1,6 @@
 {
  "v": 1,
- "rev": 2378,
+ "rev": 2394,
  "settings": {
   "moves": [
    "idle",
@@ -7684,7 +7684,7 @@
      "t": "2026-12-12T05:03:36.660Z",
      "by": "owner",
      "note": "แก้บนมือถือ (set 349) จาก r80313544",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "promptId": "p2"
@@ -7705,6 +7705,48 @@
      "dstep": 2,
      "flip": true,
      "library": "lib/characters/SF-1/SF-1_still_f1_2026-12-12_789b06ef.png"
+    },
+    {
+     "id": "rf9a0422c",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-1/still_f3_2026-12-12_930a23c4.png",
+     "orig": "mobile_SF-1_f3_edit.png",
+     "t": "2026-12-12T08:07:14.154Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-12-12",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r6a688426",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-1/still_f3_2026-12-12_05e0c39e.png",
+     "orig": "mobile_SF-1_f3_edit_edit.png",
+     "t": "2026-12-12T08:08:28.077Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-12-12",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r251f637b",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/SF-1/still_f3_2026-12-12_cd41a353.png",
+     "orig": "mobile_SF-1_f3_edit_edit_edit.png",
+     "t": "2026-12-12T08:09:46.588Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-12-12",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
     }
    ],
    "notes": "",
@@ -8387,7 +8429,7 @@
      "t": "2026-11-30T13:16:18.127Z",
      "by": "owner",
      "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-30",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "dstep": 5,
@@ -8465,6 +8507,51 @@
      "licence": "AI placeholder - UNVERIFIED",
      "dstep": 5,
      "library": "lib/characters/SF-3/SF-3_still_f3_2026-11-30_d2960a89.png"
+    },
+    {
+     "id": "r7ef4c0c0",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-3/still_f1_2026-12-12_a0ecb82b.png",
+     "orig": "f500429e_g24_edit_edit_edit_edit_edit.png",
+     "t": "2026-12-12T08:11:21.556Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-11-30",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5,
+     "library": "lib/characters/SF-3/SF-3_still_f1_2026-12-12_a0ecb82b.png"
+    },
+    {
+     "id": "r8c42145b",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-3/still_f1_2026-12-12_87a7f875.png",
+     "orig": "f500429e_g24_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-12-12T08:12:18.968Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-12-12",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5,
+     "library": "lib/characters/SF-3/SF-3_still_f1_2026-12-12_87a7f875.png"
+    },
+    {
+     "id": "r4beefbe2",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-3/still_f1_2026-12-12_e81afdba.png",
+     "orig": "f500429e_g24_edit_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-12-12T08:14:36.487Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 5 จาก 2026-12-12",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 5,
+     "library": "lib/characters/SF-3/SF-3_still_f1_2026-12-12_e81afdba.png"
     }
    ],
    "notes": "",
@@ -17387,7 +17474,26 @@
    "tribe2": "",
    "rarity": "boss",
    "prompts": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "id": "r18c40e01",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/B4/still_f1_2026-12-12_18c40e01.png",
+     "orig": "f94b34c7_g04.png",
+     "t": "2026-12-12T08:17:19.789Z",
+     "by": "claude",
+     "note": "ชุดเจน f94b34c7 g04 (ตัวเต็ง · ประวัติ: batches/2026-12-12_f94b34c7)",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "meta": {
+      "batch": "batches/2026-12-12_f94b34c7",
+      "pick": "g04",
+      "styleSrc": "pmd-ref 0768"
+     }
+    }
+   ],
    "notes": "",
    "inGame": false,
    "shadow": null

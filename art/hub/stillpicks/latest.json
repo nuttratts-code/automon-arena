@@ -1,6 +1,6 @@
 {
- "rev": 267,
- "t": "2026-12-12T07:57:11.595Z",
+ "rev": 269,
+ "t": "2026-12-12T08:17:01.582Z",
  "batchDir": "D:\\GitHub\\automon-scratch\\still-batches",
  "batches": {
   "boss_b3a": {
@@ -661,7 +661,7 @@
    "form": 1,
    "pick": [],
    "eye": true,
-   "hidden": false,
+   "hidden": true,
    "closed": false
   },
   "boss_b1b": {
@@ -901,6 +901,16 @@
    "form": 1,
    "pick": [
     "g08"
+   ],
+   "eye": true,
+   "hidden": false,
+   "closed": false
+  },
+  "boss_b4a": {
+   "id": "B4",
+   "form": 1,
+   "pick": [
+    "g04"
    ],
    "eye": true,
    "hidden": false,
