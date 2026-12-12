@@ -5,6 +5,9 @@ const TRIBES = [
   ['steel', 'เหล็กกล้า'], ['fire', 'เพลิงเผา'], ['storm', 'สายฟ้า'], ['wind', 'วายุ'], ['spirit', 'ภูติ'], ['demon', 'อสูร'],
 ];
 const TRIBE_TH = Object.fromEntries(TRIBES);
+// set 349c C1 (owner): a boss is a character item with boss: true, shown in its own tab "บอส" (all character tools apply)
+const tabOf = (it) => (it.kind !== 'character' ? 'other' : it.boss ? 'bosses' : 'chars');
+const ITEM_TABS = ['chars', 'bosses', 'other'];
 const KIND_TH = { character: 'ตัวละคร', scene: 'ฉาก', prop3d: 'โมเดล 3D', effect: 'เอฟเฟกต์', ui: 'UI' };
 const STATUS = [
   ['none', 'ยังไม่เริ่ม'], ['wait-still', 'รอภาพนิ่ง'], ['pick', 'รอเลือกภาพ'], ['wait-video', 'รอท่ายืน'],
@@ -448,7 +451,7 @@ function renderRail() {
   const list = $('list'); list.replaceChildren();
   // owner B1 (set 246 UI pass): the rail only shows while a creature is open, as a quick switcher (own search, no board filters)
   const rq = (ui.railQ || '').trim().toLowerCase();
-  const items = Object.values(hub.items).filter((it) => (ui.tab === 'other' ? it.kind !== 'character' : it.kind === 'character')
+  const items = Object.values(hub.items).filter((it) => tabOf(it) === ui.tab
     && (!rq || it.id.toLowerCase().includes(rq) || (it.name || '').toLowerCase().includes(rq)));
   const groups = ui.tab === 'other' ? Object.keys(KIND_TH).filter((k) => k !== 'character').map((k) => [k, KIND_TH[k], 'var(--dim)']) : TRIBES.map(([t, th]) => [t, th, tribeVar(t)]);
   for (const [g, label, c] of groups) {
@@ -480,7 +483,7 @@ function render() {
   const open = hub.queue.filter((q) => q.state === 'open').length;
   $('qCount').textContent = open ? String(open) : '';
   const it = ui.item && hub.items[ui.item];
-  const itemOpen = !!it && (ui.tab === 'chars' || ui.tab === 'other') && (ui.tab === 'other') === (it.kind !== 'character');
+  const itemOpen = !!it && ITEM_TABS.includes(ui.tab) && tabOf(it) === ui.tab;
   $('rail').hidden = !itemOpen;
   document.querySelector('.shell').style.gridTemplateColumns = $('rail').hidden ? '1fr' : '';
   if (itemOpen) renderRail();
@@ -490,22 +493,23 @@ function render() {
   if (ui.tab === 'queue') return renderQueue(m);
   if (ui.tab === 'team') return renderTeam(m);
   if (ui.tab === 'cards') return renderCards(m); // set 342: cards.js
-  if (it && (ui.tab === 'other') === (it.kind !== 'character')) return renderItem(m, it);
+  if (it && tabOf(it) === ui.tab) return renderItem(m, it);
   renderBoard(m);
 }
 
 // owner A1 (set 246 UI pass): one row of 8 per tribe, quiet empty tiles; search + tribe + status filters on top (filter in place, typing keeps focus)
 function renderBoard(m) {
   const other = ui.tab === 'other';
-  const items = Object.values(hub.items).filter(other ? (it) => it.kind !== 'character' : (it) => it.kind === 'character');
-  const F = other ? 1 : ui.boardForm; // set 281 (owner): ร่าง 1 / ร่าง 3 for the whole board — pictures, bars, status and filters
+  const items = Object.values(hub.items).filter((it) => tabOf(it) === (ITEM_TABS.includes(ui.tab) ? ui.tab : 'chars'));
+  const oneForm = other || ui.tab === 'bosses'; // set 349c: bosses have one form
+  const F = oneForm ? 1 : ui.boardForm; // set 281 (owner): ร่าง 1 / ร่าง 3 for the whole board — pictures, bars, status and filters
   const counts = {}; for (const it of items) { const s = status(it, F); counts[s] = (counts[s] || 0) + 1; }
-  const n3 = other ? 0 : items.filter((it) => usedPic(it, 3)).length;
-  const formSeg = other ? null : h('span', { class: 'seg boardform', role: 'group', 'aria-label': 'แสดงร่าง' }, [1, 3].map((f) => h('button', {
+  const n3 = oneForm ? 0 : items.filter((it) => usedPic(it, 3)).length;
+  const formSeg = oneForm ? null : h('span', { class: 'seg boardform', role: 'group', 'aria-label': 'แสดงร่าง' }, [1, 3].map((f) => h('button', {
     class: F === f ? 'on' : '', 'aria-pressed': String(F === f), title: f === 3 ? `มีภาพร่าง 3 แล้ว ${n3}/${items.length} ตัว` : '',
     onclick: () => { ui.boardForm = f; try { localStorage.setItem('hubBoardForm', String(f)); } catch { /* storage off */ } render(); } }, f === 3 ? `ร่าง 3 (${n3}/${items.length})` : 'ร่าง 1')));
   const unverified = Object.values(hub.items).filter((it) => it.inGame && it.rounds.some((r) => r.star && /UNVERIFIED/.test(r.licence || ''))).length;
-  m.append(h('div', { class: 'row' }, h('h2', {}, other ? 'ฉาก โมเดล 3D เอฟเฟกต์ และ UI' : 'ภาพรวมตัวละคร'), formSeg, h('span', { class: 'sp' }),
+  m.append(h('div', { class: 'row' }, h('h2', {}, other ? 'ฉาก โมเดล 3D เอฟเฟกต์ และ UI' : ui.tab === 'bosses' ? 'ภาพรวมบอส' : 'ภาพรวมตัวละคร'), formSeg, h('span', { class: 'sp' }),
     other ? h('button', { onclick: newItemDialog }, '+ เพิ่มรายการใหม่') : null));
   const tiles = [], sections = [];
   const empty = h('p', { class: 'dim', hidden: true }, 'ไม่มีตัวที่ตรงกับตัวกรอง');
@@ -2674,7 +2678,7 @@ function renderQueue(m) {
   m.append(h('div', { class: 'job' + (open.length ? '' : ' done') }, open.length
     ? [h('b', {}, `มี ${open.length} งานรอ Claude`), h('span', { class: 'small' }, 'พิมพ์ "ดูคิว" ในแชท Claude จะทำทุกงานที่รอ แล้วเขียนผลกลับมาที่นี่')]
     : [h('b', {}, 'ไม่มีงานค้าง'), h('span', { class: 'small' }, 'เปิดตัวละคร แล้วกด "ส่งงานให้ Claude"')]));
-  const go = (q, step) => { const it = hub.items[q.item]; ui.tab = it?.kind === 'character' ? 'chars' : 'other'; ui.step = step; ui.form = q.form || 1; if (q.move) ui.move = q.move; openItem(q.item); };
+  const go = (q, step) => { const it = hub.items[q.item]; ui.tab = it ? tabOf(it) : 'chars'; ui.step = step; ui.form = q.form || 1; if (q.move) ui.move = q.move; openItem(q.item); };
   const card = (q) => {
     const it = hub.items[q.item];
     const state = q.state === 'open' ? ['รอ Claude', 'wait'] : q.state === 'done' ? [q.by === 'auto' ? 'โปรแกรมทำเสร็จ' : q.result === 'fail' ? 'ตรวจไม่ผ่าน' : q.task === 'check+veo' ? 'ตรวจผ่าน' : 'เสร็จแล้ว', q.result === 'fail' ? 'wait' : 'ok'] : ['ยกเลิกแล้ว', 'off'];
@@ -2816,7 +2820,7 @@ function renderTeam(m) {
   if (ui.teamSel == null) ui.teamSel = 1;
   if (ui.teamWhole == null) ui.teamWhole = false;
   ui.teamFeet = false; // feet mode never survives a re-render
-  const chars = Object.values(hub.items).filter((it) => it.kind === 'character');
+  const chars = Object.values(hub.items).filter((it) => it.kind === 'character' && !it.boss); // set 349c: bosses are not team members
   const crop = ui.teamWhole ? { x: 0, y: 0, w: TEAM_W, h: TEAM_H } : TEAM_CROP;
   const cv = h('canvas', { width: crop.w, height: crop.h, class: 'team-cv', tabindex: 0, 'aria-label': 'ทีมจำลอง 6 ช่องบนฉากต่อสู้ คลิกเพื่อเลือก ลากเพื่อสลับหรือย้าย' });
   const sprs = new Array(6).fill(null), boxes = new Array(6).fill(null), anchors = new Array(6).fill(null);
@@ -3186,7 +3190,7 @@ function applyGrey() {
 function toggleGrey() { greyOn = !greyOn; try { localStorage.setItem('hubGrey', greyOn ? '1' : '0'); } catch { /* storage off */ } applyGrey(); }
 $('greyBtn').addEventListener('click', toggleGrey); // also the switch inside the pixel editor (the dialog covers the header)
 applyGrey();
-document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => { ui.tab = b.dataset.tab; if (ui.tab === 'chars' || ui.tab === 'other') { const it = hub.items[ui.item]; if (it && (it.kind !== 'character') !== (ui.tab === 'other')) ui.item = null; } render(); }));
+document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => { ui.tab = b.dataset.tab; if (ITEM_TABS.includes(ui.tab)) { const it = hub.items[ui.item]; if (it && tabOf(it) !== ui.tab) ui.item = null; } render(); }));
 $('search').addEventListener('input', (e) => { ui.railQ = e.target.value; renderRail(); });
 $('boardBtn').addEventListener('click', () => { ui.item = null; render(); });
 $('exportBtn').addEventListener('click', async () => { try { const r = await api('/api/export', { method: 'POST' }); if (r.library) { hub = await api('/api/hub'); render(); } toast(`เขียน ${r.file} แล้ว (เงา ${r.units} ตัว · ชื่อ ${r.names} ตัว)${r.library ? ` · เก็บเข้าคลังถาวร ${r.library} ไฟล์` : ''}`); } catch (e) { toast(e.message); } });

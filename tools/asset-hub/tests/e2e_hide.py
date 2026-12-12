@@ -22,7 +22,7 @@ with sync_playwright() as p:
             check("old tabs hidden by default", old_tabs() == 0)
             check("kept tabs visible", pg.locator("#tabs button", has_text="จัดทีม").is_visible() and pg.locator("#tabs button", has_text="ตัวละคร").is_visible())
         # set 262 B: overview = 8-step flow bar per creature + "ถัดไป" line + who filter
-        nchar = sum(1 for it in hub0["items"].values() if it.get("kind") == "character")
+        nchar = sum(1 for it in hub0["items"].values() if it.get("kind") == "character" and not it.get("boss"))
         pg.screenshot(path=f"{OUT}/board_{w}.png", full_page=True)
         if w == 1100:
             check("every character tile has an 8-step bar", pg.locator(".tile .flowbar").count() == nchar and pg.locator(".tile .flowbar").first.locator("i").count() == 8, (pg.locator(".tile .flowbar").count(), nchar))
@@ -30,6 +30,12 @@ with sync_playwright() as p:
             exp = pg.evaluate("flowDone(hub.items['WN-1'])")
             check("WN-1 bar matches its data", wn.locator(".flowbar i.on").count() == sum(exp), exp)
             check("WN-1 next line", wn.locator(".nxt").count() == (0 if all(exp) else 1) and (all(exp) or "ถัดไป:" in wn.text_content()))
+            # set 349c C1: tab "บอส" = boss items only, one form (no ร่าง switch); ตัวละคร tab never shows them
+            nboss = sum(1 for it in hub0["items"].values() if it.get("boss"))
+            pg.locator("#tabs button[data-tab=bosses]").click(); pg.wait_for_timeout(300)
+            ids = pg.evaluate("[...document.querySelectorAll('main .tile')].map(t=>t.querySelector('.id')?.textContent||t.textContent)")
+            check("boss tab lists boss items only", len(ids) == nboss and all(any(("B%d" % i) in x for i in range(1, 7)) for x in ids) and pg.locator(".boardform").count() == 0, (len(ids), nboss))
+            pg.locator("#tabs button[data-tab=chars]").click(); pg.wait_for_timeout(300)
             check("all-done tile says ครบทุกขั้น, never the old เฟรมเสร็จ", pg.locator(".tile", has_text="เฟรมเสร็จ").count() == 0)
             sel = pg.locator(".filters select")
             sel.select_option("who-claude"); pg.wait_for_timeout(300)

@@ -3,7 +3,7 @@
 //      node tools/asset-hub/server.mjs --export   → write godot/data/unit_shadows.json and exit
 //      node tools/asset-hub/server.mjs --check    → validate art/hub/hub.json and exit
 // Data: art/hub/hub.json (committed) · uploads art/hub/files/<item>/ (git-ignored, local working files)
-// Starred rounds are copied into art/library/characters/<item>/ + an INDEX.csv row (art/library/README.md rules 0–2).
+// Starred rounds are copied into art/library/characters/<item>/ (bosses: bosses/<item>/, set 349c D1) + an INDEX.csv row (art/library/README.md rules 0–2).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -315,6 +315,7 @@ export function validateHub(h) {
       if (r.dstep != null && !(Number.isInteger(r.dstep) && r.dstep >= 1 && r.dstep <= 6)) err.push(`${id}: dstep must be a whole number 1-6`); // set 312: the ทำตามขั้น step this round reached
     }
     if (it.thumb != null && (typeof it.thumb !== 'string' || !ID_RE.test(it.thumb))) err.push(`${id}: bad thumb`);
+    if (it.boss != null && (typeof it.boss !== 'boolean' || it.kind !== 'character')) err.push(`${id}: boss must be true/false on a character`); // set 349c C1: boss = character item with its own hub tab
     if (it.name != null && (typeof it.name !== 'string' || [...it.name].length > NAME_MAX)) err.push(`${id}: name must be text, at most ${NAME_MAX} characters`);
     for (const key of ['shadow', 'shadow3']) { // set 267 A1/C1: shadow3 = form 3, same shape
       const s = it[key];
@@ -451,7 +452,7 @@ function starToLibrary(hub, it, r) {
   const hash = crypto.createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0, 8);
   const tag = [r.slot, r.move, r.form ? 'f' + r.form : ''].filter(Boolean).join('_');
   const name = `${it.id}_${tag}_${(r.t || '').slice(0, 10) || today()}_${hash}.${ext}`;
-  const rel = `characters/${it.id}/${name}`;
+  const rel = `${it.boss ? 'bosses' : 'characters'}/${it.id}/${name}`; // set 349c D1: bosses get their own library folder
   const dst = path.join(LIB, rel);
   if (!fs.existsSync(dst)) { // library rule 1: never overwrite
     fs.mkdirSync(path.dirname(dst), { recursive: true });
@@ -537,8 +538,10 @@ function stillBatches() {
     if (!pics.length) return null;
     const m = readJson(path.join(dir, 'batch.json'), {}), req = readJson(path.join(dir, 'request.json'), {});
     // set 265 (owner): a batch made for one creature (batch.json item + form, e.g. a form-3 batch) locks its ID on /pick
-    const item = typeof m.item === 'string' && ID_RE.test(m.item) ? m.item : '';
-    return { key: d.name, tribe: String(m.tribe || ''), desc: String(req.description || ''), styleSrc: String(m.style_src || ''),
+    // set 349c B1/C1: a boss batch (batch.json boss = game boss id) sits in the /pick boss tab and locks to that hub item once it exists
+    const boss = typeof m.boss === 'string' && ID_RE.test(m.boss) ? m.boss : '';
+    const item = typeof m.item === 'string' && ID_RE.test(m.item) ? m.item : (boss && hubItems[boss]?.boss ? boss : '');
+    return { key: d.name, boss, tribe: String(m.tribe || ''), desc: String(req.description || ''), styleSrc: String(m.style_src || ''),
       note: String(m.note || ''), seed: String(m.seed || ''), style: fs.existsSync(path.join(dir, 'style.png')), pics,
       item, form: m.form === 3 ? 3 : 1, f1: item && m.form === 3 ? f1Still(item) : '', inHub: pics.filter((n) => (added.get(String(m.job || '').slice(0, 8)) || new Set()).has(n)) };
   }).filter(Boolean).sort((a, b) => a.tribe.localeCompare(b.tribe) || a.key.localeCompare(b.key));
@@ -602,7 +605,7 @@ async function handle(req, res) {
   if (req.method === 'GET' && u.pathname === '/api/library') return send(res, 200, libraryList());
   if (req.method === 'GET' && u.pathname === '/api/job') return send(res, 200, job || {});
   if (req.method === 'GET' && u.pathname === '/api/game') return send(res, 200, gameInfo());
-  if (req.method === 'GET' && u.pathname === '/api/stillbatches') return send(res, 200, { dir: STILL_BATCHES, batches: stillBatches(), items: Object.entries(readHub().items).map(([id, v]) => ({ id, name: v.name || '', tribe: v.tribe || '' })) });
+  if (req.method === 'GET' && u.pathname === '/api/stillbatches') return send(res, 200, { dir: STILL_BATCHES, batches: stillBatches(), items: Object.entries(readHub().items).map(([id, v]) => ({ id, name: v.name || '', tribe: v.tribe || '', boss: v.boss === true })) });
   if (req.method === 'GET' && u.pathname === '/api/stillpicks') return send(res, 200, readPicks());
   if (req.method === 'GET' && u.pathname.startsWith('/sb/')) { // batch pictures from the outside folder (never copied into the repo)
     const [k, n, extra] = u.pathname.slice(4).split('/');

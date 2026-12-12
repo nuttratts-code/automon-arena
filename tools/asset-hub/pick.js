@@ -4,6 +4,8 @@ const TRIBE_TH = { steel: 'เหล็กกล้า', fire: 'เพลิง�
 let D = { batches: [], items: [] }, S = {}, rev = 0, tab = '', fv = 1, timer = 0, saving = false, again = false;
 // set 265 (owner): tab HID = every hidden batch in one separate menu · fv = form view of a tribe tab (ร่าง 1 first, button ร่าง 3)
 const HID = '__hidden';
+const BOSS = '__boss'; // set 349c B1 (owner): every boss batch in one tab "บอส"
+const tabOf = (b) => (b.boss ? BOSS : b.tribe || '?');
 try { tab = localStorage.getItem('stillpick:tab') || ''; fv = Number(localStorage.getItem('stillpick:form')) === 3 ? 3 : 1; } catch (e) { /* private window */ }
 const el = (t, a = {}, ...k) => { const e = document.createElement(t); Object.assign(e, a); k.forEach((x) => e.append(x)); return e; };
 const th = (t) => TRIBE_TH[t] || t || '?';
@@ -40,7 +42,8 @@ function build() {
     const s = S[b.key];
     const sel = el('select'); sel.append(el('option', { value: '', textContent: '— รหัสตัวละคร —' }));
     // owner set 260: only the batch's own tribe (a saved id from another tribe stays listed so it is not lost)
-    D.items.filter((i) => !b.tribe || i.tribe === b.tribe || i.id === s.id)
+    // set 349c: boss batches list boss items only, creature batches creatures only
+    D.items.filter((i) => ((!b.tribe || i.tribe === b.tribe) && !!i.boss === !!b.boss) || i.id === s.id)
       .forEach((i) => sel.append(el('option', { value: i.id, textContent: i.id + ' ' + i.name + (b.tribe && i.tribe !== b.tribe ? ' (' + th(i.tribe) + ')' : '') })));
     sel.onchange = () => { s.id = sel.value; change(); };
     // set 265 (owner): a batch made for one creature shows its ID locked, no menu
@@ -50,7 +53,7 @@ function build() {
     const fold = el('button', { className: 'fold' }); fold.onclick = () => { s.closed = !s.closed; change(); };
     const del = el('button', { className: 'del' });
     del.onclick = () => { if (s.hidden) { s.hidden = false; change(); return; } if (confirm('ซ่อนชุด ' + b.key + ' ออกจากหน้านี้?\nภาพที่ติด ★ ในชุดนี้ (' + s.pick.length + ' ภาพ) จะไม่นับในผล\nไฟล์ไม่ถูกลบ เอากลับได้ที่แท็บ "ซ่อนไว้"')) { s.hidden = true; change(); } };
-    const h2 = el('h2', { textContent: 'เผ่า' + th(b.tribe) + ' · ' + b.key });
+    const h2 = el('h2', { textContent: (b.boss ? 'บอส ' + b.boss + ' · ' : '') + 'เผ่า' + th(b.tribe) + ' · ' + b.key });
     if (b.form === 3) h2.append(' ', el('span', { className: 'form3', textContent: 'ร่าง 3' }));
     const head = el('div', { className: 'head' }, fold, h2, el('span', { className: 'mut cnt' }), del);
     const top = el('div', { className: 'top' });
@@ -72,15 +75,16 @@ function build() {
   render();
 }
 function render() {
-  const tribes = [...new Set(D.batches.map((b) => b.tribe || '?'))];
+  const tribes = [...new Set(D.batches.filter((b) => !b.boss).map((b) => b.tribe || '?'))];
+  if (D.batches.some((b) => b.boss)) tribes.push(BOSS);
   const hid = D.batches.filter((b) => S[b.key].hidden);
   if (!tribes.includes(tab) && !(tab === HID && hid.length)) tab = tribes[0] || '';
   try { localStorage.setItem('stillpick:tab', tab); localStorage.setItem('stillpick:form', String(fv)); } catch (e) { /* ignore */ }
   const T = $('tabs');
   T.textContent = '';
   tribes.forEach((t) => {
-    const n = D.batches.filter((b) => (b.tribe || '?') === t && !S[b.key].hidden).reduce((a, b) => a + S[b.key].pick.length, 0);
-    const bt = el('button', { className: t === tab ? 'on' : '' }, th(t), el('span', { className: 'n', textContent: n ? '★' + n : '' }));
+    const n = D.batches.filter((b) => tabOf(b) === t && !S[b.key].hidden).reduce((a, b) => a + S[b.key].pick.length, 0);
+    const bt = el('button', { className: (t === tab ? 'on' : '') + (t === BOSS ? ' bosstab' : '') }, t === BOSS ? 'บอส' : th(t), el('span', { className: 'n', textContent: n ? '★' + n : '' }));
     bt.dataset.tribe = t; bt.onclick = () => { tab = t; render(); };
     T.append(bt);
   });
@@ -90,8 +94,8 @@ function render() {
     T.append(hb);
   }
   T.append(el('span', { id: 'save', textContent: saveMsg[0], className: saveMsg[1] }));
-  const shown = (b, f) => (b.tribe || '?') === tab && !S[b.key].hidden && (b.form || 1) === f;
-  if (tab !== HID) {
+  const shown = (b, f) => tabOf(b) === tab && !S[b.key].hidden && (tab === BOSS || (b.form || 1) === f); // bosses have one form: no ร่าง seg
+  if (tab !== HID && tab !== BOSS) {
     const seg = el('div', { className: 'fseg' });
     [1, 3].forEach((f) => {
       const n = D.batches.filter((b) => shown(b, f)).length;
@@ -113,7 +117,7 @@ function render() {
     box.querySelectorAll('.p').forEach((p) => p.classList.toggle('on', s.pick.includes(p.dataset.n)));
   });
   const H = $('hidden');
-  H.textContent = tab !== HID && !D.batches.some((b) => shown(b, fv)) ? 'ไม่มีชุดร่าง ' + fv + ' ในเผ่านี้' : '';
+  H.textContent = tab !== HID && !D.batches.some((b) => shown(b, fv)) ? (tab === BOSS ? 'ไม่มีชุดบอส' : 'ไม่มีชุดร่าง ' + fv + ' ในเผ่านี้') : '';
 }
 // old page result lines: "<batch> -> <ID> : g00,g05 · eye ok"
 $('impGo').onclick = () => {

@@ -157,7 +157,7 @@ let cardApi = null;
 function renderCards(m) {
   if (ui.cardForm !== 3) ui.cardForm = 1;
   const F = ui.cardForm;
-  const chars = Object.values(hub.items).filter((it) => it.kind === 'character').sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+  const chars = Object.values(hub.items).filter((it) => it.kind === 'character' && !it.boss).sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
   if (!hub.items[ui.cardSel]) ui.cardSel = (chars.find((it) => usedPic(it, F)) || chars[0])?.id;
   const cur = () => hub.items[ui.cardSel];
   const S = 6; // editor: 6 screen px per card unit (card 606 px wide)
