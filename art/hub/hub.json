@@ -1,6 +1,6 @@
 {
  "v": 1,
- "rev": 2396,
+ "rev": 2397,
  "settings": {
   "moves": [
    "idle",
@@ -17541,7 +17541,26 @@
    "tribe2": "",
    "rarity": "boss",
    "prompts": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "id": "r9c8cfb1d",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/B6/still_f1_2026-12-12_9c8cfb1d.png",
+     "orig": "ecbd22bf_g15.png",
+     "t": "2026-12-12T08:58:18.562Z",
+     "by": "claude",
+     "note": "ชุดเจน ecbd22bf g15 (ตัวเต็ง · ประวัติ: batches/2026-12-12_ecbd22bf)",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "meta": {
+      "batch": "batches/2026-12-12_ecbd22bf",
+      "pick": "g15",
+      "styleSrc": "pmd-ref 0623"
+     }
+    }
+   ],
    "notes": "",
    "inGame": false,
    "shadow": null

@@ -56,3 +56,4 @@ Before proposing a new concept: read this list, pick an animal not on it, then a
 | WN-7 | ทัณฑ์อสูร (set 275) | spider |
 | B4 | กระจกสะท้อน (boss, set 349e) | mantis (mirror blades, prism wings) |
 | B5 | จ้าวพายุ (boss, set 349e) | armoured storm titan (humanoid giant, wind cloak) |
+| B6 | ปีศาจเพลิง (boss, set 349f) | none — hollow lava armour (6 obsidian plate layers, no body; owner: no animal) |
