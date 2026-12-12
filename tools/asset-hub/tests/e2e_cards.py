@@ -33,7 +33,7 @@ with sync_playwright() as p:
     tab = pg.locator("#tabs button", has_text="การ์ดร้านค้า")
     check("tab button visible", tab.is_visible())
     tab.click(); pg.wait_for_timeout(2500)
-    nchar = pg.evaluate("Object.values(hub.items).filter(it=>it.kind==='character').length")
+    nchar = pg.evaluate("Object.values(hub.items).filter(it=>it.kind==='character'&&!it.boss).length")
     check("one card per creature in the grid", pg.locator(".card-tile").count() == nchar, (pg.locator(".card-tile").count(), nchar))
     cv = pg.locator(".card-cv")
     check("editor canvas = card view at 6 px per unit (666 x 588)", pg.evaluate("[document.querySelector('.card-cv').width, document.querySelector('.card-cv').height]") == [666, 588])
