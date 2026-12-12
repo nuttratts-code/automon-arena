@@ -1,6 +1,6 @@
 {
  "v": 1,
- "rev": 2349,
+ "rev": 2374,
  "settings": {
   "moves": [
    "idle",
@@ -949,6 +949,34 @@
      "t": "2026-12-12T05:03:36.759Z",
      "by": "owner",
      "note": "แก้บนมือถือ (set 349) จาก r506d2e45",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r9b83f4ce",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-1/still_f3_2026-12-12_c54198a2.png",
+     "orig": "mobile_HL-1_f3_edit.png",
+     "t": "2026-12-12T05:07:29.531Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-12-12",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "rc07aa31e",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-1/still_f3_2026-12-12_276696a7.png",
+     "orig": "mobile_HL-1_f3_edit_edit.png",
+     "t": "2026-12-12T05:08:23.342Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-12-12",
      "star": true,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
@@ -1465,6 +1493,20 @@
      "t": "2026-11-29T16:02:03.258Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p1"
+    },
+    {
+     "id": "r6d642bef",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-2/still_f3_2026-12-12_f7e2dbfe.png",
+     "orig": "HL-2_f3_claude_clean_edit_edit_edit_edit_edit.png",
+     "t": "2026-12-12T05:17:20.886Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
      "star": true,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
@@ -1768,7 +1810,7 @@
      "t": "2026-11-24T12:20:27.716Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -1825,7 +1867,8 @@
      "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
-     "dstep": 4
+     "dstep": 4,
+     "library": "lib/characters/HL-3/HL-3_still_f3_2026-11-29_613d8e7c.png"
     },
     {
      "id": "r3c9b636e",
@@ -1852,6 +1895,63 @@
      "star": true,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
+    },
+    {
+     "id": "reef3d27f",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-3/still_f3_2026-12-12_7ae8233b.png",
+     "orig": "HL-3_f3_claude_clean_edit_edit_edit_edit.png",
+     "t": "2026-12-12T05:20:32.026Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 4 จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 4
+    },
+    {
+     "id": "re6ea8584",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-3/still_f3_2026-12-12_9f34fc10.png",
+     "orig": "HL-3_f3_claude_clean_edit_edit_edit_edit_edit.png",
+     "t": "2026-12-12T05:22:46.195Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 4 จาก 2026-12-12",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 4
+    },
+    {
+     "id": "r40cfe3d9",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-3/still_f3_2026-12-12_c058ce0d.png",
+     "orig": "HL-3_f3_claude_clean_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-12-12T05:24:19.214Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 4 จาก 2026-12-12",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 4
+    },
+    {
+     "id": "rcc32b2cb",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-3/still_f3_2026-12-12_a83f6dfd.png",
+     "orig": "HL-3_f3_claude_clean_edit_edit_edit_edit_edit_edit_edit.png",
+     "t": "2026-12-12T05:25:52.374Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 4 จาก 2026-12-12",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "dstep": 4,
+     "library": "lib/characters/HL-3/HL-3_still_f3_2026-12-12_a83f6dfd.png"
     }
    ],
    "notes": "",
@@ -3192,7 +3292,7 @@
      "t": "2026-11-24T13:21:41.286Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -3223,6 +3323,19 @@
      "archived": false,
      "licence": "AI (owner accepted risk, set 219 D)",
      "from": "r0c8cb764"
+    },
+    {
+     "id": "r2ba9ebb1",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-7/still_f3_2026-12-12_d724bd06.png",
+     "orig": "HL-7_f3_claude_blackline_edit_edit.png",
+     "t": "2026-12-12T05:32:37.666Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-24",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
     }
    ],
    "notes": "",
@@ -3553,7 +3666,7 @@
      "t": "2026-11-29T06:56:40.324Z",
      "by": "owner",
      "note": "แก้บนแท็บเล็ต (set 305) จาก r50fd8dc9",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED"
     },
@@ -3584,6 +3697,19 @@
      "archived": false,
      "licence": "AI (owner accepted risk, set 219 D)",
      "from": "r518eca80"
+    },
+    {
+     "id": "re837c1ef",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/HL-8/still_f3_2026-12-12_4ee76d6d.png",
+     "orig": "tablet_HL-8_f3_edit.png",
+     "t": "2026-12-12T05:37:05.504Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED"
     }
    ],
    "notes": "",
@@ -4516,6 +4642,20 @@
      "file": "hub/PL-1/still_f3_2026-11-29_b6fa9ed2.png",
      "orig": "PL-1_f3_px_edit_edit.png",
      "t": "2026-11-29T16:40:20.027Z",
+     "by": "owner",
+     "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2"
+    },
+    {
+     "id": "r586d9aba",
+     "slot": "still",
+     "form": 3,
+     "file": "hub/PL-1/still_f3_2026-12-12_085289d7.png",
+     "orig": "PL-1_f3_px_edit_edit_edit.png",
+     "t": "2026-12-12T05:38:48.614Z",
      "by": "owner",
      "note": "แก้พิกเซลบนเว็บ จาก 2026-11-29",
      "star": true,
@@ -7469,7 +7609,7 @@
      "t": "2026-11-30T12:28:31.855Z",
      "by": "owner",
      "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-30",
-     "star": true,
+     "star": false,
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "promptId": "p2",
@@ -7548,6 +7688,23 @@
      "archived": false,
      "licence": "AI placeholder - UNVERIFIED",
      "promptId": "p2"
+    },
+    {
+     "id": "rbbaf39a9",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/SF-1/still_f1_2026-12-12_789b06ef.png",
+     "orig": "357dccc0_g21_edit_edit_edit_edit_edit.png",
+     "t": "2026-12-12T05:41:08.495Z",
+     "by": "owner",
+     "note": "ทำตามขั้น ถึงขั้น 2 จาก 2026-11-30",
+     "star": true,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "promptId": "p2",
+     "dstep": 2,
+     "flip": true,
+     "library": "lib/characters/SF-1/SF-1_still_f1_2026-12-12_789b06ef.png"
     }
    ],
    "notes": "",
