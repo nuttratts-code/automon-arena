@@ -1,6 +1,6 @@
 {
  "v": 1,
- "rev": 2375,
+ "rev": 2377,
  "settings": {
   "moves": [
    "idle",
@@ -17302,7 +17302,26 @@
    "tribe2": "",
    "rarity": "boss",
    "prompts": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "id": "rc3eee553",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/B2/still_f1_2026-12-12_c3eee553.png",
+     "orig": "0de16789_g14.png",
+     "t": "2026-12-12T07:46:39.263Z",
+     "by": "claude",
+     "note": "ชุดเจน 0de16789 g14 (ตัวเต็ง · ประวัติ: batches/2026-12-12_0de16789)",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "meta": {
+      "batch": "batches/2026-12-12_0de16789",
+      "pick": "g14",
+      "styleSrc": "pmd-ref 0461"
+     }
+    }
+   ],
    "notes": "",
    "inGame": false,
    "shadow": null
@@ -17316,7 +17335,26 @@
    "tribe2": "",
    "rarity": "boss",
    "prompts": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "id": "rcf2844c3",
+     "slot": "still",
+     "form": 1,
+     "file": "hub/B3/still_f1_2026-12-12_cf2844c3.png",
+     "orig": "7b1dcc59_g01.png",
+     "t": "2026-12-12T07:46:39.010Z",
+     "by": "claude",
+     "note": "ชุดเจน 7b1dcc59 g01 (ตัวเต็ง · ประวัติ: batches/2026-12-12_7b1dcc59)",
+     "star": false,
+     "archived": false,
+     "licence": "AI placeholder - UNVERIFIED",
+     "meta": {
+      "batch": "batches/2026-12-12_7b1dcc59",
+      "pick": "g01",
+      "styleSrc": "pmd-ref 0009"
+     }
+    }
+   ],
    "notes": "",
    "inGame": false,
    "shadow": null
