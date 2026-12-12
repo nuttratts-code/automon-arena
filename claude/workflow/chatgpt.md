@@ -8,9 +8,12 @@ Claude asks OpenAI ChatGPT (owner's ChatGPT Plus) through **Codex CLI**, same ro
 - Gemini and ChatGPT both on one topic only when the owner asks (cost + noise).
 
 ## How (Windows PC only)
-- Installed: `npm i -g @openai/codex@0.172.0` (pinned; was 0.169.0, owner OK'd 0.172.0 in set 309 B1, 29 Nov; upgrade only with the owner's OK, same rule). Signed in with the owner's ChatGPT account (`codex login status` → "Logged in using ChatGPT"). No API key.
+- Installed: TWO pinned Codex CLIs side by side (owner set 350 A1 + B1, 12 Dec; upgrade either only with the owner's OK):
+  - **Chat calls** = npm `@openai/codex@0.177.3` at `C:/Users/nuttr/AppData/Roaming/npm/codex` (call it by this full path) with `-m gpt-6.3-astra` (newest; 0.172.0 is refused for it: "model is not supported when using Codex with a ChatGPT account"). First test 12 Dec: 3.4k tokens, answered.
+  - **Asset hub sketch button** = standalone 0.172.0 at `AppData/Local/Programs/OpenAI/Codex/bin` (first `codex` on PATH; `CODEX_PIN` below). `codex update` failed 12 Dec (OpenAI installer: archive layout error), so the standalone stays 0.172.0.
+  - Signed in with the owner's ChatGPT account (`codex login status` → "Logged in using ChatGPT"). No API key.
 - Run from an EMPTY scratchpad folder, never from the repo, read-only, no saved session:
-  `cd <scratchpad>/codex-empty && codex exec --skip-git-repo-check --ephemeral -s read-only -i <shot.png> -o <scratchpad>/codex-out.txt "Do not run any commands or read files. <question>" < /dev/null`
+  `cd <scratchpad>/codex-empty && C:/Users/nuttr/AppData/Roaming/npm/codex exec -m gpt-6.3-astra --skip-git-repo-check --ephemeral -s read-only -i <shot.png> -o <scratchpad>/codex-out.txt "Do not run any commands or read files. <question>" < /dev/null`
 - Answer = the `-o` file. Model + tokens = lines after `model:` / `tokens used` in stdout; tell the owner both in one line. First test (27 Nov): model `gpt-6.2-sol`, ~6k tokens with one 2 MB shot.
 - Copy shots from a branch with `git show <branch>:<path> > <scratchpad>/shot.png`; never give Codex a repo path.
 - The question must stand alone: short game/screen description + Claude's options. Say "original creature auto-battler"; never name the inspiration game.
