@@ -45,6 +45,7 @@ Hand-tuned StyleBox colours never match a painted target (5 rounds r43–r47); G
 
 ## Hub button "ร่างด้วย GPT" (set 313 D2)
 - The asset hub runs Codex itself for one job: a full-size line sketch of the ★ still (pixel editor → sketch box beside the picture). Same pinned Codex (0.172.0, `CODEX_PIN` in tools/asset-hub/server.mjs — bump it there only with the owner's OK), same flags as above, brief fixed in server code (`SKETCH_BRIEF`), inputs = ★ still ×16 on white + the owner's line-style picture (`art/hub/sketch_style.png`, or the one the owner set with "เปลี่ยนภาพแบบลายเส้น"). ~8k tokens of the owner's quota, 2–4 min. Guards + exception: claude/workflow/security.md part 2.
+- The server keeps only the PNG of THIS run's Codex session (`session id:` from Codex's output, else the one new `generated_images/<session>` folder; two new folders = error) — set 348 F3, so a Codex job Claude runs from chat at the same time can never land as a creature's sketch.
 - Claude never presses it for the owner on the real hub without asking (it spends the owner's quota and sends pictures out); tests use the fake Codex.
 
 ## Safety (HARD RULE 9)

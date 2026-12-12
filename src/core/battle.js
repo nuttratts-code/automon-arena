@@ -446,7 +446,7 @@ export function simulate(teamA, teamB, opts = {}) {
     if (kind === 'burn' && src && src.burnNoDecay) f.noDecayPerm = true;
     if (why !== 'reflect' && src && src.side !== f.side) reflectBack(f, src, kind, v);
   }
-  // ชุด 20 (PT-7): ตัวที่มีผู้ปกป้อง (ยังยืนอยู่) โดนศัตรูใส่ ไฟ/ช็อต/คูลดาวน์ช้าลง → ศัตรูที่ใส่โดนกลับ % (รวมทุกผู้ปกป้อง ไม่เกิน reflectDebuffMaxPct)
+  // ชุด 20 (old PT-7 · unused since the set 285 IDs): ตัวที่มีผู้ปกป้อง (ยังยืนอยู่) โดนศัตรูใส่ ไฟ/ช็อต/คูลดาวน์ช้าลง → ศัตรูที่ใส่โดนกลับ % (รวมทุกผู้ปกป้อง ไม่เกิน reflectDebuffMaxPct)
   // ตัวที่โดนยังโดนเต็ม · ของที่สะท้อนไปแล้วไม่สะท้อนกลับ (กันวน) · ไฟ/ช็อตที่สะท้อน ปัดลง
   function reflectBack(f, src, kind, v) {
     if (!f.reflDebuff.length || !up(src)) return;
@@ -990,7 +990,7 @@ export function simulate(teamA, teamB, opts = {}) {
           reviveUnit(f, rv.value, 'skill', f, rv);
           continue;
         }
-        // ชุบเพื่อน (WN-5): เพื่อนที่ยังยืนอยู่ใช้ได้ v ครั้ง/แมตช์ · ฟื้นด้วย HP reviveAllyHpPct%
+        // ชุบเพื่อน reviveAlly (set 20 · no character uses it since the set 285 IDs; WN-5 now = reviveDowned): เพื่อนที่ยังยืนอยู่ใช้ได้ v ครั้ง/แมตช์ · ฟื้นด้วย HP reviveAllyHpPct%
         let healer = null, ra = null;
         for (const x of noRev ? [] : F) {
           if (x === f || x.side !== f.side || !up(x)) continue;

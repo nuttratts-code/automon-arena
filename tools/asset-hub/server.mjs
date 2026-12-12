@@ -187,11 +187,20 @@ export function pngInfo(buf) { // null unless a real PNG within the limits
   const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
   return w >= 1 && h >= 1 && w <= SKETCH_PX && h <= SKETCH_PX ? { w, h } : null;
 }
-function newestPng(dir, since) { // newest PNG in <CODEX_HOME>/generated_images/<session>/ written after `since`
+// set 348 F3: the picture must come from THIS run's Codex session, never from another Codex job that ran at the same time
+const SID_RE = /session id:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+export const sessionDirs = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : []);
+export function sessionPng(dir, since, sid, before) { // sid from Codex's own output; else the ONE session folder that is new since `before` (none or several = no picture)
+  let pick = sid && SID_RE.test('session id: ' + sid) ? [sid] : null;
+  if (!pick) { const nu = sessionDirs(dir).filter((n) => !before.includes(n)); if (nu.length !== 1) return null; pick = nu; }
+  return newestPng(dir, since, pick);
+}
+export const sessionIdOf = (text) => (String(text || '').match(SID_RE) || [])[1] || '';
+export function newestPng(dir, since, only) { // newest PNG in <CODEX_HOME>/generated_images/<session>/ written after `since` (only = these session folders)
   let best = null;
   if (!fs.existsSync(dir)) return null;
   for (const s of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (!s.isDirectory()) continue;
+    if (!s.isDirectory() || (only && !only.includes(s.name))) continue;
     for (const f of fs.readdirSync(path.join(dir, s.name))) {
       if (!/\.png$/i.test(f)) continue;
       const p = path.join(dir, s.name, f), st = fs.lstatSync(p);
@@ -212,13 +221,13 @@ async function runSketch(id, form) {
     step('เตรียมภาพ');
     await runPy([SKETCH_PY, sp, stP, tmp]);
     step('GPT กำลังวาด (2–4 นาที)');
-    const [cmd, pre] = codexInfo.cmd;
+    const [cmd, pre] = codexInfo.cmd, gen = path.join(CODEX_HOME, 'generated_images'), before = sessionDirs(gen);
     const r = await runCmd(cmd, [...pre, 'exec', '--skip-git-repo-check', '--ephemeral', '-s', 'read-only', '-i', 'creature.png', '-i', 'style.png', '-o', 'out.txt', '-'],
       { cwd: tmp, input: SKETCH_BRIEF, ms: 10 * 60 * 1000 });
     if (r.code !== 0) throw new Error('Codex หยุดกลางทาง: ' + ((r.err || r.out).trim().split('\n').slice(-2).join(' ').slice(0, 300) || 'exit ' + r.code));
     step('ตรวจภาพที่ได้');
-    const got = newestPng(path.join(CODEX_HOME, 'generated_images'), t0);
-    if (!got) throw new Error('GPT ไม่ได้ส่งภาพกลับมา');
+    const sid = sessionIdOf(`${r.err}\n${r.out}`), got = sessionPng(gen, t0, sid, before);
+    if (!got) throw new Error(sid || sessionDirs(gen).filter((n) => !before.includes(n)).length < 2 ? 'GPT ไม่ได้ส่งภาพกลับมา' : 'มีงาน Codex อื่นทำพร้อมกัน แยกไม่ได้ว่าภาพไหนของงานนี้ ลองใหม่');
     const buf = fs.readFileSync(got), info = pngInfo(buf);
     if (!info) throw new Error('ไฟล์ที่ได้ไม่ใช่ภาพ PNG ที่ใช้ได้');
     const hub = readHub(), it = hub.items[id]; // read again: the owner may have saved while GPT worked

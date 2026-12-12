@@ -126,7 +126,9 @@ const isVideo = (f) => /\.(mp4|webm|mov)$/i.test(f);
 const isImage = (f) => /\.(png|jpe?g|webp|gif)$/i.test(f);
 const fmtDate = (t) => (t ? t.slice(0, 10) : '');
 const uid = (p) => p + Math.random().toString(36).slice(2, 10);
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.k); toast.k = setTimeout(() => t.classList.remove('show'), 2200); }
+// set 348 B1 (F8): an open dialog sits in the top layer, so a message under <body> would hide behind it → move the message into the dialog
+function msgHost(el) { const host = document.querySelector('dialog[open]') || document.body; if (el.parentNode !== host) host.append(el); }
+function toast(msg) { const t = $('toast'); msgHost(t); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.k); toast.k = setTimeout(() => t.classList.remove('show'), 2200); }
 const tribeVar = (t) => (t ? `var(--${t})` : 'var(--dim)');
 
 async function api(path, opts = {}) {
@@ -142,7 +144,8 @@ async function api(path, opts = {}) {
 const FLASH_TH = { '/api/sketch': 'ส่งให้ GPT ร่างแล้ว', '/api/sketchstyle': 'เปลี่ยนภาพแบบเส้นแล้ว', '/api/frames': 'เริ่มทำเฟรมแล้ว', '/api/export': 'ส่งเข้า Godot แล้ว', '/api/star': 'บันทึกแล้ว · ใช้อันนี้' };
 function saveFlash(msg, bad) {
   let el = $('saveFlash');
-  if (!el) { el = h('div', { id: 'saveFlash', role: 'status', 'aria-live': 'polite' }); document.body.append(el); }
+  if (!el) el = h('div', { id: 'saveFlash', role: 'status', 'aria-live': 'polite' });
+  msgHost(el);
   clearTimeout(saveFlash.k);
   el.className = 'show' + (bad ? ' bad' : '');
   el.replaceChildren(...[h('span', { class: 'ic' }, bad ? '!' : '✓'), h('span', {}, msg), bad ? h('button', { class: 'ghost', 'aria-label': 'ปิด', onclick: () => el.classList.remove('show') }, '×') : null].filter(Boolean));
@@ -152,11 +155,45 @@ function saveFlash(msg, bad) {
 function saveState(t, cls) { const s = $('saveState'); if (s) { s.textContent = t; s.className = 'small ' + (cls || 'faint'); } }
 async function save() {
   // keep the same hub object (open editors hold references into it); only take the new rev
-  clearTimeout(saveT); saveState('กำลังบันทึก…');
+  clearTimeout(saveT); saveT = 0; saveState('กำลังบันทึก…');
   try { const j = await api('/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(hub) }); hub.rev = j.rev; saveState('บันทึกแล้ว ' + new Date().toTimeString().slice(0, 5), 'ok'); }
   catch (e) { toast(e.message); saveState('บันทึกไม่สำเร็จ', 'bad'); }
 }
 let saveT = 0;
+async function flushSave() { if (!saveT) return; clearTimeout(saveT); saveT = 0; await save(); } // a waiting autosave goes out before the page takes the server's copy
+// set 348 F1: take the server's whole hub IN PLACE — open editors keep their item / round objects, every other server change (e.g. a Claude frames round) is kept
+function syncObj(old, nu) { for (const k of Object.keys(old)) if (!(k in nu)) delete old[k]; return Object.assign(old, nu); }
+function adoptHub(fresh) {
+  const plain = (v) => v && typeof v === 'object' && !Array.isArray(v);
+  for (const k of Object.keys(hub.items)) if (!fresh.items[k]) delete hub.items[k];
+  for (const [k, fi] of Object.entries(fresh.items)) {
+    const old = hub.items[k];
+    if (!old) { hub.items[k] = fi; continue; }
+    const byId = new Map(old.rounds.map((x) => [x.id, x]));
+    syncObj(old, { ...fi, rounds: fi.rounds.map((x) => (byId.has(x.id) ? syncObj(byId.get(x.id), x) : x)) });
+  }
+  for (const [k, v] of Object.entries(fresh)) if (k !== 'items') { if (plain(v) && plain(hub[k])) syncObj(hub[k], v); else hub[k] = v; }
+}
+async function hubRefresh() { await flushSave(); adoptHub(await api('/api/hub')); }
+// set 348 F2 + D1 (F13): the page keeps watching a GPT sketch job after the editor closes; an error shows once, only for a run this page started
+const skRuns = { mine: new Set(), seen: new Set(), ack: new Set(), editor: false }; // job.t of runs started here · results handled · errors already shown · a sketch editor is open (it shows the result itself)
+let skWatchT = 0;
+async function skLand(job) { // idempotent: the finished round enters the page once
+  if (job.state !== 'done' || !job.round || !hub.items[job.item] || hub.items[job.item].rounds.some((x) => x.id === job.round)) return false;
+  try { await hubRefresh(); } catch (e) { toast('โหลดภาพร่างไม่ได้: ' + e.message); return false; }
+  return true;
+}
+async function skWatch() {
+  clearTimeout(skWatchT);
+  let s; try { s = await api('/api/sketch'); } catch { skWatchT = setTimeout(skWatch, 5000); return; }
+  const j = s.job || {};
+  if (j.state === 'run') { skWatchT = setTimeout(skWatch, 3000); return; }
+  if (!skRuns.mine.has(j.t) || skRuns.seen.has(j.t)) return;
+  if (skRuns.editor) { skWatchT = setTimeout(skWatch, 3000); return; } // the open editor's own poll lands it; keep watching in case the editor closes first
+  skRuns.seen.add(j.t);
+  if (j.state === 'done' && (await skLand(j))) { if (!document.querySelector('dialog[open]')) render(); toast(`GPT ร่างเส้นให้ ${j.item} เสร็จแล้ว`); }
+  else if (j.state === 'error') { skRuns.ack.add(j.t); toast(`ร่างเส้นให้ ${j.item} ไม่สำเร็จ: ${j.msg}`); }
+}
 function saveSoon() { clearTimeout(saveT); saveState('มีการแก้ไข…'); saveT = setTimeout(save, 600); }
 
 // ---------- model ----------
@@ -1818,7 +1855,8 @@ async function pixelEditor(it, r, opt = {}) {
   // plain backdrops that stand out against the sprite (owner: black, white, bright green, bright pink)
   const PXBG = [['checker', 'ตาราง', ''], ['black', 'ดำ', '#000000'], ['white', 'ขาว', '#ffffff'], ['green', 'เขียว', '#00ff00'], ['pink', 'ชมพู', '#ff00ff']];
   let bgK = 'checker'; try { bgK = localStorage.getItem('pxedBg') || 'checker'; } catch { /* storage off */ }
-  const stageEl = h('div', { class: 'pxed-stage' }, cv);
+  const ov = h('canvas', { class: 'pxed-ov', 'aria-hidden': 'true' }); // set 348 C1 (F11): proposal marks live here, outside the ขาวดำ filter
+  const stageEl = h('div', { class: 'pxed-stage' }, h('div', { class: 'pxed-cvwrap' }, cv, ov));
   const bgSeg = h('span', { class: 'seg' }, PXBG.map(([k, l, c]) => h('button', { 'data-k': k, onclick: () => { bgK = k; try { localStorage.setItem('pxedBg', k); } catch { /* storage off */ } syncUi(); paint(); } }, c ? [h('i', { class: 'pxed-dot', style: `--sw:${c}` }), l] : l)));
   const swapSw = h('button', { class: 'switch', role: 'switch', title: 'สำหรับเมาส์/ทัชแพดที่คลิกขวาไม่สะดวก', onclick: () => { swapBtn = !swapBtn; try { localStorage.setItem('pxedSwap2', swapBtn ? '1' : '0'); } catch { /* storage off */ } syncUi(); } }, h('span', { class: 'knob' }), 'สลับปุ่ม: คลิกขวา = ใส่สี');
   const toolSeg = h('span', { class: 'seg' }, [['pen', 'ดินสอ'], ['fill', 'ถังเท'], ['rect', 'เลือก ▭'], ['lasso', 'เลือกวาดเอง']].map(([k, l]) => h('button', { 'data-k': k, onclick: () => setTool(k) }, l)));
@@ -2005,8 +2043,8 @@ async function pixelEditor(it, r, opt = {}) {
     }
   }
   function paint() {
-    cv.width = W * z; cv.height = H * z;
-    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    cv.width = ov.width = W * z; cv.height = ov.height = H * z; // a size change also clears both
+    const g = cv.getContext('2d'), og = ov.getContext('2d'); g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, cv.width, cv.height);
     if (bigK >= 0) { sg.putImageData(frameImg(bigK), 0, 0); g.drawImage(src, 0, 0, W * z, H * z); return; }
     if (fr && onion && cur === 'main') { sg.putImageData(frameImg((fi - 1 + nFr) % nFr), 0, 0); g.globalAlpha = 0.3; g.drawImage(src, 0, 0, W * z, H * z); g.globalAlpha = 1; } // previous frame, faint
@@ -2024,10 +2062,10 @@ async function pixelEditor(it, r, opt = {}) {
       prop.pts.forEach((p, k) => {
         if (prop.skip.has(k)) return;
         if (propOn) for (const m of p.set) { if (m.to[3]) { g.fillStyle = `rgb(${m.to[0]},${m.to[1]},${m.to[2]})`; g.fillRect(m.x * z, m.y * z, z, z); } else g.clearRect(m.x * z, m.y * z, z, z); }
-        if (prop.per && k !== prop.i) { g.strokeStyle = p.set.length ? '#4de1ff' : '#ff9a3c'; g.lineWidth = 1.5; g.strokeRect(p.x * z + 1, p.y * z + 1, z - 2, z - 2); }
+        if (prop.per && k !== prop.i) { og.strokeStyle = p.set.length ? '#4de1ff' : '#ff9a3c'; og.lineWidth = 1.5; og.strokeRect(p.x * z + 1, p.y * z + 1, z - 2, z - 2); }
       });
       const f = prop.per && prop.pts[prop.i];
-      if (f) { const o = Math.max(3, z * 0.4); g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeRect(f.x * z - o, f.y * z - o, z + o * 2, z + o * 2); g.lineWidth = 2; g.strokeStyle = '#ffd34d'; g.strokeRect(f.x * z - o, f.y * z - o, z + o * 2, z + o * 2); }
+      if (f) { const o = Math.max(3, z * 0.4); og.lineWidth = 3; og.strokeStyle = '#000'; og.strokeRect(f.x * z - o, f.y * z - o, z + o * 2, z + o * 2); og.lineWidth = 2; og.strokeStyle = '#ffd34d'; og.strokeRect(f.x * z - o, f.y * z - o, z + o * 2, z + o * 2); }
     }
     if (float) { // the floating piece over the picture
       const t = document.createElement('canvas'); t.width = float.w; t.height = float.h; t.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(float.d), float.w, float.h), 0, 0);
@@ -2044,7 +2082,7 @@ async function pixelEditor(it, r, opt = {}) {
       g.strokeStyle = '#000'; g.lineWidth = 1; g.strokeRect(hover[0] * z - 0.5, hover[1] * z - 0.5, z + 1, z + 1);
     }
   }
-  const mirX = mirrorOf(r); if (mirX) cv.classList.add('flipx'); // shown facing right like everywhere else; the file itself is not mirrored
+  const mirX = mirrorOf(r); if (mirX) { cv.classList.add('flipx'); ov.classList.add('flipx'); } // shown facing right like everywhere else; the file itself is not mirrored
   const isMir = () => mirX;
   const at = (e) => { const rc = cv.getBoundingClientRect(); const x = Math.floor((isMir() ? rc.right - e.clientX : e.clientX - rc.left) / rc.width * W), y = Math.floor((e.clientY - rc.top) / rc.height * H); return x >= 0 && y >= 0 && x < W && y < H ? [x, y] : null; };
   const px = (x, y) => (y * W + x) * 4;
@@ -2275,7 +2313,7 @@ async function pixelEditor(it, r, opt = {}) {
   const offPick = () => { if (picking) { picking = false; syncUi(); paint(); } };
   document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKey); window.addEventListener('blur', offPick);
   const dlg = $('dlg');
-  function cleanup() { clearTimeout(propT); prop = null; clearTimeout(skT); clearTimeout(playT); playT = -1; clearTimeout(bigT); bigK = -1; document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', offPick); dlg.classList.remove('pxed-dlg'); dlg.removeEventListener('cancel', onCancel); }
+  function cleanup() { if (skErrT) skRuns.ack.add(skErrT); if (isChar) skRuns.editor = false; clearTimeout(propT); prop = null; clearTimeout(skT); clearTimeout(playT); playT = -1; clearTimeout(bigT); bigK = -1; document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', offPick); dlg.classList.remove('pxed-dlg'); dlg.removeEventListener('cancel', onCancel); }
   function close(force) { if (!force && mainDirty() && !confirm('ยังไม่ได้บันทึก ปิดแล้วงานที่แก้จะหาย ปิดเลยไหม')) return; cleanup(); dlg.close(); }
   function onCancel(e) { e.preventDefault(); if (!skBig.hidden) { skBig.hidden = true; return; } if (prop) { propCancel(); return; } if (bigK >= 0) { bigStop(); return; } if (float) { cancelFloat(); return; } if (sel) { setSel(null); paint(); return; } if (cur === 'piece') { switchTo('main'); return; } close(); } // Esc: drop the floating piece, then the selection, then leave the piece tab, then close (asks when there are changes)
   async function saveEdit() {
@@ -2331,7 +2369,7 @@ async function pixelEditor(it, r, opt = {}) {
     if (playOn) { playStep++; playT = setTimeout(tick, holdMs(Math.max(30, r.meta.ms || 150), (playStep - 1) % seq.length)); }
   }
   const zoomBtns = h('span', { class: 'seg' }, h('button', { 'aria-label': 'ซูมออก', onclick: () => zoomTo(z - 1) }, '−'), h('button', { 'aria-label': 'ซูมเข้า', onclick: () => zoomTo(z + 1) }, '+'));
-  // ---- set 312 "ทำตามขั้น" (claude/plan-hub-derek-steps.md · Derek Yu basics order; replaces the set 310 step check): third column of the editor.
+  // ---- set 312 "ทำตามขั้น" (claude/archive/plan-hub-derek-steps.md · Derek Yu basics order; replaces the set 310 step check): third column of the editor.
   // Every step works on the picture being edited; the ★ still of this form is only the reference (line art · colour ramps · light and dark).
   // Program actions propose → blink on the stage → accept (one undo step); only ★ colours + one extra selout shade. Save as usual = new round + `dstep`.
   const DSX = PXC.ds, LX = mirX ? -0.55 : 0.55; // light from top-front in what the screen shows (a mirrored file gets it from the other side)
@@ -2355,7 +2393,7 @@ async function pixelEditor(it, r, opt = {}) {
   // sketch = newest `sketch` round of this form (by gpt or the owner's upload); shown facing like the ★ layer (hub flip); click = big view
   const isChar = it.kind === 'character', skForm = r.form || 1;
   let skOn = true; try { skOn = localStorage.getItem('pxedSketch') !== '0'; } catch { /* storage off */ }
-  let sk = { can: false, why: 'กำลังเช็กว่าเครื่องนี้มี Codex ไหม…', job: {} }, skT = 0;
+  let sk = { can: false, why: 'กำลังเช็กว่าเครื่องนี้มี Codex ไหม…', job: {} }, skT = 0, skErrT = null; // skErrT = the failed run shown in this editor (D1: not again after close)
   const skOf = () => it.rounds.filter((x) => x.slot === 'sketch' && !x.archived && (x.form || 1) === skForm && isImage(x.file)).sort((a, b) => String(a.t || '').localeCompare(String(b.t || ''))).pop() || null;
   const skImg = h('img', { class: 'pxed-skimg' + (mirX ? ' flipx' : ''), alt: 'ภาพร่างเส้น' }), skBigImg = h('img', { class: 'pxed-skbigimg' + (mirX ? ' flipx' : ''), alt: 'ภาพร่างเส้น ขยาย' });
   const skBig = h('div', { class: 'pxed-skbig', hidden: true, role: 'dialog', 'aria-label': 'ภาพร่างเส้น ขยาย · คลิกหรือ Esc = ปิด', onclick: () => { skBig.hidden = true; } }, skBigImg);
@@ -2379,8 +2417,10 @@ async function pixelEditor(it, r, opt = {}) {
     if (s) { const u = fileUrl(s.file); if (skImg.getAttribute('src') !== u) skImg.src = u; }
     skImg.hidden = !s; skEmpty.hidden = !!s;
     skInfo.textContent = s ? `${s.by === 'gpt' ? 'GPT' : 'อัปโหลดเอง'} · ${fmtDate(s.t)} · ร่าง ${skForm}` : '';
-    skState.textContent = run ? (mine ? `GPT กำลังทำ: ${sk.job.step || ''}` : `GPT กำลังร่างให้ ${sk.job.item} อยู่ รอให้เสร็จก่อน`) : sk.job.state === 'error' && mine ? 'ร่างไม่สำเร็จ: ' + sk.job.msg : !sk.can ? sk.why : '';
-    skState.classList.toggle('bad', !run && sk.job.state === 'error' && mine);
+    const err = !run && sk.job.state === 'error' && mine && skRuns.mine.has(sk.job.t) && !skRuns.ack.has(sk.job.t); // set 348 D1: only the run this page started, until the editor closes
+    if (err) skErrT = sk.job.t;
+    skState.textContent = run ? (mine ? `GPT กำลังทำ: ${sk.job.step || ''}` : `GPT กำลังร่างให้ ${sk.job.item} อยู่ รอให้เสร็จก่อน`) : err ? 'ร่างไม่สำเร็จ: ' + sk.job.msg : !sk.can ? sk.why : '';
+    skState.classList.toggle('bad', err);
     skGptB.disabled = !sk.can || run;
     skGptB.title = sk.can ? `ส่งภาพ ★ ร่าง ${skForm} + ภาพแบบลายเส้นไป OpenAI (Codex ${sk.ver}) · ใช้โควตา ChatGPT` : sk.why;
   }
@@ -2389,31 +2429,29 @@ async function pixelEditor(it, r, opt = {}) {
     if (!dlg.open || !skBox.isConnected) return;
     const was = sk.job.state;
     try { sk = await api('/api/sketch'); } catch { sk = { can: false, why: 'เช็ก Codex ไม่ได้ (เซิร์ฟเวอร์คลังงานรุ่นเก่า? ปิดแล้วเปิด npm run assets ใหม่)', job: {} }; }
-    if (was === 'run' && sk.job.state === 'done' && sk.job.item === it.id) { await skMerge(sk.job.round); toast('GPT ร่างเส้นเสร็จแล้ว'); }
-    skDraw();
+    await skSeen(was);
     if (sk.job.state === 'run') skT = setTimeout(skPoll, 2000);
   }
-  async function skMerge(rid) { // add the new round to this editor's item without replacing the page data (keeps `it` and unsaved edits)
-    try {
-      const fresh = await api('/api/hub'), nr = fresh.items[it.id]?.rounds.find((x) => x.id === rid);
-      if (nr && !it.rounds.some((x) => x.id === rid)) it.rounds.push(nr);
-      if (fresh.settings) hub.settings.sketchStyle = fresh.settings.sketchStyle;
-      hub.rev = fresh.rev;
-    } catch (e) { toast('โหลดภาพร่างไม่ได้: ' + e.message); }
+  async function skSeen(was) { // a finished run of this page: the round lands in place (F1, keeps `it` and unsaved pixel edits), the result shows once
+    const j = sk.job, fresh = skRuns.mine.has(j.t) && !skRuns.seen.has(j.t);
+    if (j.state !== 'run' && fresh) skRuns.seen.add(j.t);
+    if ((was === 'run' || fresh) && j.state === 'done' && (await skLand(j))) toast(j.item === it.id ? 'GPT ร่างเส้นเสร็จแล้ว' : `GPT ร่างเส้นให้ ${j.item} เสร็จแล้ว`);
+    skDraw();
   }
   async function skGpt() {
     if (!confirm(`ส่งภาพไป OpenAI · ใช้โควตา ChatGPT\n\nภาพที่ส่ง: ภาพนิ่ง ★ ร่าง ${skForm} ของ ${it.id} (ขยาย ×16 บนพื้นขาว) + ภาพแบบลายเส้นของคุณ\nใช้เวลาราว 2–4 นาที ระหว่างนั้นแก้ภาพต่อได้\n\nส่งเลยไหม?`)) return;
     try { sk.job = await api(`/api/sketch?item=${encodeURIComponent(it.id)}&form=${skForm}`, { method: 'POST' }); } catch (e) { toast(e.message); return; }
+    skRuns.mine.add(sk.job.t); skWatchT = setTimeout(skWatch, 3000); // F2: the page watches on after the editor closes
     skDraw(); skT = setTimeout(skPoll, 2000);
   }
   async function skUpload(f) {
     const q = new URLSearchParams({ item: it.id, slot: 'sketch', name: f.name, form: String(skForm) });
-    try { const fresh = await api('/api/upload?' + q, { method: 'POST', body: f }); const nr = fresh.items[it.id].rounds.at(-1); if (nr && !it.rounds.some((x) => x.id === nr.id)) it.rounds.push(nr); hub.rev = fresh.rev; }
+    try { await flushSave(); adoptHub(await api('/api/upload?' + q, { method: 'POST', body: f })); } // F1: the whole server copy, in place
     catch (e) { toast('อัปโหลดไม่ได้: ' + e.message); return; }
     toast('เก็บภาพร่างแล้ว'); skDraw();
   }
   async function skStyle(f) {
-    try { const fresh = await api('/api/sketchstyle', { method: 'POST', body: f }); hub.settings.sketchStyle = fresh.settings.sketchStyle; hub.rev = fresh.rev; }
+    try { await flushSave(); adoptHub(await api('/api/sketchstyle', { method: 'POST', body: f })); }
     catch (e) { toast('เปลี่ยนภาพแบบไม่ได้: ' + e.message); return; }
     toast('เปลี่ยนภาพแบบลายเส้นแล้ว · ใช้กับการร่างด้วย GPT ครั้งถัดไป');
   }
@@ -2455,16 +2493,20 @@ async function pixelEditor(it, r, opt = {}) {
   function propBlink() { clearTimeout(propT); if (!prop) return; propOn = !propOn; paint(); propT = setTimeout(propBlink, 450); }
   function propCancel(quiet) { if (!prop) return; prop = null; clearTimeout(propT); if (!quiet) { dsDraw(); paint(); } }
   function applyMoves(ms) { // into the picture being edited, one undo step; layers: the visible pixel on top changes, a removal clears every visible layer
-    if (!ms.length) return;
+    if (!ms.length) return true;
+    // set 348 F6: never into a hidden layer (hidden layers are left out on save) → the chosen layer if visible, else the top visible one
+    const vis = layers ? (layers[act].vis ? layers[act] : [...layers].reverse().find((l) => l.vis)) : null;
+    if (layers && !vis) { toast('ทุกเลเยอร์ถูกซ่อนอยู่ เปิดตาเลเยอร์ก่อนรับ'); return false; }
     snapshot();
     for (const m of ms) {
       const i = px(m.x, m.y);
       if (!layers) { setPx(m.x, m.y, m.to); continue; }
       if (!m.to[3]) { for (const l of layers) if (l.vis) l.data.data.fill(0, i, i + 4); continue; }
-      let L = layers[act]; for (let k = layers.length - 1; k >= 0; k--) if (layers[k].vis && layers[k].data.data[i + 3]) { L = layers[k]; break; }
+      let L = vis; for (let k = layers.length - 1; k >= 0; k--) if (layers[k].vis && layers[k].data.data[i + 3]) { L = layers[k]; break; }
       L.data.data.set(m.to, i);
     }
     dirty = true; dsTouched = true; palette(); syncUi();
+    return true;
   }
   const openPts = () => prop.pts.map((p, k) => k).filter((k) => !prop.skip.has(k));
   function propNext(from, dir) { // the next point that is not skipped (dir 0 = this one if it is free)
@@ -2474,9 +2516,10 @@ async function pixelEditor(it, r, opt = {}) {
   }
   function propAccept(which) { // 'all' = every open point that has a fix · 'one' = the point in focus
     if (!prop) return;
+    if (cur !== 'main') { toast('กลับไปแท็บภาพจริงก่อน'); return; } // set 348 F4: the proposal belongs to the picture, never to the piece
     const take = (which === 'one' ? [prop.i] : openPts()).filter((k) => !prop.skip.has(k) && prop.pts[k].set.length);
     if (!take.length) return;
-    applyMoves(take.flatMap((k) => prop.pts[k].set));
+    if (!applyMoves(take.flatMap((k) => prop.pts[k].set))) return;
     const after = prop.after;
     if (which === 'one' && prop.per) {
       const gone = take[0], skipXY = new Set([...prop.skip].map((k) => prop.pts[k].x + ',' + prop.pts[k].y));
@@ -2594,7 +2637,7 @@ async function pixelEditor(it, r, opt = {}) {
       dsBox), skBig);
   dlg.classList.add('pxed-dlg'); dlg.addEventListener('cancel', onCancel);
   palette(); myPalette(); { const f = pal.querySelector('.pxed-sw'); if (f) f.click(); } syncUi(); paint();
-  dsDraw(); dsStar(); skDraw(); if (isChar) setTimeout(skPoll, 0); // after showModal (skPoll stops when the dialog is closed)
+  dsDraw(); dsStar(); skDraw(); if (isChar) { skRuns.editor = true; setTimeout(skPoll, 0); } // after showModal (skPoll stops when the dialog is closed)
   dlg.showModal(); cv.focus(); if (fr) tick();
   requestAnimationFrame(() => { // set 315 (owner A1): fit the zoom to the REAL picture box now it is laid out (fitZ above is only a guess from the window size)
     const st = stageEl, cs = getComputedStyle(st), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4, padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 4;
