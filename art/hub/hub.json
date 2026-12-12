@@ -1,6 +1,6 @@
 {
  "v": 1,
- "rev": 2374,
+ "rev": 2375,
  "settings": {
   "moves": [
    "idle",
@@ -17278,6 +17278,90 @@
     ],
     "round": "r7a06b912"
    }
+  },
+  "B1": {
+   "id": "B1",
+   "kind": "character",
+   "boss": true,
+   "name": "โกเลม",
+   "tribe": "steel",
+   "tribe2": "",
+   "rarity": "boss",
+   "prompts": [],
+   "rounds": [],
+   "notes": "",
+   "inGame": false,
+   "shadow": null
+  },
+  "B2": {
+   "id": "B2",
+   "kind": "character",
+   "boss": true,
+   "name": "จอมเวทย์ดำ",
+   "tribe": "spirit",
+   "tribe2": "",
+   "rarity": "boss",
+   "prompts": [],
+   "rounds": [],
+   "notes": "",
+   "inGame": false,
+   "shadow": null
+  },
+  "B3": {
+   "id": "B3",
+   "kind": "character",
+   "boss": true,
+   "name": "อสุรกายคลั่ง",
+   "tribe": "demon",
+   "tribe2": "",
+   "rarity": "boss",
+   "prompts": [],
+   "rounds": [],
+   "notes": "",
+   "inGame": false,
+   "shadow": null
+  },
+  "B4": {
+   "id": "B4",
+   "kind": "character",
+   "boss": true,
+   "name": "กระจกสะท้อน",
+   "tribe": "storm",
+   "tribe2": "",
+   "rarity": "boss",
+   "prompts": [],
+   "rounds": [],
+   "notes": "",
+   "inGame": false,
+   "shadow": null
+  },
+  "B5": {
+   "id": "B5",
+   "kind": "character",
+   "boss": true,
+   "name": "จ้าวพายุ",
+   "tribe": "wind",
+   "tribe2": "",
+   "rarity": "boss",
+   "prompts": [],
+   "rounds": [],
+   "notes": "",
+   "inGame": false,
+   "shadow": null
+  },
+  "B6": {
+   "id": "B6",
+   "kind": "character",
+   "boss": true,
+   "name": "ปีศาจเพลิง",
+   "tribe": "fire",
+   "tribe2": "",
+   "rarity": "boss",
+   "prompts": [],
+   "rounds": [],
+   "notes": "",
+   "inGame": false,
+   "shadow": null
   }
  },
  "queue": [
