@@ -189,7 +189,7 @@ async function skWatch() {
   const j = s.job || {};
   if (j.state === 'run') { skWatchT = setTimeout(skWatch, 3000); return; }
   if (!skRuns.mine.has(j.t) || skRuns.seen.has(j.t)) return;
-  if (skRuns.editor) return; // the open editor's own poll lands it and shows the result
+  if (skRuns.editor) { skWatchT = setTimeout(skWatch, 3000); return; } // the open editor's own poll lands it; keep watching in case the editor closes first
   skRuns.seen.add(j.t);
   if (j.state === 'done' && (await skLand(j))) { if (!document.querySelector('dialog[open]')) render(); toast(`GPT ร่างเส้นให้ ${j.item} เสร็จแล้ว`); }
   else if (j.state === 'error') { skRuns.ack.add(j.t); toast(`ร่างเส้นให้ ${j.item} ไม่สำเร็จ: ${j.msg}`); }
