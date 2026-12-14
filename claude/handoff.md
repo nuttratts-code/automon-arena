@@ -23,6 +23,7 @@ Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open W
 - Cross-account (set 345b, tested 10 Dec): the 2nd account is an invited Editor of game / Balance Room / check → both accounts publish them and read the Balance Room db (config, ideas); AMCFG1 paste only if a db read fails. Runlog viewer = the 2nd account's private page (main account cannot open it, owner B1: leave). Per-account settings the other account must mirror by hand: plugin frontend-design, connectors off (set 306).
 
 ## Pending bundle ("งานรอรวม")
+- **UX/UI U1–U15 from the set 353 play-test (owner 14 Dec: noted, not started):** list in claude/preview-set353/findings.md (home folder, untracked) — worst: U1 bench drop · U2 EN 43/394 · U3 รูน/อาหาร mixed · U5 shop stats miss runes · U13 new run no confirm. After 353e: owner picks which → ui-preview (fix outside first).
 - **Ids on Godot screens (set 353d C1):** unit_card.gd:54 header · live.gd:103 detail title · run_end.gd:231 end_unit · run_end.gd:289 history still show ids → fix with the screen rounds / after the r38port merge (r38port rewrote run_end.gd).
 - **Mid-January 2027 (moved with the MVP1.5 target, set 344 E2; set 250 T2; dates set 304 X1: 4 / 14 Dec; itch.io Draft 21 Jan 2027, set 345 A1):** if plan-godot-migration step 8 (3D scene) is not done → warn the owner: itch.io (step 9) is part of the MVP1.5 target (31 Jan 2027, set 344 E2); the build from set 203 can go up as a Draft.
 
