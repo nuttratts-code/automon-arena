@@ -22,7 +22,7 @@ with sync_playwright() as p:
     check("frameSeq plain 8 -> 8 steps", pg.evaluate("frameSeq({n:8}).length") == 8)
     r0 = [r for r in hub()["items"]["WN-1"]["rounds"] if r["slot"] == "frames"][-1]
     # openItem() resets ui.sel, so pick the round after it (set 262: the newest round is no longer the ★ one)
-    pg.evaluate(f"ui.tab='chars'; ui.step='frames'; openItem('WN-1'); ui.sel='{r0['id']}'; render()"); pg.wait_for_timeout(1500)
+    pg.evaluate(f"hub.settings.showFrames=true; ui.tab='chars'; ui.step='frames'; openItem('WN-1'); ui.sel='{r0['id']}'; render()"); pg.wait_for_timeout(1500)
     n = r0["meta"]["n"]
     check("strip shows every frame", pg.locator(".fstrip .fcell").count() == n, pg.locator(".fstrip .fcell").count())
     sw = pg.locator(".tools .switch", has_text="เล่นไป-กลับ")
@@ -87,7 +87,7 @@ with sync_playwright() as p:
     check("only frames 3 and 5 changed", changed == [2, 4], changed)
     check("old round kept", any(r["id"] == r0["id"] for r in rs))
     # toggle ไป-กลับ on the new round
-    pg.evaluate(f"ui.step='frames'; ui.sel='{r1['id']}'; render()"); pg.wait_for_timeout(1200)
+    pg.evaluate(f"hub.settings.showFrames=true; ui.step='frames'; ui.sel='{r1['id']}'; render()")  # set 355: the save reloads the hub (frames hidden by default); pg.wait_for_timeout(1200)
     on0 = bool(r1["meta"].get("pingpong"))
     pg.locator(".tools .switch", has_text="เล่นไป-กลับ").click(); pg.wait_for_timeout(1800)
     r2 = [r for r in hub()["items"]["WN-1"]["rounds"] if r["id"] == r1["id"]][0]

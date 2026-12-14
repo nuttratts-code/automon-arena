@@ -62,7 +62,7 @@ with sync_playwright() as p:
     pg.evaluate(f"(()=>{{const q=hub.queue.find(x=>x.task==='eyecheck'&&x.item==='PL-3'&&x.state==='open');q.state='done';q.reply='ทดสอบคำตอบ';q.replyFile='{still}';render()}})()"); pg.wait_for_timeout(500)
     check("reply picture shown", pg.locator(".job.done img.replyimg").count() == 1)
     # frames: HL-1
-    pg.evaluate("ui.step='frames'; openItem('HL-1'); ui.step='frames'; render()"); pg.wait_for_timeout(1200)
+    pg.evaluate("hub.settings.showFrames=true; ui.step='frames'; openItem('HL-1'); ui.step='frames'; render()"); pg.wait_for_timeout(1200)
     fb = pg.locator(".actbar .pxbtn")
     check("ตรวจภาพ button on the frames step", fb.count() == 1)
     fb.click(); pg.wait_for_timeout(1500)
