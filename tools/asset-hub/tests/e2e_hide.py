@@ -25,7 +25,7 @@ with sync_playwright() as p:
         nchar = sum(1 for it in hub0["items"].values() if it.get("kind") == "character" and not it.get("boss"))
         pg.screenshot(path=f"{OUT}/board_{w}.png", full_page=True)
         if w == 1100:
-            check("every character tile has an 8-step bar", pg.locator(".tile .flowbar").count() == nchar and pg.locator(".tile .flowbar").first.locator("i").count() == 8, (pg.locator(".tile .flowbar").count(), nchar))
+            check("every character tile has a 6-step bar (set 355: frame steps hidden)", pg.locator(".tile .flowbar").count() == nchar and pg.locator(".tile .flowbar").first.locator("i").count() == 6, (pg.locator(".tile .flowbar").count(), nchar))
             wn = pg.locator(".tile", has_text="WN-1").first
             exp = pg.evaluate("flowDone(hub.items['WN-1'])")
             check("WN-1 bar matches its data", wn.locator(".flowbar i.on").count() == sum(exp), exp)
@@ -46,7 +46,7 @@ with sync_playwright() as p:
             pg.evaluate("openItem('HL-2')"); pg.wait_for_timeout(1000)
             row = pg.locator("#list button", has_text="HL-2").first
             exp2 = pg.evaluate("flowDone(hub.items['HL-2'])")
-            check("rail row has the 8-step bar matching data", row.locator(".flowbar i").count() == 8 and row.locator(".flowbar i.on").count() == sum(exp2), exp2)
+            check("rail row has the 6-step bar matching data", row.locator(".flowbar i").count() == 6 and row.locator(".flowbar i.on").count() == sum(exp2), exp2)
             check("rail bar tooltip lists missing steps", ("ขาด:" in (row.locator(".flowbar").get_attribute("title") or "")) != all(exp2))
             pg.screenshot(path=f"{OUT}/rail_{w}.png")
             pg.evaluate("ui.item=null; render()"); pg.wait_for_timeout(600)
@@ -54,7 +54,7 @@ with sync_playwright() as p:
         pg.evaluate("ui.tab='chars'; ui.step='still'; openItem('WN-1')"); pg.wait_for_timeout(1200)
         pg.screenshot(path=f"{OUT}/hide_still_{w}.png", full_page=True)
         if w == 1100:
-            check("3 steps: ภาพนิ่ง เฟรม เงา", steps() == ["ภาพนิ่ง", "เฟรม", "เงา"], steps())
+            check("2 steps: ภาพนิ่ง เงา (set 355 A1: frames hidden)", steps() == ["ภาพนิ่ง", "เงา"], steps())
             check("form switch kept (owner I2)", pg.locator(".tools .seg button", has_text="ร่าง 3").count() == 1)
             check("no check+veo button", pg.locator("button", has_text="ส่งให้ Claude ตรวจ").count() == 0)
             check("no cut button", pg.locator(".actbar button", has_text="ตัดพื้น").count() == 0)
@@ -73,7 +73,7 @@ with sync_playwright() as p:
             pg.evaluate("ui.step='prompt'; render()"); pg.wait_for_timeout(600)
             check("hidden step falls back to the first step", pg.evaluate("ui.step") == "still")
             pg.locator("#oldBtn").click(); pg.wait_for_timeout(800)
-            check("switch on: 6 steps + old tabs back", len(steps()) == 6 and old_tabs() == 3, (steps(), old_tabs()))
+            check("switch on: 5 steps (no เฟรม, set 355) + old tabs back", len(steps()) == 5 and old_tabs() == 3, (steps(), old_tabs()))
             check("switch on: check+veo button back", pg.locator("button", has_text="ส่งให้ Claude ตรวจ").count() == 1)
             pg.screenshot(path=f"{OUT}/hide_on_{w}.png", full_page=True)
             pg.locator("#tabs button", has_text="งานถึง Claude").click(); pg.wait_for_timeout(500)
@@ -91,6 +91,7 @@ with sync_playwright() as p:
     # owner set 262 (A1 B1 C1 D1): team tab = size only, feet + shadow from the shadow tab, ★ idle frames play
     pg = b.new_page(viewport={"width": 1366, "height": 860}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(BASE + "/"); pg.evaluate("localStorage.removeItem('hubShowOld')"); pg.reload(); pg.wait_for_timeout(900)
+    pg.evaluate("hub.settings.showFrames = true; applyFrames()")  # set 355: frames hidden by default; the playback checks below need them on (memory only)
     pg.locator("#tabs button", has_text="จัดทีม").click(); pg.wait_for_timeout(2500)
     check("team: no lock switch / feet button", pg.locator(".insp .switch", has_text="ล็อคตำแหน่ง").count() == 0 and pg.locator(".insp button", has_text="ปรับจุดเท้า").count() == 0)
     check("team: size control kept", pg.locator(".insp input[type=range]").count() >= 1)

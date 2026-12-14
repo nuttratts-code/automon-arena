@@ -106,6 +106,10 @@ let hub = null;
 // are hidden from the screen only; data, files and old rounds stay. Switch "แสดงส่วนที่ซ่อน" (per browser) shows them again.
 let showOld = false; try { showOld = localStorage.getItem('hubShowOld') === '1'; } catch { /* storage off */ }
 const OLD_STEPS = ['video', 'file', 'prompt'];
+// owner set 355 A1: every idle-frame display is hidden while the owner makes new frames; files + data are kept. The header switch
+// "แสดงเฟรม" (hub.settings.showFrames, saved in hub.json) brings them back; the Godot export follows it (B1: no per-frame shadows while off).
+const framesOn = () => hub?.settings?.showFrames === true;
+const FRAME_FLOW = ['frames', 'framesStar'];
 const ui = { tab: 'chars', item: null, step: 'still', form: 1, boardForm: 1, move: 'idle', bg: 'checker', sel: null, cmp: [], tribe: '', status: '', q: '', showArch: false };
 try { if (localStorage.getItem('hubBoardForm') === '3') ui.boardForm = 3; } catch { /* storage off */ } // owner set 281: board shows ร่าง 1 or ร่าง 3
 
@@ -224,22 +228,23 @@ const FLOW = [
 ];
 const FLOW_ST = Object.fromEntries(FLOW.map(([k, , next, who]) => ['f-' + k, { next, who }]));
 const FLOW_STATUS = [...FLOW.map(([k, , next]) => ['f-' + k, 'ถัดไป: ' + next]), ['f-done', 'ครบทุกขั้น'], ['ingame', 'อยู่ในเกมแล้ว']];
-const flowDone = (it, f = 1) => FLOW.map((x) => x[4](it, f));
+const flowList = () => (framesOn() ? FLOW : FLOW.filter(([k]) => !FRAME_FLOW.includes(k))); // set 355 A1: frame steps leave the flow while frames are hidden
+const flowDone = (it, f = 1) => flowList().map((x) => x[4](it, f));
 const useFlow = (it) => !showOld && it.kind === 'character';
 const statusTh = (st) => (FLOW_ST[st] ? 'ถัดไป: ' + FLOW_ST[st].next : st === 'f-done' ? 'ครบทุกขั้น' : STATUS_TH[st] || st);
 const dotCls = (st) => 'dot ' + (FLOW_ST[st] ? 'who-' + FLOW_ST[st].who : st === 'f-done' ? 'st-done' : 'st-' + st);
-const flowMissing = (it, f = 1) => { const d = flowDone(it, f), miss = FLOW.filter((f, i) => !d[i]).map((f) => f[1]); return miss.length ? 'ขาด: ' + miss.join(' · ') : 'ครบทุกขั้น'; };
+const flowMissing = (it, f = 1) => { const d = flowDone(it, f), miss = flowList().filter((f, i) => !d[i]).map((f) => f[1]); return miss.length ? 'ขาด: ' + miss.join(' · ') : 'ครบทุกขั้น'; };
 const statusOk = (it, v, f = 1) => !v || (v.startsWith('who-') ? FLOW_ST[status(it, f)]?.who === v.slice(4) : status(it, f) === v);
 function flowBar(it, mini, f = 1) {
   const d = flowDone(it, f), nx = d.indexOf(false);
-  return h('div', { class: 'flowbar' + (mini ? ' mini' : ''), title: (f === 3 ? 'ร่าง 3 · ' : '') + flowMissing(it, f), 'aria-label': 'ความคืบหน้า ' + d.filter(Boolean).length + '/' + FLOW.length },
-    FLOW.map(([, label, , who], i) => h('i', { class: (d[i] ? 'on' : '') + (i === nx ? ' nx who-' + who : ''), title: `${i + 1} ${label} ${d[i] ? '✓' : '—'}` })));
+  return h('div', { class: 'flowbar' + (mini ? ' mini' : ''), title: (f === 3 ? 'ร่าง 3 · ' : '') + flowMissing(it, f), 'aria-label': 'ความคืบหน้า ' + d.filter(Boolean).length + '/' + d.length },
+    flowList().map(([, label, , who], i) => h('i', { class: (d[i] ? 'on' : '') + (i === nx ? ' nx who-' + who : ''), title: `${i + 1} ${label} ${d[i] ? '✓' : '—'}` })));
 }
 function status(it, f = 1) {
-  if (useFlow(it)) { if (it.inGame) return 'ingame'; const i = flowDone(it, f).indexOf(false); return i < 0 ? 'f-done' : 'f-' + FLOW[i][0]; }
+  if (useFlow(it)) { if (it.inGame) return 'ingame'; const i = flowDone(it, f).indexOf(false); return i < 0 ? 'f-done' : 'f-' + flowList()[i][0]; }
   if (it.inGame) return 'ingame';
   if (it.kind !== 'character') return it.rounds.some((r) => !r.archived) ? 'done' : 'none';
-  if (pick(it, 'frames', f, 'idle')) return 'done';
+  if (framesOn() && pick(it, 'frames', f, 'idle')) return 'done';
   if (live(it, 'video').length) return 'claude';
   if (pick(it, 'still', f)) return 'wait-video';
   if (live(it, 'still').length) return 'pick';
@@ -256,7 +261,7 @@ function thumbRound(it, f = 1) {
   const byTime = (a, b) => (a.t || '').localeCompare(b.t || '');
   const cuts = it.rounds.filter((r) => !r.archived && r.slot === 'cut' && (r.form || 1) === 1 && isImage(r.file)).sort(byTime);
   if (cuts.length) return cuts.filter((r) => r.star).pop() || cuts.pop();
-  const pics = it.rounds.filter((r) => !r.archived && ['still', 'frames'].includes(r.slot) && (r.form || 1) === 1 && (!r.move || r.move === 'idle') && isImage(r.file));
+  const pics = it.rounds.filter((r) => !r.archived && (framesOn() ? ['still', 'frames'] : ['still']).includes(r.slot) && (r.form || 1) === 1 && (!r.move || r.move === 'idle') && isImage(r.file));
   return pics.filter((r) => r.star).sort(byTime).pop() || pics.sort(byTime).pop() || it.rounds.find((r) => !r.archived && isImage(r.file));
 }
 // The picture every page uses (owner set 248 A1): ONE ★ across the original stills and their cuts of a form, picked in the
@@ -526,14 +531,14 @@ function renderBoard(m) {
     other ? null : TRIBES.map(([t, th]) => h('button', { 'data-t': t, style: `--c: ${tribeVar(t)}`, onclick: () => { ui.tribe = ui.tribe === t ? '' : t; apply(); } }, th)));
   const flow = !other && !showOld;
   if (flow) for (const it of items) { const w = FLOW_ST[status(it, F)]?.who; if (w) counts['who-' + w] = (counts['who-' + w] || 0) + 1; }
-  const stList = flow ? [['who-owner', 'ถึงตาคุณ'], ['who-claude', 'ถึงตา Claude'], ...FLOW_STATUS] : STATUS;
+  const stList = flow ? [['who-owner', 'ถึงตาคุณ'], ['who-claude', 'ถึงตา Claude'], ...FLOW_STATUS.filter(([k]) => framesOn() || !FRAME_FLOW.includes(k.slice(2)))] : STATUS;
   if (ui.status && !stList.some(([k]) => k === ui.status)) ui.status = '';
   const stSel = h('select', { 'aria-label': 'กรองตามสถานะ', onchange: (e) => { ui.status = e.target.value; apply(); } },
     h('option', { value: '' }, 'ทุกสถานะ'), stList.map(([k, v]) => h('option', { value: k, selected: ui.status === k }, `${v} (${counts[k] || 0})`)));
   m.append(h('div', { class: 'filters' }, search, chipBox, stSel));
   m.append(h('div', { class: 'legend' }, flow
     ? [h('span', {}, h('i', { class: 'dot who-owner' }), 'ถึงตาคุณ'), h('span', {}, h('i', { class: 'dot who-claude' }), 'ถึงตา Claude'), h('span', {}, h('i', { class: 'dot st-done' }), 'ครบทุกขั้น'),
-      h('span', { class: 'faint' }, 'แถบใต้รูป: ' + FLOW.map(([, l], i) => `${i + 1} ${l}`).join(' · '))]
+      h('span', { class: 'faint' }, 'แถบใต้รูป: ' + flowList().map(([, l], i) => `${i + 1} ${l}`).join(' · '))]
     : STATUS.map(([k, v]) => h('span', {}, h('i', { class: 'dot st-' + k }), v)),
     unverified ? h('span', { class: 'warn' }, `ในเกมแต่ยังเป็นภาพ AI ไม่ยืนยันสิทธิ์: ${unverified} ตัว`) : null));
   const groups = other ? Object.keys(KIND_TH).filter((k) => k !== 'character').map((k) => [k, KIND_TH[k], 'var(--dim)', (it) => it.kind === k])
@@ -594,9 +599,9 @@ function renderItem(m, it) {
       h('button', { class: 'ghost small-btn', onclick: (e) => { e.preventDefault(); lastDone.seen = true; save().then(render); } }, 'รับทราบ')),
     h('div', { class: 'small', style: 'white-space:pre-wrap;padding-top:6px' }, lastDone.reply || ''),
     lastDone.replyFile ? h('a', { href: fileUrl(lastDone.replyFile), target: '_blank', rel: 'noopener' }, h('img', { class: 'replyimg', src: fileUrl(lastDone.replyFile), alt: 'ภาพที่ Claude วงจุดไว้' })) : null));
-  const steps = isChar ? STEPS.filter(([k]) => showOld || !OLD_STEPS.includes(k)) : STEPS.filter(([k]) => ['still', 'video', 'file'].includes(k));
+  const steps = isChar ? STEPS.filter(([k]) => (showOld || !OLD_STEPS.includes(k)) && (k !== 'frames' || framesOn())) : STEPS.filter(([k]) => ['still', 'video', 'file'].includes(k));
   const labels = isChar ? (showOld ? null : { still: 'ภาพนิ่ง' }) : { still: 'ภาพ', video: 'วิดีโอ', file: 'ไฟล์ (.glb ฯลฯ)' };
-  const subs = isChar && !showOld ? { still: 'คุณติดดาว · ไอคอน', frames: 'ท่ายืน PixelLab' } : {};
+  const subs = isChar && !showOld ? { still: 'คุณติดดาว · ไอคอน', frames: 'ท่ายืน PixelLab', ...(framesOn() ? {} : { shadow: 'คุณปรับ' }) } : {};
   if (isChar && !showOld) ui.move = 'idle';
   m.append(h('nav', { class: 'pipe' }, steps.map(([k, label, sub], i) => h('button', {
     class: (ui.step === k ? 'on ' : '') + (stepHas(it, k) ? 'has' : ''), onclick: () => { ui.step = k; ui.sel = null; ui.cmp = []; render(); }, title: subs[k] || sub,
@@ -1160,6 +1165,7 @@ function compareDialog(it) {
 // Frames older than the picture in use belong to an earlier picture (e.g. old painted frames under a new pixel still) and are skipped.
 // set 264: the ★ frames win over the round the shadow was saved on (a frame pixel edit = new ★ round; the tab kept showing the old sheet).
 function shadowSource(it, f = 1) {
+  if (!framesOn()) return usedPic(it, f); // set 355 A1: frames hidden = the shadow tab works on the picture in use
   const sh = it[fk('shadow', f)];
   const set = sh?.round && it.rounds.find((r) => r.id === sh.round && !r.archived && r.slot === 'frames' && (r.form || 1) === f); // Claude sets it on new frames
   const fr = pick(it, 'frames', f, 'idle') || set || latest(it, 'frames', f, 'idle'), u = usedPic(it, f);
@@ -1409,6 +1415,7 @@ function renderShadow(m, it) {
     sync(); draw(); stripOwn();
   }
   async function frameStrip(srcImg) {
+    if (!framesOn()) return; // set 355 A1
     const fr = src.slot === 'frames' && src.meta ? src : pick(it, 'frames', F, 'idle') || latest(it, 'frames', F, 'idle');
     if (!fr?.meta) return;
     stripSame = fr === src;
@@ -3015,8 +3022,64 @@ function renderTeam(m) {
   }
   formation.append(h('span', {}), h('span', { class: 'small faint toward' }, 'ลากปุ่มเพื่อสลับช่อง · ศัตรูอยู่ทางขวา →'));
   const nameEl = h('div', { class: 'insp-name' });
-  const sel = h('select', { 'aria-label': 'เปลี่ยนตัวละครในช่องนี้', onchange: (e) => { const k = ui.teamSel; ui.teamFeet = false; change(() => { t.ids[k] = e.target.value; if (!usedPic(hub.items[t.ids[k]], 3)) t.forms[k] = 1; sprs[k] = null; }); loadSlot(k).then(() => { sync(); draw(); }); } },
-    h('option', { value: '' }, '— ว่าง —'), chars.map((it) => h('option', { value: it.id }, `${it.id} ${it.name || ''}`)));
+  // owner set 355 C1: the slot's creature is picked from a picture grid under the scene (tribe tabs + search), not a long menu
+  function setSlotId(k, id) {
+    if ((t.ids[k] || '') === id) return;
+    ui.teamFeet = false;
+    change(() => { t.ids[k] = id; if (!usedPic(hub.items[id], 3)) t.forms[k] = 1; sprs[k] = null; });
+    loadSlot(k).then(() => { sync(); draw(); });
+  }
+  if (!ui.teamTribe) ui.teamTribe = 'all';
+  const idNum = (it) => parseInt(it.id.split('-')[1], 10) || 0;
+  const pickTiles = new Map(), pickTitle = h('b', { class: 'tpick-title' }), pickGrid = h('div', { class: 'tpick-grid' });
+  const clearBtn = h('button', { class: 'ghost', onclick: () => setSlotId(ui.teamSel, '') }, 'เอาออกจากช่องนี้');
+  const pickQ = h('input', { type: 'search', class: 'tpick-q', placeholder: 'ค้นหารหัสหรือชื่อ', 'aria-label': 'ค้นหาตัวละคร', value: ui.teamQ || '', oninput: (e) => { ui.teamQ = e.target.value; fillPick(); } });
+  const pickTabs = h('div', { class: 'seg tpick-tabs', role: 'group', 'aria-label': 'เลือกเผ่า' }, [['all', 'ทุกเผ่า', ''], ...TRIBES.map(([tt, th]) => [tt, th, tribeVar(tt)])].map(([v, l, c]) => h('button', {
+    'data-t': v, style: c ? `--c: ${c}` : '', class: ui.teamTribe === v ? 'on' : '', 'aria-pressed': String(ui.teamTribe === v),
+    onclick: () => { ui.teamTribe = v; pickTabs.querySelectorAll('button').forEach((b) => { const on = b.dataset.t === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); fillPick(); },
+  }, l)));
+  const picker = h('section', { class: 'tpick', 'aria-label': 'เลือกตัวละครลงช่อง' }, h('div', { class: 'row tpick-head' }, pickTitle, h('span', { class: 'sp' }), pickQ, clearBtn), pickTabs, pickGrid);
+  function pickTile(it) {
+    const r = usedPic(it, 1);
+    const b = h('button', { class: 'tpick-tile', title: `${it.id} ${it.name || ''} · กดเพื่อวางลงช่องที่เลือก`, onclick: () => setSlotId(ui.teamSel, it.id) },
+      h('span', { class: 'tpick-pic' }, r && isImage(r.file) ? pickPic(r) : h('span', { class: 'small faint' }, 'ไม่มีภาพ')),
+      h('span', { class: 'tpick-id' }, it.id), h('span', { class: 'tpick-name' }, it.name || '—'), h('span', { class: 'tpick-in' }));
+    pickTiles.set(it.id, b);
+    return b;
+  }
+  function pickPic(r) { // trimmed to its pixels (same cache as the scene), turned the way the still step shows it
+    const c = h('canvas', { class: 'tpick-img', width: 1, height: 1 });
+    teamSprite(r).then((s) => {
+      if (!s) return; c.width = s.c.width; c.height = s.c.height;
+      const g = c.getContext('2d'); if (mirrorOf(r)) { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(s.c, 0, 0);
+    });
+    return c;
+  }
+  function fillPick() {
+    const q = (ui.teamQ || '').trim().toLowerCase(), known = new Set(TRIBES.map(([tt]) => tt));
+    const groups = [...TRIBES.map(([tt, th]) => [tt, th, tribeVar(tt), (it) => it.tribe === tt]), ['other', 'อื่น ๆ', 'var(--dim)', (it) => !known.has(it.tribe)]];
+    pickGrid.replaceChildren(); pickTiles.clear();
+    let n = 0;
+    for (const [tt, th, c, test] of groups) {
+      if (ui.teamTribe !== 'all' && ui.teamTribe !== tt) continue;
+      const list = chars.filter((it) => test(it) && (!q || it.id.toLowerCase().includes(q) || (it.name || '').toLowerCase().includes(q))).sort((a, b) => idNum(a) - idNum(b));
+      if (!list.length) continue;
+      n += list.length;
+      pickGrid.append(h('div', { class: 'tpick-row' }, h('span', { class: 'tpick-tribe', style: `--c: ${c}` }, th), h('div', { class: 'tpick-tiles' }, list.map(pickTile))));
+    }
+    if (!n) pickGrid.append(h('p', { class: 'small dim' }, q ? 'ไม่พบตัวที่ค้นหา' : 'ไม่มีตัวละครในเผ่านี้'));
+    markPick();
+  }
+  function markPick() {
+    const k = ui.teamSel, it = hub.items[t.ids[k]];
+    pickTitle.textContent = `เลือกตัวลงช่อง ${k + 1}` + (it ? ` · ตอนนี้ ${it.id} ${it.name || ''}` : ' · ตอนนี้ว่าง');
+    clearBtn.disabled = !it;
+    for (const [id, b] of pickTiles) {
+      const at = t.ids.map((x, j) => (x === id ? j + 1 : 0)).filter(Boolean), on = t.ids[k] === id;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('inteam', at.length > 0);
+      b.querySelector('.tpick-in').textContent = at.length ? 'ช่อง ' + at.join(', ') : '';
+    }
+  }
   const kVal = h('b', { class: 'kval' }), kInfo = h('div', { class: 'small dim' }), kWarn = h('div', { class: 'small warn' });
   const range = h('input', { type: 'range', min: 0.25, max: 4, step: 0.01, 'aria-label': 'ขนาด', oninput: (e) => setK(Number(e.target.value), true) });
   const snaps = TEAM_SNAPS.map((v) => [v, h('button', { onclick: () => setK(v) }, `${v}×`)]);
@@ -3055,7 +3118,7 @@ function renderTeam(m) {
     const g = guessFeet(p.s.c); change(() => setFeet(it, p.s, p.r, g[0] * p.s.c.width, g[1] * p.s.c.height));
   } }, 'หาจุดเท้าอัตโนมัติ');
   const body = h('div', { class: 'insp-body' },
-    h('div', { class: 'insp-sec' }, h('div', { class: 'lbl' }, 'ตัวละครในช่องนี้'), sel,
+    h('div', { class: 'insp-sec' }, h('div', { class: 'lbl' }, 'ตัวละครในช่องนี้'), h('div', { class: 'small dim' }, 'เปลี่ยนตัว: กดรูปในตารางใต้ฉาก'),
       h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'ร่าง'), h('span', { class: 'sp' }), h('span', { class: 'seg teamform' }, formBtns)), formInfo),
     h('div', { class: 'insp-sec' }, h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'ขนาด'), h('span', { class: 'sp' }), kVal),
       h('div', { class: 'row nowrap' }, h('button', { class: 'pm', 'aria-label': 'เล็กลง', onclick: () => step(-0.05) }, '−'), range, h('button', { class: 'pm', 'aria-label': 'ใหญ่ขึ้น', onclick: () => step(0.05) }, '+')),
@@ -3075,14 +3138,14 @@ function renderTeam(m) {
       const sp = sprs[j]; if (sp) { const c = document.createElement('canvas'); c.width = sp.c.width; c.height = sp.c.height; const g = c.getContext('2d'); if (mirrorOf(sp.r || teamRound(x))) { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(sp.c, 0, 0); c.className = 'fthumb'; c.draggable = false; b.prepend(c); }
     });
     nameEl.textContent = it ? `ช่อง ${k + 1} · ${it.id} ${it.name || ''}` : `ช่อง ${k + 1} · ว่าง`;
-    sel.value = t.ids[k] || '';
+    markPick();
     const has3 = !!usedPic(it, 3);
     formBtns.forEach((b, i) => { const f = i ? 3 : 1, on = !!it && fOf(k) === f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.disabled = !it || (f === 3 && !has3 && fOf(k) !== 3); });
     formInfo.textContent = !it ? '' : !has3 ? 'ตัวนี้ยังไม่มีภาพนิ่งร่าง 3 ในหน้าตัวละคร' : fOf(k) === 3 ? 'ร่าง 3 · ขนาดและเงาตั้งแยกจากร่าง 1' : '';
     const kk = kOf(it, s), [ox, oy] = offOf(it);
     for (const el of [range, ...snaps.map((x) => x[1]), resetK, lockSw, feetBtn, feetReset, ...body.querySelectorAll('.pm')]) el.disabled = !s;
     range.value = String(kk); kVal.textContent = s ? `×${kk.toFixed(2)}` : '—';
-    kInfo.textContent = !it ? 'เลือกตัวละครจากเมนูด้านบน' : !s ? `ตัวนี้ยังไม่มีภาพนิ่งร่าง ${fOf(k)} วางภาพในหน้าตัวละครก่อน` : `สูง ${Math.round(s.c.height * kk)} px บนจอ · 1× 2× 3× = พิกเซลเท่ากันทุกเม็ด${SC(it, s) ? '' : ' · ยังเป็นขนาดเริ่มต้น'}`;
+    kInfo.textContent = !it ? 'เลือกตัวละครจากตารางใต้ฉาก' : !s ? `ตัวนี้ยังไม่มีภาพนิ่งร่าง ${fOf(k)} วางภาพในหน้าตัวละครก่อน` : `สูง ${Math.round(s.c.height * kk)} px บนจอ · 1× 2× 3× = พิกเซลเท่ากันทุกเม็ด${SC(it, s) ? '' : ' · ยังเป็นขนาดเริ่มต้น'}`;
     kWarn.textContent = stale(it, s) ? `ขนาดที่ตั้งไว้ (×${SC(it, s).k}) เป็นของภาพเก่า ${SC(it, s).size[0]}×${SC(it, s).size[1]} ตอนนี้ใช้ขนาดเริ่มต้นแทน ปรับใหม่ได้เลย` : '';
     snaps.forEach(([v, bt]) => { const on = !!s && Math.abs(kk - v) < 0.005; bt.classList.toggle('on', on); bt.setAttribute('aria-pressed', String(on)); });
     resetK.disabled = !s || !SC(it, s);
@@ -3104,7 +3167,7 @@ function renderTeam(m) {
     nameEl.classList.toggle('dup', same);
   }
   async function loadSlot(k) {
-    const it = hub.items[t.ids[k]], fo = fOf(k), fr = sizeOnly && it ? pick(it, 'frames', fo, 'idle') : null;
+    const it = hub.items[t.ids[k]], fo = fOf(k), fr = sizeOnly && it && framesOn() ? pick(it, 'frames', fo, 'idle') : null; // set 355 A1: frames hidden = the ★ still
     if (fr?.meta) { const f = await teamFrames(fr); if (f) { sprs[k] = f; return; } }
     const r = it ? usedPic(it, fo) : null; sprs[k] = r && isImage(r.file) ? await teamSprite(r).catch(() => null) : null;
   }
@@ -3120,11 +3183,11 @@ function renderTeam(m) {
   m.append(h('div', { class: 'row' }, h('h2', {}, 'จัดทีม · ปรับขนาด'), h('span', { class: 'sp' }),
     h('span', { class: 'seg' }, [[false, 'ฝั่งเรา'], [true, 'ทั้งฉาก']].map(([v, l]) => h('button', { class: ui.teamWhole === v ? 'on' : '', 'aria-pressed': String(ui.teamWhole === v), onclick: () => { ui.teamWhole = v; render(); } }, l))),
     h('button', { class: 'switch' + (t.showBg ? ' is-on' : ''), role: 'switch', 'aria-checked': String(t.showBg), onclick: () => { t.showBg = !t.showBg; saveSoon(); render(); } }, h('span', { class: 'knob' }), 'ฉากหลัง'),
-    sizeOnly ? playBtn : '', undoBtn, redoBtn));
+    sizeOnly && framesOn() ? playBtn : '', undoBtn, redoBtn));
   if (sizeOnly) m.append(h('p', { class: 'small dim' }, 'คลิกตัวละครหรือปุ่มช่องเพื่อเลือก · ลากไปวางช่องอื่นเพื่อสลับ · ที่นี่ปรับได้แค่ขนาด · ตำแหน่งเท้าและเงามาจากแท็บเงาของแต่ละตัว · Ctrl+Z ย้อนกลับ · บันทึกเอง · กด "ส่งค่าเข้า Godot" ด้านบนเมื่อพอใจ'));
   else m.append(h('p', { class: 'small dim' }, 'คลิกตัวละครหรือปุ่มช่องเพื่อเลือก · ตัวที่ล็อค: ลากไปวางช่องอื่นเพื่อสลับ · ตัวที่ปลดล็อค: ลากเพื่อขยับ/ลอย · Q/E หมุน · Ctrl+Z ย้อนกลับ · Ctrl+Y ทำซ้ำ · บันทึกเอง · กด "ส่งค่าเข้า Godot" ด้านบนเมื่อพอใจ'));
-  m.append(h('div', { class: 'team-layout' }, h('div', { class: 'team-wrap' }, cv), panel));
-  sync(); draw();
+  m.append(h('div', { class: 'team-layout' }, h('div', { class: 'team-main' }, h('div', { class: 'team-wrap' }, cv), picker), panel));
+  fillPick(); sync(); draw();
   Promise.all([loadImg(TEAM_BG).then((i) => { bg = i; }).catch(() => loadImg(TEAM_BG_OLD).then((i) => { bg = i; }).catch(() => {})), ...[0, 1, 2, 3, 4, 5].map(loadSlot)]).then(() => { sync(); draw(); });
   if (sizeOnly) teamAnim = setInterval(animate, 30);
 }
@@ -3179,6 +3242,13 @@ function applyOld() {
   document.querySelectorAll('#tabs [data-old]').forEach((t) => { t.hidden = !showOld; });
   if (!showOld && ['other', 'library', 'queue'].includes(ui.tab)) { ui.tab = 'chars'; const it = hub.items?.[ui.item]; if (it && it.kind !== 'character') ui.item = null; }
 }
+// owner set 355 A1: "แสดงเฟรม" switch (off = every idle-frame display hidden; saved in hub.json so the Godot export follows it)
+function applyFrames() { const b = $('framesBtn'), on = framesOn(); b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); }
+$('framesBtn').addEventListener('click', () => {
+  if (!hub) return;
+  if (framesOn()) delete hub.settings.showFrames; else hub.settings.showFrames = true;
+  applyFrames(); saveSoon(); render(); toast(framesOn() ? 'แสดงเฟรมแล้ว' : 'ซ่อนเฟรมแล้ว (ไฟล์ยังอยู่ครบ)');
+});
 $('oldBtn').addEventListener('click', () => { showOld = !showOld; try { localStorage.setItem('hubShowOld', showOld ? '1' : '0'); } catch { /* storage off */ } applyOld(); render(); });
 applyOld();
 // Grey view (owner set 309 B1 C1): whole page shows pictures + swatches in greyscale to check light and shadow; per browser, never written to hub.json.
@@ -3196,4 +3266,4 @@ $('boardBtn').addEventListener('click', () => { ui.item = null; render(); });
 $('exportBtn').addEventListener('click', async () => { try { const r = await api('/api/export', { method: 'POST' }); if (r.library) { hub = await api('/api/hub'); render(); } toast(`เขียน ${r.file} แล้ว (เงา ${r.units} ตัว · ชื่อ ${r.names} ตัว)${r.library ? ` · เก็บเข้าคลังถาวร ${r.library} ไฟล์` : ''}`); } catch (e) { toast(e.message); } });
 $('dlg').addEventListener('click', (e) => { if (e.target === $('dlg') && !$('dlg').classList.contains('pxed-dlg')) $('dlg').close(); }); // the pixel editor closes only by its own buttons
 api('/api/game').then((j) => { gameInfo = j; if (hub) render(); }).catch(() => { gameInfo = {}; });
-api('/api/hub').then((j) => { hub = j; render(); pollJob(); }).catch((e) => { $('main').append(h('p', { class: 'bad' }, 'โหลดข้อมูลไม่ได้: ' + e.message)); });
+api('/api/hub').then((j) => { hub = j; applyFrames(); render(); pollJob(); }).catch((e) => { $('main').append(h('p', { class: 'bad' }, 'โหลดข้อมูลไม่ได้: ' + e.message)); });
