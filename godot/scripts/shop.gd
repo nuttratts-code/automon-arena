@@ -54,6 +54,11 @@ static func _find_char(chars: Array, id: Variant) -> Variant:
 			return c
 	return null
 
+# set 353d (B3, owner A1): player messages show the character name, never the internal id (PL-1) — same as JS charName in src/core/shop.js
+static func _char_name(chars: Array, id: Variant) -> String:
+	var c: Variant = _find_char(chars, id)
+	return str(c["name"]) if c is Dictionary and c.get("name") is String and c["name"] != "" else str(id)
+
 static func _tribes_of_char(c: Dictionary) -> Array:
 	var ts := [c["tribe"]]
 	ts.append_array(c["extraTribes"])
@@ -322,7 +327,7 @@ static func fire_shop_skill(st: Dictionary, u: Dictionary, ref: Variant, when: S
 		if s.get("chance") != null and float(s["chance"]) < 100.0 and draw(st) * 100.0 >= float(s["chance"]):
 			continue
 		var v: Variant = s["v"][int(u["level"]) - 1]
-		var name := "%s %s" % [c["id"], c["name"]]
+		var name := str(c["name"])
 		if s.get("to") == "nextTribeBuy":
 			if not (st.get("charges") is Array):
 				st["charges"] = []
@@ -378,7 +383,7 @@ static func use_charges(st: Dictionary, u: Dictionary, chars: Array, rules: Dict
 			continue
 		var owner: Dictionary = charge_owner(st, x)
 		var got := add_perm(u, give, s["v"][int(owner["level"]) - 1], rules)
-		msgs.append("%s %s: %s %s ได้ %s ถาวร (ใช้ประจุ Lv%s)" % [sc["id"], sc["name"], c["id"], c["name"], give_amt(give, got), R.js_num(owner["level"])])
+		msgs.append("%s: %s ได้ %s ถาวร (ใช้ประจุ Lv%s)" % [sc["name"], c["name"], give_amt(give, got), R.js_num(owner["level"])])
 	st["charges"] = keep
 
 # ---------- start a shop round ----------
@@ -508,7 +513,7 @@ static func sell(st: Dictionary, ref: Variant, chars: Array, rules: Dictionary =
 		return fail("ช่องนี้ว่าง")
 	put(st, ref, null)
 	st["gold"] = float(st["gold"]) + float(u["paid"])
-	var msgs := ["ขาย %s ได้คืน %s" % [u["id"], R.js_num(u["paid"])]]
+	var msgs := ["ขาย %s ได้คืน %s" % [_char_name(chars, u["id"]), R.js_num(u["paid"])]]
 	if st.get("rn") is Dictionary:
 		put(st, ref, u)
 		var sh: Array = RR.rn_fx(st)["shadow"].filter(func(x): return R.js_seq(x["uid"], u["uid"]))
@@ -521,7 +526,7 @@ static func sell(st: Dictionary, ref: Variant, chars: Array, rules: Dictionary =
 			put(st, to, {"uid": st["uid"], "id": u["id"], "level": 1.0, "perm": {}, "paid": 0.0})
 			st["uid"] = float(st["uid"]) + 1.0
 			st["rn"]["shadow"] = float(st["rn"]["shadow"]) + 1.0
-			msgs.append("รูนเงา: ได้ %s เลเวล 1 คืนที่ม้านั่ง" % u["id"])
+			msgs.append("รูนเงา: ได้ %s เลเวล 1 คืนที่ม้านั่ง" % _char_name(chars, u["id"]))
 		RR.rn_sync(st)
 	fire_shop_skill(st, u, ref, "sell", chars, rl, msgs)
 	drop_dead_charges(st)
@@ -578,7 +583,7 @@ static func buy_merge(st: Dictionary, slot: Variant, to: Variant, chars: Array, 
 				third = x
 				break
 	if not fast and third == null:
-		return fail("รวมร่างต้องมี %s เลเวล 1 ครบ %s ตัว (มีอยู่ 1 ตัว ซื้อลงช่องว่างก่อน)" % [c["id"], R.js_num(rl["shop"]["mergeCount"])])
+		return fail("รวมร่างต้องมี %s เลเวล 1 ครบ %s ตัว (มีอยู่ 1 ตัว ซื้อลงช่องว่างก่อน)" % [c["name"], R.js_num(rl["shop"]["mergeCount"])])
 	if float(st["gold"]) < float(c["price"]):
 		return fail("เงินไม่พอ (ต้องใช้ %s)" % R.js_num(c["price"]))
 	st["gold"] = float(st["gold"]) - float(c["price"])
@@ -616,7 +621,7 @@ static func move(st: Dictionary, from: Variant, to: Variant, chars: Array, rules
 				third = x
 				break
 		if third == null:
-			return fail("รวมร่างต้องมี %s เลเวล %s ครบ %s ตัว" % [a["id"], R.js_num(a["level"]), R.js_num(rl["shop"]["mergeCount"])])
+			return fail("รวมร่างต้องมี %s เลเวล %s ครบ %s ตัว" % [_char_name(chars, a["id"]), R.js_num(a["level"]), R.js_num(rl["shop"]["mergeCount"])])
 		return merge(st, [from, third["ref"]], to, chars, rl)
 	put(st, to, a)
 	put(st, from, b)
@@ -641,7 +646,7 @@ static func merge(st: Dictionary, src_refs: Array, dest_ref: Dictionary, chars: 
 	put(st, dest_ref, res)
 	RR.rn_sync(st, {"from": srcs.map(func(x): return x["uid"]), "to": res["uid"]})
 	var c: Dictionary = _find_char(chars, res["id"])
-	var msgs := ["รวมร่าง %s %s → เลเวล %s" % [c["id"], c["name"], R.js_num(res["level"])]]
+	var msgs := ["รวมร่าง %s → เลเวล %s" % [c["name"], R.js_num(res["level"])]]
 	fire_shop_skill(st, res, dest_ref, "merge", chars, rules, msgs)
 	var out := done(msgs)
 	out["merged"] = res["level"]
@@ -739,8 +744,7 @@ static func apply_battle_perm(st: Dictionary, gains: Variant, chars: Array, rule
 			sum[k] = float(sum.get(k, 0.0)) + got
 	for k in sum:
 		var parts: PackedStringArray = k.split("|")
-		var c: Variant = _find_char(chars, parts[0])
-		msgs.append("%s%s: ได้ %s ถาวร (จากสกิลระหว่างสู้)" % [parts[0], " " + c["name"] if c != null else "", give_amt(parts[1], sum[k])])
+		msgs.append("%s: ได้ %s ถาวร (จากสกิลระหว่างสู้)" % [_char_name(chars, parts[0]), give_amt(parts[1], sum[k])])
 
 static func _truthy(v: Variant) -> bool:
 	if v == null:
