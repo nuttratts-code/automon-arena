@@ -70,3 +70,15 @@ Rebuild: r5 steps, then `python -I r6-patch-undo.py <S>/tools/asset-hub` → (sa
 - While cut mode is on, the header ย้อน / ทำซ้ำ and Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) work on the cut history and grey out at its ends; ← กลับไปวาด = they work on the drawing again. Ctrl+Z inside a table box is the box's own text undo (same as the editor).
 - Checks (headless Chromium, shoot_r6.py): 20/20 — ✕ rows, delete → px to ตัว + table row gone, header ย้อน / Ctrl+Y / Ctrl+Z, typed value undo/redo, paint stroke 304→313→304, pivot undo, drag undo, delete chosen → ตัว, paint-mode header = drawing history, cut history kept after leaving, no page errors. Shots R6-1…R6-3.
 - Owner: r6 OK (16 Dec).
+
+## Round r7 (16 Dec, set 364g) — owner A2+A3 (r7 = A3 first) · B1 C1 D1
+Rebuild: r6 steps, then `python -I r7-patch-open.py <S>/tools/asset-hub` (engine part `r7-guess.js` = JS port of preview-set364b/guess.py, label-for-label equal on HL-1 f3 / HL-4 f1 flip / WY-1 f3 / SF-1 f1 flip) → server from the copy: launch entry `hub-sample-364g` (port **5192**, copy in this chat's scratchpad `s364g`, same HUB_ROOT hubtest) → `python -I shoot_r7.py <outdir>`.
+- Cut mode takes the picture open in the editor at the moment ตัดชิ้น · ขยับ is pressed (all visible layers of the main tab; the copied-piece tab switches back to the main tab first; a frames sheet = the frame being edited). Pixels drawn since the last visit join ตัว.
+- Parts are guessed in the page per picture; parts with 0 px are left out (ตัว always stays).
+- B1: head side from hub ⇋ (a mirrored picture has its head on the file's left) + "หัวอยู่อีกด้าน" in the เติมรู · อื่นๆ box (guess again with the other side; keeps speed / ไป-กลับ / fill; one undo step). The cut canvas is mirrored like the editor canvas; ซ้าย-ขวา and หมุน values are what the screen shows.
+- C1: HL-1 starts from its idle note, every other picture from 0. D1: state per picture in localStorage `s364g:<item>:<round>:<frame|s>`; the r5/r6 HL-1 f3 state (`s364e-hl1`) carries over once.
+- rig.json names the real file (+ frame, mirrored, side).
+- Pitfall: the hidden 1×1 helper canvas must be resized per picture (first build drew nothing).
+- Checks (headless Chromium, shoot_r7.py): 13/13 — HL-1 guess + note values, SF-1 (⇋) own parts + mirrored canvas + all 0, key per picture, หัวอยู่อีกด้าน + undo, +3 ซ้าย-ขวา moves the head right on screen, HL-1 keeps its own state, old state carried over, no page errors. Sheet R7-sheet.png (HL-1, SF-1, SF-1 other side, WY-1, SF-3).
+- Seen: the guess is made for standing four-legged side views (HL-1 good). Sitting creatures (SF-1, WY-1): head = whole front half, legs a few px, tail mostly ตัว · SF-3: no legs found. Fix by painting.
+- Found in passing (NOT fixed): HL-4's page in the hub (real hub too) breaks in the still step — `brief.idle.okT` is a number (1797335868518) instead of a date text, `fmtDate` calls `.slice` → TypeError, step content stays empty. Writer unknown (the page writes ISO text).
