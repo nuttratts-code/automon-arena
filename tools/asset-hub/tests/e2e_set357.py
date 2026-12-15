@@ -15,7 +15,7 @@ def hx(s):
     return tuple(int(s[i:i + 2], 16) for i in (1, 3, 5))
 def count(im, c):
     return sum(1 for p in im.get_flattened_data() if p[3] and p[:3] == c)
-YEL = "(()=>{const c=document.querySelector('.pxed-ov'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]===255&&d[i+1]===230&&d[i+2]===0&&d[i+3]===255)n++;return n})()"
+YEL = "(()=>{const c=document.querySelector('.pxed-ov'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]===0&&d[i+1]===0&&d[i+2]===0&&d[i+3]===255)n++;return n})()"
 PINK = "(()=>{const c=document.querySelector('.pxed-cv'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]===255&&d[i+1]===45&&d[i+2]===149)n++;return n})()"
 EDITOR = "dialog.pxed-dlg[open]"
 with sync_playwright() as p:
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     check("frames: 2 replace buttons, disabled while new = old", one.count() == 1 and allb.count() == 1 and one.is_disabled() and allb.is_disabled())
     yel = []
     for _ in range(4): yel.append(pg.evaluate(YEL)); pg.wait_for_timeout(230)
-    check("357b A1: spotlight = yellow frames blinking on the marks canvas", max(yel) > 0 and min(yel) == 0, yel)
+    check("357c: spotlight = steady black frames on the marks canvas (no blink)", min(yel) > 0 and len(set(yel)) == 1, yel)
     check("357b A1: picture keeps its real colours (no pink)", pg.evaluate(PINK) == 0)
     grp = pg.evaluate(f"[...document.querySelectorAll('{EDITOR} .pxed-pal:not(.pxed-mypal) .pxed-grp')].map(g=>[g.querySelector('.pxed-grpl').textContent,[...g.querySelectorAll('.pxed-sw')].map(b=>b.title.slice(1,7))])")
     lum = lambda x: 0.299 * int(x[0:2], 16) + 0.587 * int(x[2:4], 16) + 0.114 * int(x[4:6], 16)

@@ -1861,8 +1861,8 @@ async function pixelEditor(it, r, opt = {}) {
   let sel = null, selEdges = null, rectD = null, lassoD = null, float = null, fdrag = null;
   // set 312 ทำตามขั้น: open program proposal (blinking on the stage)
   let prop = null, propOn = true, propT = 0;
-  // set 357 (owner A1 B1 C1 D1 + 357 B1 C1 D1 E1): spotlight = the clicked colour of สีในภาพ; replace bar swaps it. 357b A1: the picture keeps its real colours, every pixel of that colour gets a square frame blinking yellow / black
-  let spot = null, spotOn = true, spotT = 0;
+  // set 357 (owner A1 B1 C1 D1 + 357 B1 C1 D1 E1): spotlight = the clicked colour of สีในภาพ; replace bar swaps it. 357b A1: the picture keeps its real colours, every pixel of that colour gets a square frame blinking yellow / black · 357c: plain black frame, no blink (owner)
+  let spot = null, spotT = 0;
   // owner set 248 round 5 (A1 + B1): every copy opens a 2nd tab with just the copied piece; edit it there, then it floats onto the real picture
   const docs = { main: {}, piece: null }; let cur = 'main';
   // owner set 253 (B: keep layers until saved · C1): every placed piece becomes its own layer on the real picture; tools edit the chosen layer;
@@ -2088,9 +2088,8 @@ async function pixelEditor(it, r, opt = {}) {
   }
   // ---- set 357: colour spotlight + replace colour (exact RGB match on every pixel that is not fully clear, every layer - owner C1) ----
   const sameRGB = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
-  function spotClick(c) { setColour(c); if (spot && sameRGB(spot, c)) spotOff(); else { spot = c.slice(0, 3); spotOn = true; clearTimeout(spotT); spotT = setTimeout(spotBlink, 400); palette(); paint(); } }
+  function spotClick(c) { setColour(c); if (spot && sameRGB(spot, c)) spotOff(); else { spot = c.slice(0, 3); palette(); paint(); } }
   function spotOff() { if (!spot) return; spot = null; clearTimeout(spotT); palette(); paint(); }
-  function spotBlink() { clearTimeout(spotT); if (!spot) return; spotOn = !spotOn; paint(); spotT = setTimeout(spotBlink, 400); }
   function spotCount(d) { let n = 0; const v = d.data; for (let i = 0; i < v.length; i += 4) if (v[i + 3] && v[i] === spot[0] && v[i + 1] === spot[1] && v[i + 2] === spot[2]) n++; return n; }
   function recolour(Ls, a, b) { let n = 0; for (const l of Ls) { const v = l.data.data; for (let i = 0; i < v.length; i += 4) if (v[i + 3] && v[i] === a[0] && v[i + 1] === a[1] && v[i + 2] === a[2]) { v[i] = b[0]; v[i + 1] = b[1]; v[i + 2] = b[2]; n++; } } return n; }
   function replaceSpot(all) { // all = every frame (owner C1 2 buttons); one undo step for every frame (357 D1: undo/redo entries share .grp)
@@ -2181,9 +2180,9 @@ async function pixelEditor(it, r, opt = {}) {
       for (let y = 1; y < H; y++) { g.moveTo(0, y * z + 0.5); g.lineTo(W * z, y * z + 0.5); }
       g.stroke();
     }
-    if (spot && cur === 'main') { // 357b A1: real colours stay; a square frame inside every pixel of the spotlight colour, yellow / black in turn (marks canvas)
+    if (spot && cur === 'main') { // 357b A1: real colours stay; a square frame inside every pixel of the spotlight colour (marks canvas) · 357c: black, steady
       const v = base.data, lw = Math.max(1, Math.min(3, Math.round(z / 6))), o = lw / 2;
-      og.lineWidth = lw; og.strokeStyle = spotOn ? '#ffe600' : '#000'; og.beginPath();
+      og.lineWidth = lw; og.strokeStyle = '#000'; og.beginPath();
       for (let i = 0; i < v.length; i += 4) if (v[i + 3] && v[i] === spot[0] && v[i + 1] === spot[1] && v[i + 2] === spot[2]) { const x = (i >> 2) % W, y = ((i >> 2) / W) | 0; og.rect(x * z + o, y * z + o, z - lw, z - lw); }
       og.stroke();
     }
