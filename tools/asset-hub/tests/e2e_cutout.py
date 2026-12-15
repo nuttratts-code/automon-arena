@@ -1,0 +1,130 @@
+"""Set 364 (samples 364b-364g r1-r8, port 364i): pixel editor layout v2 + cut-out mode "ตัดชิ้น · ขยับ".
+No auto-guess (owner B2): a picture starts as one part "ตัว"; "+ ชิ้นใหม่" = "ชิ้น N", painted by hand; "ล้างทั้งหมด" (C1); no HL-1 note preset (D1).
+Run on the TEST copy only (README "Testing on a test copy"): python tests/e2e_cutout.py <outdir>  (server on 127.0.0.1:5188)
+Needs HL-1 with a form-3 ★ still and SF-1 with a mirrored (⇋) form-1 ★ still. Writes 2 new frames rounds into the test copy."""
+import sys, pathlib
+from playwright.sync_api import sync_playwright
+out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+base = sys.argv[2] if len(sys.argv) > 2 else 'http://127.0.0.1:5188'
+errs, res = [], []
+def check(name, cond, info=''):
+    res.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name + (f'  [{info}]' if info != '' else ''))
+OPEN = """async ([id, form]) => {
+  const w = (ms) => new Promise(r => setTimeout(r, ms));
+  [...document.querySelectorAll('button')].find(b => new RegExp('^' + id + '(?![0-9])').test(b.getAttribute('aria-label') || b.textContent.trim())).click(); await w(600);
+  [...document.querySelectorAll('button')].find(b => b.textContent.trim() == 'ร่าง ' + form && b.offsetParent).click(); await w(600);
+  [...document.querySelectorAll('button')].filter(b => b.textContent.trim() == 'แก้พิกเซล' && b.offsetParent)[0].click(); await w(1200);
+}"""
+LAST = """async ([id, still]) => {
+  const r = hub.items[id].rounds.at(-1), img = new Image(); img.src = fileUrl(r.file); await img.decode();
+  const s = new Image(); s.src = fileUrl(still); await s.decode();
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const k = document.createElement('canvas'); k.width = s.naturalWidth; k.height = s.naturalHeight; const kg = k.getContext('2d'); kg.drawImage(s, 0, 0);
+  const m = r.meta, sd = kg.getImageData(0, 0, k.width, k.height).data;
+  const same = (f) => { const d = g.getImageData(f * m.fw + m.pad[0], m.pad[1], k.width, k.height).data; let n = 0; for (let i = 0; i < d.length; i++) if (d[i] !== sd[i]) n++; return n; };
+  return { slot: r.slot, star: !!r.star, flip: !!r.flip, form: r.form, note: r.note, file: r.file, orig: r.orig, meta: m, w: img.naturalWidth, h: img.naturalHeight, sw: k.width, sh: k.height, diff1: same(0), diff8: same(m.n - 1) };
+}"""
+STILL = "(id) => usedPic(hub.items[id], ui.form).file"
+parts = "[...document.querySelectorAll('.pxed-part')].map(r => [r.children[2].textContent, +r.querySelector('.sp').textContent.split(' ')[0], !!r.querySelector('.pxed-del')])"
+rows = "[...document.querySelectorAll('.pxed-cuttab tr')].slice(1).map(r => r.querySelector('th').textContent)"
+hdr = "[...document.querySelectorAll('.pxed-head button')].filter(b => /^(ย้อน|ทำซ้ำ)$/.test(b.textContent.trim())).map(b => b.disabled)"
+CVSUM = "(() => { const c = document.querySelector('.pxed-cut-cv'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 7) s = (s * 31 + d[i]) >>> 0; return s; })()"
+def names(pg): return [q[0] for q in pg.evaluate(parts)]
+def px(pg, n): return next((q[1] for q in pg.evaluate(parts) if q[0] == n), None)
+def head_btn(pg, t): return pg.locator('.pxed-head button', has_text=t).first
+def cell(pg, row, f): return pg.locator('.pxed-cuttab tr', has=pg.locator('th', has_text=row)).locator('input').nth(f)
+def tool(pg, t): pg.locator('.pxed-cuttools .seg').first.locator('button', has_text=t).click(); pg.wait_for_timeout(200)
+def blur(pg): pg.evaluate("document.activeElement && document.activeElement.blur()")
+def visible_text(pg, t): return pg.evaluate("(t) => [...document.querySelectorAll('dialog[open] button')].some(b => b.offsetParent && b.textContent.trim() === t)", t)
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    pg = b.new_page(viewport={'width': 1600, 'height': 900})
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('dialog', lambda d: d.accept())
+    pg.goto(base); pg.wait_for_timeout(800)
+    pg.evaluate("Object.keys(localStorage).filter(k => /^(pxedCut|pxedSteps|s364)/.test(k)).forEach(k => localStorage.removeItem(k))")
+    pg.evaluate(OPEN, ['HL-1', 3]); still = pg.evaluate(STILL, 'HL-1')
+    # layout v2 (r1-r4)
+    check('layout: tool rail with the cut-out button', pg.locator('.pxed-rail .pxed-cutb').is_visible() and pg.locator('.pxed-rail .seg button').count() >= 7, pg.locator('.pxed-rail .seg button').count())
+    check('layout: ทำตามขั้น hidden by default', pg.evaluate("!!document.querySelector('.pxed-ds') && document.querySelector('.pxed-ds').hidden"))
+    check('layout: lone ภาพจริง tab row hidden', pg.evaluate("document.querySelector('.pxed-tabs') ? document.querySelector('.pxed-tabs').hidden : true"))
+    pg.screenshot(path=str(out / 'C1-paint.png'))
+    # cut mode: one part ตัว, nothing guessed (B2)
+    pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(500)
+    P0 = pg.evaluate(parts)
+    check('B2: starts with one part ตัว, no ✕ on it', [q[0] for q in P0] == ['ตัว'] and not P0[0][2], P0)
+    body0 = P0[0][1]
+    check('B2: no หัวอยู่อีกด้าน / ค่าเริ่มตามโน้ต buttons', not visible_text(pg, 'หัวอยู่อีกด้าน') and not pg.evaluate("[...document.querySelectorAll('dialog[open] button')].some(b => /ค่าเริ่มตามโน้ต/.test(b.textContent))"))
+    check('C1: reset button says ล้างทั้งหมด', visible_text(pg, 'ล้างทั้งหมด') and not visible_text(pg, 'กลับไปค่าที่เดา'))
+    check('header ย้อน/ทำซ้ำ off at the start of cut mode', pg.evaluate(hdr) == [True, True], pg.evaluate(hdr))
+    pg.locator('.pxed-tabsw').click(); pg.wait_for_timeout(400)
+    check('table: one row ตัว, all 0 (D1: no HL-1 note values)', pg.evaluate(rows) == ['ตัว'] and all(cell(pg, 'ตัว', f).input_value() == '0' for f in range(8)))
+    # E1: + ชิ้นใหม่ = ชิ้น N, paint into it
+    pg.locator('.pxed-cuthead button').click(); pg.wait_for_timeout(300)
+    nm = names(pg); new = [n for n in nm if n != 'ตัว']
+    check('E1: + ชิ้นใหม่ adds "ชิ้น N"', len(new) == 1 and new[0].startswith('ชิ้น '), nm)
+    pn = new[0] if new else 'ชิ้น 2'
+    pg.locator('.pxed-part', has_text=pn).click(); pg.wait_for_timeout(150)
+    tool(pg, 'ระบายใส่ชิ้น')
+    r = pg.locator('.pxed-cut-cv').bounding_box()
+    pg.mouse.move(r['x'] + r['width'] * 0.40, r['y'] + r['height'] * 0.50); pg.mouse.down()
+    pg.mouse.move(r['x'] + r['width'] * 0.65, r['y'] + r['height'] * 0.50, steps=12)
+    pg.mouse.move(r['x'] + r['width'] * 0.65, r['y'] + r['height'] * 0.40, steps=6); pg.mouse.up(); pg.wait_for_timeout(300)
+    np_, nb = px(pg, pn), px(pg, 'ตัว')
+    check('paint moves pixels from ตัว into the new part', np_ and np_ > 0 and nb + np_ == body0, (np_, nb, body0))
+    check('table rows follow the list', pg.evaluate(rows) == names(pg)[::-1] or set(pg.evaluate(rows)) == set(names(pg)), (pg.evaluate(rows), names(pg)))
+    # a typed value = one undo step
+    tool(pg, 'ดู')
+    c8 = cell(pg, pn, 7); c8.fill('-3'); c8.press('Tab'); pg.wait_for_timeout(300); blur(pg)
+    v1 = cell(pg, pn, 7).input_value(); pg.keyboard.press('Control+z'); pg.wait_for_timeout(300)
+    v2 = cell(pg, pn, 7).input_value(); pg.keyboard.press('Control+y'); pg.wait_for_timeout(300)
+    check('table value typed, Ctrl+Z / Ctrl+Y', v1 == '-3' and v2 == '0' and cell(pg, pn, 7).input_value() == '-3', (v1, v2))
+    # swing helper on the chosen row
+    pg.locator('.pxed-wvin').first.fill('2'); pg.locator('.pxed-cutfold button', has_text='ใส่ในแถวนี้').click(); pg.wait_for_timeout(300)
+    vals = [cell(pg, pn, f).input_value() for f in range(8)]
+    check('swing helper fills the chosen row (frame 1 stays 0)', vals[0] == '0' and any(v != '0' for v in vals[1:]), vals)
+    # ▶ plays, ⏸ stops
+    s0 = pg.evaluate(CVSUM); pg.locator('.pxed-cuttime button.primary').click(); pg.wait_for_timeout(900)
+    s1 = pg.evaluate(CVSUM); pg.locator('.pxed-cuttime button.primary').click(); pg.wait_for_timeout(200)
+    check('▶ changes the picture over time', s0 != s1)
+    pg.screenshot(path=str(out / 'C2-cut-table.png'))
+    # ✕ = pixels back to ตัว; ย้อน brings the part back
+    pg.locator('.pxed-part', has_text=pn).locator('.pxed-del').click(); pg.wait_for_timeout(300)
+    check('✕: part gone, pixels back to ตัว', names(pg) == ['ตัว'] and px(pg, 'ตัว') == body0, (names(pg), px(pg, 'ตัว')))
+    head_btn(pg, 'ย้อน').click(); pg.wait_for_timeout(300)
+    check('ย้อน brings the part back', px(pg, pn) == np_, px(pg, pn))
+    # C1 ล้างทั้งหมด (confirm accepted) + undo
+    pg.locator('.pxed-cutopts button', has_text='ล้างทั้งหมด').click(); pg.wait_for_timeout(300)
+    check('C1 ล้างทั้งหมด: one part ตัว, all 0', names(pg) == ['ตัว'] and px(pg, 'ตัว') == body0 and all(cell(pg, 'ตัว', f).input_value() == '0' for f in range(8)), names(pg))
+    pg.keyboard.press('Control+z'); pg.wait_for_timeout(300)
+    check('Ctrl+Z after ล้างทั้งหมด brings the parts back', px(pg, pn) == np_, names(pg))
+    # state kept per picture (localStorage pxedCut:...)
+    keys = pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('pxedCut:'))")
+    check('state saved under pxedCut:<item>:<round>:s', any(k.startswith('pxedCut:HL-1:') and k.endswith(':s') for k in keys), keys)
+    pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(300); pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(400)
+    check('leave + enter cut mode keeps the parts', px(pg, pn) == np_, names(pg))
+    # บันทึกเป็นเฟรม (r8)
+    n0 = pg.evaluate("hub.items['HL-1'].rounds.length")
+    pg.locator('.pxed-bake').click(); pg.wait_for_timeout(2500)
+    check('bake: editor closed', not pg.evaluate("[...document.querySelectorAll('dialog')].some(d => d.open)"))
+    L = pg.evaluate(LAST, ['HL-1', still]); print('   ', {k: v for k, v in L.items() if k != 'note'}, L['note'])
+    check('bake: one new frames round, form 3, not starred', pg.evaluate("hub.items['HL-1'].rounds.length") == n0 + 1 and L['slot'] == 'frames' and L['form'] == 3 and not L['star'], (L['slot'], L['form'], L['star']))
+    check('bake: pad 12/12/12/2, 8 frames, 150 ms, ไป-กลับ, sheet size', L['meta']['pad'] == [12, 12, 12, 2] and L['meta']['n'] == 8 and L['meta']['ms'] == 150 and L['meta'].get('pingpong') is True
+          and L['w'] == 8 * (L['sw'] + 24) and L['h'] == L['sh'] + 14, L['meta'])
+    check('bake: frame 1 = the ★ exactly, frame 8 moved', L['diff1'] == 0 and L['diff8'] > 0, (L['diff1'], L['diff8']))
+    check('bake: file name + note', L['orig'] == 'cut_8_from_HL-1-f3.png' and '2 ชิ้น' in L['note'], (L['orig'], L['note']))
+    check('bake: hub on the frames step with the new round', pg.evaluate("ui.step") == 'frames' and pg.evaluate("ui.sel == hub.items['HL-1'].rounds.at(-1).id"))
+    pg.wait_for_timeout(500); pg.screenshot(path=str(out / 'C3-hub-frames.png'))
+    # a mirrored picture (⇋): canvas mirrored, bake keeps the flip
+    pg.goto(base); pg.wait_for_timeout(700)
+    pg.evaluate(OPEN, ['SF-1', 1]); still = pg.evaluate(STILL, 'SF-1')
+    pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(500)
+    check('SF-1 (⇋): one part ตัว, cut canvas mirrored', names(pg) == ['ตัว'] and pg.evaluate("document.querySelector('.pxed-cut-cv').classList.contains('flipx')"), names(pg))
+    pg.screenshot(path=str(out / 'C4-SF-1-cut.png'))
+    pg.locator('.pxed-bake').click(); pg.wait_for_timeout(2500)
+    L = pg.evaluate(LAST, ['SF-1', still])
+    check('SF-1 bake: flip kept, frame 1 = ★', L['flip'] and L['diff1'] == 0 and L['slot'] == 'frames', (L['flip'], L['diff1']))
+    check('no page errors', not errs, errs[:3])
+    b.close()
+print(f'SUMMARY {sum(res)} / {len(res)}'); sys.exit(0 if all(res) else 1)
