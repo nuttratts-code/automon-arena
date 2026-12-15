@@ -595,5 +595,7 @@ canvas.tpick-img { height: 60px; width: auto; }
 .pxed-rep .pxed-repsw { display: inline-block; width: 26px; min-height: 26px; }
 .pxed-rep input[type=color] { width: 40px; height: 30px; padding: 0; border: 0; background: none; }
 .pxed-rep[hidden] { display: none; }
+.pxed-pull { display: grid; gap: 6px; padding: 8px; border: 1px solid #4fc3f766; border-radius: 6px; } /* set 360 ดึงสี */
+.pxed-pull[hidden] { display: none; }
 /* set 359: re-frame button + its source picker stay together */
 .rfgroup { display: inline-flex; gap: 4px; align-items: center; }

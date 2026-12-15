@@ -1877,7 +1877,7 @@ async function pixelEditor(it, r, opt = {}) {
   let undoS = [], redoS = [];
   let colour = [0, 0, 0, 255], tool = 'pen', grid = true, picking = false, dirty = false, stroke = null, hover = null, lastDown = 0;
   // selection (owner set 248 A1: rectangle + freehand lasso, Shift adds) and a floating piece (paste / dragged-out copy) that is placed with Enter
-  let sel = null, selEdges = null, rectD = null, lassoD = null, float = null, fdrag = null;
+  let sel = null, selEdges = null, rectD = null, lassoD = null, float = null, fdrag = null, dotD = null; // set 360 B1 G1: + เลือกตามสี (wand) / เลือกทีละเม็ด (dot)
   // set 312 ทำตามขั้น: open program proposal (blinking on the stage)
   let prop = null, propOn = true, propT = 0;
   // set 357 (owner A1 B1 C1 D1 + 357 B1 C1 D1 E1): spotlight = the clicked colour of สีในภาพ; replace bar swaps it. 357b A1: the picture keeps its real colours, every pixel of that colour gets a square frame blinking yellow / black · 357c: plain black frame, no blink (owner)
@@ -1938,7 +1938,7 @@ async function pixelEditor(it, r, opt = {}) {
   const stageEl = h('div', { class: 'pxed-stage' }, h('div', { class: 'pxed-cvwrap' }, cv, ov));
   const bgSeg = h('span', { class: 'seg' }, PXBG.map(([k, l, c]) => h('button', { 'data-k': k, onclick: () => { bgK = k; try { localStorage.setItem('pxedBg', k); } catch { /* storage off */ } syncUi(); paint(); } }, c ? [h('i', { class: 'pxed-dot', style: `--sw:${c}` }), l] : l)));
   const swapSw = h('button', { class: 'switch', role: 'switch', title: 'สำหรับเมาส์/ทัชแพดที่คลิกขวาไม่สะดวก', onclick: () => { swapBtn = !swapBtn; try { localStorage.setItem('pxedSwap2', swapBtn ? '1' : '0'); } catch { /* storage off */ } syncUi(); } }, h('span', { class: 'knob' }), 'สลับปุ่ม: คลิกขวา = ใส่สี');
-  const toolSeg = h('span', { class: 'seg' }, [['pen', 'ดินสอ'], ['fill', 'ถังเท'], ['rect', 'เลือก ▭'], ['lasso', 'เลือกวาดเอง']].map(([k, l]) => h('button', { 'data-k': k, onclick: () => setTool(k) }, l)));
+  const toolSeg = h('span', { class: 'seg' }, [['pen', 'ดินสอ'], ['fill', 'ถังเท'], ['rect', 'เลือก ▭'], ['lasso', 'เลือกวาดเอง'], ['wand', 'เลือกตามสี'], ['dot', 'เลือกทีละเม็ด']].map(([k, l]) => h('button', { 'data-k': k, onclick: () => setTool(k) }, l)));
   const gridSw = h('button', { class: 'switch', role: 'switch', onclick: () => { grid = !grid; syncUi(); paint(); } }, h('span', { class: 'knob' }), 'เส้นตาราง');
   const greySw = h('button', { class: 'switch grey-sw' + (greyOn ? ' is-on' : ''), role: 'switch', 'aria-checked': String(greyOn), title: 'ดูภาพและช่องสีเป็นขาวดำ (ระบายยังใช้สีจริง)', onclick: toggleGrey }, h('span', { class: 'knob' }), 'ขาวดำ');
   const saveB = h('button', { class: 'primary', onclick: () => saveEdit() }, 'บันทึกและใช้เลย');
@@ -2058,7 +2058,7 @@ async function pixelEditor(it, r, opt = {}) {
   function stash() { Object.assign(docs[cur], { W, H, data, undoS, redoS, dirty, z, layers, act }); }
   function load(k) {
     const d = docs[k]; W = d.W; H = d.H; layers = d.layers || null; act = d.act || 0; data = layers ? layers[act].data : d.data; undoS = d.undoS; redoS = d.redoS; dirty = d.dirty; z = d.z; cur = k;
-    sel = null; selEdges = null; float = null; fdrag = null; rectD = null; lassoD = null; stroke = null; hover = null;
+    sel = null; selEdges = null; float = null; fdrag = null; rectD = null; lassoD = null; dotD = null; stroke = null; hover = null;
     src.width = W; src.height = H;
   }
   function pieceClip() { const P = docs.piece; pxClip = { x: P.ox + Math.round((P.ow - W) / 2), y: P.oy + Math.round((P.oh - H) / 2), w: W, h: H, d: new Uint8ClampedArray(data.data) }; } // only while the piece tab is loaded; a turned piece stays centred on the copy spot
@@ -2150,6 +2150,71 @@ async function pixelEditor(it, r, opt = {}) {
     repOne.textContent = fr ? 'แทนที่เฉพาะเฟรมนี้' : 'แทนที่'; repAll.hidden = !fr;
     repOne.disabled = repAll.disabled = same;
   }
+  // ---- set 360 (owner A1 B1 C1 D1 G1): ดึงสี = the selected spots take their colours from a source (★ still or a frame of this sheet).
+  // A1: per colour inside the selection, the most common colour at the same spots in the source wins; only selected pixels change, alpha kept, every layer.
+  const rForm = r.form || 1, pullStarOk = !!(fr && r.meta.pad && usedPic(it, rForm)?.star);
+  let pullStar = null; // ImageData W×H of the ★ still at the sheet's pad (loaded on first use)
+  async function pullSrc(v) {
+    if (v !== 'star') return frameImg(Number(v));
+    if (!pullStar) {
+      const { k } = await starStill(it, rForm, !!r.flip), [l, t] = r.meta.pad;
+      if (l + k.width > W || t + k.height > H) throw new Error(`ภาพนิ่ง ★ (${k.width}×${k.height}) ใหญ่กว่าเฟรมชุดนี้`);
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(k, l, t); pullStar = g.getImageData(0, 0, W, H);
+    }
+    return pullStar;
+  }
+  function pullMap(T, S, m) { // target colour → winning source colour (A1 vote at the same spots); same colour = no entry
+    const v = new Map(), t = T.data, s = S.data;
+    for (let i = 0; i < m.length; i++) {
+      const j = i * 4; if (!m[i] || !t[j + 3] || !s[j + 3]) continue;
+      const a = (t[j] << 16) | (t[j + 1] << 8) | t[j + 2], b = (s[j] << 16) | (s[j + 1] << 8) | s[j + 2];
+      let n = v.get(a); if (!n) v.set(a, (n = new Map())); n.set(b, (n.get(b) || 0) + 1);
+    }
+    const out = new Map();
+    for (const [a, n] of v) { let best = null, bn = 0; for (const [b, c] of n) if (c > bn) { best = b; bn = c; } if (best !== a) out.set(a, best); }
+    return out;
+  }
+  function pullApply(Ls, mp, m) { let n = 0; if (!mp.size) return 0;
+    for (const l of Ls) { const d = l.data.data; for (let i = 0; i < m.length; i++) { const j = i * 4; if (!m[i] || !d[j + 3]) continue; const b = mp.get((d[j] << 16) | (d[j + 1] << 8) | d[j + 2]); if (b === undefined) continue; d[j] = b >> 16; d[j + 1] = (b >> 8) & 255; d[j + 2] = b & 255; n++; } }
+    return n;
+  }
+  async function pullColour(all) { // C1: this frame / every frame (same spots); one undo on any frame brings every frame back (like แทนที่ทุกเฟรม)
+    if (!sel || !fr) return;
+    if (cur !== 'main') switchTo('main');
+    commitFloat(); if (!sel) return;
+    const v = pullSel.value, from = v === 'star' ? 'star' : Number(v), m = sel;
+    let S; try { S = await pullSrc(v); } catch (e) { toast('ดึงสีไม่ได้: ' + e.message); return; }
+    const grp = {}; let n = 0, nf = 0;
+    const now = cap(); now.grp = grp;
+    if (from !== fi) { const m0 = pullApply(layers || [{ data }], pullMap(compose(), S, m), m); if (m0) { dirty = true; n += m0; nf++; } }
+    if (all) for (let k = 0; k < nFr; k++) {
+      if (k === fi || k === from) continue;
+      if (!fdocs[k]) { const d0 = cloneI(origFrame(k)); fdocs[k] = { W, H, data: d0, layers: [{ name: 'ภาพหลัก', data: d0, vis: true }], act: 0, undoS: [], redoS: [], dirty: false, z }; }
+      const d = fdocs[k], st = { L: d.layers.map((l) => ({ ...l, data: cloneI(l.data) })), act: d.act, grp };
+      const mk = pullApply(d.layers, pullMap(composeL(d.layers), S, m), m); if (!mk) continue;
+      d.undoS.push(st); if (d.undoS.length > 100) d.undoS.shift(); d.redoS.length = 0; d.data = d.layers[d.act].data; d.dirty = true; n += mk; nf++;
+    }
+    if (n) { rot = null; undoS.push(now); if (undoS.length > 100) undoS.shift(); redoS.length = 0; } // the frame you are on always holds the step (also when only other frames changed)
+    const srcT = from === 'star' ? 'ภาพ ★' : `เฟรม ${from + 1}`;
+    if (!n) { toast(`สีของเม็ดที่เลือกตรงกับ${srcT}อยู่แล้ว (หรือที่ตำแหน่งนั้น${srcT}ว่าง)`); return; }
+    toast(`ดึงสีจาก${srcT} แล้ว ${n} เม็ด ใน ${nf} เฟรม · กดย้อนได้`);
+    palette(); syncUi(); paint();
+  }
+  const pullSel = h('select', { class: 'pxed-pullsrc', 'aria-label': 'ดึงสีจาก', onchange: () => pullBar() },
+    h('option', { value: 'star', disabled: !pullStarOk }, pullStarOk ? 'ภาพ ★' : r.meta?.pad ? 'ภาพ ★ (ยังไม่มี)' : 'ภาพ ★ (ชุดนี้ไม่มีค่าเผื่อขอบ)'),
+    ...[...Array(nFr).keys()].map((j) => h('option', { value: String(j) }, `เฟรม ${j + 1}`)));
+  if (fr) pullSel.value = pullStarOk ? 'star' : '0';
+  const pullInfo = h('div', { class: 'small dim pxed-pullinfo' });
+  const pullOne = h('button', { class: 'primary', onclick: () => pullColour(false) }, 'ดึงสีเฉพาะเฟรมนี้'), pullAll = h('button', { onclick: () => pullColour(true) }, 'ดึงสีทุกเฟรม');
+  const pullBox = h('div', { class: 'pxed-pull', hidden: true, role: 'group', 'aria-label': 'ดึงสี' },
+    h('div', { class: 'row nowrap' }, h('span', { class: 'lbl' }, 'ดึงสีจาก'), pullSel), pullInfo, h('div', { class: 'row' }, pullOne, pullAll));
+  function pullBar() {
+    pullBox.hidden = !(fr && sel && cur === 'main'); if (pullBox.hidden) return;
+    let n = 0; for (const v of sel) n += v;
+    const v = pullSel.value, same = v !== 'star' && Number(v) === fi;
+    pullInfo.textContent = `${n} เม็ดที่เลือก · ` + (same ? 'ต้นทางเป็นเฟรมนี้เอง เลือกเฟรมอื่นหรือภาพ ★' : 'สีแต่ละสีในส่วนที่เลือก → สีส่วนใหญ่ที่ตำแหน่งเดียวกันใน' + (v === 'star' ? 'ภาพ ★' : `เฟรม ${Number(v) + 1}`));
+    pullOne.disabled = same;
+  }
   function syncUi() {
     curSw.style.setProperty('--sw', hex(colour)); curTxt.textContent = hex(colour); colIn.value = hex(colour);
     toolSeg.querySelectorAll('button').forEach((b) => { const on = b.dataset.k === tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
@@ -2158,6 +2223,8 @@ async function pixelEditor(it, r, opt = {}) {
     const [pb, eb] = swapBtn ? ['คลิกขวา', 'คลิกซ้าย'] : ['คลิกซ้าย', 'คลิกขวา'];
     modeEl.textContent = picking ? 'โหมดดูดสี · ชี้เม็ดไหนก็ได้สีนั้นทันที · ปล่อย Space เพื่อกลับ'
       : float ? 'ลากชิ้นที่วางไปตำแหน่งที่ต้องการ · ลูกศรขยับทีละ 1 เม็ด · Enter หรือคลิกข้างนอก = วางลง · Esc = ยกเลิก'
+      : tool === 'wand' ? 'คลิกเม็ดไหน = เลือกทุกเม็ดสีเดียวกันในเฟรมนี้ · Shift = เลือกเพิ่ม · คลิกที่ว่าง / Esc = ยกเลิก · แล้วกด "ดึงสี" ใต้ส่วนที่เลือก'
+      : tool === 'dot' ? 'คลิกเม็ด = เลือก/เอาออกทีละเม็ด · ลากค้าง = ทำต่อเนื่อง · Esc = ยกเลิก · แล้วกด "ดึงสี" ใต้ส่วนที่เลือก'
       : isSel() ? `${tool === 'rect' ? 'ลากเป็นกรอบ' : 'ลากวาดเส้นรอบส่วนที่ต้องการ'}เพื่อเลือก · Shift = เลือกเพิ่ม · ลากในส่วนที่เลือก = ลากสำเนาออกมา (ภาพเดิมอยู่ที่เดิม) · Ctrl+C คัดลอก · Ctrl+X ตัด · Ctrl+V วาง · Delete ลบ · Esc ยกเลิกเลือก`
       : tool === 'fill' ? `${pb} = เทสีพื้นที่ติดกัน · ${eb} = ลบ · Space ค้าง = ชี้ดูดสี` : `${pb} = ใส่สี · ${eb} = ลบ · ลากค้างได้ · Space ค้าง = ชี้ดูดสี`;
     const bc = (PXBG.find((x) => x[0] === bgK) || PXBG[0])[2];
@@ -2166,6 +2233,7 @@ async function pixelEditor(it, r, opt = {}) {
     swapSw.classList.toggle('is-on', swapBtn); swapSw.setAttribute('aria-checked', String(swapBtn));
     modeEl.classList.toggle('picking', picking); cv.classList.toggle('picking', picking); cv.classList.toggle('selecting', isSel() || !!float);
     for (const b of [copyB, cutB, delB, noneB]) b.disabled = !sel;
+    pullBar();
     pasteB.disabled = !pxClip; floatRow.hidden = !float;
     pieceTab.hidden = !docs.piece; if (docs.piece) pieceTab.textContent = cur === 'piece' ? `ชิ้นที่ก๊อป ${W}×${H}` : `ชิ้นที่ก๊อป ${docs.piece.W}×${docs.piece.H}`;
     for (const b of [mainTab, pieceTab]) { const on = b.dataset.k === cur; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
@@ -2250,7 +2318,7 @@ async function pixelEditor(it, r, opt = {}) {
   }
   function ants(g, path, col = '#fff') { g.save(); g.beginPath(); path(); g.lineWidth = 3; g.strokeStyle = '#000'; g.stroke(); g.lineWidth = 1.5; g.setLineDash([4, 4]); g.strokeStyle = col; g.stroke(); g.restore(); }
   // ---- selection / copy / paste ----
-  function isSel() { return tool === 'rect' || tool === 'lasso'; }
+  function isSel() { return tool === 'rect' || tool === 'lasso' || tool === 'wand' || tool === 'dot'; }
   const atC = (e) => { const rc = cv.getBoundingClientRect(); const x = Math.floor((isMir() ? rc.right - e.clientX : e.clientX - rc.left) / rc.width * W), y = Math.floor((e.clientY - rc.top) / rc.height * H); return [Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(H - 1, y))]; };
   function setSel(m) { sel = m && m.some((v) => v) ? m : null; selEdges = null; syncUi(); }
   function edges() { // outline of the selection in pixel units, rebuilt only when it changes
@@ -2410,6 +2478,17 @@ async function pixelEditor(it, r, opt = {}) {
     if (isSel()) {
       if (e.button === 2) { setSel(null); paint(); return; }
       if (e.button !== 0) return;
+      if (tool === 'wand') { // set 360 G1: every pixel of the clicked colour in this frame (a selection of spots, Shift adds)
+        const cd = compose().data, i0 = (p[1] * W + p[0]) * 4;
+        if (!cd[i0 + 3]) { if (!e.shiftKey) setSel(null); paint(); return; }
+        const m = e.shiftKey && sel ? sel.slice() : new Uint8Array(W * H);
+        for (let i = 0; i < W * H; i++) if (cd[i * 4 + 3] && cd[i * 4] === cd[i0] && cd[i * 4 + 1] === cd[i0 + 1] && cd[i * 4 + 2] === cd[i0 + 2]) m[i] = 1;
+        setSel(m); paint(); return;
+      }
+      if (tool === 'dot') { // set 360 G1: click = this pixel in / out; drag keeps doing the same
+        const m = sel ? sel.slice() : new Uint8Array(W * H), v = m[p[1] * W + p[0]] ? 0 : 1; m[p[1] * W + p[0]] = v;
+        dotD = { v }; setSel(m); cv.setPointerCapture(e.pointerId); paint(); return;
+      }
       if (sel && sel[p[1] * W + p[0]] && !e.shiftKey) { dupe(); fdrag = { p, x0: float.x, y0: float.y }; cv.setPointerCapture(e.pointerId); syncUi(); paint(); return; } // drag inside the selection = drag out a copy
       if (tool === 'rect') rectD = { a: p, b: p, add: e.shiftKey }; else lassoD = { pts: [p], add: e.shiftKey };
       cv.setPointerCapture(e.pointerId); paint(); return;
@@ -2427,12 +2506,13 @@ async function pixelEditor(it, r, opt = {}) {
     if (stroke && p) { line(stroke.last, p, stroke.c); stroke.last = p; }
     if (fdrag && float) { const q = atC(e); moveF(fdrag.x0 + q[0] - fdrag.p[0], fdrag.y0 + q[1] - fdrag.p[1]); }
     if (rectD) rectD.b = atC(e);
+    if (dotD && p && sel?.[p[1] * W + p[0]] !== dotD.v) { const m = sel ? sel.slice() : new Uint8Array(W * H); m[p[1] * W + p[0]] = dotD.v; setSel(m); }
     if (lassoD) { const q = atC(e), l = lassoD.pts[lassoD.pts.length - 1]; if (q[0] !== l[0] || q[1] !== l[1]) lassoD.pts.push(q); }
     paint();
   });
   const endStroke = () => {
     if (stroke) { stroke = null; palette(); syncUi(); }
-    fdrag = null;
+    fdrag = null; dotD = null;
     if (rectD) { const d = rectD; rectD = null; setSel(d.a[0] === d.b[0] && d.a[1] === d.b[1] && !d.add ? null : rectMask(d.a, d.b, d.add)); paint(); } // a click = deselect
     if (lassoD) { const d = lassoD; lassoD = null; setSel(d.pts.length > 2 ? lassoMask(d.pts, d.add) : d.add ? sel : null); paint(); }
   };
@@ -2780,7 +2860,7 @@ async function pixelEditor(it, r, opt = {}) {
           h('div', { class: 'row' }, undoB, redoB, posEl),
           h('div', { class: 'lbl' }, 'พื้นหลัง'), bgSeg, swapSw),
         h('div', { class: 'pxed-col' },
-          h('div', { class: 'lbl' }, 'ส่วนที่เลือก'), h('div', { class: 'row pxed-selrow' }, copyB, cutB, pasteB, delB, noneB), floatRow,
+          h('div', { class: 'lbl' }, 'ส่วนที่เลือก'), h('div', { class: 'row pxed-selrow' }, copyB, cutB, pasteB, delB, noneB), floatRow, pullBox,
           editSw, editBox, lyrBox)),
       dsBox), skBig);
   dlg.classList.add('pxed-dlg'); dlg.addEventListener('cancel', onCancel);
