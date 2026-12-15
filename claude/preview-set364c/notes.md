@@ -19,3 +19,10 @@ References: Aseprite (tools left, timeline under the canvas, colours + layers at
 - Cut-out mode (placeholders, values from r1/guess-hl1): paint tools dimmed, option bar = ดู / ระบายใส่ชิ้น / ตั้งจุดหมุน + หัวแปรง 1–3; right panel = ชิ้นส่วน list + เติมรู + เพิ่มเติม; timeline under the canvas = ▶ เล่น, value type, ไป-กลับ, parts × frames table, ตัวช่วยแกว่ง; zoom refits (×4 at 1600×900).
 - Critique notes for the owner: ① cut mode leaves the canvas at ×4 because the table takes ~300 px · ② the lone "ภาพจริง" tab only matters when a copied piece is open.
 - Checks: headless Chromium (default / steps on / cut mode), no page errors, `pxedSteps` = 0 after switching off.
+
+## Round r2 (16 Dec, set 364d) — owner A1 B1
+Rebuild: r1 steps, then `python -I r2-patch-fold.py <S>/asset-hub` → `python -I shoot_r2.py <outdir>`.
+- Cut-out mode: switch "ตาราง ชิ้น × เฟรม" at the right end of the player row (after ไป-กลับ / speed). Off = only the player row stays; the table + ตัวช่วยแกว่ง fold away (A1).
+- Closed the first time, then remembered in localStorage `pxedCutTab` (B1, same as `pxedSteps`).
+- Canvas refits on every switch: 1600×900 → table closed ×9 (was ×4) · open ×4 · paint mode ×10.
+- Checks (headless Chromium): first entry closed, open → stored '1', reload keeps it open, off → '0', no page errors. Shots R2-1-cut-closed / R2-2-cut-open.
