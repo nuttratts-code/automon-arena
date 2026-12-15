@@ -1938,7 +1938,7 @@ async function pixelEditor(it, r, opt = {}) {
   const stageEl = h('div', { class: 'pxed-stage' }, h('div', { class: 'pxed-cvwrap' }, cv, ov));
   const bgSeg = h('span', { class: 'seg' }, PXBG.map(([k, l, c]) => h('button', { 'data-k': k, onclick: () => { bgK = k; try { localStorage.setItem('pxedBg', k); } catch { /* storage off */ } syncUi(); paint(); } }, c ? [h('i', { class: 'pxed-dot', style: `--sw:${c}` }), l] : l)));
   const swapSw = h('button', { class: 'switch', role: 'switch', title: 'สำหรับเมาส์/ทัชแพดที่คลิกขวาไม่สะดวก', onclick: () => { swapBtn = !swapBtn; try { localStorage.setItem('pxedSwap2', swapBtn ? '1' : '0'); } catch { /* storage off */ } syncUi(); } }, h('span', { class: 'knob' }), 'สลับปุ่ม: คลิกขวา = ใส่สี');
-  const toolSeg = h('span', { class: 'seg' }, [['pen', 'ดินสอ'], ['fill', 'ถังเท'], ['rect', 'เลือก ▭'], ['lasso', 'เลือกวาดเอง'], ['wand', 'เลือกตามสี'], ['dot', 'เลือกทีละเม็ด']].map(([k, l]) => h('button', { 'data-k': k, onclick: () => setTool(k) }, l)));
+  const toolSeg = h('span', { class: 'seg' }, [['pen', 'ดินสอ'], ['fill', 'ถังเท'], ['rect', 'เลือก ▭'], ['lasso', 'เลือกวาดเอง'], ['wand', 'เลือกตามสี'], ['dot', 'เลือกทีละเม็ด'], ['move', 'ย้ายส่วน']].map(([k, l]) => h('button', { 'data-k': k, onclick: () => setTool(k) }, l)));
   const gridSw = h('button', { class: 'switch', role: 'switch', onclick: () => { grid = !grid; syncUi(); paint(); } }, h('span', { class: 'knob' }), 'เส้นตาราง');
   const greySw = h('button', { class: 'switch grey-sw' + (greyOn ? ' is-on' : ''), role: 'switch', 'aria-checked': String(greyOn), title: 'ดูภาพและช่องสีเป็นขาวดำ (ระบายยังใช้สีจริง)', onclick: toggleGrey }, h('span', { class: 'knob' }), 'ขาวดำ');
   const saveB = h('button', { class: 'primary', onclick: () => saveEdit() }, 'บันทึกและใช้เลย');
@@ -1948,6 +1948,13 @@ async function pixelEditor(it, r, opt = {}) {
   const placeB = h('button', { class: 'primary', title: 'Enter', onclick: () => commitFloat() }, 'วางลง'), dropB = h('button', { class: 'ghost', title: 'Esc', onclick: () => cancelFloat() }, 'ยกเลิก');
   const flipHB = h('button', { onclick: () => flipFloat(true) }, 'กลับซ้าย-ขวา'), flipVB = h('button', { onclick: () => flipFloat(false) }, 'กลับบน-ล่าง');
   const floatRow = h('div', { class: 'row pxed-float' }, placeB, dropB, flipHB, flipVB);
+  // set 364 (owner A1 B1 C1 D1): tool ย้ายส่วน — the selected part leaves its layer and becomes its own layer above / below it; the hole it
+  // leaves is filled with the piece's edge colours stretched along the move (switch, on by default; off = clear hole to paint by hand)
+  let mvBelow = false, mvTrail = true;
+  try { mvBelow = localStorage.getItem('pxedMvZ') === 'below'; mvTrail = localStorage.getItem('pxedMvTrail') !== '0'; } catch { /* storage off */ }
+  const mvZSeg = h('span', { class: 'seg' }, [['above', 'บนภาพหลัก'], ['below', 'ใต้ภาพหลัก']].map(([k, l]) => h('button', { 'data-k': k, title: 'ภาพหลัก = เลเยอร์ที่ยกชิ้นนี้ออกมา', onclick: () => { mvBelow = k === 'below'; try { localStorage.setItem('pxedMvZ', k); } catch { /* storage off */ } syncUi(); paint(); } }, l)));
+  const mvTrailSw = h('button', { class: 'switch', role: 'switch', title: 'ช่องที่ว่างลงเพราะย้าย เติมด้วยสีขอบของชิ้นยืดตามทางที่ขยับ · ปิด = ปล่อยช่องใสไว้ระบายเอง', onclick: () => { mvTrail = !mvTrail; try { localStorage.setItem('pxedMvTrail', mvTrail ? '1' : '0'); } catch { /* storage off */ } syncUi(); paint(); } }, h('span', { class: 'knob' }), 'ทิ้งสีตามทางที่ย้าย');
+  const moveRow = h('div', { class: 'row pxed-moverow' }, h('span', { class: 'small dim' }, 'ชิ้นที่ย้ายอยู่'), mvZSeg, mvTrailSw);
   const closeB = h('button', { onclick: () => close() }, 'ปิด');
   const mainTab = h('button', { 'data-k': 'main', onclick: () => switchTo('main') }, 'ภาพจริง'), pieceTab = h('button', { 'data-k': 'piece', onclick: () => switchTo('piece') }, 'ชิ้นที่ก๊อป');
   const tabSeg = h('span', { class: 'seg pxed-tabs', role: 'tablist' }, mainTab, pieceTab);
@@ -2078,7 +2085,8 @@ async function pixelEditor(it, r, opt = {}) {
   function setColour(c) { colour = c; syncUi(); spotBar(); }
   function setTool(k) { // owner set 248: changing tool places a floating piece and drops the selection (no marks left behind)
     if (k === tool) return;
-    commitFloat(); rectD = null; lassoD = null; tool = k; setSel(null); paint();
+    const keep = k === 'move' && cur === 'main' ? sel : null; // set 364: a selection made with any select tool carries into ย้ายส่วน
+    commitFloat(); rectD = null; lassoD = null; tool = k; setSel(keep); paint();
   }
   // 357b B1 C1 D1: the 40 most used colours, grouped by hue (one row each, grey last), dark → light inside a group
   const PAL_GRP = [['แดง', 345, 15], ['ส้ม-น้ำตาล', 15, 45], ['เหลือง', 45, 70], ['เขียว', 70, 170], ['ฟ้า-น้ำเงิน', 170, 260], ['ม่วง-ชมพู', 260, 345]];
@@ -2222,8 +2230,10 @@ async function pixelEditor(it, r, opt = {}) {
     zEl.textContent = `×${z}`; undoB.disabled = !undoS.length; redoB.disabled = !redoS.length; saveB.disabled = !mainDirty();
     const [pb, eb] = swapBtn ? ['คลิกขวา', 'คลิกซ้าย'] : ['คลิกซ้าย', 'คลิกขวา'];
     modeEl.textContent = picking ? 'โหมดดูดสี · ชี้เม็ดไหนก็ได้สีนั้นทันที · ปล่อย Space เพื่อกลับ'
-      : float ? 'ลากชิ้นที่วางไปตำแหน่งที่ต้องการ · ลูกศรขยับทีละ 1 เม็ด · Enter หรือคลิกข้างนอก = วางลง · Esc = ยกเลิก'
+      : float && !float.mv ? 'ลากชิ้นที่วางไปตำแหน่งที่ต้องการ · ลูกศรขยับทีละ 1 เม็ด · Enter หรือคลิกข้างนอก = วางลง · Esc = ยกเลิก'
       : tool === 'wand' ? 'คลิกเม็ดไหน = เลือกทุกเม็ดสีเดียวกันในเฟรมนี้ · Shift = เลือกเพิ่ม · คลิกที่ว่าง / Esc = ยกเลิก · แล้วกด "ดึงสี" ใต้ส่วนที่เลือก'
+      : float && float.mv ? 'ลากชิ้นไปตำแหน่งที่ต้องการ · ลูกศรขยับทีละ 1 เม็ด · เลือกบน/ใต้ภาพหลัก + ทิ้งสีตามทาง ใต้แถบเครื่องมือ · Enter หรือคลิกข้างนอก = วางลง (เป็นเลเยอร์ใหม่) · Esc = ยกเลิก'
+      : tool === 'move' ? 'ลากเป็นกรอบเพื่อเลือก (หรือเลือกด้วยเครื่องมือเลือกอื่นก่อน แล้วกดปุ่มนี้) · Shift = เลือกเพิ่ม · ลากในส่วนที่เลือก = ย้ายทั้งชิ้น (ที่เดิมไม่เหลือ) · Esc = ยกเลิกเลือก'
       : tool === 'dot' ? 'คลิกเม็ด = เลือก/เอาออกทีละเม็ด · ลากค้าง = ทำต่อเนื่อง · Esc = ยกเลิก · แล้วกด "ดึงสี" ใต้ส่วนที่เลือก'
       : isSel() ? `${tool === 'rect' ? 'ลากเป็นกรอบ' : 'ลากวาดเส้นรอบส่วนที่ต้องการ'}เพื่อเลือก · Shift = เลือกเพิ่ม · ลากในส่วนที่เลือก = ลากสำเนาออกมา (ภาพเดิมอยู่ที่เดิม) · Ctrl+C คัดลอก · Ctrl+X ตัด · Ctrl+V วาง · Delete ลบ · Esc ยกเลิกเลือก`
       : tool === 'fill' ? `${pb} = เทสีพื้นที่ติดกัน · ${eb} = ลบ · Space ค้าง = ชี้ดูดสี` : `${pb} = ใส่สี · ${eb} = ลบ · ลากค้างได้ · Space ค้าง = ชี้ดูดสี`;
@@ -2235,6 +2245,9 @@ async function pixelEditor(it, r, opt = {}) {
     for (const b of [copyB, cutB, delB, noneB]) b.disabled = !sel;
     pullBar();
     pasteB.disabled = !pxClip; floatRow.hidden = !float;
+    moveRow.hidden = !(float ? float.mv : tool === 'move' && cur === 'main');
+    mvZSeg.querySelectorAll('button').forEach((b) => { const on = (b.dataset.k === 'below') === mvBelow; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    mvTrailSw.classList.toggle('is-on', mvTrail); mvTrailSw.setAttribute('aria-checked', String(mvTrail));
     pieceTab.hidden = !docs.piece; if (docs.piece) pieceTab.textContent = cur === 'piece' ? `ชิ้นที่ก๊อป ${W}×${H}` : `ชิ้นที่ก๊อป ${docs.piece.W}×${docs.piece.H}`;
     for (const b of [mainTab, pieceTab]) { const on = b.dataset.k === cur; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
     pieceBar.hidden = cur !== 'piece'; sendB.disabled = !!float;
@@ -2257,7 +2270,7 @@ async function pixelEditor(it, r, opt = {}) {
     g.clearRect(0, 0, cv.width, cv.height);
     if (bigK >= 0) { sg.putImageData(frameImg(bigK), 0, 0); g.drawImage(src, 0, 0, W * z, H * z); return; }
     if (fr && onion && cur === 'main') { sg.putImageData(frameImg((fi - 1 + nFr) % nFr), 0, 0); g.globalAlpha = 0.3; g.drawImage(src, 0, 0, W * z, H * z); g.globalAlpha = 1; } // previous frame, faint
-    const base = compose();
+    const base = float && float.mv ? composeL(mvLayers(float)) : compose(); // set 364: a moving part is shown above / below its layer, trail included
     if (ghost && starCv && cur === 'main' && W === starCv.width && H === starCv.height) { g.globalAlpha = 0.3; g.drawImage(starCv, 0, 0, W * z, H * z); g.globalAlpha = 1; } // set 312: the ★ still, faint, behind the picture (never saved)
     sg.putImageData(base, 0, 0);
     g.drawImage(src, 0, 0, W * z, H * z);
@@ -2283,7 +2296,8 @@ async function pixelEditor(it, r, opt = {}) {
       const f = prop.per && prop.pts[prop.i];
       if (f) { const o = Math.max(3, z * 0.4); og.lineWidth = 3; og.strokeStyle = '#000'; og.strokeRect(f.x * z - o, f.y * z - o, z + o * 2, z + o * 2); og.lineWidth = 2; og.strokeStyle = '#ffd34d'; og.strokeRect(f.x * z - o, f.y * z - o, z + o * 2, z + o * 2); }
     }
-    if (float) { // the floating piece over the picture
+    if (float && float.mv) ants(g, () => g.rect(float.x * z + 0.5, float.y * z + 0.5, float.w * z - 1, float.h * z - 1), '#8cc8ff');
+    else if (float) { // the floating piece over the picture
       const t = document.createElement('canvas'); t.width = float.w; t.height = float.h; t.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(float.d), float.w, float.h), 0, 0);
       g.drawImage(t, float.x * z, float.y * z, float.w * z, float.h * z);
       ants(g, () => g.rect(float.x * z + 0.5, float.y * z + 0.5, float.w * z - 1, float.h * z - 1), '#8cc8ff');
@@ -2318,7 +2332,7 @@ async function pixelEditor(it, r, opt = {}) {
   }
   function ants(g, path, col = '#fff') { g.save(); g.beginPath(); path(); g.lineWidth = 3; g.strokeStyle = '#000'; g.stroke(); g.lineWidth = 1.5; g.setLineDash([4, 4]); g.strokeStyle = col; g.stroke(); g.restore(); }
   // ---- selection / copy / paste ----
-  function isSel() { return tool === 'rect' || tool === 'lasso' || tool === 'wand' || tool === 'dot'; }
+  function isSel() { return tool === 'rect' || tool === 'lasso' || tool === 'wand' || tool === 'dot' || tool === 'move'; }
   const atC = (e) => { const rc = cv.getBoundingClientRect(); const x = Math.floor((isMir() ? rc.right - e.clientX : e.clientX - rc.left) / rc.width * W), y = Math.floor((e.clientY - rc.top) / rc.height * H); return [Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(H - 1, y))]; };
   function setSel(m) { sel = m && m.some((v) => v) ? m : null; selEdges = null; syncUi(); }
   function edges() { // outline of the selection in pixel units, rebuilt only when it changes
@@ -2382,7 +2396,10 @@ async function pixelEditor(it, r, opt = {}) {
   function commitFloat() { // place the floating piece; its transparent pixels keep what is underneath (owner B1)
     if (!float) return;
     const f = float; float = null; fdrag = null;
-    if (layers && f.into != null) { act = f.into; data = layers[act].data; } // a lifted layer/selection goes back into its own layer (lift already saved the undo step)
+    if (f.mv) { // set 364: trail into the source layer, the piece = a new layer right above / below it (moveLift saved the undo step)
+      const s = f.mv.src; if (mvTrail) trailInto(layers[s].data.data, f);
+      const at = mvBelow ? s : s + 1; layers.splice(at, 0, { name: `ย้าย ${++lyrN}`, data: new ImageData(W, H), vis: true }); act = at; data = layers[at].data;
+    } else if (layers && f.into != null) { act = f.into; data = layers[act].data; } // a lifted layer/selection goes back into its own layer (lift already saved the undo step)
     else {
       snapshot();
       if (layers) { layers.splice(act + 1, 0, { name: `ชิ้น ${++lyrN}`, data: new ImageData(W, H), vis: true }); act++; data = layers[act].data; } // owner set 253: a placed piece = a new layer above the chosen one
@@ -2394,7 +2411,7 @@ async function pixelEditor(it, r, opt = {}) {
     }
     dirty = true; palette(); syncUi(); paint();
   }
-  function cancelFloat() { if (!float) return; const f = float; float = null; fdrag = null; if (f.restore) { data.data.set(f.restore); undoS.pop(); } syncUi(); paint(); } // a pasted piece never touched the picture; a lifted one is put back
+  function cancelFloat() { if (!float) return; const f = float; float = null; fdrag = null; if (f.mv) { act = f.mv.src; data = layers[act].data; } if (f.restore) { data.data.set(f.restore); undoS.pop(); } syncUi(); paint(); } // a pasted piece never touched the picture; a lifted one is put back
   function flipFloat(hz) {
     if (!float) return; const f = float, d = new Uint8ClampedArray(f.d.length);
     for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const sx = hz ? f.w - 1 - x : x, sy = hz ? y : f.h - 1 - y; d.set(f.d.subarray((sy * f.w + sx) * 4, (sy * f.w + sx) * 4 + 4), (y * f.w + x) * 4); }
@@ -2410,6 +2427,34 @@ async function pixelEditor(it, r, opt = {}) {
     for (let i = 0; i < W * H; i++) if (m[i]) data.data.fill(0, i * 4, i * 4 + 4);
     float = { ...g, into: act, restore: restoreD }; dirty = true; setSel(null); if (!isSel()) tool = 'rect';
     syncUi(); paint(); cv.focus(); return true;
+  }
+  // ---- set 364: ย้ายส่วน ----
+  function moveLift() { // the selected part of the chosen layer leaves a hole and floats; placed as its own layer (commitFloat)
+    if (float) return true;
+    if (!layers || cur !== 'main') { toast('ย้ายส่วนใช้ได้บนแท็บภาพจริง'); return false; }
+    const hole = new Uint8Array(W * H); let n = 0;
+    for (let i = 0; i < W * H; i++) if (sel[i] && data.data[i * 4 + 3]) { hole[i] = 1; n++; }
+    if (!n) { toast('ส่วนที่เลือกในเลเยอร์นี้ว่าง ไม่มีอะไรให้ย้าย'); return false; }
+    snapshot(); const restoreD = new Uint8ClampedArray(data.data), g = grab(sel);
+    for (let i = 0; i < W * H; i++) if (sel[i]) data.data.fill(0, i * 4, i * 4 + 4);
+    float = { ...g, restore: restoreD, mv: { src: act, ox: g.x, oy: g.y, hole } }; dirty = true; setSel(null);
+    return true;
+  }
+  function trailInto(d, f) { // B1: every step between the old and the new spot stamps the piece; only the hole (old coloured spots) takes it, later steps win
+    const dx = f.x - f.mv.ox, dy = f.y - f.mv.oy, steps = [];
+    walk([0, 0], [dx, dy], (x, y) => steps.push([x, y])); steps.pop(); // the last step is the piece itself
+    for (const [sx, sy] of steps) for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
+      const o = (y * f.w + x) * 4, tx = f.mv.ox + sx + x, ty = f.mv.oy + sy + y;
+      if (!f.d[o + 3] || tx < 0 || ty < 0 || tx >= W || ty >= H || !f.mv.hole[ty * W + tx]) continue;
+      d.set(f.d.subarray(o, o + 4), (ty * W + tx) * 4);
+    }
+  }
+  function mvLayers(f) { // what the picture would look like if the moving part were placed now
+    const s = f.mv.src, L = layers.slice(), pd = new ImageData(W, H);
+    if (mvTrail) { const sd = cloneI(layers[s].data); trailInto(sd.data, f); L[s] = { ...layers[s], data: sd }; }
+    for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const o = (y * f.w + x) * 4, tx = f.x + x, ty = f.y + y; if (f.d[o + 3] && tx >= 0 && ty >= 0 && tx < W && ty < H) pd.data.set(f.d.subarray(o, o + 4), (ty * W + tx) * 4); }
+    L.splice(mvBelow ? s : s + 1, 0, { name: '', data: pd, vis: true });
+    return L;
   }
   function rotF(deg) { // turn the floating piece around its middle; every angle is drawn from the look when turning started
     if (!float && !lift()) return;
@@ -2489,8 +2534,9 @@ async function pixelEditor(it, r, opt = {}) {
         const m = sel ? sel.slice() : new Uint8Array(W * H), v = m[p[1] * W + p[0]] ? 0 : 1; m[p[1] * W + p[0]] = v;
         dotD = { v }; setSel(m); cv.setPointerCapture(e.pointerId); paint(); return;
       }
+      if (tool === 'move' && sel && sel[p[1] * W + p[0]] && !e.shiftKey) { if (moveLift()) { fdrag = { p, x0: float.x, y0: float.y }; cv.setPointerCapture(e.pointerId); } syncUi(); paint(); return; } // set 364: drag inside = move the whole part
       if (sel && sel[p[1] * W + p[0]] && !e.shiftKey) { dupe(); fdrag = { p, x0: float.x, y0: float.y }; cv.setPointerCapture(e.pointerId); syncUi(); paint(); return; } // drag inside the selection = drag out a copy
-      if (tool === 'rect') rectD = { a: p, b: p, add: e.shiftKey }; else lassoD = { pts: [p], add: e.shiftKey };
+      if (tool === 'rect' || tool === 'move') rectD = { a: p, b: p, add: e.shiftKey }; else lassoD = { pts: [p], add: e.shiftKey };
       cv.setPointerCapture(e.pointerId); paint(); return;
     }
     if (e.button !== 0 && e.button !== 2) return;
@@ -2852,7 +2898,7 @@ async function pixelEditor(it, r, opt = {}) {
       h('div', { class: 'pxed-main' }, frBar, tabSeg, h('div', { class: 'pxed-stagerow' }, stageEl, skBox)),
       h('div', { class: 'pxed-side' }, // wide screens: 2 columns side by side (paint | pieces); narrower: one column, painting first
         h('div', { class: 'pxed-col' }, playBox, pieceBar, modeEl,
-          h('div', { class: 'lbl' }, 'เครื่องมือ'), toolSeg,
+          h('div', { class: 'lbl' }, 'เครื่องมือ'), toolSeg, moveRow,
           h('div', { class: 'lbl' }, 'สีที่ใช้'), h('div', { class: 'row nowrap' }, curSw, curTxt, colIn),
           h('div', { class: 'row nowrap' }, h('span', { class: 'lbl' }, 'สีที่เพิ่มเอง'), h('span', { class: 'sp' }), addBtn), addBox, myPal,
           h('div', { class: 'lbl' }, 'สีในภาพ'), pal, spotBox,
