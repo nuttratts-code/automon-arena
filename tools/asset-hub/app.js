@@ -2108,7 +2108,7 @@ async function pixelEditor(it, r, opt = {}) {
   const spotInfo = h('div', { class: 'small dim pxed-repinfo' });
   const repOne = h('button', { class: 'primary', onclick: () => replaceSpot(false) }, 'แทนที่'), repAll = h('button', { onclick: () => replaceSpot(true) }, 'แทนที่ทุกเฟรม');
   const spotBox = h('div', { class: 'pxed-rep', hidden: true, role: 'group', 'aria-label': 'แทนที่สี' },
-    h('div', { class: 'row nowrap' }, h('b', {}, 'แทนที่สี'), spotFrom, h('span', { 'aria-hidden': 'true' }, '→'), spotTo, spotIn, h('span', { class: 'sp' }), h('button', { class: 'ghost', title: 'ปิดไฮไลต์ (Esc)', onclick: () => spotOff() }, 'ปิด')),
+    h('div', { class: 'row nowrap' }, h('span', { class: 'lbl' }, 'แทนที่สี'), spotFrom, h('span', { 'aria-hidden': 'true' }, '→'), spotTo, spotIn, h('span', { class: 'sp' }), h('button', { class: 'ghost', title: 'ปิดไฮไลต์ (Esc)', onclick: () => spotOff() }, 'ปิด')),
     spotInfo, h('div', { class: 'row' }, repOne, repAll));
   function spotBar() {
     spotBox.hidden = !spot; if (!spot) return;
