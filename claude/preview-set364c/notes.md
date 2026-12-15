@@ -1,0 +1,21 @@
+# Set 364c sample loop — pixel editor layout redo (hub)
+
+Sample = a COPY of tools/asset-hub served on a COPY of the hub data (never the owner's hub on 5177).
+Rebuild: `cp -r <hub364>/tools/asset-hub <S>/asset-hub` → `python -I r1-patch-layout.py <S>/asset-hub` → server from the copy with `HUB_PORT=5190 HUB_ROOT=<test root>` (README "Testing on a test copy"; GAME_JSON is read from `<S>/../godot/data`, copy game.json + labels.json there) → `python -I shoot_r1.py <outdir>`.
+
+## Owner picks
+- 364b: A2 cut-out sample before the layout · B1 redo the PIXEL EDITOR only (fewer menus, orderly, easy) · C1 "ทำตามขั้น" hide/show button, hidden by default, remembered.
+- 364c (16 Dec): A1 cut-out r1 OK → layout sample · B1 sample = real hub code copy · C1 cut-out = a mode inside the editor, button next to ย้ายส่วน, same canvas.
+
+## Round r1 (16 Dec) — critique ✓ (self) · Godot tells n/a (hub tool page)
+References: Aseprite (tools left, timeline under the canvas, colours + layers at the side) · Pixaki (one tool rail, context bar for the tool in use).
+- Header: title (old note moved into its tooltip) · ย้อน / ทำซ้ำ · "แผงข้าง" switches ภาพร่างเส้น + ทำตามขั้น · บันทึก · ปิด.
+- Left rail: the 7 tools in one column (same order), line, "ตัดชิ้น · ขยับ" (dashed yellow; pressed → "← กลับไปวาด").
+- Above the canvas: one option bar = hint text + ส่วนที่เลือก buttons (+ move / float rows when they apply).
+- Under the canvas: view bar = ซูม · เส้นตาราง · ขาวดำ · พื้นหลัง · สลับปุ่ม.
+- Right: current colour → สีในภาพ → สีที่เพิ่มเอง → เลเยอร์ → เมนูแก้ไข (no scrolling at 1600×900; the old tools column ran to y 1030).
+- ทำตามขั้น: 4th column, hidden by default, switch remembered in localStorage `pxedSteps`; ภาพ ★ จางๆ stays inside it; the sketch switch moved to the header.
+- Sketch box: same place as set 313 (beside the picture), untouched.
+- Cut-out mode (placeholders, values from r1/guess-hl1): paint tools dimmed, option bar = ดู / ระบายใส่ชิ้น / ตั้งจุดหมุน + หัวแปรง 1–3; right panel = ชิ้นส่วน list + เติมรู + เพิ่มเติม; timeline under the canvas = ▶ เล่น, value type, ไป-กลับ, parts × frames table, ตัวช่วยแกว่ง; zoom refits (×4 at 1600×900).
+- Critique notes for the owner: ① cut mode leaves the canvas at ×4 because the table takes ~300 px · ② the lone "ภาพจริง" tab only matters when a copied piece is open.
+- Checks: headless Chromium (default / steps on / cut mode), no page errors, `pxedSteps` = 0 after switching off.
