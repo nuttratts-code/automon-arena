@@ -62,3 +62,10 @@ Rebuild: r4b steps, then `python -I r5-patch-real.py <S>/tools/asset-hub <home>/
 - Checks (headless Chromium, shoot_r5.py): 19/19 — play changes the picture, stop holds, rows follow the list after a drag, C1 values, หมุน tab, header → frame 8, typed value moves the head, swing helper, paint 54→72 px, pivot, reload keeps order + pivot, leaving cut mode, no page errors. Shots R5-1…R5-5.
 - Seen in the shots: 36–38 filled holes on frames 5–8 (the 1 px seam where body rises above the still legs) — same as 364b.
 - Owner: r5 OK (16 Dec).
+
+## Round r6 (16 Dec, set 364f) — owner A1 B1 C1 D1: ✕ delete part + cut-mode undo / redo
+Rebuild: r5 steps, then `python -I r6-patch-undo.py <S>/tools/asset-hub` → (same server, port 5191) → `python -I shoot_r6.py <outdir>`.
+- B1: ✕ at the end of every parts-list row except ตัว (an empty gap keeps the px column straight); hover = red. C1: the part's pixels go back to ตัว, its table row goes, a chosen part that is deleted hands the choice to ตัว.
+- D1: cut mode keeps its own history (in memory, max 200 steps, starts fresh when the editor opens): paint stroke (one stroke = one step) · pivot · typed table value · row-order drag · add / ✕ part · เติมรู switch · ไป-กลับ · ตัวช่วยแกว่ง · ค่าเริ่มตามโน้ต · กลับไปค่าที่เดา. Not in it (view only): โชว์จุดที่เติม, value tab, which part is chosen by itself.
+- While cut mode is on, the header ย้อน / ทำซ้ำ and Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) work on the cut history and grey out at its ends; ← กลับไปวาด = they work on the drawing again. Ctrl+Z inside a table box is the box's own text undo (same as the editor).
+- Checks (headless Chromium, shoot_r6.py): 20/20 — ✕ rows, delete → px to ตัว + table row gone, header ย้อน / Ctrl+Y / Ctrl+Z, typed value undo/redo, paint stroke 304→313→304, pivot undo, drag undo, delete chosen → ตัว, paint-mode header = drawing history, cut history kept after leaving, no page errors. Shots R6-1…R6-3.
