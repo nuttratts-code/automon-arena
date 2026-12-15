@@ -1861,6 +1861,8 @@ async function pixelEditor(it, r, opt = {}) {
   let sel = null, selEdges = null, rectD = null, lassoD = null, float = null, fdrag = null;
   // set 312 ทำตามขั้น: open program proposal (blinking on the stage)
   let prop = null, propOn = true, propT = 0;
+  // set 357 (owner A1 B1 C1 D1 + 357 B1 C1 D1 E1): spotlight = the clicked colour of สีในภาพ blinks with hot pink, the rest dimmed; replace bar swaps it
+  let spot = null, spotOn = true, spotT = 0;
   // owner set 248 round 5 (A1 + B1): every copy opens a 2nd tab with just the copied piece; edit it there, then it floats onto the real picture
   const docs = { main: {}, piece: null }; let cur = 'main';
   // owner set 253 (B: keep layers until saved · C1): every placed piece becomes its own layer on the real picture; tools edit the chosen layer;
@@ -1891,7 +1893,7 @@ async function pixelEditor(it, r, opt = {}) {
   function myPalette() {
     const list = Array.isArray(it.palette) ? it.palette : [];
     myPal.replaceChildren(...list.map((v) => h('button', { class: 'pxed-sw', title: v + ' · คลิกขวา = ลบออกจากแถว', 'aria-label': 'สีที่เพิ่ม ' + v, style: `--sw:${v}`,
-      onclick: () => setColour(hexRGBA(v)), oncontextmenu: (e) => { e.preventDefault(); it.palette = list.filter((x) => x !== v); if (!it.palette.length) delete it.palette; saveSoon(); myPalette(); } })));
+      onclick: () => setColour(hexRGBA(v)), oncontextmenu: (e) => { e.preventDefault(); if (spot) { setColour(hexRGBA(v)); return; } it.palette = list.filter((x) => x !== v); if (!it.palette.length) delete it.palette; saveSoon(); myPalette(); } })));
     if (!list.length) myPal.append(h('span', { class: 'small faint pxed-mypal-empty' }, 'ยังไม่มี · กด + เพิ่มสี'));
   }
   const addCol = h('input', { type: 'color', 'aria-label': 'สีที่จะเพิ่ม', oninput: (e) => { addTxt.value = e.target.value; } });
@@ -2054,7 +2056,7 @@ async function pixelEditor(it, r, opt = {}) {
     palette(); syncUi(); paint(); stageEl.scrollTo(0, 0); cv.focus();
   }
   function sendPiece() { if (cur !== 'piece') return; commitFloat(); switchTo('main'); paste(); }
-  function setColour(c) { colour = c; syncUi(); }
+  function setColour(c) { colour = c; syncUi(); spotBar(); }
   function setTool(k) { // owner set 248: changing tool places a floating piece and drops the selection (no marks left behind)
     if (k === tool) return;
     commitFloat(); rectD = null; lassoD = null; tool = k; setSel(null); paint();
@@ -2064,8 +2066,58 @@ async function pixelEditor(it, r, opt = {}) {
     const pd = (cur === 'main' ? composeL(layers, false) : composeL(docs.main.layers, false)).data; // the real picture's colours, also on the piece tab
     for (let i = 0; i < pd.length; i += 4) { if (pd[i + 3] < 128) continue; const k = (pd[i] << 16) | (pd[i + 1] << 8) | pd[i + 2]; n.set(k, (n.get(k) || 0) + 1); }
     const top = [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k]) => [(k >> 16) & 255, (k >> 8) & 255, k & 255, 255]);
-    pal.replaceChildren(...top.map((c) => h('button', { class: 'pxed-sw', title: hex(c), 'aria-label': 'สี ' + hex(c), style: `--sw:${hex(c)}`, onclick: () => setColour(c) })));
+    pal.replaceChildren(...top.map((c) => { const on = !!spot && sameRGB(spot, c);
+      return h('button', { class: 'pxed-sw' + (on ? ' spot' : ''), title: hex(c) + (on ? ' · กำลังไฮไลต์ · คลิกอีกครั้งหรือ Esc = ปิด' : ' · คลิก = ไฮไลต์สีนี้ในภาพ'), 'aria-label': 'สี ' + hex(c), 'aria-pressed': String(on), style: `--sw:${hex(c)}`,
+        onclick: () => spotClick(c), oncontextmenu: (e) => { if (!spot) return; e.preventDefault(); setColour(c); } }); }));
     if (!pd.some((v, i) => i % 4 === 3 && v > 0)) pal.append(h('span', { class: 'small faint' }, 'ภาพว่าง'));
+    spotBar();
+  }
+  // ---- set 357: colour spotlight + replace colour (exact RGB match on every pixel that is not fully clear, every layer - owner C1) ----
+  const sameRGB = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+  const spotFlash = (c) => (Math.abs(c[0] - 255) + Math.abs(c[1] - 45) + Math.abs(c[2] - 149) < 150 ? [0, 229, 255] : [255, 45, 149]); // hot pink; cyan when the colour itself is pinkish
+  function spotClick(c) { setColour(c); if (spot && sameRGB(spot, c)) spotOff(); else { spot = c.slice(0, 3); spotOn = true; clearTimeout(spotT); spotT = setTimeout(spotBlink, 400); palette(); paint(); } }
+  function spotOff() { if (!spot) return; spot = null; clearTimeout(spotT); palette(); paint(); }
+  function spotBlink() { clearTimeout(spotT); if (!spot) return; spotOn = !spotOn; paint(); spotT = setTimeout(spotBlink, 400); }
+  function spotCount(d) { let n = 0; const v = d.data; for (let i = 0; i < v.length; i += 4) if (v[i + 3] && v[i] === spot[0] && v[i + 1] === spot[1] && v[i + 2] === spot[2]) n++; return n; }
+  function recolour(Ls, a, b) { let n = 0; for (const l of Ls) { const v = l.data.data; for (let i = 0; i < v.length; i += 4) if (v[i + 3] && v[i] === a[0] && v[i + 1] === a[1] && v[i + 2] === a[2]) { v[i] = b[0]; v[i + 1] = b[1]; v[i + 2] = b[2]; n++; } } return n; }
+  function replaceSpot(all) { // all = every frame (owner C1 2 buttons); one undo step for every frame (357 D1: undo/redo entries share .grp)
+    if (!spot || sameRGB(spot, colour)) return;
+    if (cur !== 'main') switchTo('main');
+    commitFloat(); const a = spot, b = colour.slice(0, 3), grp = {}; let n = 0, nf = 0;
+    const now = cap(); now.grp = grp; const m0 = recolour(layers || [{ data }], a, b); if (m0) { dirty = true; n += m0; nf++; }
+    if (all && fr) for (let k = 0; k < nFr; k++) {
+      if (k === fi) continue;
+      if (!fdocs[k]) { const d0 = cloneI(origFrame(k)); fdocs[k] = { W, H, data: d0, layers: [{ name: 'ภาพหลัก', data: d0, vis: true }], act: 0, undoS: [], redoS: [], dirty: false, z }; }
+      const d = fdocs[k], st = { L: d.layers.map((l) => ({ ...l, data: cloneI(l.data) })), act: d.act, grp };
+      const m = recolour(d.layers, a, b); if (!m) continue;
+      d.undoS.push(st); if (d.undoS.length > 100) d.undoS.shift(); d.redoS.length = 0; d.data = d.layers[d.act].data; d.dirty = true; n += m; nf++;
+    }
+    if (n) { rot = null; undoS.push(now); if (undoS.length > 100) undoS.shift(); redoS.length = 0; } // the frame you are on always holds the step, so one undo here brings every frame back
+    if (!n) { toast(`ไม่มีสี ${hex(a)} ใน${all && fr ? 'ทุกเฟรม' : fr ? 'เฟรมนี้' : 'ภาพ'}แล้ว`); return; }
+    toast(`แทนที่ ${hex(a)} → ${hex(b)} แล้ว ${n} เม็ด${fr ? ` ใน ${nf} เฟรม` : ''} · กดย้อนได้`);
+    if (all || !fr) spot = null; // only-this-frame keeps the spotlight so the next frame can be done too
+    palette(); syncUi(); paint();
+  }
+  function grpStep(st, from, to) { // the other frames of a replace-all step follow the frame where undo / redo was pressed (357 D1)
+    if (!st || !st.grp || !fdocs) return;
+    fdocs.forEach((d) => { if (!d || d === docs.main || d.undoS === undoS) return; const s = d[from], top = s[s.length - 1]; if (!top || top.grp !== st.grp) return;
+      s.pop(); d[to].push({ L: d.layers.map((l) => ({ ...l, data: cloneI(l.data) })), act: d.act, grp: st.grp }); d.layers = top.L; d.act = top.act; d.data = d.layers[d.act].data; d.dirty = true; });
+  }
+  const spotFrom = h('span', { class: 'pxed-sw pxed-repsw', 'aria-hidden': 'true' }), spotTo = h('span', { class: 'pxed-sw pxed-repsw', 'aria-hidden': 'true' });
+  const spotIn = h('input', { type: 'color', 'aria-label': 'สีใหม่ที่จะใส่แทน', oninput: (e) => { const v = e.target.value; setColour([parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16), 255]); } });
+  const spotInfo = h('div', { class: 'small dim pxed-repinfo' });
+  const repOne = h('button', { class: 'primary', onclick: () => replaceSpot(false) }, 'แทนที่'), repAll = h('button', { onclick: () => replaceSpot(true) }, 'แทนที่ทุกเฟรม');
+  const spotBox = h('div', { class: 'pxed-rep', hidden: true, role: 'group', 'aria-label': 'แทนที่สี' },
+    h('div', { class: 'row nowrap' }, h('b', {}, 'แทนที่สี'), spotFrom, h('span', { 'aria-hidden': 'true' }, '→'), spotTo, spotIn, h('span', { class: 'sp' }), h('button', { class: 'ghost', title: 'ปิดไฮไลต์ (Esc)', onclick: () => spotOff() }, 'ปิด')),
+    spotInfo, h('div', { class: 'row' }, repOne, repAll));
+  function spotBar() {
+    spotBox.hidden = !spot; if (!spot) return;
+    const same = sameRGB(spot, colour), n = spotCount(cur === 'main' ? compose() : composeL(docs.main.layers));
+    spotFrom.style.setProperty('--sw', hex(spot)); spotTo.style.setProperty('--sw', hex(colour)); spotIn.value = hex(colour);
+    spotFrom.title = hex(spot); spotTo.title = hex(colour);
+    spotInfo.textContent = (same ? 'เลือกสีใหม่: คลิกขวาที่สีในแถวไหนก็ได้ หรือช่องเลือกสีข้างบน · ' : `${hex(spot)} → ${hex(colour)} · `) + `${n} เม็ด${fr ? 'ในเฟรมนี้' : ''}`;
+    repOne.textContent = fr ? 'แทนที่เฉพาะเฟรมนี้' : 'แทนที่'; repAll.hidden = !fr;
+    repOne.disabled = repAll.disabled = same;
   }
   function syncUi() {
     curSw.style.setProperty('--sw', hex(colour)); curTxt.textContent = hex(colour); colIn.value = hex(colour);
@@ -2108,7 +2160,12 @@ async function pixelEditor(it, r, opt = {}) {
     if (fr && onion && cur === 'main') { sg.putImageData(frameImg((fi - 1 + nFr) % nFr), 0, 0); g.globalAlpha = 0.3; g.drawImage(src, 0, 0, W * z, H * z); g.globalAlpha = 1; } // previous frame, faint
     const base = compose();
     if (ghost && starCv && cur === 'main' && W === starCv.width && H === starCv.height) { g.globalAlpha = 0.3; g.drawImage(starCv, 0, 0, W * z, H * z); g.globalAlpha = 1; } // set 312: the ★ still, faint, behind the picture (never saved)
-    sg.putImageData(base, 0, 0); g.drawImage(src, 0, 0, W * z, H * z);
+    if (spot && cur === 'main') { // set 357: spotlight colour blinks with hot pink, every other pixel at half strength
+      const o = new ImageData(new Uint8ClampedArray(base.data), W, H), v = o.data, f = spotFlash(spot);
+      for (let i = 0; i < v.length; i += 4) { if (!v[i + 3]) continue; if (v[i] === spot[0] && v[i + 1] === spot[1] && v[i + 2] === spot[2]) { if (spotOn) { v[i] = f[0]; v[i + 1] = f[1]; v[i + 2] = f[2]; v[i + 3] = 255; } } else v[i + 3] = v[i + 3] >> 1; }
+      sg.putImageData(o, 0, 0);
+    } else sg.putImageData(base, 0, 0);
+    g.drawImage(src, 0, 0, W * z, H * z);
     if (grid && z >= 4) {
       g.strokeStyle = bgK === 'white' || bgK === 'green' ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.14)'; g.lineWidth = 1; g.beginPath();
       for (let x = 1; x < W; x++) { g.moveTo(x * z + 0.5, 0); g.lineTo(x * z + 0.5, H * z); }
@@ -2294,8 +2351,8 @@ async function pixelEditor(it, r, opt = {}) {
   function cap() { return layers ? { L: layers.map((l) => ({ ...l, data: cloneI(l.data) })), act } : cloneI(data); }
   function restore(st) { if (st.L) { layers = st.L; act = st.act; data = layers[act].data; } else setData(st); }
   function snapshot() { rot = null; undoS.push(cap()); if (undoS.length > 100) undoS.shift(); redoS.length = 0; }
-  function undo() { if (float) { cancelFloat(); return; } if (!undoS.length) return; redoS.push(cap()); restore(undoS.pop()); if (cur === 'piece') rotReset(); dirty = true; palette(); syncUi(); paint(); }
-  function redo() { if (float) commitFloat(); if (!redoS.length) return; undoS.push(cap()); restore(redoS.pop()); if (cur === 'piece') rotReset(); dirty = true; palette(); syncUi(); paint(); }
+  function undo() { if (float) { cancelFloat(); return; } if (!undoS.length) return; const st = undoS.pop(), c = cap(); if (st.grp) c.grp = st.grp; redoS.push(c); restore(st); grpStep(st, 'undoS', 'redoS'); if (cur === 'piece') rotReset(); dirty = true; palette(); syncUi(); paint(); }
+  function redo() { if (float) commitFloat(); if (!redoS.length) return; const st = redoS.pop(), c = cap(); if (st.grp) c.grp = st.grp; undoS.push(c); restore(st); grpStep(st, 'redoS', 'undoS'); if (cur === 'piece') rotReset(); dirty = true; palette(); syncUi(); paint(); }
   function pick(p, quiet) { const v = compose().data, i = px(...p); if (v[i + 3] === 0) { if (!quiet) toast('เม็ดนี้โปร่งใส ไม่มีสีให้ดูด'); return; } setColour([v[i], v[i + 1], v[i + 2], 255]); } // what you see (all visible layers)
   cv.addEventListener('contextmenu', (e) => {
     e.preventDefault();
@@ -2371,9 +2428,9 @@ async function pixelEditor(it, r, opt = {}) {
   const offPick = () => { if (picking) { picking = false; syncUi(); paint(); } };
   document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKey); window.addEventListener('blur', offPick);
   const dlg = $('dlg');
-  function cleanup() { if (skErrT) skRuns.ack.add(skErrT); if (isChar) skRuns.editor = false; clearTimeout(propT); prop = null; clearTimeout(skT); clearTimeout(playT); playT = -1; clearTimeout(bigT); bigK = -1; document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', offPick); dlg.classList.remove('pxed-dlg'); dlg.removeEventListener('cancel', onCancel); }
+  function cleanup() { if (skErrT) skRuns.ack.add(skErrT); if (isChar) skRuns.editor = false; clearTimeout(propT); prop = null; clearTimeout(spotT); spot = null; clearTimeout(skT); clearTimeout(playT); playT = -1; clearTimeout(bigT); bigK = -1; document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', offPick); dlg.classList.remove('pxed-dlg'); dlg.removeEventListener('cancel', onCancel); }
   function close(force) { if (!force && mainDirty() && !confirm('ยังไม่ได้บันทึก ปิดแล้วงานที่แก้จะหาย ปิดเลยไหม')) return; cleanup(); dlg.close(); }
-  function onCancel(e) { e.preventDefault(); if (!skBig.hidden) { skBig.hidden = true; return; } if (prop) { propCancel(); return; } if (bigK >= 0) { bigStop(); return; } if (float) { cancelFloat(); return; } if (sel) { setSel(null); paint(); return; } if (cur === 'piece') { switchTo('main'); return; } close(); } // Esc: drop the floating piece, then the selection, then leave the piece tab, then close (asks when there are changes)
+  function onCancel(e) { e.preventDefault(); if (!skBig.hidden) { skBig.hidden = true; return; } if (prop) { propCancel(); return; } if (spot) { spotOff(); return; } if (bigK >= 0) { bigStop(); return; } if (float) { cancelFloat(); return; } if (sel) { setSel(null); paint(); return; } if (cur === 'piece') { switchTo('main'); return; } close(); } // Esc: drop the floating piece, then the selection, then leave the piece tab, then close (asks when there are changes)
   async function saveEdit() {
     saveB.disabled = true;
     switchTo('main'); // the piece tab is never saved by itself
@@ -2685,7 +2742,7 @@ async function pixelEditor(it, r, opt = {}) {
           h('div', { class: 'lbl' }, 'เครื่องมือ'), toolSeg,
           h('div', { class: 'lbl' }, 'สีที่ใช้'), h('div', { class: 'row nowrap' }, curSw, curTxt, colIn),
           h('div', { class: 'row nowrap' }, h('span', { class: 'lbl' }, 'สีที่เพิ่มเอง'), h('span', { class: 'sp' }), addBtn), addBox, myPal,
-          h('div', { class: 'lbl' }, 'สีในภาพ'), pal,
+          h('div', { class: 'lbl' }, 'สีในภาพ'), pal, spotBox,
           h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'ซูม'), zEl, zoomBtns, gridSw, greySw),
           h('div', { class: 'row' }, undoB, redoB, posEl),
           h('div', { class: 'lbl' }, 'พื้นหลัง'), bgSeg, swapSw),
@@ -2694,7 +2751,7 @@ async function pixelEditor(it, r, opt = {}) {
           editSw, editBox, lyrBox)),
       dsBox), skBig);
   dlg.classList.add('pxed-dlg'); dlg.addEventListener('cancel', onCancel);
-  palette(); myPalette(); { const f = pal.querySelector('.pxed-sw'); if (f) f.click(); } syncUi(); paint();
+  palette(); myPalette(); { const f = pal.querySelector('.pxed-sw'); if (f) setColour(hexRGBA(f.title.slice(0, 7))); } // set 357: a click would turn the spotlight on syncUi(); paint();
   dsDraw(); dsStar(); skDraw(); if (isChar) { skRuns.editor = true; setTimeout(skPoll, 0); } // after showModal (skPoll stops when the dialog is closed)
   dlg.showModal(); cv.focus(); if (fr) tick();
   requestAnimationFrame(() => { // set 315 (owner A1): fit the zoom to the REAL picture box now it is laid out (fitZ above is only a guess from the window size)
