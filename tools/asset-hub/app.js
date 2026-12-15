@@ -625,7 +625,6 @@ function renderItem(m, it) {
   }
   if (ui.step === 'shadow') return renderShadow(m, it);
   renderSlot(m, it, ui.step);
-  if (isChar && ui.step === 'still') m.append(h('h3', { class: 'sect' }, 'คอนเซป + ท่ายืน'), briefBox(it)); // owner set 262: briefs below the pictures
 }
 const moveTh = (mv) => ({ idle: 'หายใจ', attack: 'โจมตี', hit: 'โดนตี', die: 'ล้ม' }[mv] || mv);
 
@@ -717,6 +716,8 @@ function renderSlot(m, it, slot) {
     if (pics && it.kind === 'character') left.append(iconBox(it));
     if (showOld && pics && sel.slot === 'still') left.append(stillChecks(it, sel));
   } else left.append(h('p', { class: 'dim' }, emptyText(slot)));
+  // owner set 356b C1: briefs right under the icon box in the left column (set 262 had them below the long rounds list), idle first
+  if (pics && it.kind === 'character') left.append(h('h3', { class: 'sect' }, 'ท่ายืน + คอนเซป'), briefBox(it));
   // drop zone + rounds
   const right = h('div', {});
   right.append(dropZone(it, slot));
@@ -765,9 +766,9 @@ function charInfo(it) {
 // owner set 258: Thai briefs the owner reviews (concept + 8-frame idle). Claude drafts, the owner edits and ticks;
 // Claude generates only from a ticked brief (translates to English itself). Editing a ticked brief clears the tick (C1).
 // it.brief = { concept: {th, ok, okT, by, t}, idle: {...}, used: [{kind, en, round, t}] } — used = English prompts that worked.
-const BRIEFS = [
-  ['concept', 'คอนเซปตัวละคร', 'เช่น สัตว์อะไร นิสัย จุดเด่นของเผ่า สีหลัก ท่ายืน', 'ใช้ทำภาพนิ่ง'],
+const BRIEFS = [ // owner set 356b C1: idle box first
   ['idle', 'ท่ายืน 8 เฟรม (PixelLab)', 'เช่น หายใจเบาๆ อกยุบ-ยก ปากปิด ขาไม่ขยับ', 'ภาพแรกและภาพสุดท้าย = ภาพนิ่ง ★ · เติมขอบใสก่อนเจนเสมอ · ทิศหันตามภาพนิ่ง'],
+  ['concept', 'คอนเซปตัวละคร', 'เช่น สัตว์อะไร นิสัย จุดเด่นของเผ่า สีหลัก ท่ายืน', 'ใช้ทำภาพนิ่ง'],
 ];
 function briefBox(it) {
   it.brief ||= {};

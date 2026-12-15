@@ -396,7 +396,7 @@ h3.rgroup { margin: 16px 0 6px; font-size: 15px; display: flex; align-items: bas
 .pxed-col + .pxed-col { border-top: 1px solid var(--line); padding-top: 10px; }
 .gap-tools { gap: 6px; flex-wrap: wrap; }
 /* owner set 258: concept + idle briefs (Thai, owner ticks before Claude generates) */
-.briefs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.briefs { display: grid; grid-template-columns: 1fr; /* set 356b: stacked in the left column */ gap: 10px; margin-bottom: 12px; }
 .brief { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 10px; background: var(--panel); }
 .brief.is-ok { border-left-color: var(--ok); }
 .brief textarea { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.5; }
