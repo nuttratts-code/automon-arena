@@ -48,3 +48,16 @@ Rebuild: r4 steps, then `python -I r4b-patch-drag.py <S>/asset-hub` → `python 
 - Pitfall: setPointerCapture on the grip got no pointermove in headless Chromium → listeners on window instead.
 - Sample only: the table rows do not follow the new list order yet.
 - Checks: drag หาง (last) to top → [หาง, หัว, ตัว, ขา 3, ขา 2, ขา 1]; r3 checks again; no page errors.
+
+## Round r5 (16 Dec, set 364e) — owner A3 B1 C1: cut-out mode becomes real
+Rebuild: r4b steps, then `python -I r5-patch-real.py <S>/tools/asset-hub <home>/art/hub/files/HL-1/still_f3_2026-12-15_a071b51c.png ../preview-set364b/guess-hl1.json` (engine = `r5-cut.js`, the 364b engine with the ★ + guessed parts embedded) → server from the copy: launch entry `hub-sample-364e` (port **5191**; 5190 was still taken by an older server) with `HUB_ROOT=<T>` → `python -I shoot_r5.py <outdir>`. Copy layout: `<S>/tools/asset-hub` + `<S>/godot/data/{game,labels}.json` (server reads `HERE/../../godot/data`).
+- Cut mode draws on its own canvas over the stage (the editor canvas hides); zoom −/+ and fit work on it; leaving cut mode stops ▶.
+- Picture = HL-1 form 3 ★ (B1) whatever picture the editor opened (sample only). Frame 1 = ★ exactly.
+- First values = HL-1 idle note (C1): body + head (+ tail) up 1 px from frame 5, tail wags 0→8° one frame late, legs still; ping-pong on.
+- ▶ เล่น / ⏸ หยุด · frame label shows the frame + filled-hole count · click a frame number in the table header = view that frame.
+- Table rows = parts list order (top = front); dragging ⋮⋮ reorders both; value tabs ขึ้น-ลง / ซ้าย-ขวา / หมุน ° switch the table; typed values redraw at once (−90…90).
+- Swing helper: the dim text became boxes (แถว <part> · ระยะ [ ] px/° · ช้ากว่า [ ] เฟรม) + ใส่ในแถวนี้ / ค่าเริ่มตามโน้ต HL-1; sign hint at the row end.
+- ระบายใส่ชิ้น: parts tinted (chosen part stronger), brush 1–3, paints on frame 1 · ตั้งจุดหมุน: pivots shown as crosshairs, click = pivot of the chosen part (row says "หมุนตั้งเอง") · ดู: no tint, brush boxes hidden.
+- เติมรูอัตโนมัติ / โชว์จุดที่เติม switches, ดาวน์โหลด rig.json, กลับไปค่าที่เดา all live; state remembered in localStorage `s364e-hl1`.
+- Checks (headless Chromium, shoot_r5.py): 19/19 — play changes the picture, stop holds, rows follow the list after a drag, C1 values, หมุน tab, header → frame 8, typed value moves the head, swing helper, paint 54→72 px, pivot, reload keeps order + pivot, leaving cut mode, no page errors. Shots R5-1…R5-5.
+- Seen in the shots: 36–38 filled holes on frames 5–8 (the 1 px seam where body rises above the still legs) — same as 364b.
