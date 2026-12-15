@@ -5,6 +5,8 @@ description: Character still → idle (ภาพนิ่งตัวละค�
 # Character still → idle (set 221 · route B video added set 222 · effect pass + arena check set 223, 14 Nov 2026)
 
 > **Now (art-style V3.2, set 356d owner A1–E1):** idle = the hub frames step button "โคลนภาพ ★ เป็น 8 เฟรม" (★ still × 8, pad 12/12/12/2, 150 ms, unstarred) → the owner animates each frame by hand; "รีเฟรม 1 จากภาพ ★" puts the newest ★ still into frame 1 only. Claude does NOT generate idles (no PixelLab / video / code idle) unless the owner orders one; the order below is history for such an order.
+>
+> **Still-body composite (set 358, owner A1 on HL-1):** PixelLab often lifts/breathes the body even when the brief says "still". Fix without a new generation: `python -I claude/preview-set258/compose_idle.py <run_dir> <run_dir>c` — every frame = the ★ still (raw_0.png), only boxes `REG` (tail / eye / horn: set them per creature from a ×10 grid of still vs frames) come from the gen frame, shifted by the best dy so lifted frames line up; writes sheet + preview.gif + measure.json → zoom ×12 every seam → owner OK → `pixellab_idle.py hub <ID> <run_dir>c`. Steel briefs (set 358, owner A1 B1): body fully still, only a blink + light from a part the creature already has, light in colours already in the sprite (HL-1 owner: small flash at the horn tip, tail wag small and low — no glint over the armour).
 
 > **Before set 356d (art-style V2.5 + V2.7):** characters = PIXEL via PixelLab · idle order: ① the API route (set 258, note below) → ② Claude in Chrome PixMiniMax (set 257, next note) → ③ V3 + ping-pong (V2.6) → ④ routes B video / A code (`claude/workflow/char-idle-ref.md`) only on the owner's order or when ①–③ fail. (Set 250 M1's "idle method open — ask B or A" is superseded.)
 
