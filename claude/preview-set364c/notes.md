@@ -41,3 +41,10 @@ Rebuild: r3 steps, then `python -I r4-patch-side.py <S>/asset-hub` → `python -
 - Part rows lower (40 px pitch, was 46), small ▲▼.
 - เติมรู switches + the old "เพิ่มเติม" buttons (ดาวน์โหลด rig.json · กลับไปค่าที่เดา) = one box "เติมรู · อื่นๆ", no fold-out. Panel ends at y≈572 (was ≈620).
 - Checks: same as r3 (zoom ×11 / ×9 / ×5, tab row, fold remembered), no page errors. Shots R4-1-cut-closed / R4-2-cut-open.
+
+## Round r4b (16 Dec, set 364d) — owner A2: drag instead of ▲▼
+Rebuild: r4 steps, then `python -I r4b-patch-drag.py <S>/asset-hub` → `python -I shoot_r4b.py <outdir>`.
+- ▲▼ gone; each part row has a ⋮⋮ grip on the left; drag it up/down to reorder (pointer events on window — mouse, pen, touch). Row pitch 32 px (was 40). Dragged row glows yellow.
+- Pitfall: setPointerCapture on the grip got no pointermove in headless Chromium → listeners on window instead.
+- Sample only: the table rows do not follow the new list order yet.
+- Checks: drag หาง (last) to top → [หาง, หัว, ตัว, ขา 3, ขา 2, ขา 1]; r3 checks again; no page errors.
