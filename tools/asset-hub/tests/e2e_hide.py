@@ -60,7 +60,7 @@ with sync_playwright() as p:
             check("no cut button", pg.locator(".actbar button", has_text="ตัดพื้น").count() == 0)
             check("no P1 checklist", pg.locator(".panel b", has_text="ตรวจภาพนิ่ง").count() == 0)
             check("brief boxes kept (concept + idle)", pg.locator(".brief").count() == 2)
-            check("briefs sit below the pictures (owner set 262)", pg.evaluate("(()=>{const b=document.querySelector('.briefs'),w=document.querySelector('.rounds');return !!(b&&w&&(w.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING))})()"))
+            check("briefs sit right after the icon box, idle first (owner set 356b)", pg.evaluate("(()=>{const b=document.querySelector('.briefs'),i=document.querySelector('.iconbox');return !!(b&&i&&i.parentElement===b.parentElement&&(i.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)&&!b.parentElement.contains(document.querySelector('.rounds'))&&/ท่ายืน/.test(b.querySelector('.brief b').textContent))})()"))
             check("name + skills box is compact (<= 130 px tall)", pg.evaluate("document.querySelector('.charinfo').getBoundingClientRect().height") <= 130, pg.evaluate("document.querySelector('.charinfo').getBoundingClientRect().height"))
             check("no old-flow job banners (check+veo / frames+shadow)", pg.locator(".job", has_text="พรอมต์วิดีโอ").count() == 0 and pg.locator(".job", has_text="ตัดเฟรม + สร้างเงา").count() == 0)
             check("batch still row has no 'undefined'", "undefined" not in pg.locator(".rounds").first.text_content())
