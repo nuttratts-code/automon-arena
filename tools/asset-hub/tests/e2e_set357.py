@@ -15,6 +15,7 @@ def hx(s):
     return tuple(int(s[i:i + 2], 16) for i in (1, 3, 5))
 def count(im, c):
     return sum(1 for p in im.get_flattened_data() if p[3] and p[:3] == c)
+YEL = "(()=>{const c=document.querySelector('.pxed-ov'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]===255&&d[i+1]===230&&d[i+2]===0&&d[i+3]===255)n++;return n})()"
 PINK = "(()=>{const c=document.querySelector('.pxed-cv'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]===255&&d[i+1]===45&&d[i+2]===149)n++;return n})()"
 EDITOR = "dialog.pxed-dlg[open]"
 with sync_playwright() as p:
@@ -29,16 +30,20 @@ with sync_playwright() as p:
     pg.evaluate(f"(()=>{{const it=hub.items['WN-1']; pixelEditor(it, it.rounds.find(r=>r.id==='{r0['id']}'), {{frame:0}})}})()"); pg.wait_for_timeout(1500)
     sw = pg.locator(f"{EDITOR} .pxed-pal:not(.pxed-mypal) .pxed-sw")
     box = pg.locator(f"{EDITOR} .pxed-rep")
-    check("editor opens with no spotlight (first colour chosen, no blink)", sw.count() >= 3 and pg.locator(f"{EDITOR} .pxed-sw.spot").count() == 0 and box.is_hidden() and pg.evaluate(PINK) == 0, sw.count())
+    check("editor opens with no spotlight (first colour chosen, no blink)", sw.count() >= 3 and pg.locator(f"{EDITOR} .pxed-sw.spot").count() == 0 and box.is_hidden() and pg.evaluate(YEL) == 0, sw.count())
     A = sw.nth(1).get_attribute("title")[:7]; B = sw.nth(2).get_attribute("title")[:7]
     sw.nth(1).click(); pg.wait_for_timeout(150)
     check("click a swatch = spotlight on + replace bar", pg.locator(f"{EDITOR} .pxed-sw.spot").count() == 1 and box.is_visible(), A)
     check("click still sets the draw colour", pg.locator(f"{EDITOR} .pxed-cur + .small").first.text_content() == A)
     one = box.locator("button", has_text="แทนที่เฉพาะเฟรมนี้"); allb = box.locator("button", has_text="แทนที่ทุกเฟรม")
     check("frames: 2 replace buttons, disabled while new = old", one.count() == 1 and allb.count() == 1 and one.is_disabled() and allb.is_disabled())
-    pinks = []
-    for _ in range(4): pinks.append(pg.evaluate(PINK)); pg.wait_for_timeout(230)
-    check("spotlight blinks with hot pink", max(pinks) > 0 and min(pinks) == 0, pinks)
+    yel = []
+    for _ in range(4): yel.append(pg.evaluate(YEL)); pg.wait_for_timeout(230)
+    check("357b A1: spotlight = yellow frames blinking on the marks canvas", max(yel) > 0 and min(yel) == 0, yel)
+    check("357b A1: picture keeps its real colours (no pink)", pg.evaluate(PINK) == 0)
+    grp = pg.evaluate(f"[...document.querySelectorAll('{EDITOR} .pxed-pal:not(.pxed-mypal) .pxed-grp')].map(g=>[g.querySelector('.pxed-grpl').textContent,[...g.querySelectorAll('.pxed-sw')].map(b=>b.title.slice(1,7))])")
+    lum = lambda x: 0.299 * int(x[0:2], 16) + 0.587 * int(x[2:4], 16) + 0.114 * int(x[4:6], 16)
+    check("357b B1 C1 D1: colour rows by group, dark → light, ≤ 40", len(grp) >= 1 and all(all(lum(a) <= lum(b) for a, b in zip(cs, cs[1:])) for _, cs in grp) and sum(len(cs) for _, cs in grp) <= 40, [(n, len(cs)) for n, cs in grp])
     sheet = png(r0["file"]); m = r0["meta"]
     frames = [sheet.crop((i * m["fw"], 0, (i + 1) * m["fw"], m["fh"])) for i in range(8)]
     nA = [count(f, hx(A)) for f in frames]

@@ -587,6 +587,10 @@ canvas.tpick-img { height: 60px; width: auto; }
 @media (max-width: 700px) { .tpick-row { grid-template-columns: 1fr; } .tpick-q { width: 100%; } }
 /* set 357: colour spotlight + replace bar (pixel editor) */
 .pxed-sw.spot { outline: 3px solid #ff2d95; outline-offset: 1px; }
+.pxed-pal:not(.pxed-mypal) { display: grid; grid-template-columns: 1fr; gap: 4px; } /* 357b B1: one row per colour group */
+.pxed-grp { display: grid; gap: 2px; }
+.pxed-grpl { font-size: 11px; line-height: 1.2; }
+.pxed-grpsw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
 .pxed-rep { display: grid; gap: 6px; padding: 8px; border: 1px solid #ff2d9566; border-radius: 6px; }
 .pxed-rep .pxed-repsw { display: inline-block; width: 26px; min-height: 26px; }
 .pxed-rep input[type=color] { width: 40px; height: 30px; padding: 0; border: 0; background: none; }

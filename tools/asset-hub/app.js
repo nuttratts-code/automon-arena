@@ -1861,7 +1861,7 @@ async function pixelEditor(it, r, opt = {}) {
   let sel = null, selEdges = null, rectD = null, lassoD = null, float = null, fdrag = null;
   // set 312 ทำตามขั้น: open program proposal (blinking on the stage)
   let prop = null, propOn = true, propT = 0;
-  // set 357 (owner A1 B1 C1 D1 + 357 B1 C1 D1 E1): spotlight = the clicked colour of สีในภาพ blinks with hot pink, the rest dimmed; replace bar swaps it
+  // set 357 (owner A1 B1 C1 D1 + 357 B1 C1 D1 E1): spotlight = the clicked colour of สีในภาพ; replace bar swaps it. 357b A1: the picture keeps its real colours, every pixel of that colour gets a square frame blinking yellow / black
   let spot = null, spotOn = true, spotT = 0;
   // owner set 248 round 5 (A1 + B1): every copy opens a 2nd tab with just the copied piece; edit it there, then it floats onto the real picture
   const docs = { main: {}, piece: null }; let cur = 'main';
@@ -2061,20 +2061,33 @@ async function pixelEditor(it, r, opt = {}) {
     if (k === tool) return;
     commitFloat(); rectD = null; lassoD = null; tool = k; setSel(null); paint();
   }
-  function palette() { // the picture's own colours, most used first
+  // 357b B1 C1 D1: the 40 most used colours, grouped by hue (one row each, grey last), dark → light inside a group
+  const PAL_GRP = [['แดง', 345, 15], ['ส้ม-น้ำตาล', 15, 45], ['เหลือง', 45, 70], ['เขียว', 70, 170], ['ฟ้า-น้ำเงิน', 170, 260], ['ม่วง-ชมพู', 260, 345]];
+  function palGroup(c) { // index into PAL_GRP, or PAL_GRP.length = เทา-ขาว-ดำ (little colour in it)
+    const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (d < 0.08 || (mx > 0 && d / mx < 0.12)) return PAL_GRP.length;
+    let hu = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hu = (hu * 60 + 360) % 360;
+    return PAL_GRP.findIndex(([, a, z]) => (a > z ? hu >= a || hu < z : hu >= a && hu < z));
+  }
+  const palLum = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+  let palTop = null; // the most used colour (first draw colour when the editor opens)
+  function palette() { // the picture's own colours
     const n = new Map();
     const pd = (cur === 'main' ? composeL(layers, false) : composeL(docs.main.layers, false)).data; // the real picture's colours, also on the piece tab
     for (let i = 0; i < pd.length; i += 4) { if (pd[i + 3] < 128) continue; const k = (pd[i] << 16) | (pd[i + 1] << 8) | pd[i + 2]; n.set(k, (n.get(k) || 0) + 1); }
     const top = [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k]) => [(k >> 16) & 255, (k >> 8) & 255, k & 255, 255]);
-    pal.replaceChildren(...top.map((c) => { const on = !!spot && sameRGB(spot, c);
+    palTop = top[0] || null;
+    const sw = (c) => { const on = !!spot && sameRGB(spot, c);
       return h('button', { class: 'pxed-sw' + (on ? ' spot' : ''), title: hex(c) + (on ? ' · กำลังไฮไลต์ · คลิกอีกครั้งหรือ Esc = ปิด' : ' · คลิก = ไฮไลต์สีนี้ในภาพ'), 'aria-label': 'สี ' + hex(c), 'aria-pressed': String(on), style: `--sw:${hex(c)}`,
-        onclick: () => spotClick(c), oncontextmenu: (e) => { if (!spot) return; e.preventDefault(); setColour(c); } }); }));
+        onclick: () => spotClick(c), oncontextmenu: (e) => { if (!spot) return; e.preventDefault(); setColour(c); } }); };
+    const grps = [...PAL_GRP.map(() => []), []]; for (const c of top) grps[palGroup(c)].push(c);
+    pal.replaceChildren(...grps.flatMap((cs, k) => (cs.length ? [h('div', { class: 'pxed-grp' }, h('div', { class: 'pxed-grpl small faint' }, k < PAL_GRP.length ? PAL_GRP[k][0] : 'เทา-ขาว-ดำ'),
+      h('div', { class: 'pxed-grpsw' }, ...cs.sort((a, b) => palLum(a) - palLum(b)).map(sw)))] : [])));
     if (!pd.some((v, i) => i % 4 === 3 && v > 0)) pal.append(h('span', { class: 'small faint' }, 'ภาพว่าง'));
     spotBar();
   }
   // ---- set 357: colour spotlight + replace colour (exact RGB match on every pixel that is not fully clear, every layer - owner C1) ----
   const sameRGB = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
-  const spotFlash = (c) => (Math.abs(c[0] - 255) + Math.abs(c[1] - 45) + Math.abs(c[2] - 149) < 150 ? [0, 229, 255] : [255, 45, 149]); // hot pink; cyan when the colour itself is pinkish
   function spotClick(c) { setColour(c); if (spot && sameRGB(spot, c)) spotOff(); else { spot = c.slice(0, 3); spotOn = true; clearTimeout(spotT); spotT = setTimeout(spotBlink, 400); palette(); paint(); } }
   function spotOff() { if (!spot) return; spot = null; clearTimeout(spotT); palette(); paint(); }
   function spotBlink() { clearTimeout(spotT); if (!spot) return; spotOn = !spotOn; paint(); spotT = setTimeout(spotBlink, 400); }
@@ -2160,17 +2173,19 @@ async function pixelEditor(it, r, opt = {}) {
     if (fr && onion && cur === 'main') { sg.putImageData(frameImg((fi - 1 + nFr) % nFr), 0, 0); g.globalAlpha = 0.3; g.drawImage(src, 0, 0, W * z, H * z); g.globalAlpha = 1; } // previous frame, faint
     const base = compose();
     if (ghost && starCv && cur === 'main' && W === starCv.width && H === starCv.height) { g.globalAlpha = 0.3; g.drawImage(starCv, 0, 0, W * z, H * z); g.globalAlpha = 1; } // set 312: the ★ still, faint, behind the picture (never saved)
-    if (spot && cur === 'main') { // set 357: spotlight colour blinks with hot pink, every other pixel at half strength
-      const o = new ImageData(new Uint8ClampedArray(base.data), W, H), v = o.data, f = spotFlash(spot);
-      for (let i = 0; i < v.length; i += 4) { if (!v[i + 3]) continue; if (v[i] === spot[0] && v[i + 1] === spot[1] && v[i + 2] === spot[2]) { if (spotOn) { v[i] = f[0]; v[i + 1] = f[1]; v[i + 2] = f[2]; v[i + 3] = 255; } } else v[i + 3] = v[i + 3] >> 1; }
-      sg.putImageData(o, 0, 0);
-    } else sg.putImageData(base, 0, 0);
+    sg.putImageData(base, 0, 0);
     g.drawImage(src, 0, 0, W * z, H * z);
     if (grid && z >= 4) {
       g.strokeStyle = bgK === 'white' || bgK === 'green' ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.14)'; g.lineWidth = 1; g.beginPath();
       for (let x = 1; x < W; x++) { g.moveTo(x * z + 0.5, 0); g.lineTo(x * z + 0.5, H * z); }
       for (let y = 1; y < H; y++) { g.moveTo(0, y * z + 0.5); g.lineTo(W * z, y * z + 0.5); }
       g.stroke();
+    }
+    if (spot && cur === 'main') { // 357b A1: real colours stay; a square frame inside every pixel of the spotlight colour, yellow / black in turn (marks canvas)
+      const v = base.data, lw = Math.max(1, Math.min(3, Math.round(z / 6))), o = lw / 2;
+      og.lineWidth = lw; og.strokeStyle = spotOn ? '#ffe600' : '#000'; og.beginPath();
+      for (let i = 0; i < v.length; i += 4) if (v[i + 3] && v[i] === spot[0] && v[i + 1] === spot[1] && v[i + 2] === spot[2]) { const x = (i >> 2) % W, y = ((i >> 2) / W) | 0; og.rect(x * z + o, y * z + o, z - lw, z - lw); }
+      og.stroke();
     }
     if (prop && cur === 'main' && sumOf(base.data) !== prop.base) { prop = null; clearTimeout(propT); dsDraw(); } // the picture changed under the proposal → it is out of date
     if (prop && cur === 'main') { // set 312: proposed pixels blink between the proposal and the picture; cyan box = other points · yellow ring = the point in focus · orange = no automatic fix
@@ -2751,7 +2766,7 @@ async function pixelEditor(it, r, opt = {}) {
           editSw, editBox, lyrBox)),
       dsBox), skBig);
   dlg.classList.add('pxed-dlg'); dlg.addEventListener('cancel', onCancel);
-  palette(); myPalette(); { const f = pal.querySelector('.pxed-sw'); if (f) setColour(hexRGBA(f.title.slice(0, 7))); } // set 357: a click would turn the spotlight on syncUi(); paint();
+  palette(); myPalette(); if (palTop) setColour(palTop); syncUi(); paint(); // set 357: a click would turn the spotlight on · 357b: the most used colour, not the first swatch of the sorted rows
   dsDraw(); dsStar(); skDraw(); if (isChar) { skRuns.editor = true; setTimeout(skPoll, 0); } // after showModal (skPoll stops when the dialog is closed)
   dlg.showModal(); cv.focus(); if (fr) tick();
   requestAnimationFrame(() => { // set 315 (owner A1): fit the zoom to the REAL picture box now it is laid out (fitZ above is only a guess from the window size)
