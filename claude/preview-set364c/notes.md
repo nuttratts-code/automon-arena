@@ -61,3 +61,4 @@ Rebuild: r4b steps, then `python -I r5-patch-real.py <S>/tools/asset-hub <home>/
 - เติมรูอัตโนมัติ / โชว์จุดที่เติม switches, ดาวน์โหลด rig.json, กลับไปค่าที่เดา all live; state remembered in localStorage `s364e-hl1`.
 - Checks (headless Chromium, shoot_r5.py): 19/19 — play changes the picture, stop holds, rows follow the list after a drag, C1 values, หมุน tab, header → frame 8, typed value moves the head, swing helper, paint 54→72 px, pivot, reload keeps order + pivot, leaving cut mode, no page errors. Shots R5-1…R5-5.
 - Seen in the shots: 36–38 filled holes on frames 5–8 (the 1 px seam where body rises above the still legs) — same as 364b.
+- Owner: r5 OK (16 Dec).
