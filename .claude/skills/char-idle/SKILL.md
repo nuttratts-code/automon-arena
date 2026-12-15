@@ -37,7 +37,7 @@ Scripts here (Python 3 + numpy + Pillow; run with `python -I`): current = `pixel
 → Moved to `claude/workflow/char-idle-ref.md` (same heading; set 250 K1 — read it only when this route/step is used).
 
 ## Tried in set 222 and dropped — do not offer again unless the owner asks
-GPT-made frames (owner: no) · cut-out bone rig with rotated parts (RotSprite; joints and stiffness) · 37 frames (too many to touch up; 8 is enough) · 16-frame rig in Pixelwright (parts can only move, not rotate) · (PixelLab was dropped here in set 222 — back as the idle method since set 257) · heavy cleaning of video frames (see B4).
+GPT-made frames (owner: no) · cut-out bone rig with rotated parts (RotSprite; joints and stiffness — back on the owner's order as the hub editor's "ตัดชิ้น · ขยับ" mode, set 364i, art-style V3.7; the owner paints the parts) · 37 frames (too many to touch up; 8 is enough) · 16-frame rig in Pixelwright (parts can only move, not rotate) · (PixelLab was dropped here in set 222 — back as the idle method since set 257) · heavy cleaning of video frames (see B4).
 
 ## Still batch — PixelLab Pro API (set 259, owner A2 at close-out)
 **No repeated animals (owner set 270): read `claude/creature-animals.md` before proposing any concept, never reuse an animal on it, add the row after the owner OKs.** **Always the LATEST recipe (owner set 269, 21 Nov):** every new creature batch uses the newest rules below (new unused style ref + custom palette, set 261 = the HL-2 recipe), never an older set's recipe, without asking; one batch per creature ID, owner OKs each batch before it runs (set 269 G).
