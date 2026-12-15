@@ -33,3 +33,11 @@ Rebuild: r2 steps, then `python -I r3-patch-tabs.py <S>/asset-hub` → `python -
 - The lone "ภาพจริง" tab is gone; the tab row (ภาพจริง · ชิ้นที่ก๊อป) shows only while a copied piece is open.
 - Zoom at 1600×900: paint ×11 (was ×10) · cut table open ×5 (was ×4) · cut table closed ×9 (same, width-bound).
 - Checks: tab row hidden on open, shown after select + Ctrl+C, r2 fold checks again, no page errors. Shots R3-0-paint / R3-1-cut-closed / R3-2-cut-open / R3-3-piece-open.
+- Owner: r3 OK (16 Dec).
+
+## Round r4 (16 Dec, set 364d) — owner A1: cut-out right panel tighter
+Rebuild: r3 steps, then `python -I r4-patch-side.py <S>/asset-hub` → `python -I shoot_r4.py <outdir>`.
+- "+ ชิ้นใหม่" moved up beside the "ชิ้นส่วน" label (small button).
+- Part rows lower (40 px pitch, was 46), small ▲▼.
+- เติมรู switches + the old "เพิ่มเติม" buttons (ดาวน์โหลด rig.json · กลับไปค่าที่เดา) = one box "เติมรู · อื่นๆ", no fold-out. Panel ends at y≈572 (was ≈620).
+- Checks: same as r3 (zoom ×11 / ×9 / ×5, tab row, fold remembered), no page errors. Shots R4-1-cut-closed / R4-2-cut-open.
