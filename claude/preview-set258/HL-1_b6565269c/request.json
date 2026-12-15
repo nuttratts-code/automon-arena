@@ -1,0 +1,11 @@
+{
+ "first_frame": "<★ still rdf6b1fd7 72x62>",
+ "last_frame": "<★ still rdf6b1fd7 72x62>",
+ "description": "The whole body stays completely still: the head, horn and legs do not move. Only the short tail wags very slightly, staying low near its original height; it does not lift up, its base stays where it is. The eyes blink once. One tiny light flash at the tip of the horn only, using the lighter colours already in the sprite, no new colours; no light on the back armour. Mouth closed the whole time. All four feet stay planted, ends exactly on the start pose, static camera, no zoom.",
+ "frame_count": 8,
+ "view": "side",
+ "direction": "east",
+ "no_background": true,
+ "enhance_prompt": false,
+ "seed": 0
+}

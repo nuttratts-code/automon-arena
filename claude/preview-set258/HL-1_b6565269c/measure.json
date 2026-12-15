@@ -1,0 +1,65 @@
+{
+ "composite_of": "HL-1_b6565269",
+ "regions": {
+  "tail": [
+   10,
+   24,
+   33,
+   45
+  ],
+  "eye": [
+   42,
+   46,
+   35,
+   39
+  ],
+  "horn": [
+   49,
+   60,
+   24,
+   37
+  ]
+ },
+ "frames": [
+  {
+   "frame": 1,
+   "dy": 0,
+   "diff_vs_still": 0
+  },
+  {
+   "frame": 2,
+   "dy": 0,
+   "diff_vs_still": 13
+  },
+  {
+   "frame": 3,
+   "dy": 0,
+   "diff_vs_still": 35
+  },
+  {
+   "frame": 4,
+   "dy": 1,
+   "diff_vs_still": 21
+  },
+  {
+   "frame": 5,
+   "dy": 1,
+   "diff_vs_still": 34
+  },
+  {
+   "frame": 6,
+   "dy": 0,
+   "diff_vs_still": 30
+  },
+  {
+   "frame": 7,
+   "dy": 0,
+   "diff_vs_still": 12
+  },
+  {
+   "frame": 8,
+   "dy": 0,
+   "diff_vs_still": 0
+  }
+ ]
+}
