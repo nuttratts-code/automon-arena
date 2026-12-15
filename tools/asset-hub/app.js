@@ -878,14 +878,23 @@ async function cloneFrames(it, f) {
   return saveSheet(it, f, out, { cols: CLONE_N, rows: 1, fw, fh, n: CLONE_N, ms: CLONE_MS, pad: [...CLONE_PAD] }, `clone_${CLONE_N}_from_still.png`,
     `โคลนภาพนิ่ง ★ ${fmtDate(s.t)} เป็น ${CLONE_N} เฟรมเหมือนกัน · เผื่อขอบ ${CLONE_PAD.join('/')} · ${CLONE_MS} ms ค่าเสนอ`, !!s.flip, false);
 }
-async function reframe(it, r) { // owner B1: the newest ★ still replaces frame 1 only; frames 2… and the timing stay
-  const f = r.form || 1, m = r.meta, img = await loadImg(r.file), { s, k } = await starStill(it, f, !!r.flip);
-  const [x, y, fw, fh] = sheetFrame(img, m, 0), [l, t] = m.pad;
-  if (l + k.width > fw || t + k.height > fh) throw new Error(`ภาพนิ่ง ★ (${k.width}×${k.height}) ใหญ่กว่าเฟรมชุดนี้ ใช้ปุ่มโคลนใหม่แทน`);
+async function reframe(it, r, to, from) { // set 359 (owner A1 B2 C1): frame `to` (0-based) ← the newest ★ still (from = 'star') or frame `from` of the same sheet; the other frames + meta stay
+  const f = r.form || 1, m = r.meta, img = await loadImg(r.file), [x, y, fw, fh] = sheetFrame(img, m, to);
   const out = document.createElement('canvas'); out.width = img.naturalWidth; out.height = img.naturalHeight;
-  const g = out.getContext('2d'); g.drawImage(img, 0, 0); g.clearRect(x, y, fw, fh); g.drawImage(k, x + l, y + t);
-  return saveSheet(it, f, out, { ...m }, (r.orig || 'frames').replace(/\.\w+$/, '') + '_f1.png', `รีเฟรม 1 จากภาพนิ่ง ★ ${fmtDate(s.t)} · เฟรมอื่นจากชุด ${fmtDate(r.t)}`, !!r.flip, !!r.star);
+  const g = out.getContext('2d'); g.drawImage(img, 0, 0); g.clearRect(x, y, fw, fh);
+  let src;
+  if (from === 'star') {
+    if (!m.pad) throw new Error('ชุดนี้ไม่มีค่าเผื่อขอบ (ไม่ได้มาจากภาพนิ่ง) ใช้ปุ่มโคลนแทน');
+    const { s, k } = await starStill(it, f, !!r.flip), [l, t] = m.pad;
+    if (l + k.width > fw || t + k.height > fh) throw new Error(`ภาพนิ่ง ★ (${k.width}×${k.height}) ใหญ่กว่าเฟรมชุดนี้ ใช้ปุ่มโคลนใหม่แทน`);
+    g.drawImage(k, x + l, y + t); src = `ภาพนิ่ง ★ ${fmtDate(s.t)}`;
+  } else {
+    if (from === to) throw new Error('เฟรมต้นแบบกับเฟรมที่จะแทนเป็นเฟรมเดียวกัน');
+    g.drawImage(img, ...sheetFrame(img, m, from), x, y, fw, fh); src = `เฟรม ${from + 1} ของชุดเดียวกัน`;
+  }
+  return saveSheet(it, f, out, { ...m }, (r.orig || 'frames').replace(/\.\w+$/, '') + `_f${to + 1}.png`, `รีเฟรม ${to + 1} จาก${src} · เฟรมอื่นจากชุด ${fmtDate(r.t)}`, !!r.flip, !!r.star);
 }
+let playerStop = null; // set 359: frame the next sheet player stops on (after a re-frame, so the owner can go on with the next frame)
 function cloneBar(it, have) {
   const f = ui.form, s = usedPic(it, f), ok = !!s?.star;
   const b = h('button', { class: have ? '' : 'primary', disabled: !ok, title: ok ? `ทำชุดเฟรมใหม่ ${CLONE_N} เฟรมจากภาพนิ่ง ★ แล้วแก้แต่ละเฟรมเองด้วย "แก้พิกเซลเฟรมนี้" · ไม่ติดดาว · ชุดเดิมยังอยู่` : `ร่าง ${f} ยังไม่มีภาพนิ่ง ★`,
@@ -898,6 +907,7 @@ function sheetPlayer(stage, left, r) {
   const c = document.createElement('canvas'); stage.append(flipped(c, r));
   const n = r.meta.n || 1;
   let i = 0, step = 0, playing = true, seq = frameSeq(r.meta);
+  if (playerStop !== null) { i = Math.min(playerStop, n - 1); step = Math.max(0, seq.indexOf(i)); playing = false; playerStop = null; }
   const msIn = h('input', { type: 'number', min: 30, max: 1000, step: 1, value: r.meta.ms || 190, style: 'width:80px', onchange: (e) => { r.meta.ms = Math.max(30, Math.min(1000, Number(e.target.value) || 190)); saveSoon(); } });
   const info = h('span', { class: 'small dim finfo' });
   const go = (k) => { playing = false; i = (k + n) % n; step = Math.max(0, seq.indexOf(i)); draw(); };
@@ -905,17 +915,25 @@ function sheetPlayer(stage, left, r) {
     if (r.meta.pingpong) delete r.meta.pingpong; else r.meta.pingpong = true;
     seq = frameSeq(r.meta); step = Math.max(0, seq.indexOf(i)); ppB.classList.toggle('is-on', !!r.meta.pingpong); ppB.setAttribute('aria-checked', String(!!r.meta.pingpong)); draw(); saveSoon();
   } }, h('span', { class: 'knob' }), 'เล่นไป-กลับ');
-  const it0 = itemOfRound(r), st0 = it0 && usedPic(it0, r.form || 1);
-  const rfB = h('button', { disabled: !(r.meta.pad && st0?.star), title: !r.meta.pad ? 'ชุดนี้ไม่มีค่าเผื่อขอบ (ไม่ได้มาจากภาพนิ่ง) ใช้ปุ่มโคลนแทน' : !st0?.star ? 'ร่างนี้ยังไม่มีภาพนิ่ง ★' : `เอาภาพนิ่ง ★ (${fmtDate(st0.t)}) มาแทนเฟรม 1 · เฟรม 2–${n} คงไว้ · บันทึกเป็นชุดเฟรมรอบใหม่ (ชุดเดิมยังอยู่)`,
-    onclick: async () => { rfB.disabled = true; playing = false; try { const nr = await reframe(it0, r); ui.sel = nr.id; toast('รีเฟรม 1 จากภาพนิ่ง ★ แล้ว (ชุดเดิมยังอยู่ในรายการ)'); render(); } catch (e) { toast('รีเฟรมไม่ได้: ' + e.message); rfB.disabled = false; } } }, 'รีเฟรม 1 จากภาพ ★');
+  const it0 = itemOfRound(r), st0 = it0 && usedPic(it0, r.form || 1), starOk = !!(r.meta.pad && st0?.star);
+  // set 359 (owner A1 B2 C1): re-frame the frame you stopped on, from the ★ still or any frame of this sheet (replaces "รีเฟรม 1 จากภาพ ★")
+  const rfSel = h('select', { class: 'rfsrc', title: 'ต้นแบบที่จะเอามาแทนเฟรมที่หยุดดูอยู่', onchange: () => draw() },
+    h('option', { value: 'star', disabled: !starOk }, starOk ? `ภาพ ★ (${fmtDate(st0.t)})` : !r.meta.pad ? 'ภาพ ★ (ชุดนี้ไม่มีค่าเผื่อขอบ)' : 'ภาพ ★ (ยังไม่มี)'),
+    ...[...Array(n).keys()].map((j) => h('option', { value: String(j) }, `เฟรม ${j + 1}`)));
+  rfSel.value = starOk ? 'star' : String(n > 1 ? 1 : 0);
+  const rfFrom = () => rfSel.value === 'star' ? 'star' : Number(rfSel.value);
+  const rfB = h('button', { class: 'rfbtn', onclick: async () => { const to = i, from = rfFrom(); rfB.disabled = true; playing = false; try { const nr = await reframe(it0, r, to, from); ui.sel = nr.id; playerStop = to; toast(`รีเฟรม ${to + 1} แล้ว (ชุดเดิมยังอยู่ในรายการ)`); render(); } catch (e) { toast('รีเฟรมไม่ได้: ' + e.message); rfB.disabled = false; } } });
+  const rfSync = () => { const from = rfFrom(); rfB.textContent = `รีเฟรมเฟรม ${i + 1} จาก`; rfB.disabled = from === i || (from === 'star' && !starOk);
+    rfB.title = from === i ? 'เลือกต้นแบบเป็นเฟรมอื่น (ตอนนี้เป็นเฟรมเดียวกัน)' : `เอา${from === 'star' ? 'ภาพนิ่ง ★' : 'เฟรม ' + (from + 1)} มาแทนเฟรม ${i + 1} · เฟรมอื่นคงไว้ · บันทึกเป็นชุดเฟรมรอบใหม่ (ชุดเดิมยังอยู่)`; };
+  rfSync();
   const pxB = h('button', { title: 'แก้เม็ดพิกเซลของเฟรมที่หยุดดูอยู่ บันทึกเป็นชุดเฟรมรอบใหม่ (ชุดเดิมยังอยู่)', onclick: () => { playing = false; draw(); const it = itemOfRound(r); if (it) pixelEditor(it, r, { frame: i }); } }, 'แก้พิกเซลเฟรมนี้');
   left.append(h('div', { class: 'tools' }, h('button', { onclick: () => { playing = !playing; } }, 'เล่น/หยุด'),
     h('button', { onclick: () => go(i - 1) }, '◀ เฟรม'),
     h('button', { onclick: () => go(i + 1) }, 'เฟรม ▶'),
-    h('label', { class: 'small', title: 'เฟรมแรกของทุกรอบค้างนานกว่า ' + IDLE_HOLD + ' เท่า (กฎทั้งเกม set 298)' }, 'มิลลิวินาที/เฟรม ', msIn, h('span', { class: 'faint' }, ' · เฟรมแรก ×' + IDLE_HOLD)), ppB, pxB, rfB, info));
+    h('label', { class: 'small', title: 'เฟรมแรกของทุกรอบค้างนานกว่า ' + IDLE_HOLD + ' เท่า (กฎทั้งเกม set 298)' }, 'มิลลิวินาที/เฟรม ', msIn, h('span', { class: 'faint' }, ' · เฟรมแรก ×' + IDLE_HOLD)), ppB, pxB, h('span', { class: 'rfgroup' }, rfB, rfSel), info));
   let img = null, cells = [];
   const strip = h('div', { class: 'fstrip' });
-  if (n <= 64) left.append(h('div', { class: 'fstrip-wrap' }, h('div', { class: 'row' }, h('b', {}, `ทุกเฟรม (${n})`), h('span', { class: 'small dim' }, 'คลิกเฟรม = หยุดที่เฟรมนั้น แล้วกด "แก้พิกเซลเฟรมนี้" ได้')), strip));
+  if (n <= 64) left.append(h('div', { class: 'fstrip-wrap' }, h('div', { class: 'row' }, h('b', {}, `ทุกเฟรม (${n})`), h('span', { class: 'small dim' }, 'คลิกเฟรม = หยุดที่เฟรมนั้น แล้วกด "แก้พิกเซลเฟรมนี้" หรือ "รีเฟรมเฟรม…" ได้')), strip));
   const scale = () => Math.max(1, Math.floor(Math.min(560 / r.meta.fw, 420 / r.meta.fh)));
   function draw() {
     if (!img) return;
@@ -925,6 +943,7 @@ function sheetPlayer(stage, left, r) {
     const g = c.getContext('2d'); g.imageSmoothingEnabled = r.meta.n < 32 ? false : true; g.drawImage(k, 0, 0, c.width, c.height);
     info.textContent = `เฟรม ${i + 1}/${n} · ${r.meta.fw}×${r.meta.fh} px${r.meta.pingpong ? ' · ไป-กลับ' : ''}`;
     cells.forEach((b, j) => b.classList.toggle('on', j === i));
+    rfSync();
     stage._pxAfterDraw?.(i); // set 296: red marks follow the frame on screen
   }
   stage._pxGo = go; stage._pxFrame = () => i;
