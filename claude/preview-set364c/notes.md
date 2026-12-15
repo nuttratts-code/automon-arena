@@ -26,3 +26,10 @@ Rebuild: r1 steps, then `python -I r2-patch-fold.py <S>/asset-hub` → `python -
 - Closed the first time, then remembered in localStorage `pxedCutTab` (B1, same as `pxedSteps`).
 - Canvas refits on every switch: 1600×900 → table closed ×9 (was ×4) · open ×4 · paint mode ×10.
 - Checks (headless Chromium): first entry closed, open → stored '1', reload keeps it open, off → '0', no page errors. Shots R2-1-cut-closed / R2-2-cut-open.
+- Owner: r2 OK (16 Dec).
+
+## Round r3 (16 Dec, set 364d) — owner A1 (critique ② of r1)
+Rebuild: r2 steps, then `python -I r3-patch-tabs.py <S>/asset-hub` → `python -I shoot_r3.py <outdir>`.
+- The lone "ภาพจริง" tab is gone; the tab row (ภาพจริง · ชิ้นที่ก๊อป) shows only while a copied piece is open.
+- Zoom at 1600×900: paint ×11 (was ×10) · cut table open ×5 (was ×4) · cut table closed ×9 (same, width-bound).
+- Checks: tab row hidden on open, shown after select + Ctrl+C, r2 fold checks again, no page errors. Shots R3-0-paint / R3-1-cut-closed / R3-2-cut-open / R3-3-piece-open.
