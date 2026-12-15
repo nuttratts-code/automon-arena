@@ -357,6 +357,7 @@ h3.rgroup { margin: 16px 0 6px; font-size: 15px; display: flex; align-items: bas
 .pxed-cv.selecting { cursor: crosshair; }
 .pxed-selrow, .pxed-float { flex-wrap: wrap; gap: 6px; }
 .pxed-selrow button, .pxed-float button { padding: 4px 10px; }
+.pxed-moverow { flex-wrap: wrap; gap: 6px; align-items: center; }
 .pxed-float { padding: 8px; border-radius: 8px; background: rgba(140,200,255,.10); border: 1px solid rgba(140,200,255,.4); }
 /* set 248 round 5: copied-piece tab */
 .pxed-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
