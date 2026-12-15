@@ -89,7 +89,7 @@ with sync_playwright() as p:
             # off / remembered
             sw.click(); wait(pg, 150)
             check(f"{tag} switch hides the box", not box.is_visible() and pg.evaluate("localStorage.getItem('pxedSketch')") == "0")
-            pg.locator("button", has_text="ปิด").last.click(); wait(pg, 300)
+            pg.locator("button:visible", has_text="ปิด").last.click()  # visible only: the replace-colour bar has its own hidden "ปิด" (set 357e); wait(pg, 300)
             pg.evaluate("(async()=>{const it=hub.items['SF-3'];await pixelEditor(it,usedPic(it,3))})()"); wait(pg, 1200)
             check(f"{tag} off is remembered on the next open", not pg.locator(".pxed-sk").is_visible())
             pg.locator(".pxed-ds .switch", has_text="ภาพร่างเส้นข้างภาพ").click(); wait(pg, 150)
