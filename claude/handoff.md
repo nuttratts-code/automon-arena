@@ -2,6 +2,7 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 364i · cut-out mode port into the real hub (r5–r8 minus r7 auto-guess, owner B2) · files/areas: tools/asset-hub/ (app.js, style.css, index.html, tests), branch claude/hub-move-part
 - 🔒 set 361c · HL-1 form-3 idle re-gen (PixelLab) · files/areas: art/hub/hub.json (HL-1 idle3 brief), claude/preview-set258/ (untracked review)
 - **Set 364h (16 Dec, PC · OPEN · WIP claude/hub-move-part d1952fb6 · samples r1–r8 owner OK · no gate/publish · values same):** owner B2 = ทำจริง: port the cut-out mode into the real hub (ui-work → merge-code); part-guess rounds dropped (owner paints parts himself) — ask first: keep r7 auto-guess in the port or not. Also done: HL-4 hub page (okT number → ISO, rev 3493), 7 old queue items closed (rev 3494). Rounds: `claude/hub-move-part:claude/preview-set364c/notes.md`.
 - **Set 361b (16 Dec, PC · OPEN · no branch · values same):** colour lock + HL-1 head freeze → owner not OK. **Next:** HL-1 NEW form-3 idle (no breathing · head+body rise/fall gently · tail wags) → Thai idle3 brief → owner ticks → `pixellab_idle.py run HL-1 --form 3` → GIF → OK → hub. Full line: archive/relay/relay-2026-12-10-s343.md (bottom).
