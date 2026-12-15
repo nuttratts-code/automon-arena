@@ -1,10 +1,12 @@
 ---
 name: char-idle
-description: Character still → idle (ภาพนิ่งตัวละคร / ท่ายืน / idle / วิดีโอ / เฟรม / ตาเรือง / ใส่ในฉาก): PIXEL via PixelLab, idle = PixMiniMax (API first); routes B video / A code only as fallback. Also effect pass, .pxo, arena pixel check, new-creature still batches via the PixelLab Pro API (ภาพนิ่ง PixelLab / เจน 25 แบบ / เรฟสไตล์ / ชุดสี).
+description: Character still → idle (ภาพนิ่งตัวละคร / ท่ายืน / idle / วิดีโอ / เฟรม / ตาเรือง / ใส่ในฉาก): PIXEL via PixelLab stills; idle = hub button "โคลนภาพ ★ เป็น 8 เฟรม" + the owner draws (set 356d; PixelLab idles only on order). Also effect pass, .pxo, arena pixel check, new-creature still batches via the PixelLab Pro API (ภาพนิ่ง PixelLab / เจน 25 แบบ / เรฟสไตล์ / ชุดสี).
 ---
 # Character still → idle (set 221 · route B video added set 222 · effect pass + arena check set 223, 14 Nov 2026)
 
-> **Now (art-style V2.5 + V2.7):** characters = PIXEL via PixelLab · idle order: ① the API route (set 258, note below) → ② Claude in Chrome PixMiniMax (set 257, next note) → ③ V3 + ping-pong (V2.6) → ④ routes B video / A code (`claude/workflow/char-idle-ref.md`) only on the owner's order or when ①–③ fail. (Set 250 M1's "idle method open — ask B or A" is superseded.)
+> **Now (art-style V3.2, set 356d owner A1–E1):** idle = the hub frames step button "โคลนภาพ ★ เป็น 8 เฟรม" (★ still × 8, pad 12/12/12/2, 150 ms, unstarred) → the owner animates each frame by hand; "รีเฟรม 1 จากภาพ ★" puts the newest ★ still into frame 1 only. Claude does NOT generate idles (no PixelLab / video / code idle) unless the owner orders one; the order below is history for such an order.
+
+> **Before set 356d (art-style V2.5 + V2.7):** characters = PIXEL via PixelLab · idle order: ① the API route (set 258, note below) → ② Claude in Chrome PixMiniMax (set 257, next note) → ③ V3 + ping-pong (V2.6) → ④ routes B video / A code (`claude/workflow/char-idle-ref.md`) only on the owner's order or when ①–③ fail. (Set 250 M1's "idle method open — ask B or A" is superseded.)
 
 > **Idle fallback ② = Claude in Chrome on pixellab.ai PixMiniMax (art-style V2.7, set 257 owner E1):** the click-by-click recipe (first + last frame = ★ still, palette from the still, Enhance action text + body suffix, cells 2–9, hub frames round) → `claude/workflow/char-idle-ref.md` "Idle via Claude in Chrome" (set 340 F). Use only when the API route below fails.
 

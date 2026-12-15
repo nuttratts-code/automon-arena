@@ -221,7 +221,7 @@ const FLOW = [
   ['star', '★ ภาพนิ่ง', 'ติดดาวภาพนิ่ง', 'owner', (it, f) => !!(pick(it, 'still', f) || pick(it, 'cut', f))],
   ['brief', 'ร่างท่ายืน', 'Claude ร่างท่ายืน', 'claude', (it, f) => !!(it.brief?.[fk('idle', f)]?.th || '').trim()],
   ['briefOk', 'ยืนยันท่ายืน', 'ยืนยันร่างท่ายืน', 'owner', (it, f) => !!it.brief?.[fk('idle', f)]?.ok],
-  ['frames', 'เฟรมท่ายืน', 'Claude เจนท่ายืน', 'claude', (it, f) => live(it, 'frames').some((r) => (r.form || 1) === f && (!r.move || r.move === 'idle'))],
+  ['frames', 'เฟรมท่ายืน', 'โคลน ★ เป็น 8 เฟรมแล้ววาดเอง', 'owner', (it, f) => live(it, 'frames').some((r) => (r.form || 1) === f && (!r.move || r.move === 'idle'))],
   ['framesStar', '★ เฟรม', 'ดู GIF แล้วติดดาวเฟรม', 'owner', (it, f) => !!pick(it, 'frames', f, 'idle')],
   ['icon', 'ไอคอน', 'ทำไอคอน', 'owner', (it, f) => live(it, 'icon').some((r) => (r.form || 1) === f)],
   ['shadow', 'เงา', 'ปรับเงา', 'owner', (it, f) => !!it[fk('shadow', f)]],
@@ -601,7 +601,7 @@ function renderItem(m, it) {
     lastDone.replyFile ? h('a', { href: fileUrl(lastDone.replyFile), target: '_blank', rel: 'noopener' }, h('img', { class: 'replyimg', src: fileUrl(lastDone.replyFile), alt: 'ภาพที่ Claude วงจุดไว้' })) : null));
   const steps = isChar ? STEPS.filter(([k]) => (showOld || !OLD_STEPS.includes(k)) && (k !== 'frames' || framesOn())) : STEPS.filter(([k]) => ['still', 'video', 'file'].includes(k));
   const labels = isChar ? (showOld ? null : { still: 'ภาพนิ่ง' }) : { still: 'ภาพ', video: 'วิดีโอ', file: 'ไฟล์ (.glb ฯลฯ)' };
-  const subs = isChar && !showOld ? { still: 'คุณติดดาว · ไอคอน', frames: 'ท่ายืน PixelLab', ...(framesOn() ? {} : { shadow: 'คุณปรับ' }) } : {};
+  const subs = isChar && !showOld ? { still: 'คุณติดดาว · ไอคอน', frames: 'โคลน ★ แล้ววาดเอง', ...(framesOn() ? {} : { shadow: 'คุณปรับ' }) } : {};
   if (isChar && !showOld) ui.move = 'idle';
   m.append(h('nav', { class: 'pipe' }, steps.map(([k, label, sub], i) => h('button', {
     class: (ui.step === k ? 'on ' : '') + (stepHas(it, k) ? 'has' : ''), onclick: () => { ui.step = k; ui.sel = null; ui.cmp = []; render(); }, title: subs[k] || sub,
@@ -681,6 +681,7 @@ function renderSlot(m, it, slot) {
   const work = h('div', { class: 'work' });
   const left = h('div', {});
   if (pics && it.kind === 'character') left.append(usedBanner(it, used, sel));
+  if (slot === 'frames' && it.kind === 'character') left.append(cloneBar(it, rs.length));
   // viewer
   if (sel) {
     // set 246 UI pass: "how you look at it" (quiet, above the picture) is kept apart from "what it does" (actions + on/off switches, below)
@@ -850,6 +851,48 @@ function viewer(stage, left, r) {
   stage.append(h('p', { class: 'dim' }, `ไฟล์ ${r.file.split('/').pop()} — เปิดดูด้วยโปรแกรมของมัน`));
 }
 
+// set 356d (owner A1 B1 C1 D1 E1): idle = the ★ still cloned into 8 frames, the owner animates them by hand (PixelLab idles stopped)
+const CLONE_N = 8, CLONE_MS = 150, CLONE_PAD = [12, 12, 12, 2]; // ms (ค่าเสนอ) · pad left, top, right, bottom = room to move past the still's edges, same as the PixelLab sheets (set 258)
+async function starStill(it, f, flipTo) { // the ★ still (or ★ cut) of form f on a transparent canvas, mirrored when its ⇋ differs from the sheet's
+  const s = usedPic(it, f);
+  if (!s?.star) throw new Error(`ร่าง ${f} ยังไม่มีภาพนิ่ง ★`);
+  const k = keyed(await loadImg(s.file));
+  if (flipTo === undefined || !!s.flip === !!flipTo) return { s, k };
+  const c = document.createElement('canvas'); c.width = k.width; c.height = k.height;
+  const g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(k, 0, 0);
+  return { s, k: c };
+}
+async function saveSheet(it, f, out, meta, name, note, flip, star) { // new frames round, unstarred unless asked (owner D1)
+  const blob = await new Promise((ok) => out.toBlob(ok, 'image/png'));
+  hub = await api('/api/upload?' + new URLSearchParams({ item: it.id, slot: 'frames', name, form: String(f), move: 'idle', nostar: '1' }), { method: 'POST', body: blob });
+  const nr = hub.items[it.id].rounds.at(-1);
+  nr.meta = meta; nr.note = note; if (flip) nr.flip = true;
+  await save();
+  if (star) hub = await api(`/api/star?item=${encodeURIComponent(it.id)}&round=${encodeURIComponent(nr.id)}&on=1`, { method: 'POST' });
+  return hub.items[it.id].rounds.find((x) => x.id === nr.id);
+}
+async function cloneFrames(it, f) {
+  const { s, k } = await starStill(it, f), [l, t, rr, b] = CLONE_PAD, fw = k.width + l + rr, fh = k.height + t + b;
+  const out = document.createElement('canvas'); out.width = fw * CLONE_N; out.height = fh;
+  const g = out.getContext('2d'); for (let i = 0; i < CLONE_N; i++) g.drawImage(k, i * fw + l, t);
+  return saveSheet(it, f, out, { cols: CLONE_N, rows: 1, fw, fh, n: CLONE_N, ms: CLONE_MS, pad: [...CLONE_PAD] }, `clone_${CLONE_N}_from_still.png`,
+    `โคลนภาพนิ่ง ★ ${fmtDate(s.t)} เป็น ${CLONE_N} เฟรมเหมือนกัน · เผื่อขอบ ${CLONE_PAD.join('/')} · ${CLONE_MS} ms ค่าเสนอ`, !!s.flip, false);
+}
+async function reframe(it, r) { // owner B1: the newest ★ still replaces frame 1 only; frames 2… and the timing stay
+  const f = r.form || 1, m = r.meta, img = await loadImg(r.file), { s, k } = await starStill(it, f, !!r.flip);
+  const [x, y, fw, fh] = sheetFrame(img, m, 0), [l, t] = m.pad;
+  if (l + k.width > fw || t + k.height > fh) throw new Error(`ภาพนิ่ง ★ (${k.width}×${k.height}) ใหญ่กว่าเฟรมชุดนี้ ใช้ปุ่มโคลนใหม่แทน`);
+  const out = document.createElement('canvas'); out.width = img.naturalWidth; out.height = img.naturalHeight;
+  const g = out.getContext('2d'); g.drawImage(img, 0, 0); g.clearRect(x, y, fw, fh); g.drawImage(k, x + l, y + t);
+  return saveSheet(it, f, out, { ...m }, (r.orig || 'frames').replace(/\.\w+$/, '') + '_f1.png', `รีเฟรม 1 จากภาพนิ่ง ★ ${fmtDate(s.t)} · เฟรมอื่นจากชุด ${fmtDate(r.t)}`, !!r.flip, !!r.star);
+}
+function cloneBar(it, have) {
+  const f = ui.form, s = usedPic(it, f), ok = !!s?.star;
+  const b = h('button', { class: have ? '' : 'primary', disabled: !ok, title: ok ? `ทำชุดเฟรมใหม่ ${CLONE_N} เฟรมจากภาพนิ่ง ★ แล้วแก้แต่ละเฟรมเองด้วย "แก้พิกเซลเฟรมนี้" · ไม่ติดดาว · ชุดเดิมยังอยู่` : `ร่าง ${f} ยังไม่มีภาพนิ่ง ★`,
+    onclick: async () => { b.disabled = true; try { const nr = await cloneFrames(it, f); ui.sel = nr.id; toast(`โคลนเป็น ${CLONE_N} เฟรมแล้ว (ยังไม่ติดดาว)`); render(); } catch (e) { toast('โคลนไม่ได้: ' + e.message); b.disabled = false; } } }, `โคลนภาพ ★ เป็น ${CLONE_N} เฟรม`);
+  return h('div', { class: 'tools clonebar' }, b, h('span', { class: 'small dim' }, ok ? `จากภาพนิ่ง ★ ${fmtDate(s.t)} · ทุกเฟรมเหมือนกัน แล้ววาดท่าเอง` : `ร่าง ${f} ยังไม่มีภาพนิ่ง ★ ไปติดดาวที่ขั้นภาพนิ่งก่อน`));
+}
+
 function sheetPlayer(stage, left, r) {
   // owner set 257: C1 = "แก้พิกเซลเฟรมนี้" edits the frame you stopped on + a strip of every frame (click = stop there) · D1 = ไป-กลับ switch (meta.pingpong)
   const c = document.createElement('canvas'); stage.append(flipped(c, r));
@@ -862,11 +905,14 @@ function sheetPlayer(stage, left, r) {
     if (r.meta.pingpong) delete r.meta.pingpong; else r.meta.pingpong = true;
     seq = frameSeq(r.meta); step = Math.max(0, seq.indexOf(i)); ppB.classList.toggle('is-on', !!r.meta.pingpong); ppB.setAttribute('aria-checked', String(!!r.meta.pingpong)); draw(); saveSoon();
   } }, h('span', { class: 'knob' }), 'เล่นไป-กลับ');
+  const it0 = itemOfRound(r), st0 = it0 && usedPic(it0, r.form || 1);
+  const rfB = h('button', { disabled: !(r.meta.pad && st0?.star), title: !r.meta.pad ? 'ชุดนี้ไม่มีค่าเผื่อขอบ (ไม่ได้มาจากภาพนิ่ง) ใช้ปุ่มโคลนแทน' : !st0?.star ? 'ร่างนี้ยังไม่มีภาพนิ่ง ★' : `เอาภาพนิ่ง ★ (${fmtDate(st0.t)}) มาแทนเฟรม 1 · เฟรม 2–${n} คงไว้ · บันทึกเป็นชุดเฟรมรอบใหม่ (ชุดเดิมยังอยู่)`,
+    onclick: async () => { rfB.disabled = true; playing = false; try { const nr = await reframe(it0, r); ui.sel = nr.id; toast('รีเฟรม 1 จากภาพนิ่ง ★ แล้ว (ชุดเดิมยังอยู่ในรายการ)'); render(); } catch (e) { toast('รีเฟรมไม่ได้: ' + e.message); rfB.disabled = false; } } }, 'รีเฟรม 1 จากภาพ ★');
   const pxB = h('button', { title: 'แก้เม็ดพิกเซลของเฟรมที่หยุดดูอยู่ บันทึกเป็นชุดเฟรมรอบใหม่ (ชุดเดิมยังอยู่)', onclick: () => { playing = false; draw(); const it = itemOfRound(r); if (it) pixelEditor(it, r, { frame: i }); } }, 'แก้พิกเซลเฟรมนี้');
   left.append(h('div', { class: 'tools' }, h('button', { onclick: () => { playing = !playing; } }, 'เล่น/หยุด'),
     h('button', { onclick: () => go(i - 1) }, '◀ เฟรม'),
     h('button', { onclick: () => go(i + 1) }, 'เฟรม ▶'),
-    h('label', { class: 'small', title: 'เฟรมแรกของทุกรอบค้างนานกว่า ' + IDLE_HOLD + ' เท่า (กฎทั้งเกม set 298)' }, 'มิลลิวินาที/เฟรม ', msIn, h('span', { class: 'faint' }, ' · เฟรมแรก ×' + IDLE_HOLD)), ppB, pxB, info));
+    h('label', { class: 'small', title: 'เฟรมแรกของทุกรอบค้างนานกว่า ' + IDLE_HOLD + ' เท่า (กฎทั้งเกม set 298)' }, 'มิลลิวินาที/เฟรม ', msIn, h('span', { class: 'faint' }, ' · เฟรมแรก ×' + IDLE_HOLD)), ppB, pxB, rfB, info));
   let img = null, cells = [];
   const strip = h('div', { class: 'fstrip' });
   if (n <= 64) left.append(h('div', { class: 'fstrip-wrap' }, h('div', { class: 'row' }, h('b', {}, `ทุกเฟรม (${n})`), h('span', { class: 'small dim' }, 'คลิกเฟรม = หยุดที่เฟรมนั้น แล้วกด "แก้พิกเซลเฟรมนี้" ได้')), strip));
