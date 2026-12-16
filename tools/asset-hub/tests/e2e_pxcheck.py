@@ -29,6 +29,16 @@ with sync_playwright() as p:
     check("big painted picture = not pixel", pg.evaluate("(()=>{const W=300,H=300,d=new Uint8ClampedArray(W*H*4);for(let i=0;i<d.length;i+=4){d[i]=i%251;d[i+3]=255}return PXC.analyse(d,W,H).pixel})()") is False)
     check("×4 blow-up shrinks to native", pg.evaluate("(()=>{const W=320,H=320,d=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,v=((x>>2)+(y>>2))%2;d[i]=v*255;d[i+3]=255}const o=PXC.analyse(d,W,H);return o.pixel&&o.W===80&&o.k===4})()"))
     # still: PL-3
+    # set 368 (owner C1): a fixed test picture with a soft (semi-transparent) edge, so the owner's real PL-3 art can change freely
+    import os, datetime
+    from PIL import Image, ImageDraw
+    fx = Image.new("RGBA", (24, 24), (0, 0, 0, 0)); dr = ImageDraw.Draw(fx)
+    dr.ellipse((3, 3, 20, 20), fill=(0, 0, 0, 255)); dr.ellipse((4, 4, 19, 19), fill=(200, 90, 40, 255))
+    dr.rectangle((8, 8, 12, 12), fill=(240, 180, 60, 255)); dr.rectangle((13, 13, 16, 16), fill=(120, 40, 20, 255))
+    for x in range(6, 18): fx.putpixel((x, 2), (0, 0, 0, 110))  # soft edge row = the problem the panel must list
+    fx.save(os.path.join(os.environ["HUB_ROOT"], "art", "hub", "files", "PL-3", "pxtest_edge.png"))
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    pg.evaluate(f"hub.items['PL-3'].rounds.push({{id:'rpxtest',slot:'still',form:1,file:'hub/PL-3/pxtest_edge.png',star:true,by:'claude',t:'{now}'}})")
     pg.evaluate("ui.tab='chars'; ui.step='still'; openItem('PL-3'); render()"); pg.wait_for_timeout(1200)
     btn = pg.locator(".actbar .pxbtn")
     check("ตรวจภาพ button on the still", btn.count() == 1 and btn.text_content() == "ตรวจภาพ")

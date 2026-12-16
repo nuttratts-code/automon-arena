@@ -20,7 +20,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(BASE + "/"); pg.evaluate("localStorage.removeItem('hubShowOld')"); pg.reload(); pg.wait_for_timeout(1200)
     # make sure the test copy starts with frames hidden (the owner's default)
-    pg.evaluate("delete hub.settings.showFrames; applyFrames(); save()"); pg.wait_for_timeout(500)
+    pg.evaluate("delete hub.settings.showFrames; applyFrames(); save(); render()"); pg.wait_for_timeout(500)
     fid = pg.evaluate("Object.values(hub.items).find((it)=>it.kind==='character'&&!it.boss&&pick(it,'frames',1,'idle'))?.id || ''")
     check("test data has a creature with ★ frames", fid != "", fid)
     sw = pg.locator("#framesBtn")

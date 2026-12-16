@@ -3233,7 +3233,8 @@ async function pixelEditor(it, r, opt = {}) {
       else if (tool === 'pivot') { const [x, y] = cell(e), p = part(S.sel); if (p && x >= 0 && y >= 0 && x < CW && y < CH) { p.pivot = [x, y]; changed(); } }
     });
     ccv.addEventListener('pointermove', (e) => { if (painting) paintAt(e); });
-    ccv.addEventListener('pointerup', () => { if (painting) { painting = false; changed(); } });
+    const endStroke = () => { if (painting) { painting = false; changed(); } }; // pointercancel / lost capture (pen leaves, OS gesture) end the stroke too
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) ccv.addEventListener(ev, endStroke);
 
     function changed() { save(); commit(); rebuild(); drawParts(); drawTable(); draw(); syncUi(); }
     // set 364: บันทึกเป็นเฟรม — one new frames round from the parts + table (E1 unstarred · F1 close + show it · G1 clone pad, player ms / ไป-กลับ, holes baked when on)
