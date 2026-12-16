@@ -31,7 +31,6 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - **Ids on Godot screens (set 353d C1):** unit_card.gd:54 header · live.gd:103 detail title · run_end.gd:231 end_unit · run_end.gd:289 history still show ids → fix with the screen rounds / after the r38port merge (r38port rewrote run_end.gd).
 - **Weekly review (owner 15 Dec J2 K2):** propose our own "cut" skill (fixed cut order, Keep list, freeze ≈ 17 Jan). Full line: archive (bottom).
 - **Set 362 StyleBox trial (owner 15 Dec, not started):** Fancy StyleBoxes (MIT) in an outside sample, one card frame vs painted plate. Full line: archive (bottom).
-- **Hub test copies fill drive C (17 Dec, owner B1):** each chat copied art+godot (~0.5 GB, `hubtest`/`T`) into its %TEMP%/claude/s scratchpad for the hub e2e suites (tools/asset-hub/README.md + tests/e2e_*.py) and never removed it → 16 GB in 2 days, C at 100 %; 65 old folders deleted (13 GB, owner A1). Fix with the next hub test work: one shared reusable test copy (or delete it after the run) + a runbook line.
 - **Mid-January 2027 (set 344 E2):** if plan-godot-migration step 8 (3D scene) is not done → warn the owner; itch.io Draft 21 Jan 2027 (set 345 A1), MVP1.5 target 31 Jan 2027.
 
 ## Doc versions
