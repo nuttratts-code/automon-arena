@@ -623,7 +623,6 @@ canvas.tpick-img { height: 60px; width: auto; }
 .pxed-optbar .pxed-selrow button { padding: 4px 10px; }
 .pxed-viewbar { gap: 8px; align-items: center; flex-wrap: wrap; }
 .pxed-viewbar > * { flex: none; white-space: nowrap; }
-.pxed-v2.cut .pxed-mode { display: none; }
 .pxed-cuttools { gap: 8px; align-items: center; }
 .pxed-viewbar .seg button { padding-left: 8px; padding-right: 8px; font-size: 13px; }
 .pxed-v2 .pxed-side { gap: 8px; }
@@ -634,8 +633,7 @@ canvas.tpick-img { height: 60px; width: auto; }
 .pxed-v2.cut .pxed-cuttools { display: flex; }
 .pxed-v2.cut .pxed-cutside { display: flex; }
 .pxed-v2.cut .pxed-cuttime { display: flex; }
-.pxed-v2.cut .pxed-paintside, .pxed-v2.cut .pxed-selrow, .pxed-v2.cut .pxed-moverow, .pxed-v2.cut .pxed-float, .pxed-v2.cut .pxed-sk { display: none; }
-.pxed-v2.cut .pxed-rail > .seg { opacity: .35; pointer-events: none; }
+.pxed-v2.cut:not(.cutpaint) .pxed-moverow, .pxed-v2.cut:not(.cutpaint) .pxed-float { display: none; } /* set 374 C1 E1: paint panel + sketch box stay */
 .pxed-cuttime { flex-direction: column; gap: 6px; padding: 8px; border: 1px solid #ffd34d66; border-radius: 8px; background: #ffd34d0a; }
 .pxed-cuttime .row { gap: 8px; align-items: center; }
 .pxed-cuttab { border-collapse: separate; border-spacing: 4px 3px; font-size: 13px; }
@@ -676,8 +674,8 @@ canvas.tpick-img { height: 60px; width: auto; }
 
 /* ---- set 364 real cut-out mode (own canvas, live table, swing helper boxes) */
 .pxed-cut-cv { display: none; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
-.pxed-v2.cut .pxed-cut-cv { display: block; }
-.pxed-v2.cut .pxed-cv, .pxed-v2.cut .pxed-ov { display: none; }
+.pxed-v2.cut:not(.cutpaint) .pxed-cut-cv { display: block; }
+.pxed-v2.cut:not(.cutpaint) .pxed-cv, .pxed-v2.cut:not(.cutpaint) .pxed-ov { display: none; }
 .pxed-cuttab td { padding: 0; }
 .pxed-cuttab td input { width: 44px; padding: 3px 0; background: transparent; border: 0; color: inherit; text-align: center; font: inherit; }
 .pxed-cuttab td.lock input { opacity: .7; }
@@ -711,7 +709,8 @@ canvas.tpick-img { height: 60px; width: auto; }
 }
 
 /* ---- set 372b cut mode: colour part of the right panel while ดินสอ is chosen (owner B1) · ทุกเฟรม | เฉพาะเฟรมนี้ (D1) · frame stepper */
-.pxed-v2.cut.cutpen .pxed-paintside { display: flex; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.pxed-v2.cut .pxed-paintside { padding-bottom: 8px; border-bottom: 1px solid var(--line); } /* set 374 C1: the whole paint panel above the parts */
+.pxed-rail > .pxed-brushrow { gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 2px; } .pxed-brushrow .lbl { flex-basis: 100%; } .pxed-brushrow .seg { display: inline-flex; gap: 4px; flex-wrap: nowrap; } .pxed-brushrow .seg button { padding: 3px 9px; } .pxed-brushrow.dim { opacity: .4; } .pxed-cuttools > .small.dim[hidden] { display: none; } /* set 374 D1: หัวแปรง in the rail, dim when the tool does not use it */
 .pxed-v2.cut .pxed-paintside > .pxed-cuthide { display: none !important; }
 .pxed-pfseg[hidden] { display: none; }
 .pxed-fstep { min-width: 30px; }
