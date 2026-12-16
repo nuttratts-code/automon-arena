@@ -29,9 +29,11 @@ with sync_playwright() as p:
     check("form-3 icon saved as its own ★ (form-1 ★ kept)", ic["f3"] == 1 and (ic["f1"] == 1 or json.loads(f1)["c"] is None), ic)
     check("form-3 crop remembered in iconCrop3, form-1 crop untouched", ic["c3"] and ic["c1"] == json.dumps(json.loads(f1)["c"], separators=(",", ":")), ic)
     # shadow tab: ร่าง 1/3 switch, form 3 writes shadow3 only
-    r = pg.evaluate("(async()=>{ui.step='shadow'; ui.form=3; render(); %s const sw=[...document.querySelectorAll('.tools .seg button')].map(b=>b.textContent); const s=document.querySelector('.sliders input[type=range]'); s.value='1.3'; s.dispatchEvent(new Event('input',{bubbles:true})); %s const it=hub.items['%s']; return {sw, s3: it.shadow3 && it.shadow3.cast.len, r3: it.shadow3 && it.shadow3.round, u3: usedPic(it,3).id}})()" % (W % 1500, W % 1500, ID))
+    # set 375 (owner C1): the round is the picture the shadow tab really uses (shadowSource): the ★ still, or with แสดงเฟรม on
+    # newer ★ idle frames of form 3 (sets 264 / 355 A1) — live HL-1 has those since 16 Dec, so usedPic alone no longer fits
+    r = pg.evaluate("(async()=>{ui.step='shadow'; ui.form=3; render(); %s const sw=[...document.querySelectorAll('.tools .seg button')].map(b=>b.textContent); const s=document.querySelector('.sliders input[type=range]'); s.value='1.3'; s.dispatchEvent(new Event('input',{bubbles:true})); %s const it=hub.items['%s'], src=shadowSource(it,3); return {sw, s3: it.shadow3 && it.shadow3.cast.len, r3: it.shadow3 && it.shadow3.round, u3: src && src.id, f3: src && (src.form||1), slot: src && src.slot, frames: framesOn()}})()" % (W % 1500, W % 1500, ID))
     check("shadow step shows the ร่าง 1/3 switch", "ร่าง 3" in r["sw"], r["sw"])
-    check("form-3 shadow saved in shadow3 on the form-3 picture", r["s3"] == 1.3 and r["r3"] == r["u3"], r)
+    check("form-3 shadow saved in shadow3 on the form-3 picture the shadow tab uses", r["s3"] == 1.3 and r["r3"] == r["u3"] and r["f3"] == 3, r)
     s1 = pg.evaluate(f"JSON.stringify(hub.items['{ID}'].shadow || null)")
     check("form-1 shadow unchanged", s1 == json.dumps(json.loads(f1)["s"], separators=(",", ":"), ensure_ascii=False) or json.loads(s1) == json.loads(f1)["s"])
     pg.screenshot(path=f"{OUT}/form3_shadow.png")
