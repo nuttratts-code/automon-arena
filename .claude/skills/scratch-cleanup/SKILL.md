@@ -28,6 +28,7 @@ Big items so far: old chats' scratch Godot copies (0.2–0.9 GB each), render/cl
 - Recent-use check: `find <folder> -mmin -180 -print -quit` non-empty → skip.
 
 ## 3. Delete (after the owner's OK)
+- **Every `rm -rf` / `Remove-Item -Recurse` asks the owner (set 368c B1):** they are on the "ask" list in .claude/settings.json, so each delete shows a permission prompt — batch the literal paths into as few commands as possible, after the owner's OK on the list.
 - The safety check blocks `rm -rf` on globs or variables (`dir/*`, `$T/*`). Write every target as a full literal path (or `cd <parent> && rm -rf <name> <name> …` with literal names). Do not script around the check.
 - Stale worktree: `git worktree remove <path>`; on Windows git cannot delete `.git/worktrees/<name>` ("Permission denied") → `rm -rf` that literal path, then `git worktree prune`.
 - "Device or resource busy" = a program (usually the Godot editor) has the folder open → tell the owner to close it without saving and reopen the project from its new place.

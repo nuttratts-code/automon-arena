@@ -74,3 +74,7 @@ Claude's own calls (owner may keep or change): ① baseline for scope creep = pl
 Found, not fixed (outside picks): close-out step 3 MVP1.5 countdown still says "31 Dec" (target 31 Jan 2027, set 344 E2) → handoff งานรอรวม.
 Left: 368c (5a 5b 5d hooks/settings, branch + test) · 2d (rule-change).
 
+## 368c result (16 Dec, owner A1 B1 C1 D1, branch claude/hooks-368c)
+- 5a read guard: .claude/hooks/read-guard.{sh,py} (PreToolUse Read; claude/**/*.md > 40 KB whole-file → exit 2 + headings) · 5d toast: .claude/hooks/notify.{sh,ps1} (Notification permission_prompt|idle_prompt) · 5b: settings deny (force push, reset --hard, git clean; Bash + PowerShell) + ask (rm -r*, Remove-Item -Recurse) · A3: close-out countdown → 31 Jan 2027.
+- Checks: ✓ read guard 12 fake inputs (big whole / forward + back slashes / archive subfolder → blocked · ranged, limit-only, small, non-md, outside-repo claude/, other tool, bad JSON, missing file → pass) · ✓ toast API runs without error (ps1 copy with errors shown) · ✓ settings.json parses · ไม่ได้ตรวจ: deny/ask rules live (settings load from the home folder) and whether the toast showed on screen.
+- Docs: security.md V1.11 "Claude's tool guards" · chat-start step 4 + scratch-cleanup (rm -rf now asks).
