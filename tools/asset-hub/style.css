@@ -709,3 +709,17 @@ canvas.tpick-img { height: 60px; width: auto; }
   .pxed.pxed-v2.ds-tabs .pxed-ds { border: 0; padding: 0; }
   .pxed.pxed-v2.ds-tabs.tab-ds .pxed-side, .pxed.pxed-v2.ds-tabs:not(.tab-ds) .pxed-ds { display: none; }
 }
+
+/* ---- set 372b cut mode: colour part of the right panel while ดินสอ is chosen (owner B1) · ทุกเฟรม | เฉพาะเฟรมนี้ (D1) · frame stepper */
+.pxed-v2.cut.cutpen .pxed-paintside { display: flex; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.pxed-v2.cut .pxed-paintside > .pxed-cuthide { display: none !important; }
+.pxed-pfseg[hidden] { display: none; }
+.pxed-fstep { min-width: 30px; }
+.pxed-cuttools > .seg { flex: none; flex-wrap: nowrap; }
+.pxed-cuttools > .seg button, .pxed-cuttools > .lbl { white-space: nowrap; }
+.pxed-v2.cut .pxed-cuttools { flex-wrap: wrap; row-gap: 4px; }
+.pxed-cuttools > .small.dim { flex: 1 1 240px; min-width: 0; line-height: 1.3; }
+.pxed-cuttime > .row { flex-wrap: wrap; row-gap: 6px; }
+.pxed-cuttime > .row > * { flex: none; }
+.pxed-cuttime > .row > .sp { flex: 1 1 0; }
+.pxed-cuttime > .row button, .pxed-cuttime > .row label, .pxed-cuttime > .row .small { white-space: nowrap; }
