@@ -699,6 +699,7 @@ canvas.tpick-img { height: 60px; width: auto; }
 .pxed-cuttime .pxed-bake:hover, .pxed-cuttime .pxed-bake:focus-visible { background: #ffd34d1a; }
 
 /* ---- set 371 (owner A1 B1): both side panels keep the canvas >= the set 315 sizes */
+.pxed-v2.sk-in-ds .pxed-ds > * { flex-shrink: 0; } /* set 371e: the taller column scrolls; never squeeze the step tabs (overflow hidden -> 2 px) */
 .pxed-v2.sk-in-ds .pxed-ds .pxed-sk { flex: none; overflow: visible; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .pxed-v2.sk-in-ds .pxed-ds .pxed-skpaper, .pxed-v2.sk-in-ds .pxed-ds .pxed-skimg { max-height: 34vh; }
 .pxed-sidetabs { display: flex; width: 100%; }
