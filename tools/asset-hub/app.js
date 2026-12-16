@@ -2898,7 +2898,7 @@ async function pixelEditor(it, r, opt = {}) {
   let dsOn = false; try { dsOn = localStorage.getItem('pxedSteps') === '1'; } catch { /* storage off */ }
   const dsSw = h('button', { class: 'switch', role: 'switch', title: 'แผงทำตามขั้น (จำไว้ทุกครั้งที่เปิด)', onclick: () => { dsOn = !dsOn; try { localStorage.setItem('pxedSteps', dsOn ? '1' : '0'); } catch { /* storage off */ } dsShow(); } }, h('span', { class: 'knob' }), 'ทำตามขั้น');
   function dsShow() { dsBox.hidden = !dsOn; pxRoot.classList.toggle('ds-on', dsOn); dsSw.classList.toggle('is-on', dsOn); dsSw.setAttribute('aria-checked', String(dsOn)); if (dsOn) sideTab = 'ds'; layoutPanels(); }
-  // set 371 (sample, owner A1 B1 C1): both side panels keep the canvas >= set 315 sizes
+  // set 371 (owner A1 B1 C1): both side panels keep the canvas >= set 315 sizes
   //  wide (> 1100): ทำตามขั้น on → the sketch box moves to the top of the ทำตามขั้น column (A1)
   //  1100 and below: ทำตามขั้น shares the right column with the colours, tabs สี | ทำตามขั้น (B1)
   let sideTab = 'ds';

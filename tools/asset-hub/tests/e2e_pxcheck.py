@@ -21,7 +21,7 @@ with sync_playwright() as p:
     check("semi pixel found", r.get("semi") == "bad:1", r.get("semi"))
     check("floating speck found", r.get("speck") == "bad:1", r.get("speck"))
     check("near-duplicate colour found", (r.get("near") or "").startswith("warn:"), r.get("near"))
-    # set 298: near-black outline = olblack warn · pure black = no olblack · idle first-frame hold ×3
+    # set 298: near-black outline = olblack warn · pure black = no olblack · idle frames all equal (set 371b; was first-frame hold ×3)
     ob = pg.evaluate("""(()=>{const W=10,H=10;const mk=(oc)=>{const d=new Uint8ClampedArray(W*H*4);for(let y=1;y<9;y++)for(let x=1;x<9;x++){const i=(y*W+x)*4,e=x==1||x==8||y==1||y==8,c=e?oc:[200,60,40];d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}return PXC.analyse(d,W,H).issues.map(i=>i.key)};return [mk([16,20,24]).includes('olblack'),mk([0,0,0]).includes('olblack')]})()""")
     check("near-black outline flagged (olblack)", ob == [True, False], ob)
     hold = pg.evaluate("[0,250,300,500,599,600].map(t=>seqAt([0,1,2,3],100,t)).join(',') + '|' + holdMs(150,0) + ',' + holdMs(150,2)")
