@@ -15,6 +15,7 @@ with sync_playwright() as p:
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE + "/"); pg.evaluate("localStorage.removeItem('hubShowOld')"); pg.reload(); pg.wait_for_timeout(1000)
+        pg.evaluate("delete hub.settings.showFrames; applyFrames(); render()"); pg.wait_for_timeout(300)  # set 368: start with frames hidden whatever the owner's switch says (memory only)
         hub0 = pg.evaluate("fetch('/api/hub').then(r=>r.json())")
         steps = lambda: pg.locator(".pipe button b").all_text_contents()
         old_tabs = lambda: pg.evaluate("[...document.querySelectorAll('#tabs [data-old]')].filter(t=>!t.hidden).length")
