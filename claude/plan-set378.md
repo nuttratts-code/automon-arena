@@ -16,3 +16,10 @@ Steps (branch `claude/cut-grow-378` from latest main; worktree outside the home 
 7. README cut lines + art-style / ui note (version bump), ui-work skill steps (design skill, shots 1600/1100/390, critique).
 8. merge-code: setup → gate once → merge (ripple line) → CI → home folder ff (D1) → open hub in the pane → Relay + close-out.
 Security: no new dependency / asset; hub local only, no publish; secret grep before each commit.
+
+## Chat 2 status (16 Dec, stopped at 239k tokens — HARD RULE 1)
+Owner chat 2 picks: A1 do the whole set (gate → main → home ff → hub in the pane) · B1 rail tools may draw in the margin · C1 ROOM = 4 px.
+Done on `claude/cut-grow-378` ff039a19 (worktree D:/GitHub/automon-scratch/cut378): steps 1–5 coded in app.js CUT — area = picture + margin OX/OY on BOTH sides (symmetric: picture stays centred, ⇋ safe), `need()`/`grow()` (grow-only while open, reset at open, ROOM kept round the furthest pixel incl. the picture itself → HL-1 f3 still opens with OX 3), rotated parts as flat lists (not cut), frames in area coords, hole fill mapped, `S.patch` keys = picture index or "x,y" outside, settleCf/openCf/labFloat/cell/pickAt/pivot in area coords, scroll anchor keeps the picture put, dashed old edge `edge()` on both canvases (G1), bake = bbox ⊇ CLONE_PAD + meta.pad real (frame source = its pad + l/t/r/b, no source pad = none), rig.json `margin`, canvas `data-m` for tests. Step 6 partly: e2e_cutout helpers margin-aware; new 378 section (12 checks) written, not run.
+- [ ] 6a. FIND CAUSE: e2e_cutout `376 D1 F1` (eye hides row → canvas hash changes) fails on branch, passes on main (78/78). Reproduce, measure zoom before/after hideRow; fix only with evidence.
+- [ ] 6b. Run e2e_cutout incl. the new 378 checks + e2e_fixedpos 11/11 + all 18 hub suites + check_unit (README 6c: ports 5190/5191/5192, launch.json copy restored after).
+- [ ] 7 · 8 as above. Claude's own calls to show the owner (ask): symmetric margin · room also added at open when the still already has < 4 px · grow-only while open · frame-source pad = source pad + new pad · pivot may sit in the margin.
