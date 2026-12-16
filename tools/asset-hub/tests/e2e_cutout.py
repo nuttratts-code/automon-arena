@@ -1,7 +1,8 @@
 """Set 364 (samples 364b-364g r1-r8, port 364i): pixel editor layout v2 + cut-out mode "ตัดชิ้น · ขยับ".
 No auto-guess (owner B2): a picture starts as one part "ตัว"; "+ ชิ้นใหม่" = "ชิ้น N", painted by hand; "ล้างทั้งหมด" (C1); no HL-1 note preset (D1).
 Run on the TEST copy only (README "Testing on a test copy"): python tests/e2e_cutout.py <outdir>  (server on 127.0.0.1:5188)
-Needs HL-1 with a form-3 ★ still and SF-1 with a mirrored (⇋) form-1 ★ still. Writes 2 new frames rounds into the test copy."""
+Needs HL-1 with a form-3 ★ still and SF-1 with a mirrored (⇋) form-1 ★ still. Writes 2 new frames rounds into the test copy.
+Set 372b/372c: ดินสอ colour panel + swatch colour, เทสีชิ้น stops at a painted edge + fast drag has no gap, เฉพาะเฟรมนี้ pen/eraser + undo, ← → keys."""
 import sys, pathlib
 from playwright.sync_api import sync_playwright
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
@@ -153,7 +154,7 @@ with sync_playwright() as p:
         pg.mouse.click(r['x'] + r['width'] * fx, r['y'] + r['height'] * fy); pg.wait_for_timeout(200)
         if (px(pg, pn2) or 0) > 0: break
     f2 = px(pg, pn2) or 0
-    check('371b B1: เทสีชิ้น fills a closed area into the chosen part (not the whole body)', 0 < f2 < body and f2 + px(pg, 'ตัว') == body, (f2, px(pg, 'ตัว'), body))
+    check('371b B1 → 372b C2: เทสีชิ้น moves the clicked part\'s pixels into the chosen part (no painted edge yet = all of ตัว that touches)', 0 < f2 <= body and f2 + px(pg, 'ตัว') == body, (f2, px(pg, 'ตัว'), body))
     pg.screenshot(path=str(out / 'C5-fill.png'))
     tot = lambda: sum(q[1] for q in pg.evaluate(parts))
     s0 = tot(); pg.locator('.pxed-cutpen button', has_text='ดินสอ').click(); pg.wait_for_timeout(200)
@@ -170,6 +171,104 @@ with sync_playwright() as p:
     pg.mouse.move(r['x'] + r['width'] * 0.15, r['y'] + r['height'] * 0.03, steps=8); pg.mouse.up(); pg.wait_for_timeout(300)
     check('371b C1: ยางลบ removes them again', tot() == s0, (tot(), s0))
     pg.screenshot(path=str(out / 'C6-pencil.png'))
+    # set 372b/372c (owner B1 C2 D1 + keys): colour panel with ดินสอ · เทสีชิ้น stops at the painted edge · a fast drag leaves no gap · ดินสอ/ยางลบ เฉพาะเฟรมนี้ + undo · ← → step frames
+    pg.goto(base); pg.wait_for_timeout(700)
+    pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('pxedCut')).forEach(k => localStorage.removeItem(k))")
+    pg.evaluate(OPEN, ['HL-1', 3])
+    pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(500)
+    GEO = "(() => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)); return { cw: c.width / z, ch: c.height / z, z, mx: c.classList.contains('flipx') }; })()"
+    CPX = """([x, y]) => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), d = c.getContext('2d').getImageData(x * z + (z >> 1), y * z + (z >> 1), 1, 1).data;
+      return d[3] === 255 ? '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('') : null; }"""
+    OPQ = """(() => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), w = c.width / z, h = c.height / z, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, o = [];
+      for (let y = 0; y < h; y++) { const r = []; for (let x = 0; x < w; x++) r.push(d[((y * z + (z >> 1)) * c.width + x * z + (z >> 1)) * 4 + 3] === 255); o.push(r); } return o; })()"""
+    ST = """(() => { const k = Object.keys(localStorage).find(k => k.startsWith('pxedCut:HL-1:') && k.endsWith(':s')), s = JSON.parse(localStorage.getItem(k));
+      return { labels: Array.isArray(s.labels) ? s.labels : Object.values(s.labels), parts: s.parts.map(p => [p.id, p.name]), patch: s.patch || {} }; })()"""
+    FRL = "document.querySelector('.pxed-cuttime').firstChild.querySelector('.small.dim').textContent"
+    TON = "[...document.querySelectorAll('.pxed-cuttools .seg button.on')].map(b => b.textContent.trim())"
+    def scr(x, y):
+        r, g = pg.locator('.pxed-cut-cv').bounding_box(), pg.evaluate(GEO)
+        return r['x'] + ((g['cw'] - x - 0.5) if g['mx'] else (x + 0.5)) * r['width'] / g['cw'], r['y'] + (y + 0.5) * r['height'] / g['ch']
+    def stroke(a, b_, steps=6):
+        pg.mouse.move(*scr(*a)); pg.mouse.down(); pg.mouse.move(*scr(*b_), steps=steps); pg.mouse.up(); pg.wait_for_timeout(250)
+    cpx = lambda x, y: pg.evaluate(CPX, [x, y])
+    side_vis = lambda: pg.evaluate("(() => { const e = document.querySelector('.pxed-paintside'); return !!e && !!e.offsetParent; })()")
+    pen_btn, er_btn = pg.locator('.pxed-cutpen button', has_text='ดินสอ'), pg.locator('.pxed-cutpen button', has_text='ยางลบ')
+    v0 = side_vis(); pen_btn.click(); pg.wait_for_timeout(200); v1 = side_vis()
+    sw = pg.evaluate("[...document.querySelectorAll('.pxed-paintside .pxed-sw')].filter(b => b.offsetParent).map(b => b.getAttribute('aria-label').split(' ')[1].toLowerCase())")
+    er_btn.click(); pg.wait_for_timeout(200); v2 = side_vis()
+    check('372b B1: colour panel shows only while ดินสอ is chosen', not v0 and v1 and not v2 and len(sw) >= 2, (v0, v1, v2, len(sw)))
+    pen_btn.click(); pg.wait_for_timeout(150)
+    rgb = lambda s_: [int(s_[i:i + 2], 16) for i in (1, 3, 5)]
+    ca = sw[0]; cb = max(sw, key=lambda s_: sum(abs(u - v) for u, v in zip(rgb(s_), rgb(ca))))
+    def pick(hx): pg.locator(f'.pxed-paintside .pxed-sw[aria-label="สี {hx}" i]').first.click(); pg.wait_for_timeout(150)
+    pick(ca); stroke((1, 1), (5, 1)); pa = cpx(3, 1)
+    pick(cb); stroke((1, 3), (5, 3)); pb = cpx(3, 3)
+    check('372b B1: a swatch click changes the ดินสอ colour (each stroke in its colour)', ca != cb and pa == ca and pb == cb, (ca, pa, cb, pb))
+    pg.keyboard.press('Control+z'); pg.wait_for_timeout(200); pg.keyboard.press('Control+z'); pg.wait_for_timeout(300)
+    check('372b B1: Ctrl+Z ×2 takes both strokes off', cpx(3, 1) is None and cpx(3, 3) is None, (cpx(3, 1), cpx(3, 3)))
+    # C2 + fast drag: a one-jump drag across the body paints every pixel of that row (no gap), then เทสีชิ้น above it stops at that row
+    tool(pg, 'ดู'); op = pg.evaluate(OPQ); g = pg.evaluate(GEO); cw = int(g['cw'])
+    rows_on = [y for y, rr in enumerate(op) if any(rr)]; top, bot = rows_on[0], rows_on[-1]; row = (top + bot) // 2
+    xs = [x for x, v in enumerate(op[row]) if v]
+    pg.locator('.pxed-cuthead button').click(); pg.wait_for_timeout(300)
+    edge = [n for n in names(pg) if n != 'ตัว'][0]
+    pg.locator('.pxed-part', has_text=edge).click(); pg.wait_for_timeout(150); tool(pg, 'ระบายใส่ชิ้น')
+    stroke((max(0, xs[0] - 1), row), (min(cw - 1, xs[-1] + 1), row), steps=1)
+    st = pg.evaluate(ST); pid = {n: i for i, n in st['parts']}; L = st['labels']
+    gap = [x for x in xs if L[row * cw + x] != pid[edge]]
+    check('372b: a fast (one-jump) drag paints the whole row, no gap', len(xs) > 3 and not gap, (len(xs), gap[:8]))
+    pg.locator('.pxed-cuthead button').click(); pg.wait_for_timeout(300)
+    fill = [n for n in names(pg) if n not in ('ตัว', edge)][0]
+    pg.locator('.pxed-part', has_text=fill).click(); pg.wait_for_timeout(150); tool(pg, 'เทสีชิ้น')
+    st = pg.evaluate(ST); pid = {n: i for i, n in st['parts']}; L = st['labels']
+    seed = next(((x, y) for y in range(row - 1, top - 1, -1) for x in range(cw) if op[y][x] and L[y * cw + x] == pid['ตัว']), None)
+    e0 = sum(1 for v in L if v == pid[edge])
+    pg.mouse.click(*scr(*seed)); pg.wait_for_timeout(300)
+    st = pg.evaluate(ST); L = st['labels']
+    nf, ne = sum(1 for v in L if v == pid[fill]), sum(1 for v in L if v == pid[edge])
+    below = [i for i, v in enumerate(L) if v == pid[fill] and i // cw >= row]
+    body_below = sum(1 for i, v in enumerate(L) if v == pid['ตัว'] and i // cw > row)
+    check('372b C2: เทสีชิ้น stops at the painted part (nothing below the row, edge kept, body below stays ตัว)', seed and nf > 0 and not below and ne == e0 and (body_below > 0 or bot == row), (seed, nf, len(below), ne, e0, body_below))
+    pg.screenshot(path=str(out / 'C7-fill-edge.png'))
+    # D1: ดินสอ / ยางลบ เฉพาะเฟรมนี้ + ◀ ▶ + undo
+    tool(pg, 'ดู'); pg.locator('.pxed-cuttab th[data-f="0"]').click() if pg.locator('.pxed-cuttab').is_visible() else None
+    tot = lambda: sum(q[1] for q in pg.evaluate(parts))
+    t0 = tot(); pen_btn.click(); pg.wait_for_timeout(150)
+    pg.locator('.pxed-pfseg button', has_text='เฉพาะเฟรมนี้').click(); pg.wait_for_timeout(150)
+    nxt, prv = pg.locator('.pxed-fstep[aria-label="เฟรมถัดไป"]'), pg.locator('.pxed-fstep[aria-label="เฟรมก่อนหน้า"]')
+    nxt.click(); pg.wait_for_timeout(200); l2 = pg.evaluate(FRL)
+    pick(ca); stroke((1, 1), (5, 1))
+    P = pg.evaluate(ST)['patch'].get('1', {}); r_, g_, b_ = rgb(ca); pk = ((r_ << 24) | (g_ << 16) | (b_ << 8) | 255)
+    on2, lp = cpx(3, 1), pg.evaluate(FRL); prv.click(); pg.wait_for_timeout(200); on1 = cpx(3, 1)
+    check('372b D1: เฉพาะเฟรมนี้ draws on frame 2 only (frame 1 ★ clean, main picture same)', l2.startswith('เฟรม 2/') and len(P) > 0 and all(v == pk for v in P.values()) and on2 == ca and on1 is None and 'วาดแยก' in lp and tot() == t0,
+          (l2, len(P), on2, on1, lp, tot(), t0))
+    check('372b D1: ◀ keeps ดินสอ on while เฉพาะเฟรมนี้', 'ดินสอ' in pg.evaluate(TON) and 'เฉพาะเฟรมนี้' in pg.evaluate(TON), pg.evaluate(TON))
+    nxt.click(); pg.wait_for_timeout(200); pg.keyboard.press('Control+z'); pg.wait_for_timeout(300)
+    u = (len(pg.evaluate(ST)['patch'].get('1', {})), cpx(3, 1)); pg.keyboard.press('Control+y'); pg.wait_for_timeout(300)
+    rd = (len(pg.evaluate(ST)['patch'].get('1', {})), cpx(3, 1))
+    check('372b D1: Ctrl+Z / Ctrl+Y undo and redo the per-frame stroke', u == (0, None) and rd == (len(P), ca), (u, rd, len(P)))
+    bx = next(((x, y) for y in range(top, bot + 1) for x in range(cw) if op[y][x]), None)
+    nxt.click(); pg.wait_for_timeout(200); er_btn.click(); pg.wait_for_timeout(150)
+    pg.mouse.click(*scr(*bx)); pg.wait_for_timeout(300); e3 = cpx(*bx); P3 = pg.evaluate(ST)['patch'].get('2', {})
+    pg.locator('.pxed-cuttab th[data-f="0"]').click() if pg.locator('.pxed-cuttab').is_visible() else (prv.click(), prv.click())
+    pg.wait_for_timeout(200); tool(pg, 'ดู'); pg.evaluate("document.querySelector('.pxed-cuttab th[data-f=\"0\"]')?.click()"); pg.wait_for_timeout(200); e1 = cpx(*bx)
+    check('372b D1: ยางลบ เฉพาะเฟรมนี้ clears that frame only', e3 is None and e1 is not None and P3.get(str(bx[1] * cw + bx[0])) == 0, (bx, e3, e1, P3))
+    pg.screenshot(path=str(out / 'C8-per-frame.png'))
+    # 372c: ← → (and , .) step the frames in cut mode, like ◀ ▶
+    blur(pg); f0 = pg.evaluate(FRL)
+    pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(150); k1 = pg.evaluate(FRL)
+    pg.keyboard.press('ArrowLeft'); pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(150); k2 = pg.evaluate(FRL)
+    pg.keyboard.press('Period'); pg.wait_for_timeout(150); k3 = pg.evaluate(FRL)
+    check('372c: → / ← / . step the frames (wrap at the ends)', f0.startswith('เฟรม 1/8') and k1.startswith('เฟรม 2/8') and k2.startswith('เฟรม 8/8') and k3.startswith('เฟรม 1/8'), (f0, k1, k2, k3))
+    tool(pg, 'ระบายใส่ชิ้น'); blur(pg); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(150)
+    check('372c: → from ระบายใส่ชิ้น hands over to ดู and steps', 'ดู' in pg.evaluate(TON) and 'ระบายใส่ชิ้น' not in pg.evaluate(TON) and pg.evaluate(FRL).startswith('เฟรม 2/8'), (pg.evaluate(TON), pg.evaluate(FRL)))
+    pen_btn.click(); pg.wait_for_timeout(150); blur(pg); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(150)
+    check('372c: → keeps ดินสอ เฉพาะเฟรมนี้ on (ดินสอ stays on frame 2, → goes to 3)', 'ดินสอ' in pg.evaluate(TON) and pg.evaluate(FRL).startswith('เฟรม 3/8'), (pg.evaluate(TON), pg.evaluate(FRL)))
+    tool(pg, 'ดู')
+    if not pg.locator('.pxed-cuttab').is_visible(): pg.locator('.pxed-tabsw').click(); pg.wait_for_timeout(300)
+    fa = pg.evaluate(FRL); cell(pg, 'ตัว', 3).click(); pg.wait_for_timeout(100); fb = pg.evaluate(FRL); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(150)
+    check('372c: ← → inside a table box move the text cursor, not the frame', pg.evaluate(FRL) == fb, (fa, fb, pg.evaluate(FRL)))
+    blur(pg)
     check('no page errors', not errs, errs[:3])
     b.close()
 print(f'SUMMARY {sum(res)} / {len(res)}'); sys.exit(0 if all(res) else 1)

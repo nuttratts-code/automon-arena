@@ -2583,6 +2583,7 @@ async function pixelEditor(it, r, opt = {}) {
     else if ((k === 'Delete' || k === 'Backspace') && !float && sel) { e.preventDefault(); delSel(); }
     else if ((k === 'Enter' || k === 'NumpadEnter') && float) { e.preventDefault(); commitFloat(); }
     else if ((k === 'Enter' || k === 'NumpadEnter') && cur === 'piece') { e.preventDefault(); sendPiece(); }
+    else if (cutOn && !mod && ['Comma', 'Period', 'ArrowLeft', 'ArrowRight'].includes(k)) { e.preventDefault(); CUT.step(k === 'Comma' || k === 'ArrowLeft' ? -1 : 1); } // set 372c: in ตัดชิ้น ← → (and , .) = the cut panel's ◀ ▶, not the hidden editor's frame
     else if (fr && !mod && !float && ['Comma', 'Period', 'ArrowLeft', 'ArrowRight'].includes(k)) { e.preventDefault(); goFrame((bigK >= 0 ? bigK : fi) + (k === 'Comma' || k === 'ArrowLeft' ? -1 : 1)); } // owner set 262: ← → work like ◀ ▶
     else if (float && k.startsWith('Arrow')) { e.preventDefault(); const n = e.shiftKey ? 10 : 1, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; moveF(float.x + d[0] * n * (mirX ? -1 : 1), float.y + d[1] * n); paint(); }
   }
@@ -3225,7 +3226,7 @@ async function pixelEditor(it, r, opt = {}) {
       ppIn = pRow.querySelector('input[type=checkbox]'), msLbl = [...pRow.querySelectorAll('.small.dim')].pop();
     // set 372b D1: ◀ ▶ step through the frames (a tool that works on frame 1 hands over to ดู first)
     const stepF = (d) => { stop(); if (!(tool === 'look' || ((tool === 'pen' || tool === 'erase') && pfOn))) setTool('look'); fcur = (fcur + d + S.N) % S.N; draw(); };
-    const prevB = h('button', { class: 'pxed-mini pxed-fstep', title: 'เฟรมก่อนหน้า', 'aria-label': 'เฟรมก่อนหน้า', onclick: () => stepF(-1) }, '◀'), nextB = h('button', { class: 'pxed-mini pxed-fstep', title: 'เฟรมถัดไป', 'aria-label': 'เฟรมถัดไป', onclick: () => stepF(1) }, '▶');
+    const prevB = h('button', { class: 'pxed-mini pxed-fstep', title: 'เฟรมก่อนหน้า (← หรือ ,)', 'aria-label': 'เฟรมก่อนหน้า', onclick: () => stepF(-1) }, '◀'), nextB = h('button', { class: 'pxed-mini pxed-fstep', title: 'เฟรมถัดไป (→ หรือ .)', 'aria-label': 'เฟรมถัดไป', onclick: () => stepF(1) }, '▶');
     frLbl.before(prevB); frLbl.after(nextB);
     const VK = [1, 0, 2]; // ขึ้น-ลง · ซ้าย-ขวา · หมุน °
     [...vBtns].forEach((b, k) => { b.onclick = () => { S.v = VK[k]; save(); drawTable(); }; });
@@ -3350,7 +3351,7 @@ async function pixelEditor(it, r, opt = {}) {
       ccv.classList.toggle('flipx', MX); fcur = 0; hist = [snap()]; hpx = [false]; hpos = 0; save();
       ppIn.checked = !!S.pp; swSync(); rebuild(); drawParts(); drawTable(); setTool('look');
     }
-    return { get W() { return CW; }, get H() { return CH; }, open, draw, stop, undo: () => goHist(-1), redo: () => goHist(1), canU: () => hpos > 0, canR: () => hpos < hist.length - 1 };
+    return { get W() { return CW; }, get H() { return CH; }, open, draw, stop, step: stepF, undo: () => goHist(-1), redo: () => goHist(1), canU: () => hpos > 0, canR: () => hpos < hist.length - 1 };
   })();
   dlg.classList.add('pxed-dlg'); dlg.addEventListener('cancel', onCancel);
   palette(); myPalette(); if (palTop) setColour(palTop); syncUi(); paint(); // set 357: a click would turn the spotlight on · 357b: the most used colour, not the first swatch of the sorted rows
