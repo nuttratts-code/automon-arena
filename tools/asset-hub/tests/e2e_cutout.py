@@ -475,8 +475,9 @@ with sync_playwright() as p:
       z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), [ox, oy] = (cut.dataset.m || '0,0').split(',').map(Number), s = r.width / (cut.width / z); return [r.left + ox * s, r.top + oy * s]; })()"""
     CNT = """(() => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), [ox] = (c.dataset.m || '0,0').split(',').map(Number), w = c.width / z, h = c.height / z, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
       let n = 0, out = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[((y * z + (z >> 1)) * c.width + x * z + (z >> 1)) * 4 + 3] === 255) { n++; if (x < ox || x >= w - ox) out++; } return [n, out]; })()"""
+    # inside skips rows 0-1: with no top margin the top dashed edge runs there (a dash hit there is the line, not the picture)
     EDGE = """(sel) => { const cut = document.querySelector('.pxed-cut-cv'), c = document.querySelector(sel), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), [ox] = (cut.dataset.m || '0,0').split(',').map(Number);
-      const d = c.getContext('2d').getImageData(0, 0, c.width, 10 * z).data; let on = 0, inside = 0; for (let y = 0; y < 10 * z; y++) { if (d[(y * c.width + ox * z) * 4 + 3] >= 200) on++; if (d[(y * c.width + ox * z + (z >> 1)) * 4 + 3] >= 200) inside++; } return [on / (10 * z), inside]; }"""
+      const d = c.getContext('2d').getImageData(0, 0, c.width, 10 * z).data; let on = 0, inside = 0; for (let y = 0; y < 10 * z; y++) { if (d[(y * c.width + ox * z) * 4 + 3] >= 200) on++; if (y >= 2 && d[(y * c.width + ox * z + (z >> 1)) * 4 + 3] >= 200) inside++; } return [on / (10 * z), inside]; }"""
     g0 = pg.evaluate(GEO)
     check('378 C1: a still with 1 px room opens with a 3 px margin left + right (4 px room), none top / bottom (room ≥ 4 there)', (g0['ox'], g0['oy'], g0['cw'], g0['ch']) == (3, 0, 56, 56), g0)
     e0 = pg.evaluate(EDGE, '.pxed-cut-cv')
@@ -484,7 +485,7 @@ with sync_playwright() as p:
     fsw = pg.locator('.pxed-cutopts .switch').first
     if 'is-on' in (fsw.get_attribute('class') or ''): fsw.click(); pg.wait_for_timeout(300)
     if not pg.locator('.pxed-cuttab').is_visible(): pg.locator('.pxed-tabsw').click(); pg.wait_for_timeout(300)
-    pg.locator('dialog[open] button', has_text='ซ้าย-ขวา').first.click(); pg.wait_for_timeout(200)
+    pg.locator('.pxed-cuttime .seg button', has_text='ซ้าย-ขวา').first.click(); pg.wait_for_timeout(200)
     pg.locator('.pxed-cuttab th[data-f="0"]').click(); pg.wait_for_timeout(250); p0 = pg.evaluate(POS); c1 = pg.evaluate(CNT)
     cb_ = cell(pg, 'ตัว', 1); cb_.fill('20'); cb_.press('Tab'); pg.wait_for_timeout(400); blur(pg)
     g1 = pg.evaluate(GEO); pg.locator('.pxed-cuttab th[data-f="0"]').click(); pg.wait_for_timeout(250); p1 = pg.evaluate(POS)

@@ -3558,7 +3558,8 @@ async function pixelEditor(it, r, opt = {}) {
       ccv.classList.toggle('flipx', MX); fcur = 0; hist = [snap()]; hpx = [0]; hpos = 0; snapSeen = snapN; cfLast = null; save();
       ppIn.checked = !!S.pp; swSync(); rebuild(); drawParts(); drawTable(); setTool('look');
     }
-    return { get W() { return EW; }, get H() { return EH; }, open, draw, edge: (g, zz) => edge(g, zz), stop, step: stepF, undo: () => goHist(-1), redo: () => goHist(1), canU: () => hpos > 0, canR: () => hpos < hist.length - 1, rail, settle, flush, leave, labFloat, isRail: () => tool === 'rail', tool: () => tool, hint: () => (TOOLS.find((x) => x[0] === tool) || [0, ''])[1] };
+    return { get W() { return CW; }, get H() { return CH; }, open, // zoom fits the PICTURE, not the grown area (set 378 A1: a stale zoom after grow() made the eye's fitNow shrink the picture ×6→×5; the margin scrolls instead)
+      draw, edge: (g, zz) => edge(g, zz), stop, step: stepF, undo: () => goHist(-1), redo: () => goHist(1), canU: () => hpos > 0, canR: () => hpos < hist.length - 1, rail, settle, flush, leave, labFloat, isRail: () => tool === 'rail', tool: () => tool, hint: () => (TOOLS.find((x) => x[0] === tool) || [0, ''])[1] };
   })();
   dlg.classList.add('pxed-dlg'); dlg.addEventListener('cancel', onCancel);
   palette(); myPalette(); if (palTop) setColour(palTop); syncUi(); paint(); // set 357: a click would turn the spotlight on · 357b: the most used colour, not the first swatch of the sorted rows
