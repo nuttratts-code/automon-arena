@@ -2253,7 +2253,8 @@ async function pixelEditor(it, r, opt = {}) {
     pasteB.disabled = !pxClip; floatRow.hidden = !float;
     moveRow.hidden = !(float ? float.mv : tool === 'move' && cur !== 'piece');
     const cutT = cutOn && cur !== 'piece' && !CUT.isRail(); // set 374: a cut tool (ดู / ระบายใส่ชิ้น / เทสีชิ้น / ตั้งจุดหมุน) is on
-    brushRow.classList.toggle('dim', cutT ? CUT.tool() !== 'paint' : !(tool === 'pen' || tool === 'erase')); // dimmed, not hidden: nothing moves brushRow.querySelectorAll('button').forEach((b) => { const on = +b.dataset.n === brushN; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    brushRow.classList.toggle('dim', cutT ? CUT.tool() !== 'paint' : !(tool === 'pen' || tool === 'erase')); // dimmed, not hidden: nothing moves
+    brushRow.querySelectorAll('button').forEach((b) => { const on = +b.dataset.n === brushN; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     brushRow.closest('.pxed')?.classList.toggle('cutpaint', cutOn && (!cutT || !!prop)); // the paint canvas shows for the left-rail tools, the copied piece and a ทำตามขั้น proposal
     mvZSeg.querySelectorAll('button').forEach((b) => { const on = (b.dataset.k === 'below') === mvBelow; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     mvTrailSw.classList.toggle('is-on', mvTrail); mvTrailSw.setAttribute('aria-checked', String(mvTrail));

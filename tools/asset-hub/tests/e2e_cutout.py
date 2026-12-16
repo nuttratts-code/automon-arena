@@ -364,6 +364,7 @@ with sync_playwright() as p:
     def pclick(n):
         pg.locator(f'.pxed-brushrow button[data-n="{n}"]').click(); pg.mouse.click(*pscr(3, 3)); pg.mouse.move(5, 5); pg.wait_for_timeout(250)
     pen_btn.click(); pclick(3); a3 = sq()
+    check('374 D1: the chosen หัวแปรง button shows as pressed (only that one)', pg.evaluate("[...document.querySelectorAll('.pxed-brushrow button')].map(b => b.classList.contains('on'))") == [False, False, True])
     er_btn.click(); pclick(1); a1 = sq(); pclick(3); a0 = sq()
     check('374 D1: paint page ดินสอ หัวแปรง 3 = a 3×3 block · ยางลบ 1 = one pixel · ยางลบ 3 = the block', all(a3) and a1.count(False) == 1 and not a1[4] and not any(a0), (a3, a1, a0))
     pg.locator('.pxed-rail button[data-k="fill"]').click(); pg.wait_for_timeout(150)
