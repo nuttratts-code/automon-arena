@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 368c · own hooks: 5a Read guard · 5d Windows toast · 5b deny/ask list + close-out 31 Dec fix · files/areas: .claude/settings.json, .claude/hooks/, .claude/skills/{close-out,chat-start,scratch-cleanup}, claude/workflow/security.md, claude/review-2026-12-16-ccgs.md · branch claude/hooks-368c
 - 🔒 set 371 · set 364 งานรอรวม: hub pixel editor both side panels canvas size (A1 sketch in steps column · B1 tabs สี|ทำตามขั้น @1100 · C1 zoom refit) sample round + hub form3/pick re-run · files/areas: tools/asset-hub/ (sample copy in scratch only), claude/handoff.md
 - 🔒 set 361c · HL-1 form-3 idle re-gen (PixelLab) · files/areas: art/hub/hub.json (HL-1 idle3 brief), claude/preview-set258/ (untracked review)
 - **Set 370 (16 Dec, PC · DONE · claude/cut-pointercancel → main eadbb4a0 · GATE: PASS · values same · no publish; its commits say "set 368"):** set 364 review nit fixed + hub suites fixed (tests assumed old live data). CI on main not yet checked. Full line: archive (bottom).
