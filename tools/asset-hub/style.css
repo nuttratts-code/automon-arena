@@ -708,11 +708,10 @@ canvas.tpick-img { height: 60px; width: auto; }
   .pxed.pxed-v2.ds-tabs.tab-ds .pxed-side, .pxed.pxed-v2.ds-tabs:not(.tab-ds) .pxed-ds { display: none; }
 }
 
-/* ---- set 372b cut mode: colour part of the right panel while ดินสอ is chosen (owner B1) · ทุกเฟรม | เฉพาะเฟรมนี้ (D1) · frame stepper */
+/* ---- set 372b cut mode: colour part of the right panel while ดินสอ is chosen (owner B1) · frame stepper (the ทุกเฟรม | เฉพาะเฟรมนี้ switch went in set 376 F1) */
 .pxed-v2.cut .pxed-paintside { padding-bottom: 8px; border-bottom: 1px solid var(--line); } /* set 374 C1: the whole paint panel above the parts */
 .pxed-rail > .pxed-brushrow { gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 2px; } .pxed-brushrow .lbl { flex-basis: 100%; } .pxed-brushrow .seg { display: inline-flex; gap: 4px; flex-wrap: nowrap; } .pxed-brushrow .seg button { padding: 3px 9px; } .pxed-brushrow.dim { opacity: .4; } .pxed-cuttools > .small.dim[hidden] { display: none; } /* set 374 D1: หัวแปรง in the rail, dim when the tool does not use it */
 .pxed-v2.cut .pxed-paintside > .pxed-cuthide { display: none !important; }
-.pxed-pfseg[hidden] { display: none; }
 .pxed-fstep { min-width: 30px; }
 .pxed-cuttools > .seg { flex: none; flex-wrap: nowrap; }
 .pxed-cuttools > .seg button, .pxed-cuttools > .lbl { white-space: nowrap; }

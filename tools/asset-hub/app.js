@@ -3379,7 +3379,7 @@ async function pixelEditor(it, r, opt = {}) {
     // set 374 (owner B1 C1 G1): the left-rail tools are the paint page's own; after every finished step the parts follow here (replaces the 371b/372b pencil)
     const pack = (d, o) => (d[o + 3] ? (((d[o] << 24) | (d[o + 1] << 16) | (d[o + 2] << 8) | d[o + 3]) >>> 0) : 0);
     function loadPX() { const d = compose().data, ids = new Set(S.parts.map((p) => p.id)); for (let i = 0; i < CW * CH; i++) { const o = i * 4; PX[i] = d[o + 3] ? (((d[o] << 24) | (d[o + 1] << 16) | (d[o + 2] << 8) | d[o + 3]) >>> 0) : 0; if (PX[i] && !ids.has(S.labels[i])) S.labels[i] = 1; } cache = {}; }
-    function settle() { // ทุกเฟรม: the main picture changed → PX + parts (G1: ดินสอ / วาง / a new pixel = chosen part · recoloured = its part · moved = its own part) + one cut step
+    function settle() { // the main picture changed (ทุกเฟรม path; since set 376 F1 the rail tools in cut mode go to settleCf) → PX + parts (G1: ดินสอ / วาง / a new pixel = chosen part · recoloured = its part · moved = its own part) + one cut step
       if (!S || quiet || cur === 'piece' || float || stroke) return;
       if (cur === 'cf') { settleCf(); return; }
       const k = snapN - snapSeen, d = compose().data, N = new Uint32Array(CW * CH); let ch = false;
@@ -3395,7 +3395,7 @@ async function pixelEditor(it, r, opt = {}) {
       PX = N; snapSeen = snapN; cutPlace.clear(); cutPen = false; cache = {};
       save(); commit(Math.max(0, k)); rebuild(); drawParts(); drawTable(); draw(); syncUi();
     }
-    function settleCf() { // เฉพาะเฟรมนี้: what differs from the plain frame = that frame's own pixels (S.patch, fixed on the screen, 0 = cleared)
+    function settleCf() { // the frame on screen: what differs from the plain frame = that frame's own pixels (S.patch, 0 = cleared; they follow their part, set 376 A1)
       const d = compose().data, N = new Uint32Array(CW * CH);
       for (let i = 0; i < CW * CH; i++) N[i] = pack(d, i * 4);
       if (cfLast && cfLast.every((v, i) => v === N[i])) return; cfLast = N;
