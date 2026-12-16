@@ -3331,7 +3331,7 @@ async function pixelEditor(it, r, opt = {}) {
         h('th', { class: 'pxed-rowh', onclick: () => pick(p.id) }, h('i', { style: `background:${colOf(p.id)}` }), p.name),
         ...Array.from({ length: S.N }, (_, f) => h('td', { 'data-f': f, class: f ? '' : 'lock' }, h('input', { type: 'number', step: 1, value: shown(S.table[p.id][f][S.v]), disabled: f === 0, 'aria-label': `${p.name} เฟรม ${f + 1}`,
           onfocus: () => { if (fcur !== f || tool !== 'rail') showF(f); },
-          onchange: (e) => { let v = Math.round(+e.target.value || 0); v = Math.max(-90, Math.min(90, v)); e.target.value = v; S.table[p.id][f][S.v] = shown(v); changed(); } })))));
+          onchange: (e) => { let v = Math.round(+e.target.value || 0); v = Math.max(-360, Math.min(360, v)); e.target.value = v; S.table[p.id][f][S.v] = shown(v); changed(); } })))));
       tabEl.replaceChildren(head, ...rows);
       }
       const p = part(S.sel); wvName.textContent = 'แถว ' + (p ? p.name : '-') + ' ·';
