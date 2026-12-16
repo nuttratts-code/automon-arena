@@ -2972,8 +2972,9 @@ async function pixelEditor(it, r, opt = {}) {
   dsShow();
   // set 371 C1: the zoom refits whenever the picture box changes size (a side panel opens or closes, the window resizes)
   // set 371b ①: only when the box itself changes size — a zoom that adds scrollbars shrinks clientWidth too, and refitting then snapped the zoom back (+ did nothing)
-  let stBox = ''; new ResizeObserver(() => { const k = stageEl.offsetWidth + 'x' + stageEl.offsetHeight; if (k === stBox) return; stBox = k; requestAnimationFrame(fitNow); }).observe(stageEl);
-  const onWin = () => { if (!pxRoot.isConnected) { window.removeEventListener('resize', onWin); return; } layoutPanels(); };
+  // set 371d A1: only a WIDTH change refits (side panels) — tool rows above the picture change its height, and refitting then made the zoom jump on every tool switch / paste; the piece tab keeps its own zoom
+  let stBox = 0; new ResizeObserver(() => { const k = stageEl.offsetWidth; if (k === stBox) return; stBox = k; if (cur !== 'piece') requestAnimationFrame(fitNow); }).observe(stageEl);
+  const onWin = () => { if (!pxRoot.isConnected) { window.removeEventListener('resize', onWin); return; } layoutPanels(); if (cur !== 'piece') requestAnimationFrame(fitNow); };
   window.addEventListener('resize', onWin);
   // ---- set 364 cut-out engine (samples 364b-364g r1-r8, port 364i): own canvas over the stage (the editor's canvas hides in cut mode)
   // picture = the one open in the editor (CUT.open) · state per picture in localStorage 'pxedCut:<item>:<round>:<frame|s>'
