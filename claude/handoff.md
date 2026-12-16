@@ -2,7 +2,6 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 367 · Godot 4.7.2 class reference (--doctool) + gdscript.md line · files/areas: claude/workflow/gdscript.md (docs only)
 - 🔒 set 364j · hub cut-out tests + merge · files/areas: tools/asset-hub/ (tests, app), home folder ff
 - 🔒 set 361c · HL-1 form-3 idle re-gen (PixelLab) · files/areas: art/hub/hub.json (HL-1 idle3 brief), claude/preview-set258/ (untracked review)
 - **Set 364i (16 Dec, PC · OPEN · WIP claude/hub-move-part 26a99e43 · values same · no gate/publish yet):** cut-out mode + editor layout v2 ported into the real hub, no auto-guess (owner B2 C1 D1 E1); hub suites PASS: cutout 29, basic 56, frames 28, form3 15, pick 46, clone 19, set357/360/364, check_unit 45 · FAIL: select (crash), hide 4, pxcheck, steps, cards, set355 7, sketch, set348 4 — many may be old (356b) or layout v2 selectors: compare with main's code first. **Next:** e2e_select crashed — looks for tools in `.pxed-side`, now `.pxed-rail` (layout v2) → fix test selectors (grep all suites) → all suites → setup → gate → merge → home ff → open hub. Logs: chat scratchpad 709862692207/suites.
