@@ -695,3 +695,14 @@ canvas.tpick-img { height: 60px; width: auto; }
 /* ---- set 364 บันทึกเป็นเฟรม at the end of the player row */
 .pxed-cuttime .pxed-bake { margin-left: 8px; border-color: #ffd34d99; color: #ffd34d; }
 .pxed-cuttime .pxed-bake:hover, .pxed-cuttime .pxed-bake:focus-visible { background: #ffd34d1a; }
+
+/* ---- set 371 sample (owner A1 B1): both side panels keep the canvas >= the set 315 sizes */
+.pxed-v2.sk-in-ds .pxed-ds .pxed-sk { flex: none; overflow: visible; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.pxed-v2.sk-in-ds .pxed-ds .pxed-skpaper, .pxed-v2.sk-in-ds .pxed-ds .pxed-skimg { max-height: 34vh; }
+.pxed-sidetabs { display: flex; width: 100%; }
+.pxed-sidetabs button { flex: 1; }
+@media (max-width: 1100px) and (min-width: 901px) {
+  .pxed.pxed-v2.ds-tabs .pxed-side, .pxed.pxed-v2.ds-tabs .pxed-ds { grid-column: 3; grid-row: 1; }
+  .pxed.pxed-v2.ds-tabs .pxed-ds { border: 0; padding: 0; }
+  .pxed.pxed-v2.ds-tabs.tab-ds .pxed-side, .pxed.pxed-v2.ds-tabs:not(.tab-ds) .pxed-ds { display: none; }
+}

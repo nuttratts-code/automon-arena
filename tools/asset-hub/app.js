@@ -2687,7 +2687,7 @@ async function pixelEditor(it, r, opt = {}) {
     h('div', { class: 'row pxed-skacts' }, skGptB, h('button', { onclick: () => skFile.click() }, 'อัปโหลดภาพร่าง'), skFile),
     h('button', { class: 'ghost small pxed-skstyle', title: 'ภาพเส้นของคุณที่ส่งไปพร้อมภาพ ★ ให้ GPT เลียนแบบลายเส้น (PNG)', onclick: () => skStyleFile.click() }, 'เปลี่ยนภาพแบบลายเส้น'), skStyleFile);
   const skSw = h('button', { class: 'switch', role: 'switch', hidden: !isChar, title: 'กล่องภาพร่างเส้นข้างภาพที่แก้ (จำไว้ทุกครั้งที่เปิด)', onclick: () => skSet(!skOn) }, h('span', { class: 'knob' }), 'ภาพร่างเส้นข้างภาพ');
-  function skSet(on) { skOn = on; try { localStorage.setItem('pxedSketch', on ? '1' : '0'); } catch { /* storage off */ } skDraw(); }
+  function skSet(on) { skOn = on; try { localStorage.setItem('pxedSketch', on ? '1' : '0'); } catch { /* storage off */ } skDraw(); layoutPanels(); }
   function skDraw() {
     skBox.hidden = !isChar || !skOn;
     skSw.classList.toggle('is-on', skOn); skSw.setAttribute('aria-checked', String(skOn));
@@ -2899,7 +2899,23 @@ async function pixelEditor(it, r, opt = {}) {
   // set 364: layout: header · tool rail | option bar / canvas / view bar | colours + layers | (ทำตามขั้น, hidden by default, remembered)
   let dsOn = false; try { dsOn = localStorage.getItem('pxedSteps') === '1'; } catch { /* storage off */ }
   const dsSw = h('button', { class: 'switch', role: 'switch', title: 'แผงทำตามขั้น (จำไว้ทุกครั้งที่เปิด)', onclick: () => { dsOn = !dsOn; try { localStorage.setItem('pxedSteps', dsOn ? '1' : '0'); } catch { /* storage off */ } dsShow(); } }, h('span', { class: 'knob' }), 'ทำตามขั้น');
-  function dsShow() { dsBox.hidden = !dsOn; pxRoot.classList.toggle('ds-on', dsOn); dsSw.classList.toggle('is-on', dsOn); dsSw.setAttribute('aria-checked', String(dsOn)); }
+  function dsShow() { dsBox.hidden = !dsOn; pxRoot.classList.toggle('ds-on', dsOn); dsSw.classList.toggle('is-on', dsOn); dsSw.setAttribute('aria-checked', String(dsOn)); if (dsOn) sideTab = 'ds'; layoutPanels(); }
+  // set 371 (sample, owner A1 B1 C1): both side panels keep the canvas >= set 315 sizes
+  //  wide (> 1100): ทำตามขั้น on → the sketch box moves to the top of the ทำตามขั้น column (A1)
+  //  1100 and below: ทำตามขั้น shares the right column with the colours, tabs สี | ทำตามขั้น (B1)
+  let sideTab = 'ds';
+  const tabCol = h('button', { role: 'tab', onclick: () => { sideTab = 'col'; layoutPanels(); } }, 'สี · เลเยอร์'), tabDs = h('button', { role: 'tab', onclick: () => { sideTab = 'ds'; layoutPanels(); } }, 'ทำตามขั้น');
+  const sideTabs = h('div', { class: 'seg pxed-sidetabs', role: 'tablist', 'aria-label': 'แผงขวา' }, tabCol, tabDs);
+  function layoutPanels() {
+    if (typeof pxRoot === 'undefined') return;
+    const vw = window.innerWidth, wide = vw > 1100, narrow = vw <= 1100 && vw > 900;
+    const skInDs = wide && dsOn && isChar && skOn;
+    if (skInDs) { if (skBox.parentNode !== dsBox) dsBox.prepend(skBox); } else if (skBox.parentNode !== stageRow) stageRow.append(skBox);
+    pxRoot.classList.toggle('sk-in-ds', skInDs);
+    const tabs = narrow && dsOn; pxRoot.classList.toggle('ds-tabs', tabs); pxRoot.classList.toggle('tab-ds', tabs && sideTab === 'ds');
+    if (tabs) { const host = sideTab === 'ds' ? dsBox : sideEl; if (sideTabs.parentNode !== host) host.prepend(sideTabs); } else sideTabs.remove();
+    tabCol.classList.toggle('on', sideTab === 'col'); tabDs.classList.toggle('on', sideTab === 'ds'); tabCol.setAttribute('aria-selected', String(sideTab === 'col')); tabDs.setAttribute('aria-selected', String(sideTab === 'ds'));
+  }
   titleEl.title = 'หันตามที่เห็นในขั้นภาพนิ่ง · บันทึกเป็นรอบใหม่ ภาพเดิมยังอยู่';
   const cutTools = h('span', { class: 'row nowrap pxed-cuttools' }, h('span', { class: 'seg' }, h('button', { class: 'on' }, 'ดู'), h('button', {}, 'ระบายใส่ชิ้น'), h('button', {}, 'ตั้งจุดหมุน')), h('span', { class: 'lbl' }, 'หัวแปรง'), h('span', { class: 'seg' }, h('button', { class: 'on' }, '1'), h('button', {}, '2'), h('button', {}, '3')), h('span', { class: 'small dim' }, 'ระบาย = เลือกชิ้นทางขวาก่อน แล้วลากบนภาพ (ทำบนเฟรม 1)'));
   function fitNow() { const st = stageEl, cs = getComputedStyle(st), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4, padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 4; const nz = Math.min(16, Math.floor(Math.min((st.clientWidth - padX) / (cutOn ? CUT.W : W), (st.clientHeight - padY) / (cutOn ? CUT.H : H)))); if (dlg.open && nz >= 2 && nz !== z) { z = nz; syncUi(); paint(); } if (cutOn) CUT.draw(); }
@@ -2940,10 +2956,11 @@ async function pixelEditor(it, r, opt = {}) {
   tabShow();
   const viewBar = h('div', { class: 'row pxed-viewbar' }, h('span', { class: 'lbl' }, 'ซูม'), zEl, zoomBtns, gridSw, greySw, h('span', { class: 'pxed-vsep' }), h('span', { class: 'lbl' }, 'พื้นหลัง'), bgSeg, h('span', { class: 'sp' }), posEl, swapSw);
   const optBar = h('div', { class: 'pxed-optbar' }, modeEl, moveRow, h('div', { class: 'row nowrap pxed-selrow' }, h('span', { class: 'lbl' }, 'ส่วนที่เลือก'), copyB, cutB, pasteB, delB, noneB), floatRow, cutTools);
+  const stageRow = h('div', { class: 'pxed-stagerow' }, stageEl, skBox); let sideEl = null;
   const pxRoot = h('div', { class: 'pxed pxed-v2' + (dsOn ? ' ds-on' : '') },
     h('nav', { class: 'pxed-rail', 'aria-label': 'เครื่องมือ' }, toolSeg, h('span', { class: 'pxed-railsep' }), cutModeB),
-    h('div', { class: 'pxed-main' }, frBar, tabSeg, pieceBar, optBar, pullBox, h('div', { class: 'pxed-stagerow' }, stageEl, skBox), viewBar, cutTime),
-    h('div', { class: 'pxed-side' },
+    h('div', { class: 'pxed-main' }, frBar, tabSeg, pieceBar, optBar, pullBox, stageRow, viewBar, cutTime),
+    sideEl = h('div', { class: 'pxed-side' },
       h('div', { class: 'pxed-paintside' }, playBox,
         h('div', { class: 'row nowrap' }, curSw, curTxt, colIn),
         h('div', { class: 'lbl' }, 'สีในภาพ'), pal, spotBox,
@@ -2955,6 +2972,10 @@ async function pixelEditor(it, r, opt = {}) {
     h('div', { class: 'row nowrap pxed-head' }, titleEl, undoB, redoB, h('span', { class: 'sp' }), h('span', { class: 'small dim' }, 'แผงข้าง'), skSw, dsSw, h('span', { class: 'pxed-vsep' }), saveB, closeB),
     pxRoot, skBig);
   dsShow();
+  // set 371 C1: the zoom refits whenever the picture box changes size (a side panel opens or closes, the window resizes)
+  new ResizeObserver(() => requestAnimationFrame(fitNow)).observe(stageEl);
+  const onWin = () => { if (!pxRoot.isConnected) { window.removeEventListener('resize', onWin); return; } layoutPanels(); };
+  window.addEventListener('resize', onWin);
   // ---- set 364 cut-out engine (samples 364b-364g r1-r8, port 364i): own canvas over the stage (the editor's canvas hides in cut mode)
   // picture = the one open in the editor (CUT.open) · state per picture in localStorage 'pxedCut:<item>:<round>:<frame|s>'
   const CUT = (() => {
