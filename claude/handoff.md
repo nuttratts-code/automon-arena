@@ -2,6 +2,7 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 371 · set 364 งานรอรวม: hub pixel editor both side panels canvas size (A1 sketch in steps column · B1 tabs สี|ทำตามขั้น @1100 · C1 zoom refit) sample round + hub form3/pick re-run · files/areas: tools/asset-hub/ (sample copy in scratch only), claude/handoff.md
 - 🔒 set 368b · CCGS docs picks 1a 1b 2a 2b 2c 3a 3b 3c 3d 4a 4b 4c 6a (owner A1 B1 C1 D1) · files/areas: .claude/skills/{merge-code,port-parity,find-cause,weekly-review,balance-import,godot-play,daily-brief,chat-start,close-out,rule-change,art-look,ui-preview}/SKILL.md, claude/workflow/{ripple,gdscript}.md, claude/art-style.md (only if art-look points there), claude/plan-set368b.md, claude/review-2026-12-16-ccgs.md (docs only; NOT ui-patterns)
 - 🔒 set 369b · hallmark: owner decides 12 [CLASH] + picks [GAME]/[TOOL]/[PROCESS] → ui-patterns.md · files/areas: claude/ui-patterns.md, claude/review-2026-12-16-hallmark.md, claude/handoff.md (trim) (docs only)
 - 🔒 set 361c · HL-1 form-3 idle re-gen (PixelLab) · files/areas: art/hub/hub.json (HL-1 idle3 brief), claude/preview-set258/ (untracked review)
