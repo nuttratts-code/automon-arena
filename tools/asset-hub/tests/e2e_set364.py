@@ -63,7 +63,7 @@ with sync_playwright() as p:
         away()
         return [tuple(v) for v in pg.evaluate(f"(()=>{{const c=document.querySelector('dialog.pxed-dlg[open] .pxed-cv'),z={z},W={W},H={H};const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,o=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){{const i=((y*z+(z>>1))*c.width+x*z+(z>>1))*4;o.push([d[i],d[i+1],d[i+2],d[i+3]])}}return o}})()")]
     layers = lambda: pg.locator(f"{ED} .pxed-lyr .pxed-lname span").all_text_contents()
-    tool = lambda t: pg.locator(f"{ED} .pxed-side .seg button", has_text=t).first.click()
+    tool = lambda t: pg.locator(f"{ED} .pxed-rail .seg button", has_text=t).first.click()
     row = pg.locator(f"{ED} .pxed-moverow")
     orig = pix()
     op = [i for i, c in enumerate(orig) if c[3]]

@@ -600,3 +600,98 @@ canvas.tpick-img { height: 60px; width: auto; }
 .pxed-pull[hidden] { display: none; }
 /* set 359: re-frame button + its source picker stay together */
 .rfgroup { display: inline-flex; gap: 4px; align-items: center; }
+
+/* ---- set 364 pixel editor layout v2 (Aseprite / Pixaki order: tools left, canvas centre, colours + layers right, timeline under the canvas) */
+.pxed-head { gap: 8px; align-items: center; }
+.pxed-head h3 { margin-right: 6px; }
+.pxed-vsep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+.pxed.pxed-v2 { grid-template-columns: 112px minmax(0, 1fr) 280px; gap: 12px; }
+.pxed.pxed-v2.ds-on { grid-template-columns: 112px minmax(0, 1fr) 280px 320px; }
+.pxed-v2 .pxed-ds[hidden] { display: none; }
+.pxed-rail { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
+.pxed-rail > .seg { display: flex; flex-direction: column; gap: 4px; background: none; border: 0; padding: 0; }
+.pxed-rail > .seg button { width: 100%; text-align: left; border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+.pxed-railsep { height: 1px; background: var(--line); margin: 4px 0; }
+.pxed-cutb { width: 100%; text-align: left; padding: 8px 10px; border-radius: 6px; border: 1px dashed #ffd34d99; color: #ffd34d; background: none; }
+.pxed-cutb[aria-pressed=true] { border-style: solid; background: #ffd34d1f; }
+.pxed-optbar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; min-height: 38px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #ffffff08; }
+.pxed-optbar .pxed-mode { padding: 4px 8px; }
+.pxed-optbar .pxed-mode:empty { display: none; }
+.pxed-optbar .pxed-selrow { gap: 6px; align-items: center; }
+.pxed-optbar .pxed-selrow button { padding: 4px 10px; }
+.pxed-viewbar { gap: 8px; align-items: center; flex-wrap: wrap; }
+.pxed-viewbar > * { flex: none; white-space: nowrap; }
+.pxed-v2.cut .pxed-mode { display: none; }
+.pxed-cuttools { gap: 8px; align-items: center; }
+.pxed-viewbar .seg button { padding-left: 8px; padding-right: 8px; font-size: 13px; }
+.pxed-v2 .pxed-side { gap: 8px; }
+.pxed-paintside, .pxed-cutside { display: flex; flex-direction: column; gap: 8px; }
+.pxed-v2 .pxed-lyrbox { margin-top: 4px; }
+/* cut-out mode: same canvas; paint tools fold away, parts list + timeline come in */
+.pxed-cuttools, .pxed-cutside, .pxed-cuttime { display: none; }
+.pxed-v2.cut .pxed-cuttools { display: flex; }
+.pxed-v2.cut .pxed-cutside { display: flex; }
+.pxed-v2.cut .pxed-cuttime { display: flex; }
+.pxed-v2.cut .pxed-paintside, .pxed-v2.cut .pxed-selrow, .pxed-v2.cut .pxed-moverow, .pxed-v2.cut .pxed-float, .pxed-v2.cut .pxed-sk { display: none; }
+.pxed-v2.cut .pxed-rail > .seg { opacity: .35; pointer-events: none; }
+.pxed-cuttime { flex-direction: column; gap: 6px; padding: 8px; border: 1px solid #ffd34d66; border-radius: 8px; background: #ffd34d0a; }
+.pxed-cuttime .row { gap: 8px; align-items: center; }
+.pxed-cuttab { border-collapse: separate; border-spacing: 4px 3px; font-size: 13px; }
+.pxed-cuttab th { font-weight: 500; text-align: left; white-space: nowrap; color: var(--dim, #9aa3ad); }
+.pxed-cuttab th i, .pxed-part i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.pxed-cuttab td { min-width: 38px; text-align: center; padding: 3px 0; border: 1px solid var(--line); border-radius: 5px; }
+.pxed-cuttab td.lock { opacity: .45; }
+.pxed-parts { display: flex; flex-direction: column; gap: 4px; }
+.pxed-part { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
+.pxed-part.on { border-color: #8cc8ff; background: rgba(140,200,255,.12); }
+.pxed-part button { padding: 2px 6px; min-width: 28px; }
+.pxed-cutside details { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 1100px) { .pxed.pxed-v2, .pxed.pxed-v2.ds-on { grid-template-columns: 100px minmax(0, 1fr) 260px; } .pxed-v2 .pxed-ds { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .pxed.pxed-v2, .pxed.pxed-v2.ds-on { grid-template-columns: 1fr; } .pxed-rail > .seg { flex-direction: row; flex-wrap: wrap; } .pxed-rail > .seg button, .pxed-cutb { width: auto; } }
+
+/* ---- set 364 the cut-out table folds away (owner A1 B1) */
+.pxed-cutfold { display: flex; flex-direction: column; gap: 6px; }
+.pxed-cutfold[hidden] { display: none; }
+.pxed-tabsw { white-space: nowrap; }
+
+/* ---- set 364 tab row only with 2 tabs */
+.pxed-tabs[hidden] { display: none; }
+
+/* ---- set 364 tighter cut-out right panel */
+.pxed-cuthead { align-items: center; }
+.pxed-mini { padding: 3px 10px; font-size: 13px; }
+.pxed-parts { gap: 2px; }
+.pxed-part { padding: 2px 6px; min-height: 28px; font-size: 14px; }
+.pxed-part button { padding: 0 6px; min-width: 24px; height: 22px; font-size: 11px; line-height: 1; }
+.pxed-cutopts { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; margin-top: 4px; }
+.pxed-cutopts .switch { padding: 4px 8px; }
+.pxed-cutopts .row { gap: 6px; flex-wrap: wrap; }
+
+/* ---- set 364 drag grip instead of ▲▼ */
+.pxed-grip { cursor: grab; touch-action: none; user-select: none; color: var(--dim); padding: 0 4px; letter-spacing: -3px; font-size: 14px; }
+.pxed-part { min-height: 30px; }
+.pxed-part.drag { border-color: #ffd34d; background: #ffd34d1f; cursor: grabbing; }
+
+/* ---- set 364 real cut-out mode (own canvas, live table, swing helper boxes) */
+.pxed-cut-cv { display: none; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
+.pxed-v2.cut .pxed-cut-cv { display: block; }
+.pxed-v2.cut .pxed-cv, .pxed-v2.cut .pxed-ov { display: none; }
+.pxed-cuttab td { padding: 0; }
+.pxed-cuttab td input { width: 44px; padding: 3px 0; background: transparent; border: 0; color: inherit; text-align: center; font: inherit; }
+.pxed-cuttab td.lock input { opacity: .7; }
+.pxed-cuttab td.cur, .pxed-cuttab th.cur { box-shadow: inset 0 0 0 1px #ffd34d; }
+.pxed-cuttab th.cur { color: #ffd34d; }
+.pxed-cuttab th.pxed-fh, .pxed-cuttab th.pxed-rowh { cursor: pointer; }
+.pxed-cuttab tr.sel th.pxed-rowh { color: #8cc8ff; }
+.pxed-cuttab tr.sel td { border-color: #8cc8ff66; }
+.pxed-wv { gap: 6px; align-items: center; }
+.pxed-wvin { width: 56px; padding: 2px 4px; }
+
+/* ---- set 364 ✕ delete part at the row end */
+.pxed-part .pxed-del { min-width: 22px; width: 22px; height: 22px; padding: 0; font-size: 12px; line-height: 1; color: var(--dim, #9aa); border-color: transparent; background: transparent; }
+.pxed-part .pxed-del:hover, .pxed-part .pxed-del:focus-visible { color: #ff8a80; border-color: #ff8a8066; background: #ff8a801a; }
+.pxed-part .pxed-delgap { display: inline-block; width: 22px; }
+
+/* ---- set 364 บันทึกเป็นเฟรม at the end of the player row */
+.pxed-cuttime .pxed-bake { margin-left: 8px; border-color: #ffd34d99; color: #ffd34d; }
+.pxed-cuttime .pxed-bake:hover, .pxed-cuttime .pxed-bake:focus-visible { background: #ffd34d1a; }
