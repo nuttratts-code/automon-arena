@@ -184,11 +184,11 @@ with sync_playwright() as p:
     pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('pxedCut')).forEach(k => localStorage.removeItem(k))")
     pg.evaluate(OPEN, ['HL-1', 3])
     pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(500)
-    GEO = "(() => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)); return { cw: c.width / z, ch: c.height / z, z, mx: c.classList.contains('flipx') }; })()"
-    CPX = """([x, y]) => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), d = c.getContext('2d').getImageData(x * z + (z >> 1), y * z + (z >> 1), 1, 1).data;
+    GEO = "(() => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)); const [ox, oy] = (c.dataset.m || '0,0').split(',').map(Number); return { cw: c.width / z - 2 * ox, ch: c.height / z - 2 * oy, z, mx: c.classList.contains('flipx'), ox, oy }; })()"  # set 378: cw / ch = the picture; the canvas = picture + margin ox / oy on both sides
+    CPX = """([x, y]) => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), [ox, oy] = (c.dataset.m || '0,0').split(',').map(Number), d = c.getContext('2d').getImageData((x + ox) * z + (z >> 1), (y + oy) * z + (z >> 1), 1, 1).data;
       return d[3] === 255 ? '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('') : null; }"""
-    OPQ = """(() => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), w = c.width / z, h = c.height / z, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, o = [];
-      for (let y = 0; y < h; y++) { const r = []; for (let x = 0; x < w; x++) r.push(d[((y * z + (z >> 1)) * c.width + x * z + (z >> 1)) * 4 + 3] === 255); o.push(r); } return o; })()"""
+    OPQ = """(() => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)); const [ox, oy] = (c.dataset.m || '0,0').split(',').map(Number); const w = c.width / z - 2 * ox, h = c.height / z - 2 * oy, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, o = [];
+      for (let y = 0; y < h; y++) { const r = []; for (let x = 0; x < w; x++) r.push(d[(((y + oy) * z + (z >> 1)) * c.width + (x + ox) * z + (z >> 1)) * 4 + 3] === 255); o.push(r); } return o; })()"""
     ST = """(() => { const k = Object.keys(localStorage).find(k => k.startsWith('pxedCut:HL-1:') && k.endsWith(':s')), s = JSON.parse(localStorage.getItem(k));
       return { labels: Array.isArray(s.labels) ? s.labels : Object.values(s.labels), parts: s.parts.map(p => [p.id, p.name]), patch: s.patch || {} }; })()"""
     FRL = "document.querySelector('.pxed-cuttime .pxed-frlbl').textContent"
@@ -198,7 +198,8 @@ with sync_playwright() as p:
     check('376 E1: no ทุกเฟรม button anywhere in the editor', pg.evaluate("![...document.querySelectorAll('dialog[open] button')].some(b => b.textContent.trim() === 'ทุกเฟรม') && !document.querySelector('.pxed-pfseg')"))
     def scr(x, y):
         r, g = pg.locator('.pxed-cut-cv:visible, .pxed-cv:visible').first.bounding_box(), pg.evaluate(GEO)
-        return r['x'] + ((g['cw'] - x - 0.5) if g['mx'] else (x + 0.5)) * r['width'] / g['cw'], r['y'] + (y + 0.5) * r['height'] / g['ch']
+        W_, H_, X_, Y_ = g['cw'] + 2 * g['ox'], g['ch'] + 2 * g['oy'], x + g['ox'], y + g['oy']  # set 378: picture coords → the canvas (picture + margin)
+        return r['x'] + ((W_ - X_ - 0.5) if g['mx'] else (X_ + 0.5)) * r['width'] / W_, r['y'] + (Y_ + 0.5) * r['height'] / H_
     def stroke(a, b_, steps=6):
         pg.mouse.move(*scr(*a)); pg.mouse.down(); pg.mouse.move(*scr(*b_), steps=steps); pg.mouse.up(); pg.wait_for_timeout(250)
     cpx = lambda x, y: pg.evaluate(CPX, [x, y])
@@ -306,8 +307,8 @@ with sync_playwright() as p:
     blur(pg)
     # set 373 (owner A1 B1): the hole fill follows the move — a written 2-part state (left half ตัว behind, right half in front),
     # frames 2–4 compared pixel by pixel with a Python copy of the rule, frame 5 = a turn (each pixel's own path) fills something
-    CELLS = """(() => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), w = c.width / z, h = c.height / z, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, o = [];
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = ((y * z + (z >> 1)) * c.width + x * z + (z >> 1)) * 4; o.push(d[k + 3] ? ((d[k] << 24) | (d[k + 1] << 16) | (d[k + 2] << 8) | d[k + 3]) >>> 0 : 0); } return o; })()"""
+    CELLS = """(() => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)); const [ox, oy] = (c.dataset.m || '0,0').split(',').map(Number); const w = c.width / z - 2 * ox, h = c.height / z - 2 * oy, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, o = [];
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = (((y + oy) * z + (z >> 1)) * c.width + (x + ox) * z + (z >> 1)) * 4; o.push(d[k + 3] ? ((d[k] << 24) | (d[k + 1] << 16) | (d[k + 2] << 8) | d[k + 3]) >>> 0 : 0); } return o; })()"""
     SETUP = """([cw, moves]) => { const k = Object.keys(localStorage).find(k => k.startsWith('pxedCut:HL-1:') && k.endsWith(':s')), s = JSON.parse(localStorage.getItem(k));
       const L = Array.isArray(s.labels) ? s.labels : Object.values(s.labels); let x0 = 1e9, x1 = -1;
       L.forEach((v, i) => { if (v) { x0 = Math.min(x0, i % cw); x1 = Math.max(x1, i % cw); } });
@@ -418,7 +419,7 @@ with sync_playwright() as p:
     pick(ca); stroke((1, 8), (5, 8))
     stp = pg.evaluate(STP); pidf = {n: i for i, n in stp['parts']}[pf]; O3 = stp['pown'].get('2', {})
     check('376 F1: ดินสอ on frame 3 draws on frame 3, owned by the chosen part', f3a.startswith('เฟรม 3/') and len(O3) > 0 and all(v == pidf for v in O3.values()), (f3a, pidf, set(O3.values())))
-    COLS = "([c]) => { const z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), cv = document.querySelector('.pxed-cut-cv'), w = cv.width / z, h = cv.height / z, d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, o = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = ((y * z + (z >> 1)) * cv.width + x * z + (z >> 1)) * 4; if (y < 15 && d[k + 3] === 255 && '#' + [d[k], d[k + 1], d[k + 2]].map(v => v.toString(16).padStart(2, '0')).join('') === c) o.push([x, y]); } return o; }"
+    COLS = "([c]) => { const z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), cv = document.querySelector('.pxed-cut-cv'), [ox, oy] = (cv.dataset.m || '0,0').split(',').map(Number), w = cv.width / z - 2 * ox, h = cv.height / z - 2 * oy, d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, o = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = (((y + oy) * z + (z >> 1)) * cv.width + (x + ox) * z + (z >> 1)) * 4; if (y < 15 && d[k + 3] === 255 && '#' + [d[k], d[k + 1], d[k + 2]].map(v => v.toString(16).padStart(2, '0')).join('') === c) o.push([x, y]); } return o; }"
     tool(pg, 'ดู')
     if not pg.locator('.pxed-cuttab').is_visible(): pg.locator('.pxed-tabsw').click(); pg.wait_for_timeout(300)
     pg.locator('dialog[open] button', has_text='ขึ้น-ลง').first.click(); pg.wait_for_timeout(200)
@@ -464,6 +465,53 @@ with sync_playwright() as p:
     check('376 E1: the hidden row stays hidden after leaving and reopening ตัดชิ้น', pf not in r2 and hd2 == [pf], (r2, hd2))
     pg.locator('.pxed-cuttab .pxed-unhide', has_text=pf).click(); pg.wait_for_timeout(300)
     check('376 D1: clicking the name in ซ่อนอยู่ brings the row back', pg.evaluate(ROWS) == r0 and pg.evaluate(HID) == [], (pg.evaluate(ROWS), pg.evaluate(HID)))
+    check('no page errors', not errs, errs[:3])
+    # set 378 (owner E1 F1 G1 B1 C1): the area grows past the picture edge by itself (4 px room kept, no cap), the picture stays put,
+    # a dashed line marks the old edge, the margin can be drawn on, บันทึกเป็นเฟรม keeps every pixel and writes the real pad
+    pg.goto(base); pg.wait_for_timeout(700)
+    pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('pxedCut')).forEach(k => localStorage.removeItem(k))")
+    pg.evaluate(OPEN, ['HL-1', 3]); still = pg.evaluate(STILL, 'HL-1'); pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(600)
+    POS = """(() => { const cut = document.querySelector('.pxed-cut-cv'), v = cut.offsetParent ? cut : document.querySelector('.pxed-cv'), r = v.getBoundingClientRect(),
+      z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), [ox, oy] = (cut.dataset.m || '0,0').split(',').map(Number), s = r.width / (cut.width / z); return [r.left + ox * s, r.top + oy * s]; })()"""
+    CNT = """(() => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), [ox] = (c.dataset.m || '0,0').split(',').map(Number), w = c.width / z, h = c.height / z, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0, out = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[((y * z + (z >> 1)) * c.width + x * z + (z >> 1)) * 4 + 3] === 255) { n++; if (x < ox || x >= w - ox) out++; } return [n, out]; })()"""
+    EDGE = """(sel) => { const cut = document.querySelector('.pxed-cut-cv'), c = document.querySelector(sel), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), [ox] = (cut.dataset.m || '0,0').split(',').map(Number);
+      const d = c.getContext('2d').getImageData(0, 0, c.width, 10 * z).data; let on = 0, inside = 0; for (let y = 0; y < 10 * z; y++) { if (d[(y * c.width + ox * z) * 4 + 3] >= 200) on++; if (d[(y * c.width + ox * z + (z >> 1)) * 4 + 3] >= 200) inside++; } return [on / (10 * z), inside]; }"""
+    g0 = pg.evaluate(GEO)
+    check('378 C1: a still with 1 px room opens with a 3 px margin left + right (4 px room), none top / bottom (room ≥ 4 there)', (g0['ox'], g0['oy'], g0['cw'], g0['ch']) == (3, 0, 56, 56), g0)
+    e0 = pg.evaluate(EDGE, '.pxed-cut-cv')
+    check('378 G1: a dashed line marks the old picture edge (cut canvas)', e0[0] > 0.4 and e0[1] == 0, e0)
+    fsw = pg.locator('.pxed-cutopts .switch').first
+    if 'is-on' in (fsw.get_attribute('class') or ''): fsw.click(); pg.wait_for_timeout(300)
+    if not pg.locator('.pxed-cuttab').is_visible(): pg.locator('.pxed-tabsw').click(); pg.wait_for_timeout(300)
+    pg.locator('dialog[open] button', has_text='ซ้าย-ขวา').first.click(); pg.wait_for_timeout(200)
+    pg.locator('.pxed-cuttab th[data-f="0"]').click(); pg.wait_for_timeout(250); p0 = pg.evaluate(POS); c1 = pg.evaluate(CNT)
+    cb_ = cell(pg, 'ตัว', 1); cb_.fill('20'); cb_.press('Tab'); pg.wait_for_timeout(400); blur(pg)
+    g1 = pg.evaluate(GEO); pg.locator('.pxed-cuttab th[data-f="0"]').click(); pg.wait_for_timeout(250); p1 = pg.evaluate(POS)
+    pg.locator('.pxed-cuttab th[data-f="1"]').click(); pg.wait_for_timeout(250); c2 = pg.evaluate(CNT)
+    check('378 E1: ซ้าย-ขวา +20 → the area grows right by itself (margin 23 = 20 past the edge + 3 + room), no cap', g1['ox'] == 23 and g1['cw'] == 56, g1)
+    check('378 E1: the picture stays at the same spot on the screen (≤ 1 px)', abs(p1[0] - p0[0]) <= 1 and abs(p1[1] - p0[1]) <= 1, (p0, p1))
+    check('378 E1: frame 2 keeps every pixel (none cut at the old edge), part of it in the margin', c2[0] == c1[0] and c2[1] > 0, (c1, c2))
+    pen_btn.click(); pg.wait_for_timeout(250); p2 = pg.evaluate(POS); e1 = pg.evaluate(EDGE, '.pxed-cv')
+    check('378 G1 E1: with ดินสอ (paint canvas) the dashed line shows too and the picture stays put', e1[0] > 0.4 and e1[1] == 0 and abs(p2[0] - p0[0]) <= 1 and abs(p2[1] - p0[1]) <= 1, (e1, p0, p2))
+    pg.locator('.pxed-brushrow button[data-n="1"]').click(); pg.wait_for_timeout(100)
+    stroke((-10, 20), (-10, 24)); st_ = pg.evaluate(STP)['patch']
+    out1 = [k for k in st_.get('1', {}) if ',' in k]; out0 = [k for k in st_.get('0', {}) if ',' in k]
+    check('378 B1: ดินสอ draws in the margin on frame 2 only (saved as x,y outside the picture)', len(out1) == 5 and not out0 and all(k.startswith('-10,') for k in out1), (out1, out0))
+    stroke((-23, 30), (-23, 32)); g2 = pg.evaluate(GEO); p3 = pg.evaluate(POS)
+    check('378 E1: drawing on the area edge grows it again (room 4 kept) and the picture stays put', g2['ox'] == 27 and abs(p3[0] - p0[0]) <= 1 and abs(p3[1] - p0[1]) <= 1, (g2, p0, p3))
+    tool(pg, 'ดู'); pg.locator('.pxed-cuttab th[data-f="1"]').click(); pg.wait_for_timeout(250); c3 = pg.evaluate(CNT)
+    pg.screenshot(path=str(out / 'C11-378-grow.png'))
+    check('no page errors', not errs, errs[:3])
+    n0 = pg.evaluate("hub.items['HL-1'].rounds.length")
+    pg.locator('.pxed-bake').click(); pg.wait_for_timeout(2500)
+    L = pg.evaluate(LAST, ['HL-1', still]); print('   ', L['meta'], L['w'], L['h'])
+    SHN = """async () => { const r = hub.items['HL-1'].rounds.at(-1), img = new Image(); img.src = fileUrl(r.file); await img.decode(); const m = r.meta, c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(m.fw, 0, m.fw, m.fh).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; }"""
+    check('378 F1: บันทึกเป็นเฟรม = frames big enough for every pixel, meta.pad = the real pad 23/12/19/2', pg.evaluate("hub.items['HL-1'].rounds.length") == n0 + 1 and L['meta']['pad'] == [23, 12, 19, 2]
+          and L['meta']['fw'] == 56 + 23 + 19 and L['meta']['fh'] == 56 + 14 and L['w'] == 8 * L['meta']['fw'], (L['meta'], L['w']))
+    sh2 = pg.evaluate(SHN)
+    check('378 F1: frame 1 = the ★ at the pad, frame 2 in the file has every pixel the editor showed (nothing cut)', L['diff1'] == 0 and sh2 == c3[0], (L['diff1'], sh2, c3))
     check('no page errors', not errs, errs[:3])
     b.close()
 print(f'SUMMARY {sum(res)} / {len(res)}'); sys.exit(0 if all(res) else 1)
