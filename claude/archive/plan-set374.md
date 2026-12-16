@@ -14,6 +14,6 @@ Steps (tick when done + pushed):
 4. [x] Tests: e2e_cutout.py — old .pxed-cutpen checks → rail pen; new: rail tools live, ถังเท label rule, ย้ายส่วน keeps part, เฉพาะเฟรมนี้ with rect+delete, undo across paint+cut, swatch = highlight, brush 3 + ยางลบ in paint mode. Other suites (e2e_basic, e2e_select, e2e_set364, e2e_steps…) still pass.
 5. [x] README cut-mode section + paint tools line.
 6. [x] Owner tries on a test copy (open the page for the owner) → OK.
-7. [ ] git merge origin/main (373 merged by the other chat) → setup → gate → merge (ripple line) → Relay → close-out.
+7. [x] git merge origin/main (373 merged by the other chat) → setup → gate → merge (ripple line) → Relay → close-out.
 
 Security: local tool page only; no new dependency, no outside asset, no external input beyond the owner's own pictures (already validated by the hub).
