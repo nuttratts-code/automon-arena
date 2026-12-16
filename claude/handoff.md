@@ -3,10 +3,9 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
 - **Set 371/371b–371f (16 Dec, PC · COMPLETE WITH NOTES · claude/hub-panels-371 → main 68a0c80c · GATE: PASS (tests 348/348 · ui_smoke 343/343 ×2) · CI ✓ · no publish · values same):** hub pixel editor side panels + cut tools (เทสีชิ้น, ดินสอ/ยางลบ, + = up, equal idle frames). UI: design skill ✓ · shots ✓ · critique ✓ · review ✓ · ripple ✓ · regression test ✓ · hub tests ✓ (full 371d + 7 suites on final code). **Next:** ⑤ RotSprite = new set when the owner sends a shot.
-- 🔒 set 356e · hub-brief-left catch-up + form3/pick check + gate + merge · files/areas: tools/asset-hub/ (hub page + tests), claude/hub-brief-left branch
+- 🔒 set 372 · RotSprite (⑤, owner shot pending) · files/areas: tools/asset-hub/ (pixel editor)
 - **Set 368/368b/368c (16 Dec, PC · OPEN · docs + .claude only · values same):** CCGS review → claude/review-2026-12-16-ccgs.md (368b docs picks, 368c hooks: read guard · toast · deny/ask list, main a6d9deae · COMPLETE WITH NOTES: toast on screen + rm -rf ask not seen live). **2d PARKED** (owner: hub first) — vertical slice via rule-change. Full line: archive (bottom).
 - **Set 361b (16 Dec, PC · OPEN · no branch · values same):** HL-1 head freeze not OK. **Next:** HL-1 NEW form-3 idle (gentle rise/fall, tail wags, no breathing) → Thai idle3 brief → owner ticks → run → GIF → hub. Full line: archive (bottom).
-- **Set 356b (15 Dec, PC · OPEN · WIP claude/hub-brief-left c99b63d8):** briefs under the icon box; hub suite fails = old-live-data tests (set 370). **Next:** re-run form3/pick vs main → gate → merge → HL-1…8 form-1 idles. Full line: archive (bottom).
 - **Set 353 (14 Dec, PC · OPEN · WIP claude/b3-ids c08649e2 · GATE: PASS):** B3 names not ids in 8 messages. **Next 353e:** cause of the full Godot run stalling after bot.jsonl → merge-code step 5. Full line: archive (bottom).
 - **Set 350 (12 Dec, OPEN):** GPT plays a copy of s342h/g → battle-screen redesign. **Next:** guards → trial → security exception → run. Full line: archive (bottom).
 - **Set 308c (11 Dec, OPEN · branch claude/hub-tablet f2107aa8):** Pixel Tablet Artifact 1796923755-9036. **Owner todo:** try it on the tablet → 308d feedback round.
