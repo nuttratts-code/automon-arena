@@ -2,6 +2,7 @@
 Read by Claude every new chat. Keep ≤ 1 screen: Relay = newest 2 sets + open WIP sets (set 211 B1), trim at every close-out; move finished items to claude/archive/ (full pre-trim copy: archive/handoff-2026-10-30-full.md). User gets a Thai summary in chat at the end of each task set.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 369b · hallmark: owner decides 12 [CLASH] + picks [GAME]/[TOOL]/[PROCESS] → ui-patterns.md · files/areas: claude/ui-patterns.md, claude/review-2026-12-16-hallmark.md, claude/handoff.md (trim) (docs only)
 - 🔒 set 361c · HL-1 form-3 idle re-gen (PixelLab) · files/areas: art/hub/hub.json (HL-1 idle3 brief), claude/preview-set258/ (untracked review)
 - **Set 369 (16 Dec, PC · DONE · docs only → main · values same):** hallmark (Nutlope, MIT) studied: ui-patterns V2.11 (+15 §4 tells, §5 step 9); full 279-point list + audit of hub/Balance Room in claude/review-2026-12-16-hallmark.md. **Next (new chat):** owner K2 = decide 12 clashes one by one, then more picks.
 - **Set 368 (16 Dec, PC · OPEN · docs only → main · values same):** CCGS (Donchitos, MIT, abc0de79) vs our workflow, 4 sonnet subagents (owner A1) → claude/review-2026-12-16-ccgs.md: 6-part table + owner picks (16 ideas). **Next 368b:** docs picks (list in the review) · 2d via rule-change · **368c:** hooks 5a/5d + settings deny list 5b on a branch.
