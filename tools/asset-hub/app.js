@@ -2291,6 +2291,7 @@ async function pixelEditor(it, r, opt = {}) {
       for (let y = 1; y < H; y++) { g.moveTo(0, y * z + 0.5); g.lineTo(W * z, y * z + 0.5); }
       g.stroke();
     }
+    if (cutOn && cur === 'cf') CUT.edge(g, z); // set 378 G1: the old picture edge on a frame open for the left-rail tools too
     if (spot && cur !== 'piece') { // 357b A1: real colours stay; a square frame inside every pixel of the spotlight colour (marks canvas) · 357c: black, steady
       const v = base.data, lw = Math.max(1, Math.min(3, Math.round(z / 6))), o = lw / 2;
       og.lineWidth = lw; og.strokeStyle = '#000'; og.beginPath();
@@ -3007,6 +3008,18 @@ async function pixelEditor(it, r, opt = {}) {
   const CUT = (() => {
     // the picture open in the editor (CUT.open), its state per picture
     let D = null, CW = 1, CH = 1, KEY = '', PX = new Uint32Array(1), PIC = null, MX = false;
+    // set 378 (owner E1 B1 C1): the cut area = the picture + a margin OX / OY on both sides (same both sides: the picture stays in the middle,
+    // ⇋ keeps it in place) · the margin grows by itself (no cap) so the furthest pixel of any frame keeps ROOM empty pixels around it,
+    // never shrinks while the editor is open · labels / PX / pivots stay in PICTURE coords · S.patch keys: a number = picture index
+    // (as before), "x,y" = a pixel outside the picture (picture coords) · frames (img / own / filled) are in AREA coords (EW × EH)
+    const ROOM = 4; // ค่าเสนอ (owner C1)
+    let OX = 0, OY = 0, EW = 1, EH = 1;
+    const pIn = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH;
+    const inE = (x, y) => x >= -OX && y >= -OY && x < CW + OX && y < CH + OY;
+    const eI = (x, y) => (y + OY) * EW + x + OX; // picture coords → area index
+    const pE = (i) => eI(i % CW, (i / CW) | 0); // picture index → area index
+    const pk = (x, y) => (pIn(x, y) ? String(y * CW + x) : x + ',' + y);
+    function pxy(k) { const c = String(k).indexOf(','); if (c < 0) { const i = +k; return Number.isInteger(i) && i >= 0 && i < CW * CH ? [i % CW, (i / CW) | 0] : null; } const x = +String(k).slice(0, c), y = +String(k).slice(c + 1); return Number.isInteger(x) && Number.isInteger(y) ? [x, y] : null; }
     // every pixel of a new picture starts as one part "ตัว" (id 1); the owner paints the other parts (owner B2, set 364i: no auto-guess)
     function allBody(side) { return { labels: Array.from(PX, (v) => (v ? 1 : 0)), names: { 1: 'ตัว' }, side }; }
     const COLS = ['#7cc9a6', '#e2b34f', '#93b4ee', '#e0675e', '#c4587a', '#e0793c', '#b48ae6', '#d8c040', '#6fd0e0'];
@@ -3096,19 +3109,60 @@ async function pixelEditor(it, r, opt = {}) {
       }
       return o;
     }
-    function rotated(id, deg) {
+    function partBox(id) { // [x0, y0, x1, y1] of the part's pixels (picture coords) or null
+      const k = 'b' + id; if (k in cache) return cache[k];
+      const a = partImg(id); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let i = 0; i < CW * CH; i++) if (a[i]) { const x = i % CW, y = (i / CW) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      return (cache[k] = x0 === Infinity ? null : [x0, y0, x1, y1]);
+    }
+    function rbox(id, deg) { // set 378: where the part can land after turning deg° round its pivot (picture coords, before the move; 1 px spare)
+      const b = partBox(id); if (!b) return null; if (!deg) return b;
+      const [px, py] = pivotOf(part(id)), cx = px + 0.5, cy = py + 0.5, t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [u, v] of [[b[0], b[1]], [b[2] + 1, b[1]], [b[0], b[3] + 1], [b[2] + 1, b[3] + 1]]) {
+        const X = cx + c * (u - cx) - s * (v - cy), Y = cy + s * (u - cx) + c * (v - cy);
+        x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
+      }
+      return [Math.floor(x0 - 0.5) - 1, Math.floor(y0 - 0.5) - 1, Math.ceil(x1 - 0.5) + 1, Math.ceil(y1 - 0.5) + 1];
+    }
+    function rotated(id, deg) { // set 378: flat [x, y, colour, …] in picture coords, NOT cut at the picture edge (a turned tail may stick out)
       const k = 'r' + id + '_' + deg; if (cache[k]) return cache[k];
-      const src = partImg(id); if (!deg) return (cache[k] = src);
+      const src = partImg(id), o = [];
+      if (!deg) { for (let i = 0; i < CW * CH; i++) if (src[i]) o.push(i % CW, (i / CW) | 0, src[i]); return (cache[k] = o); }
+      const b = rbox(id, deg); if (!b) return (cache[k] = o);
       const big = scale2x(scale2x(scale2x(src, CW, CH), CW * 2, CH * 2), CW * 4, CH * 4), BW = CW * 8, BH = CH * 8;
       const [px, py] = pivotOf(part(id));
       const cx = (px + 0.5) * 8, cy = (py + 0.5) * 8, t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
-      const o = new Uint32Array(CW * CH);
-      for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+      for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) {
         const X = (x + 0.5) * 8 - cx, Y = (y + 0.5) * 8 - cy;
         const u = Math.floor(c * X + s * Y + cx), v = Math.floor(-s * X + c * Y + cy);
-        if (u >= 0 && v >= 0 && u < BW && v < BH) o[y * CW + x] = big[v * BW + u];
+        if (u >= 0 && v >= 0 && u < BW && v < BH && big[v * BW + u]) o.push(x, y, big[v * BW + u]);
       }
       return (cache[k] = o);
+    }
+    // set 378: how much margin the frames need now: [left, top, right, bottom] = ROOM past the furthest pixel (0 = fits)
+    function need() {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      const add = (a, b, c, d) => { if (a < x0) x0 = a; if (b < y0) y0 = b; if (c > x1) x1 = c; if (d > y1) y1 = d; };
+      for (let i = 0; i < CW * CH; i++) if (PX[i]) { const x = i % CW, y = (i / CW) | 0; add(x, y, x, y); }
+      for (let f = 1; f < S.N; f++) for (const p of S.parts) { const [dx, dy, a] = poseOf(p.id, f), b = rbox(p.id, a); if (b) add(b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy); }
+      for (let f = 0; f < S.N; f++) for (const [x, y, c] of patchPts(f)) if (c) add(x, y, x, y);
+      if (x0 === Infinity) return [0, 0, 0, 0];
+      return [Math.max(0, ROOM - x0), Math.max(0, ROOM - y0), Math.max(0, x1 - (CW - 1) + ROOM), Math.max(0, y1 - (CH - 1) + ROOM)];
+    }
+    let anchor = null; // set 378 E1: the picture's spot on the screen before the area grew → the stage scrolls so it stays there
+    function grow() { // the margin grows to what the frames need (never shrinks while open) · true = it grew
+      const [l, t, r, b] = need(), ox = Math.max(OX, l, r), oy = Math.max(OY, t, b);
+      if (ox === OX && oy === OY && EW === CW + 2 * OX && EH === CH + 2 * OY) return false;
+      const el = (pxRoot.classList.contains('cutpaint') ? cv : ccv), R = el.getBoundingClientRect();
+      if (R.width && !anchor) anchor = { x: R.left + OX * R.width / EW, y: R.top + OY * R.height / EH };
+      OX = ox; OY = oy; EW = CW + 2 * OX; EH = CH + 2 * OY; tmp.width = EW; tmp.height = EH;
+      if (anchor) requestAnimationFrame(() => {
+        const a = anchor; anchor = null; if (!a) return;
+        const e2 = (pxRoot.classList.contains('cutpaint') ? cv : ccv), R2 = e2.getBoundingClientRect(); if (!R2.width) return;
+        stageEl.scrollLeft += R2.left + OX * R2.width / EW - a.x; stageEl.scrollTop += R2.top + OY * R2.height / EH - a.y;
+      });
+      return true;
     }
 
     // ---------- compose one frame (frame 1 = the ★ exactly) + automatic hole fill ----------
@@ -3119,40 +3173,44 @@ async function pixelEditor(it, r, opt = {}) {
     // set 376 A1 C1: each of them belongs to a part (S.pown) and was drawn with that part at S.ppose → when the table moves or turns
     // the part, they move / turn with it (round the part's pivot, nearest pixel); no owner (drawn before set 376) = stays on the screen
     const poseOf = (id, f) => { let [dx, dy, a] = (S.table[id] && S.table[id][f]) || [0, 0, 0]; if (MX) { dx = -dx; a = -a; } return [dx, dy, a]; };
-    function patchAt(f) { // index on the screen → [colour, part]
-      const out = new Map(), P = S.patch && S.patch[f]; if (!P) return out;
+    function patchPts(f) { // set 378: [x, y, colour, part] in picture coords (may lie outside the picture), after following their part
+      const out = [], P = S.patch && S.patch[f]; if (!P) return out;
       const O = (S.pown && S.pown[f]) || {}, R = (S.ppose && S.ppose[f]) || {};
       for (const k in P) {
-        const i = +k; if (!(i >= 0 && i < CW * CH)) continue; const o = O[k] || 0; let j = i;
+        const q = pxy(k); if (!q) continue; const o = O[k] || 0; let [X, Y] = q;
         const r = R[o], p = o && part(o);
         if (p && r) {
           const c = poseOf(o, f);
           if (c[0] !== r[0] || c[1] !== r[1] || c[2] !== r[2]) {
-            const [px, py] = pivotOf(p), x = (i % CW) - r[0] - px, y = ((i / CW) | 0) - r[1] - py, t = (c[2] - r[2]) * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t);
-            const X = Math.round(px + cs * x - sn * y + c[0]), Y = Math.round(py + sn * x + cs * y + c[1]);
-            if (X < 0 || Y < 0 || X >= CW || Y >= CH) continue; j = Y * CW + X;
+            const [px, py] = pivotOf(p), x = X - r[0] - px, y = Y - r[1] - py, t = (c[2] - r[2]) * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t);
+            X = Math.round(px + cs * x - sn * y + c[0]); Y = Math.round(py + sn * x + cs * y + c[1]);
           }
         }
-        out.set(j, [P[k], o]);
+        out.push([X, Y, P[k], o]);
       }
       return out;
     }
+    function patchAt(f) { // area index → [colour, part]
+      const out = new Map();
+      for (const [X, Y, c, o] of patchPts(f)) if (inE(X, Y)) out.set(eI(X, Y), [c, o]);
+      return out;
+    }
+    const labE = (j) => { const x = (j % EW) - OX, y = ((j / EW) | 0) - OY; return pIn(x, y) ? S.labels[y * CW + x] : 0; };
     function patchOn(f, F) {
-      for (const [i, [c, o]] of patchAt(f)) { F.img[i] = c; F.own[i] = c ? (o || F.own[i] || S.labels[i] || 1) : 0; }
+      for (const [i, [c, o]] of patchAt(f)) { F.img[i] = c; F.own[i] = c ? (o || F.own[i] || labE(i) || 1) : 0; }
     }
     function frame0(f) {
-      const img = new Uint32Array(CW * CH), own = new Int16Array(CW * CH), filled = [], mvs = {}, zi = {};
-      if (f === 0) { img.set(PX); for (let i = 0; i < CW * CH; i++) own[i] = PX[i] ? S.labels[i] : 0; return { img, own, filled }; }
+      const img = new Uint32Array(EW * EH), own = new Int16Array(EW * EH), filled = [], mvs = {}, zi = {};
+      if (f === 0) { for (let i = 0; i < CW * CH; i++) if (PX[i]) { const j = pE(i); img[j] = PX[i]; own[j] = S.labels[i]; } return { img, own, filled }; }
       S.parts.forEach((p, k) => { zi[p.id] = k; }); // drawing order: a lower number = drawn earlier = behind
       for (const p of S.parts) {
         let [dx, dy, a] = (S.table[p.id] && S.table[p.id][f]) || [0, 0, 0];
         if (MX) { dx = -dx; a = -a; } // set 364: the table holds what the screen shows
         mvs[p.id] = [dx, dy, a];
         const src = rotated(p.id, a);
-        for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
-          const c = src[y * CW + x]; if (!c) continue;
-          const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= CW || Y >= CH) continue;
-          img[Y * CW + X] = c; own[Y * CW + X] = p.id;
+        for (let k = 0; k < src.length; k += 3) {
+          const X = src[k] + dx, Y = src[k + 1] + dy; if (!inE(X, Y)) continue; // set 378: past the picture edge = in the margin (grow() made it big enough)
+          const j = eI(X, Y); img[j] = src[k + 2]; own[j] = p.id;
         }
       }
       if (!S.fill) return { img, own, filled };
@@ -3161,9 +3219,9 @@ async function pixelEditor(it, r, opt = {}) {
       // part hid); a part IN FRONT = the moved part's own nearest pixel toward the move (it stretches and stays joined); nothing
       // (outside the old picture) = stays empty. No direction (next to a turn's pivot) = the old fill below: most common of 4 neighbours.
       const old = [], put = [];
-      const at = (X, Y) => (X >= 0 && Y >= 0 && X < CW && Y < CH ? Y * CW + X : -1);
+      const at = (X, Y) => (inE(X, Y) ? eI(X, Y) : -1); // set 378: area index (the hole itself is always inside the picture)
       for (let i = 0; i < CW * CH; i++) {
-        if (img[i] || !PX[i]) continue;
+        if (!PX[i] || img[pE(i)]) continue;
         const L = S.labels[i], m = mvs[L]; if (!m) continue;
         const x = i % CW, y = (i / CW) | 0;
         let vx = m[0], vy = m[1];
@@ -3171,17 +3229,17 @@ async function pixelEditor(it, r, opt = {}) {
         const n = Math.max(Math.abs(vx), Math.abs(vy)); if (n < 0.5) { old.push(i); continue; }
         const sx = -vx / n, sy = -vy / n, reach = Math.ceil(n) + 2;
         for (let k = 1; k <= reach; k++) {
-          const j = at(x + Math.round(k * sx), y + Math.round(k * sy)); if (j < 0) break;
+          const X = x + Math.round(k * sx), Y = y + Math.round(k * sy), j = at(X, Y); if (j < 0) break;
           if (img[j]) {
             if (own[j] !== L && zi[own[j]] < zi[L]) put.push([i, img[j]]);
             else if (own[j] !== L) for (let q = 1; q <= reach; q++) { const j2 = at(x - Math.round(q * sx), y - Math.round(q * sy)); if (j2 < 0) break; if (img[j2]) { if (own[j2] === L) put.push([i, img[j2]]); break; } }
             break;
           }
-          if (!PX[j]) break; // outside the old picture: nothing behind
+          if (!pIn(X, Y) || !PX[Y * CW + X]) break; // outside the old picture: nothing behind
         }
       }
-      for (const [i, c] of put) { img[i] = c; own[i] = S.labels[i]; filled.push(i); }
-      const op = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH && img[y * CW + x] !== 0;
+      for (const [i, c] of put) { const j = pE(i); img[j] = c; own[j] = S.labels[i]; filled.push(j); }
+      const op = (x, y) => inE(x, y) && img[eI(x, y)] !== 0;
       const near = (x, y, ddx, ddy) => op(x + ddx, y + ddy) || op(x + 2 * ddx, y + 2 * ddy);
       let todo = [];
       for (const i of old) {
@@ -3192,10 +3250,10 @@ async function pixelEditor(it, r, opt = {}) {
         const put = [], left = [];
         for (const i of todo) {
           const x = i % CW, y = (i / CW) | 0, cnt = new Map();
-          for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (op(nx, ny)) { const c = img[ny * CW + nx]; cnt.set(c, (cnt.get(c) || 0) + 1); }
+          for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (op(nx, ny)) { const c = img[eI(nx, ny)]; cnt.set(c, (cnt.get(c) || 0) + 1); }
           if (cnt.size) { let best = 0, bc = 0; cnt.forEach((n, c) => { if (n > best) { best = n; bc = c; } }); put.push([i, bc]); } else left.push(i);
         }
-        for (const [i, c] of put) { img[i] = c; own[i] = S.labels[i]; filled.push(i); }
+        for (const [i, c] of put) { const j = pE(i); img[j] = c; own[j] = S.labels[i]; filled.push(j); }
         todo = left;
       }
       return { img, own, filled };
@@ -3206,33 +3264,40 @@ async function pixelEditor(it, r, opt = {}) {
     stageEl.firstChild.append(ccv);
     const tmp = document.createElement('canvas'); tmp.width = CW; tmp.height = CH;
     function toID(img) {
-      const id = new ImageData(CW, CH), d = id.data;
-      for (let i = 0; i < CW * CH; i++) { const c = img[i]; if (!c) continue; const o = i * 4; d[o] = c >>> 24; d[o + 1] = (c >>> 16) & 255; d[o + 2] = (c >>> 8) & 255; d[o + 3] = c & 255; }
+      const id = new ImageData(EW, EH), d = id.data;
+      for (let i = 0; i < EW * EH; i++) { const c = img[i]; if (!c) continue; const o = i * 4; d[o] = c >>> 24; d[o + 1] = (c >>> 16) & 255; d[o + 2] = (c >>> 8) & 255; d[o + 3] = c & 255; }
       return id;
     }
     let fcur = 0, frames = [], tool = 'look', painting = false, timer = null, seqPos = 0;
-    function rebuild() { cache = {}; frames = []; for (let f = 0; f < S.N; f++) frames.push(frame(f)); }
+    function rebuild() { cache = {}; grow(); frames = []; for (let f = 0; f < S.N; f++) frames.push(frame(f)); }
+    function edge(g, zz) { // set 378 G1: thin dashed line on the old picture edge once the area has grown (white + black dashes: seen on any background)
+      if (!OX && !OY) return;
+      const x = OX * zz + 0.5, y = OY * zz + 0.5, w = CW * zz - 1, hh = CH * zz - 1;
+      g.save(); g.lineWidth = 1; g.setLineDash([4, 4]); g.strokeStyle = 'rgba(255,255,255,0.85)'; g.strokeRect(x, y, w, hh);
+      g.lineDashOffset = 4; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.strokeRect(x, y, w, hh); g.restore();
+    }
     function draw() {
       if (!frames.length) rebuild();
       const zz = z, F = frames[fcur] || frames[0];
-      ccv.width = CW * zz; ccv.height = CH * zz;
+      ccv.width = EW * zz; ccv.height = EH * zz; ccv.dataset.m = OX + ',' + OY; // set 378: the margin, for the tests (picture x = canvas x − OX)
       const g = ccv.getContext('2d'); g.imageSmoothingEnabled = false;
-      tmp.getContext('2d').putImageData(toID(F.img), 0, 0); g.drawImage(tmp, 0, 0, CW * zz, CH * zz);
+      tmp.getContext('2d').putImageData(toID(F.img), 0, 0); g.drawImage(tmp, 0, 0, EW * zz, EH * zz);
       if (tool === 'paint' || tool === 'fill' || tool === 'pivot') { // only the chosen part is tinted while painting / filling / setting a pivot (owner set 376 A1 B1 C1: the other parts' tints hid the character; not under the pencil: real colours)
-        for (let i = 0; i < CW * CH; i++) if (F.own[i] && F.own[i] === S.sel) { g.globalAlpha = 0.55; g.fillStyle = colOf(F.own[i]); g.fillRect((i % CW) * zz, ((i / CW) | 0) * zz, zz, zz); }
+        for (let i = 0; i < EW * EH; i++) if (F.own[i] && F.own[i] === S.sel) { g.globalAlpha = 0.55; g.fillStyle = colOf(F.own[i]); g.fillRect((i % EW) * zz, ((i / EW) | 0) * zz, zz, zz); }
         g.globalAlpha = 1;
       }
       if (grid && zz >= 4) {
         g.strokeStyle = bgK === 'white' || bgK === 'green' ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.14)'; g.lineWidth = 1; g.beginPath();
-        for (let x = 1; x < CW; x++) { g.moveTo(x * zz + 0.5, 0); g.lineTo(x * zz + 0.5, CH * zz); }
-        for (let y = 1; y < CH; y++) { g.moveTo(0, y * zz + 0.5); g.lineTo(CW * zz, y * zz + 0.5); }
+        for (let x = 1; x < EW; x++) { g.moveTo(x * zz + 0.5, 0); g.lineTo(x * zz + 0.5, EH * zz); }
+        for (let y = 1; y < EH; y++) { g.moveTo(0, y * zz + 0.5); g.lineTo(EW * zz, y * zz + 0.5); }
         g.stroke();
       }
-      if (spot) { const lw = Math.max(1, Math.min(3, Math.round(zz / 6))), o = lw / 2; g.lineWidth = lw; g.strokeStyle = '#000'; g.beginPath(); for (let i = 0; i < CW * CH; i++) { const c = F.img[i]; if (c && c >>> 24 === spot[0] && ((c >>> 16) & 255) === spot[1] && ((c >>> 8) & 255) === spot[2]) g.rect((i % CW) * zz + o, ((i / CW) | 0) * zz + o, zz - lw, zz - lw); } g.stroke(); } // set 374 C1: สีในภาพ highlight here too
-      if (S.mark && F.filled.length) { g.strokeStyle = '#ff5fd2'; g.lineWidth = 2; for (const i of F.filled) g.strokeRect((i % CW) * zz + 1, ((i / CW) | 0) * zz + 1, zz - 2, zz - 2); }
+      edge(g, zz);
+      if (spot) { const lw = Math.max(1, Math.min(3, Math.round(zz / 6))), o = lw / 2; g.lineWidth = lw; g.strokeStyle = '#000'; g.beginPath(); for (let i = 0; i < EW * EH; i++) { const c = F.img[i]; if (c && c >>> 24 === spot[0] && ((c >>> 16) & 255) === spot[1] && ((c >>> 8) & 255) === spot[2]) g.rect((i % EW) * zz + o, ((i / EW) | 0) * zz + o, zz - lw, zz - lw); } g.stroke(); } // set 374 C1: สีในภาพ highlight here too
+      if (S.mark && F.filled.length) { g.strokeStyle = '#ff5fd2'; g.lineWidth = 2; for (const i of F.filled) g.strokeRect((i % EW) * zz + 1, ((i / EW) | 0) * zz + 1, zz - 2, zz - 2); }
       if (tool === 'pivot') for (const p of S.parts) {
         const [px, py] = pivotOf(p), t = (S.table[p.id] && S.table[p.id][fcur]) || [0, 0, 0];
-        const x = (px + (MX ? -t[0] : t[0]) + 0.5) * zz, y = (py + t[1] + 0.5) * zz, on = p.id === S.sel;
+        const x = (px + OX + (MX ? -t[0] : t[0]) + 0.5) * zz, y = (py + OY + t[1] + 0.5) * zz, on = p.id === S.sel;
         g.lineWidth = on ? 3 : 2; g.strokeStyle = '#000'; g.beginPath(); g.arc(x, y, on ? 8 : 6, 0, 7); g.stroke();
         g.lineWidth = on ? 2 : 1; g.strokeStyle = on ? '#fff' : colOf(p.id); g.beginPath(); g.arc(x, y, on ? 8 : 6, 0, 7); g.moveTo(x - 12, y); g.lineTo(x + 12, y); g.moveTo(x, y - 12); g.lineTo(x, y + 12); g.stroke();
       }
@@ -3291,8 +3356,8 @@ async function pixelEditor(it, r, opt = {}) {
     fillSw.onclick = () => { S.fill = !S.fill; swSync(); changed(); };
     markSw.onclick = () => { S.mark = !S.mark; swSync(); save(); draw(); };
     dlB.onclick = () => {
-      const rig = { w: CW, h: CH, star: PIC.file, frame: PIC.frame, mirrored: MX, side: S.side, labels: S.labels, parts: S.parts.map((p) => ({ id: p.id, name: p.name, pivot: pivotOf(p), set: !!p.pivot })),
-        frames: S.N, table: S.table, ms: S.ms, pingpong: S.pp, hold: S.hold, fill: S.fill, patch: Object.fromEntries(Object.keys(S.patch).map((f) => [f, Object.fromEntries([...patchAt(+f)].map(([i, [c]]) => [i, c]))])) };
+      const rig = { w: CW, h: CH, margin: [OX, OY], star: PIC.file, frame: PIC.frame, mirrored: MX, side: S.side, labels: S.labels, parts: S.parts.map((p) => ({ id: p.id, name: p.name, pivot: pivotOf(p), set: !!p.pivot })),
+        frames: S.N, table: S.table, ms: S.ms, pingpong: S.pp, hold: S.hold, fill: S.fill, patch: Object.fromEntries(Object.keys(S.patch).map((f) => [f, Object.fromEntries(patchPts(+f).map(([x, y, c]) => [pk(x, y), c]))])) }; // set 378: patch keys = picture index, or "x,y" outside the picture
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(rig)], { type: 'application/json' })); a.download = 'rig-' + PIC.name + '.json'; a.click();
     };
     resetB.onclick = () => { if (!confirm('ล้างทั้งหมด? ทุกพิกเซลกลับเป็น "ตัว" จุดหมุนและตารางกลับเป็น 0 (ย้อนได้ Ctrl+Z)')) return; stop(); D = allBody(S.side); S = fresh(); fcur = 0; save(); swSync(); changed(); };
@@ -3354,7 +3419,7 @@ async function pixelEditor(it, r, opt = {}) {
     wvGo.onclick = () => { const vals = waveOf(S, Math.round(+wvA.value || 0), Math.max(0, Math.round(+wvL.value || 0))); vals.forEach((v, f) => { S.table[S.sel][f][S.v] = shown(v); }); changed(); };
 
     // paint parts / set a pivot on the cut canvas
-    function cell(e) { const r = ccv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * CW); return [MX ? CW - 1 - x : x, Math.floor((e.clientY - r.top) / r.height * CH)]; }
+    function cell(e) { const r = ccv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * EW); return [(MX ? EW - 1 - x : x) - OX, Math.floor((e.clientY - r.top) / r.height * EH) - OY]; } // set 378: picture coords (the margin = outside the picture)
     let paintLast = null; // set 372b: a fast drag joins its points (gaps in a painted edge let เทสีชิ้น leak through)
     // set 372d (owner A1 B1): a right-button drag = pixels of the CHOSEN part under the brush go back to ตัว (the picture stays; other parts untouched)
     function paintAt(e) {
@@ -3402,45 +3467,49 @@ async function pixelEditor(it, r, opt = {}) {
       save(); commit(Math.max(0, k)); rebuild(); drawParts(); drawTable(); draw(); syncUi();
     }
     function settleCf() { // the frame on screen: what differs from the plain frame = that frame's own pixels (S.patch, 0 = cleared; they follow their part, set 376 A1)
-      const d = compose().data, N = new Uint32Array(CW * CH);
-      for (let i = 0; i < CW * CH; i++) N[i] = pack(d, i * 4);
-      if (cfLast && cfLast.every((v, i) => v === N[i])) return; cfLast = N;
+      const cd = compose(); if (cd.width !== EW || cd.height !== EH) { cfLast = null; openCf(); pxPaint(); return; } // set 378: the area grew under the open frame → reopen it at the new size
+      const d = cd.data, N = new Uint32Array(EW * EH);
+      for (let i = 0; i < EW * EH; i++) N[i] = pack(d, i * 4);
+      if (cfLast && cfLast.length === N.length && cfLast.every((v, i) => v === N[i])) return; cfLast = N;
       const F0 = frame0(fcur), B = F0.img, P = {}, O = {}, was = patchAt(fcur), ids = new Set(S.parts.map((p) => p.id)); let n = 0, same = true;
-      for (let i = 0; i < CW * CH; i++) {
-        if (N[i] === B[i]) continue; P[i] = N[i]; n++;
+      for (let i = 0; i < EW * EH; i++) {
+        if (N[i] === B[i]) continue; const key = pk((i % EW) - OX, ((i / EW) | 0) - OY); P[key] = N[i]; n++; // set 378: B1 — the margin can be drawn on too
         const w = was.get(i), pl = cutPlace.get(i); if (!w || w[0] !== N[i]) same = false;
         // set 376 A1: whose pixel — a placed piece keeps its parts · an unchanged one keeps its part · a pencil stroke / a new pixel = the chosen part (374 G1) · else the part it changed
-        O[i] = pl && pl[0] === N[i] && ids.has(pl[1]) ? pl[1] : w && w[0] === N[i] && ids.has(w[1]) ? w[1] : N[i] && (!B[i] || cutPen) ? S.sel : (F0.own[i] || S.sel);
+        O[key] = pl && pl[0] === N[i] && ids.has(pl[1]) ? pl[1] : w && w[0] === N[i] && ids.has(w[1]) ? w[1] : N[i] && (!B[i] || cutPen) ? S.sel : (F0.own[i] || S.sel);
       }
       cutPlace.clear(); cutPen = false;
       if (same && n === was.size) return;
       if (!S.pown) S.pown = {}; if (!S.ppose) S.ppose = {};
       if (n) { S.patch[fcur] = P; S.pown[fcur] = O; const R = {}; for (const o of new Set(Object.values(O))) R[o] = poseOf(o, fcur); S.ppose[fcur] = R; } else { delete S.patch[fcur]; delete S.pown[fcur]; delete S.ppose[fcur]; }
-      save(); commit(); frames[fcur] = frame(fcur); draw(); syncUi();
+      save(); commit();
+      if (grow()) { rebuild(); cfLast = null; openCf(); pxPaint(); } else frames[fcur] = frame(fcur); // set 378 E1: drawn near the area edge → the area grows (ROOM kept)
+      draw(); syncUi();
     }
     function openCf() { // เฉพาะเฟรมนี้: the frame on screen (its own pixels included) = the picture the left-rail tools work on
-      const id = toID(frame(fcur).img), dk = { W: CW, H: CH, data: id, layers: [{ name: 'เฟรม ' + (fcur + 1), data: id, vis: true }], act: 0, undoS: [], redoS: [], dirty: false, z };
+      const id = toID(frame(fcur).img), dk = { W: EW, H: EH, data: id, layers: [{ name: 'เฟรม ' + (fcur + 1), data: id, vis: true }], act: 0, undoS: [], redoS: [], dirty: false, z };
       if (cur === 'main') pxStash(); docs.cf = dk; homeK = 'cf'; cfLast = null; pxLoad('cf');
     }
     function leaveCf() { docs.cf = null; homeK = 'main'; cfLast = null; if (cur === 'cf') pxLoad('main'); }
     function labFloat(f) { // G1: a lifted piece keeps the part of every pixel (ย้าย / กลับด้าน / หมุน)
       const L = new Int16Array(f.w * f.h), n = {}, FO = cur === 'cf' ? frame(fcur).own : null; // set 376: on a frame, the parts as that frame shows them
+      const w = FO ? EW : CW, hh = FO ? EH : CH; // set 378: the frame doc is the whole area, the main picture is the picture
       for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
-        if (!f.d[(y * f.w + x) * 4 + 3]) continue; const X = f.x + x, Y = f.y + y; if (X < 0 || Y < 0 || X >= CW || Y >= CH) continue;
-        const l = (FO ? FO[Y * CW + X] : S.labels[Y * CW + X]) || 1; L[y * f.w + x] = l; n[l] = (n[l] || 0) + 1;
+        if (!f.d[(y * f.w + x) * 4 + 3]) continue; const X = f.x + x, Y = f.y + y; if (X < 0 || Y < 0 || X >= w || Y >= hh) continue;
+        const l = (FO ? FO[Y * w + X] : S.labels[Y * w + X]) || 1; L[y * f.w + x] = l; n[l] = (n[l] || 0) + 1;
       }
       f.lab = L; f.labM = +(Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 1);
     }
     function flush() { commitFloat(); settle(); }
     function leave() { if (cur === 'piece') switchTo(homeK); commitFloat(); setSel(null); settle(); if (cur === 'cf') leaveCf(); stop(); tool = 'look'; }
-    function pickAt(e, quietPick) { const [x, y] = cell(e); if (x < 0 || y < 0 || x >= CW || y >= CH) return; const c = (frames[fcur] || frames[0]).img[y * CW + x]; if (!c) { if (!quietPick) toast('เม็ดนี้โปร่งใส ไม่มีสีให้ดูด'); return; } setColour([c >>> 24, (c >>> 16) & 255, (c >>> 8) & 255, 255]); } // Space held, like the paint page
+    function pickAt(e, quietPick) { const [x, y] = cell(e); if (!inE(x, y)) return; const c = (frames[fcur] || frames[0]).img[eI(x, y)]; if (!c) { if (!quietPick) toast('เม็ดนี้โปร่งใส ไม่มีสีให้ดูด'); return; } setColour([c >>> 24, (c >>> 16) & 255, (c >>> 8) & 255, 255]); } // Space held, like the paint page
     ccv.addEventListener('pointerdown', (e) => {
       if (picking) { pickAt(e); return; }
       if ((tool === 'fill' || tool === 'paint') && e.button !== 0 && e.button !== 2) return;
       if (tool === 'fill') { fcur = 0; fillPart(e, e.button === 2); return; }
       if (tool === 'paint' && e.button === 2 && S.sel === 1) { toast('คลิกขวา = คืนเม็ดของชิ้นที่เลือกเป็น "ตัว" · เลือกชิ้นอื่นทางขวาก่อน'); return; }
       if (tool === 'paint') { fcur = 0; painting = e.button === 2 ? 'un' : true; paintLast = null; ccv.setPointerCapture(e.pointerId); paintAt(e); }
-      else if (tool === 'pivot') { const [x, y] = cell(e), p = part(S.sel); if (p && x >= 0 && y >= 0 && x < CW && y < CH) { p.pivot = [x, y]; changed(); } }
+      else if (tool === 'pivot') { const [x, y] = cell(e), p = part(S.sel); if (p && inE(x, y)) { p.pivot = [x, y]; changed(); } } // set 378: a pivot may sit in the margin
     });
     ccv.addEventListener('contextmenu', (e) => { if (tool === 'paint' || tool === 'fill') e.preventDefault(); }); // set 372d: right button = back to ตัว, no browser menu
     ccv.addEventListener('pointermove', (e) => { if (picking) pickAt(e, true); else if (painting) paintAt(e); });
@@ -3455,10 +3524,17 @@ async function pixelEditor(it, r, opt = {}) {
     bakeB.onclick = async () => {
       flush(); stop(); bakeB.disabled = true; bakeB.textContent = 'กำลังบันทึก…';
       try {
-        rebuild(); const [l, t, rr, b] = CLONE_PAD, fw = CW + l + rr, fh = CH + t + b, out = document.createElement('canvas');
+        rebuild();
+        // set 378 F1: each frame is big enough for every pixel of every frame (nothing cut), never less room than CLONE_PAD round the picture
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const F of frames) for (let i = 0; i < EW * EH; i++) if (F.img[i]) { const x = (i % EW) - OX, y = ((i / EW) | 0) - OY; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        const [l, t, rr, b] = x0 === Infinity ? CLONE_PAD : [Math.max(CLONE_PAD[0], -x0), Math.max(CLONE_PAD[1], -y0), Math.max(CLONE_PAD[2], x1 - (CW - 1)), Math.max(CLONE_PAD[3], y1 - (CH - 1))];
+        const fw = CW + l + rr, fh = CH + t + b, out = document.createElement('canvas');
         out.width = fw * S.N; out.height = fh; const g = out.getContext('2d');
-        frames.forEach((F, f) => g.putImageData(toID(F.img), f * fw + l, t));
-        const meta = { cols: S.N, rows: 1, fw, fh, n: S.N, ms: S.ms, pad: [...CLONE_PAD] }; if (S.pp) meta.pingpong = true;
+        frames.forEach((F, f) => { const id = new ImageData(fw, fh), d = id.data; for (let i = 0; i < EW * EH; i++) { const c = F.img[i]; if (!c) continue; const o = ((((i / EW) | 0) - OY + t) * fw + (i % EW) - OX + l) * 4; d[o] = c >>> 24; d[o + 1] = (c >>> 16) & 255; d[o + 2] = (c >>> 8) & 255; d[o + 3] = c & 255; } g.putImageData(id, f * fw, 0); });
+        // meta.pad = where the ★ still sits in each frame (รีเฟรมจากภาพ ★ uses it): a still = l / t / r / b · a frame of a sheet with a pad = that pad + l / t / r / b · without one = no pad
+        const sp = fr ? r.meta && Array.isArray(r.meta.pad) && r.meta.pad.length === 4 ? r.meta.pad : null : [0, 0, 0, 0];
+        const meta = { cols: S.N, rows: 1, fw, fh, n: S.N, ms: S.ms }; if (sp) meta.pad = [l + sp[0], t + sp[1], rr + sp[2], b + sp[3]]; if (S.pp) meta.pingpong = true;
         const holes = frames.reduce((a, F) => a + F.filled.length, 0), f = r.form || 1;
         const note = `ตัดชิ้น · ขยับ จาก${fr ? `เฟรม ${fi + 1} ของชุด` : 'ภาพนิ่ง'} ${fmtDate(r.t)} · ${S.parts.length} ชิ้น · ${S.N} เฟรม · ${S.ms} ms${S.pp ? ' · ไป-กลับ' : ''}${S.fill ? ` · เติมรู ${holes} จุด` : ''}${pfN() ? ` · วาดแยกเฟรม ${pfN()} จุด` : ''}`;
         const nr = await saveSheet(it, f, out, meta, `cut_${S.N}_from_${PIC.name}.png`, note, MX, false);
@@ -3469,7 +3545,7 @@ async function pixelEditor(it, r, opt = {}) {
       finally { bakeB.disabled = false; bakeB.textContent = 'บันทึกเป็นเฟรม'; }
     };
     function open(imgData, pic) {
-      stop(); PIC = pic; MX = !!pic.mx; CW = imgData.width; CH = imgData.height; KEY = pic.key; tmp.width = CW; tmp.height = CH;
+      stop(); PIC = pic; MX = !!pic.mx; CW = imgData.width; CH = imgData.height; KEY = pic.key; OX = 0; OY = 0; EW = CW; EH = CH; anchor = null; tmp.width = CW; tmp.height = CH; // set 378: the area starts as the picture, rebuild() grows it
       const d = imgData.data; PX = new Uint32Array(CW * CH);
       for (let i = 0; i < CW * CH; i++) { const o = i * 4; if (d[o + 3]) PX[i] = ((d[o] << 24) | (d[o + 1] << 16) | (d[o + 2] << 8) | d[o + 3]) >>> 0; }
       S = load();
@@ -3482,7 +3558,8 @@ async function pixelEditor(it, r, opt = {}) {
       ccv.classList.toggle('flipx', MX); fcur = 0; hist = [snap()]; hpx = [0]; hpos = 0; snapSeen = snapN; cfLast = null; save();
       ppIn.checked = !!S.pp; swSync(); rebuild(); drawParts(); drawTable(); setTool('look');
     }
-    return { get W() { return CW; }, get H() { return CH; }, open, draw, stop, step: stepF, undo: () => goHist(-1), redo: () => goHist(1), canU: () => hpos > 0, canR: () => hpos < hist.length - 1, rail, settle, flush, leave, labFloat, isRail: () => tool === 'rail', tool: () => tool, hint: () => (TOOLS.find((x) => x[0] === tool) || [0, ''])[1] };
+    return { get W() { return CW; }, get H() { return CH; }, open, // zoom fits the PICTURE, not the grown area (set 378 A1: a stale zoom after grow() made the eye's fitNow shrink the picture ×6→×5; the margin scrolls instead)
+      draw, edge: (g, zz) => edge(g, zz), stop, step: stepF, undo: () => goHist(-1), redo: () => goHist(1), canU: () => hpos > 0, canR: () => hpos < hist.length - 1, rail, settle, flush, leave, labFloat, isRail: () => tool === 'rail', tool: () => tool, hint: () => (TOOLS.find((x) => x[0] === tool) || [0, ''])[1] };
   })();
   dlg.classList.add('pxed-dlg'); dlg.addEventListener('cancel', onCancel);
   palette(); myPalette(); if (palTop) setColour(palTop); syncUi(); paint(); // set 357: a click would turn the spotlight on · 357b: the most used colour, not the first swatch of the sorted rows
