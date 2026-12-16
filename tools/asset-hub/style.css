@@ -442,7 +442,7 @@ h3.rgroup { margin: 16px 0 6px; font-size: 15px; display: flex; align-items: bas
 .viewbar { margin: 2px 0 4px; }
 .viewbar .seg button, .viewbar button { min-height: 28px; padding: 2px 9px; }
 /* set 262 (owner A1 B1 C1): frame bar + player in the pixel editor */
-.pxed-frbar { gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+.pxed-frbar { gap: 6px; margin: 6px 0; flex-wrap: wrap; justify-content: center; } /* set 371b D3: under the picture, centred */
 .pxed-frs button { min-width: 30px; position: relative; }
 .pxed-frs button.edited::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
 .pxed-playbox { display: grid; gap: 4px; justify-items: start; }
@@ -529,6 +529,8 @@ html.grey :is(img, canvas, video, .stage, .sw, .pxed-sw, .pxed-cur, .pxed-dot, i
 .ds-lnrange { width: 100%; accent-color: #8cc8ff; min-height: 28px; }
 .ds-lnval { margin-top: -4px; }
 .pxed-stagerow { display: flex; gap: 10px; flex: 1; min-height: 0; }
+.pxed-stagecol { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; } /* set 371b D3 */
+.pxed-stagecol .pxed-stage { flex: 1; }
 .pxed-stagerow .pxed-stage { flex: 1; min-width: 0; }
 .pxed-sk { flex: 0 0 clamp(220px, 30%, 420px); display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
 .pxed-sk[hidden], .pxed-skbig[hidden], .pxed-skimg[hidden], .pxed-skempty[hidden] { display: none; }
@@ -695,3 +697,15 @@ canvas.tpick-img { height: 60px; width: auto; }
 /* ---- set 364 บันทึกเป็นเฟรม at the end of the player row */
 .pxed-cuttime .pxed-bake { margin-left: 8px; border-color: #ffd34d99; color: #ffd34d; }
 .pxed-cuttime .pxed-bake:hover, .pxed-cuttime .pxed-bake:focus-visible { background: #ffd34d1a; }
+
+/* ---- set 371 (owner A1 B1): both side panels keep the canvas >= the set 315 sizes */
+.pxed-v2.sk-in-ds .pxed-ds > * { flex-shrink: 0; } /* set 371e: the taller column scrolls; never squeeze the step tabs (overflow hidden -> 2 px) */
+.pxed-v2.sk-in-ds .pxed-ds .pxed-sk { flex: none; overflow: visible; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.pxed-v2.sk-in-ds .pxed-ds .pxed-skpaper, .pxed-v2.sk-in-ds .pxed-ds .pxed-skimg { max-height: 34vh; }
+.pxed-sidetabs { display: flex; width: 100%; }
+.pxed-sidetabs button { flex: 1; }
+@media (max-width: 1100px) and (min-width: 901px) {
+  .pxed.pxed-v2.ds-tabs .pxed-side, .pxed.pxed-v2.ds-tabs .pxed-ds { grid-column: 3; grid-row: 1; }
+  .pxed.pxed-v2.ds-tabs .pxed-ds { border: 0; padding: 0; }
+  .pxed.pxed-v2.ds-tabs.tab-ds .pxed-side, .pxed.pxed-v2.ds-tabs:not(.tab-ds) .pxed-ds { display: none; }
+}

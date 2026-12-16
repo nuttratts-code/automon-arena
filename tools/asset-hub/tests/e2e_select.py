@@ -59,6 +59,8 @@ with sync_playwright() as p:
     # 1) rectangle select + copy + paste + arrows + Enter
     pg.locator(".pxed-rail .seg button", has_text="เลือก ▭").click()
     check("select tool explains keys", "Ctrl+C" in pg.locator(".pxed-mode").text_content())
+    pg.wait_for_timeout(300)  # let a refit (requestAnimationFrame) happen first
+    check("zoom stays when the tool row grows (set 371d A1: refit only when the width changes)", pg.evaluate("document.querySelector('.pxed b').textContent") == f"×{z}")
     check("copy disabled before selecting", pg.locator(".pxed-selrow button", has_text="คัดลอก").is_disabled())
     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
     # a spot on the creature's outline: opaque with a transparent neighbour to the right
@@ -76,6 +78,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Shift+ArrowDown"); pg.wait_for_timeout(100)
     pg.keyboard.press("Enter"); pg.wait_for_timeout(200)
     check("Enter places it", not pg.locator(".pxed-float").is_visible())
+    check("zoom still the same after copy, piece tab and placing (set 371d A1)", pg.evaluate("document.querySelector('.pxed b').textContent") == f"×{z}")
     A1 = grabAll()
     fx = dx * (-1 if MIR else 1)  # arrow right = right on screen; file x is mirrored
     bad = 0; checked = 0; kept = 0
