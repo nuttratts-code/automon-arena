@@ -2916,7 +2916,7 @@ async function pixelEditor(it, r, opt = {}) {
     tabCol.classList.toggle('on', sideTab === 'col'); tabDs.classList.toggle('on', sideTab === 'ds'); tabCol.setAttribute('aria-selected', String(sideTab === 'col')); tabDs.setAttribute('aria-selected', String(sideTab === 'ds'));
   }
   titleEl.title = 'หันตามที่เห็นในขั้นภาพนิ่ง · บันทึกเป็นรอบใหม่ ภาพเดิมยังอยู่';
-  const cutTools = h('span', { class: 'row nowrap pxed-cuttools' }, h('span', { class: 'seg' }, h('button', { class: 'on' }, 'ดู'), h('button', {}, 'ระบายใส่ชิ้น'), h('button', {}, 'เทสีชิ้น'), h('button', {}, 'ตั้งจุดหมุน')), h('span', { class: 'seg pxed-cutpen' }, h('button', { title: 'วาดลงภาพหลัก (เฟรม 1 ★) ทุกเฟรมเปลี่ยนตาม · สีจากแผงสี' }, 'ดินสอ'), h('button', { title: 'ลบเม็ดออกจากภาพหลัก ทุกเฟรมเปลี่ยนตาม' }, 'ยางลบ')), h('span', { class: 'lbl' }, 'หัวแปรง'), h('span', { class: 'seg' }, h('button', { class: 'on' }, '1'), h('button', {}, '2'), h('button', {}, '3')), h('span', { class: 'seg pxed-pfseg', role: 'group', 'aria-label': 'ดินสอ/ยางลบ ลงเฟรมไหน' }, h('button', { class: 'on', title: 'วาดลงภาพหลัก (เฟรม 1 ★) ทุกเฟรมเปลี่ยนตาม' }, 'ทุกเฟรม'), h('button', { title: 'วาดทับเฉพาะเฟรมที่ดูอยู่ (เลือกเฟรมด้วย ◀ ▶) ภาพหลักไม่เปลี่ยน' }, 'เฉพาะเฟรมนี้')), h('span', { class: 'small dim' }, 'ระบาย = เลือกชิ้นทางขวาก่อน แล้วลากบนภาพ (ทำบนเฟรม 1)'));
+  const cutTools = h('span', { class: 'row nowrap pxed-cuttools' }, h('span', { class: 'seg' }, h('button', { class: 'on' }, 'ดู'), h('button', {}, 'ระบายใส่ชิ้น'), h('button', {}, 'เทสีชิ้น'), h('button', {}, 'ตั้งจุดหมุน')), h('span', { class: 'seg pxed-cutpen' }, h('button', { title: 'วาดลงภาพหลัก (เฟรม 1 ★) ทุกเฟรมเปลี่ยนตาม · สีจากแผงสี' }, 'ดินสอ'), h('button', { title: 'ลบเม็ดออกจากภาพหลัก ทุกเฟรมเปลี่ยนตาม' }, 'ยางลบ')), h('span', { class: 'lbl' }, 'หัวแปรง'), h('span', { class: 'seg' }, h('button', { class: 'on' }, '1'), h('button', {}, '2'), h('button', {}, '3')), h('span', { class: 'seg pxed-pfseg', role: 'group', 'aria-label': 'ดินสอ/ยางลบ ลงเฟรมไหน' }, h('button', { class: 'on', title: 'วาดลงภาพหลัก (เฟรม 1 ★) ทุกเฟรมเปลี่ยนตาม' }, 'ทุกเฟรม'), h('button', { title: 'วาดทับเฉพาะเฟรมที่ดูอยู่ (เลือกเฟรมด้วย ◀ ▶) ภาพหลักไม่เปลี่ยน' }, 'เฉพาะเฟรมนี้')), h('span', { class: 'small dim' }, 'ระบาย = เลือกชิ้นทางขวาก่อน แล้วลากบนภาพ (ทำบนเฟรม 1) · คลิกขวาลาก = เม็ดของชิ้นที่เลือกกลับเป็น "ตัว"'));
   function fitNow() { const st = stageEl, cs = getComputedStyle(st), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4, padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 4; const nz = Math.min(16, Math.floor(Math.min((st.clientWidth - padX) / (cutOn ? CUT.W : W), (st.clientHeight - padY) / (cutOn ? CUT.H : H)))); if (dlg.open && nz >= 2 && nz !== z) { z = nz; syncUi(); paint(); } if (cutOn) CUT.draw(); }
   const PARTS = []; // filled by the cut engine (drawParts)
   // set 364: tighter right panel in cut-out mode
@@ -3167,7 +3167,7 @@ async function pixelEditor(it, r, opt = {}) {
 
     // ---------- the placeholders of r1–r4b become live ----------
     const segBtns = [...cutTools.querySelectorAll('.seg')[0].children, ...cutTools.querySelector('.pxed-cutpen').children], brushBtns = cutTools.querySelectorAll('.seg')[2].children, hintEl = cutTools.querySelector('.small.dim');
-    const TOOLS = [['look', 'กด ▶ เล่น หรือคลิกเลขเฟรมบนหัวตารางเพื่อดูทีละเฟรม'], ['paint', 'ระบาย = เลือกชิ้นทางขวาก่อน แล้วลากบนภาพ (ทำบนเฟรม 1)'], ['fill', 'เทสีชิ้น = เลือกชิ้นทางขวาก่อน แล้วคลิกในพื้นที่ที่ขอบชิ้นอื่นล้อมไว้ (ระบายขอบก่อน · หยุดที่ชิ้นอื่นกับที่ว่าง)'], ['pivot', 'คลิกบนภาพ = จุดหมุนของชิ้นที่เลือก (เช่น หางหมุนรอบโคนหาง)'], ['pen', 'ดินสอ = วาดลงภาพหลัก (เฟรม 1 ★) ทุกเฟรมเปลี่ยนตาม · เม็ดใหม่เป็นของชิ้นที่เลือก · สีจากแผงสีทางขวา'], ['erase', 'ยางลบ = ลบเม็ดออกจากภาพหลัก ทุกเฟรมเปลี่ยนตาม']];
+    const TOOLS = [['look', 'กด ▶ เล่น หรือคลิกเลขเฟรมบนหัวตารางเพื่อดูทีละเฟรม'], ['paint', 'ระบาย = เลือกชิ้นทางขวาก่อน แล้วลากบนภาพ (ทำบนเฟรม 1) · คลิกขวาลาก = เม็ดของชิ้นที่เลือกกลับเป็น "ตัว"'], ['fill', 'เทสีชิ้น = เลือกชิ้นทางขวาก่อน แล้วคลิกในพื้นที่ที่ขอบชิ้นอื่นล้อมไว้ (ระบายขอบก่อน · หยุดที่ชิ้นอื่นกับที่ว่าง) · คลิกขวา = พื้นที่ชิ้นนั้นกลับเป็น "ตัว"'], ['pivot', 'คลิกบนภาพ = จุดหมุนของชิ้นที่เลือก (เช่น หางหมุนรอบโคนหาง)'], ['pen', 'ดินสอ = วาดลงภาพหลัก (เฟรม 1 ★) ทุกเฟรมเปลี่ยนตาม · เม็ดใหม่เป็นของชิ้นที่เลือก · สีจากแผงสีทางขวา'], ['erase', 'ยางลบ = ลบเม็ดออกจากภาพหลัก ทุกเฟรมเปลี่ยนตาม']];
     const PF_HINT = { pen: 'ดินสอ · เฉพาะเฟรมนี้ = วาดทับเฟรมที่ดูอยู่เท่านั้น (เลือกเฟรมด้วย ◀ ▶) · ภาพหลักไม่เปลี่ยน · สีจากแผงสีทางขวา', erase: 'ยางลบ · เฉพาะเฟรมนี้ = ลบเม็ดออกจากเฟรมที่ดูอยู่เท่านั้น (เลือกเฟรมด้วย ◀ ▶)' };
     let pfOn = false; const pfBtns = cutTools.querySelector('.pxed-pfseg').children; // set 372b D1: starts at ทุกเฟรม every time the editor opens
     function setTool(t) {
@@ -3265,25 +3265,29 @@ async function pixelEditor(it, r, opt = {}) {
     // paint parts / set a pivot on the cut canvas
     function cell(e) { const r = ccv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * CW); return [MX ? CW - 1 - x : x, Math.floor((e.clientY - r.top) / r.height * CH)]; }
     let paintLast = null; // set 372b: a fast drag joins its points (gaps in a painted edge let เทสีชิ้น leak through)
+    // set 372d (owner A1 B1): a right-button drag = pixels of the CHOSEN part under the brush go back to ตัว (the picture stays; other parts untouched)
     function paintAt(e) {
-      const [x1, y1] = cell(e), o = Math.floor((brush - 1) / 2); let hit = false;
+      const [x1, y1] = cell(e), o = Math.floor((brush - 1) / 2), un = painting === 'un'; let hit = false;
       walk(paintLast || [x1, y1], [x1, y1], (cx, cy) => {
         for (let y = cy - o; y < cy - o + brush; y++) for (let x = cx - o; x < cx - o + brush; x++) {
           if (x < 0 || y < 0 || x >= CW || y >= CH) continue;
-          const i = y * CW + x; if (PX[i] && S.labels[i] !== S.sel) { S.labels[i] = S.sel; hit = true; }
+          const i = y * CW + x;
+          if (un) { if (PX[i] && S.sel !== 1 && S.labels[i] === S.sel) { S.labels[i] = 1; hit = true; } } else if (PX[i] && S.labels[i] !== S.sel) { S.labels[i] = S.sel; hit = true; }
         }
       });
       paintLast = [x1, y1];
       if (hit) { cache = {}; frames[0] = frame(0); draw(); }
     }
     // set 371b B1 → set 372b C2 (owner): เทสีชิ้น spreads over the pixels of the part clicked and stops only at other parts (the edge painted with ระบายใส่ชิ้น) and empty pixels — dark lines no longer count
-    function fillPart(e) {
+    // set 372d (owner C1): right-click = the touching area of the part clicked (any part) goes back to ตัว
+    function fillPart(e, un) {
       const [x0, y0] = cell(e); if (x0 < 0 || y0 < 0 || x0 >= CW || y0 >= CH) return;
-      const i0 = y0 * CW + x0, L = S.labels[i0];
+      const i0 = y0 * CW + x0, L = S.labels[i0], to = un ? 1 : S.sel;
       if (!PX[i0]) { toast('คลิกบนภาพ (ไม่ใช่ที่ว่าง)'); return; }
-      if (L === S.sel) { toast('จุดนี้เป็นชิ้นที่เลือกอยู่แล้ว · คลิกในพื้นที่ที่ขอบชิ้นล้อมไว้'); return; }
+      if (un && L === 1) { toast('จุดนี้เป็น "ตัว" อยู่แล้ว'); return; }
+      if (!un && L === S.sel) { toast('จุดนี้เป็นชิ้นที่เลือกอยู่แล้ว · คลิกในพื้นที่ที่ขอบชิ้นล้อมไว้'); return; }
       const seen = new Uint8Array(CW * CH), st = [i0]; seen[i0] = 1;
-      while (st.length) { const i = st.pop(), x = i % CW, y = (i / CW) | 0; S.labels[i] = S.sel;
+      while (st.length) { const i = st.pop(), x = i % CW, y = (i / CW) | 0; S.labels[i] = to;
         for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) continue; const j = ny * CW + nx; if (seen[j] || !PX[j] || S.labels[j] !== L) continue; seen[j] = 1; st.push(j); } }
       changed();
     }
@@ -3309,10 +3313,13 @@ async function pixelEditor(it, r, opt = {}) {
     }
     ccv.addEventListener('pointerdown', (e) => {
       if (tool === 'pen' || tool === 'erase') { if (pfOn) { painting = 'pf'; } else { fcur = 0; painting = 'px'; snapshot(); } penLast = null; ccv.setPointerCapture(e.pointerId); penAt(e); return; }
-      if (tool === 'fill') { fcur = 0; fillPart(e); return; }
-      if (tool === 'paint') { fcur = 0; painting = true; paintLast = null; ccv.setPointerCapture(e.pointerId); paintAt(e); }
+      if ((tool === 'fill' || tool === 'paint') && e.button !== 0 && e.button !== 2) return;
+      if (tool === 'fill') { fcur = 0; fillPart(e, e.button === 2); return; }
+      if (tool === 'paint' && e.button === 2 && S.sel === 1) { toast('คลิกขวา = คืนเม็ดของชิ้นที่เลือกเป็น "ตัว" · เลือกชิ้นอื่นทางขวาก่อน'); return; }
+      if (tool === 'paint') { fcur = 0; painting = e.button === 2 ? 'un' : true; paintLast = null; ccv.setPointerCapture(e.pointerId); paintAt(e); }
       else if (tool === 'pivot') { const [x, y] = cell(e), p = part(S.sel); if (p && x >= 0 && y >= 0 && x < CW && y < CH) { p.pivot = [x, y]; changed(); } }
     });
+    ccv.addEventListener('contextmenu', (e) => { if (tool === 'paint' || tool === 'fill') e.preventDefault(); }); // set 372d: right button = back to ตัว, no browser menu
     ccv.addEventListener('pointermove', (e) => { if (painting === 'px' || painting === 'pf') penAt(e); else if (painting) paintAt(e); });
     const endStroke = () => { if (painting) { if (painting === 'px') { pendPx = true; dirty = true; palette(); } painting = false; changed(); } }; // pointercancel / lost capture (pen leaves, OS gesture) end the stroke too
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) ccv.addEventListener(ev, endStroke);

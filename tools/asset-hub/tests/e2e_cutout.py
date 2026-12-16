@@ -2,7 +2,8 @@
 No auto-guess (owner B2): a picture starts as one part "ตัว"; "+ ชิ้นใหม่" = "ชิ้น N", painted by hand; "ล้างทั้งหมด" (C1); no HL-1 note preset (D1).
 Run on the TEST copy only (README "Testing on a test copy"): python tests/e2e_cutout.py <outdir>  (server on 127.0.0.1:5188)
 Needs HL-1 with a form-3 ★ still and SF-1 with a mirrored (⇋) form-1 ★ still. Writes 2 new frames rounds into the test copy.
-Set 372b/372c: ดินสอ colour panel + swatch colour, เทสีชิ้น stops at a painted edge + fast drag has no gap, เฉพาะเฟรมนี้ pen/eraser + undo, ← → keys."""
+Set 372b/372c: ดินสอ colour panel + swatch colour, เทสีชิ้น stops at a painted edge + fast drag has no gap, เฉพาะเฟรมนี้ pen/eraser + undo, ← → keys.
+Set 372d: right button = back to ตัว (ระบายใส่ชิ้น: chosen part only · เทสีชิ้น: area clicked), no browser menu, undo."""
 import sys, pathlib
 from playwright.sync_api import sync_playwright
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
@@ -230,6 +231,29 @@ with sync_playwright() as p:
     body_below = sum(1 for i, v in enumerate(L) if v == pid['ตัว'] and i // cw > row)
     check('372b C2: เทสีชิ้น stops at the painted part (nothing below the row, edge kept, body below stays ตัว)', seed and nf > 0 and not below and ne == e0 and (body_below > 0 or bot == row), (seed, nf, len(below), ne, e0, body_below))
     pg.screenshot(path=str(out / 'C7-fill-edge.png'))
+    # set 372d (owner A1 B1 C1): right button = back to ตัว (picture kept) · ระบายใส่ชิ้น only the chosen part · เทสีชิ้น the touching area of the part clicked
+    cnt = lambda L, n: sum(1 for v in L if v == pid[n])
+    cm = pg.evaluate("(() => { const c = document.querySelector('.pxed-cut-cv'); return !c.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); })()")
+    check('372d: no browser menu on the cut canvas with เทสีชิ้น', cm, cm)
+    def rstroke(a, b_, steps=6):
+        pg.mouse.move(*scr(*a)); pg.mouse.down(button='right'); pg.mouse.move(*scr(*b_), steps=steps); pg.mouse.up(button='right'); pg.wait_for_timeout(250)
+    t0r = sum(q[1] for q in pg.evaluate(parts)); tool(pg, 'ระบายใส่ชิ้น')
+    rstroke((max(0, xs[0] - 1), row), (min(cw - 1, xs[-1] + 1), row), steps=1)
+    L = pg.evaluate(ST)['labels']
+    check('372d B1: right-drag with another part chosen leaves the painted row alone', cnt(L, edge) == ne and cnt(L, fill) == nf, (cnt(L, edge), ne, cnt(L, fill), nf))
+    pg.locator('.pxed-part', has_text=edge).click(); pg.wait_for_timeout(150); b0 = cnt(L, 'ตัว')
+    rstroke((max(0, xs[0] - 1), row), (min(cw - 1, xs[-1] + 1), row), steps=1)
+    L = pg.evaluate(ST)['labels']
+    check('372d A1: right-drag puts the chosen part\'s pixels back to ตัว (picture kept)', cnt(L, edge) == 0 and cnt(L, 'ตัว') == b0 + ne and cnt(L, fill) == nf and sum(q[1] for q in pg.evaluate(parts)) == t0r and pg.evaluate(OPQ) == op,
+          (cnt(L, edge), cnt(L, 'ตัว'), b0, ne))
+    pg.keyboard.press('Control+z'); pg.wait_for_timeout(300); ue = cnt(pg.evaluate(ST)['labels'], edge)
+    pg.keyboard.press('Control+y'); pg.wait_for_timeout(300); re_ = cnt(pg.evaluate(ST)['labels'], edge)
+    check('372d: Ctrl+Z / Ctrl+Y undo and redo the right-drag', ue == ne and re_ == 0, (ue, re_, ne))
+    tool(pg, 'เทสีชิ้น'); fp = next(i for i, v in enumerate(L) if v == pid[fill])
+    pg.mouse.click(*scr(fp % cw, fp // cw), button='right'); pg.wait_for_timeout(300)
+    L = pg.evaluate(ST)['labels']
+    check('372d C1: right-click with เทสีชิ้น puts the area of the part clicked back to ตัว', cnt(L, fill) == 0 and cnt(L, 'ตัว') == b0 + ne + nf and pg.evaluate(OPQ) == op, (cnt(L, fill), cnt(L, 'ตัว'), b0 + ne + nf))
+    pg.keyboard.press('Control+z'); pg.wait_for_timeout(300); pg.keyboard.press('Control+z'); pg.wait_for_timeout(300)
     # D1: ดินสอ / ยางลบ เฉพาะเฟรมนี้ + ◀ ▶ + undo
     tool(pg, 'ดู'); pg.locator('.pxed-cuttab th[data-f="0"]').click() if pg.locator('.pxed-cuttab').is_visible() else None
     tot = lambda: sum(q[1] for q in pg.evaluate(parts))
