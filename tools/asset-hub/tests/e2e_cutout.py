@@ -442,6 +442,28 @@ with sync_playwright() as p:
     pg.locator('.pxed-cuttab th[data-f="2"]').click(); pg.wait_for_timeout(250)
     check('376 C1: Ctrl+Z turns them back', sorted(pg.evaluate(COLS, [ca])) == sorted(at0), len(pg.evaluate(COLS, [ca])))
     pg.screenshot(path=str(out / 'C10-376-follow.png'))
+    # set 376 A1 B1 C1 (owner): only the chosen part is tinted in ระบายใส่ชิ้น / เทสีชิ้น / ตั้งจุดหมุน (the other parts show real colours)
+    HSH = "(() => { const cv = document.querySelector('.pxed-cut-cv'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let h = 0; for (let i = 0; i < d.length; i += 7) h = (h * 31 + d[i]) | 0; return h; })()"
+    tool(pg, 'ดู'); pg.locator('.pxed-cuttab th[data-f="0"]').click(); pg.wait_for_timeout(250); h_look = pg.evaluate(HSH)
+    tints = []
+    for t in ('ระบายใส่ชิ้น', 'เทสีชิ้น', 'ตั้งจุดหมุน'):
+        tool(pg, t); pg.locator('.pxed-part', has_text=pf).first.click(); pg.wait_for_timeout(200); a_ = pg.evaluate(HSH)
+        pg.locator('.pxed-part', has_text='ตัว').first.click(); pg.wait_for_timeout(200); b_ = pg.evaluate(HSH); tints.append((t, a_ == h_look, b_ != h_look))
+    check('376 A1 B1: chosen part without frame-1 pixels → picture = ดู (ตัว not tinted); ตัว chosen → tinted, in all 3 tools', all(x and y for _, x, y in tints[:2]) and tints[2][2], tints)
+    # set 376 D1 E1 F1 (owner): an eye on each table row hides the row (table only, the picture stays), hidden rows fold into "ซ่อนอยู่", remembered per picture
+    tool(pg, 'ดู'); pg.locator('.pxed-cuttab th[data-f="0"]').click(); pg.wait_for_timeout(250)
+    ROWS = "[...document.querySelectorAll('.pxed-cuttab tr[data-pid]')].map(tr => tr.querySelector('th').textContent.trim())"
+    HID = "[...document.querySelectorAll('.pxed-cuttab .pxed-unhide')].map(b => b.textContent.trim())"
+    r0 = pg.evaluate(ROWS); h0 = pg.evaluate(HSH)
+    pg.locator('.pxed-cuttab tr[data-pid]', has=pg.locator('th', has_text=pf)).locator('.pxed-roweye').click(); pg.wait_for_timeout(300)
+    r1, hd1, h1 = pg.evaluate(ROWS), pg.evaluate(HID), pg.evaluate(HSH)
+    check('376 D1 F1: eye hides that row only, it shows in ซ่อนอยู่, the picture is unchanged', pf in r0 and pf not in r1 and len(r1) == len(r0) - 1 and hd1 == [pf] and h1 == h0, (r0, r1, hd1, h1 == h0))
+    pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(400); pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(500)
+    if not pg.locator('.pxed-cuttab').is_visible(): pg.locator('.pxed-tabsw').click(); pg.wait_for_timeout(300)
+    r2, hd2 = pg.evaluate(ROWS), pg.evaluate(HID)
+    check('376 E1: the hidden row stays hidden after leaving and reopening ตัดชิ้น', pf not in r2 and hd2 == [pf], (r2, hd2))
+    pg.locator('.pxed-cuttab .pxed-unhide', has_text=pf).click(); pg.wait_for_timeout(300)
+    check('376 D1: clicking the name in ซ่อนอยู่ brings the row back', pg.evaluate(ROWS) == r0 and pg.evaluate(HID) == [], (pg.evaluate(ROWS), pg.evaluate(HID)))
     check('no page errors', not errs, errs[:3])
     b.close()
 print(f'SUMMARY {sum(res)} / {len(res)}'); sys.exit(0 if all(res) else 1)

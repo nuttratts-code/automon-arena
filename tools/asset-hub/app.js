@@ -3218,8 +3218,8 @@ async function pixelEditor(it, r, opt = {}) {
       ccv.width = CW * zz; ccv.height = CH * zz;
       const g = ccv.getContext('2d'); g.imageSmoothingEnabled = false;
       tmp.getContext('2d').putImageData(toID(F.img), 0, 0); g.drawImage(tmp, 0, 0, CW * zz, CH * zz);
-      if (tool === 'paint' || tool === 'fill' || tool === 'pivot') { // parts tinted while painting / filling / setting a pivot; the chosen part stronger (not under the pencil: real colours)
-        for (let i = 0; i < CW * CH; i++) if (F.own[i]) { g.globalAlpha = F.own[i] === S.sel ? 0.55 : 0.3; g.fillStyle = colOf(F.own[i]); g.fillRect((i % CW) * zz, ((i / CW) | 0) * zz, zz, zz); }
+      if (tool === 'paint' || tool === 'fill' || tool === 'pivot') { // only the chosen part is tinted while painting / filling / setting a pivot (owner set 376 A1 B1 C1: the other parts' tints hid the character; not under the pencil: real colours)
+        for (let i = 0; i < CW * CH; i++) if (F.own[i] && F.own[i] === S.sel) { g.globalAlpha = 0.55; g.fillStyle = colOf(F.own[i]); g.fillRect((i % CW) * zz, ((i / CW) | 0) * zz, zz, zz); }
         g.globalAlpha = 1;
       }
       if (grid && zz >= 4) {
@@ -3318,20 +3318,26 @@ async function pixelEditor(it, r, opt = {}) {
     // table: rows in the parts-list order (top = front), one value type at a time, frame 1 locked
     const tabEl = cutFold.querySelector('table.pxed-cuttab');
     const shown = (v) => (S.v === 1 ? -v || 0 : v); // set 371b A1: in ขึ้น-ลง the box and its ▲ go up (+ = up on screen)
-    let tabKey = '';
+    let tabKey = '', hidK = '', hid = new Set();
+    // set 376 D1 E1 F1: an eye on each row hides that row in the table only (the part stays on the picture); hidden rows fold into one "ซ่อนอยู่" line; remembered per picture ('<state key>:hide', not in the undo history)
+    function hidSet() { if (hidK !== KEY) { hidK = KEY; try { hid = new Set(JSON.parse(localStorage.getItem(KEY + ':hide') || '[]').map(Number)); } catch { hid = new Set(); } } return hid; }
+    function hideRow(id, on) { const hs = hidSet(); if (on) hs.add(id); else hs.delete(id); try { localStorage.setItem(KEY + ':hide', JSON.stringify([...hs])); } catch { /* storage off */ } tabKey = ''; drawTable(); draw(); requestAnimationFrame(fitNow); }
     function drawTable() {
       [...vBtns].forEach((b, k) => b.classList.toggle('on', VK[k] === S.v));
-      const key = [S.N, S.v, S.sel, ...S.parts.map((p) => p.id + ':' + p.name)].join('|');
+      const hs = hidSet(), shownP = [...S.parts].reverse().filter((p) => !hs.has(p.id)), hidP = [...S.parts].reverse().filter((p) => hs.has(p.id));
+      const key = [S.N, S.v, S.sel, ...S.parts.map((p) => p.id + ':' + p.name + (hs.has(p.id) ? ':h' : ''))].join('|');
       if (key === tabKey && tabEl.isConnected) { // set 376 B1: same rows → only the numbers change, so the box keeps focus (↑ ↓ again) and a held ▲▼ keeps going
-        const rs = [...S.parts].reverse(); tabEl.querySelectorAll('tr').forEach((tr, r) => { if (!r) return; const p = rs[r - 1]; tr.querySelectorAll('input').forEach((el, f) => { const v = String(shown(S.table[p.id][f][S.v])); if (el.value !== v) el.value = v; }); });
+        tabEl.querySelectorAll('tr[data-pid]').forEach((tr) => { const p = part(+tr.dataset.pid); if (p) tr.querySelectorAll('input').forEach((el, f) => { const v = String(shown(S.table[p.id][f][S.v])); if (el.value !== v) el.value = v; }); });
       } else {
       tabKey = key;
       const head = h('tr', {}, h('th', {}, 'ชิ้น \\ เฟรม'), ...Array.from({ length: S.N }, (_, f) => h('th', { 'data-f': f, class: 'pxed-fh', title: 'ดูเฟรมนี้', onclick: () => showF(f) }, f ? String(f + 1) : '1 ★')));
-      const rows = [...S.parts].reverse().map((p) => h('tr', { class: p.id === S.sel ? 'sel' : '' },
-        h('th', { class: 'pxed-rowh', onclick: () => pick(p.id) }, h('i', { style: `background:${colOf(p.id)}` }), p.name),
+      const rows = shownP.map((p) => h('tr', { class: p.id === S.sel ? 'sel' : '', 'data-pid': p.id },
+        h('th', { class: 'pxed-rowh', onclick: () => pick(p.id) }, h('button', { class: 'ghost pxed-roweye', title: 'ซ่อนแถวนี้ในตาราง (ชิ้นบนภาพยังอยู่)', 'aria-label': 'ซ่อนแถว ' + p.name, onclick: (e) => { e.stopPropagation(); hideRow(p.id, true); } }, h('i', { class: 'pxed-eyemark' })), h('i', { style: `background:${colOf(p.id)}` }), p.name),
         ...Array.from({ length: S.N }, (_, f) => h('td', { 'data-f': f, class: f ? '' : 'lock' }, h('input', { type: 'number', step: 1, value: shown(S.table[p.id][f][S.v]), disabled: f === 0, 'aria-label': `${p.name} เฟรม ${f + 1}`,
           onfocus: () => { if (fcur !== f || tool !== 'rail') showF(f); },
           onchange: (e) => { let v = Math.round(+e.target.value || 0); v = Math.max(-360, Math.min(360, v)); e.target.value = v; S.table[p.id][f][S.v] = shown(v); changed(); } })))));
+      if (hidP.length) rows.push(h('tr', { class: 'pxed-hidrow' }, h('th', {}, 'ซ่อนอยู่:'), h('td', { colspan: S.N },
+        ...hidP.map((p) => h('button', { class: 'ghost pxed-unhide' + (p.id === S.sel ? ' sel' : ''), title: 'แสดงแถวนี้อีกครั้ง', 'aria-label': 'แสดงแถว ' + p.name, onclick: () => hideRow(p.id, false) }, h('i', { style: `background:${colOf(p.id)}` }), p.name)))));
       tabEl.replaceChildren(head, ...rows);
       }
       const p = part(S.sel); wvName.textContent = 'แถว ' + (p ? p.name : '-') + ' ·';

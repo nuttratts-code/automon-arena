@@ -752,3 +752,11 @@ dialog.pxed-dlg, dialog.pxed-dlg #dlgBody, .pxed-side { scrollbar-gutter: stable
 .pxed-cutfold > .row > * { flex: none; }
 .pxed-cutfold > .row > .sp { flex: 0 0 8px; }
 .pxed-cutfold > .row > .pxed-vhint { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* set 376 D1: eye per table row (hide the row in the table only) + the "ซ่อนอยู่" line that brings rows back */
+.pxed-cuttab .pxed-roweye { width: 24px; padding: 0; margin-right: 4px; vertical-align: middle; border: 0; background: none; color: var(--dim, #9aa3ad); }
+.pxed-cuttab .pxed-roweye:hover { color: #fff; }
+.pxed-cuttab .pxed-roweye .pxed-eyemark { width: 12px; height: 12px; }
+.pxed-cuttab tr.pxed-hidrow td { border: 0; text-align: left; padding: 0; }
+.pxed-cuttab .pxed-unhide { padding: 1px 8px; margin-right: 4px; font-size: 12px; opacity: .75; }
+.pxed-cuttab .pxed-unhide:hover, .pxed-cuttab .pxed-unhide.sel { opacity: 1; }
+.pxed-cuttab .pxed-unhide.sel { color: #8cc8ff; }
