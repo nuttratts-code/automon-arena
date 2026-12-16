@@ -57,7 +57,7 @@ with sync_playwright() as p:
     x0 = min(x for x, y in op); x1 = max(x for x, y in op); y0 = min(y for x, y in op); y1 = max(y for x, y in op)
     print("creature box", x0, y0, x1, y1)
     # 1) rectangle select + copy + paste + arrows + Enter
-    pg.locator(".pxed-side .seg button", has_text="เลือก ▭").click()
+    pg.locator(".pxed-rail .seg button", has_text="เลือก ▭").click()
     check("select tool explains keys", "Ctrl+C" in pg.locator(".pxed-mode").text_content())
     check("copy disabled before selecting", pg.locator(".pxed-selrow button", has_text="คัดลอก").is_disabled())
     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
@@ -97,7 +97,7 @@ with sync_playwright() as p:
     drag([sa, sb]); pg.keyboard.press("Control+c"); pg.wait_for_timeout(200)
     bb = pg.locator(".pxed-cv").bounding_box(); ps = bb["width"] / 12
     check("piece tab canvas = the 12x12 piece, zoomed", abs(bb["width"] - bb["height"]) < 2 and ps >= info["z"])
-    pg.locator(".pxed-side .seg button", has_text="ดินสอ").click()
+    pg.locator(".pxed-rail .seg button", has_text="ดินสอ").click()
     hexc = pg.locator(".pxed-side input[type=color]").first.input_value(); col = [int(hexc[i:i + 2], 16) for i in (1, 3, 5)] + [255]
     px0 = (bb["x"] + bb["width"] - ps * 0.5) if MIR else (bb["x"] + ps * 0.5)
     pg.mouse.click(px0, bb["y"] + ps * 0.5); pg.wait_for_timeout(100)
@@ -117,7 +117,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
     # 1d) turn the piece: 90° exact, any angle grows the box, back to 0 = the original
     ra, rb = (cx - 6, cy - 3), (cx + 5, cy + 2)  # 12 wide x 6 tall
-    pg.locator(".pxed-side .seg button", has_text="เลือก ▭").click()
+    pg.locator(".pxed-rail .seg button", has_text="เลือก ▭").click()
     drag([ra, rb]); pg.keyboard.press("Control+c"); pg.wait_for_timeout(200)
     pd = lambda: pg.evaluate("(()=>{const c=document.querySelector('.pxed-cv');return [c.width,c.height]})()")
     w0, h0 = pd()
@@ -145,7 +145,7 @@ with sync_playwright() as p:
     check("90° piece placed centred on the copy spot, pixels exact", okr)
     pg.keyboard.press("Control+z"); pg.wait_for_timeout(150)
     check("undo removes the turned piece", grabAll() == A0)
-    pg.locator(".pxed-side .seg button", has_text="เลือก ▭").click()
+    pg.locator(".pxed-rail .seg button", has_text="เลือก ▭").click()
     # B1 on the outline: piece with see-through pixels pasted 2px down over the creature
     drag([(ex - 5, ey - 5), (ex + 6, ey + 6)]); pg.keyboard.press("Control+c"); pg.wait_for_timeout(150); pg.keyboard.press("Enter"); pg.wait_for_timeout(150)
     pg.keyboard.press("ArrowDown"); pg.keyboard.press("ArrowDown"); pg.keyboard.press("Enter"); pg.wait_for_timeout(150)
@@ -172,7 +172,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
     check("Esc drops the selection, editor stays open", pg.locator("dialog.pxed-dlg[open]").count() == 1 and pg.locator(".pxed-selrow button", has_text="คัดลอก").is_disabled())
     # 3) lasso triangle + cut + paste flipped
-    pg.locator(".pxed-side .seg button", has_text="เลือกวาดเอง").click()
+    pg.locator(".pxed-rail .seg button", has_text="เลือกวาดเอง").click()
     tri = [(cx - 8, cy - 8), (cx + 8, cy - 8), (cx, cy + 8), (cx - 8, cy - 8)]
     pts = []
     for a, bq in zip(tri, tri[1:]):
@@ -206,7 +206,7 @@ with sync_playwright() as p:
     # 4) drag inside a selection = drag out a COPY (owner set 248: select is for copying); Esc drops the copy
     for _ in range(3): pg.keyboard.press("Control+z"); pg.wait_for_timeout(100)
     check("undo back to the start", grabAll() == A0)
-    pg.locator(".pxed-side .seg button", has_text="เลือก ▭").click()
+    pg.locator(".pxed-rail .seg button", has_text="เลือก ▭").click()
     drag([sa, sb])
     drag([(cx, cy), (cx + 3, cy)])
     cols = range(9, 12) if MIR else range(0, 3)  # columns the copy (moved 3 px right on screen) does not cover
@@ -225,21 +225,21 @@ with sync_playwright() as p:
     check("one undo removes the placed copy", grabAll() == A0)
     # 4b) changing tool drops the selection marks (owner set 248 bug)
     drag([sa, sb])
-    pg.locator(".pxed-side .seg button", has_text="ดินสอ").click(); pg.wait_for_timeout(100)
+    pg.locator(".pxed-rail .seg button", has_text="ดินสอ").click(); pg.wait_for_timeout(100)
     check("switching to pencil clears the selection", pg.locator(".pxed-selrow button", has_text="คัดลอก").is_disabled() and grabAll() == A0)
-    pg.locator(".pxed-side .seg button", has_text="เลือก ▭").click(); pg.wait_for_timeout(100)
+    pg.locator(".pxed-rail .seg button", has_text="เลือก ▭").click(); pg.wait_for_timeout(100)
     check("back to select: no old marks", pg.locator(".pxed-selrow button", has_text="คัดลอก").is_disabled())
     drag([sa, sb])
-    pg.locator(".pxed-side .seg button", has_text="เลือกวาดเอง").click(); pg.wait_for_timeout(100)
+    pg.locator(".pxed-rail .seg button", has_text="เลือกวาดเอง").click(); pg.wait_for_timeout(100)
     check("rect -> lasso also clears it", pg.locator(".pxed-selrow button", has_text="คัดลอก").is_disabled())
     pg.keyboard.press("Control+v"); pg.wait_for_timeout(100)
-    pg.locator(".pxed-side .seg button", has_text="ดินสอ").click(); pg.wait_for_timeout(100)
+    pg.locator(".pxed-rail .seg button", has_text="ดินสอ").click(); pg.wait_for_timeout(100)
     check("switching tool places a floating paste", not pg.locator(".pxed-float").is_visible())
     pg.keyboard.press("Control+z"); pg.wait_for_timeout(100)
     # 4c) layers (owner set 253): a placed piece = new layer · eye hides it · edit menu turns the chosen layer · merge / delete · undo
     lnames = lambda: pg.locator(".pxed-lname").all_inner_texts()
     check("one layer at start", lnames() == ["ภาพหลัก"] and grabAll() == A0, lnames())
-    pg.locator(".pxed-side .seg button", has_text="เลือก ▭").click(); pg.wait_for_timeout(100)
+    pg.locator(".pxed-rail .seg button", has_text="เลือก ▭").click(); pg.wait_for_timeout(100)
     drag([sa, sb]); pg.keyboard.press("Control+c"); pg.wait_for_timeout(200)
     pg.keyboard.press("Enter"); pg.wait_for_timeout(150)
     for _ in range(3): pg.keyboard.press("ArrowDown")

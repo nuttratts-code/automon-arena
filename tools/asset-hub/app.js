@@ -2251,7 +2251,7 @@ async function pixelEditor(it, r, opt = {}) {
     moveRow.hidden = !(float ? float.mv : tool === 'move' && cur === 'main');
     mvZSeg.querySelectorAll('button').forEach((b) => { const on = (b.dataset.k === 'below') === mvBelow; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     mvTrailSw.classList.toggle('is-on', mvTrail); mvTrailSw.setAttribute('aria-checked', String(mvTrail));
-    pieceTab.hidden = !docs.piece; tabSeg.hidden = !docs.piece; // set 364: one tab = no tab row if (docs.piece) pieceTab.textContent = cur === 'piece' ? `ชิ้นที่ก๊อป ${W}×${H}` : `ชิ้นที่ก๊อป ${docs.piece.W}×${docs.piece.H}`;
+    pieceTab.hidden = !docs.piece; tabSeg.hidden = !docs.piece; if (docs.piece) pieceTab.textContent = cur === 'piece' ? `ชิ้นที่ก๊อป ${W}×${H}` : `ชิ้นที่ก๊อป ${docs.piece.W}×${docs.piece.H}`; // set 364: one tab = no tab row
     for (const b of [mainTab, pieceTab]) { const on = b.dataset.k === cur; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
     pieceBar.hidden = cur !== 'piece'; sendB.disabled = !!float;
     if (!rot && rotIn.value !== '0') { rotIn.value = '0'; rotNum.value = '0'; } // another edit ended the turning

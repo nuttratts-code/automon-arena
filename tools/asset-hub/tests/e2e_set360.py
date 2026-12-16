@@ -53,7 +53,7 @@ with sync_playwright() as p:
         pg.mouse.click(*scr(x, y))
         if shift: pg.keyboard.up("Shift")
         pg.wait_for_timeout(80)
-    tool = lambda t: pg.locator(f"{EDITOR} .pxed-side .seg button", has_text=t).click()
+    tool = lambda t: pg.locator(f"{EDITOR} .pxed-rail .seg button", has_text=t).click()
     box = pg.locator(f"{EDITOR} .pxed-pull"); infoT = lambda: box.locator(".pxed-pullinfo").text_content()
     check("tools เลือกตามสี + เลือกทีละเม็ด exist", pg.locator(f"{EDITOR} .seg button", has_text="เลือกตามสี").count() == 1 and pg.locator(f"{EDITOR} .seg button", has_text="เลือกทีละเม็ด").count() == 1)
     check("no selection = no ดึงสี box", box.is_hidden())
