@@ -13,6 +13,6 @@ description: JS ↔ Godot parity (parity / พอร์ต / ผลไม่ต�
 5. **Run code both ways:** `cd src && node lab/golden-save.mjs check ../godot/tests/golden/godot-arun1.txt` and the same for `godot-ui-arun1.txt` (a Godot-made ARUN1 code must open in the Balance Room reader).
 6. **Mismatch = find the cause first (HARD RULE 5):** narrow to one battle/run and the first differing event, then walk the §3 risk list: 32-bit math (`imul`, `>>> 0`) · `js_round` vs `round()` · sort without an index tie-break · int vs float division · float parse (golden floats are `{"$f": bits}`) · dictionary / key order.
 7. **A new ported file:** break the .gd on purpose once → its test must fail → restore (sets 193/194 did this). Add the "change both" comment to the JS file.
-8. **Record:** commit `ripple:` line names both files; the Relay line says `Godot tests n/n (golden)`. Then skill `merge-code`.
+8. **Record:** commit `ripple:` line names both files; the Relay line says `Godot tests n/n (golden)`. A run that did not happen or did not finish (no engine, cloud without Godot, LIMIT hit, golden missing, Windows-only js_pow fail judged by CI) is written `Godot tests ไม่ได้ตรวจ (<why>)` or `n/n except <test> (<why>)` — never a bare n/n (claude/workflow/replies.md "Check results", set 368b 1a). Then skill `merge-code`.
 
 Security: ③ golden + game.json are data only (JSON, validated on load) · ④ godot/tests/ and tools/ are excluded from every export.

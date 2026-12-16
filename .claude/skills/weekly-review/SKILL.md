@@ -63,6 +63,8 @@ The audit above checks the TEXT of the rules; this checks the WORK of the week a
    `for f in combat-rules tribe-rules shop-merge-rules build-plan instructions; do h=$(sed -n 3p claude/$f.md | grep -oE '^V[0-9.]+'); grep -q "$f $h" claude/handoff.md || echo "DIFF $f file=$h"; done`
 9. **Measure:** measured only with permission (or a mechanic change), with a measure-log entry.
 10. **Review skills (set 209 A2):** UI sets' Relay lines carry `critique ✓`, code merges `review ✓`, each publish names its security-review result; a set that touched src/core or godot/scripts names `Godot tests n/n (golden)` (skill port-parity).
+11. **Regression tests (set 368b 1b):** every bug-fix merge this week names `regression test ✓ (seen failing)` or why not (find-cause step 4).
+Every point above is ✓ / ✗ / `ไม่ได้ตรวจ (<why>)` — no evidence found (Relay line trimmed, git log empty, file moved) is ไม่ได้ตรวจ, never ✓ (claude/workflow/replies.md "Check results", set 368b 1a).
 Each miss → a report item: rule · set · evidence · why it was missed (rule not seen at that moment / trigger unclear / step forgotten) · where the fix belongs (skill description or step · merge-code check · hook · CLAUDE.md), with A1/A2 options. A rule missed twice → recommend moving it into a skill step or a merge-code check rather than adding more text.
 
 ## 4. Report
