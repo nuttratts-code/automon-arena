@@ -5,6 +5,9 @@ FAIL when a control moves more than 1 px (x, y or width) between states. Allowed
 under the picture up/down only (G1, the owner's own switch); rows inside the parts list / table / swatches are not measured.
 Also: ตัดชิ้น has no ทุกเฟรม button (F1), the rail tools show the fixed label "วาดเฉพาะเฟรมนี้" (E1) and picking ดินสอ on
 frame 3 keeps frame 3 on the screen (the old ทุกเฟรม path jumped to frame 1).
+Set 376 E1: every visible control in the option bar above the picture (.pxed-optbar) is clickable in every state —
+the point at its centre is inside the window and hits the control itself (no overflow cut, no panel on top) — at
+1600x900, 1100x800 and 390x844 (390 checks clickable + page errors only: the phone layout is its own).
 Run on the TEST copy only (README "Testing on a test copy"): python tests/e2e_fixedpos.py <outdir> [base]  (default 127.0.0.1:5188)
 Reads HL-1 form 3; saves nothing (cut state lives in this browser's localStorage)."""
 import sys, json, pathlib
@@ -37,13 +40,29 @@ SNAP = """() => {
 }"""
 UNDER = ('pxed-viewbar', 'pxed-cuttime', 'pxed-cutfold', 'pxed-wv')
 PAGE = ('pxed-moverow', 'pxed-float')  # ย้ายส่วน's own row sits after the page's own buttons: same spot within each page (paint / ตัดชิ้น)
+# E1: controls in the option bar that cannot be clicked (centre outside the window or covered / cut by overflow)
+CLICK = """() => {
+  const root = document.querySelector('dialog[open]') || document.body, bad = [], bar = root.querySelector('.pxed-optbar');
+  if (bar) bar.scrollIntoView({ block: 'nearest' });  // a scrolled-away bar is not a clipped bar (390: the table scrolls the page)
+  for (const e of root.querySelectorAll('.pxed-optbar button, .pxed-optbar input, .pxed-optbar select, .pxed-optbar label, .pxed-optbar .pxed-pflbl')) {
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    if (r.width < 1 || r.height < 1 || s.visibility === 'hidden' || !e.offsetParent) continue;
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const hit = (x >= 0 && y >= 0 && x < innerWidth && y < innerHeight) ? document.elementFromPoint(x, y) : null;
+    if (!hit || !(e === hit || e.contains(hit))) bad.push((e.getAttribute('aria-label') || e.textContent.trim() || e.title || e.type || '').replace(/\\s+/g, ' ').slice(0, 22));
+  }
+  return bad;
+}"""
 FRL = "document.querySelector('.pxed-cuttime .small.dim').textContent"
 def has(pg, t): return pg.evaluate("(t) => [...(document.querySelector('dialog[open]')||document).querySelectorAll('button')].some(b => b.offsetParent && b.textContent.trim() === t)", t)
 def exact(pg, t):
     pg.evaluate("(t) => [...(document.querySelector('dialog[open]')||document).querySelectorAll('button')].find(b => b.offsetParent && b.textContent.trim() === t).click()", t); pg.wait_for_timeout(250)
-def run(W, H):
-    states, tab = {}, {}
-    def snap(name, t=False): pg.wait_for_timeout(250); states[name] = pg.evaluate(SNAP); tab[name] = t
+def run(W, H, moves_check=True):
+    states, tab, unclick = {}, {}, {}
+    def snap(name, t=False):
+        pg.wait_for_timeout(250); states[name] = pg.evaluate(SNAP); tab[name] = t
+        bad = pg.evaluate(CLICK)
+        if bad: unclick[name] = bad
     def rail(k): pg.locator(f'.pxed-rail button[data-k="{k}"]').click(); pg.wait_for_timeout(200)
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(viewport={'width': W, 'height': H}); errs = []
@@ -98,7 +117,9 @@ def run(W, H):
     (out / f'fixedpos-{W}.json').write_text(json.dumps(states, ensure_ascii=False), encoding='utf-8')
     print(f'-- {W}x{H}: {len(states)} states, {len(keys)} controls, {len(moves)} move')
     for m in moves[:40]: print('   ' + m)
-    check(f'{W}: every control stays put (x, y, width ≤ 1 px; table switch may move y only)', not moves, len(moves))
+    if moves_check: check(f'{W}: every control stays put (x, y, width ≤ 1 px; table switch may move y only)', not moves, len(moves))
+    for n, bad in list(unclick.items())[:12]: print(f'   not clickable in {n}: {bad}')
+    check(f'{W}: E1 every option-bar control is clickable in every state', not unclick, f'{len(unclick)} states, e.g. ' + ', '.join(sorted({t for v in unclick.values() for t in v}))[:160] if unclick else 0)
     check(f'{W}: no page errors', not errs, errs[:2])
     return f3, f3pen, pf_all, pf_lbl
 f3, f3pen, pf_all, pf_lbl = run(1600, 900)
@@ -106,4 +127,5 @@ check('F1: ตัดชิ้น has no ทุกเฟรม button', not pf_al
 check('E1: a left-rail tool in ตัดชิ้น shows the fixed label วาดเฉพาะเฟรมนี้', pf_lbl)
 check('F1: picking ดินสอ on frame 3 keeps frame 3 on the screen', f3.startswith('เฟรม 3/') and f3pen.startswith('เฟรม 3/'), (f3, f3pen))
 run(1100, 800)
+run(390, 844, moves_check=False)
 print(f'SUMMARY {sum(res)} / {len(res)}')
