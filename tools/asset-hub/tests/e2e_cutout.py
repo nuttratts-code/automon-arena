@@ -293,6 +293,61 @@ with sync_playwright() as p:
     fa = pg.evaluate(FRL); cell(pg, 'ตัว', 3).click(); pg.wait_for_timeout(100); fb = pg.evaluate(FRL); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(150)
     check('372c: ← → inside a table box move the text cursor, not the frame', pg.evaluate(FRL) == fb, (fa, fb, pg.evaluate(FRL)))
     blur(pg)
+    # set 373 (owner A1 B1): the hole fill follows the move — a written 2-part state (left half ตัว behind, right half in front),
+    # frames 2–4 compared pixel by pixel with a Python copy of the rule, frame 5 = a turn (each pixel's own path) fills something
+    CELLS = """(() => { const c = document.querySelector('.pxed-cut-cv'), z = parseInt(document.querySelector('.pxed-viewbar b').textContent.slice(1)), w = c.width / z, h = c.height / z, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, o = [];
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = ((y * z + (z >> 1)) * c.width + x * z + (z >> 1)) * 4; o.push(d[k + 3] ? ((d[k] << 24) | (d[k + 1] << 16) | (d[k + 2] << 8) | d[k + 3]) >>> 0 : 0); } return o; })()"""
+    SETUP = """([cw, moves]) => { const k = Object.keys(localStorage).find(k => k.startsWith('pxedCut:HL-1:') && k.endsWith(':s')), s = JSON.parse(localStorage.getItem(k));
+      const L = Array.isArray(s.labels) ? s.labels : Object.values(s.labels); let x0 = 1e9, x1 = -1;
+      L.forEach((v, i) => { if (v) { x0 = Math.min(x0, i % cw); x1 = Math.max(x1, i % cw); } });
+      const mid = (x0 + x1 + 1) >> 1, z8 = () => Array.from({ length: 8 }, () => [0, 0, 0]), table = { 1: z8(), 2: z8() };
+      for (const [f, id, v] of moves) table[id][f] = v;
+      localStorage.setItem(k, JSON.stringify({ side: s.side, labels: L.map((v, i) => (v ? (i % cw < mid ? 1 : 2) : 0)), parts: [{ id: 1, name: 'ตัว', pivot: null }, { id: 2, name: 'ชิ้นทดสอบ', pivot: null }],
+        N: 8, table, ms: 150, pp: true, hold: 0, fill: true, mark: false, v: 1, sel: 1, patch: {} })); return mid; }"""
+    def ref_frame(P, L, cw, ch, mv, rule):  # parts 1 (behind) then 2 (front); mv = {id: (dx, dy)} in picture space
+        img, own = [0] * (cw * ch), [0] * (cw * ch)
+        for pid in (1, 2):
+            dx, dy = mv.get(pid, (0, 0))
+            for i, c in enumerate(P):
+                X, Y = i % cw + dx, i // cw + dy
+                if c and L[i] == pid and 0 <= X < cw and 0 <= Y < ch: img[Y * cw + X] = c; own[Y * cw + X] = pid
+        put = []
+        for i, c in enumerate(P):
+            if not c or img[i] or rule != 'new': continue
+            pid = L[i]; dx, dy = mv.get(pid, (0, 0)); n = max(abs(dx), abs(dy)); x, y = i % cw, i // cw
+            if not n: continue
+            sx, sy = -dx // n, -dy // n
+            for k in range(1, n + 3):
+                X, Y = x + k * sx, y + k * sy
+                if not (0 <= X < cw and 0 <= Y < ch): break
+                j = Y * cw + X
+                if img[j]:
+                    if own[j] != pid and own[j] < pid: put.append((i, img[j]))
+                    elif own[j] != pid:
+                        for q in range(1, n + 3):
+                            X2, Y2 = x - q * sx, y - q * sy
+                            if not (0 <= X2 < cw and 0 <= Y2 < ch): break
+                            if img[Y2 * cw + X2]:
+                                if own[Y2 * cw + X2] == pid: put.append((i, img[Y2 * cw + X2]))
+                                break
+                    break
+                if not P[j]: break
+        for i, c in put: img[i] = c
+        return img
+    tool(pg, 'ดู'); g = pg.evaluate(GEO); cw, ch, sg = g['cw'], g['ch'], (-1 if g['mx'] else 1)
+    moves = [[1, 2, [1, 0, 0]], [2, 1, [-1, 0, 0]], [3, 2, [0, -1, 0]], [4, 2, [0, 0, 12]]]  # screen values, as the table holds them
+    pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(300); mid = pg.evaluate(SETUP, [cw, moves])
+    pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(600); blur(pg)
+    P = pg.evaluate(CELLS); Lb = pg.evaluate(ST)['labels']; L = [(v if v in (1, 2) else 1) for v in Lb]
+    got = {}
+    for f in (1, 2, 3, 4): pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(200); got[f] = (pg.evaluate(CELLS), pg.evaluate(FRL))
+    mvp = {1: {2: (sg, 0)}, 2: {1: (-sg, 0)}, 3: {2: (0, -1)}}
+    bad = {f: sum(1 for a, e in zip(got[f][0], ref_frame(P, L, cw, ch, mvp[f], 'new')) if a != e) for f in (1, 2, 3)}
+    holes = {f: sum(1 for a, e in zip(got[f][0], ref_frame(P, L, cw, ch, mvp[f], 'none')) if a != e) for f in (1, 2, 3)}
+    check('373 A1: frames 2–4 = the reference fill pixel for pixel (front part → / behind part ← / front part ↑), holes really filled',
+          got[1][1].startswith('เฟรม 2/8') and not any(bad.values()) and holes[1] > 0 and holes[2] > 0, (mid, bad, holes, got[1][1]))
+    check('373 B1: a turned part (12°) still fills its holes (each pixel walks its own path)', got[4][1].startswith('เฟรม 5/8') and 'เติมรู' in got[4][1], got[4][1])
+    pg.screenshot(path=str(out / 'C9-fill-373.png'))
     check('no page errors', not errs, errs[:3])
     b.close()
 print(f'SUMMARY {sum(res)} / {len(res)}'); sys.exit(0 if all(res) else 1)

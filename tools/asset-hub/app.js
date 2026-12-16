@@ -3092,11 +3092,13 @@ async function pixelEditor(it, r, opt = {}) {
       for (const k in P) { const i = +k, c = P[k]; if (!(i >= 0 && i < CW * CH)) continue; F.img[i] = c; F.own[i] = c ? (F.own[i] || S.labels[i] || 1) : 0; }
     }
     function frame0(f) {
-      const img = new Uint32Array(CW * CH), own = new Int16Array(CW * CH), filled = [];
+      const img = new Uint32Array(CW * CH), own = new Int16Array(CW * CH), filled = [], mvs = {}, zi = {};
       if (f === 0) { img.set(PX); for (let i = 0; i < CW * CH; i++) own[i] = PX[i] ? S.labels[i] : 0; return { img, own, filled }; }
+      S.parts.forEach((p, k) => { zi[p.id] = k; }); // drawing order: a lower number = drawn earlier = behind
       for (const p of S.parts) {
         let [dx, dy, a] = (S.table[p.id] && S.table[p.id][f]) || [0, 0, 0];
         if (MX) { dx = -dx; a = -a; } // set 364: the table holds what the screen shows
+        mvs[p.id] = [dx, dy, a];
         const src = rotated(p.id, a);
         for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
           const c = src[y * CW + x]; if (!c) continue;
@@ -3105,11 +3107,36 @@ async function pixelEditor(it, r, opt = {}) {
         }
       }
       if (!S.fill) return { img, own, filled };
+      // set 373 (owner A1 B1 C1 D1): a hole takes its colour from the side its part came FROM — walk from the hole against that
+      // pixel's own move (a turn: its own path around the pivot, B1); the first pixel of a part drawn BEHIND = that colour (what the
+      // part hid); a part IN FRONT = the moved part's own nearest pixel toward the move (it stretches and stays joined); nothing
+      // (outside the old picture) = stays empty. No direction (next to a turn's pivot) = the old fill below: most common of 4 neighbours.
+      const old = [], put = [];
+      const at = (X, Y) => (X >= 0 && Y >= 0 && X < CW && Y < CH ? Y * CW + X : -1);
+      for (let i = 0; i < CW * CH; i++) {
+        if (img[i] || !PX[i]) continue;
+        const L = S.labels[i], m = mvs[L]; if (!m) continue;
+        const x = i % CW, y = (i / CW) | 0;
+        let vx = m[0], vy = m[1];
+        if (m[2]) { const [px, py] = pivotOf(part(L)), t = m[2] * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), ux = x - px, uy = y - py; vx += c * ux - s * uy - ux; vy += s * ux + c * uy - uy; }
+        const n = Math.max(Math.abs(vx), Math.abs(vy)); if (n < 0.5) { old.push(i); continue; }
+        const sx = -vx / n, sy = -vy / n, reach = Math.ceil(n) + 2;
+        for (let k = 1; k <= reach; k++) {
+          const j = at(x + Math.round(k * sx), y + Math.round(k * sy)); if (j < 0) break;
+          if (img[j]) {
+            if (own[j] !== L && zi[own[j]] < zi[L]) put.push([i, img[j]]);
+            else if (own[j] !== L) for (let q = 1; q <= reach; q++) { const j2 = at(x - Math.round(q * sx), y - Math.round(q * sy)); if (j2 < 0) break; if (img[j2]) { if (own[j2] === L) put.push([i, img[j2]]); break; } }
+            break;
+          }
+          if (!PX[j]) break; // outside the old picture: nothing behind
+        }
+      }
+      for (const [i, c] of put) { img[i] = c; own[i] = S.labels[i]; filled.push(i); }
       const op = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH && img[y * CW + x] !== 0;
       const near = (x, y, ddx, ddy) => op(x + ddx, y + ddy) || op(x + 2 * ddx, y + 2 * ddy);
       let todo = [];
-      for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
-        const i = y * CW + x; if (img[i] || !PX[i]) continue;
+      for (const i of old) {
+        const x = i % CW, y = (i / CW) | 0;
         if ((near(x, y, -1, 0) && near(x, y, 1, 0)) || (near(x, y, 0, -1) && near(x, y, 0, 1))) todo.push(i);
       }
       for (let pass = 0; pass < 4 && todo.length; pass++) {
