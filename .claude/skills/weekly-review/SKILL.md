@@ -21,7 +21,7 @@ Put this first in the report (≤ 15 lines; a cut list from step 1c adds its own
    - landed ≈ commits touching godot/ src/ tools/ ÷ all commits (the rest = docs, samples, art);
    - chats on the PC (set 344 A2): `python .claude/skills/weekly-review/chat_sizes.py` → chats, peak buckets, > 200k / > 250k, median calls, fixed load (first call), context read — this week vs last week (PC only; cloud = "not shown");
    - open decisions: every `open` row in claude/reviews.md + handoff "Open decisions" with its age; > 7 days → list it for the owner.
-3. **Did last week's fixes work?** For each item of the previous weekly review: did the same mistake happen again this week (evidence or "not shown")? A repeat = text is not enough → propose a skill step, merge-code check or hook (§3b rule "missed twice").
+3. **Did last week's fixes work?** Also every `know-right-if:` line committed since the last review (`git log --since='14 days ago' --grep=know-right-if --format='%h %s%n%b' origin/main | grep -E '^[0-9a-f]{7,} |know-right-if'`, rule-change step 5c): ✓ shown / ✗ not shown / ไม่ได้ตรวจ (not yet checkable). For each item of the previous weekly review: did the same mistake happen again this week (evidence or "not shown")? A repeat = text is not enough → propose a skill step, merge-code check or hook (§3b rule "missed twice").
 4. **One experiment:** end the report with ONE recommended change for next week (the item with the biggest effect), and name how next week's part 0 will tell if it worked. Other items stay A/B as usual, but say which one is the experiment.
 
 ## 1. What went wrong this week (D1)

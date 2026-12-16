@@ -1,4 +1,5 @@
 # Ripple check — fix one spot, find every linked spot (set 186 A1)
+V1.1 · 16 Dec 2026 (set 368b: change summary from git, stale-copy marks, Anchors table) · V1.0 set 186 A1
 
 Why: the same fact lives in several places (code · Thai rule doc · tests · ui_smoke · Balance Room · check page · runlog viewer · handoff). Sets 175 (stale doc header on check page), 183 (old rune name in a test) and 184 (doc said rune rerolls use leftover gold, the game never did) fixed one copy and left the others — found later, cost extra sets.
 
@@ -6,13 +7,27 @@ Why: the same fact lives in several places (code · Thai rule doc · tests · ui
 Every commit that changes behaviour, a value, a name, a text the player sees, a save/run format, a rule id or a doc decision. Not needed for pure typo fixes inside one file or for Relay/handoff lines.
 
 ## How (before the commit)
-1. **List what changed:** each id, name, Thai text, number, function/field name, rule id the diff touches (`git diff --stat` + the changed lines).
+1. **List what changed — a change summary from git, never by eye (set 368b 3a — idea from Donchitos CCGS propagate-design-change, MIT):** each id, name, Thai text, number, function/field name, rule id the diff touches (`git diff --stat` + the changed lines; the `@@` hunk headers name the section each change sits in — a section with no hunk is unchanged). Empty diff = the change may already be committed → `git diff HEAD~1 HEAD -- <file>`; still empty → ask which revision, never "nothing affected".
 2. **Grep each one across the repo,** skipping `claude/archive/` and built `*.html`:
    `grep -rnF '<term>' src claude .claude CLAUDE.md --exclude-dir=archive --exclude=*.html | grep -v 'review-'`
    Grep the OLD spelling too (renames). Thai text: grep a short unique part.
 3. **Walk the map below** for the area you touched, even when grep finds nothing (behaviour copies use different words).
-4. **Each hit: fix it, or say why not** (old review file, retired test `ID@n`, intentionally different).
+4. **Stale-copy list — each hit: fix it, or say why not** (old review file, retired test `ID@n`, intentionally different). Each copy gets one mark: fixed · owner picks (a copy that holds a different decision — conflict check, never pick yourself) · left (why). Files the grep and map did not reach are out of scope, never "checked, unaffected" (set 368b 3a; claude/workflow/replies.md "Check results").
 5. **Record it in the merge commit to main** (or the single commit when there is no branch; WIP/sample commits exempt, set 218 E1): `ripple: <term> → checked code/doc/tests/ui_smoke/balance/check · fixed: <files> · left: <file — why>`. The Relay line of the set gets `ripple ✓`.
+
+## Anchors — where each named thing has its master copy (set 368b 3a — idea from Donchitos CCGS consistency-check "registry", MIT; a pointer table, not a new file)
+Grep the master first, then every copy; the master wins unless the owner picks otherwise.
+| Named thing | Master |
+|---|---|
+| Rule id C- / T- / S- | the Thai doc heading (`grep -n '^##.* C-6' claude/combat-rules.md`) |
+| Character id / stats / kit | src/core/characters.js (claude/characters.csv is generated) |
+| Rune id / name / effect | src/core/runes.js · runrunes.js |
+| Tribe id / bonus | src/core/rules.js |
+| Game values, mode settings, bosses | src/core (stage.js, rules.js) → godot/data/game.json via exportdata; the Balance Room only after import (HARD RULE 6) |
+| Player text | src/game/labels.js (web) · godot/data/ui_th.json (Godot) |
+| Character look settings | art/hub/hub.json → godot/data/unit_shadows.json |
+| Workflow rule | CLAUDE.md row → its topic file / skill (the one "full statement"; others point) |
+| Decision | the doc + rule id + set that recorded it (handoff "Closed by user") |
 
 ## Map — what usually moves together
 | You change | Also check |

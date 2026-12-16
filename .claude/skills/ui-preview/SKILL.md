@@ -7,6 +7,7 @@ description: Screen design samples before real code (ภาพตัวอย่
 > Rules: claude/workflow/ui.md — they win if anything differs (description trimmed set 219 A1).
 
 1. **Scratch copy, never the repo:** `cp -r godot <scratchpad>/g` (≈5 MB) and delete the `MCPRuntimeServer=` autoload line in the copy's project.godot (no MCP server in sample runs). The real branch and the open Godot editor stay untouched.
+1b. **Spike note (set 368b 3d):** a sample series that tests a question (can X work, does Y read at phone size) rather than the owner's layout → write the spike note first (one-sentence question · ≤ 3 bullets scope · cap the owner OKs · answer PROCEED / PIVOT / KILL / ไม่ได้ตรวจ) — full text: skill art-look §8 "Spike note". Owner layout rounds need none.
 2. **Godot binary:** claude/workflow/gdscript.md §7 (reuse the PC console exe where it is; cloud = get_godot.sh).
 2b. **Pattern check (set 210):** before the first hack of a round that changes the LOOK (shape, colour, material, font, card/frame style — not a pure move/resize), run skill `ui-patterns` "Before drawing": 2 named references + 3 non-default decisions.
 3. **Hack the copy** with small Python patch files (write them with the Write tool; heredocs with GDScript break in Git Bash). Tabs: write 4 spaces and convert. Assert every old string exists.

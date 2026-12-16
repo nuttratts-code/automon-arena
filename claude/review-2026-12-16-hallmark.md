@@ -3,7 +3,7 @@
 Source: github.com/Nutlope/hallmark @04977e15 (MIT, Together AI), cloned to D:/GitHub/automon-scratch/hallmark (puppeteer-core 26.2.0 pinned, --ignore-scripts, 0 vulns). Ideas only — nothing installed as a skill (owner B1 C1).
 
 **Done (owner J1):** 15 tells → ui-patterns §4 + §5 step 9 (V2.11).
-**Open for the next chat (owner K2 + rest):** decide the 12 [CLASH] lines one by one (keep ours / take hallmark); then pick from the remaining [GAME] / [TOOL] / [PROCESS] lines. [WEB] + [HAVE] = info only.
+**Done set 369b (owner, one by one):** clashes 1 2 7 8 9 10 12 keep ours · 4 5 6 11 split (game ours / tool pages hallmark) · 3 take hallmark (Fight glow edge dropped). Picks: all [GAME] (except line 77 = clash 7) → ui-patterns V2.12 · all [TOOL] → workflow/ui.md V1.12 · [PROCESS] ★ + review / redesign habits → ui-patterns §5 H1–H20 (not taken: subagent reviewer, lint hook/script, waiver tiers/grades, themes/rotation, design-md, export formats). [WEB] + [HAVE] = info only.
 
 **Audit run (owner A2, D3, G1):** `node D:/GitHub/automon-scratch/hallmark/skills/hallmark/scripts/sloplint.mjs <copy of page> --scope app --render` — run on a COPY outside the repo (it writes .hallmark/ next to the file); hub via `--url http://localhost:5177/` with cwd outside the repo. Results: hub 6 FAIL (faint text 3.1–3.5:1, field edge 1.6:1, tab labels wrap ≤414 px = PC tool, ignore) · Balance Room 58 FAIL / 234 REFLEX (mostly 4-px scale + middle dots; real: disabled = opacity only, two sticky tops overlap, emoji 💾/ℹ️ on buttons — 💾 is named in rules, ripple if changed, HP bar animates width).
 
