@@ -1927,10 +1927,10 @@ async function pixelEditor(it, r, opt = {}) {
   const addBox = h('div', { class: 'row nowrap pxed-addbox', hidden: true }, addCol, addTxt, h('button', { class: 'primary', onclick: () => addMine() }, 'เพิ่ม'));
   const addBtn = h('button', { class: 'pxed-addbtn', title: 'เพิ่มสีของคุณเข้าแถว (เก็บไว้กับตัวนี้ ใช้ได้ทุกภาพของตัวนี้)', onclick: () => {
     addBox.hidden = !addBox.hidden; if (!addBox.hidden) { addCol.value = hex(colour); addTxt.value = hex(colour); addTxt.classList.remove('bad'); addTxt.select(); addTxt.focus(); } } }, '+ เพิ่มสี');
-  const modeEl = h('div', { class: 'pxed-mode' }), posEl = h('span', { class: 'small dim' });
+  const modeEl = h('div', { class: 'pxed-mode' }), posEl = h('span', { class: 'small dim pxed-pos' }); // set 376: pxed-pos = fixed width (the switch after it stays put)
   let brushN = 1; // set 374 D1: หัวแปรง 1–3 for ดินสอ / ยางลบ on both pages (+ ระบายใส่ชิ้น in ตัดชิ้น)
   const brushRow = h('div', { class: 'row nowrap pxed-brushrow', title: 'ขนาดหัวแปรง ใช้กับดินสอ ยางลบ (และระบายใส่ชิ้นในหน้าตัดชิ้น)' }, h('span', { class: 'lbl' }, 'หัวแปรง'), h('span', { class: 'seg' }, [1, 2, 3].map((n) => h('button', { 'data-n': n, onclick: () => { brushN = n; syncUi(); } }, String(n)))));
-  const zEl = h('b', {});
+  const zEl = h('b', { class: 'pxed-zlbl' }); // set 376: fixed width (×9 → ×12 never moves the buttons after it)
   const undoB = h('button', { title: 'Ctrl+Z', onclick: () => undo() }, 'ย้อน'), redoB = h('button', { title: 'Ctrl+Y', onclick: () => redo() }, 'ทำซ้ำ');
   // plain backdrops that stand out against the sprite (owner: black, white, bright green, bright pink)
   const PXBG = [['checker', 'ตาราง', ''], ['black', 'ดำ', '#000000'], ['white', 'ขาว', '#ffffff'], ['green', 'เขียว', '#00ff00'], ['pink', 'ชมพู', '#ff00ff']];
@@ -2247,7 +2247,7 @@ async function pixelEditor(it, r, opt = {}) {
     stageEl.style.background = bc || ''; stageEl.classList.toggle('plain', !!bc);
     bgSeg.querySelectorAll('button').forEach((b) => { const on = b.dataset.k === bgK; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     swapSw.classList.toggle('is-on', swapBtn); swapSw.setAttribute('aria-checked', String(swapBtn));
-    modeEl.classList.toggle('picking', picking); cv.classList.toggle('picking', picking); cv.classList.toggle('selecting', isSel() || !!float);
+    modeEl.title = modeEl.textContent; modeEl.classList.toggle('picking', picking); cv.classList.toggle('picking', picking); cv.classList.toggle('selecting', isSel() || !!float);
     for (const b of [copyB, cutB, delB, noneB]) b.disabled = !sel;
     pullBar();
     pasteB.disabled = !pxClip; floatRow.hidden = !float;
@@ -2421,7 +2421,7 @@ async function pixelEditor(it, r, opt = {}) {
       const o = (y * f.w + x) * 4, tx = f.x + x, ty = f.y + y;
       if (f.d[o + 3] === 0 || tx < 0 || ty < 0 || tx >= W || ty >= H) continue;
       setPx(tx, ty, [f.d[o], f.d[o + 1], f.d[o + 2], f.d[o + 3]]);
-      if (cutOn && cur === 'main') cutPlace.set(ty * W + tx, [((f.d[o] << 24) | (f.d[o + 1] << 16) | (f.d[o + 2] << 8) | f.d[o + 3]) >>> 0, f.lab ? (f.lab[y * f.w + x] || f.labM) : -1]); // set 374 G1
+      if (cutOn && (cur === 'main' || cur === 'cf')) cutPlace.set(ty * W + tx, [((f.d[o] << 24) | (f.d[o + 1] << 16) | (f.d[o + 2] << 8) | f.d[o + 3]) >>> 0, f.lab ? (f.lab[y * f.w + x] || f.labM) : -1]); // set 374 G1
     }
     dirty = true; palette(); syncUi(); paint();
   }
@@ -2440,7 +2440,7 @@ async function pixelEditor(it, r, opt = {}) {
     if (!m.some((v) => v)) { toast('เลเยอร์นี้ว่าง ไม่มีอะไรให้ย้าย/หมุน'); return false; }
     snapshot(); const restoreD = new Uint8ClampedArray(data.data), g = grab(m);
     for (let i = 0; i < W * H; i++) if (m[i]) data.data.fill(0, i * 4, i * 4 + 4);
-    float = { ...g, into: act, restore: restoreD }; if (cutOn && cur === 'main') CUT.labFloat(float); dirty = true; setSel(null); if (!isSel()) tool = 'rect';
+    float = { ...g, into: act, restore: restoreD }; if (cutOn && (cur === 'main' || cur === 'cf')) CUT.labFloat(float); dirty = true; setSel(null); if (!isSel()) tool = 'rect';
     syncUi(); paint(); cv.focus({ preventScroll: true }); return true;
   }
   // ---- set 364: ย้ายส่วน ----
@@ -2452,7 +2452,7 @@ async function pixelEditor(it, r, opt = {}) {
     if (!n) { toast('ส่วนที่เลือกในเลเยอร์นี้ว่าง ไม่มีอะไรให้ย้าย'); return false; }
     snapshot(); const restoreD = new Uint8ClampedArray(data.data), g = grab(sel);
     for (let i = 0; i < W * H; i++) if (sel[i]) data.data.fill(0, i * 4, i * 4 + 4);
-    float = { ...g, restore: restoreD, mv: { src: act, ox: g.x, oy: g.y, hole } }; if (cutOn && cur === 'main') CUT.labFloat(float); dirty = true; setSel(null);
+    float = { ...g, restore: restoreD, mv: { src: act, ox: g.x, oy: g.y, hole } }; if (cutOn && (cur === 'main' || cur === 'cf')) CUT.labFloat(float); dirty = true; setSel(null);
     return true;
   }
   function trailInto(d, f) { // B1: every step between the old and the new spot stamps the piece; only the hole (old coloured spots) takes it, later steps win
@@ -2939,7 +2939,7 @@ async function pixelEditor(it, r, opt = {}) {
     tabCol.classList.toggle('on', sideTab === 'col'); tabDs.classList.toggle('on', sideTab === 'ds'); tabCol.setAttribute('aria-selected', String(sideTab === 'col')); tabDs.setAttribute('aria-selected', String(sideTab === 'ds'));
   }
   titleEl.title = 'หันตามที่เห็นในขั้นภาพนิ่ง · บันทึกเป็นรอบใหม่ ภาพเดิมยังอยู่';
-  const cutTools = h('span', { class: 'row nowrap pxed-cuttools' }, h('span', { class: 'seg' }, h('button', { class: 'on' }, 'ดู'), h('button', {}, 'ระบายใส่ชิ้น'), h('button', {}, 'เทสีชิ้น'), h('button', {}, 'ตั้งจุดหมุน')), h('span', { class: 'seg pxed-pfseg', role: 'group', 'aria-label': 'เครื่องมือทางซ้ายแก้เฟรมไหน' }, h('button', { class: 'on', title: 'เครื่องมือทางซ้ายแก้ภาพหลัก (เฟรม 1 ★) ทุกเฟรมเปลี่ยนตาม' }, 'ทุกเฟรม'), h('button', { title: 'เครื่องมือทางซ้ายแก้เฉพาะเฟรมที่ดูอยู่ (เลือกเฟรมด้วย ◀ ▶) ภาพหลักไม่เปลี่ยน' }, 'เฉพาะเฟรมนี้')), h('span', { class: 'small dim' }, '')); // set 374 C1: ดินสอ / ยางลบ live on the left rail for both pages
+  const cutTools = h('span', { class: 'row nowrap pxed-cuttools' }, h('span', { class: 'seg' }, h('button', { class: 'on' }, 'ดู'), h('button', {}, 'ระบายใส่ชิ้น'), h('button', {}, 'เทสีชิ้น'), h('button', {}, 'ตั้งจุดหมุน')), h('span', { class: 'small pxed-pflbl', title: 'เครื่องมือทางซ้ายแก้เฉพาะเฟรมที่ดูอยู่ (เลือกเฟรมด้วย ◀ ▶) · เฟรม 1 ★ ก็วาดแยก ภาพ ★ ไม่เปลี่ยน (แก้ ★ ที่หน้าระบายสี)' }, 'วาดเฉพาะเฟรมนี้'), h('span', { class: 'small dim' }, '')); // set 374 C1: ดินสอ / ยางลบ live on the left rail for both pages · set 376 F1 E1: no ทุกเฟรม, a fixed label in the same spot
   function fitNow() { const st = stageEl, cs = getComputedStyle(st), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4, padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 4; const nz = Math.min(16, Math.floor(Math.min((st.clientWidth - padX) / (cutOn ? CUT.W : W), (st.clientHeight - padY) / (cutOn ? CUT.H : H)))); if (dlg.open && nz >= 2 && nz !== z) { z = nz; syncUi(); paint(); } if (cutOn) CUT.draw(); }
   const PARTS = []; // filled by the cut engine (drawParts)
   // set 364: tighter right panel in cut-out mode
@@ -2967,9 +2967,9 @@ async function pixelEditor(it, r, opt = {}) {
   const cutFold = h('div', { class: 'pxed-cutfold' });
   function tabShow() { tabSw.classList.toggle('is-on', tabOn); tabSw.setAttribute('aria-checked', String(tabOn)); cutFold.hidden = !tabOn; }
   const cutTime = h('div', { class: 'pxed-cuttime', 'aria-label': 'ท่าแต่ละเฟรม' },
-    h('div', { class: 'row nowrap' }, h('button', { class: 'primary' }, '▶ เล่น'), h('span', { class: 'small dim' }, 'เฟรม 1/8'), h('span', { class: 'sp' }),
-      h('span', { class: 'seg' }, h('button', { class: 'on' }, 'ขึ้น-ลง'), h('button', {}, 'ซ้าย-ขวา'), h('button', {}, 'หมุน °')), h('span', { class: 'sp' }),
-      h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: true }), ' ไป-กลับ'), h('span', { class: 'small dim' }, '150 ms · 8 เฟรม'), h('span', { class: 'pxed-vsep' }), tabSw),
+    h('div', { class: 'row nowrap' }, h('button', { class: 'primary' }, '▶ เล่น'), h('span', { class: 'small dim pxed-frlbl' }, 'เฟรม 1/8'),
+      h('span', { class: 'seg' }, h('button', { class: 'on' }, 'ขึ้น-ลง'), h('button', {}, 'ซ้าย-ขวา'), h('button', {}, 'หมุน °')),
+      h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: true }), ' ไป-กลับ'), h('span', { class: 'small dim pxed-mslbl' }, '150 ms · 8 เฟรม'), h('span', { class: 'pxed-vsep' }), tabSw, h('span', { class: 'small dim pxed-finfo' })), // set 376 F1: fixed spots — no spacer centring, changing text in fixed slots / at the end
     cutFold);
   cutFold.append(
     h('table', { class: 'pxed-cuttab' }, h('tr', {}, h('th', {}, 'ชิ้น \\ เฟรม'), ...Array.from({ length: FR }, (_, k) => h('th', {}, k ? String(k + 1) : '1 ★'))),
@@ -3025,7 +3025,7 @@ async function pixelEditor(it, r, opt = {}) {
     function fresh() {
       const ids = Object.keys(D.names).map(Number);
       const zOrder = [3, ...ids.filter((i) => i >= 4), 1, 2].filter((i) => ids.includes(i)); // back → front: tail, legs, body, head
-      const S = { side: D.side, labels: D.labels.slice(), parts: zOrder.map((id) => ({ id, name: D.names[id], pivot: null })), N: N0, table: {}, ms: 150, pp: true, hold: 0, fill: true, mark: true, v: 1, sel: 1, patch: {} };
+      const S = { side: D.side, labels: D.labels.slice(), parts: zOrder.map((id) => ({ id, name: D.names[id], pivot: null })), N: N0, table: {}, ms: 150, pp: true, hold: 0, fill: true, mark: true, v: 1, sel: 1, patch: {}, pown: {}, ppose: {} };
       S.parts.forEach((p) => { S.table[p.id] = Array.from({ length: S.N }, () => [0, 0, 0]); });
       return S;
     }
@@ -3039,7 +3039,7 @@ async function pixelEditor(it, r, opt = {}) {
     let S = null;
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage off */ } };
     // set 364: cut-mode undo / redo (D1) — in memory, starts again when the editor opens
-    const UK = ['labels', 'parts', 'table', 'N', 'ms', 'pp', 'hold', 'fill', 'sel', 'side', 'patch'];
+    const UK = ['labels', 'parts', 'table', 'N', 'ms', 'pp', 'hold', 'fill', 'sel', 'side', 'patch', 'pown', 'ppose'];
     const snap = () => JSON.stringify(UK.map((k) => S[k]));
     let hist = [], hpx = [], hpos = 0, snapSeen = 0, quiet = false, cfLast = null; // hpx[n] = how many paint undo steps step n holds (set 374; 371b: true/false) · snapSeen = snapN already taken over · quiet = in an undo
     function commit(pxs = 0) { const c = snap(); if (c === hist[hpos] && !pxs) return; hist = hist.slice(0, hpos + 1); hpx = hpx.slice(0, hpos + 1); hist.push(c); hpx.push(pxs); if (hist.length > 200) { hist.shift(); hpx.shift(); } hpos = hist.length - 1; }
@@ -3115,10 +3115,30 @@ async function pixelEditor(it, r, opt = {}) {
     function frame(f) {
       const F = frame0(f); patchOn(f, F); return F;
     }
-    // set 372b D1: ดินสอ / ยางลบ "เฉพาะเฟรมนี้" = pixels kept per frame, fixed on the screen (they do not follow a part when the table changes); drawn over everything, erase = clear
+    // set 372b D1: the left-rail tools on a frame = pixels kept per frame (S.patch), drawn over everything, erase = clear
+    // set 376 A1 C1: each of them belongs to a part (S.pown) and was drawn with that part at S.ppose → when the table moves or turns
+    // the part, they move / turn with it (round the part's pivot, nearest pixel); no owner (drawn before set 376) = stays on the screen
+    const poseOf = (id, f) => { let [dx, dy, a] = (S.table[id] && S.table[id][f]) || [0, 0, 0]; if (MX) { dx = -dx; a = -a; } return [dx, dy, a]; };
+    function patchAt(f) { // index on the screen → [colour, part]
+      const out = new Map(), P = S.patch && S.patch[f]; if (!P) return out;
+      const O = (S.pown && S.pown[f]) || {}, R = (S.ppose && S.ppose[f]) || {};
+      for (const k in P) {
+        const i = +k; if (!(i >= 0 && i < CW * CH)) continue; const o = O[k] || 0; let j = i;
+        const r = R[o], p = o && part(o);
+        if (p && r) {
+          const c = poseOf(o, f);
+          if (c[0] !== r[0] || c[1] !== r[1] || c[2] !== r[2]) {
+            const [px, py] = pivotOf(p), x = (i % CW) - r[0] - px, y = ((i / CW) | 0) - r[1] - py, t = (c[2] - r[2]) * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t);
+            const X = Math.round(px + cs * x - sn * y + c[0]), Y = Math.round(py + sn * x + cs * y + c[1]);
+            if (X < 0 || Y < 0 || X >= CW || Y >= CH) continue; j = Y * CW + X;
+          }
+        }
+        out.set(j, [P[k], o]);
+      }
+      return out;
+    }
     function patchOn(f, F) {
-      const P = S.patch && S.patch[f]; if (!P) return;
-      for (const k in P) { const i = +k, c = P[k]; if (!(i >= 0 && i < CW * CH)) continue; F.img[i] = c; F.own[i] = c ? (F.own[i] || S.labels[i] || 1) : 0; }
+      for (const [i, [c, o]] of patchAt(f)) { F.img[i] = c; F.own[i] = c ? (o || F.own[i] || S.labels[i] || 1) : 0; }
     }
     function frame0(f) {
       const img = new Uint32Array(CW * CH), own = new Int16Array(CW * CH), filled = [], mvs = {}, zi = {};
@@ -3217,7 +3237,8 @@ async function pixelEditor(it, r, opt = {}) {
         g.lineWidth = on ? 2 : 1; g.strokeStyle = on ? '#fff' : colOf(p.id); g.beginPath(); g.arc(x, y, on ? 8 : 6, 0, 7); g.moveTo(x - 12, y); g.lineTo(x + 12, y); g.moveTo(x, y - 12); g.lineTo(x, y + 12); g.stroke();
       }
       const pn = S.patch[fcur] ? Object.keys(S.patch[fcur]).length : 0;
-      frLbl.textContent = 'เฟรม ' + (fcur + 1) + '/' + S.N + (fcur === 0 ? ' (★)' : '') + (F.filled.length ? ' · เติมรู ' + F.filled.length + ' จุด' : '') + (pn ? ' · วาดแยก ' + pn + ' จุด' : '');
+      frLbl.textContent = 'เฟรม ' + (fcur + 1) + '/' + S.N + (fcur === 0 ? ' (★)' : ''); // set 376: the counts sit in their own slot at the end of the row, so ▶ never moves
+      infoEl.textContent = [F.filled.length ? 'เติมรู ' + F.filled.length + ' จุด' : '', pn ? 'วาดแยก ' + pn + ' จุด' : ''].filter(Boolean).join(' · '); infoEl.title = infoEl.textContent;
       tabEl.querySelectorAll('th[data-f]').forEach((el) => el.classList.toggle('cur', +el.dataset.f === fcur));
       tabEl.querySelectorAll('td[data-f]').forEach((el) => el.classList.toggle('cur', +el.dataset.f === fcur));
     }
@@ -3225,20 +3246,18 @@ async function pixelEditor(it, r, opt = {}) {
     // ---------- the placeholders of r1–r4b become live ----------
     const segBtns = [...cutTools.querySelectorAll('.seg')[0].children], hintEl = cutTools.querySelector('.small.dim');
     const TOOLS = [['look', 'กด ▶ เล่น หรือคลิกเลขเฟรมบนหัวตารางเพื่อดูทีละเฟรม'], ['paint', 'ระบาย = เลือกชิ้นทางขวาก่อน แล้วลากบนภาพ (ทำบนเฟรม 1) · คลิกขวาลาก = เม็ดของชิ้นที่เลือกกลับเป็น "ตัว"'], ['fill', 'เทสีชิ้น = เลือกชิ้นทางขวาก่อน แล้วคลิกในพื้นที่ที่ขอบชิ้นอื่นล้อมไว้ (ระบายขอบก่อน · หยุดที่ชิ้นอื่นกับที่ว่าง) · คลิกขวา = พื้นที่ชิ้นนั้นกลับเป็น "ตัว"'], ['pivot', 'คลิกบนภาพ = จุดหมุนของชิ้นที่เลือก (เช่น หางหมุนรอบโคนหาง)']]; // set 374 C1: ดินสอ / ยางลบ moved to the left rail
-    // set 374 B1: ทุกเฟรม | เฉพาะเฟรมนี้ now says where every left-rail tool works
-    let pfOn = false; const pfBtns = cutTools.querySelector('.pxed-pfseg').children; // set 372b D1: starts at ทุกเฟรม every time the editor opens
+    const pfLbl = cutTools.querySelector('.pxed-pflbl'); // set 376 F1 E1: the left-rail tools always draw on the frame on screen (frame 1 ★ too, as its own pixels)
     function setTool(t) { // set 374: 'rail' = a left-rail tool works (the paint page's own engine on its canvas); the rest are the cut tools on this canvas
       if (cur === 'piece' && t !== 'rail') switchTo(homeK);
       commitFloat(); if (t !== 'rail' || tool !== 'rail') { setSel(null); rectD = null; lassoD = null; } settle();
-      tool = t; if (t !== 'look') { stop(); if (!(t === 'rail' && pfOn)) fcur = 0; }
-      if (t === 'rail' && pfOn) openCf(); else if (cur === 'cf') leaveCf();
+      tool = t; if (t !== 'look') { stop(); if (t !== 'rail') fcur = 0; }
+      if (t === 'rail') openCf(); else if (cur === 'cf') leaveCf();
       [...segBtns].forEach((b, k) => b.classList.toggle('on', TOOLS[k][0] === t));
       hintEl.hidden = true; // set 374 (rows keep their height: nothing above the picture moves when tools change): the hint shows in the option bar's hint row (modeEl)
-      pfBtns[0].parentElement.style.visibility = t === 'rail' ? '' : 'hidden'; [...pfBtns].forEach((b, k) => b.classList.toggle('on', k === (pfOn ? 1 : 0)));
+      pfLbl.style.visibility = t === 'rail' ? '' : 'hidden';
       syncUi(); pxPaint();
     }
     function rail(k) { if (cur !== 'piece' && tool !== 'rail') setTool('rail'); pxSetTool(k); syncUi(); pxPaint(); } // a left-rail button while ตัดชิ้น is on
-    [...pfBtns].forEach((b, k) => { b.onclick = () => { if (pfOn === (k === 1)) return; pfOn = k === 1; setTool(tool); }; });
     [...segBtns].forEach((b, k) => { b.onclick = () => setTool(TOOLS[k][0]); });
 
     // parts list (top = front): rows from the state, drag order (r4b grip) is written back on release
@@ -3273,18 +3292,20 @@ async function pixelEditor(it, r, opt = {}) {
     markSw.onclick = () => { S.mark = !S.mark; swSync(); save(); draw(); };
     dlB.onclick = () => {
       const rig = { w: CW, h: CH, star: PIC.file, frame: PIC.frame, mirrored: MX, side: S.side, labels: S.labels, parts: S.parts.map((p) => ({ id: p.id, name: p.name, pivot: pivotOf(p), set: !!p.pivot })),
-        frames: S.N, table: S.table, ms: S.ms, pingpong: S.pp, hold: S.hold, fill: S.fill, patch: S.patch };
+        frames: S.N, table: S.table, ms: S.ms, pingpong: S.pp, hold: S.hold, fill: S.fill, patch: Object.fromEntries(Object.keys(S.patch).map((f) => [f, Object.fromEntries([...patchAt(+f)].map(([i, [c]]) => [i, c]))])) };
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(rig)], { type: 'application/json' })); a.download = 'rig-' + PIC.name + '.json'; a.click();
     };
     resetB.onclick = () => { if (!confirm('ล้างทั้งหมด? ทุกพิกเซลกลับเป็น "ตัว" จุดหมุนและตารางกลับเป็น 0 (ย้อนได้ Ctrl+Z)')) return; stop(); D = allBody(S.side); S = fresh(); fcur = 0; save(); swSync(); changed(); };
 
     // player row
-    const pRow = cutTime.firstChild, playB = pRow.querySelector('button.primary'), frLbl = pRow.querySelector('.small.dim'), vBtns = pRow.querySelector('.seg').children,
-      ppIn = pRow.querySelector('input[type=checkbox]'), msLbl = [...pRow.querySelectorAll('.small.dim')].pop();
+    const pRow = cutTime.firstChild, playB = pRow.querySelector('button.primary'), frLbl = pRow.querySelector('.pxed-frlbl'), vBtns = pRow.querySelector('.seg').children,
+      ppIn = pRow.querySelector('input[type=checkbox]'), msLbl = pRow.querySelector('.pxed-mslbl'), infoEl = pRow.querySelector('.pxed-finfo');
     // set 372b D1: ◀ ▶ step through the frames (a tool that works on frame 1 hands over to ดู first)
-    const stepF = (d) => { stop(); if (cur === 'piece') switchTo(homeK); if (tool === 'rail' && pfOn) { commitFloat(); settle(); fcur = (fcur + d + S.N) % S.N; openCf(); syncUi(); pxPaint(); return; } if (tool !== 'look') setTool('look'); fcur = (fcur + d + S.N) % S.N; draw(); }; // set 374: the left-rail tools on เฉพาะเฟรมนี้ follow the frame
+    const stepF = (d) => { stop(); if (cur === 'piece') switchTo(homeK); if (tool === 'rail') { showF((fcur + d + S.N) % S.N); return; } if (tool !== 'look') setTool('look'); fcur = (fcur + d + S.N) % S.N; draw(); }; // set 374: the left-rail tools follow the frame
+    function showF(f) { stop(); if (tool === 'rail') { if (cur === 'piece') switchTo(homeK); commitFloat(); settle(); fcur = f; openCf(); syncUi(); pxPaint(); } else { fcur = f; draw(); } } // set 376: a frame picked while a left-rail tool is on opens that frame for it
     const prevB = h('button', { class: 'pxed-mini pxed-fstep', title: 'เฟรมก่อนหน้า (← หรือ ,)', 'aria-label': 'เฟรมก่อนหน้า', onclick: () => stepF(-1) }, '◀'), nextB = h('button', { class: 'pxed-mini pxed-fstep', title: 'เฟรมถัดไป (→ หรือ .)', 'aria-label': 'เฟรมถัดไป', onclick: () => stepF(1) }, '▶');
     frLbl.before(prevB); frLbl.after(nextB);
+    [...vBtns, ...cutTools.querySelectorAll('.seg button')].forEach((b) => { b.dataset.t = b.textContent; }); // set 376: the bold on-state keeps the button's width (style.css)
     const VK = [1, 0, 2]; // ขึ้น-ลง · ซ้าย-ขวา · หมุน °
     [...vBtns].forEach((b, k) => { b.onclick = () => { S.v = VK[k]; save(); drawTable(); }; });
     ppIn.onchange = () => { S.pp = ppIn.checked; save(); commit(); syncUi(); };
@@ -3297,24 +3318,31 @@ async function pixelEditor(it, r, opt = {}) {
     // table: rows in the parts-list order (top = front), one value type at a time, frame 1 locked
     const tabEl = cutFold.querySelector('table.pxed-cuttab');
     const shown = (v) => (S.v === 1 ? -v || 0 : v); // set 371b A1: in ขึ้น-ลง the box and its ▲ go up (+ = up on screen)
+    let tabKey = '';
     function drawTable() {
       [...vBtns].forEach((b, k) => b.classList.toggle('on', VK[k] === S.v));
-      const head = h('tr', {}, h('th', {}, 'ชิ้น \\ เฟรม'), ...Array.from({ length: S.N }, (_, f) => h('th', { 'data-f': f, class: 'pxed-fh', title: 'ดูเฟรมนี้', onclick: () => { stop(); fcur = f; draw(); } }, f ? String(f + 1) : '1 ★')));
+      const key = [S.N, S.v, S.sel, ...S.parts.map((p) => p.id + ':' + p.name)].join('|');
+      if (key === tabKey && tabEl.isConnected) { // set 376 B1: same rows → only the numbers change, so the box keeps focus (↑ ↓ again) and a held ▲▼ keeps going
+        const rs = [...S.parts].reverse(); tabEl.querySelectorAll('tr').forEach((tr, r) => { if (!r) return; const p = rs[r - 1]; tr.querySelectorAll('input').forEach((el, f) => { const v = String(shown(S.table[p.id][f][S.v])); if (el.value !== v) el.value = v; }); });
+      } else {
+      tabKey = key;
+      const head = h('tr', {}, h('th', {}, 'ชิ้น \\ เฟรม'), ...Array.from({ length: S.N }, (_, f) => h('th', { 'data-f': f, class: 'pxed-fh', title: 'ดูเฟรมนี้', onclick: () => showF(f) }, f ? String(f + 1) : '1 ★')));
       const rows = [...S.parts].reverse().map((p) => h('tr', { class: p.id === S.sel ? 'sel' : '' },
         h('th', { class: 'pxed-rowh', onclick: () => pick(p.id) }, h('i', { style: `background:${colOf(p.id)}` }), p.name),
         ...Array.from({ length: S.N }, (_, f) => h('td', { 'data-f': f, class: f ? '' : 'lock' }, h('input', { type: 'number', step: 1, value: shown(S.table[p.id][f][S.v]), disabled: f === 0, 'aria-label': `${p.name} เฟรม ${f + 1}`,
-          onfocus: () => { stop(); fcur = f; draw(); },
+          onfocus: () => { if (fcur !== f || tool !== 'rail') showF(f); },
           onchange: (e) => { let v = Math.round(+e.target.value || 0); v = Math.max(-90, Math.min(90, v)); e.target.value = v; S.table[p.id][f][S.v] = shown(v); changed(); } })))));
       tabEl.replaceChildren(head, ...rows);
+      }
       const p = part(S.sel); wvName.textContent = 'แถว ' + (p ? p.name : '-') + ' ·';
       wvUnit.textContent = S.v === 2 ? '°' : 'px';
-      vHint.textContent = S.v === 1 ? 'บวก = ขึ้น · ลบ = ลง' : S.v === 0 ? 'ลบ = ซ้าย · บวก = ขวา' : 'บวก = ตามเข็มนาฬิกา รอบจุดหมุน';
+      vHint.textContent = S.v === 1 ? 'บวก = ขึ้น · ลบ = ลง' : S.v === 0 ? 'ลบ = ซ้าย · บวก = ขวา' : 'บวก = ตามเข็มนาฬิกา รอบจุดหมุน'; vHint.title = vHint.textContent;
       msLbl.textContent = S.ms + ' ms · ' + S.N + ' เฟรม';
     }
     // swing helper: the dim placeholder text becomes amplitude + lag boxes
     const wvRow = cutFold.lastElementChild, wvTxt = wvRow.querySelector('.dim'), [wvGo] = wvRow.querySelectorAll('button');
-    const wvName = h('span', {}), wvA = h('input', { type: 'number', class: 'pxed-wvin', value: 1, step: 1, 'aria-label': 'ระยะ' }), wvUnit = h('span', {}), wvL = h('input', { type: 'number', class: 'pxed-wvin', value: 0, min: 0, step: 1, 'aria-label': 'ช้ากว่ากี่เฟรม' });
-    const vHint = h('span', { class: 'dim' });
+    const wvName = h('span', { class: 'pxed-wvname' }), wvA = h('input', { type: 'number', class: 'pxed-wvin', value: 1, step: 1, 'aria-label': 'ระยะ' }), wvUnit = h('span', { class: 'pxed-wvunit' }), wvL = h('input', { type: 'number', class: 'pxed-wvin', value: 0, min: 0, step: 1, 'aria-label': 'ช้ากว่ากี่เฟรม' });
+    const vHint = h('span', { class: 'dim pxed-vhint' }); // set 376: changing text at the end of the row, never squeezing the boxes before it
     wvTxt.replaceWith(h('span', { class: 'row nowrap pxed-wv' }, wvName, 'ระยะ', wvA, wvUnit, '· ช้ากว่า', wvL, 'เฟรม'));
     wvRow.append(h('span', { class: 'sp' }), vHint);
     wvGo.onclick = () => { const vals = waveOf(S, Math.round(+wvA.value || 0), Math.max(0, Math.round(+wvL.value || 0))); vals.forEach((v, f) => { S.table[S.sel][f][S.v] = shown(v); }); changed(); };
@@ -3371,10 +3399,17 @@ async function pixelEditor(it, r, opt = {}) {
       const d = compose().data, N = new Uint32Array(CW * CH);
       for (let i = 0; i < CW * CH; i++) N[i] = pack(d, i * 4);
       if (cfLast && cfLast.every((v, i) => v === N[i])) return; cfLast = N;
-      const B = frame0(fcur).img, P = {}; let n = 0;
-      for (let i = 0; i < CW * CH; i++) if (N[i] !== B[i]) { P[i] = N[i]; n++; }
-      if (JSON.stringify(S.patch[fcur] || {}) === JSON.stringify(P)) return;
-      if (n) S.patch[fcur] = P; else delete S.patch[fcur];
+      const F0 = frame0(fcur), B = F0.img, P = {}, O = {}, was = patchAt(fcur), ids = new Set(S.parts.map((p) => p.id)); let n = 0, same = true;
+      for (let i = 0; i < CW * CH; i++) {
+        if (N[i] === B[i]) continue; P[i] = N[i]; n++;
+        const w = was.get(i), pl = cutPlace.get(i); if (!w || w[0] !== N[i]) same = false;
+        // set 376 A1: whose pixel — a placed piece keeps its parts · an unchanged one keeps its part · a pencil stroke / a new pixel = the chosen part (374 G1) · else the part it changed
+        O[i] = pl && pl[0] === N[i] && ids.has(pl[1]) ? pl[1] : w && w[0] === N[i] && ids.has(w[1]) ? w[1] : N[i] && (!B[i] || cutPen) ? S.sel : (F0.own[i] || S.sel);
+      }
+      cutPlace.clear(); cutPen = false;
+      if (same && n === was.size) return;
+      if (!S.pown) S.pown = {}; if (!S.ppose) S.ppose = {};
+      if (n) { S.patch[fcur] = P; S.pown[fcur] = O; const R = {}; for (const o of new Set(Object.values(O))) R[o] = poseOf(o, fcur); S.ppose[fcur] = R; } else { delete S.patch[fcur]; delete S.pown[fcur]; delete S.ppose[fcur]; }
       save(); commit(); frames[fcur] = frame(fcur); draw(); syncUi();
     }
     function openCf() { // เฉพาะเฟรมนี้: the frame on screen (its own pixels included) = the picture the left-rail tools work on
@@ -3383,10 +3418,10 @@ async function pixelEditor(it, r, opt = {}) {
     }
     function leaveCf() { docs.cf = null; homeK = 'main'; cfLast = null; if (cur === 'cf') pxLoad('main'); }
     function labFloat(f) { // G1: a lifted piece keeps the part of every pixel (ย้าย / กลับด้าน / หมุน)
-      const L = new Int16Array(f.w * f.h), n = {};
+      const L = new Int16Array(f.w * f.h), n = {}, FO = cur === 'cf' ? frame(fcur).own : null; // set 376: on a frame, the parts as that frame shows them
       for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
         if (!f.d[(y * f.w + x) * 4 + 3]) continue; const X = f.x + x, Y = f.y + y; if (X < 0 || Y < 0 || X >= CW || Y >= CH) continue;
-        const l = S.labels[Y * CW + X] || 1; L[y * f.w + x] = l; n[l] = (n[l] || 0) + 1;
+        const l = (FO ? FO[Y * CW + X] : S.labels[Y * CW + X]) || 1; L[y * f.w + x] = l; n[l] = (n[l] || 0) + 1;
       }
       f.lab = L; f.labM = +(Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 1);
     }
@@ -3406,11 +3441,11 @@ async function pixelEditor(it, r, opt = {}) {
     const endStroke = () => { if (painting) { painting = false; changed(); } }; // pointercancel / lost capture (pen leaves, OS gesture) end the stroke too
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) ccv.addEventListener(ev, endStroke);
 
-    function changed() { save(); commit(); rebuild(); drawParts(); drawTable(); draw(); syncUi(); }
+    function changed() { save(); commit(); rebuild(); drawParts(); drawTable(); draw(); if (cur === 'cf') { cfLast = null; openCf(); pxPaint(); } syncUi(); } // set 376: the frame open for the left-rail tools follows the table
     const pfN = () => Object.keys(S.patch).filter((f) => +f < S.N).reduce((a, f) => a + Object.keys(S.patch[f]).length, 0);
     // set 364: บันทึกเป็นเฟรม — one new frames round from the parts + table (E1 unstarred · F1 close + show it · G1 clone pad, player ms / ไป-กลับ, holes baked when on)
     const bakeB = h('button', { class: 'pxed-bake', title: 'อบชิ้นส่วนกับตารางเป็นรอบเฟรมใหม่ในขั้นเฟรม (ยังไม่ติดดาว) แล้วปิดหน้าวาด' }, 'บันทึกเป็นเฟรม');
-    cutTime.firstChild.append(bakeB);
+    infoEl.before(bakeB); // set 376: the changing counts stay the last thing in the row
     bakeB.onclick = async () => {
       flush(); stop(); bakeB.disabled = true; bakeB.textContent = 'กำลังบันทึก…';
       try {
@@ -3435,6 +3470,7 @@ async function pixelEditor(it, r, opt = {}) {
       if (!S) { D = allBody(pic.side); S = fresh(); }
       if (S.side == null) S.side = pic.side;
       if (!S.patch || typeof S.patch !== 'object') S.patch = {};
+      for (const k of ['pown', 'ppose']) if (!S[k] || typeof S[k] !== 'object') S[k] = {}; // set 376 A1 (older saves have none: their per-frame pixels stay on the screen)
       const ids = new Set(S.parts.map((p) => p.id));
       for (let i = 0; i < CW * CH; i++) if (PX[i] && !ids.has(S.labels[i])) S.labels[i] = 1; // pixels drawn since = ตัว
       ccv.classList.toggle('flipx', MX); fcur = 0; hist = [snap()]; hpx = [0]; hpos = 0; snapSeen = snapN; cfLast = null; save();

@@ -722,3 +722,27 @@ canvas.tpick-img { height: 60px; width: auto; }
 .pxed-cuttime > .row > * { flex: none; }
 .pxed-cuttime > .row > .sp { flex: 1 1 0; }
 .pxed-cuttime > .row button, .pxed-cuttime > .row label, .pxed-cuttime > .row .small { white-space: nowrap; }
+/* ---- set 376 F1 H1: clickable controls stay put (tests/e2e_fixedpos.py) — changing text never sits before buttons in a row;
+   it gets a fixed-width slot or the end of the row (cut short with …, full text in its title); buttons never shrink */
+.pxed-optbar { flex-wrap: nowrap; height: 38px; overflow: hidden; }
+.pxed-optbar > .pxed-selrow, .pxed-optbar > .pxed-cuttools { order: 1; flex: none; flex-wrap: nowrap; }
+.pxed-optbar > .pxed-moverow, .pxed-optbar > .pxed-float { order: 2; flex: none; flex-wrap: nowrap; }
+.pxed-optbar > .pxed-mode { order: 9; flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pxed-v2.cut .pxed-cuttools { flex-wrap: nowrap; }
+.pxed-cuttools .seg button, .pxed-cuttime .seg button, .pxed-optbar button { flex: none; }
+.pxed-cuttools > .pxed-pflbl { flex: none; white-space: nowrap; color: #ffd34d; padding: 3px 8px; border: 1px solid #ffd34d55; border-radius: 6px; }
+.pxed-frlbl { display: inline-block; width: 6.6em; text-align: center; white-space: nowrap; }
+.pxed-mslbl { display: inline-block; width: 7.6em; white-space: nowrap; }
+.pxed-cuttime > .row > .pxed-finfo { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pxed-viewbar > .pxed-pos { display: inline-block; width: 8em; text-align: right; white-space: nowrap; }
+.pxed-v2 .pxed-parts { height: 172px; flex: none; overflow-y: auto; }
+dialog.pxed-dlg, dialog.pxed-dlg #dlgBody, .pxed-side { scrollbar-gutter: stable; }
+.pxed-cuttools .seg button[data-t], .pxed-cuttime .seg button[data-t] { display: inline-flex; flex-direction: column; align-items: center; }
+.pxed-cuttools .seg button[data-t]::after, .pxed-cuttime .seg button[data-t]::after { content: attr(data-t); font-weight: 600; height: 0; overflow: hidden; visibility: hidden; }
+.pxed-viewbar .pxed-zlbl { display: inline-block; width: 2.6em; text-align: center; }
+.pxed-wv .pxed-wvname { display: inline-block; width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pxed-wv .pxed-wvunit { display: inline-block; width: 1.4em; }
+.pxed-cuttime button.primary { width: 5.6em; flex: none; }
+.pxed-cutfold > .row > * { flex: none; }
+.pxed-cutfold > .row > .sp { flex: 0 0 8px; }
+.pxed-cutfold > .row > .pxed-vhint { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
