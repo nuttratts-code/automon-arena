@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 372c · hub cut mode: ← → keys step frames + e2e_cutout tests · gate · merge (WIP claude/hub-cut-372b) · files/areas: tools/asset-hub/ (app.js, tests/e2e_cutout.py, README)
 - **Set 372/372b (16 Dec, PC · OPEN · WIP claude/hub-cut-372b 812c3887 (worktree automon-scratch/hub372) · no gate yet · values same · no publish):** hub cut mode: colour panel with ดินสอ (B1) · เทสีชิ้น stops only at other parts + paint joins fast drags (C2) · ดินสอ/ยางลบ ทุกเฟรม|เฉพาะเฟรมนี้ + ◀ ▶ (D1). Owner OK sample. **Next 372c:** ←/→ keys step frames in cut mode → e2e_cutout checks (colour, fill C2, per-frame, keys) → gate → merge. ⑤ RotSprite waits for owner shot.
 - **Set 368/368b/368c (16 Dec, PC · OPEN · docs + .claude only · values same):** CCGS review → claude/review-2026-12-16-ccgs.md (368b docs picks, 368c hooks: read guard · toast · deny/ask list, main a6d9deae · COMPLETE WITH NOTES: toast on screen + rm -rf ask not seen live). **2d PARKED** (owner: hub first) — vertical slice via rule-change. Full line: archive (bottom).
 - **Set 361b (16 Dec, PC · OPEN · no branch · values same):** HL-1 head freeze not OK. **Next:** HL-1 NEW form-3 idle (gentle rise/fall, tail wags, no breathing) → Thai idle3 brief → owner ticks → run → GIF → hub. Full line: archive (bottom).
