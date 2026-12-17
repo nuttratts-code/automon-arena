@@ -4,7 +4,7 @@ Goal: "ตัดชิ้น · ขยับ" opened on a frames sheet uses ever
 Done = e2e_cutout new sheet checks pass + every hub suite + GATE: PASS + owner tries it on the hub.
 Security: no outside code/asset; pictures only from the hub; state stays in localStorage.
 
-1. [ ] tools/asset-hub/app.js — CUT engine: `BX` per-frame bases, `base(f)`, partImg/partBox/rbox/rotated/need/frame0/hole fill per base frame · check: unit run in the browser on a test copy
-2. [ ] app.js — editor: switch (sheets only, remembered `pxedCutSheet`), open with bases (goFrame(0) first; edited frames as on screen), key `…:sheet`, note "จากชุด n เฟรม" · style.css row
-3. [ ] tests/e2e_cutout.py — sheet checks (8 / 6 / 10 frames, untouched frame = sheet frame exactly, moved part, bake meta.pad, switch off = old way) · e2e_fixedpos still green
-4. [ ] README cut-mode section + ripple grep · all hub suites on a test copy · gate · merge · Relay
+1. [x] tools/asset-hub/app.js — CUT engine: `BX` per-frame bases, `base(f)`, partImg/partBox/rbox/rotated/need/frame0/hole fill per base frame · check: unit run in the browser on a test copy
+2. [x] app.js — editor: switch (sheets only, remembered `pxedCutSheet`), open with bases (goFrame(0) first; edited frames as on screen), key `…:sheet`, note "จากชุด n เฟรม" · style.css row
+3. [x] tests/e2e_cutout.py — sheet checks (8 / 6 / 10 frames, untouched frame = sheet frame exactly, moved part, bake meta.pad, switch off = old way) · e2e_fixedpos still green
+4. [ ] README + art-style V4.2 + ripple grep ✓ · all hub suites ✓ (20 groups, 17 Dec, test copy deleted) · NEXT: code-review low → setup → gate → merge (ripple line) → CI → Relay COMPLETE → owner tries it on the hub

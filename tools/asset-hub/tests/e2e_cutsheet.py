@@ -1,6 +1,6 @@
 """Set 380 (owner A1 B1 C2 D1): "ตัดชิ้น · ขยับ" on a frames sheet takes the WHOLE sheet.
 Each cut frame k = sheet frame k as it is (8 frames always: more = the first 8, fewer = the last one repeated); parts painted once
-on frame 1 cut every frame at the same spots (B1); switch "ทั้งแผ่น" (sheets only, remembered, locked while cut mode is on) off =
+on frame 1 cut every frame at the same spots (B1); switch "ทั้งแผ่น" above the cut button (sheets only, remembered, locked while cut mode is on) off =
 the old way (the frame on screen only). A fresh whole-sheet state starts with the sheet's own ms + ไป-กลับ.
 Run on the TEST copy only (README "Testing on a test copy"): python tests/e2e_cutsheet.py <outdir> [base]  (server on 127.0.0.1:5188)
 Needs HL-1 with a form-3 frames round of 8 frames whose frames are not all the same. Writes 1 new frames round into the test copy."""
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     # A1: whole sheet, opened on frame 3
     pg.evaluate(OPENR, [rid, 2, 0])
     sw = pg.locator(SW)
-    check('a sheet: switch ทั้งแผ่น under ตัดชิ้น, on by default', sw.is_visible() and sw.get_attribute('aria-checked') == 'true' and 'ทั้งแผ่น' in sw.text_content())
+    check('a sheet: switch ทั้งแผ่น right above ตัดชิ้น, on by default', sw.is_visible() and sw.get_attribute('aria-checked') == 'true' and 'ทั้งแผ่น' in sw.text_content())
     pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(700)
     check('cut mode on: the switch is locked', sw.is_disabled())
     h3 = pg.locator('dialog.pxed-dlg[open] h3').text_content()
@@ -122,6 +122,16 @@ with sync_playwright() as p:
     dd = [diff(seen[k]['a'], F[k]) for k in range(8)]
     check('C2: a 10-frame sheet → the first 8 frames, then back to frame 1', dd == [0] * 8 and diff(seen[8]['a'], F[0]) == 0, dd)
     pg.screenshot(path=str(out / 'S2-sheet-10.png'))
+    pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(300); close_editor(pg)
+    # the switch never moves (set 376 H1): ← กลับไปวาด wraps to 2 lines at 1100 px, so the switch sits ABOVE the cut button
+    moved = []
+    for vw, vh in ((1600, 900), (1100, 800)):
+        pg.set_viewport_size({'width': vw, 'height': vh}); pg.wait_for_timeout(300)
+        pg.evaluate(OPENR, [rid, 0, 0]); b0 = pg.locator(SW).bounding_box()
+        pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(500); b1 = pg.locator(SW).bounding_box()
+        moved.append((vw, max(abs(b0[k] - b1[k]) for k in ('x', 'y', 'width'))))
+        pg.locator('.pxed-cutb').click(); pg.wait_for_timeout(300); close_editor(pg)
+    check('the ทั้งแผ่น switch stays put when cut mode turns on (1600 + 1100 px, ≤ 1 px)', all(m <= 1 for _, m in moved), moved)
     check('no page errors', not errs, errs[:3])
     b.close()
 print(f'SUMMARY {sum(res)} / {len(res)}'); sys.exit(0 if all(res) else 1)

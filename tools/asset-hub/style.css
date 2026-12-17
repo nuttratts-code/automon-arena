@@ -616,7 +616,7 @@ canvas.tpick-img { height: 60px; width: auto; }
 .pxed-railsep { height: 1px; background: var(--line); margin: 4px 0; }
 .pxed-cutb { width: 100%; text-align: left; padding: 8px 10px; border-radius: 6px; border: 1px dashed #ffd34d99; color: #ffd34d; background: none; }
 .pxed-cutb[aria-pressed=true] { border-style: solid; background: #ffd34d1f; }
-.pxed-cutsheet { font-size: 13px; padding: 2px 4px; border: 0; } .pxed-cutsheet[hidden] { display: none; } .pxed-cutsheet:disabled { opacity: .5; cursor: default; } /* set 380: ทั้งแผ่น switch under ตัดชิ้น (sheets only, locked while cut mode is on) */
+.pxed-cutsheet { font-size: 13px; padding: 2px 4px; border: 0; } .pxed-cutsheet[hidden] { display: none; } .pxed-cutsheet:disabled { opacity: .5; cursor: default; } /* set 380: ทั้งแผ่น switch right above ตัดชิ้น (sheets only, locked while cut mode is on) */
 .pxed-optbar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; min-height: 38px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #ffffff08; }
 .pxed-optbar .pxed-mode { padding: 4px 8px; }
 .pxed-optbar .pxed-mode:empty { display: none; }

@@ -2995,7 +2995,7 @@ async function pixelEditor(it, r, opt = {}) {
   const optBar = h('div', { class: 'pxed-optbar' }, modeEl, moveRow, h('div', { class: 'row nowrap pxed-selrow' }, h('span', { class: 'lbl' }, 'ส่วนที่เลือก'), copyB, cutB, pasteB, delB, noneB), floatRow, cutTools);
   const stageRow = h('div', { class: 'pxed-stagerow' }, h('div', { class: 'pxed-stagecol' }, stageEl, frBar), skBox); let sideEl = null; // set 371b D3: frame bar under the picture, centred on it
   const pxRoot = h('div', { class: 'pxed pxed-v2' + (dsOn ? ' ds-on' : '') },
-    h('nav', { class: 'pxed-rail', 'aria-label': 'เครื่องมือ' }, toolSeg, brushRow, h('span', { class: 'pxed-railsep' }), cutModeB, cutSheetSw), // set 374 D1: หัวแปรง under the tools (rows above the picture stay the same height)
+    h('nav', { class: 'pxed-rail', 'aria-label': 'เครื่องมือ' }, toolSeg, brushRow, h('span', { class: 'pxed-railsep' }), cutSheetSw, cutModeB), // set 380: ทั้งแผ่น ABOVE the cut button — the button grows to 2 lines (← กลับไปวาด) at 1100 px and would push a switch under it // set 374 D1: หัวแปรง under the tools (rows above the picture stay the same height)
     h('div', { class: 'pxed-main' }, tabSeg, pieceBar, optBar, pullBox, stageRow, viewBar, cutTime),
     sideEl = h('div', { class: 'pxed-side' },
       h('div', { class: 'pxed-paintside' }, playBox,
