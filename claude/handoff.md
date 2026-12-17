@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 380 · hub cut mode takes the whole frames sheet (8 frames, switch ทั้งแผ่น / เฉพาะเฟรมนี้; owner A1 B1 C2 D1 E1) · files/areas: tools/asset-hub/app.js, tests/e2e_cutout.py, README · branch claude/cut-sheet-380
 - **Set 378 (17 Dec, PC · COMPLETE · claude/cut-grow-378 → main d54ab022 · GATE: PASS (348/348 · ui_smoke 343/343 ×2) · CI ✓ · hub suites 18/18 + check_unit 45/45 · ripple ✓ · review ✓ (low, 0) · secret grep ✓ · UI: design ✓ shots ✓ critique ✓ (self) · no publish · values same):** hub cut area grows past the picture edge (E1 F1 G1). Home folder ff, owner hub.json/INDEX.csv kept. Plan → archive/plan-set378.md.
 - 🔒 set 377 · HL-3 form-1 idle: glowing crystal tail draft 1 (sample only, owner A1 B1 C1 D1) · files/areas: claude/preview-set377 (untracked) · later art/hub HL-3 round · no branch yet
 - **Set 368/368b/368c (16 Dec, PC · OPEN · docs + .claude only · values same):** CCGS review → claude/review-2026-12-16-ccgs.md (368b docs picks, 368c hooks: read guard · toast · deny/ask list, main a6d9deae · COMPLETE WITH NOTES: toast on screen + rm -rf ask not seen live). **2d PARKED** (owner: hub first) — vertical slice via rule-change. Full line: archive (bottom).
