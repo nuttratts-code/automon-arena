@@ -1942,7 +1942,21 @@ async function pixelEditor(it, r, opt = {}) {
   const toolSeg = h('span', { class: 'seg' }, [['pen', 'ดินสอ'], ['erase', 'ยางลบ'], ['fill', 'ถังเท'], ['rect', 'เลือก ▭'], ['lasso', 'เลือกวาดเอง'], ['wand', 'เลือกตามสี'], ['dot', 'เลือกทีละเม็ด'], ['move', 'ย้ายส่วน']].map(([k, l]) => h('button', { 'data-k': k, onclick: () => (cutOn ? CUT.rail(k) : setTool(k)) }, l)));
   // set 364 cut-out mode (ตัดชิ้น · ขยับ) = same dialog, own canvas + panels; engine = CUT below
   let cutOn = false;
-  const cutModeB = h('button', { class: 'pxed-cutb', 'aria-pressed': 'false', title: 'แยกภาพเป็นชิ้น (หัว ตัว ขา หาง) แล้วขยับทีละเฟรม', onclick: () => { if (!cutOn) { if (cur === 'piece') switchTo('main'); commitFloat(); setSel(null); CUT.open(compose(), { key: 'pxedCut:' + it.id + ':' + r.id + ':' + (fr ? fi : 's'), name: it.id + '-f' + (r.form || 1) + (fr ? '-fr' + (fi + 1) : ''), file: r.file, frame: fr ? fi : null, mx: mirX, side: mirX ? 1 : 0 }); } else CUT.leave(); cutOn = !cutOn; cutModeB.setAttribute('aria-pressed', String(cutOn)); pxRoot.classList.toggle('cut', cutOn); cutModeB.textContent = cutOn ? '← กลับไปวาด' : 'ตัดชิ้น · ขยับ'; if (!cutOn) CUT.stop(); palette(); syncUi(); requestAnimationFrame(fitNow); } }, 'ตัดชิ้น · ขยับ');
+  // set 380 (owner A1 B1 C2 D1): on a frames sheet ตัดชิ้น takes the WHOLE sheet (each frame = its own picture, always 8 frames: more = the
+  // first 8, fewer = the last one repeated) — switch "ทั้งแผ่น" off = the old way (the frame on screen only); remembered in this browser
+  let cutSheet = true; try { cutSheet = localStorage.getItem('pxedCutSheet') !== '0'; } catch { /* storage off */ }
+  const CUT_SHEET_N = 8;
+  const cutSheetSw = h('button', { class: 'switch pxed-cutsheet', role: 'switch', hidden: !fr, title: 'เปิด = ตัดชิ้นทั้งแผ่น (ทุกเฟรมเป็นภาพของตัวเอง ได้ 8 เฟรม) · ปิด = ตัดจากเฟรมที่เปิดอยู่เฟรมเดียว', onclick: () => { if (cutOn) return; cutSheet = !cutSheet; try { localStorage.setItem('pxedCutSheet', cutSheet ? '1' : '0'); } catch { /* storage off */ } cutSheetShow(); } }, h('span', { class: 'knob' }), 'ทั้งแผ่น');
+  function cutSheetShow() { cutSheetSw.classList.toggle('is-on', cutSheet); cutSheetSw.setAttribute('aria-checked', String(cutSheet)); cutSheetSw.disabled = cutOn; }
+  cutSheetShow();
+  function cutOpen() {
+    if (!(fr && cutSheet)) { CUT.open(compose(), { key: 'pxedCut:' + it.id + ':' + r.id + ':' + (fr ? fi : 's'), name: it.id + '-f' + (r.form || 1) + (fr ? '-fr' + (fi + 1) : ''), file: r.file, frame: fr ? fi : null, mx: mirX, side: mirX ? 1 : 0 }); return; }
+    goFrame(0); stash(); fdocs[0] = docs.main; // frame 1 of the sheet = the picture the paint tools work on (as before)
+    const fk = (k) => (k === 0 ? compose() : fdocs[k] ? (fdocs[k].layers ? composeL(fdocs[k].layers) : fdocs[k].data) : origFrame(k)); // frames as on screen (unsaved edits too)
+    const sheet = Array.from({ length: CUT_SHEET_N }, (_, k) => fk(Math.min(k, nFr - 1)));
+    CUT.open(sheet[0], { key: 'pxedCut:' + it.id + ':' + r.id + ':sheet', name: it.id + '-f' + (r.form || 1) + '-sheet', file: r.file, frame: 0, mx: mirX, side: mirX ? 1 : 0, sheet, sheetN: nFr, ms: r.meta.ms, pp: !!r.meta.pingpong });
+  }
+  const cutModeB = h('button', { class: 'pxed-cutb', 'aria-pressed': 'false', title: 'แยกภาพเป็นชิ้น (หัว ตัว ขา หาง) แล้วขยับทีละเฟรม', onclick: () => { if (!cutOn) { if (cur === 'piece') switchTo('main'); commitFloat(); setSel(null); cutOpen(); } else CUT.leave(); cutOn = !cutOn; cutModeB.setAttribute('aria-pressed', String(cutOn)); pxRoot.classList.toggle('cut', cutOn); cutModeB.textContent = cutOn ? '← กลับไปวาด' : 'ตัดชิ้น · ขยับ'; if (!cutOn) CUT.stop(); cutSheetShow(); palette(); syncUi(); requestAnimationFrame(fitNow); } }, 'ตัดชิ้น · ขยับ');
   const gridSw = h('button', { class: 'switch', role: 'switch', onclick: () => { grid = !grid; syncUi(); paint(); } }, h('span', { class: 'knob' }), 'เส้นตาราง');
   const greySw = h('button', { class: 'switch grey-sw' + (greyOn ? ' is-on' : ''), role: 'switch', 'aria-checked': String(greyOn), title: 'ดูภาพและช่องสีเป็นขาวดำ (ระบายยังใช้สีจริง)', onclick: toggleGrey }, h('span', { class: 'knob' }), 'ขาวดำ');
   const saveB = h('button', { class: 'primary', onclick: () => saveEdit() }, 'บันทึกและใช้เลย');
@@ -2981,7 +2995,7 @@ async function pixelEditor(it, r, opt = {}) {
   const optBar = h('div', { class: 'pxed-optbar' }, modeEl, moveRow, h('div', { class: 'row nowrap pxed-selrow' }, h('span', { class: 'lbl' }, 'ส่วนที่เลือก'), copyB, cutB, pasteB, delB, noneB), floatRow, cutTools);
   const stageRow = h('div', { class: 'pxed-stagerow' }, h('div', { class: 'pxed-stagecol' }, stageEl, frBar), skBox); let sideEl = null; // set 371b D3: frame bar under the picture, centred on it
   const pxRoot = h('div', { class: 'pxed pxed-v2' + (dsOn ? ' ds-on' : '') },
-    h('nav', { class: 'pxed-rail', 'aria-label': 'เครื่องมือ' }, toolSeg, brushRow, h('span', { class: 'pxed-railsep' }), cutModeB), // set 374 D1: หัวแปรง under the tools (rows above the picture stay the same height)
+    h('nav', { class: 'pxed-rail', 'aria-label': 'เครื่องมือ' }, toolSeg, brushRow, h('span', { class: 'pxed-railsep' }), cutModeB, cutSheetSw), // set 374 D1: หัวแปรง under the tools (rows above the picture stay the same height)
     h('div', { class: 'pxed-main' }, tabSeg, pieceBar, optBar, pullBox, stageRow, viewBar, cutTime),
     sideEl = h('div', { class: 'pxed-side' },
       h('div', { class: 'pxed-paintside' }, playBox,
@@ -3008,6 +3022,12 @@ async function pixelEditor(it, r, opt = {}) {
   const CUT = (() => {
     // the picture open in the editor (CUT.open), its state per picture
     let D = null, CW = 1, CH = 1, KEY = '', PX = new Uint32Array(1), PIC = null, MX = false;
+    // set 380 (owner A1 B1 C2 D1): a frames sheet opened as ทั้งแผ่น → BX[f] = that sheet frame's own pixels (frame 1 = PX, drawn on as before);
+    // the parts painted on frame 1 cut every frame at the same spots (B1) — a pixel where frame 1 has no part = ตัว · BX = null: one picture
+    let BX = null;
+    const bf = (f) => (BX && f > 0 ? Math.min(f, BX.length - 1) : 0); // which base a frame uses (0 = PX)
+    const base = (f) => (bf(f) ? BX[bf(f)] : PX);
+    const labOf = (ids) => (i) => (ids.has(S.labels[i]) ? S.labels[i] : 1);
     // set 378 (owner E1 B1 C1): the cut area = the picture + a margin OX / OY on both sides (same both sides: the picture stays in the middle,
     // ⇋ keeps it in place) · the margin grows by itself (no cap) so the furthest pixel of any frame keeps ROOM empty pixels around it,
     // never shrinks while the editor is open · labels / PX / pivots stay in PICTURE coords · S.patch keys: a number = picture index
@@ -3072,10 +3092,11 @@ async function pixelEditor(it, r, opt = {}) {
 
     // ---------- parts: pixels, pivots ----------
     let cache = {};
-    function partImg(id) {
-      const k = 'p' + id; if (cache[k]) return cache[k];
+    function partImg(id, f = 0) { // set 380: the part's pixels in frame f's own picture (a sheet) — one picture = frame 1's
+      const b = bf(f), k = 'p' + id + '_' + b; if (cache[k]) return cache[k];
       const a = new Uint32Array(CW * CH);
-      for (let i = 0; i < CW * CH; i++) if (S.labels[i] === id && PX[i]) a[i] = PX[i];
+      if (!b) { for (let i = 0; i < CW * CH; i++) if (S.labels[i] === id && PX[i]) a[i] = PX[i]; }
+      else { const B = BX[b], L = labOf(new Set(S.parts.map((p) => p.id))); for (let i = 0; i < CW * CH; i++) if (B[i] && L(i) === id) a[i] = B[i]; }
       return (cache[k] = a);
     }
     function autoPivot(id) { // pixels of this part that touch another part = the joint; body = bottom centre
@@ -3109,14 +3130,14 @@ async function pixelEditor(it, r, opt = {}) {
       }
       return o;
     }
-    function partBox(id) { // [x0, y0, x1, y1] of the part's pixels (picture coords) or null
-      const k = 'b' + id; if (k in cache) return cache[k];
-      const a = partImg(id); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    function partBox(id, f = 0) { // [x0, y0, x1, y1] of the part's pixels (picture coords) or null
+      const k = 'b' + id + '_' + bf(f); if (k in cache) return cache[k];
+      const a = partImg(id, f); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (let i = 0; i < CW * CH; i++) if (a[i]) { const x = i % CW, y = (i / CW) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       return (cache[k] = x0 === Infinity ? null : [x0, y0, x1, y1]);
     }
-    function rbox(id, deg) { // set 378: where the part can land after turning deg° round its pivot (picture coords, before the move; 1 px spare)
-      const b = partBox(id); if (!b) return null; if (!deg) return b;
+    function rbox(id, deg, f = 0) { // set 378: where the part can land after turning deg° round its pivot (picture coords, before the move; 1 px spare)
+      const b = partBox(id, f); if (!b) return null; if (!deg) return b;
       const [px, py] = pivotOf(part(id)), cx = px + 0.5, cy = py + 0.5, t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (const [u, v] of [[b[0], b[1]], [b[2] + 1, b[1]], [b[0], b[3] + 1], [b[2] + 1, b[3] + 1]]) {
@@ -3125,11 +3146,11 @@ async function pixelEditor(it, r, opt = {}) {
       }
       return [Math.floor(x0 - 0.5) - 1, Math.floor(y0 - 0.5) - 1, Math.ceil(x1 - 0.5) + 1, Math.ceil(y1 - 0.5) + 1];
     }
-    function rotated(id, deg) { // set 378: flat [x, y, colour, …] in picture coords, NOT cut at the picture edge (a turned tail may stick out)
-      const k = 'r' + id + '_' + deg; if (cache[k]) return cache[k];
-      const src = partImg(id), o = [];
+    function rotated(id, deg, f = 0) { // set 378: flat [x, y, colour, …] in picture coords, NOT cut at the picture edge (a turned tail may stick out)
+      const k = 'r' + id + '_' + deg + '_' + bf(f); if (cache[k]) return cache[k];
+      const src = partImg(id, f), o = [];
       if (!deg) { for (let i = 0; i < CW * CH; i++) if (src[i]) o.push(i % CW, (i / CW) | 0, src[i]); return (cache[k] = o); }
-      const b = rbox(id, deg); if (!b) return (cache[k] = o);
+      const b = rbox(id, deg, f); if (!b) return (cache[k] = o);
       const big = scale2x(scale2x(scale2x(src, CW, CH), CW * 2, CH * 2), CW * 4, CH * 4), BW = CW * 8, BH = CH * 8;
       const [px, py] = pivotOf(part(id));
       const cx = (px + 0.5) * 8, cy = (py + 0.5) * 8, t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
@@ -3144,8 +3165,8 @@ async function pixelEditor(it, r, opt = {}) {
     function need() {
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       const add = (a, b, c, d) => { if (a < x0) x0 = a; if (b < y0) y0 = b; if (c > x1) x1 = c; if (d > y1) y1 = d; };
-      for (let i = 0; i < CW * CH; i++) if (PX[i]) { const x = i % CW, y = (i / CW) | 0; add(x, y, x, y); }
-      for (let f = 1; f < S.N; f++) for (const p of S.parts) { const [dx, dy, a] = poseOf(p.id, f), b = rbox(p.id, a); if (b) add(b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy); }
+      for (const B of [PX, ...(BX ? BX.slice(1) : [])]) for (let i = 0; i < CW * CH; i++) if (B[i]) { const x = i % CW, y = (i / CW) | 0; add(x, y, x, y); } // set 380: every sheet frame
+      for (let f = 1; f < S.N; f++) for (const p of S.parts) { const [dx, dy, a] = poseOf(p.id, f), b = rbox(p.id, a, f); if (b) add(b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy); }
       for (let f = 0; f < S.N; f++) for (const [x, y, c] of patchPts(f)) if (c) add(x, y, x, y);
       if (x0 === Infinity) return [0, 0, 0, 0];
       return [Math.max(0, ROOM - x0), Math.max(0, ROOM - y0), Math.max(0, x1 - (CW - 1) + ROOM), Math.max(0, y1 - (CH - 1) + ROOM)];
@@ -3207,7 +3228,7 @@ async function pixelEditor(it, r, opt = {}) {
         let [dx, dy, a] = (S.table[p.id] && S.table[p.id][f]) || [0, 0, 0];
         if (MX) { dx = -dx; a = -a; } // set 364: the table holds what the screen shows
         mvs[p.id] = [dx, dy, a];
-        const src = rotated(p.id, a);
+        const src = rotated(p.id, a, f);
         for (let k = 0; k < src.length; k += 3) {
           const X = src[k] + dx, Y = src[k + 1] + dy; if (!inE(X, Y)) continue; // set 378: past the picture edge = in the margin (grow() made it big enough)
           const j = eI(X, Y); img[j] = src[k + 2]; own[j] = p.id;
@@ -3220,9 +3241,10 @@ async function pixelEditor(it, r, opt = {}) {
       // (outside the old picture) = stays empty. No direction (next to a turn's pivot) = the old fill below: most common of 4 neighbours.
       const old = [], put = [];
       const at = (X, Y) => (inE(X, Y) ? eI(X, Y) : -1); // set 378: area index (the hole itself is always inside the picture)
+      const B = base(f), LB = bf(f) ? labOf(new Set(S.parts.map((p) => p.id))) : (i) => S.labels[i]; // set 380: a sheet frame's holes = ITS own pixels
       for (let i = 0; i < CW * CH; i++) {
-        if (!PX[i] || img[pE(i)]) continue;
-        const L = S.labels[i], m = mvs[L]; if (!m) continue;
+        if (!B[i] || img[pE(i)]) continue;
+        const L = LB(i), m = mvs[L]; if (!m) continue;
         const x = i % CW, y = (i / CW) | 0;
         let vx = m[0], vy = m[1];
         if (m[2]) { const [px, py] = pivotOf(part(L)), t = m[2] * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), ux = x - px, uy = y - py; vx += c * ux - s * uy - ux; vy += s * ux + c * uy - uy; }
@@ -3235,10 +3257,10 @@ async function pixelEditor(it, r, opt = {}) {
             else if (own[j] !== L) for (let q = 1; q <= reach; q++) { const j2 = at(x - Math.round(q * sx), y - Math.round(q * sy)); if (j2 < 0) break; if (img[j2]) { if (own[j2] === L) put.push([i, img[j2]]); break; } }
             break;
           }
-          if (!pIn(X, Y) || !PX[Y * CW + X]) break; // outside the old picture: nothing behind
+          if (!pIn(X, Y) || !B[Y * CW + X]) break; // outside the old picture: nothing behind
         }
       }
-      for (const [i, c] of put) { const j = pE(i); img[j] = c; own[j] = S.labels[i]; filled.push(j); }
+      for (const [i, c] of put) { const j = pE(i); img[j] = c; own[j] = LB(i); filled.push(j); }
       const op = (x, y) => inE(x, y) && img[eI(x, y)] !== 0;
       const near = (x, y, ddx, ddy) => op(x + ddx, y + ddy) || op(x + 2 * ddx, y + 2 * ddy);
       let todo = [];
@@ -3253,7 +3275,7 @@ async function pixelEditor(it, r, opt = {}) {
           for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (op(nx, ny)) { const c = img[eI(nx, ny)]; cnt.set(c, (cnt.get(c) || 0) + 1); }
           if (cnt.size) { let best = 0, bc = 0; cnt.forEach((n, c) => { if (n > best) { best = n; bc = c; } }); put.push([i, bc]); } else left.push(i);
         }
-        for (const [i, c] of put) { const j = pE(i); img[j] = c; own[j] = S.labels[i]; filled.push(j); }
+        for (const [i, c] of put) { const j = pE(i); img[j] = c; own[j] = LB(i); filled.push(j); }
         todo = left;
       }
       return { img, own, filled };
@@ -3536,7 +3558,7 @@ async function pixelEditor(it, r, opt = {}) {
         const sp = fr ? r.meta && Array.isArray(r.meta.pad) && r.meta.pad.length === 4 ? r.meta.pad : null : [0, 0, 0, 0];
         const meta = { cols: S.N, rows: 1, fw, fh, n: S.N, ms: S.ms }; if (sp) meta.pad = [l + sp[0], t + sp[1], rr + sp[2], b + sp[3]]; if (S.pp) meta.pingpong = true;
         const holes = frames.reduce((a, F) => a + F.filled.length, 0), f = r.form || 1;
-        const note = `ตัดชิ้น · ขยับ จาก${fr ? `เฟรม ${fi + 1} ของชุด` : 'ภาพนิ่ง'} ${fmtDate(r.t)} · ${S.parts.length} ชิ้น · ${S.N} เฟรม · ${S.ms} ms${S.pp ? ' · ไป-กลับ' : ''}${S.fill ? ` · เติมรู ${holes} จุด` : ''}${pfN() ? ` · วาดแยกเฟรม ${pfN()} จุด` : ''}`;
+        const note = `ตัดชิ้น · ขยับ จาก${fr ? BX ? `ทั้งชุด ${PIC.sheetN} เฟรม` : `เฟรม ${fi + 1} ของชุด` : 'ภาพนิ่ง'} ${fmtDate(r.t)} · ${S.parts.length} ชิ้น · ${S.N} เฟรม · ${S.ms} ms${S.pp ? ' · ไป-กลับ' : ''}${S.fill ? ` · เติมรู ${holes} จุด` : ''}${pfN() ? ` · วาดแยกเฟรม ${pfN()} จุด` : ''}`;
         const nr = await saveSheet(it, f, out, meta, `cut_${S.N}_from_${PIC.name}.png`, note, MX, false);
         toast(`บันทึกเป็น ${S.N} เฟรมแล้ว (ยังไม่ติดดาว)`);
         close(); if (dlg.open) return; // the owner kept the editor open (unsaved drawing) — the round is saved anyway
@@ -3548,8 +3570,10 @@ async function pixelEditor(it, r, opt = {}) {
       stop(); PIC = pic; MX = !!pic.mx; CW = imgData.width; CH = imgData.height; KEY = pic.key; OX = 0; OY = 0; EW = CW; EH = CH; anchor = null; tmp.width = CW; tmp.height = CH; // set 378: the area starts as the picture, rebuild() grows it
       const d = imgData.data; PX = new Uint32Array(CW * CH);
       for (let i = 0; i < CW * CH; i++) { const o = i * 4; if (d[o + 3]) PX[i] = ((d[o] << 24) | (d[o + 1] << 16) | (d[o + 2] << 8) | d[o + 3]) >>> 0; }
+      // set 380: ทั้งแผ่น = pic.sheet holds frames 2…N of the sheet as on screen (same size as frame 1; another size = left out)
+      BX = Array.isArray(pic.sheet) && pic.sheet.length > 1 ? [null, ...pic.sheet.slice(1).map((sd) => { if (!sd || sd.width !== CW || sd.height !== CH) return new Uint32Array(CW * CH); const a = new Uint32Array(CW * CH), q = sd.data; for (let i = 0; i < CW * CH; i++) a[i] = q[i * 4 + 3] ? pack(q, i * 4) : 0; return a; })] : null;
       S = load();
-      if (!S) { D = allBody(pic.side); S = fresh(); }
+      if (!S) { D = allBody(pic.side); S = fresh(); if (BX) { if (Number.isInteger(pic.ms) && pic.ms > 0) S.ms = pic.ms; S.pp = !!pic.pp; } } // set 380: a whole sheet starts with its own speed + ไป-กลับ
       if (S.side == null) S.side = pic.side;
       if (!S.patch || typeof S.patch !== 'object') S.patch = {};
       for (const k of ['pown', 'ppose']) if (!S[k] || typeof S[k] !== 'object') S[k] = {}; // set 376 A1 (older saves have none: their per-frame pixels stay on the screen)
