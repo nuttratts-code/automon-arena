@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 380 (cont., 17 Dec) · merge claude/cut-sheet-380 → main (review · setup · gate · CI) · files/areas: tools/asset-hub, main merge · no values
 - 🔒 set 381 · steel form-3 idles HL-4→HL-8 via PixelLab API, one at a time (owner B3 C1 D1: frames 1,2,6,7,8 = ★ still where the brief says "frame 345") · files/areas: claude/preview-set258 (untracked), later art/hub HL-4..8 f3 rounds · no branch
 - **Set 380 (17 Dec, PC · OPEN WIP · claude/cut-sheet-380 16391706 · values same · no publish):** hub ตัดชิ้น takes the whole frames sheet (switch ทั้งแผ่น above the cut button, 8 frames; owner A1 B1 C2 D1 E1). Hub suites 20/20 groups ✓ (e2e_cutsheet 20/20), test copy deleted. **Next:** claude/plan-set380.md step 4 = code-review low → setup → gate → merge → CI → owner tries it on the hub.
 - **Set 378 (17 Dec, PC · COMPLETE · claude/cut-grow-378 → main d54ab022 · GATE: PASS (348/348 · ui_smoke 343/343 ×2) · CI ✓ · hub suites 18/18 + check_unit 45/45 · ripple ✓ · review ✓ (low, 0) · secret grep ✓ · UI: design ✓ shots ✓ critique ✓ (self) · no publish · values same):** hub cut area grows past the picture edge (E1 F1 G1). Home folder ff, owner hub.json/INDEX.csv kept. Plan → archive/plan-set378.md.
