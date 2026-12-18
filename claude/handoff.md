@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 385 · hub rig save + part export + Godot live-hop sample HL-1 (plan-set385 steps 1–7) · files/areas: tools/asset-hub (app.js cut tool, server), art/hub/hub.json rig field, automon-scratch/hop385 · branch claude/hub-hop-385
 - 🔒 set 383 · HL-5 ember flicker on shell spike tips, form 1 + form 3 ★ frames (sample first; owner A1 B2 C1 D1) · files/areas: scratchpad sample, later art/hub HL-5 frames rounds · no branch
 - 🔒 set 382 · freeze the tail to frame 1 in steel idle sheets HL-2 f1+f3 ★, HL-3 f3 (newest), HL-4 f1 ★ (owner A1 B1 C1 D1: tail moves with the body bob, new unstarred hub rounds) · files/areas: art/hub HL-2/3/4 frames rounds · no branch (set 381 lock removed: owner D1 says that chat ended)
 - **Set 385 (18 Dec, PC · OPEN · decided, nothing built · no branch yet · values same):** procedural hop = hub paints parts only, Godot moves them live (owner X1 Y1 Z1 D1 W1). **Next:** claude/plan-set385.md step 1 (branch claude/hub-hop-385, open questions) → 2 hub rig save.
