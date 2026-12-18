@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 387 · Karpathy coding guidelines → our code-scope rules (owner A1 B1 C1) · files/areas: claude/workflow/gdscript.md §10, .claude/skills/merge-code · docs only
 - 🔒 set 383 · HL-5 ember flicker on shell spike tips, form 1 + form 3 ★ frames (sample first; owner A1 B2 C1 D1) · files/areas: scratchpad sample, later art/hub HL-5 frames rounds · no branch
 - 🔒 set 382 · freeze the tail to frame 1 in steel idle sheets HL-2 f1+f3 ★, HL-3 f3 (newest), HL-4 f1 ★ (owner A1 B1 C1 D1: tail moves with the body bob, new unstarred hub rounds) · files/areas: art/hub HL-2/3/4 frames rounds · no branch (set 381 lock removed: owner D1 says that chat ended)
 - **Set 386 (18 Dec, PC · COMPLETE WITH NOTES · sample only, no branch · values same):** Godot sample automon-scratch/hop386 (@tool, live in editor) = HL-1 f1 hop from owner rig-HL-1-f1.json, presets A/B/C × whole body / per part → **owner picks A whole body** (3 px · 600 ms, no squash). Notes: shadow oval drawn though hub oval is off; feet = lowest row (hub f1 feet are for the old 72×62 picture). **Next:** owner orders anew.
