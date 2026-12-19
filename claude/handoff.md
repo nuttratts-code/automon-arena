@@ -1,10 +1,9 @@
-# Automon Arena handoff (English · updated 19 Dec 2026 set 391 · instructions V6.9)
+# Automon Arena handoff (English · updated 19 Dec 2026 set 392 · instructions V6.9)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 392 · idle FX pass on hub (WY / SF) · files/areas: claude/preview-set392 (untracked), later art/hub + art/library · no branch
+- **Set 392 (19 Dec, PC · DONE · hub art only, no branch · values same):** WY idle FX (rev 4501, HUB CHECK PASS, audit 8/8, 0 new cols): WY-7 Ducool f1 *raf51970d + f3 *r807818f0 (150ms, traveling scarf wave, locked tips); WY-8 Windragon f3 *r2fd73254→*r4d17a839 (150ms, both whiskers wave; wind ribbons dropped by owner). **Next:** WY-1..5/WY-8 f1, SF-3..7 f1, or PT-1..3 on hub.
 - **Set 391 (19 Dec, PC · DONE · hub art only, no branch · values same):** WY idle FX (rev 4434, HUB CHECK PASS, audit 8/8, 0 new cols): WY-6 Windtoise f1 *r20400482 (150ms, CW 22.5°/f rigid 50px pinwheel) + f3 *r0a84cc59→*r81b47fac (100ms, 3-blade 120° rotor); WY-4 f3 flap sample in scratch (unuploaded). **Next:** WY-1..5/7/8 or SF-3..7 f1 on hub.
-- **Set 390 (19 Dec, PC · DONE · hub art only, no branch · values same):** SF idle FX (rev 4369, HUB CHECK PASS, audit 8/8, 0 new cols): SF-6 f3 *r83e7e370 (spike sparks); SF-7 f3 *r5a0d409e→*r17321e24 (random tentacle arcs); SF-8 f1 *r8657fbdd→*rbb4a9a5f (fists) + f3 *r364fabae→*ra94a6da7 (drums+hand). **Next:** SF-3..7 f1 or WY-1..4 f1+f3 on hub.
 - **Set 368/368b/368c (16 Dec, PC · OPEN · docs + .claude only · values same):** CCGS review → claude/review-2026-12-16-ccgs.md (368b docs picks, 368c hooks: read guard · toast · deny/ask list, main a6d9deae · COMPLETE WITH NOTES: toast on screen + rm -rf ask not seen live). **2d PARKED** (owner: hub first) — vertical slice via rule-change. Full line: archive (bottom).
 - **Set 361b (16 Dec, PC · OPEN · no branch · values same):** HL-1 head freeze not OK. **Next:** HL-1 NEW form-3 idle (gentle rise/fall, tail wags, no breathing) → Thai idle3 brief → owner ticks → run → GIF → hub. Full line: archive (bottom).
 - **Set 353 (14 Dec, PC · OPEN · WIP claude/b3-ids c08649e2 · GATE: PASS):** B3 names not ids in 8 messages. **Next 353e:** cause of the full Godot run stalling after bot.jsonl → merge-code step 5. Full line: archive (bottom).
