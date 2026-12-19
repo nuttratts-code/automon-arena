@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 392 · idle FX pass on hub (WY / SF) · files/areas: claude/preview-set392 (untracked), later art/hub + art/library · no branch
 - **Set 391 (19 Dec, PC · DONE · hub art only, no branch · values same):** WY idle FX (rev 4434, HUB CHECK PASS, audit 8/8, 0 new cols): WY-6 Windtoise f1 *r20400482 (150ms, CW 22.5°/f rigid 50px pinwheel) + f3 *r0a84cc59→*r81b47fac (100ms, 3-blade 120° rotor); WY-4 f3 flap sample in scratch (unuploaded). **Next:** WY-1..5/7/8 or SF-3..7 f1 on hub.
 - **Set 390 (19 Dec, PC · DONE · hub art only, no branch · values same):** SF idle FX (rev 4369, HUB CHECK PASS, audit 8/8, 0 new cols): SF-6 f3 *r83e7e370 (spike sparks); SF-7 f3 *r5a0d409e→*r17321e24 (random tentacle arcs); SF-8 f1 *r8657fbdd→*rbb4a9a5f (fists) + f3 *r364fabae→*ra94a6da7 (drums+hand). **Next:** SF-3..7 f1 or WY-1..4 f1+f3 on hub.
 - **Set 368/368b/368c (16 Dec, PC · OPEN · docs + .claude only · values same):** CCGS review → claude/review-2026-12-16-ccgs.md (368b docs picks, 368c hooks: read guard · toast · deny/ask list, main a6d9deae · COMPLETE WITH NOTES: toast on screen + rm -rf ask not seen live). **2d PARKED** (owner: hub first) — vertical slice via rule-change. Full line: archive (bottom).
