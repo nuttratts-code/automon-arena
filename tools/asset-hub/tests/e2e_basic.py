@@ -23,7 +23,7 @@ with sync_playwright() as p:
     def drag(a, bb, steps=8):
         pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(*bb, steps=steps); pg.mouse.up()
     pg.goto("http://127.0.0.1:5188/"); pg.evaluate("localStorage.setItem('hubShowOld','1')"); pg.reload(); pg.wait_for_timeout(1000)  # set 262: lock / move / feet live behind the switch now
-    pg.locator("#tabs button", has_text="จัดทีม").click(); pg.wait_for_timeout(1500)
+    pg.locator("#tabs button", has_text="ปรับขนาด").click(); pg.wait_for_timeout(1500)
     ids0 = hub()["settings"]["team"]["ids"]
     SID = ids0[1]; print("slot 2 =", SID, ids0)
     # the owner may have unlocked this creature in the live data (set 262: PL-1 free) -> start the test from the locked default

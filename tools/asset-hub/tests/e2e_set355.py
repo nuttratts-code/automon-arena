@@ -39,7 +39,7 @@ with sync_playwright() as p:
     check("export: no per-frame shadows while frames hidden", not any("frames" in u for u in list(ex["units"].values()) + list(ex["units_f3"].values())))
     # team tab picker (reload first: the export above may bump hub.rev on the server, a stale page save would be refused)
     pg.reload(); pg.wait_for_timeout(1200)
-    pg.locator("#tabs button", has_text="จัดทีม").click(); pg.wait_for_timeout(2500)
+    pg.evaluate("ui.sizeView = 'field'"); pg.locator("#tabs button", has_text="ปรับขนาด").click(); pg.wait_for_timeout(2500)
     check("no play/pause button while frames hidden", pg.locator(".teamplay").count() == 0)
     check("no select menu in the panel", pg.locator(".insp select").count() == 0)
     check("6 tribe rows", pg.locator(".tpick-row").count() == 6, pg.locator(".tpick-row").count())
@@ -80,7 +80,7 @@ with sync_playwright() as p:
     sw.click(); pg.wait_for_timeout(1200)
     check("switch off again", pg.evaluate("hub.settings.showFrames") is None and "เฟรม" not in pg.locator(".pipe button b").all_text_contents())
     for w in (1100, 390):
-        pg.set_viewport_size({"width": w, "height": 900}); pg.locator("#tabs button", has_text="จัดทีม").click(); pg.wait_for_timeout(1500)
+        pg.set_viewport_size({"width": w, "height": 900}); pg.evaluate("ui.sizeView = 'field'"); pg.locator("#tabs button", has_text="ปรับขนาด").click(); pg.wait_for_timeout(1500)
         pg.screenshot(path=f"{OUT}/s355_team_{w}.png", full_page=True)
         sx = pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         check(f"{w}: no sideways scroll", sx)

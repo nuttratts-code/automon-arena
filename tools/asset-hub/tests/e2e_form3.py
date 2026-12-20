@@ -38,7 +38,7 @@ with sync_playwright() as p:
     check("form-1 shadow unchanged", s1 == json.dumps(json.loads(f1)["s"], separators=(",", ":"), ensure_ascii=False) or json.loads(s1) == json.loads(f1)["s"])
     pg.screenshot(path=f"{OUT}/form3_shadow.png")
     # team tab: per-slot ร่าง switch, size per form, swap carries the form, undo
-    r = pg.evaluate("(async()=>{const t=teamCfg(); t.ids[1]='%s'; t.forms=[1,1,1,1,1,1]; ui.tab='team'; ui.teamSel=1; render(); %s const fb=[...document.querySelectorAll('.teamform button')]; fb[1].click(); %s [...document.querySelectorAll('.snaps button')].find(b=>b.textContent==='2.5×').click(); %s const it=hub.items['%s']; return {forms: t.forms.slice(), k3: it.scale3 && it.scale3.k, tag: [...document.querySelectorAll('.fslot')].some(b=>b.textContent.includes('ร่าง 3'))}})()" % (ID, W % 1500, W % 1500, W % 400, ID))
+    r = pg.evaluate("(async()=>{const t=teamCfg(); t.ids[1]='%s'; t.forms=[1,1,1,1,1,1]; ui.tab='team'; ui.sizeView='field'; ui.teamSel=1; render(); %s const fb=[...document.querySelectorAll('.teamform button')]; fb[1].click(); %s [...document.querySelectorAll('.snaps button')].find(b=>b.textContent==='2.5×').click(); %s const it=hub.items['%s']; return {forms: t.forms.slice(), k3: it.scale3 && it.scale3.k, tag: [...document.querySelectorAll('.fslot')].some(b=>b.textContent.includes('ร่าง 3'))}})()" % (ID, W % 1500, W % 1500, W % 400, ID))
     check("team slot switched to form 3", r["forms"][1] == 3, r)
     check("form-3 size saved in scale3", r["k3"] == 2.5, r)
     check("slot button shows the ร่าง 3 tag", r["tag"])
