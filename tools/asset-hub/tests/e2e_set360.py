@@ -1,13 +1,15 @@
 """Set 360 (owner A1 B1 C1 D1 G1): pixel editor "ดึงสี" — select spots (เลือกตามสี / เลือกทีละเม็ด / กรอบ / วาดล้อม),
 then the selected pixels take their colours from the ★ still or another frame of the sheet (per colour: most common source colour at the same spots).
 Run on the TEST copy only (README "Testing on a test copy"): python tests/e2e_set360.py <outdir>  (server on 127.0.0.1:5188)
-Needs WN-1 with a frames round of 8 frames that has meta.pad (clone round) and a ★ still."""
+Makes its own creature T-1 (fixture_frames.py, set 394: 8 frames with meta.pad + a ★ still) - no owner picture is read or changed."""
 import io, sys, urllib.request, urllib.parse
 from collections import Counter
 from playwright.sync_api import sync_playwright
 from PIL import Image
+import fixture_frames
 OUT = sys.argv[1]
 BASE = "http://127.0.0.1:5188"
+fixture_frames.make(BASE)
 res = []
 def check(n, ok, info=""):
     res.append(bool(ok)); print(("PASS " if ok else "FAIL ") + n + (f"  [{info}]" if info != "" else ""))
@@ -35,12 +37,12 @@ with sync_playwright() as p:
     pg.on("dialog", lambda d: d.accept())
     hub = lambda: pg.evaluate("fetch('/api/hub').then(r=>r.json())")
     pg.goto(BASE + "/"); pg.wait_for_timeout(1000)
-    r0 = [r for r in hub()["items"]["WN-1"]["rounds"] if r["slot"] == "frames" and r.get("meta", {}).get("n") == 8 and r["meta"].get("pad")][-1]
+    r0 = [r for r in hub()["items"]["T-1"]["rounds"] if r["slot"] == "frames" and r.get("meta", {}).get("n") == 8 and r["meta"].get("pad")][-1]
     m = r0["meta"]; fw, fh = m["fw"], m["fh"]
     sheet = png(r0["file"]); F = [list(sheet.crop((i * fw, 0, (i + 1) * fw, fh)).get_flattened_data()) for i in range(8)]
     def open_ed(rid, k):
-        pg.evaluate(f"(()=>{{const it=hub.items['WN-1']; pixelEditor(it, it.rounds.find(r=>r.id==='{rid}'), {{frame:{k}}})}})()"); pg.wait_for_timeout(1500)
-    pg.evaluate("hub.settings.showFrames=true; ui.tab='chars'; ui.step='frames'; openItem('WN-1'); render()"); pg.wait_for_timeout(800)
+        pg.evaluate(f"(()=>{{const it=hub.items['T-1']; pixelEditor(it, it.rounds.find(r=>r.id==='{rid}'), {{frame:{k}}})}})()"); pg.wait_for_timeout(1500)
+    pg.evaluate("hub.settings.showFrames=true; ui.tab='chars'; ui.step='frames'; openItem('T-1'); render()"); pg.wait_for_timeout(800)
     open_ed(r0["id"], 1)
     info = pg.evaluate("(()=>{const c=document.querySelector('.pxed-cv');const z=parseInt(document.querySelector('.pxed b').textContent.slice(1));return {cw:c.width,ch:c.height,z,mir:c.classList.contains('flipx')}})()")
     z = info["z"]; W = info["cw"] // z; H = info["ch"] // z; MIR = info["mir"]
@@ -97,7 +99,7 @@ with sync_playwright() as p:
     check("selection kept after the pull + undo", box.is_visible())
     box.locator("button", has_text="ดึงสีทุกเฟรม").click(); pg.wait_for_timeout(500)
     pg.locator(f"{EDITOR} button", has_text="บันทึกและใช้เลย").click(); pg.wait_for_timeout(2000)
-    r1 = [r for r in hub()["items"]["WN-1"]["rounds"] if r["slot"] == "frames"][-1]
+    r1 = [r for r in hub()["items"]["T-1"]["rounds"] if r["slot"] == "frames"][-1]
     check("save adds a new frames round, meta kept", r1["id"] != r0["id"] and r1["meta"].get("pad") == m["pad"] and r1["meta"].get("n") == 8)
     s1 = png(r1["file"]); maskA = [1 if q[3] and q[:3] == A else 0 for q in f1]; bad = []
     for i in range(8):
