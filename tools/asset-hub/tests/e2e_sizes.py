@@ -91,6 +91,8 @@ with sync_playwright() as p:
         pg.set_viewport_size({"width": w, "height": 900}); pg.wait_for_timeout(500); ok = ok and pg.evaluate(lab) and pg.evaluate("document.documentElement.scrollWidth<=innerWidth"); pg.screenshot(path=f"{OUT}/moved_{w}.png")
     check("row names fit, page has no sideways scroll at 1600 / 1100 / 390", ok); pg.set_viewport_size({"width": 1600, "height": 950}); pg.locator("button", has_text="ภาพเล็ก").click(); pg.wait_for_timeout(2500)
     o = rows(); pg.locator(f"[data-row='{o[0]}'] .szmv >> nth=1").click(); pg.wait_for_timeout(600); check("small view: ▼ swaps with the row right under it", rows() == [o[2], o[1], o[0]] + o[3:], rows()); pg.screenshot(path=f"{OUT}/moved_small.png")
+    pg.evaluate("(()=>{const k=document.querySelector('.szname b').textContent;for(const q of ['scale','scale3'])hub.items[k][q].k=8;render()})()"); pg.wait_for_timeout(2500); nm = pg.locator(".szname").first; nm.focus(); pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(700)
+    hs = "[...document.querySelectorAll('.szcv')].map(c=>c.height)"; h1 = pg.evaluate(hs); pg.evaluate("render()"); pg.wait_for_timeout(2500); check("small view: row heights after a move = a fresh page", pg.evaluate(hs) == h1, (h1, pg.evaluate(hs)))
     pg.locator("button", has_text="ภาพใหญ่").click(); pg.wait_for_timeout(2500)
     pg.once("dialog", lambda d: d.dismiss()); pg.locator("button", has_text="คืนลำดับเดิม").click(); pg.wait_for_timeout(300); check("reset asks first", rows() != HOME)
     pg.once("dialog", lambda d: d.accept()); pg.locator("button", has_text="คืนลำดับเดิม").click(); pg.wait_for_timeout(1200)

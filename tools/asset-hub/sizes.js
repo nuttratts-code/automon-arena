@@ -187,7 +187,7 @@ function renderSizes(m) {
     const moved = was !== strips.map((st) => st.id).join();
     if (moved) wall.replaceChildren(...strips.map((st) => st.el));
     strips.forEach((st, n) => { st.upB.disabled = !strips[n - rowStep()]; st.dnB.disabled = !strips[n + rowStep()]; });
-    strips.forEach((st, n) => { if (st.fresh || (moved && !big && st.up)) { for (const o of big ? [st] : strips.slice(n & ~1, (n & ~1) + 2)) if (!o.fresh && o.up) o.up = 0; } });
+    strips.forEach((st, n) => { if (st.fresh || (moved && !big && st.up)) { for (const o of big ? [st] : strips.slice(n & ~1, (n & ~1) + 2)) o.up = 0; } }); // measured again below / in load(), so a pair can also get shorter
     for (const st of strips) { if (st.fresh) load(st); else if (st.sprs.length) { if (!st.up) layout(st); st.its.forEach((_, i) => syncCell(st, i)); drawStrip(st); } }
     syncUndo();
   }
