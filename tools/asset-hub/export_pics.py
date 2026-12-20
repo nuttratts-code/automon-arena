@@ -42,7 +42,10 @@ def used_frames(it, form=1):
     rs = [r for r in it.get("rounds", []) if r.get("slot") == "frames" and not r.get("archived") and (r.get("form") or 1) == form and (r.get("move") or "idle") == "idle"]
     rs.sort(key=lambda r: str(r.get("t") or ""))
     st = [r for r in rs if r.get("star")]
-    return st[-1] if st else (rs[-1] if rs else None)
+    if st:
+        return st[-1]
+    sh = (it.get("shadow3" if form == 3 else "shadow") or {}).get("round")  # none starred: the sheet the shadow was set on, then the newest (= shadowSource)
+    return next((r for r in rs if r.get("id") == sh), rs[-1] if rs else None)
 
 
 def _write(dst, im):

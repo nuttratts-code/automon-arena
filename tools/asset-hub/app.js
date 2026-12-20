@@ -163,11 +163,11 @@ function saveState(t, cls) { const s = $('saveState'); if (s) { s.textContent = 
 async function save() {
   // keep the same hub object (open editors hold references into it); only take the new rev
   clearTimeout(saveT); saveT = 0; saveState('กำลังบันทึก…');
-  try { const j = await api('/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(hub) }); hub.rev = j.rev; saveState('บันทึกแล้ว ' + new Date().toTimeString().slice(0, 5), 'ok'); }
-  catch (e) { toast(e.message); saveState('บันทึกไม่สำเร็จ', 'bad'); }
+  try { const j = await api('/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(hub) }); hub.rev = j.rev; saveState('บันทึกแล้ว ' + new Date().toTimeString().slice(0, 5), 'ok'); return true; }
+  catch (e) { toast(e.message); saveState('บันทึกไม่สำเร็จ', 'bad'); return false; }
 }
 let saveT = 0;
-async function flushSave() { if (!saveT) return; clearTimeout(saveT); saveT = 0; await save(); } // a waiting autosave goes out before the page takes the server's copy
+async function flushSave() { if (!saveT) return true; clearTimeout(saveT); saveT = 0; return save(); } // a waiting autosave goes out before the page takes the server's copy
 // set 348 F1: take the server's whole hub IN PLACE — open editors keep their item / round objects, every other server change (e.g. a Claude frames round) is kept
 function syncObj(old, nu) { for (const k of Object.keys(old)) if (!(k in nu)) delete old[k]; return Object.assign(old, nu); }
 function adoptHub(fresh) {
@@ -4203,7 +4203,7 @@ applyGrey();
 document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => { ui.tab = b.dataset.tab; if (ITEM_TABS.includes(ui.tab)) { const it = hub.items[ui.item]; if (it && tabOf(it) !== ui.tab) ui.item = null; } render(); }));
 $('search').addEventListener('input', (e) => { ui.railQ = e.target.value; renderRail(); });
 $('boardBtn').addEventListener('click', () => { ui.item = null; render(); });
-$('exportBtn').addEventListener('click', async () => { try { const r = await api('/api/export', { method: 'POST' }); if (r.library) { hub = await api('/api/hub'); render(); } toast(`เขียน ${r.file} แล้ว (เงา ${r.units} ตัว · ชื่อ ${r.names} ตัว)${r.library ? ` · เก็บเข้าคลังถาวร ${r.library} ไฟล์` : ''}${r.sample ? ' · ส่งภาพ ขนาด เงา ทั้ง 2 ร่างเข้าตัวอย่าง Godot แล้ว' : ''}`); if (r.sampleErr) toast('ส่งเข้าตัวอย่าง Godot ไม่สำเร็จ: ' + r.sampleErr); } catch (e) { toast(e.message); } });
+$('exportBtn').addEventListener('click', async () => { try { if (!(await flushSave())) return; const r = await api('/api/export', { method: 'POST' }); if (r.library) { await hubRefresh(); render(); } toast(`เขียน ${r.file} แล้ว (เงา ${r.units} ตัว · ชื่อ ${r.names} ตัว)${r.library ? ` · เก็บเข้าคลังถาวร ${r.library} ไฟล์` : ''}${r.sample ? ' · ส่งภาพ ขนาด เงา ทั้ง 2 ร่างเข้าตัวอย่าง Godot แล้ว' : ''}`); if (r.sampleErr) toast('ส่งเข้าตัวอย่าง Godot ไม่สำเร็จ: ' + r.sampleErr); } catch (e) { toast(e.message); } });
 $('dlg').addEventListener('click', (e) => { if (e.target === $('dlg') && !$('dlg').classList.contains('pxed-dlg')) $('dlg').close(); }); // the pixel editor closes only by its own buttons
 api('/api/game').then((j) => { gameInfo = j; if (hub) render(); }).catch(() => { gameInfo = {}; });
 api('/api/hub').then((j) => { hub = j; applyFrames(); render(); pollJob(); }).catch((e) => { $('main').append(h('p', { class: 'bad' }, 'โหลดข้อมูลไม่ได้: ' + e.message)); });

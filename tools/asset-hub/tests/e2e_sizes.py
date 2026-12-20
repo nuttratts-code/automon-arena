@@ -53,5 +53,11 @@ with sync_playwright() as p:
     ex = json.loads(urllib.request.urlopen(urllib.request.Request(BASE + "/api/export", method="POST", headers={"Origin": BASE})).read())
     u = json.load(open(os.path.join(os.environ["HUB_ROOT"], "godot/data/unit_shadows.json"), encoding="utf-8")) if os.environ.get("HUB_ROOT") else None
     check("export has a size for every creature in both forms", u is None or (len(u["scale"]) >= n and len(u["scale_f3"]) >= n and u["scale_f3"]["HL-5"]["k"] == 3.45), ex)
+    if u is not None: # review set 393: a size pressed just before the export button must be in the export (the 600 ms autosave goes out first)
+        print('library filed by the direct export:', ex.get('library')); pg.evaluate("hubRefresh()"); pg.wait_for_timeout(1000) # the direct export above may have moved the rev
+        with pg.expect_response("**/api/export", timeout=120000):
+            k1 = pg.evaluate("(()=>{const b=[...document.querySelectorAll('.szcell .szb[aria-label*=\"HL-5\"]')].filter(x=>x.ariaLabel.startsWith('เพิ่ม')).pop();b.click();document.getElementById('exportBtn').click();return hub.items['HL-5'].scale3.k})()")
+        k2 = json.load(open(os.path.join(os.environ["HUB_ROOT"], "godot/data/unit_shadows.json"), encoding="utf-8"))["scale_f3"]["HL-5"]["k"]
+        check("size pressed right before export is exported", k1 != 3.45 and k1 == k2, (k1, k2))
     check("no page errors", not errs, errs[:3]); b.close()
 print(f"SUMMARY {sum(res)} / {len(res)}"); sys.exit(0 if all(res) else 1)
