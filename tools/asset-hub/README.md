@@ -124,7 +124,7 @@ Code: `sizes.js` (loaded before app.js). Default view "ทุกตัว" = all
 - Feet, shadow, facing are read, never written: picture = `shadowSource` (the one the shadow tab works on; ★ frames older than the ★ still are skipped), maths = `drawUnitShadow`, view angle = `settings.camPitch` (the shadow tab's "มุมกล้องที่ใช้ดู"; the r38 battle camera looks down only 8.5° from 6.8 m up ≈ the 14° choice, so shadows in Godot are flatter than at 40°). A shadow saved on another picture size → button "เงาไม่ตรงภาพ" opens that shadow step; until then the page shows the feet the shadow tab would guess.
 - Strip height leaves growth room; it re-fits only when the pointer leaves the strip (buttons never move under a press).
 - Godot: "ส่งค่าเข้า Godot" writes the repo's `unit_shadows.json` AND fills the newest sample (`SAMPLE` in server.mjs = automon-scratch/s342h/g; change it when the newest sample moves; env `HUB_SAMPLE`; off for test copies): `export_pics.py` writes units / units_icon / `units_stage/<ID>.png` + `<ID>_f3.png` + `units_stage.json` (`units`, `units_f3`), then the values. Sample `stage3d.gd pic_key()`: 3 stars = form 3 (picture, size, feet, shadow). Check all 96: `tools/s393/s393_check.gd` in the sample (`S393 CHECK: 96 / 96`). Corner offsets (`cast.k`) are not drawn in Godot (none set today).
-- Test: `HUB_ROOT=<T> python tests/e2e_sizes.py <outdir>` (25 checks).
+- Test: `HUB_ROOT=<T> python tests/e2e_sizes.py <outdir>` (26 checks).
 
 ## 6-slot view ("ดูในสนาม 6 ตัว" on the size page; was the tab "จัดทีม · ขนาด", owner set 246)
 Owner picks: A scene on/off · B1 free slider + pixel snaps (1× 1.5× 2× 2.5× 3×) · C1 saved per creature + exported · D1 starts with our 6, every slot changeable.
