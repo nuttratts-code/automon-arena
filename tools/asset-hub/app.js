@@ -163,11 +163,11 @@ function saveState(t, cls) { const s = $('saveState'); if (s) { s.textContent = 
 async function save() {
   // keep the same hub object (open editors hold references into it); only take the new rev
   clearTimeout(saveT); saveT = 0; saveState('กำลังบันทึก…');
-  try { const j = await api('/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(hub) }); hub.rev = j.rev; saveState('บันทึกแล้ว ' + new Date().toTimeString().slice(0, 5), 'ok'); }
-  catch (e) { toast(e.message); saveState('บันทึกไม่สำเร็จ', 'bad'); }
+  try { const j = await api('/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(hub) }); hub.rev = j.rev; saveState('บันทึกแล้ว ' + new Date().toTimeString().slice(0, 5), 'ok'); return true; }
+  catch (e) { toast(e.message); saveState('บันทึกไม่สำเร็จ', 'bad'); return false; }
 }
 let saveT = 0;
-async function flushSave() { if (!saveT) return; clearTimeout(saveT); saveT = 0; await save(); } // a waiting autosave goes out before the page takes the server's copy
+async function flushSave() { if (!saveT) return true; clearTimeout(saveT); saveT = 0; return save(); } // a waiting autosave goes out before the page takes the server's copy
 // set 348 F1: take the server's whole hub IN PLACE — open editors keep their item / round objects, every other server change (e.g. a Claude frames round) is kept
 function syncObj(old, nu) { for (const k of Object.keys(old)) if (!(k in nu)) delete old[k]; return Object.assign(old, nu); }
 function adoptHub(fresh) {
@@ -809,7 +809,7 @@ function usedBanner(it, used, sel) {
   if (!used) { box.append(h('b', {}, 'ยังไม่มีภาพที่ใช้'), h('span', { class: 'small dim' }, 'วางภาพต้นฉบับ หรือกด "ใช้รอบนี้" ที่ภาพใดภาพหนึ่ง')); return box; }
   const th = h('span', { class: 'usedth' }); thumbInto(th, used, 30);
   box.append(th, h('div', { class: 'usedtx' }, h('b', {}, 'ทุกหน้าใช้ภาพนี้'),
-    h('div', { class: 'small dim' }, `${used.slot === 'cut' ? 'ภาพตัดพื้น' : 'ภาพต้นฉบับ'} ${fmtDate(used.t)}${used.flip ? ' · กลับข้าง' : ''} · จัดทีม เงา ไอคอน เฟรม และเกมใช้ภาพนี้และหันตามนี้`)), h('span', { class: 'sp' }));
+    h('div', { class: 'small dim' }, `${used.slot === 'cut' ? 'ภาพตัดพื้น' : 'ภาพต้นฉบับ'} ${fmtDate(used.t)}${used.flip ? ' · กลับข้าง' : ''} · ปรับขนาด เงา ไอคอน เฟรม และเกมใช้ภาพนี้และหันตามนี้`)), h('span', { class: 'sp' }));
   if (sel && sel !== used && isImage(sel.file)) box.append(h('button', { class: 'primary', onclick: () => star(it, sel) }, `ใช้${sel.slot === 'cut' ? 'ภาพตัดพื้น' : 'ภาพต้นฉบับ'}ที่กำลังดูแทน`));
   else if (sel !== used) box.append(h('button', { onclick: () => { ui.sel = used.id; render(); } }, 'ดูภาพนี้'));
   return box;
@@ -1292,7 +1292,7 @@ function renderShadow(m, it) {
   slider('ความฟุ้งเงาตามตัว', () => s.cast.blur ?? 0.3, (v) => { s.cast.blur = v; }, 0, 1, 0.01);
   slider('ทิศแดด (ใช้ร่วมทุกตัว)', () => hub.settings.sunAngle ?? SUN_DEFAULT_ANGLE, (v) => { hub.settings.sunAngle = v; }, -180, 180, 0.5, (v) => v.toFixed(0) + '°');
   const pitchSel = h('select', { onchange: (e) => { hub.settings.camPitch = Number(e.target.value); saveSoon(); draw(); } },
-    [[40, 'กล้องเกมตอนนี้ (ก้ม 40°)'], [14, 'กล้อง FF Re (ก้ม 14°)'], [8.5, 'กล้อง r36 (ก้ม 8.5°)']].map(([v, t]) => h('option', { value: v, selected: pitch() === v }, t)));
+    [[14, 'กล้องเกมตอนนี้ (ก้ม 14°)'], [40, 'กล้องเกมรุ่นเก่า (ก้ม 40°)'], [8.5, 'กล้อง r36 (ก้ม 8.5°)']].map(([v, t]) => h('option', { value: v, selected: pitch() === v }, t)));
   const feetOut = h('div', { class: 'small dim' });
   right.append(h('h3', {}, 'ค่าเงาของตัวนี้'), sl,
     h('h3', {}, 'จุดเท้า'), feetOut,
@@ -1373,7 +1373,7 @@ function renderShadow(m, it) {
   function warp(ctx, sil, cg) {
     const { tl, tr, bl, br } = cg.q, pad = sil.pad, fw = sil.fw, fh = sil.fh;
     const L = (u, t) => ({ x: (tl.x + (tr.x - tl.x) * u) * (1 - t) + (bl.x + (br.x - bl.x) * u) * t, y: (tl.y + (tr.y - tl.y) * u) * (1 - t) + (bl.y + (br.y - bl.y) * u) * t });
-    const N = 40, u0 = -pad / fw, u1 = (fw + pad) / fw;
+    const N = Object.values(s.cast.k || {}).some((v) => v[0] || v[1]) ? 40 : 1, u0 = -pad / fw, u1 = (fw + pad) / fw; // set 393: same as drawUnitShadow
     ctx.imageSmoothingEnabled = true;
     for (let i = 0; i < N; i++) {
       const y0 = (sil.height * i) / N, y1 = (sil.height * (i + 1)) / N;
@@ -3687,7 +3687,7 @@ function drawUnitShadow(g, fv, sd, C, sw, sh, T, k) {
     const sil = document.createElement('canvas'); sil.width = fw + pad * 2; sil.height = silH + pad * 2;
     const sg2 = sil.getContext('2d'); if (bl > 0) sg2.filter = `blur(${bl}px)`; sg2.drawImage(base, pad, pad);
     const L = (u, t) => ({ x: (q.tl.x + (q.tr.x - q.tl.x) * u) * (1 - t) + (q.bl.x + (q.br.x - q.bl.x) * u) * t, y: (q.tl.y + (q.tr.y - q.tl.y) * u) * (1 - t) + (q.bl.y + (q.br.y - q.bl.y) * u) * t });
-    const N = 40, u0 = -pad / fw, u1 = (fw + pad) / fw;
+    const N = Object.values(K).some((v) => v[0] || v[1]) ? 40 : 1, u0 = -pad / fw, u1 = (fw + pad) / fw; // set 393: no corner moved = one affine piece, one draw (strips overlap 1 row and showed as dark lines)
     // strips go to a full-alpha layer first, then the layer gets the strength once (strips overlap 1 row; alpha per strip made stripes)
     const lay = document.createElement('canvas'); lay.width = g.canvas.width; lay.height = g.canvas.height;
     const lg = lay.getContext('2d'); lg.imageSmoothingEnabled = true;
@@ -3761,6 +3761,7 @@ function teamRestore(s) {
 }
 function renderTeam(m) {
   clearInterval(teamAnim); teamAnim = 0;
+  if (!showOld && ui.sizeView !== 'field') return renderSizes(m); // owner set 393 A1 B2: every creature x form in tribe rows (sizes.js); the 6 slots stay behind a view button
   const t = teamCfg();
   const sizeOnly = !showOld; // owner set 262 A1: only the size is set here; position = slot centre + feet / shadow from the shadow tab
   if (ui.teamSel == null) ui.teamSel = 1;
@@ -3822,7 +3823,7 @@ function renderTeam(m) {
       const sd = shadowOf(p.it, p.s, p.r); if (!sd) continue;
       const fv = p.s.views ? p.s.views[p.s.fi] : (() => { const v = document.createElement('canvas'); v.width = p.s.c.width; v.height = p.s.c.height; const vg = v.getContext('2d'); if (p.mir) { vg.translate(v.width, 0); vg.scale(-1, 1); } vg.drawImage(p.s.c, 0, 0); return v; })();
       const feetV = [p.mir ? 1 - (sd.feet[0] * p.s.w - p.s.x0) / p.s.c.width : (sd.feet[0] * p.s.w - p.s.x0) / p.s.c.width, (sd.feet[1] * p.s.h - p.s.y0) / p.s.c.height];
-      const T = p.box[3] * TILE / SPR_H, kq = Math.sin((hub.settings.camPitch || 40) * Math.PI / 180);
+      const T = p.s.h * p.kk * TILE / SPR_H, kq = Math.sin((hub.settings.camPitch || 40) * Math.PI / 180);
       drawUnitShadow(g, fv, { ...sd, feet: feetV }, { x: p.feet[0], y: p.feet[1] }, p.box[2], p.box[3], T, kq);
       g.imageSmoothingEnabled = false;
     }
@@ -4106,7 +4107,7 @@ function renderTeam(m) {
     nameEl.classList.toggle('dup', same);
   }
   async function loadSlot(k) {
-    const it = hub.items[t.ids[k]], fo = fOf(k), fr = sizeOnly && it && framesOn() ? pick(it, 'frames', fo, 'idle') : null; // set 355 A1: frames hidden = the ★ still
+    const it = hub.items[t.ids[k]], fo = fOf(k), src = sizeOnly && it ? shadowSource(it, fo) : null, fr = src?.slot === 'frames' ? src : null; // set 355 A1: frames hidden = the ★ still · set 393: the same picture as the shadow tab (★ frames older than the ★ still are skipped)
     if (fr?.meta) { const f = await teamFrames(fr); if (f) { sprs[k] = f; return; } }
     const r = it ? usedPic(it, fo) : null; sprs[k] = r && isImage(r.file) ? await teamSprite(r).catch(() => null) : null;
   }
@@ -4119,7 +4120,7 @@ function renderTeam(m) {
     for (const s of new Set(sprs)) { if (!s?.cells) continue; const i = seqAt(s.seq, s.ms, now); if (i !== s.fi) { s.fi = i; s.c = s.cells[i]; ch = true; } }
     if (ch) draw();
   }
-  m.append(h('div', { class: 'row' }, h('h2', {}, 'จัดทีม · ปรับขนาด'), h('span', { class: 'sp' }),
+  m.append(h('div', { class: 'row' }, h('h2', {}, 'ปรับขนาด'), showOld ? '' : sizeViewSeg(), h('span', { class: 'sp' }),
     h('span', { class: 'seg' }, [[false, 'ฝั่งเรา'], [true, 'ทั้งฉาก']].map(([v, l]) => h('button', { class: ui.teamWhole === v ? 'on' : '', 'aria-pressed': String(ui.teamWhole === v), onclick: () => { ui.teamWhole = v; render(); } }, l))),
     h('button', { class: 'switch' + (t.showBg ? ' is-on' : ''), role: 'switch', 'aria-checked': String(t.showBg), onclick: () => { t.showBg = !t.showBg; saveSoon(); render(); } }, h('span', { class: 'knob' }), 'ฉากหลัง'),
     sizeOnly && framesOn() ? playBtn : '', undoBtn, redoBtn));
@@ -4202,7 +4203,7 @@ applyGrey();
 document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => { ui.tab = b.dataset.tab; if (ITEM_TABS.includes(ui.tab)) { const it = hub.items[ui.item]; if (it && tabOf(it) !== ui.tab) ui.item = null; } render(); }));
 $('search').addEventListener('input', (e) => { ui.railQ = e.target.value; renderRail(); });
 $('boardBtn').addEventListener('click', () => { ui.item = null; render(); });
-$('exportBtn').addEventListener('click', async () => { try { const r = await api('/api/export', { method: 'POST' }); if (r.library) { hub = await api('/api/hub'); render(); } toast(`เขียน ${r.file} แล้ว (เงา ${r.units} ตัว · ชื่อ ${r.names} ตัว)${r.library ? ` · เก็บเข้าคลังถาวร ${r.library} ไฟล์` : ''}`); } catch (e) { toast(e.message); } });
+$('exportBtn').addEventListener('click', async () => { try { if (!(await flushSave())) return; const r = await api('/api/export', { method: 'POST' }); if (r.library) { await hubRefresh(); render(); } toast(`เขียน ${r.file} แล้ว (เงา ${r.units} ตัว · ชื่อ ${r.names} ตัว)${r.library ? ` · เก็บเข้าคลังถาวร ${r.library} ไฟล์` : ''}${r.sample ? ' · ส่งภาพ ขนาด เงา ทั้ง 2 ร่างเข้าตัวอย่าง Godot แล้ว' : ''}`); if (r.sampleErr) toast('ส่งเข้าตัวอย่าง Godot ไม่สำเร็จ: ' + r.sampleErr); } catch (e) { toast(e.message); } });
 $('dlg').addEventListener('click', (e) => { if (e.target === $('dlg') && !$('dlg').classList.contains('pxed-dlg')) $('dlg').close(); }); // the pixel editor closes only by its own buttons
 api('/api/game').then((j) => { gameInfo = j; if (hub) render(); }).catch(() => { gameInfo = {}; });
 api('/api/hub').then((j) => { hub = j; applyFrames(); render(); pollJob(); }).catch((e) => { $('main').append(h('p', { class: 'bad' }, 'โหลดข้อมูลไม่ได้: ' + e.message)); });

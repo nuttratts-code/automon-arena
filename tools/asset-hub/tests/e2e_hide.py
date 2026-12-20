@@ -21,7 +21,7 @@ with sync_playwright() as p:
         old_tabs = lambda: pg.evaluate("[...document.querySelectorAll('#tabs [data-old]')].filter(t=>!t.hidden).length")
         if w == 1100:
             check("old tabs hidden by default", old_tabs() == 0)
-            check("kept tabs visible", pg.locator("#tabs button", has_text="จัดทีม").is_visible() and pg.locator("#tabs button", has_text="ตัวละคร").is_visible())
+            check("kept tabs visible", pg.locator("#tabs button", has_text="ปรับขนาด").is_visible() and pg.locator("#tabs button", has_text="ตัวละคร").is_visible())
         # set 262 B: overview = 8-step flow bar per creature + "ถัดไป" line + who filter
         nchar = sum(1 for it in hub0["items"].values() if it.get("kind") == "character" and not it.get("boss"))
         pg.screenshot(path=f"{OUT}/board_{w}.png", full_page=True)
@@ -93,7 +93,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1366, "height": 860}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(BASE + "/"); pg.evaluate("localStorage.removeItem('hubShowOld')"); pg.reload(); pg.wait_for_timeout(900)
     pg.evaluate("hub.settings.showFrames = true; applyFrames()")  # set 355: frames hidden by default; the playback checks below need them on (memory only)
-    pg.locator("#tabs button", has_text="จัดทีม").click(); pg.wait_for_timeout(2500)
+    pg.evaluate("ui.sizeView = 'field'"); pg.locator("#tabs button", has_text="ปรับขนาด").click(); pg.wait_for_timeout(2500)
     check("team: no lock switch / feet button", pg.locator(".insp .switch", has_text="ล็อคตำแหน่ง").count() == 0 and pg.locator(".insp button", has_text="ปรับจุดเท้า").count() == 0)
     check("team: size control kept", pg.locator(".insp input[type=range]").count() >= 1)
     check("team: shadow info line", "แท็บเงา" in (pg.locator(".shadowinfo").text_content() or ""))

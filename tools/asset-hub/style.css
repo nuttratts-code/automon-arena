@@ -761,3 +761,36 @@ dialog.pxed-dlg, dialog.pxed-dlg #dlgBody, .pxed-side { scrollbar-gutter: stable
 .pxed-cuttab .pxed-unhide { padding: 1px 8px; margin-right: 4px; font-size: 12px; opacity: .75; }
 .pxed-cuttab .pxed-unhide:hover, .pxed-cuttab .pxed-unhide.sel { opacity: 1; }
 .pxed-cuttab .pxed-unhide.sel { color: #8cc8ff; }
+
+/* size page (set 393): tribe rows on one ground line; the 8 columns of the strip picture and of the buttons under it are the same */
+.szhead { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 6px 0; }
+.szwall { display: flex; flex-direction: column; gap: 26px; margin-top: 10px; }
+.sztribe { overflow-x: auto; }
+.sztribe h3 { margin: 0 0 6px; font-size: 19px; color: var(--tribe); position: sticky; left: 0; width: max-content; }
+.szstrip { display: grid; grid-template-columns: 54px minmax(992px, 1fr); align-items: start; }
+.szstrip + .szstrip { margin-top: 12px; }
+.szform { color: var(--dim); font-size: 14px; padding-top: 8px; }
+.szrow { position: relative; }
+.szcv { display: block; width: 100%; height: auto; border-radius: var(--r) var(--r) 0 0; }
+.szcells { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); background: var(--panel); border-radius: 0 0 var(--r) var(--r); padding: 6px 0 8px; }
+.szcell { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.szname { display: flex; gap: 6px; font-size: 14px; max-width: 100%; white-space: nowrap; overflow: hidden; }
+.szname span { color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+.szctl { display: grid; grid-template-columns: 34px 50px 34px; }
+.szctl .szb { padding: 0; min-height: 32px; font-size: 19px; line-height: 1; touch-action: manipulation; user-select: none; }
+.szctl .szb:first-child { border-radius: var(--r) 0 0 var(--r); } .szctl .szb:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.szn { width: 100%; text-align: center; border: 1px solid var(--line); border-width: 1px 0; border-radius: 0; background: var(--bg); padding: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.szcell.unset .szn { color: var(--warn); }
+.szcell.nopic { opacity: .45; }
+.szwarn { position: absolute; top: 6px; min-height: 26px; padding: 2px 8px; font-size: 12px; color: #1b1f26; background: var(--warn); border-color: var(--warn); }
+/* small: both forms side by side, so a tribe is one line */
+.szwall.small { gap: 10px; }
+.szwall.small .sztribe { display: grid; grid-template-columns: 64px minmax(700px, 1fr) minmax(700px, 1fr); gap: 0 10px; align-items: start; }
+.szwall.small .sztribe h3 { font-size: 15px; margin: 4px 0 0; }
+.szwall.small .szstrip { display: block; margin: 0; }
+.szwall.small .szform { position: absolute; z-index: 1; padding: 3px 6px; font-size: 12px; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.szwall.small .szname span { display: none; }
+.szwall.small .szcells { padding: 3px 0 4px; } .szwall.small .szcell { gap: 2px; }
+.szwall.small .szname { font-size: 12px; }
+.szwall.small .szctl { grid-template-columns: 25px 34px 25px; } .szwall.small .szctl .szb { min-height: 26px; font-size: 16px; } .szwall.small .szn { font-size: 13px; }
+.szwall.small .szwarn { font-size: 11px; padding: 1px 4px; min-height: 22px; max-width: 12%; overflow: hidden; white-space: nowrap; }
