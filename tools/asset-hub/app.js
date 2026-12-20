@@ -1292,7 +1292,7 @@ function renderShadow(m, it) {
   slider('ความฟุ้งเงาตามตัว', () => s.cast.blur ?? 0.3, (v) => { s.cast.blur = v; }, 0, 1, 0.01);
   slider('ทิศแดด (ใช้ร่วมทุกตัว)', () => hub.settings.sunAngle ?? SUN_DEFAULT_ANGLE, (v) => { hub.settings.sunAngle = v; }, -180, 180, 0.5, (v) => v.toFixed(0) + '°');
   const pitchSel = h('select', { onchange: (e) => { hub.settings.camPitch = Number(e.target.value); saveSoon(); draw(); } },
-    [[40, 'กล้องเกมตอนนี้ (ก้ม 40°)'], [14, 'กล้อง FF Re (ก้ม 14°)'], [8.5, 'กล้อง r36 (ก้ม 8.5°)']].map(([v, t]) => h('option', { value: v, selected: pitch() === v }, t)));
+    [[14, 'กล้องเกมตอนนี้ (ก้ม 14°)'], [40, 'กล้องเกมรุ่นเก่า (ก้ม 40°)'], [8.5, 'กล้อง r36 (ก้ม 8.5°)']].map(([v, t]) => h('option', { value: v, selected: pitch() === v }, t)));
   const feetOut = h('div', { class: 'small dim' });
   right.append(h('h3', {}, 'ค่าเงาของตัวนี้'), sl,
     h('h3', {}, 'จุดเท้า'), feetOut,
