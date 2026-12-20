@@ -1,11 +1,13 @@
 """Set 257 (owner C1 + D1): frames step - strip of every frame, per-frame pixel edit, ไป-กลับ (meta.pingpong) switch.
 Run on the TEST copy only (README "Testing on a test copy"): python tests/e2e_frames.py <outdir>  (server on 127.0.0.1:5188)
-Needs a WN-1 frames round with 8 frames whose newest frames round is the PixelLab trial (r98b2d439, pingpong on)."""
+Makes its own creature T-1 (fixture_frames.py, set 394) - no owner picture is read or changed."""
 import io, sys, urllib.request, urllib.parse
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageChops
+import fixture_frames
 OUT = sys.argv[1]
 BASE = "http://127.0.0.1:5188"
+fixture_frames.make(BASE)
 res = []
 def check(n, ok, info=""):
     res.append(bool(ok)); print(("PASS " if ok else "FAIL ") + n + (f"  [{info}]" if info != "" else ""))
@@ -20,9 +22,9 @@ with sync_playwright() as p:
     pg.goto(BASE + "/"); pg.wait_for_timeout(1000)
     check("frameSeq ping-pong 8 -> 14 steps", pg.evaluate("JSON.stringify(frameSeq({n:8,pingpong:true}))") == "[0,1,2,3,4,5,6,7,6,5,4,3,2,1]")
     check("frameSeq plain 8 -> 8 steps", pg.evaluate("frameSeq({n:8}).length") == 8)
-    r0 = [r for r in hub()["items"]["WN-1"]["rounds"] if r["slot"] == "frames"][-1]
+    r0 = [r for r in hub()["items"]["T-1"]["rounds"] if r["slot"] == "frames"][-1]
     # openItem() resets ui.sel, so pick the round after it (set 262: the newest round is no longer the ★ one)
-    pg.evaluate(f"hub.settings.showFrames=true; ui.tab='chars'; ui.step='frames'; openItem('WN-1'); ui.sel='{r0['id']}'; render()"); pg.wait_for_timeout(1500)
+    pg.evaluate(f"hub.settings.showFrames=true; ui.tab='chars'; ui.step='frames'; openItem('T-1'); ui.sel='{r0['id']}'; render()"); pg.wait_for_timeout(1500)
     n = r0["meta"]["n"]
     check("strip shows every frame", pg.locator(".fstrip .fcell").count() == n, pg.locator(".fstrip .fcell").count())
     sw = pg.locator(".tools .switch", has_text="เล่นไป-กลับ")
@@ -75,7 +77,7 @@ with sync_playwright() as p:
     check("back on frame 3 its undo is kept", not pg.locator("dialog.pxed-dlg button", has_text="ย้อน").first.is_disabled())
     pg.screenshot(path=f"{OUT}/frame_editor.png")
     pg.locator("dialog.pxed-dlg button", has_text="บันทึกและใช้เลย").click(); pg.wait_for_timeout(2000)
-    rs = [r for r in hub()["items"]["WN-1"]["rounds"] if r["slot"] == "frames"]
+    rs = [r for r in hub()["items"]["T-1"]["rounds"] if r["slot"] == "frames"]
     r1 = rs[-1]
     check("save adds a new frames round", r1["id"] != r0["id"] and len(rs) >= 2)
     check("new round keeps layout + ms + ไป-กลับ", r1.get("meta") == r0["meta"], r1.get("meta"))
@@ -90,7 +92,7 @@ with sync_playwright() as p:
     pg.evaluate(f"hub.settings.showFrames=true; ui.step='frames'; ui.sel='{r1['id']}'; render()")  # set 355: the save reloads the hub (frames hidden by default); pg.wait_for_timeout(1200)
     on0 = bool(r1["meta"].get("pingpong"))
     pg.locator(".tools .switch", has_text="เล่นไป-กลับ").click(); pg.wait_for_timeout(1800)
-    r2 = [r for r in hub()["items"]["WN-1"]["rounds"] if r["id"] == r1["id"]][0]
+    r2 = [r for r in hub()["items"]["T-1"]["rounds"] if r["id"] == r1["id"]][0]
     check("switch saves meta.pingpong", bool(r2["meta"].get("pingpong")) != on0, r2["meta"])
     check("no page errors", not errs, errs[:3])
     b.close()
