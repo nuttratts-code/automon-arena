@@ -3746,11 +3746,11 @@ function teamSnap() {
   for (const it of Object.values(hub.items)) if (it.scale || it.scale3 || it.offset || it.rot || it.free || it.shadow || it.shadow3) ids.add(it.id);
   const items = {};
   for (const id of ids) { const it = hub.items[id]; if (it) items[id] = { scale: it.scale || null, scale3: it.scale3 || null, offset: it.offset || null, rot: it.rot || 0, free: !!it.free, shadow: it.shadow || null, shadow3: it.shadow3 || null }; }
-  return JSON.stringify({ ids: t.ids.slice(), forms: t.forms.slice(), items });
+  return JSON.stringify({ ids: t.ids.slice(), forms: t.forms.slice(), items, rows: hub.settings.sizeRows || null }); // rows = order of the size page (set 395)
 }
 function teamPush() { const s = teamSnap(); if (teamUndo[teamUndo.length - 1] !== s) teamUndo.push(s); if (teamUndo.length > 60) teamUndo.shift(); teamRedo.length = 0; }
 function teamRestore(s) {
-  const o = JSON.parse(s), t = teamCfg(); t.ids = o.ids; if (o.forms) t.forms = o.forms;
+  const o = JSON.parse(s), t = teamCfg(); t.ids = o.ids; if (o.forms) t.forms = o.forms; if (o.rows) hub.settings.sizeRows = o.rows; else delete hub.settings.sizeRows;
   for (const it of Object.values(hub.items)) {
     const v = o.items[it.id];
     if (!v) { delete it.scale; delete it.scale3; delete it.offset; delete it.rot; delete it.free; continue; }
