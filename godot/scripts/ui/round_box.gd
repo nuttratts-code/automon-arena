@@ -30,6 +30,8 @@ extends Control
 @export var icon_pad := 0.03       # = shader pad (outline room)
 @export var text_nudge_y := 2.3    # font boxes sit high: measured ink centre 2.3 units above the line (1920 render)
 @export var text_ink_trim := 2.0   # font side bearing: measured text ink ends 2 units before the string box
+@export var band_pad := 12.66      # 339zn Q1 band: 16 px over/under the dividers + 12 px soft edge (1920 px) = 28 px
+@export var band_fade := 14.93     # 339zn Q1 band: heart rect end -> fades to 0 (bench gap 10.86 + card art inset 9 px@1920)
 @export_group("Water")
 @export var flow_speed := 0.6      # share of the icon height per second toward the new level (E1)
 @export var stiffness := 60.0      # slosh spring
@@ -94,6 +96,13 @@ func _layout() -> void:
 		var R := Vector2(w, icon_h) / (1.0 - 2.0 * icon_pad)
 		ic.size = R; ic.position = Vector2(x - (R.x - w) / 2.0, yc - R.y / 2.0)
 		x += w + gap
+	var bd := get_node_or_null("Q1Band") as Control # 339zn Q1: screen left edge -> heart rect end + band_fade, centred on the dividers
+	if bd:
+		var x0: float = (get_global_transform().affine_inverse() * Vector2.ZERO).x
+		var bh := dh + 2.0 * band_pad
+		var r := Rect2(x0, yc - bh / 2.0, li.position.x + li.size.x + band_fade - x0, bh)
+		if not bd.position.is_equal_approx(r.position) or not bd.size.is_equal_approx(r.size):
+			bd.position = r.position; bd.size = r.size
 
 func _ink_w(rl: Label, rn: Label, cw: float) -> float:
 	# widest text ink, centred in the column -> the column's right ink edge

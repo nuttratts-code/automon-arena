@@ -1010,6 +1010,19 @@ grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("339_rbox")
 
+[node name="Q1Band" type="Control" parent="Tray/RoundBox"]
+texture_filter = 4
+layout_mode = 0
+offset_right = 160.0
+offset_bottom = 61.4
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("339zm_band")
+mode = 1
+end_frac = 0.2434
+tint = Color(1, 1, 1, 1)
+metadata/note = "set 339zn (plan 8x-c, Q1): soft dark band under round / trophy / heart, no outline. round_box.gd places it: screen left edge -> heart rect end + band_fade (fades to 0 at the tightest first bench card's painted edge), divider height + band_pad over/under. Baked s339zm_band (THREE, right end = the fade)."
+
 [node name="RoundLabel" type="Label" parent="Tray/RoundBox"]
 layout_mode = 0
 offset_left = 15.0
