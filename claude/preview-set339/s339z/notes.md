@@ -7,8 +7,16 @@ Bake: `python s339z_emb.py <gui327> <s342h/g> ../s339y/shield/glyphol_A.png emb`
 Shots: `s339z_tribes.gd.txt` (rename to .gd outside the repo) swaps the texture at run time, all 4 tiers, column closed + open, 1920 + 1600; tribe counts are fed by hand. Sheet: `s339z_sheet.py`.
 Seen: position and size unchanged (RECT same) · white band reads on off / bronze / gold; on silver the white sits on light grey, only the dark outline separates it (same for the fire icon there).
 critique ✓ (inline) · tell count unchanged.
+Owner pick: **A** (21 Dec).
+
+## Spot 3 — Fight button + warning (sample shown, waiting)
+Cause of the clash: Swords box is fixed at x 40.18–69.94 u, FightTitle is centred on its own point (x 97.4 u), so a longer text grows left into the swords. Gap box to text (u): เริ่มสู้ 8.8 · สู้บอส 5.8 · ยืนยันสู้ 0.3 · EN Fight 6.8 · Confirm −5.2 · Fight boss −14.7.
+A = swords + 8.8 u gap + title centred as ONE group in the 154 u button (gap = today's gap of เริ่มสู้; that text moves 2 u left). B = swords fixed per language where "confirm" puts them; short texts then sit left of the middle, and EN "Fight boss" touches the frame.
+Warning: _place_fight_warn divides by the button's modulate, but a top_level label does not inherit it → overflow label x1.8 brighter. Sample: both labels Color(1,1,1,1/0.7) = the empty-board label exactly as today (max diff 0 at 1920 + 1600; overflow plate now (28,42,51) = the same, was (56,80,93)).
+EN: ui_en.json has only fight_warn_empty; fight / fight_boss / fight_confirm fall back to Thai, FIGHT_WARN_XS is a Thai constant in prep.gd → at the build make it a ui_text key. EN texts in the sample (proposed): Fight · Fight boss · Confirm · "Move the extra unit first". "Boss" state = text only, no real boss round played.
+Files: `s339z_fight.gd.txt` (runs both sizes at once with `run_fight.sh <work dir>`, ~16 s), sheet `s339z_fight_sheet.py`.
+critique ✓ (inline) · only move + colour, tell count unchanged.
 Owner pick: waiting.
 
 ## Next
-1. Fight button + warning — facts in ../s339y/notes.md "Next" 2.
-2. Then ask which shop part is next (lives number near the first bench card · battle result button corners).
+Ask which shop part is next (lives number near the first bench card · battle result button corners: ../s339x/notes.md).
