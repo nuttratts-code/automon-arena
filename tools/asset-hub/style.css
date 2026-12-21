@@ -197,6 +197,12 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--ink); }
 .tile .nm { flex-wrap: nowrap; gap: 5px; min-width: 0; }
 .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .badge.corner { position: absolute; top: 4px; right: 4px; margin: 0; }
+/* set 399: ★ frames older than the picture in use */
+.badge.corner.skipfr { right: auto; left: 4px; } .badge.corner.skipfr.low { top: 26px; }
+.job.skipfr { flex-wrap: nowrap; margin-bottom: 10px; } .job.skipfr button { flex: none; } .skipfr-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+@media (max-width: 700px) { .job.skipfr { flex-wrap: wrap; } .skipfr-t { flex-basis: 100%; } }
+dialog.ask { max-width: min(460px, calc(100vw - 24px)); background: var(--panel); color: var(--ink); border: 1px solid var(--warn); border-radius: var(--r); padding: 18px 20px; }
+dialog.ask h3 { margin: 0 0 8px; } dialog.ask p { margin: 0 0 6px; } dialog.ask .row { margin-top: 14px; } dialog.ask::backdrop { background: #0008; }
 .th img.px { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .board-grp h3 { margin: 14px 0 6px; }
 @media (max-width: 1100px) { .tiles.row8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
