@@ -32,5 +32,14 @@ Questions for that batch: does a lone ✕ count as "something to press" · tribe
 4 runs (1600x900, 1920x1080 = real 1920x1061; TH + EN), 0 SCRIPT ERROR · corners ×4 ✓ · tells 1 (thin line + soft shadow = the owner's popup recipe, kept) · design-critique ไม่ได้ตรวจ (not in this session) · phone sizes ไม่ได้ตรวจ.
 ## Rebuild
 run.sh (paths = that session's scratch, edit S; needs one earlier run's r-*.log for the rects) : `python s339zf_sheet.py <root> <s342h/g> <out> bake` → run.sh → same with `sheet`.
-## Next
-1. Owner looks at the picked version → 2. painted-pieces brief for popup plates + shop panel together (one GPT call, sample first) → 3. the F1 batch. Rule R goes into claude/ui-patterns.md at the port; no port until the owner orders it.
+## Owner, round 2 (21 Dec) — NEW ORDER, not drawn yet
+"เพิ่มไล่สีมุมล่างหน่อย" (add a bit of colour gradient at the bottom corner), said about the C1 + B4 sheets. Given at 219k tokens → recorded only.
+Facts (1920, C1 panel): the gold line is lit at the cut top-left + top + left and at the cut bottom-right, then fades; the bottom-left corner (square) and the bottom edge over the strip are near black (36,36,31), bottom x=1300 already (85,107,105) incl. background.
+Unsure → ask before drawing:
+- G where: G1 (recommended) the panel's two bottom corners: gold line fades in at the bottom-left corner like it does at the bottom-right cut, middle stays dark · G2 bottom-right cut only, stronger and longer · G3 the strip's own cut corner (bottom-right) as well.
+- H what: H1 (recommended) the border line only · H2 the panel body also gets a soft colour toward the bottom corners.
+- I the give-up window has the same line recipe: I1 (recommended) the same change there, one family · I2 shop panel only.
+B4 follows: the strip's border colour is read from the panel's bottom edge, so with G1 its left end may need the same fade (edge() in s339zf_sheet.py).
+## Next (339zg)
+1. Ask G H I, then redraw (s339zf_sheet.py PANEL / plate line colours), TH + EN, 1920 + 1600, now vs new.
+2. Painted-pieces brief for popup plates + shop panel together (one GPT call, sample first) → 3. the F1 batch. Rule R goes into claude/ui-patterns.md at the port; no port until the owner orders it.
