@@ -73,8 +73,8 @@ Owner asked on 15 Dec (J2 K2) for a cut order, a Keep list and a freeze date. Th
 - **E1 (rec):** fix the count + add `--owner` (lists the owner's messages and the last unanswered question per chat, printed only on this PC, never committed) and use it in weekly-review step 1 instead of "Claude cannot read old chats".
 - E2: only fix the count. E3: leave.
 
-### G. 23 finished work folders on drive D (about 24 GB)
-Git worktrees in automon-scratch whose branch is already on main and which have no unsaved change (hub342…hub395, cut378/380, boss349c, idle356…). D has 763 GB free, so this is tidiness, not urgent. Kept: r38port, b3ids, hub-tablet, shop323/324, try-team-ui, hub372d, hub376, wt268, main.
+### G. 20 finished work folders on drive D (about 20 GB)
+Git worktrees (19 in automon-scratch + `.claude/worktrees/eloquent-hofstadter`) whose branch is already on main and which have no unsaved change (hub342…hub395, cut378/380, boss349c, idle356…). D has 763 GB free, so this is tidiness, not urgent. Kept: r38port, b3ids, hub-tablet, shop323/324, try-team-ui, hub372d, hub376, wt268, main.
 - **G1 (rec):** remove those with `git worktree remove` (refuses if anything is unsaved; branches stay) + merge-code removes its worktree after CI is green.
 - G2: leave.
 
