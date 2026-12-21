@@ -135,6 +135,16 @@ const fmtDate = (t) => (t ? t.slice(0, 10) : '');
 const uid = (p) => p + Math.random().toString(36).slice(2, 10);
 // set 348 B1 (F8): an open dialog sits in the top layer, so a message under <body> would hide behind it → move the message into the dialog
 function msgHost(el) { const host = document.querySelector('dialog[open]') || document.body; if (el.parentNode !== host) host.append(el); }
+// set 399: a small question over whatever is open (also over the pixel editor); choices = [[value, label, class]…], Esc = '' (nothing done)
+function askDlg(title, lines, choices) {
+  return new Promise((ok) => {
+    const d = h('dialog', { class: 'ask', 'aria-label': title }, h('h3', {}, title), lines.map((t) => h('p', {}, t)),
+      h('div', { class: 'row' }, choices.map(([v, label, cls]) => h('button', { class: cls, onclick: () => d.close(v) }, label))));
+    for (const ev of ['keydown', 'keyup']) d.addEventListener(ev, (e) => e.stopPropagation()); // the editor under it must not take these keys
+    d.addEventListener('close', () => { d.remove(); ok(d.returnValue); });
+    document.body.append(d); d.showModal();
+  });
+}
 function toast(msg) { const t = $('toast'); msgHost(t); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.k); toast.k = setTimeout(() => t.classList.remove('show'), 2200); }
 const tribeVar = (t) => (t ? `var(--${t})` : 'var(--dim)');
 
@@ -547,13 +557,14 @@ function renderBoard(m) {
       const th = h('div', { class: 'th' });
       const r = thumbRound(it, F);
       if (r) thumbInto(th, r, 96);
-      const st = status(it, F), jobs = openJobs(it.id);
+      const st = status(it, F), jobs = openJobs(it.id), sk = [F, F === 3 ? 1 : 3].find((f) => skippedFrames(it, f)); // set 399 C1: the form on the board first, else the other one
       const el = h('button', { class: 'tile' + (r ? '' : ' empty'), style: `--tribe: ${tribeVar(it.tribe)}`, title: `${it.id} ${it.name || ''}${F === 3 ? ' · ร่าง 3' : ''} · ${statusTh(st)}`,
         onclick: () => { if (!other) ui.form = F; openItem(it.id); } }, th,
         h('div', { class: 'row nm' }, h('span', { class: dotCls(st) }), h('b', {}, it.id), h('span', { class: 'dim small ell' }, it.name || '')),
         useFlow(it) ? flowBar(it, false, F) : null,
         h('div', { class: 'small ' + (FLOW_ST[st] ? 'nxt who-' + FLOW_ST[st].who : 'faint') }, statusTh(st)),
-        jobs.length ? h('span', { class: 'badge corner', title: 'รอ Claude: ' + jobs.map(taskTh).join(', ') }, 'รอ Claude') : null);
+        jobs.length ? h('span', { class: 'badge corner', title: 'รอ Claude: ' + jobs.map(taskTh).join(', ') }, 'รอ Claude') : null,
+        sk ? h('span', { class: 'badge corner skipfr' + (jobs.length ? ' low' : ''), title: `ร่าง ${sk}: ภาพนิ่งใหม่กว่าเฟรม ★ เฟรมจึงไม่ถูกใช้ เปิดตัวนี้เพื่อแก้` }, `${sk === F ? '' : `ร่าง ${sk} `}เฟรม ★ ไม่ถูกใช้`) : null);
       tiles.push({ el, it, st }); box.append(el);
     }
     const sec = h('section', { class: 'board-grp', style: `--c: ${c}` }, h('h3', {}, `${label} (${rows.length})`), box);
@@ -611,6 +622,8 @@ function renderItem(m, it) {
     if (ui.step !== 'prompt' || true) bar.append(h('span', { class: 'seg' }, [1, 3].map((f) => h('button', { class: ui.form === f ? 'on' : '', onclick: () => { ui.form = f; ui.sel = null; render(); } }, `ร่าง ${f}`))));
     if (showOld && ['video', 'frames', 'file'].includes(ui.step)) bar.append(h('span', { class: 'seg' }, hub.settings.moves.map((mv) => h('button', { class: ui.move === mv ? 'on' : '', onclick: () => { ui.move = mv; ui.sel = null; render(); } }, moveTh(mv)))));
     m.append(bar);
+    const sk = ['still', 'frames', 'shadow'].includes(ui.step) ? skippedFrames(it, ui.form) : null; // set 399 C1: under the ร่าง switch, so that switch never moves
+    if (sk) m.append(skippedBar(it, ui.form, sk));
   }
   if (showOld && isChar && ['video', 'frames'].includes(ui.step)) m.append(autoFramesBar(it));
   if (isChar && ui.step === 'still') m.append(charInfo(it), showOld ? checkBar(it) : '');
@@ -859,7 +872,7 @@ async function starStill(it, f, flipTo) { // the ★ still (or ★ cut) of form 
   return { s, k: c };
 }
 async function saveSheet(it, f, out, meta, name, note, flip, star) { // new frames round, unstarred unless asked (owner D1)
-  const blob = await new Promise((ok) => out.toBlob(ok, 'image/png'));
+  const blob = out instanceof Blob ? out : await new Promise((ok) => out.toBlob(ok, 'image/png')); // set 399: a file as it is, or a canvas
   hub = await api('/api/upload?' + new URLSearchParams({ item: it.id, slot: 'frames', name, form: String(f), move: 'idle', nostar: '1' }), { method: 'POST', body: blob });
   const nr = hub.items[it.id].rounds.at(-1);
   nr.meta = meta; nr.note = note; if (flip) nr.flip = true;
@@ -1232,6 +1245,41 @@ function shadowSource(it, f = 1) {
   const set = sh?.round && it.rounds.find((r) => r.id === sh.round && !r.archived && r.slot === 'frames' && (r.form || 1) === f); // Claude sets it on new frames
   const fr = pick(it, 'frames', f, 'idle') || set || latest(it, 'frames', f, 'idle'), u = usedPic(it, f);
   return fr && (!u || (fr.t || '') >= (u.t || '')) ? fr : u || fr;
+}
+// set 399 (owner B1 C1): the ★ idle frames shadowSource leaves out because the picture in use is newer (null = nothing is skipped)
+function skippedFrames(it, f = 1) {
+  if (!framesOn() || it.kind !== 'character') return null;
+  const fr = pick(it, 'frames', f, 'idle'), u = usedPic(it, f);
+  return fr && u && (fr.t || '') < (u.t || '') ? fr : null;
+}
+// feet, shadow and size set on another picture of the same creature move onto a sheet by the known padding (a still = 0, a sheet = meta.pad)
+function carryFeet(it, f, nr) {
+  const m = nr.meta, sh = it[fk('shadow', f)], sc = it[fk('scale', f)], size = [m.fw, m.fh];
+  if (sc) { sc.size = [...size]; sc.round = nr.id; } // k = size of one pixel, the same on every sheet
+  if (!sh || !Array.isArray(sh.feet)) return true;
+  if (sameSheet(it, sh.round, nr)) { sh.round = nr.id; return true; }
+  const from = it.rounds.find((r) => r.id === sh.round), padOf = (r) => (r?.slot === 'still' || r?.slot === 'cut' ? [0, 0, 0, 0] : Array.isArray(r?.meta?.pad) && r.meta.pad.length === 4 ? r.meta.pad : null);
+  const a = padOf(from), b = padOf(nr);
+  if (!a || !b || !Array.isArray(sh.size) || !(sh.size[0] > 0) || !(sh.size[1] > 0)) return false;
+  sh.feet = [0, 1].map((i) => +((sh.feet[i] * sh.size[i] - a[i] + b[i]) / size[i]).toFixed(4));
+  sh.size = [...size]; sh.round = nr.id; delete sh.frames; // per-frame shadows belong to the other sheet
+  return true;
+}
+// "ใช้เฟรม ★ ชุดนี้ต่อ" = the same file as a new ★ frames round (no pixel change), so it is newer than the picture again (done by hand in set 396)
+async function reuseFrames(it, f, fr) {
+  const res = await fetch(fileUrl(fr.file)); if (!res.ok) throw new Error('เปิดไฟล์เฟรมไม่ได้');
+  if (!(await flushSave())) return; // a waiting autosave goes out first (its own message is already on screen)
+  const nr = await saveSheet(it, f, await res.blob(), { ...fr.meta }, fr.orig && /\.\w+$/.test(fr.orig) ? fr.orig : fr.file.split('/').pop(), `ใช้เฟรมชุดเดิม (${fmtDate(fr.t)}) ต่อกับภาพนิ่งใหม่ ไม่แก้พิกเซล${fr.note ? ' · ' + fr.note : ''}`, !!fr.flip, true);
+  const feetOk = carryFeet(hub.items[it.id], f, nr); await save();
+  ui.sel = ui.step === 'frames' ? nr.id : null;
+  toast(feetOk ? 'ใช้เฟรม ★ ชุดนี้แล้ว จุดเท้าและเงาย้ายตามมาให้แล้ว' : 'ใช้เฟรม ★ ชุดนี้แล้ว แต่ย้ายจุดเท้าให้ไม่ได้ เช็กในแท็บเงา'); render();
+}
+function skippedBar(it, f, fr) {
+  const u = usedPic(it, f), day = fmtDate(fr.t) !== fmtDate(u.t), hm = (r, n) => new Date(r.t).toTimeString().slice(0, n), when = (r) => (day ? fmtDate(r.t) : hm(r, hm(u, 5) === hm(fr, 5) ? 8 : 5)); // same day = the clock time
+  const b = h('button', { class: 'primary', title: 'บันทึกเฟรมชุดเดิมเป็นรอบ ★ ใหม่ ไม่แก้พิกเซล', onclick: async () => { b.disabled = true; try { await reuseFrames(it, f, fr); } catch (e) { toast('ใช้เฟรมชุดนี้ไม่ได้: ' + e.message); } finally { b.disabled = false; } } }, 'ใช้เฟรม ★ ชุดนี้ต่อ');
+  return h('div', { class: 'job skipfr', role: 'status' }, h('div', { class: 'skipfr-t' }, h('b', {}, `เฟรม ★ ร่าง ${f} ไม่ถูกใช้`),
+    h('span', { class: 'small' }, `ภาพนิ่งที่ใช้อยู่ (${when(u)}) ใหม่กว่าเฟรม ★ (${when(fr)}) เงา ขนาด และค่าที่ส่งเข้า Godot จึงใช้ภาพนิ่งแทน`),
+    h('span', { class: 'small dim' }, 'ถ้าเฟรมยังตรงกับภาพนิ่งนี้ กดปุ่มใช้ต่อได้เลย ถ้าไม่ตรง ให้โคลนภาพ ★ ใหม่ในขั้นเฟรม')), b);
 }
 // per-frame shadows follow a frames round onto an edited copy of the same sheet (same grid + frame size), set 264
 function sameSheet(it, id, r) {
@@ -1956,10 +2004,24 @@ async function pixelEditor(it, r, opt = {}) {
     const sheet = Array.from({ length: CUT_SHEET_N }, (_, k) => fk(Math.min(k, nFr - 1)));
     CUT.open(sheet[0], { key: 'pxedCut:' + it.id + ':' + r.id + ':sheet', name: it.id + '-f' + (r.form || 1) + '-sheet', file: r.file, frame: 0, mx: mirX, side: mirX ? 1 : 0, sheet, sheetN: nFr, ms: r.meta.ms, pp: !!r.meta.pingpong });
   }
+  // set 399 (owner A1): cut work of this picture that is not in a frames round yet → where it was cut ('s' = still · 'sheet' · frame number), null = none.
+  // Saving makes a new round and the cut work stays with the old one, so it looked lost (HL-2, 16 Dec).
+  function cutPending() {
+    const ks = fr ? [...new Set([cutSheet ? 'sheet' : fi, 'sheet', fi, ...fdocs.keys()])] : ['s'];
+    return ks.find((k) => { try { return CUT.unbaked(JSON.parse(localStorage.getItem('pxedCut:' + it.id + ':' + r.id + ':' + k) || 'null')); } catch { return false; } }) ?? null;
+  }
+  async function saveAsk() {
+    if (cutOn) CUT.flush();
+    const k = cutPending();
+    if (k === null) return saveEdit();
+    const a = await askDlg('งานตัดชิ้นยังไม่ได้บันทึกเป็นเฟรม', ['"บันทึกเฉพาะภาพ" จะบันทึกแค่ภาพที่วาด', 'งานตัดชิ้นจะค้างอยู่กับภาพเดิม ต้องเปิดภาพเดิมในรายการเพื่อทำต่อ'],
+      [['both', 'บันทึกทั้งภาพและเฟรม', 'primary'], ['pic', 'บันทึกเฉพาะภาพ', ''], ['', 'ยกเลิก', 'ghost']]);
+    if (a) return saveEdit(a === 'both' ? k : null);
+  }
   const cutModeB = h('button', { class: 'pxed-cutb', 'aria-pressed': 'false', title: 'แยกภาพเป็นชิ้น (หัว ตัว ขา หาง) แล้วขยับทีละเฟรม', onclick: () => { if (!cutOn) { if (cur === 'piece') switchTo('main'); commitFloat(); setSel(null); cutOpen(); } else CUT.leave(); cutOn = !cutOn; cutModeB.setAttribute('aria-pressed', String(cutOn)); pxRoot.classList.toggle('cut', cutOn); cutModeB.textContent = cutOn ? '← กลับไปวาด' : 'ตัดชิ้น · ขยับ'; if (!cutOn) CUT.stop(); cutSheetShow(); palette(); syncUi(); requestAnimationFrame(fitNow); } }, 'ตัดชิ้น · ขยับ');
   const gridSw = h('button', { class: 'switch', role: 'switch', onclick: () => { grid = !grid; syncUi(); paint(); } }, h('span', { class: 'knob' }), 'เส้นตาราง');
   const greySw = h('button', { class: 'switch grey-sw' + (greyOn ? ' is-on' : ''), role: 'switch', 'aria-checked': String(greyOn), title: 'ดูภาพและช่องสีเป็นขาวดำ (ระบายยังใช้สีจริง)', onclick: toggleGrey }, h('span', { class: 'knob' }), 'ขาวดำ');
-  const saveB = h('button', { class: 'primary', onclick: () => saveEdit() }, 'บันทึกและใช้เลย');
+  const saveB = h('button', { class: 'primary', onclick: () => saveAsk() }, 'บันทึกและใช้เลย');
   const copyB = h('button', { title: 'Ctrl+C', onclick: () => copySel() }, 'คัดลอก'), cutB = h('button', { title: 'Ctrl+X', onclick: () => cutSel() }, 'ตัด');
   const pasteB = h('button', { title: 'Ctrl+V', onclick: () => paste() }, 'วาง'), delB = h('button', { title: 'Delete', onclick: () => delSel() }, 'ลบที่เลือก');
   const noneB = h('button', { class: 'ghost', title: 'Esc', onclick: () => { setSel(null); paint(); } }, 'ยกเลิกเลือก');
@@ -2630,9 +2692,16 @@ async function pixelEditor(it, r, opt = {}) {
   function cleanup() { if (skErrT) skRuns.ack.add(skErrT); if (isChar) skRuns.editor = false; clearTimeout(propT); prop = null; clearTimeout(spotT); spot = null; clearTimeout(skT); clearTimeout(playT); playT = -1; clearTimeout(bigT); bigK = -1; document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', offPick); dlg.classList.remove('pxed-dlg'); dlg.removeEventListener('cancel', onCancel); }
   function close(force) { if (!force && mainDirty() && !confirm('ยังไม่ได้บันทึก ปิดแล้วงานที่แก้จะหาย ปิดเลยไหม')) return; cleanup(); dlg.close(); }
   function onCancel(e) { e.preventDefault(); if (!skBig.hidden) { skBig.hidden = true; return; } if (prop) { propCancel(); return; } if (spot) { spotOff(); return; } if (bigK >= 0) { bigStop(); return; } if (float) { cancelFloat(); return; } if (sel) { setSel(null); paint(); return; } if (cur === 'piece') { switchTo(homeK); return; } close(); } // Esc: drop the floating piece, then the selection, then leave the piece tab, then close (asks when there are changes)
-  async function saveEdit() {
+  async function saveEdit(cutK = null) { // cutK (set 399 A1) = bake this cut work too: the picture first, then the frames, so the frames are the newer round
     saveB.disabled = true;
     if (cutOn) CUT.flush(); // set 374: a floating piece / last step of the cut page first
+    let bake = null, picSaved = false;
+    if (cutK !== null) {
+      try {
+        if (!cutOn) { if (cur === 'piece') switchTo('main'); commitFloat(); setSel(null); if (fr) { cutSheet = cutK === 'sheet'; cutSheetShow(); if (!cutSheet && fi !== cutK) goFrame(cutK); } cutOpen(); }
+        bake = CUT.bake();
+      } catch (e) { toast('บันทึกเป็นเฟรมไม่ได้: ' + e.message); syncUi(); return; }
+    }
     switchTo('main'); // the piece tab is never saved by itself
     commitFloat();
     try {
@@ -2654,8 +2723,10 @@ async function pixelEditor(it, r, opt = {}) {
       const nr = hub.items[it.id].rounds.at(-1);
       if (nr && fr) nr.meta = { ...r.meta }; // same frames layout, ms and ไป-กลับ
       if (nr) { if (dsTouched) nr.dstep = dsStep; nr.note = (fr ? `แก้พิกเซลเฟรม ${doneFr.join(', ')} บนเว็บ จาก ` : dsTouched ? `ทำตามขั้น ถึงขั้น ${dsStep} จาก ` : 'แก้พิกเซลบนเว็บ จาก ') + fmtDate(r.t); if (r.flip) nr.flip = true; if (r.iconPad) { nr.iconPad = r.iconPad; if (r.iconOpen) nr.iconOpen = r.iconOpen; if (r.iconN) nr.iconN = r.iconN; } await save(); ui.sel = r.slot === 'cut' || r.slot === 'icon' ? ui.sel : nr.id; }
+      picSaved = true;
+      if (bake) { const cr = await bake.save(); dirty = false; toast('บันทึกภาพและเฟรมแล้ว ใช้ภาพนี้แทนแล้ว ส่วนเฟรมยังไม่ติดดาว'); close(true); ui.step = 'frames'; ui.form = r.form || 1; ui.sel = cr.id; render(); return; }
       dirty = false; toast(dsTouched ? `บันทึกเป็นรอบใหม่แล้ว (ขั้น ${dsStep}/6) ใช้ภาพนี้แทนแล้ว เปิดรอบนี้เพื่อทำขั้นต่อ` : 'บันทึกแล้ว ใช้ภาพนี้แทนแล้ว (ภาพเดิมยังอยู่ในรายการ กด "ใช้รอบนี้" เพื่อกลับไปใช้)'); close(true); render();
-    } catch (e) { toast('บันทึกไม่ได้: ' + e.message); saveB.disabled = false; }
+    } catch (e) { toast((picSaved ? 'บันทึกภาพแล้ว แต่บันทึกเฟรมไม่ได้ กด "บันทึกเป็นเฟรม" ในหน้าตัดชิ้นอีกครั้ง: ' : 'บันทึกไม่ได้: ') + e.message); saveB.disabled = false; }
   }
   function zoomTo(nz) { // keep the middle of what you were looking at in the middle
     const st = stageEl, cx = (st.scrollLeft + st.clientWidth / 2) / (st.scrollWidth || 1), cy = (st.scrollTop + st.clientHeight / 2) / (st.scrollHeight || 1);
@@ -3543,10 +3614,15 @@ async function pixelEditor(it, r, opt = {}) {
     // set 364: บันทึกเป็นเฟรม — one new frames round from the parts + table (E1 unstarred · F1 close + show it · G1 clone pad, player ms / ไป-กลับ, holes baked when on)
     const bakeB = h('button', { class: 'pxed-bake', title: 'อบชิ้นส่วนกับตารางเป็นรอบเฟรมใหม่ในขั้นเฟรม (ยังไม่ติดดาว) แล้วปิดหน้าวาด' }, 'บันทึกเป็นเฟรม');
     infoEl.before(bakeB); // set 376: the changing counts stay the last thing in the row
-    bakeB.onclick = async () => {
-      flush(); stop(); bakeB.disabled = true; bakeB.textContent = 'กำลังบันทึก…';
-      try {
-        rebuild();
+    // set 399: cut work = more than one part, a moved / turned part or a pixel drawn on one frame · S.baked = mark of the state in the last frames round
+    const markOf = (s) => { const t = JSON.stringify(['labels', 'parts', 'table', 'N', 'ms', 'pp', 'hold', 'fill', 'patch', 'pown', 'ppose'].map((k) => s[k])); let a = 5381; for (let i = 0; i < t.length; i++) a = ((a * 33) ^ t.charCodeAt(i)) >>> 0; return t.length + '.' + a; };
+    function unbaked(s) {
+      if (!s || !Array.isArray(s.parts) || !s.table) return false;
+      const work = s.parts.length > 1 || Object.values(s.table).some((row) => row.some((c) => c.some((v) => v))) || Object.values(s.patch || {}).some((o) => o && Object.keys(o).length);
+      return !!work && s.baked !== markOf(s);
+    }
+    function bake() { // the sheet as it is now; .save() uploads it as a new frames round (unstarred) and marks this cut work as saved
+        flush(); stop(); rebuild();
         // set 378 F1: each frame is big enough for every pixel of every frame (nothing cut), never less room than CLONE_PAD round the picture
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         for (const F of frames) for (let i = 0; i < EW * EH; i++) if (F.img[i]) { const x = (i % EW) - OX, y = ((i / EW) | 0) - OY; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -3559,7 +3635,13 @@ async function pixelEditor(it, r, opt = {}) {
         const meta = { cols: S.N, rows: 1, fw, fh, n: S.N, ms: S.ms }; if (sp) meta.pad = [l + sp[0], t + sp[1], rr + sp[2], b + sp[3]]; if (S.pp) meta.pingpong = true;
         const holes = frames.reduce((a, F) => a + F.filled.length, 0), f = r.form || 1;
         const note = `ตัดชิ้น · ขยับ จาก${fr ? BX ? `ทั้งชุด ${PIC.sheetN} เฟรม` : `เฟรม ${fi + 1} ของชุด` : 'ภาพนิ่ง'} ${fmtDate(r.t)} · ${S.parts.length} ชิ้น · ${S.N} เฟรม · ${S.ms} ms${S.pp ? ' · ไป-กลับ' : ''}${S.fill ? ` · เติมรู ${holes} จุด` : ''}${pfN() ? ` · วาดแยกเฟรม ${pfN()} จุด` : ''}`;
-        const nr = await saveSheet(it, f, out, meta, `cut_${S.N}_from_${PIC.name}.png`, note, MX, false);
+        const nm = `cut_${S.N}_from_${PIC.name}.png`, mk = markOf(S), key = KEY;
+        return { f, save: async () => { const nr = await saveSheet(it, f, out, meta, nm, note, MX, false); if (key === KEY) { S.baked = mk; save(); } return nr; } };
+    }
+    bakeB.onclick = async () => {
+      bakeB.disabled = true; bakeB.textContent = 'กำลังบันทึก…';
+      try {
+        const bk = bake(), f = bk.f, nr = await bk.save();
         toast(`บันทึกเป็น ${S.N} เฟรมแล้ว (ยังไม่ติดดาว)`);
         close(); if (dlg.open) return; // the owner kept the editor open (unsaved drawing) — the round is saved anyway
         ui.step = 'frames'; ui.form = f; ui.sel = nr.id; render();
@@ -3582,7 +3664,7 @@ async function pixelEditor(it, r, opt = {}) {
       ccv.classList.toggle('flipx', MX); fcur = 0; hist = [snap()]; hpx = [0]; hpos = 0; snapSeen = snapN; cfLast = null; save();
       ppIn.checked = !!S.pp; swSync(); rebuild(); drawParts(); drawTable(); setTool('look');
     }
-    return { get W() { return CW; }, get H() { return CH; }, open, // zoom fits the PICTURE, not the grown area (set 378 A1: a stale zoom after grow() made the eye's fitNow shrink the picture ×6→×5; the margin scrolls instead)
+    return { get W() { return CW; }, get H() { return CH; }, open, bake, unbaked, // zoom fits the PICTURE, not the grown area (set 378 A1: a stale zoom after grow() made the eye's fitNow shrink the picture ×6→×5; the margin scrolls instead)
       draw, edge: (g, zz) => edge(g, zz), stop, step: stepF, undo: () => goHist(-1), redo: () => goHist(1), canU: () => hpos > 0, canR: () => hpos < hist.length - 1, rail, settle, flush, leave, labFloat, isRail: () => tool === 'rail', tool: () => tool, hint: () => (TOOLS.find((x) => x[0] === tool) || [0, ''])[1] };
   })();
   dlg.classList.add('pxed-dlg'); dlg.addEventListener('cancel', onCancel);
