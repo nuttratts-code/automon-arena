@@ -19,6 +19,12 @@ def bake2(s):
     for n, (c, m) in ODDS.items():
         g = a.copy(); g[..., :3] = np.clip(H(c) * (a[..., :3].max(-1, keepdims=True) / 255) * m, 0, 255)
         Image.fromarray(g.astype('uint8'), 'RGBA').save(f'{R}/{RES[s]}/plates/odds-{n}.png')
+def edge(s):
+    # B4: the colour the panel's bottom edge really has above the strip, read from the rendered panel plate
+    a = np.asarray(Image.open(UI + 'plate_d1_odds_border.png').convert('RGBA'), float); p = np.asarray(Image.open(f'{R}/{RES[s]}/plates/panel.png').convert('RGBA'), float)
+    z = SC[s]['u'] / 2.2110; col = p[-40 - round(12 * z):-40, 40 + round(270 * z), :3]; c = col[col.sum(1).argmax()]
+    lum = a[..., :3].max(-1, keepdims=True) / 255; g = a.copy(); g[..., :3] = np.round(c * np.clip(lum / np.median(lum[a[..., 3] > 120]), 0, 1))
+    Image.fromarray(g.astype('uint8'), 'RGBA').save(f'{R}/{RES[s]}/plates/odds-edge.png'); print(s, 'edge colour', c)
 def s_c(lang, box=(110, 5, 1810, 300)):
     w, h = box[2] - box[0], box[3] - box[1]; im = Image.new('RGB', (w + 40, 3 * (h + 50) + 10), (20, 23, 28))
     for i, (v, t) in enumerate(C): lab(im, (20, i * (h + 50) + 4), t); im.paste(shot('1920', lang, v, None).crop(box), (20, i * (h + 50) + 50))
@@ -29,9 +35,10 @@ def full(lang, s, pop, v):
     im.save(f'{O}/s339zf-full-{pop}-{lang}-{s}.png')
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    if MODE == 'bake': bake2('1920'); bake2('1600'); sys.exit()
-    J = [(full, (l, s, p, 'silver')) for l in ('th', 'en') for s in RES for p in ('tip', 'gu')]
+    if MODE == 'bake': bake2('1920'); bake2('1600'); edge('1920'); edge('1600'); sys.exit()
+    J = [(full, (l, s, p, 'edge')) for l in ('th', 'en') for s in RES for p in ('tip', 'gu')]
     rows = [('now', NOW)] + [(k, NEW + ' · ' + t) for k, t in V.items()]
+    J += [(s_crop, ('s339zf-5-strip', (120, 10, 720, 340), 1.6, [('now', NOW), ('edge', 'แบบที่เลือก (A1 B4)')], None)), (s_crop, ('s339zf-zoom5', (125, 235, 425, 345), 4, [('now', NOW), ('edge', NEW)], None)), (s_crop, ('s339zf-zoom6', (480, 235, 780, 345), 4, [('now', NOW), ('edge', NEW)], None))]
     J += [(s_c, ('th',)), (s_c, ('en',)), (s_crop, ('s339zf-zoom4', (1600, 160, 1800, 280), 4, C[1:], None))]
     J += [(s_crop, ('s339zf-2-odds', (120, 10, 720, 340), 1.6, rows, None)),
           (s_crop, ('s339zf-zoom', (125, 15, 325, 115), 4, [rows[0], rows[2]], None)), (s_crop, ('s339zf-zoom2', (1600, 160, 1800, 280), 4, [rows[0], rows[2]], None)),

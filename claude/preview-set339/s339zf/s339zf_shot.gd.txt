@@ -129,9 +129,11 @@ func _initialize() -> void:
 		var pf: Control = pr.find_child("ShopPlateFill", true, false)
 		_put(pf.get_parent(), pf.get_index(), "panel", Vector2(v[0], v[1]))
 		_put(rb, 0, "band-" + lang, Vector2(v[2], v[3]))
-		for v2 in ["slate", "silver"]: # D1: the strip and its own divider only; the panel divider (gut) stays gold with the panel
+		var od0 := odiv.color
+		for v2 in ["slate", "silver", "edge"]: # edge = B4 (picked): the panel's own bottom-edge colour, the divider as today
+			# the panel divider (gut) stays gold with the panel
 			tag.texture = _tex("odds-" + v2)
-			odiv.color = Color("6d8798" if v2 == "slate" else "cfe3ee", odiv.color.a)
+			odiv.color = od0 if v2 == "edge" else Color("6d8798" if v2 == "slate" else "cfe3ee", od0.a)
 			await _s(v2)
 			await _pops(v2)
 	if DirAccess.dir_exists_absolute(out + "/plates"): # C1b: same thin line, gold on all four sides
