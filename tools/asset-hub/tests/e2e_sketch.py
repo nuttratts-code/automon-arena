@@ -23,18 +23,21 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("dialog", lambda d: d.accept())  # the GPT confirm (fake Codex on the test server)
         pg.goto(BASE + "/"); wait(pg, 1200)
-        pg.evaluate("try{localStorage.setItem('hubGrey','0');localStorage.removeItem('pxedSketch')}catch{}; greyOn=false; applyGrey()")
+        pg.evaluate("try{localStorage.setItem('hubGrey','0');localStorage.setItem('pxedSteps','0');localStorage.removeItem('pxedSketch')}catch{}; greyOn=false; applyGrey()")
         pg.evaluate("(async()=>{const it=hub.items['SF-3'];it.rounds=it.rounds.filter(x=>x.slot!=='sketch');const r=usedPic(it,3);delete r.dstep;await pixelEditor(it,r)})()")  # page copy only: owner sketches exist since set 315, the test needs the empty box first
         wait(pg, 1500)  # set 317: was inside the comment above, so it never ran
-        box, sw = pg.locator(".pxed-sk"), pg.locator(".pxed-ds .switch", has_text="ภาพร่างเส้นข้างภาพ")
+        box, sw = pg.locator(".pxed-sk"), pg.locator(".pxed-head .switch", has_text="ภาพร่างเส้นข้างภาพ")
         check(f"{tag} sketch box on by default + its switch on", box.is_visible() and sw.get_attribute("aria-checked") == "true")
         if tag != "phone":
             sb, cb = box.bounding_box(), pg.locator(".pxed-stage").bounding_box()
             check(f"{tag} box sits beside the picture (same row, right of the stage)", sb and cb and sb["x"] >= cb["x"] + cb["width"] - 1 and abs(sb["y"] - cb["y"]) < 40, (sb, cb))
         # set 315 (owner A1): the edit area must stay big (a 280 px canvas at 1600 slipped through set 313) + fit with no scroll when opened
+        # set 364j (owner B1): layout v2 hides ทำตามขั้น by default → size is checked in that default; both side panels on = smaller canvas, logged in handoff งานรอรวม
+        dsw = pg.locator(".pxed-head .switch", has_text="ทำตามขั้น")  # editor opened with it off (pxedSteps 0)
         cvb, stg = pg.locator(".pxed-cv").bounding_box(), pg.evaluate("(()=>{const s=document.querySelector('.pxed-stage');return [s.scrollWidth-s.clientWidth,s.scrollHeight-s.clientHeight]})()")
         need = {"desk": 500, "mid": 200, "phone": 250}[tag]
         check(f"{tag} edit area big enough (canvas >= {need} px) and fits without scrolling", cvb and cvb["width"] >= need and stg[0] <= 0 and stg[1] <= 0, (cvb and round(cvb["width"]), stg))
+        dsw.click(); wait(pg, 300)  # ทำตามขั้น on for the ghost-switch / step checks below
         if tag == "desk":
             # ---- G1: step 1 slider
             rng = pg.locator(".ds-lnrange")
@@ -89,10 +92,10 @@ with sync_playwright() as p:
             # off / remembered
             sw.click(); wait(pg, 150)
             check(f"{tag} switch hides the box", not box.is_visible() and pg.evaluate("localStorage.getItem('pxedSketch')") == "0")
-            pg.locator("button", has_text="ปิด").last.click(); wait(pg, 300)
+            pg.locator("button:visible", has_text="ปิด").last.click()  # visible only: the replace-colour bar has its own hidden "ปิด" (set 357e); wait(pg, 300)
             pg.evaluate("(async()=>{const it=hub.items['SF-3'];await pixelEditor(it,usedPic(it,3))})()"); wait(pg, 1200)
             check(f"{tag} off is remembered on the next open", not pg.locator(".pxed-sk").is_visible())
-            pg.locator(".pxed-ds .switch", has_text="ภาพร่างเส้นข้างภาพ").click(); wait(pg, 150)
+            pg.locator(".pxed-head .switch", has_text="ภาพร่างเส้นข้างภาพ").click(); wait(pg, 150)
         a = pg.evaluate(AUDIT)
         check(f"{tag} box: no small buttons / tiny text / sideways page scroll", not a["small"] and not a["tiny"] and not a["hscroll"], a)
         if tag != "desk":

@@ -1,6 +1,6 @@
 {
- "rev": 271,
- "t": "2026-12-12T08:57:26.463Z",
+ "rev": 278,
+ "t": "2026-12-15T14:48:30.621Z",
  "batchDir": "D:\\GitHub\\automon-scratch\\still-batches",
  "batches": {
   "boss_b3a": {
@@ -101,7 +101,8 @@
    "id": "WN-8",
    "form": 3,
    "pick": [
-    "g02"
+    "g02",
+    "g11"
    ],
    "eye": true,
    "hidden": false,
@@ -133,6 +134,14 @@
    ],
    "eye": true,
    "hidden": false,
+   "closed": false
+  },
+  "demon_f3_m8c": {
+   "id": "WN-7",
+   "form": 3,
+   "pick": [],
+   "eye": true,
+   "hidden": true,
    "closed": false
   },
   "demon_wn3a": {
@@ -806,6 +815,7 @@
    "id": "HL-8",
    "form": 3,
    "pick": [
+    "g01",
     "g03"
    ],
    "eye": true,
@@ -1306,6 +1316,14 @@
    "hidden": false,
    "closed": false
   },
+  "wind_f3_m6e": {
+   "id": "WY-8",
+   "form": 3,
+   "pick": [],
+   "eye": true,
+   "hidden": false,
+   "closed": false
+  },
   "wind_f3_m7": {
    "id": "WY-4",
    "form": 3,
@@ -1321,14 +1339,15 @@
    "form": 3,
    "pick": [],
    "eye": true,
-   "hidden": false,
+   "hidden": true,
    "closed": false
   },
   "wind_f3_m8b": {
    "id": "WY-7",
    "form": 3,
    "pick": [
-    "g05"
+    "g05",
+    "g13"
    ],
    "eye": true,
    "hidden": false,
@@ -1391,7 +1410,7 @@
     "g00"
    ],
    "eye": true,
-   "hidden": false,
+   "hidden": true,
    "closed": false
   },
   "wind_wy8b": {

@@ -12,18 +12,20 @@ Report first, edit only after the user picks. Read with grep / `sed -n`, never w
 `git fetch origin` → read the handoff Relay → push the 🔒 lock line (relay.md) → docs go to main from a clean worktree of origin/main (chat-start step 4; relay.md set 218 A1).
 
 ## 0b. Part 0 — progress + 3 numbers (set 250 R2, owner; from retro practice: compare with the plan, track rework, one experiment a week)
-Put this first in the report (≤ 15 lines). Numbers are estimates from git — say so.
+Put this first in the report (≤ 15 lines; a cut list from step 1c adds its own block). Numbers are estimates from git — say so.
 1. **Plan vs deadline:** open steps of claude/plan-godot-migration.md + build-plan step 7 vs the MVP1.5 target (31 Jan 2027, owner set 344 E2; art P5 not counted). Weeks left · steps left · did any step move this week? Behind → warn + suggest cuts (CLAUDE.md Scope).
+1b. **Go / no-go + scope creep (set 368b 2b — idea from Donchitos CCGS milestone-review + scope-check, MIT):** one line `MVP1.5 by 31 Jan 2027: GO / GO WITH CONDITIONS (<which>) / NO-GO / ไม่ได้ตรวจ (<why>)` with the reason. Scope creep = plan items now vs the **baseline** = claude/plan-godot-migration.md §2 steps + build-plan step 7 items at commit `7172c124` (set 344, 10 Dec — the day the 31 Jan target was set; `git show 7172c124:claude/plan-godot-migration.md`): added ÷ baseline, as %. Bands (proposed): ≤ 10 % on track · 10–25 % small creep → targeted cuts (step 1c) · > 25 % → cut or move the date (owner). Baseline unreadable or empty, or the present cannot be counted → `ไม่ได้ตรวจ`, never a computed 0 % (a 0 % next to a missing baseline reads as "on track"; claude/workflow/replies.md "Check results").
+1c. **Cut list (set 368b 2a — idea from Donchitos CCGS cut, MIT):** when step 1 says behind or 1b says creep > 10 % (or the owner asks "ตัดอะไรดี"): read the open plan steps + what is already on main, then propose cuts in this order, each with a reason taken from the docs: ① an item CLAUDE.md Scope / build-plan already rules out (MVP2 work, beyond MVP1.5 parity) · ② a built part whose check fails → cut it or polish it · ③ an open item no MVP1.5 parity line or owner decision names. Never propose an item the owner marked keep. The owner picks every cut (AskUserQuestion, multi-select, ≤ 4 per call); nothing is cut without the pick. (**Owner set 397 C3: no freeze date — do not propose one again unless the owner asks.** Old text:) Also propose a **feature-freeze date** before 31 Jan (after it: no new features, only fixes + the polish list) — the owner picks the date, then it goes on plan-godot-migration step 8 "Dates" (daily-brief shows it). Polish rows come only from evidence (a failed check, a run log, the owner's words), each ending `· from: <source>`.
 2. **Numbers, this week vs last week** (`git log --since/--until` on origin/main):
    - rework ≈ commits whose subject says fix / follow-up / undo / redo / revert / again / wrong ÷ all commits;
    - landed ≈ commits touching godot/ src/ tools/ ÷ all commits (the rest = docs, samples, art);
    - chats on the PC (set 344 A2): `python .claude/skills/weekly-review/chat_sizes.py` → chats, peak buckets, > 200k / > 250k, median calls, fixed load (first call), context read — this week vs last week (PC only; cloud = "not shown");
    - open decisions: every `open` row in claude/reviews.md + handoff "Open decisions" with its age; > 7 days → list it for the owner.
-3. **Did last week's fixes work?** For each item of the previous weekly review: did the same mistake happen again this week (evidence or "not shown")? A repeat = text is not enough → propose a skill step, merge-code check or hook (§3b rule "missed twice").
+3. **Did last week's fixes work?** Also every `know-right-if:` line committed since the last review (`git log --since='14 days ago' --grep=know-right-if --format='%h %s%n%b' origin/main | grep -E '^[0-9a-f]{7,} |know-right-if'`, rule-change step 5c): ✓ shown / ✗ not shown / ไม่ได้ตรวจ (not yet checkable). For each item of the previous weekly review: did the same mistake happen again this week (evidence or "not shown")? A repeat = text is not enough → propose a skill step, merge-code check or hook (§3b rule "missed twice").
 4. **One experiment:** end the report with ONE recommended change for next week (the item with the biggest effect), and name how next week's part 0 will tell if it worked. Other items stay A/B as usual, but say which one is the experiment.
 
 ## 1. What went wrong this week (D1)
-- Sources: `git log --since='7 days ago' --format='%h %ad %s' --date=short origin/main` · claude/handoff.md · this week's entries in claude/archive/relay/ (Claude cannot read old chats).
+- Sources: `git log --since='7 days ago' --format='%h %ad %s' --date=short origin/main` · claude/handoff.md · this week's entries in claude/archive/relay/ · on the PC (set 397 E1): `python .claude/skills/weekly-review/chat_sizes.py --owner [days]` = the owner's own messages + each chat's last question that got no answer. Read it for repeated complaints and lost questions; ask the lost ones again in this review. Never commit or quote its raw output (private chat text). Cloud → "ไม่ได้ตรวจ".
 - List each time the user corrected or redid Claude's work, a gate failed first time, a bug was found by the user, or a rule caused wasted work.
 - Per item: where the fix belongs (CLAUDE.md · a topic file · a skill · nothing = one-off) + the exact text to add/remove.
 - Token use (set 209 A2): if a usage skill is installed (e.g. `anthropic-skills:explain-usage`; set 218 I1: often not), invoke it once; else name the biggest reads of this chat and put the biggest sink + a cheaper way in the report (it sees this chat only — a hint, not the week's total).
@@ -51,7 +53,7 @@ Put this first in the report (≤ 15 lines). Numbers are estimates from git — 
 9. **handoff:** Relay = newest 2 sets + open WIP sets (set 211 B1) · no finished lines left in the Relay · Publish line = current only · counts/facts in State still true · set numbers not used twice (a duplicate = parallel chats → tell the user).
 
 ## 3b. Rule compliance — were the rules actually followed? (set 158, user request)
-The audit above checks the TEXT of the rules; this checks the WORK of the week against them. Sources: this week's Relay entries (handoff + claude/archive/relay/) and `git log`/`git diff` on origin/main — Claude cannot read old chats, so a rule with no trace counts as "not shown" (say so, don't call it proven). Per set of the week:
+The audit above checks the TEXT of the rules; this checks the WORK of the week against them. Sources: this week's Relay entries (handoff + claude/archive/relay/) and `git log`/`git diff` on origin/main — the transcripts are on the PC only, so a rule with no trace counts as "not shown" (say so, don't call it proven). Per set of the week:
 1. **UI (ui.md / skill ui-work):** `git log --since='7 days ago' --format=%h origin/main -- src/game src/lab/balance 'src/*.template.html' src/lab/*.template.html godot/scenes godot/scripts/ui 'tools/asset-hub/*.html' 'tools/asset-hub/*.js' tools/asset-hub/style.css` → each of those sets' Relay line has the ui-work step 6 tag (`UI: design skill ✓ · shots … ✓ · critique ✓`); reset/delete buttons were asked up front (no "built twice").
 2. **Gate (HARD RULE 3/5):** every code merge names GATE: PASS on that commit; a first-run FAIL or "re-run PASS" has its cause written down (set 149 did not).
 3. **New core/game files (HARD RULE 2):** `git log --since='7 days ago' --diff-filter=A --name-only --format= origin/main -- src/core src/game` → each one is in `CORE` in src/build.mjs.
@@ -63,7 +65,20 @@ The audit above checks the TEXT of the rules; this checks the WORK of the week a
    `for f in combat-rules tribe-rules shop-merge-rules build-plan instructions; do h=$(sed -n 3p claude/$f.md | grep -oE '^V[0-9.]+'); grep -q "$f $h" claude/handoff.md || echo "DIFF $f file=$h"; done`
 9. **Measure:** measured only with permission (or a mechanic change), with a measure-log entry.
 10. **Review skills (set 209 A2):** UI sets' Relay lines carry `critique ✓`, code merges `review ✓`, each publish names its security-review result; a set that touched src/core or godot/scripts names `Godot tests n/n (golden)` (skill port-parity).
+11. **Regression tests (set 368b 1b):** every bug-fix merge this week names `regression test ✓ (seen failing)` or why not (find-cause step 4).
+Every point above is ✓ / ✗ / `ไม่ได้ตรวจ (<why>)` — no evidence found (Relay line trimmed, git log empty, file moved) is ไม่ได้ตรวจ, never ✓ (claude/workflow/replies.md "Check results", set 368b 1a).
 Each miss → a report item: rule · set · evidence · why it was missed (rule not seen at that moment / trigger unclear / step forgotten) · where the fix belongs (skill description or step · merge-code check · hook · CLAUDE.md), with A1/A2 options. A rule missed twice → recommend moving it into a skill step or a merge-code check rather than adding more text.
+
+## 3c. Skill lint (set 368b 6a — idea from Donchitos CCGS skill-test static mode, MIT)
+The skill set is derived, not listed: `ls .claude/skills/*/SKILL.md` (a new skill cannot slip outside the check by not being on a list). Descriptions in one read: `for f in .claude/skills/*/SKILL.md; do echo "$(basename $(dirname $f)): $(sed -n 's/^description: //p' $f)"; done`. Per skill, each point ✓ / ✗ / `ไม่ได้ตรวจ (<why>)`:
+1. **Trigger words:** the description holds the words the owner actually types (Thai + English) and what it is NOT for.
+2. **Overlap:** two descriptions sharing distinctive trigger words → name the owner request that would reach the wrong skill (the "skill descriptions clash" worry); fix by moving the word to one skill and pointing from the other.
+3. **Result words:** a skill that checks or judges names its results (✓ / ✗ / ไม่ได้ตรวจ, GATE: PASS/FAIL, PROCEED / PIVOT / KILL…) and its ไม่ได้ตรวจ path (claude/workflow/replies.md "Check results").
+4. **Inputs guard:** missing input → the skill says stop + tell the owner, never an empty report.
+5. **Ask before write:** a skill that edits files or runs writing commands has the owner-yes step (set 299 / 339j), or is docs-only / read-only by design.
+6. **Hand-off:** it ends with the next skill or step (merge-code, close-out…).
+7. **Rules pointer:** the `> Rules: … win` line names a doc that still exists.
+Each ✗ → a report item (A/B), same as §3b.
 
 ## 4. Report
 - Write claude/review-YYYY-MM-DD-weekly.md: part 0 (§0b), part 1 items, then audit items. Each item = label A, B… · where (file + line) · the problem with evidence · options A1/A2… with a recommendation. Pure wording fixes can be grouped into one item.

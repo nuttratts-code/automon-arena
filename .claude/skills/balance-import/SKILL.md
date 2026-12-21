@@ -14,6 +14,8 @@ Stop first if the handoff Relay says `บาลานซ์: กำลังป�
      `node -e 'const fs=require("fs"),D=process.argv[1],st=o=>{const x={...o};for(const k in x)if(k.startsWith("__"))delete x[k];return x},rd=f=>{const t=fs.readFileSync(f,"utf8");if(!t.trim())return null;const j=JSON.parse(t);return j.data||j};const c=st(rd(D+"/config/main.json")),l=st(rd(D+"/results/latest.json")),i=fs.readdirSync(D+"/ideas").filter(f=>!f.startsWith(".")).map(f=>rd(D+"/ideas/"+f)).filter(Boolean).map(st).filter(x=>["รอ Claude","ต้องเลือกก่อน"].includes(x.status)).slice(0,50);fs.writeFileSync(D+"/../amcfg.txt","AMCFG1 "+JSON.stringify({v:1,config:c,measured:l&&l.at?{at:l.at,edits:l.edits}:null,ideas:i}));console.log("rev",c.rev,"saved",c.savedAt,"ideas",i.length)' <scratch>/db`
 2. If characters or tribes changed: the user must have pressed "วิเคราะห์" before 💾 (check ①, set 153 I1).
 
+**Inputs guard (set 368b 1a):** no AMCFG1 (db read failed and nothing pasted) or bad input (cfgdiff exit 2) → stop here, no review file, tell the owner `cfgdiff ไม่ได้ตรวจ (<why>)` — never compare against an old amcfg.txt.
+
 ## B. Compare (HARD RULE 6)
 3. `node tools/cfgdiff.mjs <amcfg.txt> --md ../claude/review-YYYY-MM-DD-cfgdiff-revNN.md` (NN = AMCFG1 rev; exit 0 MATCH · 1 DIFFERS · 2 bad input).
 4. DIFFERS → commit the review file to main (docs-only) → explain in Thai, ask per cell/group with buttons: **ยึด Balance Room** or **ยึดเกม**. Never pick a side yourself.
@@ -37,4 +39,4 @@ Stop first if the handoff Relay says `บาลานซ์: กำลังป�
 
 ## F. Tell the user (Thai)
 16. Exactly which cells they must set back on the Balance Room page (every "ยึดเกม" cell + any value Claude changed, e.g. bossrun) and then press 💾 — otherwise the next import reverts them.
-17. Close-out (HARD RULE 1): Relay line names the AMCFG1 rev, cfgdiff result, tools re-checked (measure.md §00), GATE result, published versions.
+17. Close-out (HARD RULE 1): Relay line names the AMCFG1 rev, cfgdiff result, tools re-checked (measure.md §00), GATE result, published versions — each ✓ / ✗ / `ไม่ได้ตรวจ (<why>)` (claude/workflow/replies.md "Check results", set 368b 1a).

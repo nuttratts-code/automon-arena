@@ -17,13 +17,20 @@ with sync_playwright() as p:
             t = pg.evaluate("document.getElementById('saveState').textContent")
             if "แก้ไข" not in t and "กำลังบันทึก" not in t: return
             pg.wait_for_timeout(150)
-    def slot_pt(k, up=40):
+    def slot_pt(k, up):
         return pg.evaluate(f"""(()=>{{const c=document.querySelector('.team-cv'),r=c.getBoundingClientRect(),S={SL},cw=c.width,ch=c.height,oy=cw===1920?0:330;
           const x=S[{k}][0]*1920, y=S[{k}][1]*1061-oy; return [r.left+x*r.width/cw, r.top+(y-{up})*r.height/ch]}})()""")
+    def grab(k):
+        """how far above the ground line the creature in slot k can be taken: go up until the canvas says the pointer is over one,
+        then 6 px more. So no check depends on the size the owner gave the creature (set 395: 58 px tall, the fixed 60 px missed it)"""
+        for up in range(2, 400, 4):
+            pg.mouse.move(*slot_pt(k, up))
+            if pg.locator(".team-cv.over").count(): return up + 6
+        raise AssertionError(f"no creature found above slot {k + 1}")
     def drag(a, bb, steps=8):
         pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(*bb, steps=steps); pg.mouse.up()
     pg.goto("http://127.0.0.1:5188/"); pg.evaluate("localStorage.setItem('hubShowOld','1')"); pg.reload(); pg.wait_for_timeout(1000)  # set 262: lock / move / feet live behind the switch now
-    pg.locator("#tabs button", has_text="จัดทีม").click(); pg.wait_for_timeout(1500)
+    pg.locator("#tabs button", has_text="ปรับขนาด").click(); pg.wait_for_timeout(1500)
     ids0 = hub()["settings"]["team"]["ids"]
     SID = ids0[1]; print("slot 2 =", SID, ids0)
     # the owner may have unlocked this creature in the live data (set 262: PL-1 free) -> start the test from the locked default
@@ -32,7 +39,7 @@ with sync_playwright() as p:
     pg.locator(".fslot").nth(5).click(); pg.wait_for_timeout(200)  # slot 1 PL-1
     sw = pg.locator(".insp .switch", has_text="ล็อคตำแหน่ง")
     check("lock switch on by default", sw.get_attribute("aria-checked") == "true")
-    drag(slot_pt(1), slot_pt(0)); wait()
+    up = grab(1); drag(slot_pt(1, up), slot_pt(0, up)); wait()
     check("locked drag swaps", hub()["settings"]["team"]["ids"][0] == ids0[1])
     pg.keyboard.press("Control+z"); wait()
     check("undo swap", hub()["settings"]["team"]["ids"] == ids0)
@@ -47,7 +54,7 @@ with sync_playwright() as p:
     check("unlock saves free", hub()["items"][SID].get("free") is True)
     check("free tag on slot button", pg.locator(".fslot .freetag").count() >= 1)
     o0 = hub()["items"][SID].get("offset") or {"x": 0, "y": 0}
-    a = slot_pt(1); drag(a, [a[0], a[1] - 50]); wait()
+    a = slot_pt(1, grab(1)); drag(a, [a[0], a[1] - 50]); wait()
     o1 = hub()["items"][SID].get("offset")
     check("unlocked drag floats up (no swap)", o1 and o1["y"] < o0["y"] - 30 and hub()["settings"]["team"]["ids"] == ids0, (o0, o1))
     pg.locator(".team-cv").focus(); pg.keyboard.press("ArrowLeft"); wait()
@@ -63,7 +70,7 @@ with sync_playwright() as p:
     # set 311: the feet live under the key of the slot's form (owner set 267: ร่าง 3 -> shadow3; the live team may be all ร่าง 3)
     SHK = "shadow3" if (hub()["settings"]["team"].get("forms") or [1, 1])[1] == 3 else "shadow"
     sh0 = hub()["items"][SID].get(SHK)
-    a = slot_pt(1, 60); drag(a, [a[0], a[1] + 10]); wait()
+    a = slot_pt(1, grab(1)); drag(a, [a[0], a[1] + 10]); wait()
     sh1 = hub()["items"][SID].get(SHK)
     still = [r for r in hub()["items"][SID]["rounds"] if r["star"] and r["slot"] in ("still",)]
     check("feet drag writes shadow.feet (form key)", sh1 and sh1.get("feet") != (sh0 or {}).get("feet"), (sh0 and sh0.get("feet"), sh1 and sh1.get("feet")))
@@ -140,14 +147,14 @@ with sync_playwright() as p:
     check("reset gives back the game name", hub()["items"]["WN-1"]["name"] == gi["name"])
     # set 258: concept + idle briefs — tick saves ok, editing after the tick clears it (owner C1)
     check("still step shows 2 brief boxes", pg.locator(".brief").count() == 2)
-    stamp = pg.locator(".brief .stamp").nth(1)
+    stamp = pg.locator(".brief .stamp").nth(0)  # set 356b: idle box first
     if stamp.get_attribute("aria-pressed") == "true":  # owner already ticked it in the live data (set 262) -> untick first
         stamp.click(); pg.wait_for_timeout(1200)
     if stamp.is_disabled():
-        pg.locator(".brief textarea").nth(1).fill("ทดสอบ"); pg.wait_for_timeout(1200)
+        pg.locator(".brief textarea").nth(0).fill("ทดสอบ"); pg.wait_for_timeout(1200)
     stamp.click(); pg.wait_for_timeout(1200)
     check("tick saves idle brief ok", (hub()["items"]["WN-1"].get("brief") or {}).get("idle", {}).get("ok") is True)
-    ta = pg.locator(".brief textarea").nth(1); ta.press("End"); ta.type(" x"); pg.wait_for_timeout(1500)
+    ta = pg.locator(".brief textarea").nth(0); ta.press("End"); ta.type(" x"); pg.wait_for_timeout(1500)
     check("editing after the tick clears it", (hub()["items"]["WN-1"].get("brief") or {}).get("idle", {}).get("ok") is False)
     # set 255: icon frame openings (แต่งกรอบ) — drag across the top of the frame opens one gap, the file grows by 25 % each side
     pg.locator("button", has_text="ตัดกรอบใหม่").first.click(); pg.wait_for_timeout(600)

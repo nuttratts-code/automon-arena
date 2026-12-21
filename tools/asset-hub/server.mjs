@@ -19,6 +19,9 @@ const HUB_FILE = path.join(HUB_DIR, 'hub.json');
 const FILES = path.join(HUB_DIR, 'files');
 const LIB = path.join(ROOT, 'art', 'library');
 const SHADOW_OUT = path.join(ROOT, 'godot', 'data', 'unit_shadows.json');
+// owner set 393 D1: "ส่งค่าเข้า Godot" also fills the newest Godot sample (values + pictures), outside the repo. Never from a test copy.
+// The newest sample moves → change this path (README "Size page").
+const SAMPLE = process.env.HUB_SAMPLE || (process.env.HUB_ROOT ? '' : 'D:/GitHub/automon-scratch/s342h/g');
 // game data shown read-only on the still step (owner set 248 round 4): always the repo's own files, never ROOT
 const GAME_JSON = path.resolve(HERE, '..', '..', 'godot', 'data', 'game.json');
 const LABELS_JSON = path.resolve(HERE, '..', '..', 'godot', 'data', 'labels.json');
@@ -31,7 +34,7 @@ const EXT = {
   mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
   glb: 'model/gltf-binary', pxo: 'application/octet-stream', txt: 'text/plain; charset=utf-8',
 };
-const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js', '/cards.js': 'cards.js' };
+const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js', '/cards.js': 'cards.js', '/sizes.js': 'sizes.js' };
 const CARD_DIR = path.join(HERE, 'card'); // set 342: shop card pieces (copies of r38port godot/data/ui_shop + ui_icons), read-only
 const CARD_PIC = /^[a-z0-9_-]{1,40}\.png$/;
 // still batch picker (owner A2, set 260): batches stay OUTSIDE the repo (style.png = outside sprite, security.md part 2);
@@ -354,7 +357,8 @@ export function shadowExport(hub) {
       const s = it[form === 3 ? 'shadow3' : 'shadow'], o = s.oval || {}, c = s.cast || {};
       const castOf = (cc) => ({ len: num(cc.len, 0, 2, 1), str: num(cc.str, 0, 1, 0.5), ox: num(cc.ox, -1, 1, 0), oy: num(cc.oy, -1, 1, 0), blur: num(cc.blur, 0, 1, 0.3),
         k: Object.fromEntries(['tl', 'tr', 'bl', 'br'].map((q) => [q, Array.isArray(cc.k?.[q]) ? [num(cc.k[q][0], -3, 3, 0), num(cc.k[q][1], -3, 3, 0)] : [0, 0]])) });
-      const perFrame = s.frames && typeof s.frames === 'object' ? Object.entries(s.frames).filter(([k, v]) => /^\d{1,3}$/.test(k) && Array.isArray(v?.feet)) : [];
+      const perFrame = hub.settings?.showFrames === true && s.frames && typeof s.frames === 'object' ? // owner set 355 B1: frames hidden = no per-frame shadows to Godot
+        Object.entries(s.frames).filter(([k, v]) => /^\d{1,3}$/.test(k) && Array.isArray(v?.feet)) : [];
       return {
         mirror: !!usedPicS(it, form)?.flip, // set 248: true = our side shows the picture mirrored, the way the hub still step shows it (enemy = the other way); feet stay file fractions, cast ox / k are in the shown view
         ...(perFrame.length ? { frames: Object.fromEntries(perFrame.map(([k, v]) => [k, { feet: [num(v.feet[0], 0, 1, 0.5), num(v.feet[1], 0, 1, 1)], cast: castOf({ ...c, ...(v.cast || {}) }) }])) } : {}), // owner set 248 B: frame i of the idle sheet has its own shadow
@@ -379,6 +383,7 @@ export function shadowExport(hub) {
       (scale[it.id] ||= { k: 0, size: [0, 0] }).rot = Math.round(num(it.rot, -180, 180, 0));
     }
     if (it.kind !== 'character') continue;
+    for (const [key, f, out] of [['scale', 1, scale], ['scale3', 3, scale_f3]]) if (!it[key] && !it.boss && usedPicS(it, f)) out[it.id] = { k: SCALE_DEFAULT, size: [0, 0] }; // set 393: no size set yet = Godot gets the size the page shows
     if (it.scale3 && typeof it.scale3 === 'object') { const sz = it.scale3.size; scale_f3[it.id] = { k: num(it.scale3.k, 0.05, 8, 1), size: Array.isArray(sz) ? [Math.round(num(sz[0], 1, 8192, 1)), Math.round(num(sz[1], 1, 8192, 1))] : [0, 0] }; } // set 267 B1: form-3 size
     for (const [key, out] of [['card', card], ['card3', card_f3]]) { const v = it[key]; if (v && typeof v === 'object') out[it.id] = { x: +num(v.x, -60, 60, 0).toFixed(2), y: +num(v.y, -60, 60, 0).toFixed(2), k: +num(v.k, 0.2, 4, 1).toFixed(3) }; } // set 342 card tab
     if (it.shadow) units[it.id] = unitOf(it, 1);
@@ -391,7 +396,7 @@ export function shadowExport(hub) {
     sun: (() => { const d = num(hub.settings?.sunAngle, -180, 180, -37.4) * Math.PI / 180; return [+Math.cos(d).toFixed(4), +Math.sin(d).toFixed(4)]; })(),
     default: { feet: [0.5, 1], oval: { dx: 0, dy: 0, w: 0.8, h: 0.45, a: 0 }, cast: { len: 1, str: 0.5, ox: 0, oy: 0, blur: 0.3, k: { tl: [0, 0], tr: [0, 0], bl: [0, 0], br: [0, 0] } } },
     units,
-    scale_note: 'set 246 asset-hub team tab: k = screen px per picture px when the battle view is 1061 px tall (Godot: pixel_size = k x world size of one screen px at the battle camera); size = the picture it was set on (apply only when the texture has the same size); k 0 = no size set (keep the default); creatures stand on their slot centre (feet = units[ID].feet, shared with the shadow) (set 262 D1: offset / rot no longer exported, every creature stands on its slot centre); old: offset = [x toward the foe, y down] screen px from the slot centre, only for unlocked creatures (negative y = floating); rot = degrees clockwise on screen around the feet, only for unlocked creatures (set 247). Not read by the game yet (r38 port).',
+    scale_note: 'set 246 asset-hub team tab: k = screen px per picture px when the battle view is 1061 px tall (Godot: pixel_size = k x world size of one screen px at the battle camera); size = the picture it was set on (apply only when the texture has the same size); k 0 = no size set (keep the default); creatures stand on their slot centre (feet = units[ID].feet, shared with the shadow) (set 262 D1: offset / rot no longer exported, every creature stands on its slot centre); old: offset = [x toward the foe, y down] screen px from the slot centre, only for unlocked creatures (negative y = floating); rot = degrees clockwise on screen around the feet, only for unlocked creatures (set 247). Read by the Godot samples (set 393).',
     scale,
     f3_note: 'set 267: units_f3 / scale_f3 = the same values for form 3 (ร่าง 3) pictures, set in the hub shadow tab / team tab with ร่าง 3 picked; form 1 stays in units / scale.',
     units_f3,
@@ -402,6 +407,15 @@ export function shadowExport(hub) {
     card,
     card_f3,
   };
+}
+
+const SCALE_DEFAULT = 2; // = teamDefaultK in app.js for pixel pictures (≤ 256 px tall)
+async function doSample() { // → '' = no sample folder here
+  const data = SAMPLE && path.join(SAMPLE, 'data');
+  if (!data || !fs.existsSync(path.join(data, 'unit_shadows.json'))) return '';
+  const out = await runPy([path.join(HERE, 'export_pics.py'), HUB_DIR, path.join(data, 'units')]); // pictures first: values never point at a picture that is not there yet
+  fs.copyFileSync(SHADOW_OUT, path.join(data, 'unit_shadows.json'));
+  return (out.match(/\d+ arena pictures.*/) || [''])[0] || 'ok';
 }
 
 function doExport(hub) {
@@ -746,7 +760,10 @@ async function handle(req, res) {
     let n = 0;
     for (const it of Object.values(hub.items)) for (const r of it.rounds) if (r.star && !r.archived && !r.library) { r.library = starToLibrary(hub, it, r); n++; }
     if (n) { hub.rev += 1; writeHub(hub); }
-    return send(res, 200, { ...doExport(hub), library: n });
+    const r = doExport(hub);
+    let sample = '', sampleErr = '';
+    try { sample = await doSample(); } catch (e) { sampleErr = String(e.message || e).slice(0, 300); }
+    return send(res, 200, { ...r, library: n, sample, sampleErr });
   }
   send(res, 404, { error: 'not found' });
 }

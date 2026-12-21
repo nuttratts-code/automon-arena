@@ -197,6 +197,12 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--ink); }
 .tile .nm { flex-wrap: nowrap; gap: 5px; min-width: 0; }
 .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .badge.corner { position: absolute; top: 4px; right: 4px; margin: 0; }
+/* set 399: ★ frames older than the picture in use */
+.badge.corner.skipfr { right: auto; left: 4px; } .badge.corner.skipfr.low { top: 26px; }
+.job.skipfr { flex-wrap: nowrap; margin-bottom: 10px; } .job.skipfr button { flex: none; } .skipfr-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+@media (max-width: 700px) { .job.skipfr { flex-wrap: wrap; } .skipfr-t { flex-basis: 100%; } }
+dialog.ask { max-width: min(460px, calc(100vw - 24px)); background: var(--panel); color: var(--ink); border: 1px solid var(--warn); border-radius: var(--r); padding: 18px 20px; }
+dialog.ask h3 { margin: 0 0 8px; } dialog.ask p { margin: 0 0 6px; } dialog.ask .row { margin-top: 14px; } dialog.ask::backdrop { background: #0008; }
 .th img.px { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .board-grp h3 { margin: 14px 0 6px; }
 @media (max-width: 1100px) { .tiles.row8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -357,6 +363,7 @@ h3.rgroup { margin: 16px 0 6px; font-size: 15px; display: flex; align-items: bas
 .pxed-cv.selecting { cursor: crosshair; }
 .pxed-selrow, .pxed-float { flex-wrap: wrap; gap: 6px; }
 .pxed-selrow button, .pxed-float button { padding: 4px 10px; }
+.pxed-moverow { flex-wrap: wrap; gap: 6px; align-items: center; }
 .pxed-float { padding: 8px; border-radius: 8px; background: rgba(140,200,255,.10); border: 1px solid rgba(140,200,255,.4); }
 /* set 248 round 5: copied-piece tab */
 .pxed-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
@@ -396,7 +403,7 @@ h3.rgroup { margin: 16px 0 6px; font-size: 15px; display: flex; align-items: bas
 .pxed-col + .pxed-col { border-top: 1px solid var(--line); padding-top: 10px; }
 .gap-tools { gap: 6px; flex-wrap: wrap; }
 /* owner set 258: concept + idle briefs (Thai, owner ticks before Claude generates) */
-.briefs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.briefs { display: grid; grid-template-columns: 1fr; /* set 356b: stacked in the left column */ gap: 10px; margin-bottom: 12px; }
 .brief { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 10px; background: var(--panel); }
 .brief.is-ok { border-left-color: var(--ok); }
 .brief textarea { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.5; }
@@ -441,7 +448,7 @@ h3.rgroup { margin: 16px 0 6px; font-size: 15px; display: flex; align-items: bas
 .viewbar { margin: 2px 0 4px; }
 .viewbar .seg button, .viewbar button { min-height: 28px; padding: 2px 9px; }
 /* set 262 (owner A1 B1 C1): frame bar + player in the pixel editor */
-.pxed-frbar { gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+.pxed-frbar { gap: 6px; margin: 6px 0; flex-wrap: wrap; justify-content: center; } /* set 371b D3: under the picture, centred */
 .pxed-frs button { min-width: 30px; position: relative; }
 .pxed-frs button.edited::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
 .pxed-playbox { display: grid; gap: 4px; justify-items: start; }
@@ -528,6 +535,8 @@ html.grey :is(img, canvas, video, .stage, .sw, .pxed-sw, .pxed-cur, .pxed-dot, i
 .ds-lnrange { width: 100%; accent-color: #8cc8ff; min-height: 28px; }
 .ds-lnval { margin-top: -4px; }
 .pxed-stagerow { display: flex; gap: 10px; flex: 1; min-height: 0; }
+.pxed-stagecol { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; } /* set 371b D3 */
+.pxed-stagecol .pxed-stage { flex: 1; }
 .pxed-stagerow .pxed-stage { flex: 1; min-width: 0; }
 .pxed-sk { flex: 0 0 clamp(220px, 30%, 420px); display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
 .pxed-sk[hidden], .pxed-skbig[hidden], .pxed-skimg[hidden], .pxed-skempty[hidden] { display: none; }
@@ -561,3 +570,240 @@ html.grey :is(img, canvas, video, .stage, .sw, .pxed-sw, .pxed-cur, .pxed-dot, i
 .card-tcv { display: block; width: 100%; height: auto; }
 .card-mark { position: absolute; top: 4px; right: 6px; color: #ffd34d; font-size: 12px; }
 @media (max-width: 1100px) { .card-layout { grid-template-columns: minmax(0, 1fr); } .card-ed { position: static; } }
+
+/* set 355 C1: team tab picture picker under the scene (tribe tabs + search) */
+.team-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.tpick { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.tpick-head { flex-wrap: wrap; gap: 8px; }
+.tpick-title { font-size: 15px; }
+.tpick-q { width: 210px; }
+.tpick-tabs { flex-wrap: wrap; }
+.tpick-tabs button[style] { box-shadow: inset 0 -3px 0 var(--c); }
+.tpick-grid { display: flex; flex-direction: column; gap: 8px; }
+.tpick-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; align-items: center; }
+.tpick-tribe { font-size: 13px; font-weight: 700; color: var(--c); }
+.tpick-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.tpick-tile { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 19px 4px 5px; position: relative; min-width: 0; }
+.tpick-pic { height: 60px; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.tpick-img { max-height: 60px; max-width: 84px; object-fit: contain; image-rendering: pixelated; }
+canvas.tpick-img { height: 60px; width: auto; }
+.tpick-id { font-size: 12px; font-weight: 700; }
+.tpick-name { font-size: 12px; color: var(--dim); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpick-in { position: absolute; top: 3px; right: 5px; font-size: 12px; color: #8cc8ff; }
+.tpick-tile.inteam { background: #8cc8ff14; }
+.tpick-tile.on { border-color: #ffd34d; background: #ffd34d1f; }
+@media (max-width: 1100px) { .team-main { display: contents; } .team-wrap { order: 1; } .insp { order: 2; } .tpick { order: 3; } } /* narrow: slot buttons + size right under the scene, grid after */
+@media (max-width: 700px) { .tpick-row { grid-template-columns: 1fr; } .tpick-q { width: 100%; } }
+/* set 357: colour spotlight + replace bar (pixel editor) */
+.pxed-sw.spot { outline: 3px solid #ff2d95; outline-offset: 1px; }
+.pxed-pal:not(.pxed-mypal) { display: grid; grid-template-columns: 1fr; gap: 4px; } /* 357b B1: one row per colour group */
+.pxed-grp { display: grid; gap: 2px; }
+.pxed-grpl { font-size: 11px; line-height: 1.2; }
+.pxed-grpsw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.pxed-rep { display: grid; gap: 6px; padding: 8px; border: 1px solid #ff2d9566; border-radius: 6px; }
+.pxed-rep .pxed-repsw { display: inline-block; width: 26px; min-height: 26px; }
+.pxed-rep input[type=color] { width: 40px; height: 30px; padding: 0; border: 0; background: none; }
+.pxed-rep[hidden] { display: none; }
+.pxed-pull { display: grid; gap: 6px; padding: 8px; border: 1px solid #4fc3f766; border-radius: 6px; } /* set 360 ดึงสี */
+.pxed-pull[hidden] { display: none; }
+/* set 359: re-frame button + its source picker stay together */
+.rfgroup { display: inline-flex; gap: 4px; align-items: center; }
+
+/* ---- set 364 pixel editor layout v2 (Aseprite / Pixaki order: tools left, canvas centre, colours + layers right, timeline under the canvas) */
+.pxed-head { gap: 8px; align-items: center; }
+.pxed-head h3 { margin-right: 6px; }
+.pxed-vsep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+.pxed.pxed-v2 { grid-template-columns: 112px minmax(0, 1fr) 280px; gap: 12px; }
+.pxed.pxed-v2.ds-on { grid-template-columns: 112px minmax(0, 1fr) 280px 320px; }
+.pxed-v2 .pxed-ds[hidden] { display: none; }
+.pxed-rail { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
+.pxed-rail > .seg { display: flex; flex-direction: column; gap: 4px; background: none; border: 0; padding: 0; }
+.pxed-rail > .seg button { width: 100%; text-align: left; border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+.pxed-railsep { height: 1px; background: var(--line); margin: 4px 0; }
+.pxed-cutb { width: 100%; text-align: left; padding: 8px 10px; border-radius: 6px; border: 1px dashed #ffd34d99; color: #ffd34d; background: none; }
+.pxed-cutb[aria-pressed=true] { border-style: solid; background: #ffd34d1f; }
+.pxed-cutsheet { font-size: 13px; padding: 2px 4px; border: 0; } .pxed-cutsheet[hidden] { display: none; } .pxed-cutsheet:disabled { opacity: .5; cursor: default; } /* set 380: ทั้งแผ่น switch right above ตัดชิ้น (sheets only, locked while cut mode is on) */
+.pxed-optbar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; min-height: 38px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #ffffff08; }
+.pxed-optbar .pxed-mode { padding: 4px 8px; }
+.pxed-optbar .pxed-mode:empty { display: none; }
+.pxed-optbar .pxed-selrow { gap: 6px; align-items: center; }
+.pxed-optbar .pxed-selrow button { padding: 4px 10px; }
+.pxed-viewbar { gap: 8px; align-items: center; flex-wrap: wrap; }
+.pxed-viewbar > * { flex: none; white-space: nowrap; }
+.pxed-cuttools { gap: 8px; align-items: center; }
+.pxed-viewbar .seg button { padding-left: 8px; padding-right: 8px; font-size: 13px; }
+.pxed-v2 .pxed-side { gap: 8px; }
+.pxed-paintside, .pxed-cutside { display: flex; flex-direction: column; gap: 8px; }
+.pxed-v2 .pxed-lyrbox { margin-top: 4px; }
+/* cut-out mode: same canvas; paint tools fold away, parts list + timeline come in */
+.pxed-cuttools, .pxed-cutside, .pxed-cuttime { display: none; }
+.pxed-v2.cut .pxed-cuttools { display: flex; }
+.pxed-v2.cut .pxed-cutside { display: flex; }
+.pxed-v2.cut .pxed-cuttime { display: flex; }
+.pxed-v2.cut:not(.cutpaint) .pxed-moverow, .pxed-v2.cut:not(.cutpaint) .pxed-float { display: none; } /* set 374 C1 E1: paint panel + sketch box stay */
+.pxed-cuttime { flex-direction: column; gap: 6px; padding: 8px; border: 1px solid #ffd34d66; border-radius: 8px; background: #ffd34d0a; }
+.pxed-cuttime .row { gap: 8px; align-items: center; }
+.pxed-cuttab { border-collapse: separate; border-spacing: 4px 3px; font-size: 13px; }
+.pxed-cuttab th { font-weight: 500; text-align: left; white-space: nowrap; color: var(--dim, #9aa3ad); }
+.pxed-cuttab th i, .pxed-part i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.pxed-cuttab td { min-width: 38px; text-align: center; padding: 3px 0; border: 1px solid var(--line); border-radius: 5px; }
+.pxed-cuttab td.lock { opacity: .45; }
+.pxed-parts { display: flex; flex-direction: column; gap: 4px; }
+.pxed-part { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
+.pxed-part.on { border-color: #8cc8ff; background: rgba(140,200,255,.12); }
+.pxed-part button { padding: 2px 6px; min-width: 28px; }
+.pxed-cutside details { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 1100px) { .pxed.pxed-v2, .pxed.pxed-v2.ds-on { grid-template-columns: 100px minmax(0, 1fr) 260px; } .pxed-v2 .pxed-ds { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .pxed.pxed-v2, .pxed.pxed-v2.ds-on { grid-template-columns: 1fr; } .pxed-rail > .seg { flex-direction: row; flex-wrap: wrap; } .pxed-rail > .seg button, .pxed-cutb { width: auto; } }
+
+/* ---- set 364 the cut-out table folds away (owner A1 B1) */
+.pxed-cutfold { display: flex; flex-direction: column; gap: 6px; }
+.pxed-cutfold[hidden] { display: none; }
+.pxed-tabsw { white-space: nowrap; }
+
+/* ---- set 364 tab row only with 2 tabs */
+.pxed-tabs[hidden] { display: none; }
+
+/* ---- set 364 tighter cut-out right panel */
+.pxed-cuthead { align-items: center; }
+.pxed-mini { padding: 3px 10px; font-size: 13px; }
+.pxed-parts { gap: 2px; }
+.pxed-part { padding: 2px 6px; min-height: 28px; font-size: 14px; }
+.pxed-part button { padding: 0 6px; min-width: 24px; height: 22px; font-size: 11px; line-height: 1; }
+.pxed-cutopts { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; margin-top: 4px; }
+.pxed-cutopts .switch { padding: 4px 8px; }
+.pxed-cutopts .row { gap: 6px; flex-wrap: wrap; }
+
+/* ---- set 364 drag grip instead of ▲▼ */
+.pxed-grip { cursor: grab; touch-action: none; user-select: none; color: var(--dim); padding: 0 4px; letter-spacing: -3px; font-size: 14px; }
+.pxed-part { min-height: 30px; }
+.pxed-part.drag { border-color: #ffd34d; background: #ffd34d1f; cursor: grabbing; }
+
+/* ---- set 364 real cut-out mode (own canvas, live table, swing helper boxes) */
+.pxed-cut-cv { display: none; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
+.pxed-v2.cut:not(.cutpaint) .pxed-cut-cv { display: block; }
+.pxed-v2.cut:not(.cutpaint) .pxed-cv, .pxed-v2.cut:not(.cutpaint) .pxed-ov { display: none; }
+.pxed-cuttab td { padding: 0; }
+.pxed-cuttab td input { width: 44px; padding: 3px 0; background: transparent; border: 0; color: inherit; text-align: center; font: inherit; }
+.pxed-cuttab td.lock input { opacity: .7; }
+.pxed-cuttab td.cur, .pxed-cuttab th.cur { box-shadow: inset 0 0 0 1px #ffd34d; }
+.pxed-cuttab th.cur { color: #ffd34d; }
+.pxed-cuttab th.pxed-fh, .pxed-cuttab th.pxed-rowh { cursor: pointer; }
+.pxed-cuttab tr.sel th.pxed-rowh { color: #8cc8ff; }
+.pxed-cuttab tr.sel td { border-color: #8cc8ff66; }
+.pxed-wv { gap: 6px; align-items: center; }
+.pxed-wvin { width: 56px; padding: 2px 4px; }
+
+/* ---- set 364 ✕ delete part at the row end */
+.pxed-part .pxed-del { min-width: 22px; width: 22px; height: 22px; padding: 0; font-size: 12px; line-height: 1; color: var(--dim, #9aa); border-color: transparent; background: transparent; }
+.pxed-part .pxed-del:hover, .pxed-part .pxed-del:focus-visible { color: #ff8a80; border-color: #ff8a8066; background: #ff8a801a; }
+.pxed-part .pxed-delgap { display: inline-block; width: 22px; }
+
+/* ---- set 364 บันทึกเป็นเฟรม at the end of the player row */
+.pxed-cuttime .pxed-bake { margin-left: 8px; border-color: #ffd34d99; color: #ffd34d; }
+.pxed-cuttime .pxed-bake:hover, .pxed-cuttime .pxed-bake:focus-visible { background: #ffd34d1a; }
+
+/* ---- set 371 (owner A1 B1): both side panels keep the canvas >= the set 315 sizes */
+.pxed-v2.sk-in-ds .pxed-ds > * { flex-shrink: 0; } /* set 371e: the taller column scrolls; never squeeze the step tabs (overflow hidden -> 2 px) */
+.pxed-v2.sk-in-ds .pxed-ds .pxed-sk { flex: none; overflow: visible; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.pxed-v2.sk-in-ds .pxed-ds .pxed-skpaper, .pxed-v2.sk-in-ds .pxed-ds .pxed-skimg { max-height: 34vh; }
+.pxed-sidetabs { display: flex; width: 100%; }
+.pxed-sidetabs button { flex: 1; }
+@media (max-width: 1100px) and (min-width: 901px) {
+  .pxed.pxed-v2.ds-tabs .pxed-side, .pxed.pxed-v2.ds-tabs .pxed-ds { grid-column: 3; grid-row: 1; }
+  .pxed.pxed-v2.ds-tabs .pxed-ds { border: 0; padding: 0; }
+  .pxed.pxed-v2.ds-tabs.tab-ds .pxed-side, .pxed.pxed-v2.ds-tabs:not(.tab-ds) .pxed-ds { display: none; }
+}
+
+/* ---- set 372b cut mode: colour part of the right panel while ดินสอ is chosen (owner B1) · frame stepper (the ทุกเฟรม | เฉพาะเฟรมนี้ switch went in set 376 F1) */
+.pxed-v2.cut .pxed-paintside { padding-bottom: 8px; border-bottom: 1px solid var(--line); } /* set 374 C1: the whole paint panel above the parts */
+.pxed-rail > .pxed-brushrow { gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 2px; } .pxed-brushrow .lbl { flex-basis: 100%; } .pxed-brushrow .seg { display: inline-flex; gap: 4px; flex-wrap: nowrap; } .pxed-brushrow .seg button { padding: 3px 9px; } .pxed-brushrow.dim { opacity: .4; } .pxed-cuttools > .small.dim[hidden] { display: none; } /* set 374 D1: หัวแปรง in the rail, dim when the tool does not use it */
+.pxed-v2.cut .pxed-paintside > .pxed-cuthide { display: none !important; }
+.pxed-fstep { min-width: 30px; }
+.pxed-cuttools > .seg { flex: none; flex-wrap: nowrap; }
+.pxed-cuttools > .seg button, .pxed-cuttools > .lbl { white-space: nowrap; }
+.pxed-v2.cut .pxed-cuttools { flex-wrap: wrap; row-gap: 4px; }
+.pxed-cuttools > .small.dim { flex: 1 1 240px; min-width: 0; line-height: 1.3; }
+.pxed-cuttime > .row { flex-wrap: wrap; row-gap: 6px; }
+.pxed-cuttime > .row > * { flex: none; }
+.pxed-cuttime > .row > .sp { flex: 1 1 0; }
+.pxed-cuttime > .row button, .pxed-cuttime > .row label, .pxed-cuttime > .row .small { white-space: nowrap; }
+/* ---- set 376 F1 H1: clickable controls stay put (tests/e2e_fixedpos.py) — changing text never sits before buttons in a row;
+   it gets a fixed-width slot or the end of the row (cut short with …, full text in its title); buttons never shrink */
+/* set 376 E1 F1: the option bar never hides what does not fit (that cut buttons off) — it wraps into rows; every group keeps
+   its space in every state (ย้ายส่วน row / วางลง row / cut tools are invisible, not gone, while unused), so the rows break at
+   the same spots for every tool on both pages and only the window width sets how many rows (1600 = 2 · 1100 = 4) */
+.pxed-optbar { flex-wrap: wrap; height: auto; overflow: visible; }
+.pxed-optbar > .pxed-selrow, .pxed-optbar > .pxed-cuttools { order: 1; flex: none; flex-wrap: wrap; max-width: 100%; }
+.pxed-optbar > .pxed-moverow, .pxed-optbar > .pxed-float { order: 2; flex: none; flex-wrap: wrap; max-width: 100%; }
+.pxed-optbar > .pxed-moverow[hidden], .pxed-optbar > .pxed-float[hidden] { display: flex !important; visibility: hidden; }
+.pxed-v2.cut:not(.cutpaint) .pxed-optbar > .pxed-moverow, .pxed-v2.cut:not(.cutpaint) .pxed-optbar > .pxed-float { display: flex; visibility: hidden; } /* the set 374 C1 E1 rule above hid them as gone */
+.pxed-optbar > .pxed-cuttools { display: flex; }
+.pxed-v2:not(.cut) .pxed-optbar > .pxed-cuttools { visibility: hidden; }
+.pxed-optbar > .pxed-cuttools > .small.dim { display: none; } /* never shown since set 374 (hint → .pxed-mode); hidden only after ตัดชิ้น opens, so it wrapped an empty line in paint */
+.pxed-optbar > .pxed-mode, .pxed-optbar > .pxed-mode:empty { display: block; order: 9; flex: 1 1 200px; min-width: 0; height: 28px; line-height: 20px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pxed-cuttools .seg button, .pxed-cuttime .seg button, .pxed-optbar button { flex: none; }
+.pxed-cuttools > .pxed-pflbl { flex: none; white-space: nowrap; color: #ffd34d; padding: 3px 8px; border: 1px solid #ffd34d55; border-radius: 6px; }
+.pxed-frlbl { display: inline-block; width: 6.6em; text-align: center; white-space: nowrap; }
+.pxed-mslbl { display: inline-block; width: 7.6em; white-space: nowrap; }
+.pxed-cuttime > .row > .pxed-finfo { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pxed-viewbar > .pxed-pos { display: inline-block; width: 8em; text-align: right; white-space: nowrap; }
+.pxed-v2 .pxed-parts { height: 172px; flex: none; overflow-y: auto; }
+dialog.pxed-dlg, dialog.pxed-dlg #dlgBody, .pxed-side { scrollbar-gutter: stable; }
+.pxed-cuttools .seg button[data-t], .pxed-cuttime .seg button[data-t] { display: inline-flex; flex-direction: column; align-items: center; }
+.pxed-cuttools .seg button[data-t]::after, .pxed-cuttime .seg button[data-t]::after { content: attr(data-t); font-weight: 600; height: 0; overflow: hidden; visibility: hidden; }
+.pxed-viewbar .pxed-zlbl { display: inline-block; width: 2.6em; text-align: center; }
+.pxed-wv .pxed-wvname { display: inline-block; width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pxed-wv .pxed-wvunit { display: inline-block; width: 1.4em; }
+.pxed-cuttime button.primary { width: 5.6em; flex: none; }
+.pxed-cutfold > .row > * { flex: none; }
+.pxed-cutfold > .row > .sp { flex: 0 0 8px; }
+.pxed-cutfold > .row > .pxed-vhint { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* set 376 D1: eye per table row (hide the row in the table only) + the "ซ่อนอยู่" line that brings rows back */
+.pxed-cuttab .pxed-roweye { width: 24px; padding: 0; margin-right: 4px; vertical-align: middle; border: 0; background: none; color: var(--dim, #9aa3ad); }
+.pxed-cuttab .pxed-roweye:hover { color: #fff; }
+.pxed-cuttab .pxed-roweye .pxed-eyemark { width: 12px; height: 12px; }
+.pxed-cuttab tr.pxed-hidrow td { border: 0; text-align: left; padding: 0; }
+.pxed-cuttab .pxed-unhide { padding: 1px 8px; margin-right: 4px; font-size: 12px; opacity: .75; }
+.pxed-cuttab .pxed-unhide:hover, .pxed-cuttab .pxed-unhide.sel { opacity: 1; }
+.pxed-cuttab .pxed-unhide.sel { color: #8cc8ff; }
+
+/* size page (set 393): tribe rows on one ground line; the 8 columns of the strip picture and of the buttons under it are the same */
+.szhead { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 6px 0; }
+.szwall { display: flex; flex-direction: column; gap: 16px; margin-top: 10px; overflow-x: auto; }
+.szstrip { display: grid; grid-template-columns: 96px minmax(992px, 1fr); align-items: start; }
+.szform { position: sticky; left: 0; z-index: 2; background: var(--bg); align-self: stretch; padding-right: 8px; } /* row name = the handle of the whole row */
+.szgrip { display: flex; white-space: nowrap; flex-direction: column; line-height: 1.3; padding: 6px 4px 6px 8px; border-left: 3px solid var(--tribe); cursor: grab; touch-action: none; user-select: none; }
+.szgrip b { color: var(--tribe); font-size: 17px; } .szgrip span { color: var(--dim); font-size: 14px; }
+.szgrip:hover { background: var(--panel); }
+.szmvs { display: flex; gap: 4px; margin-top: 6px; }
+.szmv { flex: 1; min-width: 0; padding: 0; min-height: 32px; font-size: 12px; line-height: 1; touch-action: manipulation; }
+.szstrip.moving { opacity: .45; }
+.szdrop { position: absolute; top: 0; bottom: 0; z-index: 1; border: 2px solid var(--ink); border-radius: var(--r); background: rgba(230, 226, 216, .14); pointer-events: none; }
+.szghost { position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none; image-rendering: pixelated; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .45)); }
+.szghost.row { padding: 6px 12px; background: var(--panel2); border-left: 3px solid var(--tribe); border-radius: var(--r); font-weight: 600; }
+.szdragging, .szdragging * { cursor: grabbing !important; }
+.szrow { position: relative; }
+.szcv { display: block; cursor: grab; width: 100%; height: auto; border-radius: var(--r) var(--r) 0 0; }
+.szcells { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); background: var(--panel); border-radius: 0 0 var(--r) var(--r); padding: 6px 0 8px; }
+.szcell { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.szname { display: flex; gap: 6px; font-size: 14px; max-width: 100%; white-space: nowrap; overflow: hidden; background: none; border-color: transparent; padding: 1px 6px; min-height: 26px; align-items: center; cursor: grab; touch-action: none; user-select: none; }
+.szname.away b { color: var(--tribe); } .szname i { font-style: normal; } /* away = not in its own tribe's row of this form: says which form it is */
+.szname span { color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+.szctl { display: grid; grid-template-columns: 34px 50px 34px; }
+.szctl .szb { padding: 0; min-height: 32px; font-size: 19px; line-height: 1; touch-action: manipulation; user-select: none; }
+.szctl .szb:first-child { border-radius: var(--r) 0 0 var(--r); } .szctl .szb:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.szn { width: 100%; text-align: center; border: 1px solid var(--line); border-width: 1px 0; border-radius: 0; background: var(--bg); padding: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.szcell.unset .szn { color: var(--warn); }
+.szcell.nopic { opacity: .45; }
+.szwarn { position: absolute; top: 6px; min-height: 26px; padding: 2px 8px; font-size: 12px; color: #1b1f26; background: var(--warn); border-color: var(--warn); }
+/* small: both forms side by side, so a tribe is one line */
+.szwall.small { display: grid; grid-template-columns: minmax(700px, 1fr) minmax(700px, 1fr); gap: 10px; }
+.szwall.small .szstrip { grid-template-columns: 76px minmax(0, 1fr); }
+.szwall.small .szform { padding-right: 4px; } .szwall.small .szgrip { padding: 2px 2px 2px 5px; } .szwall.small .szgrip b { font-size: 14px; } .szwall.small .szgrip span { font-size: 12px; }
+.szwall.small .szmvs { gap: 2px; margin-top: 4px; } .szwall.small .szmv { min-height: 26px; font-size: 11px; }
+.szwall.small .szname span { display: none; }
+.szwall.small .szcells { padding: 3px 0 4px; } .szwall.small .szcell { gap: 2px; }
+.szwall.small .szname { font-size: 12px; padding: 0 3px; min-height: 24px; gap: 4px; }
+.szwall.small .szctl { grid-template-columns: 25px 34px 25px; } .szwall.small .szctl .szb { min-height: 26px; font-size: 16px; } .szwall.small .szn { font-size: 13px; }
+.szwall.small .szwarn { font-size: 11px; padding: 1px 4px; min-height: 22px; max-width: 12%; overflow: hidden; white-space: nowrap; }

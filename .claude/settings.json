@@ -1,5 +1,4 @@
 {
-  "model": "opusplan",
   "permissions": {
     "deny": [
       "mcp__godot-mcp-toolkit__execute_code",
@@ -9,7 +8,29 @@
       "mcp__godot-mcp-toolkit__save_read",
       "mcp__godot-mcp-toolkit__save_list",
       "mcp__godot-mcp__execute_code",
-      "mcp__godot-mcp__node_call_method"
+      "mcp__godot-mcp__node_call_method",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(git reset * --hard*)",
+      "Bash(git clean*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git reset --hard*)",
+      "PowerShell(git reset * --hard*)",
+      "PowerShell(git clean*)"
+    ],
+    "ask": [
+      "Bash(rm -rf*)",
+      "Bash(rm -fr*)",
+      "Bash(rm -r *)",
+      "Bash(rm -R*)",
+      "PowerShell(Remove-Item -r*)",
+      "PowerShell(Remove-Item * -r*)"
     ]
   },
   "hooks": {
@@ -29,6 +50,29 @@
           {
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/prompt-rules.sh"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/read-guard.sh"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/notify.sh",
+            "timeout": 15
           }
         ]
       }

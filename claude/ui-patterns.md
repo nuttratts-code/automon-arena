@@ -1,6 +1,6 @@
 # UI pattern library — what similar games do, what to copy as an idea, what to avoid
 
-V2.8 · 1 Dec 2026 (set 327: §1e TFT deep study, whole game, PC vs mobile, compare table, visual language) · V2.7 · 30 Nov 2026 (set 323: §11 shop screen as built) · V2.6 · 30 Nov 2026 (set 318 chat 4: §10 T1 font is chosen) · V2.5 · 30 Nov 2026 (set 318 chat 3: fonts recorded · shape motif pointer · art-style §2 link) · V2.4 · 30 Nov 2026 (set 318 doc audit: S301 picture on the owner PC) · V2.3 · 27 Nov 2026 (set 302, owner set 301 B1: Fight = exactly the owner target picture S301-owner-target.webp — dark blue plate, gold frame, glowing cyan inner edge, crossed swords; DO 39 + §4 glow row + §6 + L3 follow) · V2.2 · 27 Nov 2026 (set 300 review, owner B/C "adjust as fits" → kept owner picks: DO 39 Fight = brightest raised plate in the set 212 pale blue, S1 cut size from the set 299 sample; D1 no desaturation; E1 nine clarity fixes: px unit, S2 even, M1 two speeds, M2 motion priority, C1 meaning colours apart, one scrim, L3 measure + art-look boundary, T1 per font, I3 wording) · V2.1 · 27 Nov 2026 (set 300 side-task, owner A1: §10 craft rules — light/value, colour, shape, Thai type, motion, readability over 3D; Gemini second opinion; GitHub game-UI skills looked at, none installed) · V2.0 · 26 Nov 2026 (set 299 side-task, owner: "study TFT UX/UI in detail — why it looks smoother than ours": TFT craft lines [S: TFT UI designer portfolio] in §1 + DO 33–40 polish techniques; Gemini second opinion merged) · V1.9 · 24 Nov 2026 (set 299, owner: two-opposite-cut-corner box = main shape for every design, §6 motif line) · V1.8 · 24 Nov 2026 (docs side-task beside set 293, owner A1: §9 sources opened — A7–A12 added: flash limit, 15 mm phone targets, looks-tappable, stationary targets, settings remembered, text/UI size option) · V1.7 · 23 Nov 2026 (set 290, owner A1: §9 usability + accessibility rules — Game Accessibility Guidelines basic tier, Pinelle CHI 2008, NN/g game heuristics; §5 step 6 walks §9) · V1.6 · 12 Nov 2026 (owner order: study both Octopath versions — §1d, console original + mobile COTC, 9 screens; O1–O6) · V1.5 · 12 Nov 2026 (owner order "study 4–5 games like ours": §1c — Dota Underlords mobile · FF Resonance · Triangle Strategy · Balatro · Marvel Snap, ~20 screens seen on Game UI Database; DO 25–32; hub H9–H10) · V1.4 · 12 Nov 2026 (owner order: one UI knowledge hub — §0 where to look up other games' screens + how, §7 hub/home screen + result screen patterns, §8 idea mode; skill step "owner says an idea → find 2–3 real-game ideas") · V1.3 · 12 Nov 2026 (set 212: §6 glass / motif / temperature closed by the owner's set 208 picks, built in Godot) · V1.2 · 12 Nov 2026 (set 211: tell fix never changes what the owner picked) · V1.1 · 12 Nov 2026 (set 210: §1b screens actually seen — 3 owner screenshots + 6 found by Claude; DO 19–24 added) · V1.0 · 12 Nov 2026 (set 210, user order: research the UX/UI of games close to ours, focus Final Fantasy Resonance · Auto Chess · TFT, so designs stop looking AI-made and look professional). Runbook: skill `ui-patterns`. Open this file before any design sample (ui-preview) or UI build (ui-work) for the Godot game.
+V2.12 · 16 Dec 2026 (set 369b, owner one by one: 12 hallmark clashes decided (§10 last block; Fight glow dropped, DO 39) + picks: §5 H1–H20 review habits · §9 E states + controls · §10 C4–C9, T4–T9, P layout, M7–M20, V pictures, K dark mode; tool-page rules → claude/workflow/ui.md) · V2.11 · 16 Dec 2026 (set 369, owner J1: §4 +15 tells from hallmark (MIT, ideas only; full list claude/review-2026-12-16-hallmark.md) + §5 step 9) · V2.10 · 16 Dec 2026 (set 366, owner G1 H1 = set 363 round 2: §9 D8 back / Esc / entry-exit / focus on open; D2 keeps no default merge time) · V2.9 · 16 Dec 2026 (set 363: §9 D spec + review habits from Donchitos CCGS (MIT, ideas only) · §5 screen brief + state list + ✓/✗/ไม่ได้ตรวจ + acceptance list; owner A1 B1 C1–C4 D2) · V2.8 · 1 Dec 2026 (set 327: §1e TFT deep study, whole game, PC vs mobile, compare table, visual language) · V2.7 · 30 Nov 2026 (set 323: §11 shop screen as built) · V2.6 · 30 Nov 2026 (set 318 chat 4: §10 T1 font is chosen) · V2.5 · 30 Nov 2026 (set 318 chat 3: fonts recorded · shape motif pointer · art-style §2 link) · V2.4 · 30 Nov 2026 (set 318 doc audit: S301 picture on the owner PC) · V2.3 · 27 Nov 2026 (set 302, owner set 301 B1: Fight = exactly the owner target picture S301-owner-target.webp — dark blue plate, gold frame, glowing cyan inner edge, crossed swords; DO 39 + §4 glow row + §6 + L3 follow) · V2.2 · 27 Nov 2026 (set 300 review, owner B/C "adjust as fits" → kept owner picks: DO 39 Fight = brightest raised plate in the set 212 pale blue, S1 cut size from the set 299 sample; D1 no desaturation; E1 nine clarity fixes: px unit, S2 even, M1 two speeds, M2 motion priority, C1 meaning colours apart, one scrim, L3 measure + art-look boundary, T1 per font, I3 wording) · V2.1 · 27 Nov 2026 (set 300 side-task, owner A1: §10 craft rules — light/value, colour, shape, Thai type, motion, readability over 3D; Gemini second opinion; GitHub game-UI skills looked at, none installed) · V2.0 · 26 Nov 2026 (set 299 side-task, owner: "study TFT UX/UI in detail — why it looks smoother than ours": TFT craft lines [S: TFT UI designer portfolio] in §1 + DO 33–40 polish techniques; Gemini second opinion merged) · V1.9 · 24 Nov 2026 (set 299, owner: two-opposite-cut-corner box = main shape for every design, §6 motif line) · V1.8 · 24 Nov 2026 (docs side-task beside set 293, owner A1: §9 sources opened — A7–A12 added: flash limit, 15 mm phone targets, looks-tappable, stationary targets, settings remembered, text/UI size option) · V1.7 · 23 Nov 2026 (set 290, owner A1: §9 usability + accessibility rules — Game Accessibility Guidelines basic tier, Pinelle CHI 2008, NN/g game heuristics; §5 step 6 walks §9) · V1.6 · 12 Nov 2026 (owner order: study both Octopath versions — §1d, console original + mobile COTC, 9 screens; O1–O6) · V1.5 · 12 Nov 2026 (owner order "study 4–5 games like ours": §1c — Dota Underlords mobile · FF Resonance · Triangle Strategy · Balatro · Marvel Snap, ~20 screens seen on Game UI Database; DO 25–32; hub H9–H10) · V1.4 · 12 Nov 2026 (owner order: one UI knowledge hub — §0 where to look up other games' screens + how, §7 hub/home screen + result screen patterns, §8 idea mode; skill step "owner says an idea → find 2–3 real-game ideas") · V1.3 · 12 Nov 2026 (set 212: §6 glass / motif / temperature closed by the owner's set 208 picks, built in Godot) · V1.2 · 12 Nov 2026 (set 211: tell fix never changes what the owner picked) · V1.1 · 12 Nov 2026 (set 210: §1b screens actually seen — 3 owner screenshots + 6 found by Claude; DO 19–24 added) · V1.0 · 12 Nov 2026 (set 210, user order: research the UX/UI of games close to ours, focus Final Fantasy Resonance · Auto Chess · TFT, so designs stop looking AI-made and look professional). Runbook: skill `ui-patterns`. Open this file before any design sample (ui-preview) or UI build (ui-work) for the Godot game.
 
 **Legal line (CLAUDE.md scope):** this file records layout ideas and principles only. Never copy another game's names, art, icons, frames, fonts, texts or exact screen. A pattern used by 3+ games (shop row at the bottom, cost colours, star ranks) is a genre convention and is safe as an idea; a look owned by one game is not.
 
@@ -294,7 +294,7 @@ Polish techniques (V2.0, TFT study 26 Nov 2026 — why a HUD reads "smooth"; ide
 36. **Text never sits bare on art:** a soft dark patch / gradient under stats and names (TFT paints it into the crop); stat numbers in one fixed strip, not floating over the creature.
 37. **Crop per creature, by hand:** each card shows the creature's face / identity; one generic scale + clip shows a wall's grey smear. Store the crop per creature (hub setting at ทำจริง).
 38. **Tier colour as light inside the card** (backdrop glow, gem, name sheen) while the frame stays calm — or the frame colour, but never both loud.
-39. **Main action looks pressable:** Fight = a raised game object (frame + thickness, S2) that wins the screen by its own frame + glow + size, **owner set 301 B1 (set 302): exactly as the owner target picture (owner's PC only, set 318 D1) `claude/preview-set301/S301-owner-target.webp`** — dark blue plate (#13456a → #0a2238), gold frame, glowing cyan inner edge (#6fe0ff), crossed-swords icon left of the label, the only shape with four cut corners (sample r43, claude/ui-sample-268 note 221). It is no longer required to be the brightest plate in grey (replaces the set 212 / set 300 pale-blue brightest-plate rule); a flat grey box still reads as disabled. Empty bench slots = recessed sockets (inner shadow) with a "+" mark (owner target), not see-through boxes.
+39. **Main action looks pressable:** Fight = a raised game object (frame + thickness, S2) that wins the screen by its own frame + size (**no glow edge since set 369b, owner clash 3 = hallmark gate 29**; built samples still carry it until the next shop sample round), **owner set 301 B1 (set 302): exactly as the owner target picture (owner's PC only, set 318 D1) `claude/preview-set301/S301-owner-target.webp`** — dark blue plate (#13456a → #0a2238), gold frame, ~~glowing cyan inner edge (#6fe0ff)~~ (dropped set 369b), crossed-swords icon left of the label, the only shape with four cut corners (sample r43, claude/ui-sample-268 note 221). It is no longer required to be the brightest plate in grey (replaces the set 212 / set 300 pale-blue brightest-plate rule); a flat grey box still reads as disabled. Empty bench slots = recessed sockets (inner shadow) with a "+" mark (owner target), not see-through boxes.
 40. **Motion language written once:** press-in on tap, cards slide in with a small stagger (30–50 ms), ease-out, near-upgrade state animated, phase banner on phase change. Small and consistent beats big and random.
 
 ## 3. DON'T — genre failures
@@ -320,7 +320,7 @@ A tell is a default nobody overrode. One or two is coincidence; six or more read
 | Tell | Fix for this game |
 |---|---|
 | Purple/violet or cyan-on-dark gradient palette | Palette taken from the arena art (art-style: warm high-fantasy, rich not neon) |
-| Dark panel + glowing neon accents | Light comes from the scene; UI accents are flat pigment colours | — exception: the Fight glow edge (owner pick set 301 B1, DO 39); nothing else glows
+| Dark panel + glowing neon accents | Light comes from the scene; UI accents are flat pigment colours | — the Fight glow edge is dropped too (set 369b clash 3, DO 39); clash 3 covered Fight only, other owner-picked light (card body glow, 342o duplicate gold edge) stays
 | Glass/blur panels everywhere | Blur only where a layer truly sits over the 3D scene; otherwise a solid material. **Audit: set 207 P2 "glass panels".** |
 | Gradient text | Solid colour text with a 1-px dark outline or drop on busy ground |
 | Rounded card with a thick coloured stripe on one side | Full frame in the tier colour, or a corner mark; no side stripe |
@@ -338,18 +338,57 @@ A tell is a default nobody overrode. One or two is coincidence; six or more read
 | Buzzwords, filler subtitles, every label explained twice | Short Thai verbs the owner approved; no helper text unless a tester got stuck |
 | Centered everything, perfect symmetry | Layout follows the hand: thumbs at the bottom corners, eyes on the board |
 | Rough "placeholder" mascot/illustration | Ship nothing rather than a weak drawing |
+| Disabled shown by fading alone [hallmark 39a, set 369] | Three signals at once: grey fill + dimmed label + no press response/sound; stays in place (DO 22); if the player is looking at it, say why ("ทองไม่พอ") |
+| A button label wrapping to two lines [49a] | Shorten the label; check TH and EN at the narrowest screen |
+| Text crowding the edge of its box [72] | Inner gap ≥ max(8 px, 0.5 em) at the sides, ≥ max(4 px, 0.3 em) top/bottom |
+| One word in a heading set apart by colour, weight or underline [38iii] | Whole heading one way; a line break or a second line at a second size |
+| Meta text joined by 2+ middle dots "A · B · C"; arrow glued to a label "ดูต่อ ›" [63] | Line breaks, columns or a thin rule; one dot at most (DO 30 "Pavement · Height 6" = one dot, fine); the label is a verb |
+| Small labels in tracked capitals (EN build) [67] | Body face, a step smaller, sentence case, no extra letter spacing |
+| A celebration popup for something the player already sees; one fact printed in 4+ places [16, 69] | Silent success (the change on screen is the feedback); each fact once, where it does work |
+| Pure white / pure black as a UI colour [7a] | Tint toward the UI tone (godot/data/tone.json); pixel-sprite outlines are art, not UI: leave them |
+| Grey or same-tone text on a coloured or dark surface [41] | Each surface has its paired text colour; button text never within ~5 % lightness of its fill; check tribe-coloured card bodies |
+| Nested cut corners that do not match [craft] | Inner cut = outer cut − the padding between them, ≥ 2 px |
+| Animating a box's size [10a] | Tween position / scale / modulate on a wrapper, never size or min-size of a Control |
+| Controls with only the stock states [26b, interaction-and-states] | Plan 8 states: default, hover, focus, pressed, disabled, loading, error, success (Godot StyleBoxes give 5) |
+| Two filled (primary) buttons on one screen [patterns] | One filled primary per screen; a popup counts as its own screen; the rest outline/flat |
+| Text baked into art [imagery] | Never: the game ships TH + EN; text is always a Label over the art |
+| Dark mode made by inverting colours [dark-mode] | Re-derive: hue stays, each raised level ~3 % lighter, accent a bit lighter and less saturated, body text one weight lighter, shadows off |
 
 Why it happens: a model falls back to the most common pattern when nobody decides. So the cure is a decision made **before** drawing and written down — see §5.
 
 ## 5. Pre-design check (the skill runs this)
 
-1. **Name the screen's one job** and its one main action.
+1. **Name the screen's one job** and its one main action. **Screen brief (V2.9, set 363 A1):** one line "the player arrives wanting to ___ · came from ___ (what they just did) · leaves to ___", and the screen's **state list** — default · empty / first run · locked · can't afford · full (bench/board) · error, where each applies — every state drawn or written in one line before ทำจริง.
 2. **Pick 2 references by name** from §1 for this screen (one for layout, one for feel) and say what idea is taken and what is deliberately different.
 3. **Write the three decisions that are not defaults** for this sample (e.g. material = carved stone tabs; corners = 2-px cut; reroll = a physical dice object). No three decisions → not ready to draw.
 4. Draw / build.
 5. **Tell count** against §4 on the screenshot; list each tell found; ≥ 3 → fix before showing the owner, except anything the owner picked (agreed list / notes.md / docs / Relay) — that one is never changed on Claude's own, ask A1/A2 (set 211 A1).
-6. **Genre check** against §3 (board visible, tap sizes, tooltip place, fixed buttons) + §9 A2 contrast · A3 greyscale · A6/A8 tap alternative + size · A7 flash rate · A10 still targets · C3 confirm/undo (V1.8).
-7. Show the owner with one line: references used · three decisions · tells left and why.
+6. **Genre check** against §3 (board visible, tap sizes, tooltip place, fixed buttons) + §9 A2 contrast · A3 greyscale · A6/A8 tap alternative + size · A7 flash rate · A10 still targets · C3 confirm/undo (V1.8) · D6 colour-blind sims next to the greyscale shot · D1/D2/D4 when the screen has a HUD, pops or player text (V2.9).
+7. Show the owner with one line: references used · three decisions · tells left and why. Every check of steps 5–6 ends as ✓ / ✗ / ไม่ได้ตรวจ (+ why) — not checked never counts as a pass (§9 D5).
+8. **At ทำจริง:** notes.md gets the screen's acceptance list (§9 D7) for the owner to tick on the build.
+9. **Same-size compare + medium list (V2.11, set 369, from hallmark):** shoot the build at the reference's exact size, compare mass / spacing / entry point and name the single biggest difference; label each screen region "drawn in code" or "picture" and never switch a region's medium without saying so.
+
+**Review habits (V2.12, set 369b, hallmark MIT ideas — owner pick; no subagent reviewer without the owner's OK (set 343), no lint hook/script (set 300/363)):**
+- H1. Pre-build score: rate the planned screen 1–5 on idea · hierarchy (squint) · execution · specific (could belong to no other game) · restraint · variety; any < 3 → revise before building.
+- H2. Decisions header: the sample's notes.md opens with a fixed block — decisions, the critique line, every rule waived + its reason.
+- H3. Signature: name the one thing a player remembers on each screen (shop = the creature cards) and show it at its best.
+- H4. Mirror test: would a neighbouring game get this exact combination? yes → change one decision, say which. Nearest-competitor test: put its name on the screen; still works → not specific yet.
+- H5. Directions (with §8): set aside the screen you would make anyway; three far-apart directions, two lines each; build the one a design lead would fight for.
+- H6. Material inventory in one line: real / pictures / absent.
+- H7. Hero first: build the main state of one screen, check it, then the rest.
+- H8. Two comps differ on ONE axis only (the rest held fixed). The owner still decides the number of rounds (ui-preview).
+- H9. Generated pictures (Gemini / ChatGPT / PixelLab): take their composition, not their compliance; "the reference had it" never excuses breaking a rule.
+- H10. Review question: does the decisions line describe the screen in front of you? Name the largest gap.
+- H11. Three findings: Seen before (template / known game, name it) · Clean (anything without a job) · Carried (the idea lives in one spot and stops).
+- H12. Deletion test: remove a decorative element in your head; the screen still says the same → it is too weak or too small.
+- H13. Redesign: ask "what did the old version do better?"; depths never blend — full / restyle (layout kept) / polish (only what a tell names); a polish that finds the concept wrong says so and asks (owner rule set 339j).
+- H14. Redesign keeps content + wiring: note node paths, signals, export names, test hooks before; check after; anything dropped is written with a reason.
+- H15. Read in four lines before changing: what it is for · what works and stays (≥ 1) · what reads generated · what is broken. Before/after shots side by side for the owner.
+- H16. Look at the shots before weighing any checker's findings.
+- H17. Self-review in the same chat: re-read the shot cold, run H10–H12 on yourself, write "in-thread".
+- H18. Verification budget: one batched inspection, one fix batch, at most one confirming round.
+- H19. Plan restated twice → stop narrating and build; long chats compact, so notes.md + the decisions header are the memory — re-read them.
+- H20. Quick / rough rounds never relax contrast, the floor rules or the decisions record.
 
 ## 6. Open points for the owner (struck-through items are closed)
 - ~~Glass panels~~ → **closed set 212:** near-solid panels (alpha 0.94, prep.gd GLASS). Emoji in game screens: still to audit.
@@ -440,7 +479,35 @@ Three rule sets, cut to what fits ours (phone landscape · auto-battler · Thai 
 - C4. Contextual HUD: show an element only in the phase that uses it (e.g. shop hidden in battle) instead of permanent clutter — but the status strip stays (DO 25).
 - C5. Match the real world: icons and words the player already knows (sword = attack, shield = armour, flame = burn); new names only for things with no real-world match.
 
-**How the skill uses §9:** in §5 step 6 (genre check) also walk A2 (contrast), A3 (greyscale check), A6 + A8 (tap alternative, target size), A7 (flash rate), A10 (still targets) and C3 (confirm/undo) on the screenshot; list any miss with the tells.
+**D. Spec + review habits from a game-studio skill set (V2.9, set 363, 16 Dec 2026 — owner A1 B1 C1–C4, D2)** — ideas only from Donchitos/Claude-Code-Game-Studios (MIT; skills ux-design, ux-review, team-ui, art-bible + agents ux-designer, ui-programmer, accessibility-specialist, art-director, read-only via gh api at commit abc0de79). No text, template, script or hook taken; their multi-agent pipeline (team-ui), keyboard/gamepad/screen-reader/RTL/remap/subtitle parts and WCAG audit tables do not fit us (phone taps, no voice, one owner + sample loop).
+- D1. **HUD tier table** (C1): every HUD screen (prep/shop, battle, result) gives each element one tier — **must show** (always) · **by phase** (only in the phase that uses it, = C4) · **on demand** (tap to open) · **hidden** (+ what carries that information instead) — plus a **dropped-first order** for when space runs short (740×330, the longer language). Written in the sample's notes.md; works with §10 R3's budget.
+- D2. **Notification queue** (C2): each pop / toast / banner type is written once: trigger · place · how long · how many on screen at once · priority · what happens to the rest (wait in a queue, merge as "+3", or drop). The numbers are picked per screen in the sample round and asked to the owner — no default count here.
+- D3. **Reduced motion** (C3): a setting "ลดการเคลื่อนไหว / Reduce motion" (with the settings screen, A11 remembered, A12): slides and pulses become an instant cut or a short fade; screen shake and big flashes off; looping motion (§10 M2) stops. Every motion in the M1 language also states two things: **interruptible?** (a new tap finishes or cancels it at once — default yes for panels) · **under reduced motion** → cut / fade / keep.
+- D4. **Text room + timing + sound** (C4): every label with player text is laid out for the longer of TH / EN **+ 40 %** extra room (later wording and font changes); layout-critical labels get a max character count in notes.md. Text that needs a tap or a decision never disappears by itself in **under 5 s**. Sound has separate volumes for music · effects · UI (+ master), remembered (A11).
+- D5. **Not checked ≠ pass** (B1): every check of the tell count, the genre check and the §9 walk is reported as ✓ / ✗ / ไม่ได้ตรวจ (+ why, e.g. "no battle shot this round"); a missing shot or state is never counted as passed.
+- D6. **Colour-blind simulation** (B1): next to the greyscale shot (A3 / §10 L1), the shot is also run through the three common colour-blind simulations (deutan · protan · tritan) and sent to the owner with it. Pairs to watch: red/green · red/brown · blue/purple · green/yellow — any tribe / tier / state pair that changes a decision must still differ by shape, icon or number (art-style §3). Done by a small Python (PIL) step on the owner's PC with a published simulation matrix (source named in the run); no outside package beyond PIL.
+- D7. **Acceptance list at ทำจริง** (A1): notes.md gets at least 5 checkboxes the owner can tick on the built screen without other docs — the screen's main job works · the way back / close · the empty or first-run state · one accessibility item (contrast, greyscale/colour-blind, or tap size) · no visible wait after the tap that opens it. More lines when the screen needs them.
+- D8. **Back, Esc and focus on open** (V2.10, set 366 G1 — set 363 round 2 E1): every screen or popup writes its **entry ↔ exit pairs** (each way in has a way back out, written in the sample notes) · **Esc / Android back = close the top popup or go back one screen, never quit the game** (quitting only from a menu item with one confirm, C3) · each popup names the **one control selected when it opens** (keyboard / itch.io PC: Enter presses it, arrows move the selection, the selection is always visible) — usually the safe choice, never a destructive one.
+
+**E. States + controls (V2.12, set 369b — hallmark MIT, ideas only, owner pick)**
+- E1. Eight states per control (§4 row): Godot styleboxes cover 5 — add loading / error / success where the control can reach them. A new button type gets one stacked, labelled 8-state sheet (memory "small parts = sample list").
+- E2. Press = a 1 px drop or one step darker (= §10 S2). Loading = inline progress, the label stays readable, the width never jumps.
+- E3. A disabled control near the player's attention says why ("ทองไม่พอ / Not enough gold"; extends §10 I1).
+- E4. Empty state: one line what is empty, one line why it matters, one action; never a bare "No results".
+- E5. Errors: what happened · why if known · what to do; no "Oops", no "!" (TH + EN).
+- E6. Loading indicator only after 150–300 ms, then shown ≥ 300 ms; a "Loading…" word past 2 s.
+- E7. Undo over confirm: reversible actions run at once with Undo for 5–10 s (number for C3); irreversible ones keep a confirm.
+- E8. Popups: input behind is blocked; three exits (Esc / back, tap the backdrop, a visible close); first focus on the first control (D8). A popup is the last answer, after an inline change or disclosure (§2 DO 1).
+- E9. Toasts: one corner, the newest pushes the stack one way, nothing else moves, 4–6 s, pause on hover / focus; an error toast carries one retry and never leaves by itself (D2; D4's ≥ 5 s for decision text still applies).
+- E10. Never show "saved / done" unless it really persisted (A11).
+- E11. One filled primary per screen, a popup = its own screen, never two filled side by side (§4 row); ≤ 2 button sizes, ≥ 6 px apart in height; sell / discard in secondary style unless it is the screen's one action.
+- E12. Icon button: the icon side is padded by the vertical padding; an icon aligns with the first line of multi-line text.
+- E13. Ideas: press physics (with S2) = hard zero-blur offset shadow under pressables, hover moves away from it, press slams onto it · list selection "cursor row" = the chosen row filled with the accent, hard step, no fade.
+- E14. Copy: "Continue" only as a flow's second step, otherwise name the action. EN generated-voice tells (extends the §4 buzzword row): "Reimagine", "Whether you're X or Y", "It's not just X, it's Y", "Say goodbye to", "game-changer", "journey", colon titles, "Click here", rebuttal cadence ("Not a feature. A platform.") 3+ times.
+- E15. No hard-coded number / date formats: TH / EN thousands separators, date order, Buddhist vs Gregorian year if dates ever show.
+- E16. In-game data panels: damage chart = horizontal bars, never a pie (§1e).
+
+**How the skill uses §9:** in §5 step 6 (genre check) also walk A2 (contrast), A3 (greyscale check), A6 + A8 (tap alternative, target size), A7 (flash rate), A10 (still targets), C3 (confirm/undo), D6 (colour-blind sims) and, when the screen has them, D1 (HUD tiers), D2 (pops), D4 (text room) and D8 (back / Esc / focus) on the screenshot; list any miss with the tells, each check as ✓ / ✗ / ไม่ได้ตรวจ (D5).
 
 ## 10. Craft rules — light, colour, shape, type, motion, Thai text (V2.1, set 300 side-task, owner A1, 27 Nov 2026)
 
@@ -449,13 +516,19 @@ Owner order: "how do pro game UIs handle light, colour and shape — find detail
 **Light + value**
 - L1. **Greyscale first** [S-search]: convert the shot to grey before judging colour; main action + numbers must still lead. Same check as §9 A3, but run it FIRST, not last.
 - L2. Bevel = §2 DO 33. **Chamfer corner rule** [G]: on a 45° cut the diagonal pixels take a mid tone (between the light and the dark edge), so the cut does not turn into a muddy stair-step.
-- L3. Value tiers (refines §2 DO 34) [G], measured as lightness on the greyscale shot: **text + glyphs are the brightest thing on screen (90–100 %)** · main button plate 65–75 % (the brightest PLATE, DO 39 — except the owner-picked dark-blue Fight of set 301 B1, which wins by frame + glow instead) · panels 20–30 %. Not "button plate brightest overall" — that kills light text on it. If sunlit floor out-shines the UI, the fix is a scrim (L4) on the UI side; capping the arena exposure is arena light = skill `art-look`, never a UI change.
+- L3. Value tiers (refines §2 DO 34) [G], measured as lightness on the greyscale shot: **text + glyphs are the brightest thing on screen (90–100 %)** · main button plate 65–75 % (the brightest PLATE, DO 39 — except the owner-picked dark-blue Fight of set 301 B1, which wins by frame + size instead; no glow since set 369b) · panels 20–30 %. Not "button plate brightest overall" — that kills light text on it. If sunlit floor out-shines the UI, the fix is a scrim (L4) on the UI side; capping the arena exposure is arena light = skill `art-look`, never a UI change.
 - L4. **One scrim system** (extends §2 DO 35, not a second scrim): the same soft darkening covers the top/bottom HUD bands AND, in prep/shop, the area behind the shop/bench drawer (15–20 % darker), because 0.94 panels still let bright floor speculars through [G].
 
 **Colour**
 - C1. **60-30-10** [S-search]: ~60 % panel colour (tone.json slate) · ~30 % secondary · ~10 % action accent, used only on things that are tappable or change a decision. The meaning colours of §2 DO 32 (gold, HP, tribe…) are a separate small fixed set, outside the 60-30-10 count, and never used as the action accent.
 - C2. **Indexed palette** [S: Beastieball]: one colour table in tone.json; every UI part refers to a slot name, never a raw hex. Global tweaks + theme swaps in one place.
 - C3. **UI less saturated than the scene** [S-search]: saturation is kept for creatures, VFX and rewards; a UI as loud as the scene turns to mud.
+- C4. Tint every neutral (panel greys, rules, muted text) toward the UI hue; never zero-chroma grey (OKLCH chroma 0.005–0.018) [hallmark, set 369b].
+- C5. Four layers in tone.json: ground · ink · 5–9 tinted neutrals · one accent + its paired accent-ink text colour; focus colour on the accent hue (chroma 0.18–0.22, L within 5 % of the accent); ramps derived in OKLCH offline.
+- C6. Gradients: at most 3 stops.
+- C7. No stock look: never ship Godot's default theme greys / blues, default StyleBoxFlat, default ScrollBar / caret / selection styles (extends §3 DON'T 7).
+- C8. Refused palettes: near-black + one neon accent · pale ground + one timid accent · a hue picked because the genre "uses" it (fantasy purple).
+- C9. Each meaning colour (§2 DO 32) is bound to one meaning and never swapped — a swapped meaning colour lies.
 
 **Shape**
 - S1. Motif = §6 (two opposite cut corners). **Cut size by role** [G, set 300 review C1]: the cut of the owner-picked set 299 sample frame (`_cutpts299`) is the MAIN size for panels/cards; chips/badges use half of it, rounded to an even number. Even numbers preferred (odd steps break at integer scale); if the sample's cut is odd, keep it (owner pick) and tell the owner at ทำจริง.
@@ -464,22 +537,74 @@ Owner order: "how do pro game UIs handle light, colour and shape — find detail
 - S4. **Icon silhouette test** [K]: fill each icon solid black at its real size; still recognisable = pass.
 
 **Type (Thai + numbers)**
-- T1. **Thai stacks four levels** (below-vowel · consonant · above-vowel · tone mark) [G + K]: line spacing ≥ 25–30 % of the font size top and bottom; no vertical clipping on labels; test with "ที่ น้ำ ปู่ ญี่ปุ่น". The 25–30 % is a starting value: measure it on our fonts (Mitr display · IBM Plex Sans Thai body, §6) before fixing it.
+- T1. **Thai stacks four levels** (below-vowel · consonant · above-vowel · tone mark) [G + K]: line spacing ≥ 25–30 % of the font size top and bottom; no vertical clipping on labels; test with "ที่ น้ำ ปู่ ญี่ปุ่น". The 25–30 % is a starting value: measure it on our fonts (Mitr display · IBM Plex Sans Thai body, §6) before fixing it. **EN display titles only (set 369b clash 4, hallmark):** line-height 1.0–1.15 (an uppercase head that can wrap never under 1.0), tracking −0.02 to −0.04 em; Thai lines are never tightened or tracked negative (clips marks).
 - T2. **Thai line breaks** [G + K]: Thai has no spaces — Godot's Advanced TextServer with the ICU break data must be on (check the export includes it), or lines break mid-word.
 - T3. **Fixed-width digits** [K] for gold, HP, prices and timers, so numbers do not jitter while they change.
+- T4. At most 3 weights in use per screen, picked as extremes (e.g. 400 + 700) [hallmark, set 369b].
+- T5. No paragraph ending on one word, no 2–3-line head ending on a stub; Thai: no lone syllable cluster on the last line — check both phone sizes (with T2).
+- T6. Body never all caps, never justified, letter spacing ≤ 0.05 em.
+- T7. Never fake bold / italic: no FontVariation embolden / slant on Mitr / Plex — load the real weight file; Thai is never slanted.
+- T8. EN strings: curly quotes, a true ellipsis "…", a non-breaking space inside number + unit ("10 s", "5 g"); no em / en dashes or "--"; a full stop on standalone sentences, none on list items.
+- T9. A pixel display face only at large sizes (≥ 40 px); it smears when small.
+
+**Layout + spacing (set 369b, hallmark)**
+- P1. At most 3 optical nudges off the spacing scale per screen, each named.
+- P2. A heading sits nearer what it heads: space above ≥ 2× the space below.
+- P3. Surface ladder: whitespace → hairline → tinted well (no border) → card (border OR shadow); a card only for something tappable on its own; different seams use different rungs. (Dark HUD panels over the bright arena stay — clash 7.)
+- P4. Sibling stats part with a hairline, no pad before the first or after the last; reset where the column count changes (stat pills, result numbers).
+- P5. One z-level table for all Godot screens: base 1 · raised 10 · dropdown 100 · sticky 200 · top bar 300 · popup 400 · toast 500 · tooltip 600 (CanvasLayer / z_index).
+- P6. Concentric cuts: inner cut = outer cut − padding, ≥ 2 px (§4 row, S1).
+- P7. No grid row leaves one item alone or an empty cell — change the count (shop, bench, collection).
+- P8. A row of unequal-height items is centre-aligned (HBoxContainer alignment = center).
+- P9. No text squeezed into a sliver (< ~16 characters wide over 4+ lines).
+- P10. No text painted under another element (checks the §11 known limit: HUD stat row vs tall units).
+- P11. PC / phone parity: nothing the phone never gets (40+ words hidden on phone, a table opening with columns off-screen).
+- P12. Rail: a sideways list of 5+ runs past the edge with the next item visibly cut, snap points, touch + keyboard scroll.
+- P13. A tab row scrolls sideways rather than wrapping; the selected tab by colour or a soft background, never a primary fill.
 
 **Motion + feedback**
-- M1. Motion language = §2 DO 40. **Two speeds:** the press answer (sink, colour) shows at once, within DO 12's ~100 ms; panels/cards moving in or out take 0.15–0.22 s. **Frame-rate-safe smoothing** [G]: not "move 30 % per frame" (speed changes on 60/90/120 Hz, never reaches the target, keeps redrawing = battery). Use a Tween 0.15–0.22 s ease-out, or `lerp` with `1 - exp(-k * delta)` and snap when < 0.5 px.
+- M1. Motion language = §2 DO 40. **Two speeds:** the press answer (sink, colour) shows at once, within DO 12's ~100 ms; panels/cards moving in or out take 0.15–0.22 s. **Frame-rate-safe smoothing** [G]: not "move 30 % per frame" (speed changes on 60/90/120 Hz, never reaches the target, keeps redrawing = battery). Use a Tween 0.15–0.22 s ease-out, or `lerp` with `1 - exp(-k * delta)` and snap when < 0.5 px. Each motion also states "interruptible?" and what it does under reduced motion (§9 D3, set 363).
 - M2. **Still UI rests** [K]: idle screens do not loop motion, except by this priority: Fight when ready > near-upgrade cards (DO 40) > nothing else. At most one KIND of looping motion at a time; one-shot motions (press, slide in, gold tick) are not counted.
 - M3. **One transition for the whole game** [K] (e.g. plates slide in along the cut-corner diagonal).
 - M4. **Gold ticker** [G]: gold counts down over ~150 ms + a small "-2" floats up from the button that spent it.
 - M5. **Damage numbers** [K]: 1 px dark outline, pop then fade; type shown by shape/icon, not by colour alone (§9 A3).
 - M6. **Press vs release sound** [G]: soft low tap on press (with the sink), crisp click on release inside the button; dragged out = cancel, no click.
+- M7. Tween only position / scale / rotation / modulate on a wrapper; never size or custom_minimum_size of a Control inside a container (§4 row) [hallmark, set 369b].
+- M8. Exits take 60–75 % of the entry time: ease-in for exits, ease-out for arrivals, ease-in-out for toggles, linear only for progress (0.20 s in → 0.13–0.15 s out).
+- M9. At most 3 motion kinds per screen (one reveal, one press signal, one loop — with M2's one-loop rule).
+- M10. Loops: a loader, one small loop ≤ 4 s or one ambient loop ≥ 8 s; every loop stops off-screen and under reduced motion.
+- M11. One motion character for the whole game (still / severe 0.7× / brisk 0.85–0.9× / calm 1.0–1.3× durations), one word in DO 40.
+- M12. Reduced motion: spatial motion becomes a 150 ms fade; the state still changes (§9 D3).
+- M13. Popup: backdrop fades, panel scales 0.96 → 1 inside M1's 0.15–0.22 s, closes at ~65 % of that with ease-in (not hallmark's 420 ms — clash 8).
+- M14. Tab change: the indicator moves by position, the old panel fades fast, the new one follows.
+- M15. Number tick: count from the previous value over 400–800 ms ease-out; reduced motion = the final value at once; skippable (§9 A4).
+- M16. Hover (PC build) = exactly one signal (a colour step or a 1 px lift), none on non-tappable things; hover styles off on touch input (Godot emulates the mouse, so a hover look sticks after a tap).
+- M17. Tooltip: mouse delay 800–1000 ms, keyboard focus 0; it stays while the pointer moves onto it; Esc closes.
+- M18. Focus ring appears at once (no fade), ≥ 3:1 against the element and the ground, 2 px ring + 2 px gap (§9 D8).
+- M19. Anything auto-rotating (hub tips / news) pauses on hover / focus and shows a pause past 5 s.
+- M20. Optimistic update: the UI changes at once, the save runs behind, roll back with "try again" on failure (settings, §9 A11).
+
+**Pictures + texture (set 369b, hallmark)**
+- V1. Never bake text into a picture (§4 row).
+- V2. Empty picture (a slot ≥ 300×200 showing only its wash) and wireframe look (> 5 empty slots, or ≥ 4 blank frames in a row) are tells — unknown creatures get a silhouette / lock state.
+- V3. Text over a picture: on its calmest part, over a scrim from the text's edge, 35–65 % ink on the text side only, ≥ 4.5:1 (§2 DO 36; L4's 15–20 % is the shop drawer, a different job).
+- V4. Picture frame = an inset 1 px ink keyline at 6–10 % opacity; never border + wide shadow together.
+- V5. Texture budget: one family per screen (grain OR halftone OR scanline), ≤ 0.08 screen-wide, ≤ 0.15 on one plate, ≤ 0.05 or none under text; never animated; never added "because it felt flat".
+
+**Dark mode (§11 D1: the shop ships light AND dark; set 369b, hallmark)**
+- K1. Dark = a second designed rendering; a token's hue never moves between modes (§4 row).
+- K2. Raised surfaces are lighter in dark: +3 % L per level, cards lighter than their ground (inside a dark screen; HUD over the arena = clash 7, kept).
+- K3. Accents in dark: chroma −0.02 to −0.04, L +5–10 %.
+- K4. Body text one weight lighter in dark (400 → 350; needs a lighter IBM Plex Sans Thai cut).
+- K5. Rules / hairlines L 26–34 %, checked against the raised surface too.
+- K6. Shadows off in dark (they read as glow): elevation by lightness or an inset 1 px ring · one heading colour.
+
+**Hallmark clashes decided (set 369b, owner one by one; full lines: claude/review-2026-12-16-hallmark.md):** 1 accent ~10 % kept (C1; hallmark ≤ 5 %) · 2 near-solid alpha 0.94 panels kept (§6) · 3 **Fight glow edge dropped (DO 39)** · 4 Thai spacing kept, EN display titles tight (T1) · 5 game floor 10 art px kept, tool pages 11 / 12 CSS px (workflow/ui.md) · 6 game ≥ 1.25× steps + Mitr on HUD kept, tool pages 1.125–1.2 (ui.md) · 7 dark HUD panels over the bright arena kept (L3, P3, K2) · 8 0.15–0.22 s kept, no 420 ms (M1, M13) · 9 spring on a dropped unit / coin kept (DO 13) · 10 tribe coin + price coin kept (§11) · 11 stat icons kept in game (C5), tool pages figure + label (ui.md) · 12 material + bevel kept (DO 11, DO 33).
 
 **Readability over the 3D scene (Godot)**
 - R1. **UI on its own layer** [G]: 3D arena in a SubViewport (or 3D post effects kept off the UI layer); UI on a CanvasLayer with Nearest filtering, so DoF/bloom/fog never blur pixel text. Check what the current Godot build does before changing it.
 - R2. **Safe area** [G]: root margin from `DisplayServer.get_display_safe_area()` so notches/punch-holes never cover corner buttons; habit buttons stay in the thumb zones (bottom corners), passive meters top centre.
-- R3. **HUD budget** [S: openai game-ui-frontend]: persistent HUD ≤ 20–25 % of the screen; centre + lower-middle belong to the fight; everything else contextual.
+- R3. **HUD budget** [S: openai game-ui-frontend]: persistent HUD ≤ 20–25 % of the screen; centre + lower-middle belong to the fight; everything else contextual. Per-element tiers + dropped-first order: §9 D1 (set 363).
 - R4. **Squint test** [K]: squint at the shot — the first thing seen must be the board or the main action.
 
 **Shop states + input**
@@ -487,13 +612,13 @@ Owner order: "how do pro game UIs handle light, colour and shape — find detail
 - I2. **Drag onto the 3D board** [G]: ray from the finger to the ground plane, highlight the target tile on the floor, the dragged creature floats with a shadow.
 - I3. **Tap = info stays** (§9 B6). Gemini proposed "short tap = buy, hold = info"; **not taken (27 Nov):** Claude recommended keeping §9 B6 and the owner accepted the merged list with that note (A1) — tap-to-buy causes mis-buys and makes hold the only info path.
 
-**GitHub skills looked at (27 Nov 2026, not installed):** openai/plugins `game-ui-frontend` (useful: HUD budget, playfield protection, reduced motion; web-only otherwise) · omer-metin `game-ui-design` (generic persona text) · Donchitos `ux-design` (studio workflow, runs a bash helper on every call — risk).
+**GitHub skills looked at (27 Nov 2026, not installed):** openai/plugins `game-ui-frontend` (useful: HUD budget, playfield protection, reduced motion; web-only otherwise) · omer-metin `game-ui-design` (generic persona text) · Donchitos `ux-design` (studio workflow, runs a bash helper on every call — risk; set 363: its UX/review/accessibility ideas folded into §9 D, still not installed).
 
 ## 11. Shop screen as built (set 323, 30 Nov 2026 — from the set 307→322 sample loop, final eq11)
 Look decisions the owner picked in the sample (keep them; a change = ask, §5 step 5):
 - Painted pieces (ChatGPT, godot/data/ui_shop/) drawn as 9-slice with a corner scale (nine_frame.gd), not flat boxes: main plate · Lv/odds tag tucked under it · bench tray · sockets · card body (tribe colour) + rarity frame · 3-slice pills and Fight.
 - Card: tribe coin left of the name, coin + price right (red when you cannot pay), creature picture right 3/4 with feet on the body glow, stat pills in a left column (order hp atk multi burn shock armor heal). Locked card = gold ring; owned = small gold mark; star-up = gold "อัปดาว" tag.
-- Fight = DO 39 (dark blue plate, gold frame, cyan inner edge, crossed swords) — the only glowing thing.
+- Fight = DO 39 (dark blue plate, gold frame, crossed swords); the cyan inner edge is dropped (set 369b clash 3) but still in the built sample until the next shop sample round.
 - Fonts: Mitr (titles, gold, HUD) + IBM Plex Sans Thai SemiBold (names, numbers, tabular figures for prices). Text centred by visible ink (H1, ±0.5 unit, measured on a flat black shot).
 - One look in light AND dark mode (D1); other screens keep their modes.
 - Spacing A2: screen edge 12 · group gap 12 · same-type gap 6 · inner pad 8.
@@ -519,3 +644,4 @@ Known limits (set 323 shots): on small phones (667×375, 844×390) card numbers 
 - Indie game UI basics (search summary): https://bugnet.io/blog/ui-design-basics-for-indie-developers · https://bootcamp.uxdesign.cc/7-obvious-beginner-mistakes-with-your-games-hud-from-a-ui-ux-art-director-d852e255184a
 - §9 (searched 23 Nov 2026; pages opened 24 Nov 2026 except the Pinelle PDF = 404): https://gameaccessibilityguidelines.com/full-list/ · https://gameaccessibilityguidelines.com/basic/ · https://gameaccessibilityguidelines.com/if-any-subtitles-captions-are-used-present-them-in-a-clear-easy-to-read-way/ · https://unity.com/blog/video-game-accessibility-basics · https://www.nngroup.com/articles/usability-heuristics-applied-video-games/ · https://dl.acm.org/doi/10.1145/1357054.1357282 (Pinelle et al. CHI 2008) · http://cc.oulu.fi/~mrajanen/paper19.pdf
 - §10 (27 Nov 2026): https://gamedeveloper.com/art/deep-dive-developing-a-clear-and-consistent-visual-language-in-the-ui-of-beastieball · https://create.roblox.com/docs/production/game-design/ui-ux-design · https://respawn.outlookindia.com/gaming/gaming-guides/ui-and-ux-in-games-building-menus-huds-and-feedback-systems · https://itch.io/blog/478705/a-short-recommendation-color-palettes-and-the-60-30-10-rule · https://code.tutsplus.com/enhance-your-pixel-art-with-a-stylized-beveled-pixel-effect--cms-19833t · https://tessl.io/registry/skills/github/openai/plugins/game-ui-frontend · https://skills.sh/omer-metin/skills-for-antigravity/game-ui-design · https://skills.sh/donchitos/claude-code-game-studios/ux-design
+- §9 D (16 Dec 2026, set 363 — read-only via gh api, commit abc0de79, MIT licence, ideas only): https://github.com/Donchitos/Claude-Code-Game-Studios

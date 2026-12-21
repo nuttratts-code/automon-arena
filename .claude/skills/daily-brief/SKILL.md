@@ -16,6 +16,8 @@ description: Daily brief (สรุปประจำวัน / วันนี
 - Plan dates (set 304 X1): plan-godot-migration steps 8–9 "Dates" → per date: days left + done or not (shop screen code merged on main? r38 port: no date since set 339n, never remind; itch.io URL in handoff Links?).
 - Dates: weeks left to MVP1.5 (31 Jan 2027, set 344 E2) · from 10 Jan 2027 (moved with the target, set 344 E2): the set 250 T2 itch.io warning (handoff Pending) · Friday → "รีวิวสัปดาห์วันนี้" · first chat of a month → weekly-review §9 monthly rule test.
 
+A source that cannot be read (fetch failed, file or branch missing, gh not signed in) → one line `ไม่ได้ตรวจ: <source> (<why>)` at the top of the brief — never an empty group that reads like "nothing waiting" (claude/workflow/replies.md "Check results", set 368b 1a).
+
 ## 2. Show (Thai, after the 3-line header; ≤ 5 lines per group, oldest first, each line = what · where · age)
 - 🟥 **รอคุณตัดสินใจ** — open reviews, open decisions, sample rounds waiting for the owner's OK.
 - 🟧 **คุณต้องทำเอง** — user-side todo (play/paste, uploads, account settings; repo Private NOT listed — reminded only near finish / at uploads, owner set 253).

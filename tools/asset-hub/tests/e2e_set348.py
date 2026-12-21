@@ -21,7 +21,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("dialog", lambda d: d.accept())
     pg.goto(BASE + "/"); wait(pg, 1200)
-    pg.evaluate("try{localStorage.setItem('hubGrey','0')}catch{}; greyOn=false; applyGrey()")
+    pg.evaluate("try{localStorage.setItem('hubGrey','0');localStorage.setItem('pxedSteps','1')}catch{}; greyOn=false; applyGrey()")
     def close_editor():
         for _ in range(6):
             if not pg.evaluate("document.getElementById('dlg').open"): return

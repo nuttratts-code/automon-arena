@@ -120,7 +120,9 @@ try:
         d = json.load(open(os.path.join(root, "godot", "data", "unit_shadows.json"), encoding="utf-8"))
         check("export: card[HL-2] k 3", d.get("card", {}).get("HL-2", {}).get("k") == 3, d.get("card", {}).get("HL-2"))
         check("export: card_f3[HL-2] = {0, -1, 1}", d.get("card_f3", {}).get("HL-2") == {"x": 0, "y": -1, "k": 1}, d.get("card_f3", {}).get("HL-2"))
-        check("export: untouched creatures absent", "HL-3" not in d.get("card", {}))
+        h0 = json.load(open(os.path.join(root, "art", "hub", "hub.json"), encoding="utf-8"))  # set 368: any creature the owner never touched, not a fixed id
+        un = [k for k, it in h0["items"].items() if it.get("kind") == "character" and not it.get("boss") and not it.get("card")]
+        check("export: untouched creatures absent", un and all(k not in d.get("card", {}) for k in un), un[:3])
 except Exception as e:  # noqa: BLE001
     check("export file readable", False, e)
 print(f"SUMMARY {sum(res)} / {len(res)}")
