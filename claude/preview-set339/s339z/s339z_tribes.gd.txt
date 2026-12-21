@@ -1,0 +1,53 @@
+extends SceneTree
+# set 339z: left tribe column, steel at every tier, now vs shield A (texture swapped at run time only, no game file touched)
+# Run: <godot console> --path <s342h/g> --resolution 1920x1080 -s <abs>/s339z_tribes.gd -- <out> <emb dir>
+var app: Node
+var pr: Control
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	DirAccess.make_dir_recursive_absolute(a[0])
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339z-%s.json" % k)
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0)
+	P["shop"][0]["id"] = "HL-2"
+	P["board"][0][0] = _u("HL-3", 1.0)
+	P["round"] = 6.0
+	pr.redraw_all()
+	await create_timer(1.5).timeout
+	var s := "เหล็กกล้า"
+	for lvl in 4:
+		var c := {"วายุ": 6.0, "เพลิงเผา": 4.0, "ภูติ": 2.0, "อสูร": 1.0}
+		var st := {"วายุ": 6.0, "เพลิงเผา": 4.0, "ภูติ": 2.0, "อสูร": 0.0}
+		c[s] = [1.0, 2.0, 4.0, 6.0][lvl]
+		st[s] = [0.0, 2.0, 4.0, 6.0][lvl]
+		var have := c.keys()
+		have.sort_custom(func(x, y): return float(c[x]) > float(c[y]) or (c[x] == c[y] and x == s))
+		for op in [false, true]:
+			pr.tribes_open = op
+			pr._fill_tribe_row(c, st, have)
+			for v in ["now", "A"]:
+				var e := pr.tribe_chips.get_node("R_" + s).get_node("Emblem") as TextureRect
+				if v == "A":
+					var im := Image.load_from_file("%s/tribe_emb_steel_%d_A.png" % [a[1], lvl])
+					im.fix_alpha_edges()
+					im.generate_mipmaps()
+					e.texture = ImageTexture.create_from_image(im)
+				for i in 4: await process_frame
+				var r := root.get_final_transform() * e.get_global_rect()
+				print("RECT %d %s %s %.1f %.1f %.1f %.1f %s" % [lvl, op, v, r.position.x, r.position.y, r.end.x, r.end.y, e.texture.resource_path])
+				root.get_texture().get_image().save_png("%s/%d-%s-%s.png" % [a[0], lvl, "open" if op else "closed", v])
+	print("DONE")
+	quit()
