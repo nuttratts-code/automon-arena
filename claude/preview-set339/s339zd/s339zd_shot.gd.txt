@@ -1,0 +1,85 @@
+extends SceneTree
+# set 339zd: lives number vs the first bench card + battle result button corner. Runtime changes only, no game file touched
+const TH := preload("res://scripts/ui/theme.gd")
+const PB := preload("res://scripts/ui/plate_bake.gd")
+var app: Node
+var pr: Control
+var out := ""
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _r(n: String, c: Control) -> void:
+	var b: Rect2 = root.get_final_transform() * c.get_global_rect()
+	print("RECT %s %.1f %.1f %.1f %.1f" % [n, b.position.x, b.position.y, b.end.x, b.end.y])
+func _s(n: String) -> void:
+	await create_timer(0.5).timeout
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	print("SHOT ", n)
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	var lang: String = a[1]
+	DirAccess.make_dir_recursive_absolute(out)
+	TH.lang = lang
+	TH._ui = {}
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zd%s%s-%s.json" % [a[2], lang, k])
+	app.start_new_run(4242)
+	TH.lang = lang
+	TH._ui = {}
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	var hand: Control = pr.find_child("BenchHand", true, false)
+	var rb: Control = pr.round_box
+	print("ROUNDBOX lang default ", rb.get("lang"))
+	print("SCALE ", root.get_final_transform().get_scale())
+	for r in 3:
+		for l in 2: P["board"][r][l] = _u(["PL-6", "HL-3", "HL-2", "PL-4", "HL-6", "HL-3"][r * 2 + l], 1.0)
+	for st in [["norm5", 5, 6.0, 3.0, 4.0], ["worst5", 5, 14.0, 10.0, 5.0], ["worst4", 4, 14.0, 10.0, 5.0]]:
+		for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0) if n < st[1] else null
+		P["round"] = st[2]; P["wins"] = st[3]; P["hearts"] = st[4]
+		app.render()
+		rb.set("lang", lang)
+		await create_timer(0.6).timeout
+		rb.call("snap")
+		for v in [["now", ^"../RoundBox/Lives"], ["fix", ^"../RoundBox/LivesNum"], ["fix12", ^"../RoundBox/LivesNum"]]:
+			hand.set("info_path", v[1])
+			hand.set("gap", 5.43 if v[0] == "fix12" else 10.86)
+			await _s("%s-%s-%s" % [lang, st[0], v[0]])
+			_r("%s %s livesnum" % [st[0], v[0]], rb.get_node("LivesNum"))
+			_r("%s %s lives" % [st[0], v[0]], rb.get_node("Lives"))
+			for c in hand.call("cards"): _r("%s %s %s" % [st[0], v[0], c.name], c)
+			_r("fight", pr.btn_fight)
+	hand.set("info_path", ^"../RoundBox/Lives")
+	hand.set("gap", 10.86)
+	P["wins"] = 3.0; P["round"] = 6.0; P["hearts"] = 5.0
+	app.render()
+	await create_timer(0.5).timeout
+	app.set_speed(3, false)
+	app._on_fight()
+	for i in 240:
+		await create_timer(0.5).timeout
+		if app.battle.result_box.is_visible_in_tree(): break
+	await create_timer(1.5).timeout
+	var nx: Button = app.battle.btn_next
+	if lang == "en": (nx.get_node("Text") as Label).text = "Next round" # sample text: ui_en.json has no n_prep
+	print("TEXT ", (nx.get_node("Text") as Label).text)
+	_r("next", nx)
+	_r("shopfight", pr.btn_fight)
+	await _s(lang + "-res-now")
+	for c in nx.draw.get_connections(): nx.draw.disconnect(c["callable"])
+	PB.skin(nx, ["fight_btn"], int(a[3]), 13.9 / 70.0)
+	nx.queue_redraw()
+	await _s(lang + "-res-fix")
+	nx.modulate = Color(1.12, 1.12, 1.12)
+	await _s(lang + "-res-fixhover")
+	print("DONE")
+	quit()
