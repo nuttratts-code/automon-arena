@@ -70,10 +70,12 @@ bw, bh = 120 * U, 40 * U
 save(plate(bw, bh, 15, K, l1(dict(WIN, shade_w=min(WIN.get('shade_w', 12), bh * .2)))), 'btn')
 
 # 6. Q1 band: #080d12 at 66 %, soft 12 px@1920 top + bottom, fades to 0 over its right end (THREE: left end plain, right end = fade).
-bh2 = round((2 * (16 + 12)) * K + 40 * K); bw2 = round(bh2 * 3)
+bh2 = round((2 * (16 + 12)) * K + 36.1 * D); bw2 = round(bh2 * 3)  # 339zn B1: divider = round_box.gd icon_h 29.1 + div_extra 7 = 36.1 UI (was 40 px@1920 = half)
 yy, xx = np.mgrid[0:bh2, 0:bw2].astype(float) + .5
 sm = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
-fe = 12 * K; alb = .66 * sm(np.minimum(yy, bh2 - yy) / (2 * fe)) * sm((bw2 - xx) / (bw2 * .45))
+FADE = 14.93 * D  # 339zn A1: fade = heart rect end -> tightest first bench card's painted edge (bench gap 10.86 + card art inset 9 px@1920 = 4.07 UI)
+fe = 12 * K; alb = .66 * sm(np.minimum(yy, bh2 - yy) / (2 * fe)) * sm((bw2 - xx) / FADE)
+print('  band', bw2, 'x', bh2, 'THREE end_frac', round(FADE / bh2, 4))
 alb = alb * 255 + np.random.default_rng(1).uniform(-.5, .5, alb.shape)
 im = np.zeros((bh2, bw2, 4)); im[..., :3] = H('#080d12'); im[..., 3] = np.clip(alb, 0, 255)
 save(Image.fromarray(np.round(im).astype('uint8'), 'RGBA'), 'band')
