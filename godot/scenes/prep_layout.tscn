@@ -673,6 +673,7 @@ offset_left = -6.4
 offset_right = 13.0
 offset_bottom = 30.0
 mouse_filter = 2
+visible = false
 script = ExtResource("2_nine")
 texture = ExtResource("44_odf")
 margin_px = 29.0
@@ -689,12 +690,16 @@ offset_right = 13.0
 offset_bottom = 30.0
 mouse_filter = 2
 script = ExtResource("2_nine")
-texture = ExtResource("45_odb")
-margin_px = 29.0
-corner_scale = 0.22069
+texture = ExtResource("339zm_strip")
+margin_px = 114.0
+corner_scale = 0.22222
+grow_left = 16.0
+grow_top = 16.0
+grow_right = 16.0
+grow_bottom = 16.0
 tint = Color(1, 1, 1, 1)
 metadata/off_ok = true
-metadata/note = "set 339j: 64-px cut of the Lv frame picture (32 left + 32 right) — the full 1128-px picture squeezed into this narrow strip used a tiny mipmap in the middle column and lost the gold line"
+metadata/note = "set 339zn (plan 8x-d): baked L1 strip s339zm_strip (gold line, dim lifted EVEN .8, shadow SH msg baked, pad 16 UI = grow) at 4.5 px/UI, 9-slice: margin 114 px = pad 72 + cut 35 + line, corner_scale 1/4.5. StripFill is hidden."
 
 [node name="TribeChips" type="GridContainer" parent="Field/TribeRow"]
 layout_mode = 0
