@@ -18,11 +18,15 @@ Files: `s339z_fight.gd.txt` (runs both sizes at once with `run_fight.sh <work di
 critique ✓ (inline) · only move + colour, tell count unchanged.
 Owner pick (21 Dec): **A1** group centred · **B1** EN texts as proposed. NEW order: empty board = no standing label, button keeps full colour (replaces s339x F1 + the 0.7 fade); the warning shows only when Fight is pressed on an empty board.
 
-## Spot 3b — empty board, new order (sample shown, waiting for D1 / D2)
+## Spot 3b — empty board, new order (before-press part = owner order; D1 / D2 on hold, see Next)
 Before the press: no label, button full colour, "เริ่มสู้". First press today (app.gd _on_fight): red bar m_empty over the whole width + "ยืนยันสู้"; second press fights. Two presses stay.
 D1 = that red bar, nothing new · D2 = the small label above the button, shown only after the press, no red bar (PIL paste). Sheet s339z-3-empty-sheet.png (`mk_empty.py _on_fight` → s339z_empty.gd.txt, `s339z_empty_sheet.py`).
 m_empty has no EN text (falls back to Thai); needed for D1. The overflow label (grey button) stays as picked: same dark look as the old empty-board label.
-At the port: remove empty_on + the 0.7 modulate in prep.gd (s339x F1), label only by D pick.
+At the port: remove empty_on + the 0.7 modulate in prep.gd (s339x F1), warning = the new popup.
 
-## Next
-Ask which shop part is next (lives number near the first bench card · battle result button corners: ../s339x/notes.md).
+## Next (round 339za, new chat): ONE popup design for the whole game
+Owner (21 Dec), instead of picking D1 / D2: "ออกแบบ popup ใหม่หน่อย เรามีหลากหลายมาก จะได้เลือกใช้แค่อย่างเดียว". NOT started. D1 / D2 on hold: the empty-board warning uses the new popup (order 3b stays: warn only on press, button full colour).
+1. Inventory first (s342h/g, read only): list every kind on one sheet from real shots. Known: red bar push_msgs / say_err (app.gd, full width under the shop, errors + maybe ok messages) · small dark label over Fight (fight_warn, overflow) + "ช่องพัก" · rest not listed yet (hover tips, tribe popup, menu / give-up dialog, buy / sell notes…).
+2. Ask before drawing (set 299): which kinds count as "popup" — short messages only (recommended), or also tips and confirm dialogs · where it appears (one fixed place / near what was pressed) · does the overflow label over the grey button follow too.
+3. ui-patterns "Before drawing" → 2–3 PIL variants on a fresh shot, main shape = 2 cut corners, painted plate, TH + EN, 1920 + 1600.
+Later shop spots: lives number near the first bench card · battle result button corners (../s339x/notes.md).
