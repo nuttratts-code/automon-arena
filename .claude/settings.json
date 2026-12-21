@@ -1,5 +1,4 @@
 {
-  "model": "opusplan",
   "permissions": {
     "deny": [
       "mcp__godot-mcp-toolkit__execute_code",

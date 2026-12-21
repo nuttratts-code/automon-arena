@@ -31,6 +31,5 @@ description: Close-out block (HARD RULE 1; ปิดงาน / เสร็จ�
    - Skill check result (step 0): the new skill's name, or `สกิลใหม่: ไม่มี`.
    - What the user must do first (e.g. Balance Room cells + 💾, test the game) — or "ไม่มี".
    - MVP1.5 countdown (review W9, set 151; MVP1 = web v132, done): 1 line = days to the next date in claude/plan-godot-migration.md steps 8–9 (set 304 X1) and to the MVP1.5 target 31 Jan 2027 (owner set 344 E2; was 31 Dec, fixed set 368c) + step status (on time / behind → suggest cuts).
-   - Recommended model + 1-line reason: Sonnet = routine · Opus = deep design or hard bugs · Haiku = trivial.
    - A ready-to-paste message for the new chat in a code block. It contains: "อ่าน claude/handoff.md", the set number to continue from, the WIP branch if any, and the next-task options (A1/A2…) — options go IN this message, never offered in the old chat. If the next chat must publish, the message says: git fetch, build from latest main, GATE: PASS on that commit, report the result in the Relay line.
    - **Next chat = paste-message only (owner 6 Dec, replaces set 268 B1):** never call `start_session` / `create_session` — a card stays linked to this chat and wakes it for reports (extra tokens). The owner presses New session and pastes the code-block message. Offer to archive this chat only after the owner agrees.

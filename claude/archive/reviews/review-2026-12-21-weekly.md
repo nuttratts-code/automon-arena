@@ -1,4 +1,4 @@
-# Weekly review — 10 – 21 Dec 2026 (set 397) · DRAFT, owner picks A–G
+# Weekly review — 10 – 21 Dec 2026 (set 397) · DECIDED 21 Dec: A1 (experiment) · B1 · C3 · D2 · E1 · F1 · G1 · parking list = skipped by the owner, nothing parked — applied set 397
 
 Window = 11 days (the 18 Dec review was missed). Numbers: git on origin/main since 7172c124 + PC chat transcripts, estimates. "Not shown" ≠ proven. Rounds 1–3 in one chat.
 
@@ -97,3 +97,6 @@ Gate ✓ · ripple ✓ · CI ✓ · new src/core files none · values unchanged 
 - instructions.md: add the set 376 A1 rule (local pages never open in the owner's browser) + the idle row.
 - Finished plans → archive: 317, 349c, 364b, 376, 385 (cancelled), after a reference check.
 - chat-start step 4: the lock commit names its file (`git commit -- claude/handoff.md`), so other changed files cannot ride along.
+
+## Applied
+A1 login task `Automon Hub` (the same command tested on port 5199; the task itself reached the running hub's port; a real log-on not tested), launch entry removed, hub README · B1 chat-start 4b · C3 weekly-review 1c note · D2 opusplan setting + the model line in close-out removed · E1 chat_sizes.py counts once, dates by last message, `--owner` · F1 pending bundle (the HL-3 f1 size bug was already closed by set 396) · G1 20 worktrees removed, merge-code step 6 · all facts fixed.
