@@ -15,6 +15,17 @@ Sheets (1920, now above / new below): s339ze-1-shop-{th,en}.png lives popup · s
 4 runs (1600x900, 1920x1080 = real 1920x1061; TH + EN), 0 SCRIPT ERROR · corners viewed ×4 ✓ · design-critique ไม่ได้ตรวจ (not in this session) · tell count ไม่ได้ตรวจ · phone sizes not checked.
 ## Rebuild
 run.sh (paths = that session's scratch, edit S) once for the rects → `python s339ze_sheet.py <root> <s342h/g> <out> bake` → run.sh → same with `sheet`. PS339 = claude/preview-set339 when run from elsewhere.
-## Next
-1. Owner: A1 / A2, and any edit on panel or band strength.
-2. Then the painted-pieces brief for popup plates + shop panel together (one GPT call, sample first). No port until the owner orders it.
+## Owner, round 2 (21 Dec) — NEW FRAME RULE (rule R)
+"ถ้าในกรอบมีอะไรให้กดได้ เช่น ปุ่มต่างๆ ใช้ขอบทอง ถ้าไม่มี ใช้ขอบเงิน": a frame that holds anything to press (buttons) = GOLD border · a frame with nothing to press = SILVER border. Given at 226k tokens → recorded only, nothing drawn.
+Claude's reading (NOT confirmed):
+- Replaces N1's reason "gold = the button itself": the shop panel holds Reroll + Lock → its frame goes back to GOLD (N1 frame dropped; P1 body, Q1 band, K2, M1 stay).
+- Give-up window (2 buttons) = gold, as picked · lives popup and Fight message = silver (today's cool line #cfe3ee).
+- Reroll, Lock, Fight keep their own gold.
+Unsure → ask before drawing:
+- C which gold on the shop panel: C1 (recommended) the popup window's thin gold (#ffdf8c light on cut + top + left, dark outer stroke), so shop and window are one family · C2 the old 2-layer gold plate.
+- D odds strip: no visible button, but the scene node ShopOdds is a Button with a tooltip. D1 (recommended) silver (= A1) · D2 gold (= A2). Dividers inside the panel follow the panel's frame.
+- E cards: border colour = rarity (TFT rule) although they can be pressed. E1 (recommended) exception, stay as they are · E2 follow the rule.
+- F reach: other screens (tribe strip, detail panel, pause menu, result) → F1 (recommended) list them against the rule, change later in one batch · F2 now.
+## Next (339zf)
+1. Ask C D E F, then redraw the shop sheets with rule R (same scripts: s339ze_sheet.py PANEL line colours), TH + EN, 1920 + 1600.
+2. Then the painted-pieces brief for popup plates + shop panel together (one GPT call, sample first). No port until the owner orders it. Rule R goes into claude/ui-patterns.md at the port (ui-preview 5c 4).
