@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 353e · cause of the Godot run stalling, then merge B3 (names not ids) · files/areas: godot/scripts/shop.gd, src/core/shop.js, their tests · branch claude/b3-ids
 - 🔒 set 398b · Node 22 guard in golden.mjs · files/areas: src/lab/golden.mjs, src/tests/run.js, port-parity skill, godot/README.md · branch claude/golden-node22
 - **Set 400 (21 Dec, PC · COMPLETE · docs only → main · values same · ripple: CLAUDE.md Token saving only; Thai instructions.md follows at the next weekly review, set 220):** reading limits: > ~30k tokens of reading → propose a cheaper-model subagent first · each read command ≤ ~3k tokens. **Next weekly review:** did chats > 200k drop (was 23 %)?
 - **Set 399 (21 Dec, PC · COMPLETE · claude/hub-warn-399 → main 7480e6f4 · GATE: PASS (tests 348/348 · ui_smoke 343/343 ×2) · CI ✓ green · ripple ✓ · review ✓ · values same · no publish):** hub warnings live: cut work not baked → question on save · ★ frames older than the still → bar + badge + button. Hub tests 21/21 suites + check_unit 45/45 · UI: design skill ✓ · shots ✓ · critique ✓. **Owner todo:** save open work, reload the hub page.
