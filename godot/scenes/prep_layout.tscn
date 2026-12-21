@@ -35,6 +35,10 @@
 [ext_resource type="Shader" path="res://data/ui_shop/s339p/liquid_fill.gdshader" id="339_liq"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/s339o/e4_fade.png" id="339_e4"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/s339o/bottom_band.png" id="339_band"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s339zm_panel.png" id="339zm_panel"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s339zm_odds.png" id="339zm_odds"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s339zm_strip.png" id="339zm_strip"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s339zm_band.png" id="339zm_band"]
 
 [sub_resource type="ShaderMaterial" id="Mat339_wins"]
 shader = ExtResource("339_liq")
@@ -149,7 +153,7 @@ offset_bottom = 26.01
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("2_nine")
-texture = ExtResource("23_sob")
+texture = ExtResource("339zm_odds")
 margin_px = 29.0
 corner_scale = 0.22069
 grow_left = 4.07
@@ -170,6 +174,7 @@ offset_right = 370.21
 offset_bottom = 99.0
 grow_horizontal = 2
 mouse_filter = 2
+visible = false
 script = ExtResource("2_nine")
 texture = ExtResource("20_spf")
 margin_px = 94.0
@@ -190,17 +195,17 @@ offset_top = 3.0
 offset_right = 370.21
 offset_bottom = 99.0
 script = ExtResource("2_nine")
-texture = ExtResource("21_spb")
-margin_px = 94.0
-corner_scale = 0.22128
-grow_left = 9.08
-grow_top = 5.2
-grow_right = 2.87
-grow_bottom = 5.0
+texture = ExtResource("339zm_panel")
+mode = 2
+grow_left = 26.42
+grow_top = 22.76
+grow_right = 20.43
+grow_bottom = 22.56
 tint = Color(1, 1, 1, 1)
 texture_filter = 4
 grow_horizontal = 2
 mouse_filter = 2
+metadata/note = "set 339zn (plan 8x-b): baked shop panel C1 (body + gold line + shadow SHP) as one picture, WHOLE; grow = plate edge on the old border's edge + shadow pad (8x-a). ShopPlateFill is hidden."
 
 [node name="Gut" type="ColorRect" parent="Top"]
 layout_mode = 1
