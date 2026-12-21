@@ -15,5 +15,8 @@ s339zk-1-strip (closed TH · open TH · open EN; rows now / ก fade + shadow / 
 - Tribe rows (open strip) keep their own row plates; the open state's rows were not part of B1.
 ## Rebuild
 s339zk_run.sh.txt (paths = this session's scratch): copy s339zk_shot.gd.txt → s342h/g/s339zk_shot.gd · `bash run.sh "" 1920x1080` (pass 1) → `PS339=<preview-set339> python s339zk_sheet.py <root> <s342h/g> <out> bake` → `bash run.sh -2 1920x1080 1600x900` → same python with `sheet`. Note: godot-run.sh appends to an existing log; delete old r-*.log first for a clean rebuild.
-## Next
-Owner picks strip ก / ข and checks popups + inner buttons. Rule R + L1 → claude/ui-patterns.md at the port; no port until the owner orders it.
+## Owner's pick after r1 (21 Dec)
+Strip = **ข (L1, lit all round)**. Popups + inner buttons: no remark (chat closed at 204k right after the pick).
+Claude's own calls (owner never stated, not asked yet): buttons get L1 whatever their height (rune rows 102 px) · hover ×1.12 / pressed ×0.9 / disabled ×0.6 (not shown in any sheet) · popup frames keep the fade recipe like the result card.
+## Next (339zl, next chat)
+Owner's word on the popups + inner buttons and the calls above. Open item: shop card row draws above the popups (find-cause on s342h/g first). Rule R + L1 → claude/ui-patterns.md at the port; no port until the owner orders it.
