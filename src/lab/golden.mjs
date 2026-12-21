@@ -1,6 +1,8 @@
 // Godot plan P0 step 2 (set 191): golden fixtures = the JS core's answers, so the GDScript port can be checked number for number.
 //   node lab/golden.mjs            write godot/tests/golden/ (rng.json · battles-NN.jsonl · runs.jsonl · teams.jsonl · stage.jsonl · runrunes.jsonl · shop.jsonl · bot.jsonl · manifest.json), ~180 MB, ~1–2 min
 //   node lab/golden.mjs --small    small set (tests use it in memory: same input twice = byte-identical)
+// Writing needs Node 22 (set 398b, owner order): Node 24 rounds the last digit of ** differently, Godot's js_pow is a port of Node 22's.
+// buildGolden() in memory (tests/run.js) runs on any Node. Owner's PC: D:/GitHub/automon-scratch/node22/node.exe lab/golden.mjs
 // User pick B1 (set 191): NOT committed (godot/tests/golden/ is in .gitignore) — rebuilt from the current core before every Godot parity check,
 // so the fixtures always match the current game values (manifest.gameHash = godot/data/game.json hash).
 // gamefloats.json (set 194): [[path array, bits hex]] for every non-integer number in godot/data/game.json
@@ -39,6 +41,14 @@ import { saveGolden } from './golden-save.mjs';
 
 export const GOLDEN_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../godot/tests/golden');
 export const GOLDEN_V = 2;
+export const GOLDEN_NODE = 22; // = node-version in .github/workflows/tests.yml
+// '' = this Node may write the fixtures, else the reason it may not
+export function nodeProblem(version = process.versions.node) {
+  if (parseInt(version, 10) === GOLDEN_NODE) return '';
+  return `golden: STOPPED, nothing written or deleted. This is Node ${version}; the fixtures must be written with Node ${GOLDEN_NODE}.\n`
+    + `  Why: other Node majors can round the last digit of ** differently, so the Godot stage test fails although the game is fine (set 398).\n`
+    + `  Fix: run it with Node ${GOLDEN_NODE} (owner's PC: D:/GitHub/automon-scratch/node22/node.exe lab/golden.mjs) or let CI build them.`;
+}
 export const RNG_SEEDS = [0, 1, 4242, 2654435761, 4294967295]; // 0 → the core uses 1 · max uint32
 export const FULL = { rngN: 10000, runBattles: 2000, randBattles: 1000, runs: 200, perFile: 500, seed: 191, teams: 1000, equips: 1500, rnSeqs: 600, shopSeqs: 300 };
 export const SMALL = { rngN: 200, runBattles: 20, randBattles: 10, runs: 3, perFile: 500, seed: 191, teams: 20, equips: 30, rnSeqs: 12, shopSeqs: 6 };
@@ -147,6 +157,8 @@ export async function buildGolden(cfg = FULL, write = () => {}) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const stop = nodeProblem(); // before rmSync: a refused run keeps the old fixtures
+  if (stop) { console.error(stop); process.exit(1); }
   const cfg = process.argv.includes('--small') ? SMALL : FULL, t0 = Date.now(), streams = {};
   rmSync(GOLDEN_DIR, { recursive: true, force: true });
   mkdirSync(GOLDEN_DIR, { recursive: true });
