@@ -18,5 +18,14 @@ Known: the plates are script-drawn for the sample; after the pick they become pa
 Found: Fight button on an empty board is drawn at 70 % (prep.gd:1569 modulate 1,1,1,0.7), also after the press → grass shows through. Samples show 100 % (owner's 339z pick); the port must change that line, and _place_fight_warn (1733) divides by it.
 ## Rebuild
 Two runs of s339zb_base.gd.txt (1920x1080, 1600x900; ~18 s in parallel) → `python s339zb_mock.py <shots root> <s342h/g> <out>` (~20 s; 4th argument sheet / zoom / full = only those).
-## Next
-Owner picks A / B / C (parts may be mixed) → notes → painted pieces brief. No port. Then: lives number near the first bench card · battle result button corners.
+## Owner's pick (21 Dec)
+"เอากรอบ แบบ B แต่การแสดงผลแบบ C" = FRAME of B + DISPLAY (layout) of C. No mix drawn yet.
+Claude's reading (not confirmed): from B = near-black body, light on the cut + top + left edge fading out, dark outer stroke, shadows · from C = icon at the left, title + text left-aligned beside it, two equal buttons (Give up red text · Cancel blue plate), message only as wide as its text.
+Unsure, ask first (recommended = first):
+- E: B's lighter header zone. E1 leave it out in all 3 (C's icon spans title + text, a band would cut through it) · E2 keep it.
+- F: C's coloured cut corners (red = warning, blue = info). F1 leave out, the cuts keep B's light, the icon alone tells the kind · F2 colour the cuts.
+- G: Give up button. G1 as C (red text, dark plate, Cancel blue) · G2 as B (red plate).
+## Next (339zc)
+1. Ask E F G → set the mix as a 4th variant in s339zb_mock.py (ST + layout branches) → 1 sheet TH + EN + full screen 1920 + 1600, x4 zoom, tell count, colour-blind sims (not done in 339zb).
+2. Owner OK → rest-slot warning (D1: only on press, black button) in the same design → painted-pieces brief. No port.
+3. Then: lives number near the first bench card · battle result button corners.
