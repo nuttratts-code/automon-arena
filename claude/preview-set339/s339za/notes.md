@@ -10,8 +10,9 @@ B / C / D NOT answered; Claude told the owner it would use these recommended one
 Principles only, never copy frame, icons, art or text. Read in the browser pane, no file saved.
 1. behance.net/gallery/133371555/Teamfight-Tactics-UI-Design (Zach Roberson; first picture + first part of the text seen, not the pictures below): tip = near-opaque dark box, thin border, square icon left, bold title, body under it; floats just over the shop row near the pointed card; same dark tone as the shop panel. Text also says: phase announcements show quickly.
 2. dgomezq.com/teamfight-tactics-ui-sprint (Daniela Gomez-Quintero, a fan sprint, not Riot's UI; Item Builder + part of Item Planner seen): large window = big gold title top-left, X top-right, darker inner panel on the right for details, thin gold line, thin dividers between blocks, small outlined secondary buttons.
+3. munlum.com/tft-store-revamp (real TFT store UI by its lead UI / visual designer; the shown screens seen, not every one): a cosmetics store, NO popup or confirm window seen in it. Useful: one tile system in several sizes with the same parts in the same places · info on a dark strip at the tile's bottom edge · border colour = kind of content · one brighter gold frame only for the main navigation button. Fits "one design, 3 sizes" (message / tip / window).
 
 ## Next
-1. Ask the owner: plan A3 B1 C1 D1 + the 2 references OK?
+1. Ask the owner: plan A3 B1 C1 D1 + the 3 references OK?
 2. Skill ui-patterns "Before drawing" → 2-3 PIL variants on a FRESH shot of s342h/g (run `s339za_shots.gd.txt`; the shots of this round were in Temp). Each variant shows the same 3 things: empty-board warning (after the press, button full colour) · tip box · confirm window (give up). TH + EN, 1920 + 1600. Our shape = 2 cut corners (top-left + bottom-right), painted pieces, no code lines. The painted menu / give-up / settings windows (spots 11-13) are the newest look = natural base for the windows.
 3. Owner picks one → notes. No port. Then: lives number near the first bench card · battle result button corners.
