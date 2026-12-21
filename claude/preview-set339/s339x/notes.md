@@ -13,3 +13,10 @@ Checks 1600x900 + 1920x1080 (real 1920x1061): zoom of normal / hover / held / of
 2. "ยืนยันสู้" (after the first press) runs into the swords.
 3. The overflow label is lighter blue than the empty-board label: _place_fight_warn divides by the button's modulate, but a top_level label does not inherit it (x1.8 there).
 4. Worst case round 14 + 10 wins + 5 bench cards: ~8 px from the lives number to the first card (1600). Normal rounds ~47 px.
+
+## 339y (owner, 21 Dec): "start over, fix one spot at a time" — spot 1 = the top shop panel (NOT started, no edits; chat at the 200k limit)
+Do not batch: one spot → outside sample → owner OK → next spot. The 4 found spots above were not answered; bring each up when its spot comes.
+Measured on the owner's shot (1409 px wide crop):
+- Odds strip under the panel: gap 100% → green gem = 7 px, every other gap = 27 px. Cause: prep.gd _fill_odds gives each number a slot as wide as "100%" (set 325 owner B1, so nothing moves when the odds change), text left-aligned. Options: O1 same slots, larger separation · O2 width by content, equal gaps (changes set 325 B1: gems move when odds change).
+- Tribe icons on the cards: white ones read well, the shield on the grey Steel card reads weakly. Check at x3 in the sample before proposing.
+- Fine: card gaps 12 px ×4, card / button bottoms on one line, 15 px both sides of the divider.
