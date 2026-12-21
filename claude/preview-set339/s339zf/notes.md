@@ -1,0 +1,34 @@
+# set 339zf (21 Dec 2026, PC) — shop redrawn with the frame rule R (samples only, s342h/g untouched)
+Rule R (owner, 21 Dec): a frame holding anything to press = GOLD border · nothing to press = SILVER border. Continues ../s339ze/notes.md. Owner's paste-message: C1 D1 E1 F1; P1 Q1 K2 M1 stay.
+Sheets (1920, now above / new below): s339zf-1-shop-{th,en}.png lives popup (C1 + bright silver) · s339zf-2-odds.png now / dull / bright silver ×1.6 · s339zf-3-gold-{th,en}.png now / C1 / C1b · s339zf-4-window-th.png give-up window beside the panel. 1600 + EN window rendered, not stored.
+## How each piece is made
+- C1 panel: body P1 as 339ze; line = the give-up window's (2 px dark stroke, 2.2 px line, #ffdf8c lit → #2a2a24 dim), 1920: 136,23–1784,255, cut 26. Panel divider stays gold (it follows the panel).
+- C1b (added by Claude, not picked): the same line with the dim side #a08243 instead of #2a2a24 = gold on all four sides. Why: the window recipe goes almost black along the bottom; on a 1650 px wide panel the bottom gold is gone between the corners (seen at ×4), so the panel hardly reads as "gold frame".
+- D1 strip, own divider included, in two strengths: dull = #6d8798 (last round's A1) · bright = #cfe3ee (the popups' silver). Gems keep their small gold rims (icons, not frames).
+- E1 cards untouched.
+## Open for the owner
+- C1 or C1b · dull or bright silver. C1b picked → should the give-up window get the same all-round gold (one family)?
+## F1 list: other frames against rule R (code read in s342h/g; nothing changed)
+| Frame | Press inside? | Now | Rule R |
+|---|---|---|---|
+| Pause menu, settings, give-up (m338_info) | yes | gold | ok |
+| Battle result card (3 buttons) | yes | gold | ok |
+| Battle result chips (m338_lock look) | no | gold | → silver |
+| Battle clock plate (m338_lock look) | no | gold | → silver |
+| Battle tap console (m338_info; a tap does nothing) | no | gold | → silver |
+| Battle team cards, enemy rune button | it is a button | gold | ok |
+| Rune offer window | yes | gold (old code-drawn) | ok, repaint later |
+| Tribe strip (tap opens it) | yes | dark steel | → gold? ask |
+| Old popups (pop.gd: scout, runes, log, replays, legend…) and credits | at least the ✕ | slate, code-drawn | → gold if ✕ counts, ask |
+| Prep message bar | no | slate | ok (silver family) |
+| Detail panel | no | rarity colour, like a card | E1 exception? ask |
+| Shop / bench cards | yes | rarity colour | E1 exception |
+| Lives popup, Fight message (samples) | no | silver | ok |
+| Run end, name screen, resume | — | no frame found, text buttons with a line | nothing to do |
+Questions for that batch: does a lone ✕ count as "something to press" · tribe strip · detail panel as a card.
+## Checks
+4 runs (1600x900, 1920x1080 = real 1920x1061; TH + EN), 0 SCRIPT ERROR · corners ×4 ✓ · tells 1 (thin line + soft shadow = the owner's popup recipe, kept) · design-critique ไม่ได้ตรวจ (not in this session) · phone sizes ไม่ได้ตรวจ.
+## Rebuild
+run.sh (paths = that session's scratch, edit S; needs one earlier run's r-*.log for the rects) : `python s339zf_sheet.py <root> <s342h/g> <out> bake` → run.sh → same with `sheet`.
+## Next
+1. Owner picks C1/C1b + silver → 2. painted-pieces brief for popup plates + shop panel together (one GPT call, sample first) → 3. the F1 batch. Rule R goes into claude/ui-patterns.md at the port; no port until the owner orders it.
