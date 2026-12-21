@@ -15,13 +15,13 @@ Sheets: s339zc-1-mix.png (TH left, EN right, x1.5) · s339zc-zoom.png (x4) · s3
 ## Rest-slot warning (339z D1)
 - Same message plate, centred on the Fight button, 10 px above; Fight stays black; nothing shown before the press. The slot's own "ช่องพัก" label + ring stay (339za C1).
 - Full board + 1 unit on the slot, TH 1920 sheet + EN 1600 full screen viewed ✓; EN text = "Move the extra unit first" (339z). TH 1920 full screen + zoom not viewed.
-- J (open): J1 today's text "ย้ายตัวออกจากช่องพักก่อน" = 387 px, 23 px wider than the button each side, 9 px off the screen edge (recommended: says what to do) · J2 "ช่องพักยังไม่ว่าง" = 262 px, new text, inside the button width (EN then needs a short text too).
+- J: owner picked J1 (21 Dec), text stays. J1 today's text "ย้ายตัวออกจากช่องพักก่อน" = 387 px, 23 px wider than the button each side, 9 px off the screen edge (recommended: says what to do) · J2 "ช่องพักยังไม่ว่าง" = 262 px, new text, inside the button width (EN then needs a short text too).
 - Port note: btn_fight.disabled = true with a unit on the slot (prep.gd:1557), so a press does nothing today; the port must let the press through (_on_fight already stops the fight) to show the message.
 ## Seen, not touched
 - EN shots still show Thai labels (รอบ, รอบหน้า, สุ่มใหม่, ม้านั่ง) in the sample; cause not looked for (sample game or only this shot script's language switch).
 ## Rebuild
 ../s339zb/s339zb_base.gd.txt (folders b1920x1080, b1600x900) and s339zc_xs_base.gd.txt (folders x1920x1080, x1600x900) as .gd, both sizes in parallel → `python s339zc_mock.py <shots root> <s342h/g> <out>` · `python s339zc_xs.py` same arguments.
 ## Next (339zd)
-1. Owner picks J.
+1. Popup design + texts are all picked (E1 F1 G1 H2 J1).
 2. Lives number near the first bench card · battle result button corners (outside samples).
 3. Painted-pieces brief for the popup plates. No port until the owner orders it.
