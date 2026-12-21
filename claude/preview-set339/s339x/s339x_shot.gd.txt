@@ -1,0 +1,150 @@
+extends SceneTree
+# set 339x check shots (measure only). Run: <godot console> --path <s342h/g> --resolution 1600x900 -s <abs>/s339x_shot.gd -- <out> <tag>
+# EN: env AM_LANG=en. Prints RECT lines (window px) for the zoom crops, CHECK lines for behaviour.
+var out := ""
+var tag := ""
+var app: Node
+var pr: Control
+func _wait(s: float) -> void: await create_timer(s).timeout
+func _shot(n: String) -> void:
+	await process_frame
+	await process_frame
+	root.get_texture().get_image().save_png("%s/%s-%s.png" % [out, tag, n])
+	print("SHOT ", n)
+func _rect(n: String, c: Control) -> void:
+	var ft := root.get_final_transform()
+	var r: Rect2 = c.get_global_rect()
+	var p := ft * r.position
+	var e := ft * r.end
+	print("RECT %s %s %.1f %.1f %.1f %.1f" % [tag, n, p.x, p.y, e.x, e.y])
+func _mid(c: Control) -> Vector2:
+	return root.get_final_transform() * c.get_global_rect().get_center()
+func _move(p: Vector2) -> void:
+	var mm := InputEventMouseMotion.new(); mm.position = p; mm.global_position = p; root.push_input(mm)
+	await process_frame
+func _btn(p: Vector2, down: bool) -> void:
+	var d := InputEventMouseButton.new(); d.button_index = MOUSE_BUTTON_LEFT; d.pressed = down; d.position = p; d.global_position = p
+	root.push_input(d)
+	await process_frame
+func _look() -> String:
+	var b: Button = pr.btn_reroll
+	return "off=%s name=%.2f coin=%.2f icon=%.2f price=%.2f icon_mod=%.2f" % [b.disabled, b.get_node("Row/Name").self_modulate.r, b.get_node("Row/Coin").self_modulate.r, b.get_node("RerollIcon").self_modulate.r, pr.reroll_t.self_modulate.r, b.get_node("RerollIcon").modulate.r]
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	tag = a[1]
+	DirAccess.make_dir_recursive_absolute(out)
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339x-%s.json" % k)
+	app.start_new_run(4242)
+	pr = app.prep
+	await _wait(1.6)
+	await _shot("a-round1")
+	for p in [["fight", pr.btn_fight], ["warn", pr.fight_warn], ["reroll", pr.btn_reroll], ["round", pr.round_box]]:
+		_rect(p[0], p[1])
+	# empty board: hover, held, first press (message), menu over the label
+	var f := _mid(pr.btn_fight)
+	await _move(f)
+	await _shot("a2-empty-hover")
+	await _btn(f, true)
+	await _wait(0.1)
+	await _shot("a3-empty-held")
+	await _btn(f, false)
+	print("CHECK first press: screen=%s confirm=%s warn=%s" % [app.screen, app.confirm_empty, pr.fight_warn.visible])
+	await _wait(0.4)
+	await _shot("a4-empty-pressed-once")
+	var g: BaseButton = pr.find_child("GearBtn", true, false)
+	await _move(_mid(g)); await _btn(_mid(g), true); await _btn(_mid(g), false)
+	await _wait(0.8)
+	await _shot("a5-empty-menu")
+	var esc := InputEventKey.new(); esc.keycode = KEY_ESCAPE; esc.physical_keycode = KEY_ESCAPE; esc.pressed = true
+	root.push_input(esc)
+	await _wait(0.6)
+	app.confirm_empty = false
+	# mid run, 6 on the board, 5 on the bench, 2-digit round and wins
+	var P: Dictionary = app.P
+	var team := [["HL-3", 3.0], ["HL-2", 3.0], ["HL-6", 2.0], ["PL-6", 3.0], ["PL-4", 2.0], ["PL-8", 2.0]]
+	for n in 6: P["board"][n / 2][n % 2] = _u(team[n][0], team[n][1])
+	for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0)
+	P["round"] = 6.0; P["wins"] = 3.0; P["gold"] = 14.0
+	app.screen = "prep"
+	app.render()
+	await _move(Vector2(root.size) * Vector2(0.5, 0.3))
+	await _wait(1.8)
+	print("CHECK full board: warn=", pr.fight_warn.visible, " ", _look())
+	await _shot("b-mid")
+	for n in ["RoundNum", "Div1", "Wins", "WinsNum", "Div2", "Lives", "LivesNum"]: _rect(n, pr.round_box.get_node(n))
+	await _move(f)
+	await _shot("b2-hover")
+	await _btn(f, true); await _wait(0.1)
+	await _shot("b3-held")
+	await _move(Vector2(root.size) * Vector2(0.5, 0.3)); await _btn(Vector2(root.size) * Vector2(0.5, 0.3), false)
+	# spend the last coin with a real click: the button must stay dim after the release
+	P["gold"] = 1.0
+	app.render()
+	await _wait(0.3)
+	var q := _mid(pr.btn_reroll)
+	await _move(q); await _btn(q, true); await _wait(0.1); await _btn(q, false)
+	await _wait(1.6)
+	print("CHECK after last coin: gold=%s %s" % [P["gold"], _look()])
+	await _move(Vector2(root.size) * Vector2(0.5, 0.3))
+	await _wait(0.3)
+	await _shot("c-poor")
+	# 2 digits, 1 life
+	P["wins"] = 10.0; P["round"] = 14.0; P["hearts"] = 1.0; P["gold"] = 14.0
+	app.render()
+	await _wait(2.0)
+	print("CHECK gold back: ", _look())
+	await _shot("d-2digits")
+	for n in ["RoundNum", "Div1", "Wins", "WinsNum", "Div2", "Lives", "LivesNum"]: _rect("d-" + n, pr.round_box.get_node(n))
+	await _move(_mid(pr.round_box.get_node("Wins")))
+	await _wait(0.4)
+	await _shot("d2-tip")
+	# every shop card locked, gold enough
+	for s in P["shop"]:
+		if s is Dictionary: s["locked"] = true
+	app.render()
+	await _move(Vector2(root.size) * Vector2(0.5, 0.3))
+	await _wait(0.6)
+	print("CHECK all locked: ", _look())
+	await _shot("e-all-locked")
+	for s in P["shop"]:
+		if s is Dictionary: s["locked"] = false
+	# overflow slot + empty board: the overflow text wins
+	var keep: Array = P["board"].duplicate(true)
+	for n in 6: P["board"][n / 2][n % 2] = null
+	P["xs"] = _u("HL-3", 1.0)
+	app.render()
+	await _wait(0.8)
+	print("CHECK overflow: off=%s warn=%s text=%s" % [pr.btn_fight.disabled, pr.fight_warn.visible, pr.fight_warn.text])
+	await _shot("f-overflow")
+	P["xs"] = null
+	P["board"] = keep
+	P["wins"] = 3.0; P["round"] = 6.0; P["hearts"] = 5.0
+	app.render()
+	await _wait(0.5)
+	# battle result
+	app.set_speed(3, false)
+	app._on_fight()
+	print("CHECK battle: screen=", app.screen)
+	for i in 240:
+		await _wait(0.5)
+		if app.battle.result_box.is_visible_in_tree(): break
+	await _wait(1.5)
+	await _shot("g-result")
+	var nx: Button = app.battle.btn_next
+	_rect("next", nx)
+	await _move(_mid(nx))
+	await _shot("g2-result-hover")
+	print("DONE")
+	quit()
