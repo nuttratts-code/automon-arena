@@ -1,0 +1,59 @@
+extends SceneTree
+# set 339z spot 3b: empty board = no label, full colour; warning only on press (real press function). Built by mk_empty.py
+# A = swords + title centred as one group · B = swords stay in one place per language (where A puts them for "confirm") · both: overflow warning = same look as the empty-board one
+# Run: <godot console> --path <s342h/g> --resolution 1920x1080 -s <abs>/s339z_fight.gd -- <out> <tag>
+const TH := preload("res://scripts/ui/theme.gd")
+const EN := {"fight": "Fight", "boss": "Fight boss", "confirm": "Confirm", "xs": "Move the extra unit first"}
+const GAP := 8.8 # units, swords box right edge -> title ink box (= today's gap for "เริ่มสู้", printed as GAPNOW)
+var app: Node
+var pr: Control
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	DirAccess.make_dir_recursive_absolute(a[0])
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zf%s-%s.json" % [a[1], k])
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0)
+	P["round"] = 6.0
+	P["board"][0][0] = null
+	var t: Label = pr.fight_t
+	var sw: Control = pr.btn_fight.get_node("Swords")
+	for lang in ["th", "en"]:
+		TH.lang = lang
+		TH._ui = {}
+		for st in ["before", "press"]:
+			app.confirm_empty = false
+			pr.redraw_all()
+			await process_frame
+			if st == "press": app._on_fight()
+			await create_timer(0.5).timeout
+			if lang == "en": t.text = EN["confirm" if st == "press" else "fight"]
+			root.get_texture().get_image().save_png("%s/e-%s-%s-now.png" % [a[0], lang, st])
+			var w := t.get_theme_font("font").get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x
+			var ol := t.offset_left
+			var sx := sw.position.x
+			var x := (154.0 - (29.76 + GAP + w)) / 2.0
+			sw.position.x = x
+			t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			t.offset_left = x + 29.76 + GAP
+			pr.btn_fight.modulate = Color.WHITE
+			pr.fight_warn.visible = false
+			for i in 4: await process_frame
+			root.get_texture().get_image().save_png("%s/e-%s-%s-D1.png" % [a[0], lang, st])
+			sw.position.x = sx
+			t.offset_left = ol
+			t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	print("DONE")
+	quit()

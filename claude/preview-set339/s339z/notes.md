@@ -16,7 +16,13 @@ Warning: _place_fight_warn divides by the button's modulate, but a top_level lab
 EN: ui_en.json has only fight_warn_empty; fight / fight_boss / fight_confirm fall back to Thai, FIGHT_WARN_XS is a Thai constant in prep.gd → at the build make it a ui_text key. EN texts in the sample (proposed): Fight · Fight boss · Confirm · "Move the extra unit first". "Boss" state = text only, no real boss round played.
 Files: `s339z_fight.gd.txt` (runs both sizes at once with `run_fight.sh <work dir>`, ~16 s), sheet `s339z_fight_sheet.py`.
 critique ✓ (inline) · only move + colour, tell count unchanged.
-Owner pick: waiting.
+Owner pick (21 Dec): **A1** group centred · **B1** EN texts as proposed. NEW order: empty board = no standing label, button keeps full colour (replaces s339x F1 + the 0.7 fade); the warning shows only when Fight is pressed on an empty board.
+
+## Spot 3b — empty board, new order (sample shown, waiting for D1 / D2)
+Before the press: no label, button full colour, "เริ่มสู้". First press today (app.gd _on_fight): red bar m_empty over the whole width + "ยืนยันสู้"; second press fights. Two presses stay.
+D1 = that red bar, nothing new · D2 = the small label above the button, shown only after the press, no red bar (PIL paste). Sheet s339z-3-empty-sheet.png (`mk_empty.py _on_fight` → s339z_empty.gd.txt, `s339z_empty_sheet.py`).
+m_empty has no EN text (falls back to Thai); needed for D1. The overflow label (grey button) stays as picked: same dark look as the old empty-board label.
+At the port: remove empty_on + the 0.7 modulate in prep.gd (s339x F1), label only by D pick.
 
 ## Next
 Ask which shop part is next (lives number near the first bench card · battle result button corners: ../s339x/notes.md).
