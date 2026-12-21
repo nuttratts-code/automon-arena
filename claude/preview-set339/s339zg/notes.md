@@ -1,4 +1,5 @@
 # set 339zg (21 Dec 2026, PC) — gold gradient at the shop panel's bottom corners (samples only, s342h/g untouched)
+**DROPPED by the owner the same day: the order meant the odds strip's bottom-right cut, the panel stays C1 → ../s339zh/notes.md. J and the strength question below are closed.**
 Owner's order "เพิ่มไล่สีมุมล่างของแผงร้านหน่อย" + picks in the paste-message: G1 both bottom corners, middle stays dark · H1 border line only · I1 give-up window the same. Kept: C1 B4 E1 F1 P1 Q1 K2 M1, divider after "Lv.6" gold. Continues ../s339zf/notes.md.
 Sheets: s339zg-1-shop-{th,en}.png in game / last round / G1 ×2 strips, 1:1 · s339zg-2-window.png give-up window last round / new, TH + EN · s339zg-3-corner.png bottom-left ×1.6 · s339zg-full-{th,en}.png whole screen last round / new. 1600x900 rendered, not stored.
 ## Recipe (s339zg_sheet.py CORNER, panel and window the same)
