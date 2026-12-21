@@ -158,6 +158,8 @@ export function giveAmt(k, v) {
   const m = /^(.*?) ?([+−]?)%$/.exec(t);
   return m ? `${m[1]} ${m[2] || '+'}${v}%` : `${t} +${v}`;
 }
+// set 353d (B3, owner A1): player messages show the character name, never the internal id (PL-1) · change both: godot/scripts/shop.gd _char_name
+function charName(chars, id) { const c = chars.find(x => x.id === id); return c && c.name ? c.name : String(id); }
 export function fireShopSkill(st, u, ref, when, chars, rules, msgs) {
   const c = chars.find(x => x.id === u.id);
   if (!c) return;
@@ -169,17 +171,17 @@ export function fireShopSkill(st, u, ref, when, chars, rules, msgs) {
     if (s.to === 'nextTribeBuy') { // ประจุรอใช้: เก็บได้ทีละ 1 อันต่อชนิดตัวละคร (ซื้อซ้ำเพื่อรวมร่างไม่เพิ่ม · ค่าเสนอ)
       if (!Array.isArray(st.charges)) st.charges = [];
       const si = c.skills.indexOf(s);
-      if (st.charges.some(x => x.id === c.id && x.si === si)) { msgs.push(`${c.id} ${c.name}: มีประจุรออยู่แล้ว`); continue; }
+      if (st.charges.some(x => x.id === c.id && x.si === si)) { msgs.push(`${c.name}: มีประจุรออยู่แล้ว`); continue; }
       st.charges.push({ id: c.id, uid: u.uid, si });
-      msgs.push(`${c.id} ${c.name}: ประจุรอ → เพื่อนเผ่า${[c.tribe, ...c.extraTribes].join('/')} ตัวถัดไปที่ซื้อ ได้${SHOP_GIVE_TH[give] || give} ถาวร`);
+      msgs.push(`${c.name}: ประจุรอ → เพื่อนเผ่า${[c.tribe, ...c.extraTribes].join('/')} ตัวถัดไปที่ซื้อ ได้${SHOP_GIVE_TH[give] || give} ถาวร`);
       continue;
     }
     const tgs = shopTargets(st, ref, s.to, u, chars, s);
     let got = 0;
     for (const t of tgs) if (addPerm(t, give, Math.floor(v * rnPermMul(st, t)), rules) > 0) got++; // set 94: rune คงทน
     msgs.push(tgs.length
-      ? `${c.id} ${c.name}: ${got}/${tgs.length} ตัวได้ ${giveAmt(give, v)} ถาวร${got < tgs.length ? ' (บางตัวเต็มเพดานแล้ว)' : ''}`
-      : `${c.id} ${c.name}: ไม่มีเพื่อนในตำแหน่งที่สกิลให้ผล`);
+      ? `${c.name}: ${got}/${tgs.length} ตัวได้ ${giveAmt(give, v)} ถาวร${got < tgs.length ? ' (บางตัวเต็มเพดานแล้ว)' : ''}`
+      : `${c.name}: ไม่มีเพื่อนในตำแหน่งที่สกิลให้ผล`);
   }
 }
 
@@ -200,7 +202,7 @@ export function useCharges(st, u, chars, rules, msgs) {
     if (![sc.tribe, ...sc.extraTribes].some(t => mine.includes(t))) return true;
     const owner = chargeOwner(st, x), v = s.v[owner.level - 1];
     const got = addPerm(u, give, v, rules);
-    msgs.push(`${sc.id} ${sc.name}: ${c.id} ${c.name} ได้ ${giveAmt(give, got)} ถาวร (ใช้ประจุ Lv${owner.level})`);
+    msgs.push(`${sc.name}: ${c.name} ได้ ${giveAmt(give, got)} ถาวร (ใช้ประจุ Lv${owner.level})`);
     return false;
   });
 }
@@ -288,11 +290,11 @@ export function sell(st, ref, chars, rules = RULES) {
   if (!u) return fail('ช่องนี้ว่าง');
   put(st, ref, null);
   st.gold += u.paid; // set 127 (S-2): paid = sell value (merge already took 1 copy off per merge)
-  const msgs = [`ขาย ${u.id} ได้คืน ${u.paid}`];
+  const msgs = [`ขาย ${charName(chars, u.id)} ได้คืน ${u.paid}`];
   if (st.rn) { // set 94: rune เงา worn by this unit → a Lv1 copy comes back to the bench (times per run, paid 0) · set 109: worn by the unit, not the slot
     put(st, ref, u); const sh = rnFx(st).shadow.filter(x => x.uid === u.uid), times = sh.reduce((a, x) => a + x.times, 0); put(st, ref, null);
     const to = sh.length ? firstEmptyBench(st) : null;
-    if (to && st.rn.shadow < times) { put(st, to, { uid: st.uid++, id: u.id, level: 1, perm: {}, paid: 0 }); st.rn.shadow++; msgs.push(`รูนเงา: ได้ ${u.id} เลเวล 1 คืนที่ม้านั่ง`); }
+    if (to && st.rn.shadow < times) { put(st, to, { uid: st.uid++, id: u.id, level: 1, perm: {}, paid: 0 }); st.rn.shadow++; msgs.push(`รูนเงา: ได้ ${charName(chars, u.id)} เลเวล 1 คืนที่ม้านั่ง`); }
     rnSync(st); // set 109 (user): every rune the sold unit wore goes back to the bag (not worn) — เงา too
   }
   fireShopSkill(st, u, ref, 'sell', chars, rules, msgs);
@@ -330,7 +332,7 @@ export function buyMerge(st, slot, to, chars, rules = RULES) {
   if (!b || b.id !== c.id || b.level !== 1 || rules.maxLevel < 2) return fail('ซื้อแล้วรวมร่างได้เฉพาะเมื่อลากไปทับตัวชนิดเดียวกันเลเวล 1');
   const fast = (rnFx(st).fast[c.id] || rules.shop.mergeCount) <= 2;
   const third = fast ? null : allUnits(st).find(x => x.u !== b && x.u.id === c.id && x.u.level === 1);
-  if (!fast && !third) return fail(`รวมร่างต้องมี ${c.id} เลเวล 1 ครบ ${rules.shop.mergeCount} ตัว (มีอยู่ 1 ตัว ซื้อลงช่องว่างก่อน)`);
+  if (!fast && !third) return fail(`รวมร่างต้องมี ${c.name} เลเวล 1 ครบ ${rules.shop.mergeCount} ตัว (มีอยู่ 1 ตัว ซื้อลงช่องว่างก่อน)`);
   if (st.gold < c.price) return fail(`เงินไม่พอ (ต้องใช้ ${c.price})`);
   st.gold -= c.price;
   const u = { uid: st.uid++, id: c.id, level: 1, perm: {}, paid: c.price };
@@ -352,7 +354,7 @@ export function move(st, from, to, chars, rules = RULES) {
   if (b && b.id === a.id && b.level === a.level && a.level < rules.maxLevel) {
     if ((rnFx(st).fast[a.id] || rules.shop.mergeCount) <= 2) return merge(st, [from], to, chars, rules); // set 94: rune รวมร่างเร็ว
     const third = allUnits(st).find(x => x.u !== a && x.u !== b && x.u.id === a.id && x.u.level === a.level);
-    if (!third) return fail(`รวมร่างต้องมี ${a.id} เลเวล ${a.level} ครบ ${rules.shop.mergeCount} ตัว`);
+    if (!third) return fail(`รวมร่างต้องมี ${charName(chars, a.id)} เลเวล ${a.level} ครบ ${rules.shop.mergeCount} ตัว`);
     return merge(st, [from, third.ref], to, chars, rules);
   }
   put(st, to, a); put(st, from, b || null);
@@ -370,7 +372,7 @@ export function merge(st, srcRefs, destRef, chars, rules, extra = []) {
   put(st, destRef, res);
   rnSync(st, { from: srcs.map(x => x.uid), to: res.uid }); // set 109: runes worn by a merged copy stay on the result
   const c = chars.find(x => x.id === res.id);
-  const msgs = [`รวมร่าง ${c.id} ${c.name} → เลเวล ${res.level}`];
+  const msgs = [`รวมร่าง ${c.name} → เลเวล ${res.level}`];
   fireShopSkill(st, res, destRef, 'merge', chars, rules, msgs);
   return { ...done(msgs), merged: res.level };
 }
@@ -431,5 +433,5 @@ export function applyBattlePerm(st, gains, chars, rules, msgs) {
     const got = addPerm(u, g.key, Math.floor(g.amount * rnPermMul(st, u)), rules); // set 94: rune คงทน
     if (got > 0) { const k = `${u.id}|${g.key}`; sum.set(k, (sum.get(k) || 0) + got); }
   }
-  for (const [k, v] of sum) { const [id, key] = k.split('|'), c = chars.find(x => x.id === id); msgs.push(`${id}${c ? ' ' + c.name : ''}: ได้ ${giveAmt(key, v)} ถาวร (จากสกิลระหว่างสู้)`); }
+  for (const [k, v] of sum) { const [id, key] = k.split('|'); msgs.push(`${charName(chars, id)}: ได้ ${giveAmt(key, v)} ถาวร (จากสกิลระหว่างสู้)`); }
 }
