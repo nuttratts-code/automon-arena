@@ -14,7 +14,10 @@ def cut_for(hp): return 24 if hp > 300 else 17 if hp > 100 else 15  # window 296
 def style(c, hp):
     st = dict(GOLD_ST if c.startswith('gold') else SILVER_ST)
     st['shade_w'] = min(st.get('shade_w', 12), hp * .2)  # small plates: the inner shade stays inside a fifth of the height
+    if EVEN and hp <= 100:  # L1 (owner, r1): small plates lit all the way round, same line width
+        st['dim'] = '#%02x%02x%02x' % tuple(np.round(H(st['dim']) + (H(st['lit']) - H(st['dim'])) * EVEN).astype(int))
     return st
+EVEN = float(os.environ.get('EVEN', '0'))  # 0 = round 1 (fade) · 0.8 = L1
 def keys(lang):
     out = {}
     for ln in open(f'{R}/r-1920-{lang}.log', encoding='utf-8', errors='ignore'):
@@ -32,10 +35,10 @@ def bake(lang):
         pl = plate(wp, hp, cut_for(hp), D / U, style(c, hp)).resize((tw, th), Image.LANCZOS)
         pl.save(f'{pd}/{fname(k)}.png'); print(lang, c, k.split('|')[0][:9], tw, th, f'{wp:.0f}x{hp:.0f}px cut {cut_for(hp)}')
 SHC = dict(silver=SH['tip'], card=SH['win'], gold=SH['msg'])
-def shadowed(s, lang, st):
+def shadowed(s, lang, st, v='b'):
     """B + soft shadow: plates found in the key shot (magenta = silver, cyan = gold), shadow under each, never on a plate"""
     d = RES[s]; z = int(s) / 1920
-    im = np.asarray(Image.open(f'{R}/{d}/{lang}-{st}-b.png').convert('RGB'), float)
+    im = np.asarray(Image.open(f'{R}/{d}/{lang}-{st}-{v}.png').convert('RGB'), float)
     kk = np.asarray(Image.open(f'{R}/{d}/{lang}-{st}-key.png').convert('RGB')).astype(int)
     sh = np.zeros(im.shape[:2]); cover = np.zeros(im.shape[:2])
     for col, kind in (((255, 0, 255), 'silver'), ((0, 255, 255), 'gold')):
@@ -59,7 +62,7 @@ def shadowed(s, lang, st):
 RES = {'1920': '1920x1080', '1600': '1600x900'}
 ROWS = [('now', 'ตอนนี้ในเกม'), ('a', 'A · เฉพาะ 3 ชิ้นเป็นเงิน (การ์ด/ปุ่มคงทองเก่า)'), ('b', 'B · ทุกกรอบสูตรใหม่ (การ์ด+ปุ่มทองใหม่)'), ('bs', 'B + เงานุ่ม')]
 def pic(s, lang, st, v):
-    if v == 'bs': return shadowed(s, lang, st)
+    if v in ('bs', 'b0s'): return shadowed(s, lang, st, v[:-1])
     return Image.open(f'{R}/{RES[s]}/{lang}-{st}-{v}.png').convert('RGB')
 def stack(name, st, box, k, s='1920', langs=('th', 'en'), rows=ROWS):
     z = int(s) / 1920; box = tuple(round(v * z) for v in box)
@@ -83,4 +86,11 @@ if __name__ == '__main__':
          ('s339zj-zoom', 'result', (320, 470, 960, 580), 3, '1920', ('th',)), ('s339zj-zoom-btn', 'result', (1100, 650, 1660, 780), 3, '1920', ('th',)),
          ('s339zj-zoom-tap', 'tap', (550, 1000, 900, 1075), 3, '1920', ('th',)),
          ('s339zj-zoom-top', 'battle', (1520, 50, 1890, 230), 3, '1920', ('th',))]
+    if os.environ.get('L1'):
+        RL = [('b0s', 'รอบ 1 · B + เงา (เส้นจางไปทางขวา/ล่าง)'), ('bs', 'L1 · แผ่นเล็กเส้นสว่างครบรอบ + เงา')]
+        J = [('s339zj-r2-result-1600', 'result', (270, 240, 1650, 1080), 1, '1600', ('th',), RL),
+             ('s339zj-r2-result-1920', 'result', (270, 240, 1650, 1080), 1, '1920', ('en',), RL),
+             ('s339zj-r2-top', 'battle', (1460, 30, 1910, 240), 1.6, '1600', ('th', 'en'), RL),
+             ('s339zj-r2-tap-1600', 'tap', (20, 920, 1900, 1080), 1, '1600', ('th',), RL),
+             ('s339zj-r2-zoom-1600', 'result', (320, 470, 1660, 780), 2, '1600', ('th',), RL)]
     for a in J: stack(*a)

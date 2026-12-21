@@ -11,5 +11,12 @@ s339zj-1-result (TH) · -2-top clock + enemy food ×1.6 TH/EN · -3-tap console 
 4 runs (1920 + 1600, TH + EN) DONE, 0 SCRIPT ERROR · ×3 zoom at 1920: lines even, cuts clean, text sharp ✓ · **1600: the silver line on the chips and the gold line on small buttons almost vanish** (1.6 px at 1920 → 1.3 px, lit only at the top-left by the fade recipe) — told to the owner, not fixed (agreed recipe). · tells 1 (thin line too faint on small plates) · design-critique ไม่ได้ตรวจ · phone sizes ไม่ได้ตรวจ · EN result texts partly Thai (sample EN partial since set 347).
 ## Rebuild
 Godot console exe, `--path s342h/g --resolution <WxH> -s s339zj_shot.gd -- <root>/<WxH> <th|en>` (pass 1 at 1920, log → <root>/r-1920-<lang>.log) → `PS339=<preview-set339> python s339zj_sheet.py <root> <s342h/g> <out> bake` → pass 2 for 1920 + 1600 × th + en → same with `sheet`.
-## Next (339zj round 2)
-Owner picks E/F/G + what to do about the faint line on small plates (1600) → then tribe strip (B1 gold) + old popups (A1) in the same recipe. Rule R → claude/ui-patterns.md at the port; no port until the owner orders it.
+## Owner's picks after r1 (21 Dec)
+E + G = **B** (result card + every battle button in the new gold recipe) · F = **shadow on** · L = **L1** small plates lit all the way round.
+## r1b: L1 drawn
+- Small plates (height ≤ 100 px at 1920: chips, clock, enemy-food plate, team cards, replay/details) get dim = dim + (lit − dim) × 0.8 (env EVEN=0.8 in s339zj_sheet.py bake); line width unchanged; console + result card keep the fade recipe.
+- Sheets (rows: r1 B + shadow · L1 + shadow): s339zj-r2-result-1600 (TH) · -r2-result-1920 (EN) · -r2-top (1600 TH/EN ×1.6) · -r2-tap-1600 · -r2-zoom-1600 ×2. Round-1 B shots kept as *-b0.png in the scratch root for the compare.
+- Checks: 4 runs DONE, 0 SCRIPT ERROR · ×2 at 1600: silver ring on chips + clock and gold ring on buttons now read all round, cuts clean, text sharp ✓ · phone sizes ไม่ได้ตรวจ · design-critique ไม่ได้ตรวจ.
+- Rebuild r1b: as r1, then bake with `EVEN=0.8`, pass 2 again, `L1=1 … sheet`.
+## Next (339zj round 2, next chat)
+Owner looks at L1 (OK or fix) → tribe strip (B1 gold, prep screen: find how it is drawn first) + old popups (A1: lone ✕ = gold) in the same recipe, L1 for small plates. Rule R + L1 → claude/ui-patterns.md at the port; no port until the owner orders it.
