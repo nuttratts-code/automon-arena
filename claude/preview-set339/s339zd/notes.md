@@ -15,5 +15,14 @@ Sheets: s339zd-1-lives.png (1600, TH + EN, now / K1 / K2) · s339zd-2-result-but
 4 runs (1600x900, 1920x1080 = real 1920x1061; TH + EN), 0 SCRIPT ERROR. Zoom viewed ✓ · tells: no new look · design-critique ไม่ได้ตรวจ (not in this session) · phone sizes not checked.
 ## Rebuild
 s339zd_shot.gd.txt as .gd: `godot --path <s342h/g> --resolution <WxH> -s s339zd_shot.gd -- <root>/<WxH> <th|en> <WxH> 104`, own LOG=<root>/r-<WxH>-<lang>.log per run (parallel runs share the default log name) → `python s339zd_sheet.py <root> <out>`.
-## Next
-Owner picks K1 / K2 and M1 → then the painted-pieces brief for the popup plates (339zc Next 3). No port until the owner orders it.
+## Owner, round 2 (21 Dec)
+- K / M: asked twice, NOT answered. Recommended K2 + M1; the owner's paste-message for 339ze carries them = the yes if left in.
+- New order: "use what we learned (TFT study) to adjust the shop so it matches; any advice?" → advice given, nothing drawn, no pick yet.
+## Shop match: Claude's advice (looked at th-norm5-now, 1600; TFT rules measured in ../s339zb/notes.md)
+- N gold = can be pressed. Today the big shop panel has a gold frame though it is no button, so it competes with Reroll / Lock / Fight. N1 (recommended) panel frame = popup frame B (dark outer stroke, cool light on cut + top + left fading out), gold stays on Reroll, Lock, Fight · N2 keep the gold, only thinner and darker · N3 as now. CLASH: the 2-layer gold master frame is an owner look (sets 326-339, plan-set339 step 2) → needs a clear yes.
+- P panel body: P1 (recommended) same near-black blue as the popups #141d25 -> #080d12 · P2 as now.
+- Q round / trophy / heart box: text sits straight on grass and flowers. Q1 (recommended) soft dark see-through band without an outline (TFT phase line) · Q2 as now. CLASH: "no frame" is the agreed look (339l B1); a band is not a frame, still ask.
+- Leave alone: cards (border colour = rarity, already the TFT rule), Fight (the one brightest button), odds strip, tribe strip.
+## Next (339ze)
+1. Owner's N P Q picks (ask what is missing) → outside sample of the shop on a fresh s342h/g shot, now vs new, TH + EN, 1920 + 1600, with one popup drawn on it to judge the match (../s339zc/s339zc_mock.py draws it).
+2. Then the painted-pieces brief for popup plates + shop panel together (one GPT call, sample first). No port until the owner orders it.
