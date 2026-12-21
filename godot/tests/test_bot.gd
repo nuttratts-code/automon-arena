@@ -115,6 +115,7 @@ func test_golden_runs_exact() -> String:
 	var chars := _chars()
 	var fa := FileAccess.open(RUNS_FILE, FileAccess.READ)
 	var n := 0
+	var idx := -1
 	var nm := 0
 	var fails := 0
 	var first := ""
@@ -124,6 +125,9 @@ func test_golden_runs_exact() -> String:
 			continue
 		if limit >= 0 and n >= limit:
 			break
+		idx += 1
+		if not G.in_part(idx):
+			continue
 		var o: Dictionary = G.decode(JSON.parse_string(line))
 		var got := []
 		var on_match := func(m: Dictionary) -> void:
