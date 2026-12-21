@@ -23,11 +23,25 @@ func _s(n: String) -> void:
 	print("SHOT ", n)
 func _en() -> void:
 	if lang != "en": return
+	var cnt: Label = pr.find_child("BenchCount", true, false) # the game rewrites it every frame -> a sample label in its place
+	if not cnt.has_meta("en"):
+		var d := Label.new()
+		for k in ["font", "font_size", "font_color", "font_outline_color", "outline_size"]:
+			if k == "font": d.add_theme_font_override(k, cnt.get_theme_font(k))
+			elif k in ["font_size"]: d.add_theme_font_size_override(k, cnt.get_theme_font_size(k))
+			elif k == "outline_size": d.add_theme_constant_override(k, cnt.get_theme_constant(k))
+			else: d.add_theme_color_override(k, cnt.get_theme_color(k))
+		d.text = "Bench 5/5"
+		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		d.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cnt.add_child(d)
+		d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		cnt.self_modulate.a = 0.0
+		cnt.set_meta("en", true)
 	for l in pr.find_children("*", "Label", true, false):
 		var s: String = l.text
 		if s == "สุ่มใหม่": l.text = "Reroll"
 		elif l.name == "NextGold": l.text = "Next round " + s.get_slice(" ", s.get_slice_count(" ") - 1)
-		elif s.begins_with("ม้านั่ง"): l.text = s.replace("ม้านั่ง", "Bench")
 		elif s == "เริ่มสู้": l.text = "Fight"
 func _tex(n: String) -> ImageTexture:
 	return ImageTexture.create_from_image(Image.load_from_file("%s/plates/%s.png" % [out, n]))
