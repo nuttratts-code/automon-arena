@@ -1,0 +1,75 @@
+extends SceneTree
+# set 339zv: look at the shop cards only (nothing swapped, no game file changed). Own save names.
+# Run: [AM_LANG=en] <godot console> --path <game> --resolution WxH -s <abs>/s339zv_cards.gd -- <out dir> <dark|light> <tag>
+const K_UP := 0.9
+const K_COIN := 0.0
+var out := ""
+var app: Node
+var pr: Control
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _shot(n: String, wait := 0.8) -> void:
+	await create_timer(wait).timeout
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark" if a[1] == "dark" else "force_light", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zv-%s-%s.json" % [a[2], k])
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 4: P["bench"][n] = _u(["HL-1", "SF-1", "PL-6", "WN-2"][n], [1.0, 2.0, 3.0, 1.0][n])
+	for k in 3: P["board"][k % 3][k / 3] = _u(["PT-3", "WY-4", "HL-3"][k], 1.0)
+	P["round"] = 6.0
+	P["wins"] = 3.0
+	P["gold"] = 9.0
+	var T: String = a[2]
+	var sets := {"r1": ["HL-1", "SF-4", "PL-6", "HL-7", "WY-8"], "r2": ["PT-1", "WN-4", "WY-5", "PT-7", "SF-8"], "r3": ["HL-8", "PL-8", "WN-8", "PT-8", "WY-2"]}
+	for s in sets:
+		for i in 5: P["shop"][i] = {"id": sets[s][i], "locked": false}
+		app.render()
+		await _shot(T + "-" + s, 1.4)
+	for i in 5: P["shop"][i] = {"id": sets["r1"][i], "locked": i == 1 or i == 3}
+	P["shop"][2] = {"id": null, "locked": false}
+	P["gold"] = 1.0
+	app.render()
+	await _shot(T + "-poor-lock-empty", 1.4)
+	# K1 sample: price on the name's base line + the same soft red as the Reroll price
+	for look in ["now", "k1"]:
+		for i in 5: P["shop"][i] = {"id": sets["r1"][i], "locked": false}
+		P["gold"] = 6.0
+		app.render()
+		await create_timer(0.6).timeout
+		if look == "k1":
+			for l in pr.find_children("Price", "Label", true, false):
+				l.offset_top -= K_UP
+				l.offset_bottom -= K_UP
+				if l.theme_type_variation == &"CardPriceCant":
+					l.add_theme_color_override("font_color", pr.GF_RED)
+			for c in pr.find_children("Coin", "TextureRect", true, false):
+				if c.get_parent().name == "Card":
+					c.offset_top -= K_COIN
+					c.offset_bottom -= K_COIN
+		await _shot(T + "-price-" + look, 0.8)
+	var o := []
+	for c in pr.find_children("*", "", true, false):
+		if c.has_method("fill_from") or str(c.name).begins_with("Shop"):
+			if c is Control and c.is_visible_in_tree():
+				o.append("%s %s" % [c.name, c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size)])
+	print("RECT " + " | ".join(PackedStringArray(o.slice(0, 14))))
+	print("DONE")
+	quit()
