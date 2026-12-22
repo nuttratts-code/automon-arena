@@ -227,7 +227,7 @@ Clashes to check when adapting: our gold/silver frame rule (gold = pressable, 33
 5. [ ] 402d: samples, ONE spot at a time, the shop panel first (owner, 22 Dec: "ขอดูตัวอย่างหน่อย เอาแก้ทีละจุด เริ่มจากจุด แผงร้านค้าก่อน"), skill `ui-preview`. Then ask the two open questions at the end of L.
 
 ## L. Our shop against section K (402c, 22 Dec 2026)
-Owner's answers: base = s339zh row S1 (s339zm is a texture check sheet, not a screen) · dark theme only · shop bar + popups (s339zk) · written here. Read from stills and the s342h/g sample code; not played. **Picks (samples first, one spot at a time):** spot 1 = A1 (22 Dec, preview-set402/s402d-1) · spot 3 = A1 (22 Dec, preview-set402/s402e-3) · spot 2 = keep as now (22 Dec, preview-set402/s402e-2) · spots 4, 5 not yet.
+Owner's answers: base = s339zh row S1 (s339zm is a texture check sheet, not a screen) · dark theme only · shop bar + popups (s339zk) · written here. Read from stills and the s342h/g sample code; not played. **Picks (samples first, one spot at a time):** spot 1 = A1 (22 Dec, preview-set402/s402d-1) · spot 3 = A1 (22 Dec, preview-set402/s402e-3) · spot 2 = keep as now (22 Dec, preview-set402/s402e-2) · spot 4 = A1 (22 Dec, preview-set402/s402f-4) · spot 5 not yet.
 
 | # | Spot | Ours now (evidence) | TFT | Options (★ = recommended) | Clash |
 |---|---|---|---|---|---|

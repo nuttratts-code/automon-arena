@@ -1,5 +1,5 @@
 # set 402f, spot 4 (22 Dec 2026, PC) — rune popup rows (name + rarity): now / A1 / A2. Samples only, s342h/g and game code untouched
-**Waiting for the owner's pick.**
+**PICKED A1 (owner, 22 Dec: "ระดับเป็นสีของมัน")** = rarity word in the rune-card colours. Not ported; when = open question 2 of section L.
 Sheets: s402f-4-pop-{th,en}.png = whole popup 1:1 (1920x1080) · s402f-4-rows-zoom.png = rows x2, TH | EN.
 Base = popup of s339zk (gold frame, gold L1 buttons, soft shadow; OK'd 339zl A1 B1), dark theme, with the 339zl z fix (popup over the cards). The screen behind the dim veil is the s339zk prep screen, not the spot 1 + 3 picks.
 Rows: T1 common x2 · T3 rare · X2 legend, worn · S8 common, not worn (red line), so all three rarities and all sub-lines show.
