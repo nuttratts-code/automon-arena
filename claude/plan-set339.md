@@ -29,7 +29,10 @@ Source of truth for each piece = the gui327 part scenes `scenes/s333_parts/p1_sh
   - Spot 2 of set 402 = keep as it is, do not propose again.
   - [x] 8x-f. (339zo: test_popup_skin_339zo + test_set402_picks, ui + project PASS 41/41) Tests: test_ui.gd (panel/odds/strip textures set, pop z above cards, pop buttons styled) + shots.gd popup states · `TESTS_ONLY=ui,project`.
   - [ ] 8x-g. (339zo: 6 runs, no clip / off; WAITS for the owner look) Shots PC 1366×768 + 844×390 · 667×375, light + dark, AUDIT clean, ×3 zooms → owner look round (G1: STOP here, no merge).
-  - [ ] 8x-h. After the owner's OK: rule R + L1 → claude/ui-patterns.md (docs → main), then step 9.
+    **One page at a time (owner 22 Dec: "แก้ทีละหน้าก่อน", A1 B1 C2):** work only on the open page; a flaw seen on another page = write it down here, no edit; a shared file (pop.gd, pop_skin.gd, nine_frame.gd, theme.gd, shop_card.gd) that would change another page → tell the owner BEFORE the edit. A1 = the 339zo changes on other pages stay as they are until their turn.
+    - [ ] g1. Shop (prep) page ← NOW, waits for the owner look.
+    - Queue, order not picked yet (ask after each page's OK): popups (menu, Log, runes, symbols, match details) · rune offer · name + continue screens (tribe icons) · credits (a card shows through) · run end (light theme: dark text on dark).
+  - [ ] 8x-h. After ALL pages are OK (owner C2: merge only then): rule R + L1 → claude/ui-patterns.md (docs → main), then step 9.
 - [ ] 9. Then plan-set325 step 8/9: merge-code (setup → gate once → merge, ripple line) — one merge for set 325 + 339.
 
 ## Step 1 inventory (gui327 → r38port `godot/`)
