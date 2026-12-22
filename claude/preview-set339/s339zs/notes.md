@@ -25,3 +25,9 @@ Sheets: s339zs-1-fight.png (before / after, TH + EN, 6 states) · s339zs-2-hover
 ## Seen, not touched
 - Still Thai in English, no English word picked: "รอบ" (round box) · "ม้านั่ง" · "ช่องพัก" · tribe names · the tooltip of "Next round".
 - Pressing Fight with unworn runes or an open rune offer still uses the red bar.
+
+## Next (339zt)
+Owner, after the sheets: "ปุ่มสุ่มใหม่ กับรีโรว ควรแก้มั้ย" (chat was at 268k → answered, nothing changed). The owner has not said OK to spots 3–8 yet.
+- Found: the button says "สุ่มใหม่" (ui_th.json reroll, offer_reroll_free, offer_reroll_cost; runrunes.gd 168 + 170) but the shop popup says "รีโรล" (ui_th.json shop_help; scripts/shop.gd 577), and "สุ่มร้าน" also occurs (shop.gd 491 + 575, runlog.gd 17, game.json 54 82 135 136).
+- Claude's advice: keep the button "สุ่มใหม่", change "รีโรล" to "สุ่มใหม่"; read the "สุ่มร้าน" spots before deciding (log / rule names may be fine). Ask first. shop.gd texts may be compared with the JS side (port-parity) → check before editing.
+- Unclear: the owner may mean the look of the button instead of the word → ask.
