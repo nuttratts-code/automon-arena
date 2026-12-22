@@ -12,5 +12,10 @@
 3. Reroll / Lock: faint 1-px black dots near the cut corners (339zp button 2), still there.
 4. English: only Lock is translated here; สุ่มใหม่ and รอบหน้า have no text in ui_en.json and fall back to Thai.
 5. 667x375: Lock 157x22, card names 5.5 px, next-round text 9.4 px. Outside the bar: gear + side icons 22x22; light theme "3" on the boss icon is dark on dark.
+## Round 2 (owner: "ทำภาพตัวอย่างเลย" = findings 1-3; PIL mocks only, game not edited) — s339zq-2-samples.png, r2_mock.py
+1. Odds row. Cause: prep.gd _fill_odds gives every number the width of "100%" (owner B1, set 325 step 8), so "0%" leaves free space and "100%" none. A1 = keep equal columns, +7 px (1600 wide) between them, tag +28 px. A2 (recommended) = same visible gap (18 px) everywhere, tag width unchanged; columns then move a little when the shop level changes → this changes the B1 rule, the owner must pick.
+2. Light theme empty slot. Cause: line colour arena-line = #b9cbd5 in light, #34505e in dark (data/tone.json), while the plate is dark in both now. Mock = the dark colour in light too. Port: shop slots only; the token is shared with battle_view.gd and slot_cell.gd, leave those.
+3. Dots. Place: the seam between corner piece and edge piece of the button frame (x 134-135 and 478 at 1600). The frame picture itself is clean there, so it comes from how the pieces are drawn (nine_frame.gd); exact mechanism NOT proven yet → prove with a test render before the fix.
+critique / tells: ไม่ได้ตรวจ (small colour + spacing mock).
 ## Next
-Owner says what to change in the bar → outside sample first → then the other buttons.
+Owner picks 1 (A1 / A2) and says OK or not to 2 and 3 → into s342h/g when the owner says so → then the other buttons.
