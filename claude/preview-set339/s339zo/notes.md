@@ -1,5 +1,5 @@
 # set 339zo (22 Dec 2026, PC) — samples before step 8x-e: light theme · rune offer · tribe icons. No game file touched
-Owner answered "ขอดูตัวอย่าง" to all three questions → runtime samples on s342h/g (the popup / rune offer / name / continue code there is identical to r38port). **Picks: waiting.**
+Owner answered "ขอดูตัวอย่าง" to all three questions → runtime samples on s342h/g (the popup / rune offer / name / continue code there is identical to r38port). **PICKED: A1 · B1 · C1 (owner, 22 Dec).**
 Sheets: s339zo-1-light-theme.png · s339zo-2-rune-offer.png · s339zo-3-tribe-icons.png (1600x900, TH).
 ## Variants
 - Q1 light theme: A1 = dark plate + dark-theme colours in both themes · A2 = new light plate, gold line (light panel colours, no black outline) · A3 = white popup as now. The cards-over-popup fix is in all three.
@@ -19,3 +19,16 @@ Sheets: s339zo-1-light-theme.png · s339zo-2-rune-offer.png · s339zo-3-tribe-ic
 2 runs (light, dark): DONE, 0 SCRIPT ERROR, 0 MISS · x3 zoom: frame corners, rows, narrow button, badge · tells + design-critique ไม่ได้ตรวจ · phone sizes ไม่ได้ตรวจ (8x-g does them) · 780-wide popup not shot.
 ## Rebuild
 Folder D:/GitHub/automon-scratch/s339zo: s339zo_light.py → run.sh 1600x900 light dark (s339zo_shot.gd from .gd.txt) → s339zo_sheet.py.
+
+# Port (same day, r38port 7776ba4e) — plan steps 8x-e, e2, t1, t3, t4, t5, f done; 8x-g shot, waits for the owner look
+Sheet: s339zo-4-r38port-look.png. Shots 1366x768, 844x390, 667x375 × light, dark: no clip / off (zoom-start/mid = on purpose), 0 SCRIPT ERROR, MOVE CHECK PASS. ui + project tests 41/41. ไม่ได้ตรวจ: full gate (step 9) · design-critique · tells.
+Found while porting, fixed: narrow button kept the wide plate when it already had its size (gold line broke; test seen failing first) · accent button in the Log popup had dark text on the dark plate.
+## Claude's own calls (ask at the look round, with those of s339zm / s339zn)
+- Match details tabs: the picked tab is lit, the others have a darker frame (0.55), same text colour.
+- Accent buttons inside popups (Log copy) = same gold plate as the rest.
+- Unit picture tribe icon: top left, 14 (30-wide picture) / 21 (56-wide).
+- Symbols popup: rarity name white under the card.
+## Open defects, NOT fixed (need the owner's yes)
+- Credits screen: a bench / shop card shows through it (same z cause as the popups). Fix = one z_index line in credits.gd.
+- Run end screen, light theme: dark text on the dark side panel. Same idea as A1 = dark-theme colours there too.
+- Phone sizes: card names 5.5–5.7 px, "รอบหน้า" 9.4–9.8 px, lock button 22–23 px high: sizes unchanged this round.
