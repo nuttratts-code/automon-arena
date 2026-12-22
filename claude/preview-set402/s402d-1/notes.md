@@ -1,6 +1,6 @@
 # set 402d, spot 1 (22 Dec 2026, PC) — card footer (name + price): now / A1 / A2. Samples only, s342h/g and game code untouched
 Owner (buttons, 22 Dec): start = spot 1 of research-set402-tft.md section L · sample shop shows one card of each rarity (B1), not the base's 5 commons.
-**State: shown, waits for the owner's pick. Next spot only after it.**
+**PICKED A1 (owner, 22 Dec: "เข้มลงทั้งสามสี")** = frames/ here (3 pictures, no code), brown gold footer known before the pick. Later samples start from A1 footers. Not ported; when = open question 2 of section L.
 Sheets: s402d-1-shop-{th,en}.png = whole panel 1:1 (1920x1080) · s402d-1-footer-zoom.png = footers x1.6, white price then red (gold too short).
 Base = s339zh row S1 (panel C1, strip S1), dark theme. Shop = WY-1, PT-4, SF-5, WN-7, HL-8 (hub pictures and placements; not on the sample bench, so no sway or glow).
 ## Recipe (s402d_frames.py)
