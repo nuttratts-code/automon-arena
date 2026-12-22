@@ -223,4 +223,21 @@ Clashes to check when adapting: our gold/silver frame rule (gold = pressable, 33
 1. [x] 402b: rest of the pictures seen, main parts measured, moving ones opened at several moments (A2–H2). Type sizes were not measured in px.
 2. [x] 402b: agy asked once (J).
 3. [x] 402b: file finished, Thai summary given in chat.
-4. [ ] LATER, only when the owner says so: compare with our shop (newest look: claude/preview-set339/s339zh and s339zm) and offer options per spot; then set 339 goes on.
+4. [x] 402c: compared with our shop → section L.
+5. [ ] 402d: samples, ONE spot at a time, the shop panel first (owner, 22 Dec: "ขอดูตัวอย่างหน่อย เอาแก้ทีละจุด เริ่มจากจุด แผงร้านค้าก่อน"), skill `ui-preview`. Then ask the two open questions at the end of L.
+
+## L. Our shop against section K (402c, 22 Dec 2026)
+Owner's answers: base = s339zh row S1 (s339zm is a texture check sheet, not a screen) · dark theme only · shop bar + popups (s339zk) · written here. Read from stills and the s342h/g sample code; not played. **No A1/A2 pick below is made yet:** the owner closed the buttons and asked for samples instead.
+
+| # | Spot | Ours now (evidence) | TFT | Options (★ = recommended) | Clash |
+|---|---|---|---|---|---|
+| 1 | Card footer (name + price) | card_frame_{mute,r-unc,r-rare,r-epic,r-legend}.png, footer right end = luma 132 / 111 / 67 / 74 / 121: the COMMON one is the brightest. Contrast by the price, white 3.6 / 3.1 / 7.7 / 8.5 / 4.0 · cannot-pay red (#ff6a5a) 1.3 / 1.1 / 2.7 / 3.0 / 1.4 (outline not counted). Footer already runs dark → colour | 1-cost footer flat #17252e, the quietest; colour grows with cost (A) | A1★ bring mute, green, gold down to luma ~67 (red → 3.5 / 2.5 / 3.3) · A2 mute only · A3 keep | none: the 5 rarity hues (set 326 C1) and card border (339ze E1) stay. 3 pictures, no code; same files in r38port |
+| 2 | Looping cards | card3d.gd:289 `_sway_on = owned or upstar`: duplicate AND up-star sway 6° + glow; only glow strength and the word UPGRADE differ | one loop in the shop: the card that completes an upgrade (A2, K29) | A1★ duplicate = still glow, up-star = sway + glow · A2 keep | A1 reverses owner's 342n (A1 B1 C2 D1). Side gain: 342zn found swaying cards stay soft. r38port has neither yet |
+| 3 | Reference text | "รอบหน้า +25" ≈ (237,224,194), about as bright as main text; 0 % odds in full rarity colour | odds = dimmest text of the bar; future faint (A, K7, K23) | A1★ dim both · A2 only 0 % · A3 keep | none: 0 % still shown (323), slots as set (339y); no new yellow |
+| 4 | Rune popup rows | popups.gd:198 name + rarity in ONE white bold label | text levels by colour first (K7) | A1★ rarity in its colour, as popups.gd:237 · A2 rarity grey · A3 keep | A1: legend word = gold, near money |
+| 5 | Legend popup (a mismatch found, not a TFT technique) | popups.gd:547 teaches tribe = square / triangle…, common = no ring, merge "automatic"; the cards show glyph icons + silver frame, shop-merge-rules says drag, not automatic | — | A1★ real glyphs + frames + text · A2 text only · A3 keep | none; the old shapes are still loaded by unit_view / unit_card, check which screens show them first |
+
+Untouched by all five: gold / silver frame rule · Fight without glow · two cut corners.
+**Already the same, leave:** button column = exactly 2 cards + gap (442 px of the sheet) · gap to cards 36 vs 14 between cards (K1) · Reroll / Lock differ by hue · sold slot stays empty (K33) · whole shop = sell area with one line (K31) · odds as a tab on the panel edge (K2). Cannot-pay price stays red, not TFT's grey (owner 339p E1 F2); the 0.4 s deal swing stays (owner 342m), the 3D card ignores the mouse, so input still reaches the slot.
+**After the port:** gem shape per rarity (K12, new art) · calmer ground under the stat chips (K18; never the sprite itself) · Reroll tip + hotkey (none found in prep.gd) · thin divider under popup titles · one bright frame per popup (K20; clashes with rule R + 339zl A1 B1). The other K items: no shop / popup spot worth a change now.
+**Still to ask the owner:** ① are the 6 links the TFT reference set 339 waits for? ② do the picked spots go in with the set 339 port, or after it?
