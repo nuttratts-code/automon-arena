@@ -17,5 +17,9 @@
 2. Light theme empty slot. Cause: line colour arena-line = #b9cbd5 in light, #34505e in dark (data/tone.json), while the plate is dark in both now. Mock = the dark colour in light too. Port: shop slots only; the token is shared with battle_view.gd and slot_cell.gd, leave those.
 3. Dots. Place: the seam between corner piece and edge piece of the button frame (x 134-135 and 478 at 1600). The frame picture itself is clean there, so it comes from how the pieces are drawn (nine_frame.gd); exact mechanism NOT proven yet → prove with a test render before the fix.
 critique / tells: ไม่ได้ตรวจ (small colour + spacing mock).
+## Correction (owner, 22 Dec: "เคยเลือกเป็นแบบที่มันจะปรับขนาดตามตัวเลขไปละมั้ยนะ" = right)
+Item 1 was ALREADY picked in set 339y (21 Dec, ../s339y/notes.md spot 1): **O2 + plate A** = equal gaps by the real number width AND the plate as wide as its content (Lv.1 about 22 px shorter, Lv.14 about 24 px longer at 1920), "Lv" keeps its x, the divider sits in the middle of the first gap, snapped to whole pixels. It was an outside sample only, never built into s342h/g. So A1 / A2 of round 2 are void: do not ask again. Claude's miss: grepped the code comment (set 325 B1), not the 339 notes.
 ## Next
-Owner picks 1 (A1 / A2) and says OK or not to 2 and 3 → into s342h/g when the owner says so → then the other buttons.
+1. List every shop-page pick in ../s339x .. ../s339zo notes that is not in s342h/g yet (known: 339y spot 1 odds strip, 339y spot 2 shield icon A) and show the list to the owner, so nothing is asked twice.
+2. Items 2 + 3 of round 2 (light empty slot, seam dots): owner has not answered yet.
+3. Build into s342h/g only on the owner's word → then the other buttons.
