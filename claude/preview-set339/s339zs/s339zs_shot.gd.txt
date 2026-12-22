@@ -1,0 +1,93 @@
+extends SceneTree
+# set 339zs: shop spots 3-8, whole screens, every state. Works on the old and the new version. Run-time only, own save names.
+# Run: [AM_LANG=en] <godot console> --path <game> --resolution WxH -s <abs>/s339zs_shot.gd -- <out dir> <dark|light> <tag>
+var out := ""
+var app: Node
+var pr: Control
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _shot(n: String, wait := 0.35) -> void:
+	await create_timer(wait).timeout
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	var ft := root.get_final_transform()
+	var list := {"fight": pr.btn_fight, "swords": pr.btn_fight.get_node("Swords"), "title": pr.fight_t, "warn": pr.fight_warn, "tip": pr.round_box.get_node("Tip"), "lives": pr.round_box.get_node("Lives"), "wins": pr.round_box.get_node("Wins")}
+	for k: String in list:
+		var c: Control = list[k]
+		if not c.is_visible_in_tree(): continue
+		var r: Rect2 = ft * c.get_global_rect()
+		print("RECT %s %s %.2f %.2f %.2f %.2f%s" % [n, k, r.position.x, r.position.y, r.end.x, r.end.y, " '%s' ui %.2f w %.2f" % [pr.fight_t.text, pr.fight_t.position.x, pr._txt_w(pr.fight_t, pr.fight_t.text)] if k == "title" else ""])
+	print("STATE %s disabled=%s confirm=%s screen=%s" % [n, pr.btn_fight.disabled, app.confirm_empty, app.screen])
+func _press() -> void:
+	if not pr.btn_fight.disabled: pr.btn_fight.pressed.emit()
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark" if a[1] == "dark" else "force_light", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zs-%s-%s.json" % [a[2], k])
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0)
+	var ids := ["PL-1", "PL-2", "HL-1", "PL-3", "HL-4"]
+	for i in 5: P["shop"][i] = {"id": ids[i], "locked": false}
+	P["round"] = 6.0
+	P["wins"] = 3.0
+	app.render()
+	await create_timer(1.5).timeout
+	await _shot("1-empty")
+	_press()
+	await _shot("2-empty-pressed")
+	pr.round_box.set_process(false)
+	for w in ["Lives", "Wins"]:
+		pr.round_box._tip(w)
+		await _shot("3-tip-%s" % w.to_lower())
+	pr.round_box._tip("")
+	pr.round_box.set_process(true)
+	var u := _u("HL-3", 1.0)
+	P["board"][0][0] = u
+	app.confirm_empty = false
+	app.render()
+	await _shot("4-fight", 1.0)
+	P["xs"] = _u("HL-2", 1.0)
+	app.render()
+	await _shot("5-xs", 1.0)
+	_press()
+	await _shot("6-xs-pressed", 0.6)
+	await create_timer(1.0).timeout
+	print("XS t~1.8s visible=%s" % pr.fight_warn.is_visible_in_tree())
+	await create_timer(1.3).timeout
+	print("XS t~3.1s visible=%s" % pr.fight_warn.is_visible_in_tree())
+	_press()
+	await create_timer(0.3).timeout
+	P["xs"] = null
+	app.render()
+	await create_timer(0.3).timeout
+	print("XS moved out: visible=%s" % pr.fight_warn.is_visible_in_tree())
+	# tribe column: steel at 1 / 2 / 4 / 6 units = the 4 tiers of the emblem, the column open
+	pr.tribes_open = true
+	for want in [1, 2, 4, 6]:
+		for k in 6:
+			P["board"][k % 3][k / 3] = _u(["HL-1", "HL-2", "HL-3", "HL-4", "HL-5", "HL-6"][k], 1.0) if k < want else null
+		app.render()
+		await _shot("7-steel%d" % want, 0.8)
+	for r in [5.0, 7.0, 10.0]:
+		P["round"] = r
+		if app.run_boss_at() != null:
+			app.render()
+			await _shot("8-boss", 1.2)
+			break
+	print("DONE")
+	quit()
