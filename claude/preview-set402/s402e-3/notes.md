@@ -1,5 +1,5 @@
 # set 402e, spot 3 (22 Dec 2026, PC) — reference text ("รอบหน้า +25" + 0 % odds): now / A1 / A2. Samples only, s342h/g and game code untouched
-**Pick: waiting for the owner.**
+**PICKED A1 (owner, 22 Dec: "หรี่ทั้งสองอย่าง")** = next-round text + 0 % number and gem. Later samples start from it. Not ported; when = open question 2 of section L.
 Sheets: s402e-3-shop-{th,en}.png = whole panel 1:1 (1920x1080) · s402e-3-text-zoom.png = x2, per variant: TH gold line · strip at Lv.6 · EN gold line · strip at Lv.1 (four 0 %).
 Base = s402d-1 (spot 1 pick A1 footers in every row), dark theme, same five cards.
 ## Recipe (mk.py; runtime colour overrides, no picture changed)
