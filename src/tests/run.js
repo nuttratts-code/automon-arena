@@ -1,5 +1,8 @@
 // รันเทสต์: node tests/run.js            = ครบชุด (+ สถิติความยาวแมตช์ 3 เลเวล)
 //          node tests/run.js คำ1 คำ2   = เฉพาะเทสต์ที่ชื่อมีคำใดคำหนึ่ง (ใช้ระหว่างแก้ · workflow V1.11) · ไม่รันสถิติ
+import { readdirSync, readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { spawnSync } from 'child_process';
 import { TESTS, runTests, matchStats } from './mechanics.js';
 import { FINDINGS_SKILL_CALC } from './t-skill-calc.js'; // set 42: rule-vs-battle findings waiting for the user (not failures)
 import { checkBuildList } from './t-build.js';
@@ -20,6 +23,13 @@ if (!pick) { const bp = checkBuildList(); res.push({ name: 'build: ทุกไ�
   { const bad = []; let nf = 0; const rawF = (v, p) => { if (typeof v === 'number' && !Number.isInteger(v)) bad.push(p); else if (v && typeof v === 'object') { if (typeof v.$f === 'string') nf++; for (const k in v) rawF(v[k], p + '.' + k); } };
     await buildGolden(SMALL, (name, line) => { if (name === 'rng.json' || bad.length > 5) return; const j = JSON.parse(line); rawF(j, name); if (JSON.stringify(exactNums(fromExact(j))) !== line) bad.push(name + ' round trip'); });
     res.push({ name: 'godot: golden ทศนิยมเขียนเป็นบิตตรงเป๊ะ อ่านกลับได้ค่าเดิม (ชุด 194 A1)', ok: !bad.length && nf > 0, msg: bad.length ? bad.slice(0, 5).join(' · ') : 'ไม่พบค่าทศนิยม {$f} เลย' }); }
+  { // set 401: a CLI tool whose "run as main" check fails on Windows does nothing and exits 0 (golden-save check, cfgdiff …)
+    const src = fileURLToPath(new URL('..', import.meta.url)), bad = [];
+    for (const d of ['lab', 'tools']) for (const f of readdirSync(src + d).filter(x => x.endsWith('.mjs')))
+      for (const l of readFileSync(`${src}${d}/${f}`, 'utf8').split('\n')) if (/^if \(.*process\.argv\[1\]/.test(l) && !l.includes('resolve(process.argv[1]) === fileURLToPath(import.meta.url)')) bad.push(`${d}/${f}: ${l.slice(0, 90)}`);
+    for (const a of [['lab/golden-save.mjs', 'check', 'no-such-file.txt'], ['tools/cfgdiff.mjs'], ['tools/cfgcode.mjs'], ['tools/apply-stage.mjs']]) {
+      const r = spawnSync(process.execPath, a, { cwd: src, encoding: 'utf8' }); if (!r.status || !r.stderr) bad.push(`${a.join(' ')}: exit ${r.status}, stderr ${r.stderr ? 'ok' : 'empty'}`); }
+    res.push({ name: 'tools: คำสั่งใน lab/ + tools/ ทำงานจริงบน Windows ไม่เงียบ (ชุด 401)', ok: !bad.length, msg: bad.join('\n      ') }); }
 for (const r of res) console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name + (r.ok ? '' : '\n      ' + r.msg));
 console.log(`\n${res.filter(r => r.ok).length}/${res.length} ผ่าน${pick ? ` (เฉพาะที่เลือก จากทั้งหมด ${TESTS.length})` : ''}`);
 const wait = FINDINGS_SKILL_CALC.filter(([name]) => !words.length || words.some(w => name.includes(w))).map(([name, fn]) => { try { fn(); return [name, null]; } catch (e) { return [name, e.message]; } });

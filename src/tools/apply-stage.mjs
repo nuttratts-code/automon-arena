@@ -3,6 +3,8 @@
 // Run: node tools/apply-stage.mjs <main.json> --take <list>
 //   list = comma separated: a part (runes | custom | bosses | settings = every differing item of that part) or part:id (runes:T2, bosses:B1, settings:foeFloor) · all = everything
 // main.json = output of tools/cfgcode.mjs · values go through cleanStage() (validated) before they are written.
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import fs from 'fs';
 import { parseCfgCode } from '../lab/cfgcode.js';
 import { cfgDiff } from '../lab/cfgdiff.js';
@@ -18,7 +20,7 @@ export function stageUserSource(head, u) {
   return `${head}export const STAGE_USER = {\n  copiesRule: ${q(u.copiesRule || 'rarity')},\n  bosses: [\n${u.bosses.map(b => '    ' + lit(b) + ',\n').join('')}  ],\n  custom: [\n${u.custom.map(c => '    ' + lit(c) + ',\n').join('')}  ],\n  runes: {\n${Object.keys(u.runes).sort().map(k => `    ${k}: ${lit(u.runes[k])},\n`).join('')}  },\n  settings: ${lit(u.settings)},\n};\n`;
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2), ti = a.indexOf('--take');
   if (!a[0] || ti < 0 || !a[ti + 1]) { console.error('usage: node tools/apply-stage.mjs <main.json> --take <all | part | part:id,...>'); process.exit(2); }
   const cfg = JSON.parse(fs.readFileSync(a[0], 'utf8'));

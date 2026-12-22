@@ -2,11 +2,12 @@
 // Run: node tools/cfgdiff.mjs <pasted.txt> [--md <out.md>]   · prints only the differing cells · exit 0 = MATCH, 1 = DIFFERS, 2 = bad input
 // Input is external data: validated (parseCfgCode / cleanStage); nothing from it is evaluated or executed.
 import fs from 'fs';
-import path from 'path';
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { parseCfgCode } from '../lab/cfgcode.js';
 import { cfgDiff, cfgDiffText } from '../lab/cfgdiff.js';
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2), file = a[0], mi = a.indexOf('--md');
   if (!file) { console.error('usage: node tools/cfgdiff.mjs <pasted.txt> [--md <out.md>]'); process.exit(2); }
   let r;
