@@ -227,7 +227,7 @@ Clashes to check when adapting: our gold/silver frame rule (gold = pressable, 33
 5. [ ] 402d: samples, ONE spot at a time, the shop panel first (owner, 22 Dec: "ขอดูตัวอย่างหน่อย เอาแก้ทีละจุด เริ่มจากจุด แผงร้านค้าก่อน"), skill `ui-preview`. Then ask the two open questions at the end of L.
 
 ## L. Our shop against section K (402c, 22 Dec 2026)
-Owner's answers: base = s339zh row S1 (s339zm is a texture check sheet, not a screen) · dark theme only · shop bar + popups (s339zk) · written here. Read from stills and the s342h/g sample code; not played. **Picks (samples first, one spot at a time):** spot 1 = A1 (22 Dec, preview-set402/s402d-1) · spot 3 = A1 (22 Dec, preview-set402/s402e-3) · spot 2 = keep as now (22 Dec, preview-set402/s402e-2) · spot 4 = A1 (22 Dec, preview-set402/s402f-4) · spot 5 = samples shown 22 Dec (preview-set402/s402g-5), not picked yet.
+Owner's answers: base = s339zh row S1 (s339zm is a texture check sheet, not a screen) · dark theme only · shop bar + popups (s339zk) · written here. Read from stills and the s342h/g sample code; not played. **Picks (samples first, one spot at a time):** spot 1 = A1 (22 Dec, preview-set402/s402d-1) · spot 3 = A1 (22 Dec, preview-set402/s402e-3) · spot 2 = keep as now (22 Dec, preview-set402/s402e-2) · spot 4 = A1 (22 Dec, preview-set402/s402f-4) · spot 5 = A1 (22 Dec, preview-set402/s402g-5). All 5 decided.
 
 | # | Spot | Ours now (evidence) | TFT | Options (★ = recommended) | Clash |
 |---|---|---|---|---|---|
@@ -240,4 +240,4 @@ Owner's answers: base = s339zh row S1 (s339zm is a texture check sheet, not a sc
 Untouched by all five: gold / silver frame rule · Fight without glow · two cut corners.
 **Already the same, leave:** button column = exactly 2 cards + gap (442 px of the sheet) · gap to cards 36 vs 14 between cards (K1) · Reroll / Lock differ by hue · sold slot stays empty (K33) · whole shop = sell area with one line (K31) · odds as a tab on the panel edge (K2). Cannot-pay price stays red, not TFT's grey (owner 339p E1 F2); the 0.4 s deal swing stays (owner 342m), the 3D card ignores the mouse, so input still reaches the slot.
 **After the port:** gem shape per rarity (K12, new art) · calmer ground under the stat chips (K18; never the sprite itself) · Reroll tip + hotkey (none found in prep.gd) · thin divider under popup titles · one bright frame per popup (K20; clashes with rule R + 339zl A1 B1). The other K items: no shop / popup spot worth a change now.
-**Still to ask the owner:** ① are the 6 links the TFT reference set 339 waits for? ② do the picked spots go in with the set 339 port, or after it?
+**Asked 22 Dec:** ① the 6 links ARE the TFT reference set 339 waited for (owner: yes). ② not answered yet: do the picked spots go in with the set 339 port, or after it?

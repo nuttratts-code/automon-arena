@@ -1,5 +1,6 @@
 # set 402g, spot 5 (22 Dec 2026, PC) — symbols popup (legend): now / A1 / A2. Samples only, s342h/g and game code untouched
-**Shown to the owner, not picked yet.** When the pick is in: ask section L's two open questions.
+**PICKED A1 (owner, 22 Dec: "เลือกไอคอนและกรอบจริง").** Not ported; when = open question 2 of section L.
+Claude's own calls inside A1, not commented on by the owner: rarity name white under the card · mini cards without name / price / chips · EN words and tribe names · stars line without a place.
 Sheets: s402g-5-compare.png = 3 variants side by side, TH over EN (x0.72) · s402g-5-pop-{th,en}.png = 1:1 (1920x1080).
 Base = popup of s339zk (gold frame, L1 button, soft shadow), dark theme, newest sample s342h/g. Mini cards of A1 use the spot 1 pick (s402d-1/frames, darker footers); the screen behind does not.
 ## Variants
