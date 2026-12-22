@@ -1,0 +1,213 @@
+extends SceneTree
+# set 402g spot 5: symbols popup (legend): now / a1 (real tribe icons + real card frames + corrected text) / a2 (corrected text only).
+# From s402f4_shot.gd (gold frame + L1 buttons from baked plates). Runtime changes only, no game file touched.
+# Pass 1 (no plates/<lang>/): T lines only. Pass 2: three shots with the plates. args: <out> <th|en> <frames dir of s402d-1>
+const TH := preload("res://scripts/ui/theme.gd")
+const SC := preload("res://scripts/ui/shop_card.gd")
+const CARD := preload("res://scenes/shop_card.tscn")
+const V := ["now", "a1", "a2"]
+# English: the game has no EN texts for this popup yet → sample wording, not decided
+const NAMES := {"เหล็กกล้า": "Steel", "เพลิงเผา": "Fire", "สายฟ้า": "Lightning", "วายุ": "Wind", "ภูติ": "Spirit", "อสูร": "Fiend",
+	"ธรรมดา": "Common", "ไม่ธรรมดา": "Uncommon", "หายาก": "Rare", "หายากมาก": "Epic", "ตำนาน": "Legendary"}
+const TXT := {
+	"th": {
+		"a1": {"lg_tribe": "ไอคอนมุมซ้ายบนของการ์ด = เผ่า", "lg_rar": "สีกรอบการ์ด = ความหายาก"},
+		"a2": {"lg_tribe": "สีของรูปทรง = เผ่า (ตรงกับสีพื้นการ์ด)", "lg_rar": "สีขอบ = ความหายาก (บนการ์ด ระดับธรรมดาเป็นกรอบสีเงิน)"},
+		"both": {"lg_star": "ดาว = เลเวล (ไม่มีดาว = เลเวล 1 · ★★ เลเวล 2 · ★★★ เลเวล 3)",
+			"lg_merge": "ลากตัวชนิดเดียวกัน เลเวลเท่ากัน มาทับกัน (มีครบ {n} ตัว) = รวมร่างเป็นเลเวลถัดไป"}},
+	"en": {
+		"now": {"lg_t": "Symbols", "lg_tribe": "Shape (top left of the picture) = tribe", "lg_rar": "Border around the picture = rarity",
+			"lg_star": "Stars under the picture = level (★ level 1 · ★★ level 2 · ★★★ level 3)",
+			"lg_merge": "Buy {n} of the same unit = they merge into the next level automatically",
+			"lg_art": "Temporary art: Dungeon Crawl Stone Soup tiles (CC0)", "lg_owner": "© 2026 Automon Arena · All rights reserved", "close": "Close"},
+		"a1": {"lg_tribe": "Icon at the top left of the card = tribe", "lg_rar": "Colour of the card frame = rarity"},
+		"a2": {"lg_tribe": "Colour of the shape = tribe (matches the card background)", "lg_rar": "Border colour = rarity (on cards, Common has a silver frame)"},
+		"both": {"lg_star": "Stars = level (no stars = level 1 · ★★ level 2 · ★★★ level 3)",
+			"lg_merge": "Drag a unit onto one of the same kind and level (need {n}) = merge to next level"}}}
+var app: Node
+var out := ""
+var lang := "th"
+var fdir := ""
+
+func _w(t: float) -> void:
+	await create_timer(t, true, false, true).timeout
+func _redraw() -> void:
+	for c in root.find_children("*", "CanvasItem", true, false):
+		(c as CanvasItem).queue_redraw()
+	for i in 4: await process_frame
+func _nm(kind: String, sz: Vector2) -> String:
+	return "%s_%d_%d" % [kind, roundi(sz.x * 100), roundi(sz.y * 100)]
+func _file_tex(p: String) -> Texture2D:
+	if not FileAccess.file_exists(p):
+		print("MISS ", p)
+		return null
+	var im := Image.load_from_file(p)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+func _sbt(old: StyleBox, t: Texture2D) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = t
+	for side in 4:
+		s.set_content_margin(side, old.get_content_margin(side))
+	return s
+func _targets() -> Array:
+	var pn: Control = app.popups.pop._panel
+	var t: Array = [["frame", pn]]
+	for b in pn.find_children("*", "Button", true, false):
+		var bb := b as Button
+		if bb.is_visible_in_tree() and not bb.flat and bb.size.x > 4.0:
+			t.append(["button", bb])
+	return t
+func _plates() -> void:
+	for x in _targets():
+		var n := x[1] as Control
+		var t := _file_tex("%s/plates/%s/%s.png" % [out.get_base_dir(), lang, _nm(x[0], n.size)])
+		if t == null: continue
+		var s := "panel" if x[0] == "frame" else "normal"
+		n.add_theme_stylebox_override(s, _sbt(n.get_theme_stylebox(s), t))
+func _dump(state: String) -> void:
+	for x in _targets():
+		var r: Rect2 = (x[1] as Control).get_global_rect()
+		var p := root.get_final_transform() * r
+		print("T %s %s %s %.2f %.2f %.1f %.1f %.1f %.1f %s" % [state, x[0], _nm(x[0], r.size), r.size.x, r.size.y, p.position.x, p.position.y, p.size.x, p.size.y, String((x[1] as Node).name)])
+
+func _ink(t: Texture2D) -> Rect2:
+	var im := t.get_image()
+	if im.is_compressed(): im.decompress()
+	return Rect2(im.get_used_rect())
+func _name(s: String) -> String:
+	return str(NAMES.get(s, s)) if lang == "en" else s
+func _swap(row: HBoxContainer, n: Control) -> void:
+	var old := row.get_child(0)
+	row.remove_child(old)
+	old.free()
+	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(n)
+	row.move_child(n, 0)
+
+func _build(v: String) -> void:
+	TH.lang = lang
+	TH._ui = {}
+	TH.ui_text("title") # loads the table, then the variant's texts go on top
+	for part in (["now"] if v == "now" else ["now", v, "both"]):
+		for k in TXT[lang].get(part, {}):
+			TH._ui[k] = TXT[lang][part][k]
+	app.popups.open("legend")
+	for i in 3: await process_frame
+	var pn: Control = app.popups.pop._panel
+	var tribes := pn.find_child("LegendTribes", true, false)
+	var rars := pn.find_child("LegendRarity", true, false)
+	var keys: Array = TH.TRIBE_SHAPE.keys()
+	for i in tribes.get_child_count():
+		var row := tribes.get_child(i) as HBoxContainer
+		if v == "a1": # the card's own tribe icon at the size the shapes had
+			var g := TextureRect.new()
+			var at := AtlasTexture.new() # each icon cut to its own ink, 22 high: same left edge and gaps as the shapes had
+			var src := SC.tex("res://data/ui_shop/glyphol_%s.png" % SC.TRIBE_FILE[keys[i]])
+			var ink := _ink(src)
+			at.atlas = src
+			at.region = ink
+			g.texture = at
+			g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			g.custom_minimum_size = Vector2(roundf(22.0 * ink.size.x / ink.size.y), 22)
+			_swap(row, g)
+		(row.get_child(1) as Label).text = _name(str(keys[i]))
+	var rk: Array = SC.RAR_FILE.keys()
+	if v == "a1":
+		rars.add_theme_constant_override("h_separation", 10) # 5 cards x 98 + 4 x 10 = 530 of the popup's 532
+	for i in rars.get_child_count():
+		var row := rars.get_child(i) as HBoxContainer
+		var l := row.get_child(1) as Label
+		l.text = _name(str(rk[i]))
+		if v != "a1": continue
+		var c: Dictionary = {}
+		for x in app.chars: # same creature as the game's own pick: the first of that rarity
+			if x.get("rarity") == rk[i]:
+				c = x
+				break
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 1)
+		var cd := CARD.instantiate() as Control
+		cd.custom_minimum_size = Vector2(98, 84) # the card at its own unit size: frame 92 x 80
+		vb.add_child(cd)
+		row.get_parent().add_child(vb)
+		row.remove_child(l)
+		l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		var mc := MarginContainer.new() # the label starts at the frame's left edge, not at the card box
+		mc.add_theme_constant_override("margin_left", 5)
+		mc.add_child(l)
+		vb.add_child(mc)
+		cd.fill(c, {}, false, false, false)
+		for h in ["Coin", "Price", "Name", "Chips"]:
+			(cd.get_node("Card/" + h) as CanvasItem).visible = false
+		var f := "%s/card_frame_%s.png" % [fdir, SC.RAR_FILE[rk[i]]] # owner's pick of spot 1 (darker footers): common, green, gold
+		if FileAccess.file_exists(f):
+			(cd.get_node("Card/Frame") as TextureRect).texture = _file_tex(f)
+		print("CARD ", c.get("id"), " ", rk[i], " ", c.get("tribe"))
+	if v == "a1":
+		for row in rars.get_children():
+			if row is HBoxContainer:
+				rars.remove_child(row)
+				row.free()
+		var par := rars.get_parent()
+		var ix := rars.get_index()
+		var lm := MarginContainer.new() # first frame's left edge = the text's left edge (the card box keeps 4 units around its frame)
+		lm.add_theme_constant_override("margin_left", -4)
+		par.remove_child(rars)
+		lm.add_child(rars)
+		par.add_child(lm)
+		par.move_child(lm, ix)
+	for i in 3: await process_frame
+	app.popups.pop._fit()
+	for i in 3: await process_frame
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	lang = a[1]
+	fdir = a[2]
+	TH.lang = lang
+	TH._ui = {}
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s402g5%s%s-%s.json" % [lang, out.get_file(), k])
+	app.start_new_run(4244)
+	TH.lang = lang
+	TH._ui = {}
+	var team := [["HL-3", 3.0], ["HL-2", 3.0], ["HL-6", 2.0], ["PL-6", 3.0], ["PL-4", 2.0], ["PL-8", 2.0]]
+	var uid := 500.0
+	for n in team.size():
+		app.P["board"][n / 2][n % 2] = {"uid": uid, "id": team[n][0], "level": team[n][1], "perm": {"hp": 20.0}, "paid": 3.0}
+		uid += 1.0
+	for n in 3: # bench: a level 1, 2 and 3 card, to check the star text against the real cards
+		app.P["bench"][n] = {"uid": uid, "id": ["PL-1", "HL-1", "SF-1"][n], "level": float(n + 1), "perm": {}, "paid": 3.0}
+		uid += 1.0
+	app.P["uid"] = uid
+	app.P["round"] = 6.0
+	app.P["wins"] = 3.0
+	app.screen = "prep"
+	app.render()
+	await _w(1.5)
+	print("DARK ", TH.dark)
+	root.get_texture().get_image().save_png("%s/%s-prep.png" % [out, lang])
+	print("NOPIC ", app.chars.filter(func(c: Dictionary) -> bool: return not ResourceLoader.exists("res://data/units/%s.png" % c["id"])).map(func(c: Dictionary) -> String: return str(c["id"])))
+	var baked := DirAccess.dir_exists_absolute("%s/plates/%s" % [out.get_base_dir(), lang])
+	for v in V:
+		await _build(v)
+		await _w(0.3)
+		_dump("pop-legend-" + v)
+		if not baked: continue
+		_plates()
+		await _redraw()
+		root.get_texture().get_image().save_png("%s/%s-pop-legend-%s-x.png" % [out, lang, v])
+		print("SHOT ", v)
+	print("DONE")
+	quit()
