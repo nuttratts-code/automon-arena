@@ -1,0 +1,120 @@
+extends SceneTree
+# set 339zw: sell text box variants while a REAL drag (mouse events) is held over the shop. Run-time swap only, no game file changed.
+# Run: [AM_LANG=en] <godot console> --path <game> --resolution WxH -s <abs>/s339zw_sell.gd -- <out dir> <dark|light> <tag> [creature id] [paid]
+const ZM := RenderingServer.CANVAS_ITEM_Z_MAX
+var out := ""
+var app: Node
+var pr: Control
+var _last := Vector2.ZERO
+func _u(id: String, lv: float, paid := 3.0) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": paid}
+func _shot(n: String, wait := 0.4) -> void:
+	await create_timer(wait).timeout
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED: # a minimised window draws nothing = blank picture
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		for i in 6: await process_frame
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+func _mouse(p: Vector2, press := -1) -> void: # p = canvas px
+	var w := root.get_final_transform() * p
+	var e: InputEventMouse
+	if press >= 0:
+		e = InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = press == 1
+	else:
+		e = InputEventMouseMotion.new()
+		e.relative = w - _last # Godot starts a drag from the summed relative motion (> 10 px)
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if press != 0 else 0
+	e.position = w
+	e.global_position = w
+	_last = w
+	Input.parse_input_event(e)
+	await process_frame
+func _rect(c: Control) -> Rect2:
+	var t := c.get_global_transform_with_canvas()
+	return Rect2(t * Vector2.ZERO, t.get_scale() * c.size)
+func _drag(from: Vector2, to: Vector2) -> void:
+	for i in 24: await _mouse(from.lerp(to, (i + 1) / 24.0))
+	for i in 3: await _mouse(to)
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark" if a[1] == "dark" else "force_light", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zw-s-%s-%s.json" % [a[2], k])
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	var id: String = a[3] if a.size() > 3 else "SF-1"
+	var ids := ["HL-1", id, "PL-6", "WN-2"]
+	for n in 4: P["bench"][n] = _u(ids[n], [1.0, 1.0, 3.0, 1.0][n], float(a[4]) if a.size() > 4 and n == 1 else 3.0)
+	for k in 3: P["board"][k % 3][k / 3] = _u(["PT-3", "WY-4", "HL-3"][k], 1.0)
+	var shop := ["HL-1", "SF-4", "PL-6", "HL-7", "WY-8"]
+	for i in 5: P["shop"][i] = {"id": shop[i], "locked": false}
+	P["round"] = 6.0
+	P["wins"] = 3.0
+	P["gold"] = 9.0
+	app.render()
+	await create_timer(1.4).timeout
+	var T: String = a[2]
+	var sp := _rect(pr.find_child("ShopPlate", true, false))
+	for n in ["ShopPlate", "ShopPlateFill", "Reroll", "Lock", "Dock"]:
+		print("INFO %s %s" % [n, _rect(pr.find_child(n, true, false))])
+	await _shot(T + "-idle")
+	var src: Control = pr.cells["n_1"]
+	var from := _rect(src).get_center()
+	var col := _rect(pr.find_child("Reroll", true, false)).get_center().x
+	var y := sp.get_center().y + 62.0
+	await _mouse(from)
+	await _mouse(from, 1)
+	await _drag(from, Vector2(sp.get_center().x, y))
+	await create_timer(0.7).timeout
+	var pl: Control = pr._sell_plate
+	if pl == null:
+		print("INFO no drag started")
+		quit(1)
+		return
+	print("INFO dragging %s sell_now %s plate %s pic %s" % [root.gui_is_dragging(), pr._drag_sell, _rect(pl), pr._dc.pic_rect() if pr._dc != null else null])
+	await _shot(T + "-now-mid")
+	await _drag(Vector2(sp.get_center().x, y), Vector2(col + 30.0, y)) # the old box with nothing over it
+	await _shot(T + "-now-off", 0.6)
+	await _drag(Vector2(col + 30.0, y), Vector2(sp.get_center().x, y))
+	var cc: Control = pl.get_parent()
+	var mc := MarginContainer.new()
+	mc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pr.sell_hint.add_child(mc)
+	cc.reparent(mc, false)
+	var dc: Control = pr._dc
+	for l in [pr._sell_lbl, pr._sell_lbl2]: # light theme: TH.c("ink") is dark there = dark text on the dark box
+		l.add_theme_color_override("font_color", load("res://scripts/ui/pop_skin.gd").INK)
+	for nf in pl.get_children(): # the text sits 19 px from the left line and 12 px from the right one (1920) → frame moved 1.7 UI, same width
+		if nf is NineFrame:
+			nf.grow_left = 7.7
+			nf.grow_right = 7.7
+	for v in ["s2", "s1", "s3"]:
+		var left: bool = v != "s2"
+		mc.add_theme_constant_override("margin_right", int(round(sp.size.x - 2.0 * (col - sp.position.x))) if left else 0)
+		dc.z_index = ZM - 1 if v != "s1" else ZM
+		pl.z_as_relative = v == "s1"
+		pl.z_index = 0 if v == "s1" else ZM
+		await _drag(Vector2(sp.get_center().x, y), Vector2(sp.get_center().x, y))
+		await _shot(T + "-" + v + "-mid", 0.5)
+		print("INFO %s plate %s" % [v, _rect(pl)])
+		await _drag(Vector2(sp.get_center().x, y), Vector2(col + 30.0, y))
+		await _shot(T + "-" + v + "-left", 0.6)
+		await _drag(Vector2(col + 30.0, y), Vector2(sp.get_center().x, y))
+	print("DONE")
+	quit()
