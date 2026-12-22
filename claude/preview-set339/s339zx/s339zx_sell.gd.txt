@@ -1,0 +1,121 @@
+extends SceneTree
+# set 339zx: the shop behind the sell box (cause test + see-through samples), REAL drag. Run-time swap only, no game file changed.
+# From ../s339zw/s339zx_sell.gd.txt. The line-only picture = D:/GitHub/automon-scratch/s339zx/s339zx_panel_line.png (bake_line.py).
+# Run: [AM_LANG=en] <godot console> --path <game> --resolution WxH -s <abs>/s339zx_sell.gd -- <out dir> <dark|light> <tag> [creature id] [paid]
+const ZM := RenderingServer.CANVAS_ITEM_Z_MAX
+var out := ""
+var app: Node
+var pr: Control
+var _last := Vector2.ZERO
+func _u(id: String, lv: float, paid := 3.0) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": paid}
+func _shot(n: String, wait := 0.4) -> void:
+	await create_timer(wait).timeout
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED: # a minimised window draws nothing = blank picture
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		for i in 6: await process_frame
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+func _mouse(p: Vector2, press := -1) -> void: # p = canvas px
+	var w := root.get_final_transform() * p
+	var e: InputEventMouse
+	if press >= 0:
+		e = InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = press == 1
+	else:
+		e = InputEventMouseMotion.new()
+		e.relative = w - _last # Godot starts a drag from the summed relative motion (> 10 px)
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if press != 0 else 0
+	e.position = w
+	e.global_position = w
+	_last = w
+	Input.parse_input_event(e)
+	await process_frame
+func _rect(c: Control) -> Rect2:
+	var t := c.get_global_transform_with_canvas()
+	return Rect2(t * Vector2.ZERO, t.get_scale() * c.size)
+func _drag(from: Vector2, to: Vector2) -> void:
+	for i in 24: await _mouse(from.lerp(to, (i + 1) / 24.0))
+	for i in 3: await _mouse(to)
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark" if a[1] == "dark" else "force_light", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zx-s-%s-%s.json" % [a[2], k])
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	var id: String = a[3] if a.size() > 3 else "SF-1"
+	var ids := ["HL-1", id, "PL-6", "WN-2"]
+	for n in 4: P["bench"][n] = _u(ids[n], [1.0, 1.0, 3.0, 1.0][n], float(a[4]) if a.size() > 4 and n == 1 else 3.0)
+	for k in 3: P["board"][k % 3][k / 3] = _u(["PT-3", "WY-4", "HL-3"][k], 1.0)
+	var shop := ["HL-1", "SF-4", "PL-6", "HL-7", "WY-8"]
+	for i in 5: P["shop"][i] = {"id": shop[i], "locked": false}
+	P["round"] = 6.0
+	P["wins"] = 3.0
+	P["gold"] = 9.0
+	app.render()
+	await create_timer(1.4).timeout
+	var T: String = a[2]
+	var sp := _rect(pr.find_child("ShopPlate", true, false))
+	for n in ["ShopPlate", "ShopPlateFill", "Reroll", "Lock", "Dock"]:
+		print("INFO %s %s" % [n, _rect(pr.find_child(n, true, false))])
+	await _shot(T + "-idle")
+	var src: Control = pr.cells["n_1"]
+	var from := _rect(src).get_center()
+	var col := _rect(pr.find_child("Reroll", true, false)).get_center().x
+	var y := sp.get_center().y + 62.0
+	await _mouse(from)
+	await _mouse(from, 1)
+	await _drag(from, Vector2(sp.get_center().x, y))
+	await create_timer(0.7).timeout
+	var pl: Control = pr._sell_plate
+	if pl == null:
+		print("INFO no drag started")
+		quit(1)
+		return
+	print("INFO dragging %s sell_now %s plate %s pic %s" % [root.gui_is_dragging(), pr._drag_sell, _rect(pl), pr._dc.pic_rect() if pr._dc != null else null])
+	await _shot(T + "-now-mid")
+	# cause test: only the copy of the plate (_sell_edge) hidden, nothing else touched
+	pr._sell_edge.visible = false
+	await _shot(T + "-noedge-mid")
+	pr._sell_edge.visible = true
+	# fix sample: the same copy, but its picture holds the line only
+	var img := Image.load_from_file("D:/GitHub/automon-scratch/s339zx/s339zx_panel_line.png")
+	img.generate_mipmaps()
+	pr._sell_edge.texture = ImageTexture.create_from_image(img)
+	for l in [pr._sell_lbl, pr._sell_lbl2]: # 339zw fixes: light theme text colour + centred text
+		l.add_theme_color_override("font_color", load("res://scripts/ui/pop_skin.gd").INK)
+	for nf in pl.get_children():
+		if nf is NineFrame:
+			nf.grow_left = 7.7
+			nf.grow_right = 7.7
+	await _shot(T + "-under-mid") # creature over the box (as now)
+	await _drag(Vector2(sp.get_center().x, y), Vector2(col + 30.0, y))
+	await _shot(T + "-under-left", 0.6)
+	await _drag(Vector2(col + 30.0, y), Vector2(sp.get_center().x, y))
+	pr._dc.z_index = ZM - 1 # S2: box over the creature
+	pl.z_as_relative = false
+	pl.z_index = ZM
+	await _shot(T + "-over-mid", 0.6)
+	await _drag(Vector2(sp.get_center().x, y), Vector2(col + 30.0, y))
+	await _shot(T + "-over-left", 0.6)
+	await _drag(Vector2(col + 30.0, y), Vector2(sp.get_center().x, sp.end.y + 90.0)) # before the sell zone: the lighter veil
+	await _shot(T + "-over-before", 0.6)
+	print("INFO before: sell_now %s" % pr._drag_sell)
+	print("DONE")
+	quit()
