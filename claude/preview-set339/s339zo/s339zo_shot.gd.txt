@@ -1,0 +1,238 @@
+extends SceneTree
+# set 339zo: samples for the owner's 3 questions before step 8x-e. Runtime changes only, no game file touched.
+# Q1 popup in the light theme: a1 dark plate + dark-theme colours · a2 light plate · a3 white popup as now (z fix in all three)
+# Q2 rune offer: now · b1 new frame + buttons + z · b2 z only      Q3 tribe shapes → card icons: now / ic
+# args: <out> <light|dark> <dark plates dir> <light plates dir>
+const TH := preload("res://scripts/ui/theme.gd")
+const SC := preload("res://scripts/ui/shop_card.gd")
+const SHAPE := preload("res://scripts/ui/shape.gd")
+const NF := preload("res://scripts/ui/nine_frame.gd")
+const RR := preload("res://scripts/runrunes.gd")
+const ZTOP := RenderingServer.CANVAS_ITEM_Z_MAX - 1
+var app: Node
+var out := ""
+var mode := "light"
+var dirs := {}
+var base_dark := false
+
+func _w(t: float) -> void:
+	await create_timer(t, true, false, true).timeout
+func _tex(p: String) -> Texture2D:
+	if not FileAccess.file_exists(p):
+		print("MISS ", p)
+		return null
+	var im := Image.load_from_file(p)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+func _redraw() -> void:
+	for c in root.find_children("*", "CanvasItem", true, false):
+		(c as CanvasItem).queue_redraw()
+	for i in 4: await process_frame
+func _snap(nm: String) -> void:
+	await _redraw()
+	await _w(0.25)
+	root.get_texture().get_image().save_png("%s/%s-%s.png" % [out, mode, nm])
+	print("SHOT ", mode, " ", nm)
+
+# frame = NineFrame behind the content; the old box keeps only its content margins
+func _dress(pn: PanelContainer, which: String) -> void:
+	_undress(pn)
+	var old := pn.get_theme_stylebox("panel")
+	pn.set_meta("old", old)
+	var e := StyleBoxEmpty.new()
+	for s in 4: e.set_content_margin(s, old.get_content_margin(s))
+	pn.add_theme_stylebox_override("panel", e)
+	var f: Control = NF.new()
+	f.name = "PopFrame"
+	f.texture = _tex("%s/s339zm_pop_560.png" % dirs[which])
+	f.margin_px = 225.0
+	f.corner_scale = 1.0 / 4.5
+	f.grow_left = 34.44 + old.get_content_margin(SIDE_LEFT)
+	f.grow_right = 34.44 + old.get_content_margin(SIDE_RIGHT)
+	f.grow_top = 34.44 + old.get_content_margin(SIDE_TOP)
+	f.grow_bottom = 34.44 + old.get_content_margin(SIDE_BOTTOM)
+	f.show_behind_parent = true # last child, drawn behind: rune_offer.gd reads _panel.get_child(0)
+	pn.add_child(f)
+	var bt := _tex("%s/s339zm_btn.png" % dirs[which])
+	var bts := _tex("%s/s339zm_btn_s.png" % (dirs["light"].get_base_dir() + "/" + which))
+	for b in pn.find_children("*", "Button", true, false):
+		var bb := b as Button
+		if bb.flat: continue
+		var ob := bb.get_theme_stylebox("normal")
+		for s in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var eb := StyleBoxEmpty.new()
+			for k in 4: eb.set_content_margin(k, ob.get_content_margin(k))
+			bb.add_theme_stylebox_override(s, eb)
+		var g: Control = NF.new()
+		g.name = "BtnFrame"
+		g.texture = bts if bb.get_combined_minimum_size().x < 80.0 and bb.size_flags_horizontal != Control.SIZE_EXPAND_FILL and not (bb.get_parent() is VBoxContainer) else bt
+		g.margin_px = 60.0
+		g.corner_scale = 1.0 / 4.5
+		g.show_behind_parent = true
+		g.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bb.add_child(g)
+		bb.move_child(g, 0)
+func _undress(pn: PanelContainer) -> void:
+	if pn.has_meta("old"):
+		pn.add_theme_stylebox_override("panel", pn.get_meta("old"))
+		pn.remove_meta("old")
+	var f := pn.get_node_or_null("PopFrame")
+	if f:
+		pn.remove_child(f)
+		f.free()
+
+# card icon of a tribe, cut to its ink, h units high
+func _icon(tribe: String, h: float) -> TextureRect:
+	var src := SC.tex("res://data/ui_shop/glyphol_%s.png" % SC.TRIBE_FILE[tribe])
+	var im := src.get_image()
+	if im.is_compressed(): im.decompress()
+	var ink := Rect2(im.get_used_rect())
+	var at := AtlasTexture.new()
+	at.atlas = src
+	at.region = ink
+	var g := TextureRect.new()
+	g.texture = at
+	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.custom_minimum_size = Vector2(h, h) # square slot as the shape had: names and gaps stay where they are
+	return g
+func _icons(n: Node) -> void:
+	var by_tok := {}
+	for t in TH.TRIBE_SHAPE: by_tok[TH.TRIBE_SHAPE[t][1]] = t
+	for s in n.find_children("*", "Control", true, false):
+		if s.get_script() != SHAPE or not by_tok.has(s.get("token")) or not (s as Control).is_visible_in_tree(): continue
+		var c := s as Control
+		var p := c.get_parent()
+		var badge: bool = not (p is Container) and c.anchor_right == 1.0 and c.anchor_left == 1.0
+		var px := c.custom_minimum_size.x
+		var h := px
+		if badge: h = maxf(14.0, px * 1.25) # corner badge on a unit picture
+		var g := _icon(by_tok[c.get("token")], h)
+		g.size_flags_vertical = c.size_flags_vertical
+		var ix := c.get_index()
+		print("ICON ", n.name, " ", by_tok[c.get("token")], " ", px, " -> ", h, " badge ", badge)
+		p.remove_child(c)
+		c.free()
+		p.add_child(g)
+		p.move_child(g, ix)
+		if badge:
+			g.set_anchors_preset(Control.PRESET_TOP_LEFT) # as on the shop card; bottom right is under the stars
+			g.offset_left = 1
+			g.offset_top = 1
+			g.offset_right = 1 + h
+			g.offset_bottom = 1 + h
+
+func _pop(kind: String, arg: Variant, look: String, icons: bool) -> void: # look: dark / light / old
+	TH.dark = true if look == "dark" else base_dark
+	var pop: Control = app.popups.pop
+	pop.theme = TH.build()
+	_undress(pop._panel)
+	app.popups.open(kind, arg)
+	pop.z_index = ZTOP
+	if look != "old": _dress(pop._panel, look)
+	if icons: _icons(pop._panel)
+	for i in 3: await process_frame
+	pop._fit()
+	TH.dark = true if look == "dark" else base_dark # stays until the shot: _draw() of shapes reads it
+	await _redraw()
+
+func _offer(st: Dictionary, look: String, z: bool, pick: Variant, icons: bool) -> void:
+	TH.dark = true if look == "dark" else base_dark
+	app.offer.theme = TH.build()
+	_undress(app.offer._panel)
+	app.P["rn"]["offer"] = st
+	app.offer.flag_pick = pick
+	app.offer.show_offer(app.P, app.cm)
+	app.offer.z_index = ZTOP if z else 0
+	if look != "old": _dress(app.offer._panel, look)
+	if icons: _icons(app.offer._panel)
+	for i in 3: await process_frame
+	app.offer._fit()
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	mode = a[1]
+	dirs = {"dark": a[2], "light": a[3]}
+	base_dark = mode == "dark"
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_" + mode, true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zo%s-%s.json" % [mode, k])
+	# Q3 name + continue screens
+	app.name_scr.open("")
+	for v in ["now", "ic"]:
+		if v == "ic": _icons(app.name_scr)
+		await _snap("name-" + v)
+	app.name_scr.visible = false
+	app.resume_scr.open(TH.ui_text("title"), "Shot")
+	app.resume_scr.visible = true
+	for v in ["now", "ic"]:
+		if v == "ic": _icons(app.resume_scr)
+		await _snap("resume-" + v)
+	app.resume_scr.visible = false
+	app.player_name = "Shot"
+	app.start_new_run(4244)
+	var team := [["HL-3", 3.0], ["HL-2", 3.0], ["HL-6", 2.0], ["PL-6", 3.0], ["PL-4", 2.0], ["PL-8", 2.0]]
+	var uid := 500.0
+	for n in team.size():
+		app.P["board"][n / 2][n % 2] = {"uid": uid, "id": team[n][0], "level": team[n][1], "perm": {"hp": 20.0}, "paid": 3.0}
+		uid += 1.0
+	for n in 3:
+		app.P["bench"][n] = {"uid": uid, "id": ["PL-1", "HL-1", "SF-1"][n], "level": float(n + 1), "perm": {}, "paid": 3.0}
+		uid += 1.0
+	app.P["uid"] = uid
+	app.P["round"] = 6.0
+	app.P["wins"] = 3.0
+	app.P["rn"]["bag"] = {"T1": 2.0, "T3": 1.0, "X2": 1.0, "S8": 1.0}
+	app.screen = "prep"
+	app.render()
+	await _w(1.5)
+	# Q1
+	for k in ["shop", "runes"]:
+		for v in [["a1", "dark"], ["a2", "light"], ["a3", "old"]]:
+			await _pop(k, null, v[1], false)
+			await _snap("pop-%s-%s" % [k, v[0]])
+	# Q3 popups, on the new dark plate
+	app.P["rn"]["bag"]["X9"] = 1.0
+	for k in [["tribes", null], ["tribe", "เพลิงเผา"], ["diff", null]]:
+		for v in ["now", "ic"]:
+			await _pop(k[0], k[1], "dark", v == "ic")
+			await _snap("pop-%s-%s" % [k[0], v])
+	app.popups.close()
+	app.P["rn"]["bag"].erase("X9")
+	# Q2
+	var of := {"kind": "win", "ids": ["T1", "T3", "X2"], "rr": 0.0}
+	await _offer(of, "old", false, null, false)
+	await _snap("offer-now")
+	await _offer(of, "dark", true, null, false)
+	await _snap("offer-b1")
+	await _offer(of, "old", true, null, false)
+	await _snap("offer-b2")
+	var fl := {"kind": "win", "ids": ["T8", "T11", "T1"], "rr": 0.0}
+	for v in ["now", "ic"]:
+		await _offer(fl, "dark", true, 0, v == "ic")
+		await _snap("flag-" + v)
+	app.offer.visible = false
+	app.P["rn"]["offer"] = null
+	TH.dark = base_dark
+	# Q3 run end
+	app.P["over"] = true
+	app.P["wins"] = float(load("res://scripts/rules.gd").RULES()["shop"]["winsToFinish"])
+	app.stats["w"] = 10.0
+	app.stats["l"] = 3.0
+	app.stats["best"] = 5.0
+	app.stats["dmg"] = {"HL-3": 18234.0, "PL-6": 9120.0}
+	app.screen = "runEnd"
+	app.render()
+	for v in ["now", "ic"]:
+		if v == "ic": _icons(app.run_end)
+		await _snap("runend-" + v)
+	print("DONE ", mode)
+	quit()
