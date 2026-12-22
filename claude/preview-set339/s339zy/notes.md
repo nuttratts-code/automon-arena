@@ -24,7 +24,12 @@ Phone sizes (owner: skip) · full gate (sample folder) · critique (skill not in
 ## Port note
 r38port has the same bug (ShopPlate = the same picture, 339zn): carry picture + prep.gd + test with the port.
 
+## Shop card (owner asked 22 Dec: "anything to adjust on the card itself?") — looked at only, nothing changed
+Shots real-sold (1920 dark) + lth-sold (1366 light), zoom x3 / x4: frame, name, price, chip digits clean; the cream / orange rim + sway on Steerhino and Crowash = owned-copy marker (prep.gd 1736), not a flaw.
+One thing to pick: the stat chips cover the bottom of the picture (Steerhino's feet, Snaitle's base, Eelect's belly). No owner decision about the feet found in the 339 notes (r4, 9 Dec: "chips may overlap the card frame" = detail card).
+- D1 leave as is · D2 samples outside first (picture up / a little smaller / chips lower), the creature art itself untouched.
+
 ## Verdict: COMPLETE WITH NOTES — waits for the owner's look
 
 ## Next
-After the owner's OK: windows page = ../s339zw/notes.md "Next (339zx)" points 2 + 3 (pop.gd + popups.gd, 12 windows, sample first).
+After the owner's OK + card pick D1 / D2: windows page = ../s339zw/notes.md "Next (339zx)" points 2 + 3 (pop.gd + popups.gd, 12 windows, sample first).
