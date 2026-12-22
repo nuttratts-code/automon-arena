@@ -629,7 +629,7 @@ Known limits (set 323 shots): on small phones (667×375, 844×390) card numbers 
 - Dave Felton, TFT Visual Design Lead (bio): https://getfelt.cargo.site/
 - Riot, TFT Interface Update (level bar, button swap): https://teamfighttactics.leagueoflegends.com/en-gb/news/game-updates/tft-interface-update/
 - Pocket Tactics, GDC 2020: three design lessons from TFT: https://www.pockettactics.com/teamfight-tactics-design
-- TFT UI case study (fan, Behance — search summary only, page blocked): https://www.behance.net/gallery/133371555/Teamfight-Tactics-UI-Design
+- TFT UI case study (Zach Roberson, Behance; opened 22 Dec 2026, set 402) + 5 more TFT links → notes in claude/research-set402-tft.md: https://www.behance.net/gallery/133371555/Teamfight-Tactics-UI-Design
 - TFT item bench update (designer portfolio, search summary): https://ilariacogo.myportfolio.com/tft-itembench-update
 - TFT dev replies on the info panel (search summary): https://devtrackers.gg/teamfight-tactics/p/f1f557f2-please-allow-us-to-move-the-champion-information-panel
 - Inven Global, Underlords UI "less like a mobile port": https://www.invenglobal.com/articles/8439/valve-has-changed-dota-underlords-ui-to-look-less-like-a-mobile-port
