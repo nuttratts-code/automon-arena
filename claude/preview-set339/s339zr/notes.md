@@ -29,5 +29,13 @@ Never picked: EN words for สุ่มใหม่ / รอบหน้า (sam
 - shots.gd 1366x768 dark EN · 1366x768 light TH · 667x375 light TH: 0 SCRIPT ERROR, MOVE CHECK PASS ×3, no clipped part. s339zr_shot.gd 1600x900 dark + light on s342h/g; 1920x1080 and 667x375 dark on the test copy (before the get_viewport fix, which does not change the drawing).
 - ไม่ได้ตรวจ: design-critique, tell count, full gate, the owner's running editor / game.
 
-## Next
-Owner looks at the sheet / the game (restart it, the running one is from before this change) → spots 3–8, still the shop page → next page.
+## Owner, round 2 (22 Dec): "โอเค ทำต่อเลย" = the shop bar is OK, build spots 3–8 now
+Chat was at 228k → nothing of 3–8 started; the next chat does it. Claude's own call, not asked: pairs + divider on whole pixels (gaps ±1 px).
+## Next (339zs): build spots 3–8 in one go, looks are picked, never re-ask them
+Test copy first (D:/GitHub/automon-scratch/s339zp/g = the same files as s342h/g now), one apply.py like this one, then s342h/g.
+- 3: copy ../s339z/emb/tribe_emb_steel_{0..3}_A.png over data/ui_shop/tribe_emb_steel_{0..3}.png + import.
+- 4: ../s339z/notes.md spot 3 (swords + 8.8 UI gap + title centred as one group in the button; every text, TH + EN). Nodes Tray/Fight/{Swords,FightTitle}; text set in prep.gd ~1557 (fight / fight_boss / fight_confirm).
+- 5: keys fight, fight_boss, fight_confirm + the rest-slot text into data/ui_en.json; FIGHT_WARN_XS (prep.gd:96) becomes a ui_text key.
+- 6 + 7: prep.gd ~1571–1580 (0.7 fade, fight_warn, empty_on) + app.gd _on_fight ~661 (red bar m_empty). Plate look, sizes, J1 text: ../s339zc/notes.md (mock s339zc_mock.py, s339zc_xs.py); baked plate, not code lines: ../s339zi/notes.md U3, bake recipe ../s339zm/s339zm_bake.py. Rest slot: btn_fight.disabled must let the press through (339zc port note). Fight stays black with a unit on the rest slot. Two presses on an empty board stay.
+- 8: Tray/RoundBox/Tip, style Style339_tip in the scene; look ../s339zc/notes.md (tip plate).
+Ask once at the start (never picked): EN words for สุ่มใหม่ / รอบหน้า (samples: Reroll / Next round) · how long the message stays (Gemini idea 2.4 s, 339zb, not decided) · is the prep_layout tab still closed.
