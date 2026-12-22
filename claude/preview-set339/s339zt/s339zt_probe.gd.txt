@@ -1,0 +1,93 @@
+extends SceneTree
+# set 339zt probe: which texts are on screen on the shop page (all visible Label / Button texts + tooltips). Run-time only, own save names.
+# Run: [AM_LANG=en] <godot console> --path <game> --resolution WxH -s <abs>/s339zt_probe.gd -- <out dir> <dark|light> <tag>
+var out := ""
+var app: Node
+var pr: Control
+var re := RegEx.new()
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _scan(n: Node, state: String, seen: Dictionary) -> void:
+	if n is CanvasItem and not (n as CanvasItem).is_visible_in_tree():
+		return
+	for k in ["text", "tooltip_text"]:
+		var v: Variant = n.get(k)
+		if v is String and re.search(v) != null and not seen.has(k + v):
+			seen[k + v] = true
+			print("TH|%s|%s|%s|%s" % [state, k, v.replace("\n", " / "), str(app.get_path_to(n)).right(70)])
+	for c in n.get_children(true):
+		_scan(c, state, seen)
+func _shot(n: String, wait := 0.5) -> void:
+	await create_timer(wait).timeout
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	_scan(app, n, {})
+func _initialize() -> void:
+	re.compile("[\\x{0E00}-\\x{0E7F}]")
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark" if a[1] == "dark" else "force_light", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zt-%s-%s.json" % [a[2], k])
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0)
+	var ids := ["PL-1", "PL-2", "HL-1", "PL-3", "HL-4"]
+	for i in 5: P["shop"][i] = {"id": ids[i], "locked": false}
+	for k in 4: P["board"][k % 3][k / 3] = _u(["HL-1", "PL-2", "HL-3", "PL-4"][k], 1.0)
+	P["round"] = 6.0
+	P["wins"] = 3.0
+	P["gold"] = 9.0
+	app.render()
+	await create_timer(1.5).timeout
+	await _shot("1-shop")
+	pr.tribes_open = true
+	app.render()
+	await _shot("2-tribes", 0.8)
+	pr.tribes_open = false
+	P["xs"] = _u("HL-2", 1.0)
+	app.render()
+	await _shot("3-rest", 0.8)
+	P["xs"] = null
+	P["rn"]["free"] = 2.0
+	app.render()
+	await _shot("4-free-before", 0.5)
+	app.do_reroll()
+	await _shot("5-free-after", 0.6)
+	P["rn"]["free"] = 0.0
+	P["gold"] = 0.0
+	app.render()
+	print("NO-GOLD disabled=%s" % pr.btn_reroll.disabled)
+	app.do_reroll()
+	await _shot("6-no-gold", 0.6)
+	P["gold"] = 9.0
+	app.render()
+	app.popups.open("shop")
+	await _shot("7-shop-popup", 0.8)
+	var pp: Control = app.popups.pop
+	print("POP first panel=%s body_min=%s scroll_min=%s" % [pp._panel.size, pp._body.get_combined_minimum_size(), pp._scroll.custom_minimum_size])
+	pp._fit()
+	await create_timer(0.3).timeout
+	print("POP refit panel=%s body_min=%s scroll_min=%s" % [pp._panel.size, pp._body.get_combined_minimum_size(), pp._scroll.custom_minimum_size])
+	await _shot("7b-refit", 0.1)
+	app.popups.close()
+	for r in [5.0, 7.0, 10.0]:
+		P["round"] = r
+		if app.run_boss_at() != null:
+			app.render()
+			await _shot("8-boss", 1.2)
+			break
+	print("DONE")
+	quit()
