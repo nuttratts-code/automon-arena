@@ -8,7 +8,8 @@ signal reroll
 signal skip
 
 const TH := preload("res://scripts/ui/theme.gd")
-const SHAPE := preload("res://scripts/ui/shape.gd")
+const SC := preload("res://scripts/ui/shop_card.gd")
+const SKIN := preload("res://scripts/ui/pop_skin.gd")
 const RR := preload("res://scripts/runrunes.gd")
 const RN := preload("res://scripts/runes.gd")
 const T := preload("res://scripts/team.gd")
@@ -23,6 +24,8 @@ func _init() -> void:
 	name = "RuneOffer"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	z_index = SKIN.Z # set 339zo: over the 3D shop / bench cards
+	theme = TH.as_dark(TH.build) # dark plate in both themes (owner A1)
 	var dim := ColorRect.new()
 	dim.color = Color(20 / 255.0, 16 / 255.0, 12 / 255.0, 0.45)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -31,10 +34,6 @@ func _init() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	_panel = PanelContainer.new()
-	var st := TH.box(TH.c("panel"), TH.c("gold"), 14, 3, 14, 14)
-	st.shadow_color = Color(0, 0, 0, 0.35)
-	st.shadow_size = 16
-	_panel.add_theme_stylebox_override("panel", st)
 	center.add_child(_panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -43,6 +42,7 @@ func _init() -> void:
 	_body.add_theme_constant_override("separation", 10)
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_body)
+	SKIN.frame(_panel, 14.0, 14.0)
 	resized.connect(_fit)
 
 # web: dialog width min(600px, 100vw − 24px) · max-height 100dvh − 24px (scrolls inside)
@@ -53,6 +53,9 @@ func _fit() -> void:
 	(_panel.get_child(0) as ScrollContainer).custom_minimum_size = Vector2(w - 28.0, h - 28.0)
 
 func show_offer(st: Dictionary, cm: Dictionary) -> void:
+	TH.as_dark(func() -> void: _show_offer(st, cm))
+
+func _show_offer(st: Dictionary, cm: Dictionary) -> void:
 	var o: Variant = st.get("rn", {}).get("offer")
 	if not (o is Dictionary):
 		visible = false
@@ -96,6 +99,7 @@ func show_offer(st: Dictionary, cm: Dictionary) -> void:
 	acts.add_child(rr)
 	acts.add_child(sk)
 	_body.add_child(acts)
+	SKIN.buttons(_body)
 	visible = true
 	_fit.call_deferred()
 
@@ -207,8 +211,7 @@ func _flag_picker(st: Dictionary, cm: Dictionary, i: int, r: Dictionary) -> Cont
 		h.set_anchors_preset(Control.PRESET_FULL_RECT)
 		h.offset_left = 8
 		h.add_theme_constant_override("separation", 8)
-		var sp: Array = TH.TRIBE_SHAPE.get(t, ["square", "mute"])
-		var shp := SHAPE.make(sp[0], sp[1], 20)
+		var shp := SC.tribe_icon(str(t), 20)
 		shp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(shp)
 		var tv := VBoxContainer.new()

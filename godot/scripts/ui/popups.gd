@@ -5,7 +5,8 @@ extends RefCounted
 
 const TH := preload("res://scripts/ui/theme.gd")
 const Pop := preload("res://scripts/ui/pop.gd")
-const SHAPE := preload("res://scripts/ui/shape.gd")
+const SC := preload("res://scripts/ui/shop_card.gd")
+const CARD := preload("res://scenes/shop_card.tscn")
 const SH := preload("res://scripts/shop.gd")
 const RR := preload("res://scripts/runrunes.gd")
 const RN := preload("res://scripts/runes.gd")
@@ -46,6 +47,9 @@ func close() -> void:
 
 # re-draw the open popup from the current P (called after every action)
 func refresh() -> void:
+	TH.as_dark(_refresh) # set 339zo A1: dark plate in both themes
+
+func _refresh() -> void:
 	if kind == "":
 		return
 	var st: Dictionary = app.P
@@ -139,6 +143,9 @@ func _rar_th(r: String) -> String:
 			return p[1]
 	return r
 
+static func _rar_tok(r: String) -> String:
+	return "r-legend" if r == "legend" else "r-rare" if r == "rare" else "mute"
+
 func scope_label(r: Dictionary) -> String:
 	if r.get("scope") == "tribe":
 		return "เผ่า" + str(r.get("tribe"))
@@ -195,9 +202,15 @@ func _runes(st: Dictionary, extra: Array) -> Array:
 		v.add_theme_constant_override("separation", 0)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if r is Dictionary:
-			var nm := TH.label("%s%s %s" % [r["name"], " ×%s" % _n(e[1]) if e[1] > 1.0 else "", _rar_th(str(r["rarity"]))], 14, "ink", "body_b")
-			nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			v.add_child(nm)
+			var nl := HBoxContainer.new() # set 402 spot 4 A1: the rarity word in its own colour, as on the rune card
+			nl.name = "RuneName"
+			nl.add_theme_constant_override("separation", 0)
+			nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			nl.add_child(TH.label("%s%s " % [r["name"], " ×%s" % _n(e[1]) if e[1] > 1.0 else ""], 14, "ink", "body_b"))
+			nl.add_child(TH.label(_rar_th(str(r["rarity"])), 14, _rar_tok(str(r["rarity"])), "body_b"))
+			for x in nl.get_children():
+				(x as Label).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(nl)
 			var wear := RR.rn_wear(st, id)
 			var on: Variant = RR.rn_unit_of(st, id)
 			var sm := TH.label(TH.ui_dyn("wear_" + wear) if wear != "ok" else TH.ui_text("worn_by", {"name": app.cm[on["id"]]["name"]}) if on != null else scope_label(r), 13, "bad" if wear != "ok" else "mute")
@@ -234,7 +247,7 @@ func _rune_card(st: Dictionary, id: String) -> Control:
 	var nm := TH.label(str(r["name"]), 15, "ink", "body_b")
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(nm)
-	head.add_child(TH.label(_rar_th(str(r["rarity"])), 13, "r-legend" if r["rarity"] == "legend" else "r-rare" if r["rarity"] == "rare" else "mute", "body_b"))
+	head.add_child(TH.label(_rar_th(str(r["rarity"])), 13, _rar_tok(str(r["rarity"])), "body_b"))
 	v.add_child(head)
 	v.add_child(_hint(str(TH.labels().get("runeDesc", {}).get(id, "")), "ink"))
 	var held := RR.rn_held(st, id)
@@ -301,9 +314,8 @@ func _rune(st: Dictionary, id: String, extra: Array) -> Array:
 	return nodes
 
 # ---------- tribes ----------
-func _tribe_ico(t: String, px: float = 20.0) -> Control:
-	var sp: Array = TH.TRIBE_SHAPE.get(t, ["square", "mute"])
-	var s := SHAPE.make(sp[0], sp[1], px)
+func _tribe_ico(t: String, px: float = 20.0, tight: bool = false) -> Control:
+	var s := SC.tribe_icon(t, px, tight)
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return s
 
@@ -543,7 +555,7 @@ func foe_mini(st: Dictionary) -> Control:
 	wrap.add_child(list)
 	return wrap
 
-# ---------- symbols (web POPS.legend): tribe shapes · rarity rings (a real character per rarity) · stars · merge · art credit + owner line ----------
+# ---------- symbols (web POPS.legend; set 402 spot 5): card tribe icons · rarity = card frames (a real card per rarity) · stars · merge · art credit + owner line ----------
 func _legend() -> Array:
 	var grid := func(nm: String, items: Array) -> Control:
 		var g := HFlowContainer.new()
@@ -561,9 +573,12 @@ func _legend() -> Array:
 		return g
 	var tribes := []
 	for t in TH.TRIBE_SHAPE:
-		tribes.append([_tribe_ico(t, 22), t])
-	var rars := []
-	for r in UV.RING:
+		tribes.append([_tribe_ico(t, 22, true), t])
+	var rars := HFlowContainer.new() # set 402 spot 5 A1: the real shop card per rarity (frame = rarity), rarity name under it
+	rars.name = "LegendRarity"
+	rars.add_theme_constant_override("h_separation", 10) # 5 cards × 98 + 4 × 10 = 530 of the popup's 532
+	rars.add_theme_constant_override("v_separation", 6)
+	for r in SC.RAR_FILE:
 		var c: Variant = null
 		for x in app.chars:
 			if x.get("rarity") == r:
@@ -571,12 +586,28 @@ func _legend() -> Array:
 				break
 		if c == null:
 			c = app.chars[0]
-		rars.append([UV.make(c, 1, 40), r])
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 1)
+		var cd := CARD.instantiate() as Control
+		cd.custom_minimum_size = Vector2(98, 84) # the card's own size: frame 92 × 80
+		cd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vb.add_child(cd)
+		cd.call("fill", c, {}, false, false, false)
+		for h in ["Coin", "Price", "Name", "Chips"]:
+			(cd.get_node("Card/" + h) as CanvasItem).visible = false
+		var mc := MarginContainer.new() # the name starts at the frame's left edge, not at the card box
+		mc.add_theme_constant_override("margin_left", 5)
+		mc.add_child(TH.label(r, 13, "ink"))
+		vb.add_child(mc)
+		rars.add_child(vb)
+	var rm := MarginContainer.new() # first frame's left edge = the text's left edge (the card box keeps 4 units around its frame)
+	rm.add_theme_constant_override("margin_left", -4)
+	rm.add_child(rars)
 	return [Pop.head(TH.ui_text("lg_t")),
-		_hint(TH.ui_text("lg_tribe")), grid.call("LegendTribes", tribes),
-		_hint(TH.ui_text("lg_rar")), grid.call("LegendRarity", rars),
-		_hint(TH.ui_text("lg_star")),
-		_hint(TH.ui_text("lg_merge", {"n": _n(R.RULES()["shop"]["mergeCount"])})),
+		_hint(TH.ui_text("g_lg_tribe")), grid.call("LegendTribes", tribes),
+		_hint(TH.ui_text("g_lg_rar")), rm,
+		_hint(TH.ui_text("g_lg_star")),
+		_hint(TH.ui_text("g_lg_merge", {"n": _n(R.RULES()["shop"]["mergeCount"])})),
 		_hint(TH.ui_text("lg_art")), _hint(TH.ui_text("lg_owner"))]
 
 # ---------- glossary (web POPS.gloss) = labels.js GLOSSARY ----------

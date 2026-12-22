@@ -41,6 +41,32 @@ var fill_n := 0 # +1 per fill()
 static func tex(path: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
+# set 339zo (owner C1): the tribe icon of the cards, for every other place that names a tribe. h units high, cut to its ink;
+# tight = as wide as the ink (rows that start at the text edge), else a square slot
+static var _glyph := {}
+static func tribe_icon(tribe: String, h: float, tight: bool = false) -> TextureRect:
+	var k: String = TRIBE_FILE.get(tribe, "steel")
+	if not _glyph.has(k):
+		var src := tex("res://data/ui_shop/glyphol_%s.png" % k)
+		var im := src.get_image() if src != null else null
+		if im != null and im.is_compressed():
+			im.decompress()
+		var at := AtlasTexture.new()
+		at.atlas = src
+		if im != null and im.get_used_rect().has_area():
+			at.region = Rect2(im.get_used_rect())
+		_glyph[k] = at
+	var t: AtlasTexture = _glyph[k]
+	var g := TextureRect.new()
+	g.name = "TribeIcon"
+	g.texture = t
+	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.custom_minimum_size = Vector2(roundf(h * t.region.size.x / t.region.size.y) if tight and t.region.has_area() else h, h)
+	return g
+
 static func mirror_of(id: String) -> bool:
 	if not _mirror_read:
 		_mirror_read = true

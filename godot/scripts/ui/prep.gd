@@ -475,7 +475,9 @@ func _fill_odds(lv: float) -> void: # set 323 (sample r36h E1 + set 307): "Lv.n 
 		(it.get_node("Gem") as TextureRect).texture = load("res://data/ui_shop/gem_%s.png" % tok)
 		var l := it.get_node("Pct") as Label
 		l.text = _n(odds[r]) + "%"
-		l.theme_type_variation = StringName(ODDS_VAR.get(tok, "OddsMute"))
+		var none := float(odds[r]) <= 0.0 # set 402 spot 3 A1: 0 % is quiet (darker number + gem), back to full colour above 0
+		l.theme_type_variation = StringName(ODDS_VAR.get(tok, "OddsMute") + ("0" if none else ""))
+		(it.get_node("Gem") as TextureRect).self_modulate = Color(0.5, 0.5, 0.5) if none else Color.WHITE
 		l.custom_minimum_size.x = _txt_w(l, "100%") # set 325 step 8 (owner B1): every slot as wide as "100%"
 	odds_lv.custom_minimum_size.x = _txt_w(odds_lv, "Lv.88")
 	_fit_odds_tag()

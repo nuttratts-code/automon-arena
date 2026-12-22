@@ -55,6 +55,14 @@ static func c(name: String) -> Color:
 		v = colours()[mode].get(name)
 	return Color.html(v) if v is String and Color.html_is_valid(v) else Color.MAGENTA
 
+# set 339zo (owner A1): popups stand on dark plates in both themes → their content is built in the dark-theme colours
+static func as_dark(fn: Callable) -> Variant:
+	var was := dark
+	dark = true
+	var r: Variant = fn.call()
+	dark = was
+	return r
+
 static func font(key: String) -> Font:
 	if not _fonts.has(key):
 		var f := FontFile.new()

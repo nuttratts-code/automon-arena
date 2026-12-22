@@ -1534,3 +1534,100 @@ func test_pic_box_place() -> String:
 	var SC: GDScript = load("res://scripts/ui/shop_card.gd")
 	var v: Vector3 = SC.card_of("NO-SUCH")
 	return "ok" if v == Vector3(0, 0, 1) else "absent id must give the auto fit, got %s" % v
+
+# set 339zo (plan-set339 8x-b…8x-e): painted shop plates set · popups + rune offer: plate behind the content, over the 3D cards,
+# gold buttons, dark-theme text also in the light theme, and the app's own theme untouched afterwards
+func test_popup_skin_339zo() -> String:
+	var app: Control = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("no_hub_names", true)
+	app.set_meta("force_light", true)
+	(_opts["root"] as Window).add_child(app)
+	app.build()
+	var SK := load("res://scripts/ui/pop_skin.gd")
+	var bad := ""
+	for pr in [["ShopPlate", "s339zm_panel"], ["OddsTag", "s339zm_odds"], ["Strip", "s339zm_strip"]]:
+		var n: Node = app.prep.find_child(pr[0], true, false)
+		if n == null or n.get("texture") == null or not str(n.get("texture").resource_path).ends_with(pr[1] + ".png"):
+			bad = "%s must use the baked plate %s" % pr
+	app.start_new_run(777)
+	app.P["rn"]["offer"] = {"kind": "win", "ids": ["T8", "T1", "T3"], "rr": 0.0}
+	app.render()
+	app.popups.open("shop")
+	app.popups.open("log") # has an accent button (dark text on its old bright fill)
+	for w in [app.pop, app.offer]:
+		if bad != "":
+			break
+		var pn: PanelContainer = w._panel
+		var f := pn.get_node_or_null("PopFrame")
+		if f == null or not f.show_behind_parent or not (pn.get_child(0) is ScrollContainer):
+			bad = "%s: plate must be drawn behind and stay after the scroll box" % w.name
+		elif w.z_index <= 100:
+			bad = "%s: must be over the 3D cards" % w.name
+		else:
+			for b in w.find_children("*", "Button", true, false):
+				if not (b as Button).flat and not b.has_node("BtnFrame"):
+					bad = "%s: button %s has no gold plate" % [w.name, b.name]
+				elif not (b as Button).flat and (b as Button).get_theme_color("font_color").get_luminance() < 0.3:
+					bad = "%s: dark text on the dark button %s" % [w.name, b.name]
+			for l in w.find_children("*", "Label", true, false):
+				if (l as Label).get_theme_color("font_color").get_luminance() < 0.3:
+					bad = "%s: dark text on the dark plate: %s" % [w.name, (l as Label).text]
+	if bad == "" and TH.dark:
+		bad = "the light theme must stay on after a popup was built"
+	var x: Button = app.pop.find_child("PopClose", true, false)
+	x.size = x.get_combined_minimum_size()
+	if bad == "" and x.size.x < SK.NARROW and x.get_node("BtnFrame").texture != SK.BTN_S:
+		bad = "narrow button (%s) = the narrow plate, else its gold line breaks in the middle" % x.size.x
+	app.popups.open("shop")
+	if bad == "" and app.pop._frame.texture != SK.POP_560:
+		bad = "normal popup = the 560 plate"
+	app.queue_free()
+	return "ok" if bad == "" else bad
+
+# set 339zo C1 + set 402 spots 3–5: 0 % odds are quiet · rarity word in its colour · symbols popup shows the cards' own icons and frames
+func test_set402_picks() -> String:
+	var app := _app()
+	app.start_new_run(777)
+	app.P["rn"]["offer"] = null
+	app.P["rn"]["bag"] = {"T1": 1.0, "T3": 1.0, "X2": 1.0}
+	app.render()
+	var bad := ""
+	for lv in [1.0, 15.0]:
+		app.prep._fill_odds(lv)
+		var odds: Dictionary = SH.odds_at(lv)
+		var i := 0
+		for r in odds:
+			var it: Control = app.prep.odds_row.get_children().filter(func(c: Node) -> bool: return String(c.name).begins_with("Odds_"))[i]
+			var quiet := String((it.get_node("Pct") as Label).theme_type_variation).ends_with("0")
+			if quiet != (float(odds[r]) <= 0.0) or quiet != ((it.get_node("Gem") as TextureRect).self_modulate.r < 0.9):
+				bad = "Lv %s %s: only 0 %% is quiet" % [lv, r]
+			i += 1
+	app.popups.open("runes")
+	var want := {"T1": "mute", "T3": "r-rare", "X2": "r-legend"}
+	var rows := _find_all(app.pop, "RuneName", [])
+	rows.append_array(app.pop.find_children("*", "HBoxContainer", true, false).filter(func(n: Node) -> bool: return not rows.has(n) and n.get_child_count() == 2 and n.get_parent() is VBoxContainer and n.get_child(0) is Label and n.get_child(1) is Label))
+	if bad == "" and rows.size() != 3:
+		bad = "3 rune rows, got %d" % rows.size()
+	if bad == "":
+		var got := rows.map(func(n: Node) -> String: return (n.get_child(1) as Label).get_theme_color("font_color").to_html(false))
+		for k in want:
+			if not got.has(TH.as_dark(func() -> Color: return TH.c(want[k])).to_html(false)):
+				bad = "rarity word of %s must be %s" % [k, want[k]]
+	app.popups.open("legend")
+	var tr := _find_all(app.pop, "LegendTribes", [])
+	var ra := _find_all(app.pop, "LegendRarity", [])
+	if bad == "" and (tr.size() != 1 or tr[0].find_children("TribeIcon*", "TextureRect", true, false).size() != TH.TRIBE_SHAPE.size()):
+		bad = "symbols popup: the cards' tribe icons"
+	if bad == "" and (ra.size() != 1 or ra[0].get_child_count() != 5):
+		bad = "symbols popup: one card per rarity"
+	if bad == "":
+		var files := {}
+		for v in ra[0].get_children():
+			files[str((v.get_child(0).get_node("Card/Frame") as TextureRect).texture.resource_path)] = true
+			if (v.get_child(0).get_node("Card/Price") as CanvasItem).visible:
+				bad = "symbols popup: no price on the cards"
+		if files.size() != 5:
+			bad = "symbols popup: 5 different frames"
+	app.queue_free()
+	return "ok" if bad == "" else bad

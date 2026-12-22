@@ -52,12 +52,10 @@ static func make(c: Dictionary, level: int, px: float, badge: bool = true) -> Co
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(tr)
 		if badge:
-			var b := SHAPE.make(sp[0], sp[1], maxf(10.0, px * 0.3))
-			b.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-			b.offset_left = -b.custom_minimum_size.x
-			b.offset_top = -b.custom_minimum_size.y
-			b.offset_right = 0
-			b.offset_bottom = 0
+			var h := maxf(14.0, px * 0.375) # set 339zo C1: card icon, top left as on the shop card (bottom right lies under the stars)
+			var b := SC.tribe_icon(str(c.get("tribe")), h)
+			b.position = Vector2(1, 1)
+			b.size = Vector2(h, h)
 			box.add_child(b)
 	else:
 		var s := SHAPE.make(sp[0], sp[1], px)

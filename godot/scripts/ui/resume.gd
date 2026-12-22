@@ -9,7 +9,7 @@ signal copy_code
 signal rename
 
 const TH := preload("res://scripts/ui/theme.gd")
-const SHAPE := preload("res://scripts/ui/shape.gd")
+const SC := preload("res://scripts/ui/shop_card.gd")
 
 var info: Label
 var player: Label
@@ -33,7 +33,7 @@ func _init() -> void:
 	shapes.alignment = BoxContainer.ALIGNMENT_CENTER
 	shapes.add_theme_constant_override("separation", 14)
 	for t in ["เหล็กกล้า", "เพลิงเผา", "สายฟ้า", "วายุ", "ภูติ", "อสูร"]:
-		shapes.add_child(SHAPE.make(TH.TRIBE_SHAPE[t][0], TH.TRIBE_SHAPE[t][1], 28))
+		shapes.add_child(SC.tribe_icon(t, 28))
 	hero.add_child(shapes)
 	var ttl := TH.label(TH.ui_text("title"), TH.SIZE["title"], "ink", "display_b")
 	ttl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

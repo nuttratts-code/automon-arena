@@ -56,6 +56,14 @@ enum Mode { NINE, THREE, WHOLE } # NINE = 9-slice · THREE = ends + stretched mi
 	set(v):
 		hover_gain = v
 		queue_redraw()
+@export var pressed_gain := 1.0: ## < 1 darkens while the parent button is held down (popup buttons 0.9)
+	set(v):
+		pressed_gain = v
+		queue_redraw()
+@export var toggle_off := 1.0: ## < 1 darkens a toggle button that is not picked (popup tabs 0.55)
+	set(v):
+		toggle_off = v
+		queue_redraw()
 @export var disabled_tint := Color(0.62, 0.62, 0.62):
 	set(v):
 		disabled_tint = v
@@ -91,6 +99,7 @@ func _enter_tree() -> void:
 		_btn.mouse_exited.connect(queue_redraw)
 		_btn.button_down.connect(queue_redraw)
 		_btn.button_up.connect(queue_redraw)
+		_btn.draw.connect(queue_redraw) # the button redraws when `disabled` / the picked tab changes → the frame follows (sample s339r A1)
 
 func _exit_tree() -> void:
 	_unhook()
@@ -101,6 +110,8 @@ func _unhook() -> void:
 		_btn.mouse_exited.disconnect(queue_redraw)
 		_btn.button_down.disconnect(queue_redraw)
 		_btn.button_up.disconnect(queue_redraw)
+		if _btn.draw.is_connected(queue_redraw):
+			_btn.draw.disconnect(queue_redraw)
 	_btn = null
 
 func frame_rect() -> Rect2: ## the drawn rect in local units (size + grow) — tests and the measure tools read it
@@ -111,8 +122,16 @@ func colour_now() -> Color:
 	if _btn != null and not Engine.is_editor_hint():
 		if _btn.disabled:
 			c *= disabled_tint
-		elif _btn.is_hovered() and hover_gain != 1.0:
-			c = Color(c.r * hover_gain, c.g * hover_gain, c.b * hover_gain, c.a)
+		else:
+			var g := 1.0
+			if _btn.toggle_mode and not _btn.button_pressed:
+				g *= toggle_off
+			if _btn.is_pressed() and not _btn.toggle_mode:
+				g *= pressed_gain
+			elif _btn.is_hovered():
+				g *= hover_gain
+			if g != 1.0:
+				c = Color(c.r * g, c.g * g, c.b * g, c.a)
 	return c
 
 func _draw() -> void:
