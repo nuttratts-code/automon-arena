@@ -30,7 +30,15 @@ Sheets: s339zt-1-left-thai.png (what was left) · s339zt-2-english.png · s339zt
 - **Border answer (measured on the 1920 shot):** shop panel line ~2.3 px · Reroll / Lock ~3.2 px on top, ~3.8 px at the bottom, two tones (old m338 picture) · Fight ~7 px. Not equal.
 - **Sample N1** (s339zt_line.py, runtime swap on the test copy, s342h/g not touched): Reroll + Lock get the panel's line (2.2 px, L1 colours = the recipe the owner took for the popup buttons in 339zk), same size, cuts and fill. Fight stays thick (the main button).
 
-## Next
-1. Owner's pick on N1 (button line) → bake into data/ui_shop, swap ext_resource 25_rrb + 27_lkb in prep_layout.tscn (the tab must be closed) or replace m338_reroll_border.png + m338_lock_border.png (check who else uses them first).
-2. Owner's OK on the shop page.
-3. Next page, Claude's advice: the rune offer (after a won fight). Look already picked (339zo B1) and built in r38port → bring it into s342h/g, then its English words. After it: the windows (pop.gd, same frame). Battle screen waits for set 350.
+## Round 3 — owner's question (chat at 289k → measured only, nothing changed)
+"ดูเส้นแสงของทั้ง 2 ปุ่มหน่อย มันดูไม่ขนานกันอะ มันตรงกันมั้ย". Sheet: s339zt-7-sheen.png.
+- **Not parallel, not in line.** Measured on m338_reroll_fill.png / m338_lock_fill.png (4.5 texture px per UI, drawn 1:1): Reroll 57.5° from horizontal (dx/dy 0.637), Lock 50.0° (0.838). Both streaks start at x ~603 and end at x ~506 in the texture whatever the height, so the lower button gets the flatter one. The Reroll line carried on reaches the Lock's top at x 486, the Lock's own starts at 602 = 57 px too far right at 1920.
+- N1 (button line) was not answered.
+
+## Verdict: COMPLETE WITH NOTES
+Claude's own calls, tell / ask the owner: the exact English sentences of the shop window help + the gold tooltip · Lock tooltip says "ปลดล็อก" when locked · "Close" in English only in the shop window.
+
+## Next (339zu) — shop page, two buttons
+1. Sample first (runtime swap on s339zp/g as s339zt_line.py / probe "now" + "new"): **S1** (advice) Lock's streak at Reroll's angle and on the same straight line through both buttons · **S2** same angle, each starts at its own x · S3 keep; together with **N1** (panel's line on both buttons). Redraw the streak in the two fill pictures: find the baker first (scripts/ui/plate_bake.gd names m338_*; else ../s338*), keep colours + grain. Show both together, then build after the owner's yes.
+2. Building: pictures only (same names, *.bak) → the scene file stays untouched; ask whether the prep_layout tab is closed anyway.
+3. Owner's OK on the shop page → next page, Claude's advice: the rune offer (look picked in 339zo B1, built in r38port → bring into s342h/g + English words). After it: the windows (pop.gd). Battle screen waits for set 350.
