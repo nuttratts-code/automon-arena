@@ -1,0 +1,48 @@
+# set 339zzb: proof — a 3-star unit on the field, on the bench and in the hand. Reads only, own user:// files.
+extends SceneTree
+
+var app: Node
+var out := ""
+
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+
+func _shot(n: String) -> void:
+	for i in 4:
+		await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+
+func _initialize() -> void:
+	out = OS.get_cmdline_user_args()[0]
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10:
+		await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zzb-%s.json" % k)
+	app.start_new_run(4242)
+	await _wait(1.5)
+	var P: Dictionary = app.P
+	P["board"][0][0] = {"uid": 901.0, "id": "WN-2", "level": 3.0, "paid": 27.0, "perm": {}}
+	P["board"][1][1] = {"uid": 902.0, "id": "PL-5", "level": 3.0, "paid": 27.0, "perm": {}}
+	app.prep.render()
+	await _wait(1.0)
+	await _shot("p1_field")
+	var r: Variant = app.do_move({"at": "board", "row": 0.0, "lane": 0.0}, {"at": "bench", "i": 0.0})
+	print("INFO move board→bench = ", r, " · bench0 = ", P["bench"][0], " · app.P bench0 = ", app.P["bench"][0])
+	await _wait(1.5)
+	await _shot("p2_bench")
+	var key: String = app.prep._key({"at": "board", "row": 1.0, "lane": 1.0})
+	var cell: Control = app.prep.cells.get(key)
+	var pv: Control = app.prep.drag_preview({"at": "board", "row": 1.0, "lane": 1.0}, cell, Vector2(20, 20))
+	app.prep.add_child(pv)
+	pv.set("force_want", 1.0)
+	pv.global_position = cell.get_global_rect().get_center() + Vector2(-150, -40)
+	await _wait(0.8)
+	await _shot("p3_drag")
+	quit()
