@@ -28,13 +28,18 @@ static var lang := "" # s342z: "" / th = Thai · en = English (ui_en.json over u
 static var _labels := {}
 static var _tex := {}
 
-static func _json(path: String) -> Variant:
+# 339zzg (owner C1): the player reads "food", never "rune". Game texts (labels.json, scripts/runrunes.gd, scripts/shop.gd) keep
+# the old word until the port changes both cores at once: it is swapped where a text reaches the screen.
+static func food(t: String) -> String:
+	return t.replace("รูน", "อาหาร")
+
+static func _json(path: String, as_food: bool = false) -> Variant:
 	if not FileAccess.file_exists(path):
 		return null
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null or f.get_length() > 4000000:
 		return null
-	return JSON.parse_string(f.get_as_text())
+	return JSON.parse_string(food(f.get_as_text()) if as_food else f.get_as_text())
 
 static func colours() -> Dictionary:
 	if _col.is_empty():
@@ -108,7 +113,7 @@ static func has_ui(key: String) -> bool:
 
 static func labels() -> Dictionary:
 	if _labels.is_empty():
-		var d: Variant = _json("res://data/labels.json")
+		var d: Variant = _json("res://data/labels.json", true)
 		_labels = d if d is Dictionary else {"tables": {}, "runeDesc": {}}
 	return _labels
 

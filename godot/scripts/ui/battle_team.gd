@@ -911,6 +911,8 @@ const L4_EFW := {"hitAmp": "ตี", "burnAmp": "ไฟ", "shockAmp": "ฟ้า
 	"cdAmp": "ลดคูล", "healToAtk": "ฮีล→ตี", "dmgTaken": "โดนตี", "burnTaken": "โดนไฟ", "shockTaken": "โดนฟ้า",
 	"armorCut": "รับเกราะ", "cdSlow": "คูลช้า", "stun": "มึนงง"}   # s297: short console words (blue = buff, red = debuff)
 const L4_VAL := {"atk": "ตี", "multi": "ครั้ง", "burn": "ไฟ", "shock": "ฟ้า", "armhit": "เกราะ", "heal": "ฮีล"}
+static var _vtex := {} # kept: a texture only a local variable holds is freed before the frame is drawn
+const V_ICON := {"armhit": "armor"} # value key -> icon name of the shop panel
 const L4_NUM := {"armor": "เกราะ", "burn": "ติดไฟ", "shock": "ติดฟ้า"}
 var PN299 := true   # s299 r35x: detail panel clean-up
 const PN299_W := {"atk": "พลังโจมตี", "multi": "มัลติฮิต", "burn": "ไฟ/ฮิต", "shock": "ช็อต/ฮิต", "armhit": "เกราะ/ฮิต", "heal": "ฟื้น/ฮิต"}   # game's own words (shop/stat line)
@@ -1444,10 +1446,10 @@ func _console299(R: Rect2, v: Dictionary) -> void:
 	var sd: Variant = v.get("stat")
 	var cdv := float(sd.get("cd", 0.0)) / 1000.0 if sd is Dictionary else 0.0
 	var rem := _cd_rem(v)
-	var cw := _w5num(ci, Vector2(L, y + 47.0), "ตีทุก", 8, dim, false)
-	_w5num(ci, Vector2(L + cw + 3.0, y + 47.0), "%.1f วิ" % cdv, 9, INK)
+	var cw := _w5num(ci, Vector2(L, y + 47.0), TH.ui_text("g_b_every"), 8, dim, false)
+	_w5num(ci, Vector2(L + cw + 3.0, y + 47.0), TH.ui_text("t_sec", {"t": "%.1f" % cdv}), 9, INK)
 	if rem >= 0.0 and not dead:
-		var rt := "อีก %.1f" % rem
+		var rt := TH.ui_text("g_b_left", {"t": "%.1f" % rem})
 		var rw := TH.font("body").get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 		_w5num(ci, Vector2(L + WA - rw, y + 47.0), rt, 8, dim, false)
 	var cf := _cd_frac(v)
@@ -1461,7 +1463,12 @@ func _console299(R: Rect2, v: Dictionary) -> void:
 		var gy := y + 18.0 + float(i / 3) * 20.0
 		var q: Array = sl[i]
 		var kd := String(q[0])
-		var ww := _w5num(ci, Vector2(gx, gy), String(L4_VAL.get(kd, kd)), 8, dim, false)
+		if not _vtex.has(kd):
+			_vtex[kd] = load("res://data/ui_icons/px12s_%s.png" % String(V_ICON.get(kd, kd)))
+		var it: Texture2D = _vtex[kd] # 339zzg (audit #13): same icons as the shop panel
+		var vk := maxf(ci.get_viewport().get_final_transform().get_scale().x, 0.01)
+		var ww := maxf(1.0, roundf(11.8 * vk / 13.0)) * 13.0 / vk # whole screen pixels per icon pixel
+		ci.draw_texture_rect(it, Rect2((Vector2(gx, gy - 3.5 - ww / 2.0) * vk).round() / vk, Vector2(ww, ww)), false, Color(1, 1, 1, 1.0 if bool(q[2]) else 0.35))
 		if bool(q[2]): _w5num(ci, Vector2(gx + ww + 3.0, gy), String(q[1]), 10, Color(TAG_COL3.get(kd, INK), 1.0))
 		else: _w5num(ci, Vector2(gx + ww + 3.0, gy), "–", 9, Color(MUTE, 0.28), false)
 	# col C: status words that flow and wrap
@@ -1471,7 +1478,7 @@ func _console299(R: Rect2, v: Dictionary) -> void:
 	for q in _row1(v): items.append([String(L4_NUM.get(q[0], q[0])) + " " + String(q[1]), Color(TAG_COL3.get(_l4_col(String(q[0])), INK), 1.0), 0])
 	for e in _effects(v): items.append([_short4(e), W5_BUFF if bool(e[2]) else W5_DEBUFF, 1 if bool(e[2]) else -1])
 	if items.is_empty():
-		_w5num(ci, Vector2(L3, y + 18.0), "ไม่มีสถานะ", 8, Color(MUTE, 0.4), false)
+		_w5num(ci, Vector2(L3, y + 18.0), TH.ui_text("g_b_none"), 8, Color(MUTE, 0.4), false)
 		return
 	var fb: Font = TH.font("body")
 	var x := L3

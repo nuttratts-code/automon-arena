@@ -31,14 +31,17 @@ var _to := Vector2.ZERO
 var _col := Color.WHITE
 var _pic: TextureRect
 var _orbs: Array = [] # [head, trail 1, trail 2]
+var _left := Callable() # 339zzl (owner D1): called once when this copy is an orb and leaves its place
 var _done: Array = [] # Callables run when this copy arrives (the last copy carries the merge light)
 
 # one copy: from = its picture rect now (canvas px), to = centre of the unit that stays
-static func play(layer: Node, id: String, from: Rect2, to: Vector2, col: Color, wait := 0.0, done: Array = [], tex: Texture2D = null, flip := false) -> void:
+static func play(layer: Node, id: String, from: Rect2, to: Vector2, col: Color, wait := 0.0, done: Array = [], tex: Texture2D = null, flip := false, left := Callable()) -> Control:
 	if layer == null or from.size.x <= 0.0:
+		if left.is_valid():
+			left.call()
 		for f in done:
 			(f as Callable).call()
-		return
+		return null
 	var f: Control = load("res://scripts/ui/merge_fly_fx.gd").new()
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	f._from = from
@@ -46,8 +49,10 @@ static func play(layer: Node, id: String, from: Rect2, to: Vector2, col: Color, 
 	f._col = col
 	f._wait = wait
 	f._done = done
+	f._left = left
 	layer.add_child(f)
 	f._build(id, tex, flip)
+	return f
 
 func _build(id: String, tex: Texture2D, flip: bool) -> void:
 	_pic = TextureRect.new()
@@ -101,6 +106,9 @@ func _place() -> void:
 func _process(dt: float) -> void:
 	_t += minf(dt, 1.0 / 30.0) # a long frame (the merge re-render) slows the fly instead of skipping it
 	_place()
+	if _t >= _wait + FLY_S * 0.35 and _left.is_valid():
+		_left.call()
+		_left = Callable()
 	if _t >= _wait + FLY_S:
 		for f in _done:
 			if (f as Callable).is_valid():

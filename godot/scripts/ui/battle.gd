@@ -104,7 +104,7 @@ func setup(a: Control) -> void:
 	cpl.name = "Plate"
 	cpl.custom_minimum_size = Vector2(80, 29)
 	cpl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	PB.skin(cpl, PB.lock_parts())
+	PB.skin(cpl, PB.still_parts()) # 339zzg: nothing to press = silver
 	cp.add_child(cpl)
 	clock = Label.new()
 	clock.text = TH.ui_text("t_sec", {"t": "0.0"})
@@ -226,13 +226,11 @@ func _rune_btn_text(b: Button, t: String) -> void:
 func _build_top(hud: HBoxContainer, cp: PanelContainer) -> void:
 	var sb := Button.new()
 	sb.name = "SpeedCycle"
-	sb.tooltip_text = TH.ui_text("g_speed_tip")
 	sb.pressed.connect(_cycle_speed)
 	speed_btns[0] = sb
 	btn_stop = Button.new()
 	btn_stop.name = "Stop"
 	btn_stop.toggle_mode = true
-	btn_stop.tooltip_text = TH.ui_text("b_stop")
 	btn_stop.pressed.connect(_on_stop)
 	var none := StyleBoxEmpty.new()
 	for pair in [[btn_stop, "pause"], [sb, "ff"]]:
@@ -265,7 +263,7 @@ var _icons := {}
 # s347 r8k part 6 (r8b mock): result chips = lock-row plates (58 px @1600 = 31 UI) · shop icon 30 px = 16 UI at 18 px in ·
 # words Mitr 26 px = 14 UI (gold words for the win bonus)
 func _chip(icon: String, gold: bool, nm: String) -> Array:
-	var p := PB.panel(PB.lock_parts(), Vector4(9.6, 0, 10.7, 0))
+	var p := PB.panel(PB.still_parts(), Vector4(9.6, 0, 10.7, 0)) # 339zzg: result chips, nothing to press
 	p.name = nm
 	p.custom_minimum_size.y = 31
 	var h := HBoxContainer.new()
@@ -374,8 +372,8 @@ func _build_result() -> Control:
 	btn_details = _plate_btn("ToMx", TH.ui_text("r_details"), func() -> void: details_pressed.emit())
 	btn_details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	acts.add_child(btn_details)
-	# the next step on the Fight plate (282 × 92 px @1600 = 150 × 49 UI; fight_btn corner 70 px → 26 px @1600 = 13.9 UI)
-	btn_next = PB.button(["fight_btn"], "", 15, TH.font("display_b"), R8_INK, 70, 13.9 / 70.0)
+	# the next step on the Fight plate (282 × 92 px @1600 = 150 × 49 UI; fight_btn 70 px → 26 px @1600 = 13.9 UI)
+	btn_next = PB.button(["fight_btn"], "", 15, TH.font("display_b"), R8_INK, PB.FIGHT_M, PB.FIGHT_CS)
 	btn_next.name = "Next"
 	btn_next.custom_minimum_size = Vector2(150, 49)
 	btn_next.pressed.connect(func() -> void: next_pressed.emit())
@@ -588,7 +586,6 @@ func _place_runes(runes: Array) -> void:
 			var names: Array = d["slot"][key]
 			var mk := TH.label("◆" + (str(names.size()) if names.size() > 1 else ""), 12, "r-epic", "body_b")
 			mk.name = "RuneMark"
-			mk.tooltip_text = " · ".join(PackedStringArray(names))
 			mk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			mk.set_anchors_preset(Control.PRESET_TOP_LEFT)
 			cell.add_child(mk)

@@ -3,18 +3,22 @@
 extends Control
 
 const TH := preload("res://scripts/ui/theme.gd")
+const SKIN := preload("res://scripts/ui/pop_skin.gd")
 
 signal closed
 
 var _panel: PanelContainer
 var _scroll: ScrollContainer
 var _body: VBoxContainer
+var _frame: Control # set 339zo: painted plate (pop_skin.gd)
 var wide := false # 7d: the match details popup (web dialog.wide)
 
 func _init() -> void:
 	name = "Pop"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	z_index = SKIN.Z # over the 3D shop / bench cards (z 1-2)
+	theme = TH.as_dark(TH.build) # dark plate in both themes (owner A1)
 	var dim := ColorRect.new()
 	dim.color = Color(20 / 255.0, 16 / 255.0, 12 / 255.0, 0.45)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -27,14 +31,12 @@ func _init() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_panel = PanelContainer.new()
-	var st := TH.box(TH.c("panel"), TH.c("line"), 14, 1, 14, 12)
-	st.shadow_color = Color(0, 0, 0, 0.35)
-	st.shadow_size = 16
-	_panel.add_theme_stylebox_override("panel", st)
 	center.add_child(_panel)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_panel.add_child(_scroll)
+	SKIN.scrollbar(_scroll)
+	_frame = SKIN.frame(_panel, 14.0, 12.0)
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 8)
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -55,6 +57,7 @@ func _fit() -> void:
 	var w := minf(780.0 if wide else 560.0, size.x - 24.0)
 	_body.custom_minimum_size.x = w - 28.0 # width first: the height depends on it
 	var h := minf(_body.get_combined_minimum_size().y + 24.0, size.y - 24.0)
+	_frame.texture = SKIN.POP_780 if wide else SKIN.POP_560
 	_panel.custom_minimum_size = Vector2(w, h)
 	_scroll.custom_minimum_size = Vector2(w - 28.0, h - 24.0)
 
@@ -78,11 +81,13 @@ func show_nodes(nodes: Array, extra_acts: Array = [], is_wide: bool = false) -> 
 	x.pressed.connect(close)
 	acts.add_child(x)
 	_body.add_child(acts)
+	SKIN.buttons(_body)
 	visible = true
 	_fit()
 	_fit.call_deferred()
 
-static func head(title: String, sub: String = "", icon: Control = null) -> Control:
+# tag = a control right after the title (the food page: the rarity word in its colour)
+static func head(title: String, sub: String = "", icon: Control = null, tag: Control = null) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	if icon != null:
@@ -91,7 +96,16 @@ static func head(title: String, sub: String = "", icon: Control = null) -> Contr
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 2)
-	v.add_child(TH.label(title, 18, "ink", "display_b"))
+	var tl := TH.label(title, 18, "ink", "display_b")
+	if tag == null:
+		v.add_child(tl)
+	else:
+		var th := HBoxContainer.new()
+		th.add_theme_constant_override("separation", 8)
+		th.add_child(tl)
+		tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		th.add_child(tag)
+		v.add_child(th)
 	if sub != "":
 		var s := TH.label(sub, 13, "mute")
 		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

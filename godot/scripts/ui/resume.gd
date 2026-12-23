@@ -9,16 +9,33 @@ signal copy_code
 signal rename
 
 const TH := preload("res://scripts/ui/theme.gd")
-const SHAPE := preload("res://scripts/ui/shape.gd")
+const SKIN := preload("res://scripts/ui/pop_skin.gd")
 
 var info: Label
 var player: Label
 var msg: Label
 
 func _init() -> void:
+	TH.as_dark(_build) # 339zzg: dark plate in both themes
+
+func _build() -> void:
 	name = "Resume"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	theme = TH.build()
+	z_index = SKIN.Z # over the 3D shop / bench cards (rename from the pause menu)
+	var back := Control.new() # not a direct child: a scroll box lays out its own children
+	back.name = "Back"
+	back.top_level = true
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE # 339zzh: a top_level node gets the mouse before its parent's children = it covered every button; the page itself stops the mouse
+	back.show_behind_parent = true
+	SKIN.fade(back).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(back, false, Node.INTERNAL_MODE_FRONT)
+	var fit := func() -> void:
+		back.global_position = global_position
+		back.size = size
+	resized.connect(fit)
+	visibility_changed.connect(func() -> void: back.visible = visible)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -27,22 +44,9 @@ func _init() -> void:
 	col.add_theme_constant_override("separation", 16)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(col)
-	var hero := VBoxContainer.new()
-	hero.add_theme_constant_override("separation", 4)
-	var shapes := HBoxContainer.new()
-	shapes.alignment = BoxContainer.ALIGNMENT_CENTER
-	shapes.add_theme_constant_override("separation", 14)
-	for t in ["เหล็กกล้า", "เพลิงเผา", "สายฟ้า", "วายุ", "ภูติ", "อสูร"]:
-		shapes.add_child(SHAPE.make(TH.TRIBE_SHAPE[t][0], TH.TRIBE_SHAPE[t][1], 28))
-	hero.add_child(shapes)
-	var ttl := TH.label(TH.ui_text("title"), TH.SIZE["title"], "ink", "display_b")
-	ttl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hero.add_child(ttl)
-	var tag := TH.label(TH.ui_text("tagline"), TH.SIZE["tagline"], "mute")
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hero.add_child(tag)
-	col.add_child(hero)
-	var card := PanelContainer.new()
+	col.add_child(SKIN.hero())
+	var card := SKIN.PB.panel(SKIN.PB.info_parts(), Vector4(24, 20, 24, 20), 46)
+	card.name = "Card"
 	card.custom_minimum_size.x = 440
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
@@ -51,13 +55,13 @@ func _init() -> void:
 	var b := Button.new()
 	b.name = "ResumeGo"
 	b.text = TH.ui_text("rs_go")
-	TH.primary(b, true)
+	SKIN.main_btn(b)
 	b.pressed.connect(func() -> void: go.emit())
-	v.add_child(b)
-	info = _hint("")
+	info = _hint("", "ink")
+	info.add_theme_font_size_override("font_size", 15)
 	info.name = "ResumeInfo"
 	v.add_child(info)
-	v.add_child(_hint(TH.ui_text("rs_note")))
+	v.add_child(b)
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 8)
 	row.add_theme_constant_override("v_separation", 6)
@@ -77,6 +81,7 @@ func _init() -> void:
 	prow.add_child(_btn(TH.ui_text("rename"), "ResumeRename", func() -> void: rename.emit()))
 	v.add_child(prow)
 	col.add_child(card)
+	SKIN.buttons(card)
 
 func _hint(t: String, colr: String = "mute") -> Label:
 	var l := TH.label(t, TH.SIZE["hint"], colr)
@@ -103,5 +108,5 @@ func set_player(nm: String) -> void:
 
 func say(t: String, err: bool) -> void:
 	msg.text = t
-	msg.add_theme_color_override("font_color", TH.c("bad" if err else "ok"))
+	msg.add_theme_color_override("font_color", TH.as_dark(func() -> Color: return TH.c("bad" if err else "ok")))
 	msg.visible = t != ""

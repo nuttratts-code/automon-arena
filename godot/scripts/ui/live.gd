@@ -73,7 +73,6 @@ func fill(view: Control, id: Variant, rune_names: Array) -> void:
 	x.name = "LiveClose"
 	x.text = "✕"
 	x.custom_minimum_size = Vector2(36, 32)
-	x.tooltip_text = TH.ui_text("li_close")
 	x.pressed.connect(func() -> void: close_pressed.emit())
 	var v: Variant = view.units.get(int(id)) if id != null else null
 	if v != null and not (v.has("card") and is_instance_valid(v["card"]) and not v["card"].is_queued_for_deletion()):

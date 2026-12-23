@@ -6,6 +6,7 @@
 extends Control
 
 const TH := preload("res://scripts/ui/theme.gd")
+const SKIN := preload("res://scripts/ui/pop_skin.gd")
 const DATA := "res://data/credits.json"
 const MAX_BYTES := 200000
 
@@ -17,12 +18,17 @@ var _panel: PanelContainer
 var _body: VBoxContainer
 
 func _init() -> void:
+	TH.as_dark(_build) # 339zzg: dark plate in both themes
+
+func _build() -> void:
 	name = "Credits"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	z_index = SKIN.Z # 339zzg: the shop / bench cards (z 1-2) lay over the page
+	theme = TH.build()
 	data = load_data()
 	var bg := ColorRect.new()
-	bg.color = TH.c("bg")
+	bg.color = Color(0.02, 0.05, 0.08, 0.82)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var center := CenterContainer.new()
@@ -30,11 +36,11 @@ func _init() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", TH.box(TH.c("panel"), TH.c("line"), 14, 1, 14, 12))
 	center.add_child(_panel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	_panel.add_child(col)
+	SKIN.frame(_panel, 16.0, 14.0)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	var ttl := TH.label(data["title"], TH.SIZE["big"], "ink", "display_b")
@@ -51,6 +57,7 @@ func _init() -> void:
 	scroll.name = "CreditsScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	SKIN.scrollbar(scroll)
 	col.add_child(scroll)
 	_body = VBoxContainer.new()
 	_body.name = "CreditsBody"
@@ -60,6 +67,7 @@ func _init() -> void:
 	_body.add_child(_owner_box())
 	for s in data["sections"]:
 		_body.add_child(_section(s))
+	SKIN.buttons(_panel)
 	resized.connect(_fit)
 
 func _ready() -> void:

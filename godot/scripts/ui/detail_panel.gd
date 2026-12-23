@@ -630,8 +630,8 @@ func _build(ctx: Dictionary, vl: int, my: int) -> void:
 		ib.size = Vector2(IW, rbh)
 		_at(self, ib, 8, rtop)
 		var yy := rtop + 2.0
-		_at(self, _lb("รูนที่ใส่อยู่", 8, DIM, true), 13, yy)
-		_at(self, _lb(str(runes.size()), 8, INK, true), 13.0 + _tw("รูนที่ใส่อยู่ ", 8), yy)
+		_at(self, _lb(TH.ui_text("g_food_worn"), 8, DIM, true), 13, yy)
+		_at(self, _lb(str(runes.size()), 8, INK, true), 13.0 + _tw(TH.ui_text("g_food_worn") + " ", 8), yy)
 		yy += lh8
 		for r in runes:
 			_diamond(15.0, yy + (lh8 - 5.0) / 2.0 - 0.5, 5.0, RUNE_COL)

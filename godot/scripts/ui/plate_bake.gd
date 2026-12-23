@@ -5,6 +5,9 @@ extends RefCounted
 # skin(c, …) draws it behind a Control's own children (its draw signal); the Control needs no stylebox.
 const UI := "res://data/ui_shop/"
 const D := 4.5 # bake density (the m338 source: 908 px = Lock 201.81 UI)
+# the Fight plate: its cut corner (outer edge 67 × 91 px, inner line to 85 × 101) must fit in the corner cell, or the stretched middle bends the lines (339zzh; was 70)
+const FIGHT_M := 104
+const FIGHT_CS := 13.9 / 70.0
 static var _cache := {}
 
 ## parts = picture names under data/ui_shop without ".png" (drawn in order) · margin = corner in the source (px) ·
@@ -41,6 +44,10 @@ static func tex(parts: Array, w: float, h: float, margin := 40, cs := 0.222222) 
 
 static func lock_parts() -> Array:
 	return ["m338_lock_fill", "m338_lock_border"]
+
+# 339zzg: the same plate with a silver line = nothing to press (frame rule 339ze)
+static func still_parts() -> Array:
+	return ["m338_lock_fill", "s339zzg_lock_silver"]
 
 static func info_parts() -> Array:
 	return ["m338_info_fill", "m338_info_border"]

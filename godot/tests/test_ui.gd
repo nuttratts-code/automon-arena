@@ -927,7 +927,7 @@ func test_card_rune_merge_drag() -> String:
 		var m0: Color = src.modulate
 		prep.drag_started(hit)
 		if src.modulate.a > 0.5:
-			bad = "the dragged cell must turn faint"
+			bad = "the dragged cell must be empty"
 		prep.drag_ended()
 		if bad == "" and src.modulate != m0:
 			bad = "a cancelled drag must restore the cell"
@@ -948,8 +948,8 @@ func test_drag_one_hover() -> String:
 	var data := {"ref": from}
 	prep.drag_started(from)
 	var spr: Variant = app.stage.unit("prep", "b_0_0")
-	if spr == null or spr["spr"].modulate == load("res://scripts/ui/stage3d.gd").LIT:
-		bad = "the picked-up unit's sprite must dim while dragging"
+	if spr == null or spr["spr"].layers != 0 or spr["shadow"].layers != 0: # 339zzl (owner B1): its tile is empty while it is held
+		bad = "the picked-up unit must leave its tile while dragging"
 	var a: Control = prep.cells["b_1_0"]
 	var b: Control = prep.cells["b_2_1"]
 	a._can_drop_data(Vector2.ZERO, data)
@@ -965,8 +965,8 @@ func test_drag_one_hover() -> String:
 		if b.drop_ok:
 			bad = "leaving the cell (pointer elsewhere) must clear its drop ok"
 	prep.drag_ended()
-	if bad == "" and spr != null and spr["spr"].modulate != load("res://scripts/ui/stage3d.gd").LIT:
-		bad = "a cancelled drag must undim the sprite"
+	if bad == "" and spr != null and (spr["spr"].layers == 0 or spr["shadow"].layers == 0):
+		bad = "a cancelled drag must bring the unit back"
 	for k in prep.cells:
 		if bad == "" and prep.cells[k].drop_ok:
 			bad = "no cell keeps drop ok after the drag (%s)" % k
@@ -1662,9 +1662,29 @@ func _bench_add_bad(app: Control) -> String:
 	if P["bench"][2]["id"] != "PL-5" or P["board"][1][0] == null or P["board"][1][0]["id"] != "PT-1" or not ring:
 		return "full bench: no swap (bench %s, ring %s)" % [_bench_add_ids(app), ring]
 	P["shop"][0] = {"id": "HL-7", "locked": false}
-	_bench_add_drag(app, {"at": "shop", "i": 0.0}, "n_1")
+	ring = _bench_add_drag(app, {"at": "shop", "i": 0.0}, "n_1")
 	if P["bench"][1]["id"] != "WN-7" or P["gold"] != 99.0:
 		return "full bench: the shop card was bought"
+	if ring:
+		return "full bench: a shop card over another card is marked as taken, but the drop is refused"
+	# 339zzk (owner C1): the floor ring of a taken tile lights for a shop card only when it merges there
+	ring = _bench_add_drag(app, {"at": "shop", "i": 0.0}, "b_1_0")
+	if ring or P["gold"] != 99.0:
+		return "shop card over another board unit: tile lit %s, gold %s (want not lit, not bought)" % [ring, P["gold"]]
+	P["shop"][0] = {"id": "PT-1", "locked": false}
+	_bench_add_set(app, ["WN-2", "WN-7", "HL-7", "SF-6", "HL-1", "WY-8"], ["PT-1", ""])
+	ring = _bench_add_drag(app, {"at": "shop", "i": 0.0}, "b_1_0")
+	if ring or P["board"][1][0]["level"] != 1.0:
+		return "shop card over the same kind, 2 copies only: tile lit %s" % ring
+	P["shop"][0] = {"id": "PT-1", "locked": false}
+	_bench_add_set(app, ["PT-1", "WN-7", "HL-7", "SF-6", "HL-1", "WY-8"], ["PT-1", ""])
+	ring = _bench_add_drag(app, {"at": "shop", "i": 0.0}, "b_1_0")
+	if not ring or P["board"][1][0]["level"] != 2.0:
+		return "shop card = the 3rd copy over a board unit: tile lit %s, level %s (want lit + level 2)" % [ring, P["board"][1][0]["level"]]
+	P["shop"][0] = {"id": "HL-7", "locked": false}
+	ring = _bench_add_drag(app, {"at": "shop", "i": 0.0}, "b_0_0")
+	if not ring or P["board"][0][0] == null or P["board"][0][0]["id"] != "HL-7":
+		return "shop card over an empty tile: tile lit %s (want lit + bought)" % ring
 	# from the bench: onto a board unit and onto another card = swap as before
 	_bench_add_set(app, five, ["PL-5", ""])
 	_bench_add_drag(app, {"at": "bench", "i": 1.0}, "b_1_0")

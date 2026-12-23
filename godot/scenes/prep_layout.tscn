@@ -275,7 +275,6 @@ offset_left = -364.29
 offset_top = 24.35
 offset_right = -162.48
 offset_bottom = 62.75
-tooltip_text = "สุ่มใหม่"
 focus_mode = 0
 
 [node name="FrameFill" type="Control" parent="Top/Reroll"]
@@ -400,7 +399,6 @@ offset_left = -364.29
 offset_top = 65.46
 offset_right = -162.48
 offset_bottom = 94.56
-tooltip_text = "ล็อก"
 focus_mode = 0
 
 [node name="FrameFill" type="Control" parent="Top/Lock"]
@@ -514,7 +512,6 @@ offset_left = -360.22
 offset_top = 94.01
 offset_right = -171.38
 offset_bottom = 126.01
-tooltip_text = "โอกาสเจอ:"
 focus_mode = 0
 flat = true
 
@@ -593,7 +590,6 @@ offset_left = 179.99
 offset_top = -2.2
 offset_right = 209.09
 offset_bottom = 26.9
-tooltip_text = "เมนู"
 focus_mode = 0
 
 [node name="FrameFill" type="Control" parent="Top/GearBtn"]
@@ -659,7 +655,6 @@ offset_left = -3.76
 offset_top = -2.20
 offset_right = 25.34
 offset_bottom = 26.90
-tooltip_text = "อาหาร"
 focus_mode = 0
 
 [node name="FrameFill" type="Control" parent="Top/SideRune"]
@@ -725,7 +720,6 @@ offset_left = -3.76
 offset_top = 36.35
 offset_right = 25.34
 offset_bottom = 65.45
-tooltip_text = "บอส"
 focus_mode = 0
 
 [node name="FrameFill" type="Control" parent="Top/SideBoss"]
@@ -791,7 +785,6 @@ offset_left = -3.76
 offset_top = 74.90
 offset_right = 25.34
 offset_bottom = 104.00
-tooltip_text = "รีเพลย์"
 focus_mode = 0
 
 [node name="FrameFill" type="Control" parent="Top/SideReplay"]
@@ -925,7 +918,6 @@ offset_left = -5.4
 offset_top = 87.7
 offset_right = 45.6
 offset_bottom = 263.7
-tooltip_text = "เผ่า"
 focus_mode = 0
 flat = true
 

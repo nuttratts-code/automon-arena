@@ -24,6 +24,7 @@ static var FX_COL := [SC.STAR_LV1, SC.STAR_SILVER, SC.STAR_GOLD] # switch light 
 const SMALL := 0.55 # scale of the form that is going away / coming in
 
 var c3: Control
+var _young := 3 # 339zzl: frames the new 3D card stays off (it draws without its creature first); its place still shows the card then
 var _cell: Control
 var _cn: Control # ShopCard node the 3D card copies (a bench cell's for a board unit)
 var _src_scale := Vector2.ONE
@@ -184,7 +185,7 @@ func _place() -> void:
 	var e := _ease(_t)
 	c3.scale = _src_scale / k # fade only: card3d re-sizes its viewports on any screen-scale change (card3d.gd ~382) → a blank picture frame each step
 	c3.position = -_grab * c3.scale
-	c3.modulate.a = 1.0 - e
+	c3.modulate.a = 1.0 - e if _young <= 0 else 0.0
 	# c3 stays visible (alpha only): a hidden 3D card stops drawing → it would come back blank for a few frames
 	if _mon != null:
 		_mon.scale = Vector2.ONE / k * lerpf(SMALL, 1.0, e)
@@ -224,6 +225,7 @@ func _ease(x: float) -> float:
 func _process(dt: float) -> void:
 	if c3 == null or dt <= 0.0:
 		return
+	_young -= 1
 	if _mon != null:
 		var w := force_want if force_want >= 0.0 else (0.0 if _in_zone() else 1.0)
 		if w != _want: # s342za: a switch starts → its light starts
@@ -250,6 +252,8 @@ func _process(dt: float) -> void:
 			_pic.material = _tint
 		_tint.set_shader_parameter("sell", SELL_MIX * _ease(_sell))
 	_place()
+	if _prep != null: # 339zzl: [card form?, card top-left, creature rect, its picture, flip] in canvas px
+		_prep.set("_held_snap", [_t < 0.5, c3.get_global_transform_with_canvas() * Vector2.ZERO, pic_rect(), pic_tex(), pic_flip()])
 	var p := get_global_transform_with_canvas().origin
 	if _last.x != INF:
 		_v = _v.lerp((p - _last) / dt, 1.0 - exp(-dt * EASE))

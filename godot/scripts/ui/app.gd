@@ -174,6 +174,8 @@ func build() -> void:
 	name_scr = NameScreen.new()
 	name_scr.visible = false
 	name_scr.submitted.connect(_on_name)
+	name_scr.visibility_changed.connect(_sync_stage)
+	resume_scr.visibility_changed.connect(_sync_stage)
 	add_child(name_scr)
 	offer = RuneOffer.new()
 	offer.visible = false
@@ -924,6 +926,8 @@ func run_code() -> Variant:
 func _say_code(t: String, err: bool) -> void:
 	if screen == "runEnd":
 		run_end.say_code(t, err)
+	elif screen == "resume": # 339zzh: the shop's message plate is hidden here
+		resume_scr.say(t, err)
 	elif err:
 		say_err(t)
 	else:
@@ -1139,7 +1143,9 @@ func _on_resize() -> void:
 # that ended in an earlier session) the final board stands in the prep pose.
 func _sync_stage() -> void:
 	var end_only := run_end.visible and not prep.visible and not battle.visible
-	var on := prep.visible or battle.visible or run_end.visible
+	if stage == null:
+		return
+	var on: bool = prep.visible or battle.visible or run_end.visible or name_scr.visible or resume_scr.visible # 339zzg: the world behind every page
 	bg.visible = not on
 	stage.visible = on
 	if post != null:

@@ -28,6 +28,7 @@ const PANEL_LINE := preload("res://data/ui_shop/s339zx_panel_line.png") # 339zy:
 const SELL_FX := preload("res://scripts/ui/sell_fx.gd") # s342w sample (owner D1): sold creature breaks into pixels
 const SUMMON := preload("res://scripts/ui/summon_fx.gd") # s342r ⑤ sample · s342s (owner, swapped): style 3 = summon onto the board, style 2 = merge (G / H test keys)
 const MERGE_CARD := preload("res://scripts/ui/merge_card_fx.gd") # s342s (owner B2): merge light on a bench card
+const CARD_FLY := preload("res://scripts/ui/card_fly.gd") # 339zzl
 const MFLY := preload("res://scripts/ui/merge_fly_fx.gd") # s342zb SAMPLE (owner C): merge = copies fly in first, light after
 var _pos_uid := {} # s342zb: uid → {"id", "lv", "r": picture rect, canvas px} of board + bench units at the last render
 var _pos_shop := [] # s342zb: shop slot → {"id", "r"} at the last render
@@ -102,6 +103,9 @@ const FIGHT_GAP := 8.8 # 339zs (owner 339z A1): swords box -> text; swords + tex
 const FIGHT_MSG_GAP := 4.52 # message plate -> Fight button (10 px at 1920)
 const FIGHT_MSG_S := 2.4 # rest-slot message on screen, then it fades (owner 339zs B1); the empty-board one stays as long as "ยืนยันสู้"
 const TIP_PLATE := preload("res://scripts/ui/tip_plate.gd")
+const HOVER := preload("res://scripts/ui/hover_tip.gd")
+const COIN_TEX := preload("res://data/ui_shop/coin_s336t.png")
+var msg_plate: Control # 339zzg: the short centred message plate
 const T_WARN := preload("res://data/ui_shop/s339zs_warn.png")
 const OFF_DIM := Color(0.62, 0.62, 0.62, 1) # s339x H: = nine_frame disabled_tint
 const PRESS_DIM := Color(0.85, 0.85, 0.85, 1) # s339p: held button a little darker
@@ -128,7 +132,6 @@ var board_grid: Control # set 206: plain holder, cells placed by place_cells()
 var star_layer: Control # s342zh: level-up star effects (above the chips, same space)
 var _star_hold := {} # s342zh: uid → true while its star row waits for the merge / runs the effect
 var unit_chips: Control # set 339h (owner D1): stat chips under the feet of the board units (sample p3 UnitChips, set 335)
-var col_labels: Array = []
 var xs_label: Label # s342zf SAMPLE: "ช่องพัก" under the overflow slot
 var _grey_mat: ShaderMaterial
 var fight_warn: Control # 339zs: the silver message plate over the Fight button (tip_plate.gd), only after a press
@@ -357,14 +360,10 @@ func _bind(lay: Control) -> void:
 	sell_text = _part(lay, "SellText", "Label")
 	btn_fight = _part(lay, "Fight", "Button")
 	fight_t = _part(lay, "FightTitle", "Label")
-	col_labels = [_part(lay, "ColBack", "Label"), _part(lay, "ColMid", "Label"), _part(lay, "ColFront", "Label")]
 	btn_hi.pressed.connect(func() -> void: clear_highlight.emit())
 	btn_runes.pressed.connect(func() -> void: open_runes.emit())
 	btn_replay.pressed.connect(func() -> void: open_replays.emit())
 	btn_diff.pressed.connect(func() -> void: open_diff.emit())
-	btn_legend.tooltip_text = TH.ui_text("lg_t")
-	btn_runes.tooltip_text = TH.ui_text("rune") # set 213 (R2 note 8): the words left the buttons → tooltips keep them
-	btn_diff.tooltip_text = TH.ui_text("foe_lbl").strip_edges()
 	for pr in [[btn_runes, "rune"], [btn_diff, "enemy"], [btn_legend, "legend"]]: # Kenney Board Game Icons (CC0) as pixel icons
 		var bb: Button = pr[0]
 		if bb.icon == null:
@@ -410,7 +409,6 @@ func _bind(lay: Control) -> void:
 	boss_cnt.offset_left = 25.05
 	boss_cnt.offset_right = 14.0
 	boss_cnt.offset_bottom = 1.0
-	btn_menu.tooltip_text = TH.ui_text("s347_menu_tip")
 	tribe_btn.pressed.connect(func() -> void: # closed → open · open (tap on the strip, not a row) → closed
 		tribes_open = not tribes_open
 		render())
@@ -438,11 +436,12 @@ func _bind(lay: Control) -> void:
 	xc.stage_slot = [0, -1, -1]
 	xc.custom_minimum_size = Vector2.ZERO
 	board_grid.add_child(xc)
-	xs_label = (col_labels[2] as Label).duplicate()
+	var xt := find_child("ColFront", true, false) as Label # 339zzj A1: back / mid / front on the floor are off; the scene's third label is only the look of this one
+	xs_label = xt.duplicate() if xt != null else Label.new()
 	xs_label.name = "ColXS"
 	xs_label.text = TH.ui_text("xs_slot") # 339zt
 	xs_label.visible = false
-	(col_labels[2] as Label).get_parent().add_child(xs_label)
+	board_grid.add_child(xs_label)
 	fight_warn = TIP_PLATE.new()
 	fight_warn.name = "FightWarn"
 	fight_warn.visible = false
@@ -451,13 +450,14 @@ func _bind(lay: Control) -> void:
 	var rl := btn_reroll.get_node_or_null("Row/Name") as Label # 339zs: the scene's word follows the language, like the lock button
 	if rl != null:
 		rl.text = TH.ui_text("reroll")
-	btn_reroll.tooltip_text = TH.ui_text("reroll")
-	for tp in [[odds_btn, "tip_odds"], [side_rune, "tip_food"], [side_boss, "tip_boss"], [side_replay, "tip_replay"], [tribe_btn, "tip_tribe"]]: # 339zt: the scene's tooltips follow the language too
+	# 339zzg (audit #14): only icon-only buttons say their name; a hover text that repeats the screen is gone
+	for quiet in [btn_reroll, btn_lock, btn_menu, odds_btn, tribe_btn]:
+		if quiet != null:
+			(quiet as Control).tooltip_text = ""
+	for tp in [[side_rune, "tip_food"], [side_boss, "tip_boss"], [side_replay, "tip_replay"]]:
 		if tp[0] != null:
-			(tp[0] as Control).tooltip_text = TH.ui_text(tp[1])
-	for l in col_labels: # labels draw above the cells
-		if l.get_parent() == board_grid:
-			board_grid.move_child(l, -1)
+			var word: String = TH.ui_text(tp[1])
+			HOVER.attach(tp[0], func() -> Array: return [null, word], true)
 	if bench_hand != null: # set 339q: drop area first (behind the cards)
 		bench_hand.set("max_slots", int(R.RULES()["shop"]["bench"]))
 		bench_hand.set("count_fmt", TH.ui_text("g_bench_n"))
@@ -467,11 +467,14 @@ func _bind(lay: Control) -> void:
 		bench_drop.set_drag_forwarding(Callable(), _bench_can_drop, _bench_drop)
 		bench_hand.add_child(bench_drop)
 		bench_hand.move_child(bench_drop, 0)
-		var bl: ColorRect = load("res://scripts/ui/bench_light.gd").new() # set 339zze C1: behind the cards
-		bl.tint(TH.c("ok"))
+		var bl: Control = load("res://scripts/ui/bench_shadow.gd").new() # 339zzi: soft dark ground while a card is held, behind the cards
+		bl.dress(bench_hand.get_node_or_null("BenchCount") as Label, TH.ui_text("g_bench_put"))
 		bench_hand.add_child(bl)
 		bench_hand.move_child(bl, 0)
+		bench_hand.set("takes", bench_takes)
 		bench_hand.set("adds_now", bench_adds_now)
+		bench_hand.set("held_at", func() -> Vector2: return _drag_at)
+		bench_hand.set("slider", shop3d) # 339zzl
 	for i in int(R.RULES()["shop"]["bench"]):
 		var c := _new_cell({"at": "bench", "i": float(i)})
 		if bench_hand != null:
@@ -638,13 +641,6 @@ func place_cells() -> void:
 		xs_label.size = Vector2(xw, xs_label.get_combined_minimum_size().y)
 		xs_label.position = Vector2(xp.x - xw / 2.0, xp.y + SHOP_CARD_GD.CHIP_H + 4.0) - o
 	_place_unit_chips(st, o)
-	for i in 3: # set 207 P6: labels back · mid · front on the floor, near the centre of their column's near tile (the front edge hides under the tray on phones)
-		var row := 2 - i
-		var p: Vector2 = st.on_screen(ST3D.slot_pos(0, row, 1) + Vector3(0, 0, ST3D.TILE * 0.12))
-		var l: Label = col_labels[i]
-		var w := maxf(l.get_combined_minimum_size().x, 10.0)
-		l.size = Vector2(w, l.get_combined_minimum_size().y)
-		l.position = Vector2(p.x - w / 2.0, p.y - l.size.y / 2.0) - o
 
 # s347 r7b E1 SAMPLE (owner B1 C1, 11 Dec): the board tap / drop grid, screen px (same space as slot_rect). Feet points =
 # slot_pos on screen. In a line: borders halfway between neighbouring feet, the outer cells as wide as the inner ones (half a
@@ -677,9 +673,7 @@ func _board_zones(st: Node3D) -> Dictionary:
 			out[Vector2i(2 - i, lane)] = Rect2(x0, y0, x1 - x0, y1 - y0)
 	return out
 
-func _show_col_labels(on: bool) -> void:
-	for l in col_labels:
-		l.visible = on
+
 
 const ODDS_VAR := {"mute": "OddsMute", "r-unc": "OddsUnc", "r-rare": "OddsRare", "r-epic": "OddsEpic", "r-legend": "OddsLegend"}
 const RAR_TOK := {"ธรรมดา": "mute", "ไม่ธรรมดา": "r-unc", "หายาก": "r-rare", "หายากมาก": "r-epic", "ตำนาน": "r-legend"}
@@ -873,12 +867,11 @@ func drag_started(ref: Dictionary) -> void:
 	if app.stage != null: # r4n A (owner): the white line shows only while the detail panel is open → off on every prep unit (board + overflow x) when a drag starts
 		for k in (app.stage.groups.get("prep", {}) as Dictionary).keys():
 			app.stage.outline("prep", k, false)
-	var src: Control = cells.get(_key(ref))
-	if src != null: # web .dragging: the picked-up thing stays faint in its place
-		src.set_meta("pre_drag", src.modulate)
-		src.modulate = Color(1, 1, 1, 0.35)
-	_stage_dim_drag(ref, true)
-	_show_col_labels(true)
+	_back_done()
+	_held_snap = []
+	_held_id = _thing(ref)
+	_held_bench = _bench_uid_list()
+	_empty_place(ref, true)
 	if app.stage != null: # set 212 (note 12 + C1): the tile rims show only while a unit is dragged
 		app.stage.show_rims(true)
 	var u: Variant = unit_at(ref)
@@ -905,10 +898,148 @@ func _unhover_if_left(at: Vector2) -> void:
 			restyle(_hover)
 		_hover = null
 
-func _stage_dim_drag(from: Variant, dim: bool) -> void: # the picked-up board unit's sprite stays faint until drop / cancel
-	if from is Dictionary and (from["at"] == "board" or from["at"] == "xslot") and app.stage != null:
-		var cell: Control = cells.get(_key(from))
-		app.stage.shade("prep", _key(from), dim or (cell != null and cell.hi < 0))
+# 339zzl (owner A1 B1, was: faint card / dark unit): what is held leaves an empty place. A bought shop slot and a held shop card
+# look the same (dark floor + paw) · a board unit takes its shadow, chips and stars along
+const BACK_S := 0.15 # a refused drop is back in its place after this
+var _held_id := "" # what is held: "u<uid>" / "s<creature id>"
+var _held_bench: Array = [] # uids on the bench at the pick-up
+var _held_snap: Array = [] # drag_card.gd, every frame: [card form?, card top-left, creature rect, picture, flip] in canvas px
+var _flying: Control = null # the creature on its way back
+var _back_ref: Variant = null
+var _gone: Array = [] # [node, layers] of the hidden board unit
+
+func _thing(ref: Dictionary) -> String:
+	var u: Variant = unit_at(ref)
+	if u != null:
+		return "u%s" % float(u["uid"])
+	return "s%s" % shop_id(ref) if ref["at"] == "shop" and shop_id(ref) != null else ""
+
+func _bench_uid_list() -> Array:
+	return P()["bench"].map(func(u: Variant) -> float: return float(u["uid"]) if u != null else -1.0)
+
+func _empty_place(ref: Dictionary, on: bool) -> void:
+	var cell: Control = cells.get(_key(ref))
+	if cell == null:
+		return
+	cell.held = on
+	if ref["at"] == "shop":
+		_held_floor(cell, on)
+	else:
+		restyle(cell)
+	if ref["at"] == "board" or ref["at"] == "xslot":
+		_stage_hide(ref, on)
+
+func _held_floor(cell: Control, on: bool) -> void:
+	var f: Variant = cell.get_meta("held_floor") if cell.has_meta("held_floor") else null
+	if is_instance_valid(f) and f.get_parent() == cell and (on or shop_id(cell.ref) != null):
+		cell.remove_child(f)
+		f.queue_free()
+	if cell.has_meta("held_floor"):
+		cell.remove_meta("held_floor")
+	if on:
+		cell.set_meta("held_floor", _empty_floor(cell, cell.get_node("ShopCard")))
+
+func _stage_hide(ref: Dictionary, on: bool) -> void: # by render layers: a summon light still running on the sprite sets its visible
+	for g in _gone:
+		if is_instance_valid(g[0]):
+			if g[0] is VisualInstance3D:
+				g[0].layers = g[1]
+			else:
+				g[0].visible = true
+	_gone = []
+	var v: Variant = app.stage.unit("prep", _key(ref)) if on and app.stage != null else null
+	if not (v is Dictionary):
+		return
+	for n in ["spr", "shadow", "ring"]:
+		if v.get(n) == null or not is_instance_valid(v[n]):
+			continue
+		var all: Array = [v[n]]
+		all.append_array((v[n] as Node).find_children("*", "VisualInstance3D", true, false))
+		for m in all:
+			_gone.append([m, m.layers])
+			m.layers = 0
+	for nm in ["Chips_", "Stars_"]:
+		var ch := unit_chips.get_node_or_null(nm + _key(ref)) as Control if unit_chips != null else null
+		if ch != null and ch.visible:
+			_gone.append([ch, 0])
+			ch.visible = false
+
+# let go: still in its old place = it was not taken → it goes back there · else the bench gets what is new on it
+func _let_go(from: Dictionary) -> void:
+	if _held_id != "" and _thing(from) == _held_id:
+		_go_back(from)
+		return
+	_empty_place(from, false)
+	if bench_hand == null or _held_snap.is_empty() or not is_inside_tree():
+		return
+	var b := _bench_uid_list()
+	for i in b.size():
+		var held: bool = "u%s" % b[i] == _held_id
+		if b[i] < 0.0 or (_held_bench.has(b[i]) and not held):
+			continue
+		if held or from["at"] == "shop":
+			bench_hand.come[b[i]] = _held_snap[1]
+		elif _pos_uid.has(b[i]) and _pos_uid[b[i]].has("d"): # swapped off the board: the creature flies onto its card
+			var u: Dictionary = P()["bench"][i]
+			var fm: int = SHOP_CARD_GD.form_of(str(u["id"]), int(u["level"]))
+			var cell: Control = cells["n_%d" % i]
+			shop3d.fade_in(cell, BACK_S)
+			CARD_FLY.play(_fx_layer(), SHOP_CARD_GD.unit_pic(str(u["id"]), fm), SHOP_CARD_GD.mirror_of(str(u["id"]), fm), _pos_uid[b[i]]["d"], _card_pic.bind(cell), BACK_S, Callable())
+
+func _go_back(from: Dictionary) -> void:
+	var cell: Control = cells.get(_key(from))
+	if cell == null or shop3d == null or _held_snap.is_empty() or not is_inside_tree():
+		_empty_place(from, false)
+		return
+	var is_card: bool = from["at"] == "bench" or from["at"] == "shop"
+	if is_card and _held_snap[0]:
+		_empty_place(from, false)
+		shop3d.slide(cell, _held_snap[1], BACK_S, true)
+		return
+	var tex: Texture2D = _held_snap[3]
+	if tex == null:
+		_empty_place(from, false)
+		return
+	if is_card:
+		shop3d.fade_in(cell, BACK_S)
+	_back_ref = from
+	_flying = CARD_FLY.play(_fx_layer(), tex, _held_snap[4], CARD_FLY.fit(tex, _held_snap[2]), _card_pic.bind(cell) if is_card else _board_pic.bind(from), BACK_S, _back_done)
+
+func _back_done() -> void:
+	var b := _flying
+	_flying = null
+	if is_instance_valid(b):
+		b.end()
+	if _back_ref is Dictionary:
+		var r: Dictionary = _back_ref
+		_back_ref = null
+		_empty_place(r, false)
+
+func _card_pic(cell: Control) -> Rect2: # the creature as drawn on a shop / bench card (canvas px)
+	var cn: Control = SHOP3D._card(cell) if is_instance_valid(cell) and cell.is_visible_in_tree() else null
+	if cn == null:
+		return Rect2()
+	var pic := cn.get_node("Card/ClipMask/Pic") as PicBox
+	var t := pic.get_global_transform_with_canvas()
+	var r := pic.pic_rect()
+	return Rect2(t * r.position, t.get_scale() * r.size)
+
+func _board_pic(ref: Dictionary) -> Rect2: # the creature as drawn on the board (canvas px): its sprite without the empty edge of the frame
+	var v: Variant = app.stage.unit("prep", _key(ref)) if app.stage != null else null
+	if not (v is Dictionary) or not (v.get("spr") is Sprite3D):
+		return Rect2()
+	var r := _pic_rect(ref)
+	var u := _drawn_rect(v["spr"])
+	if (v["spr"] as Sprite3D).flip_h:
+		u.position.x = 1.0 - u.end.x
+	return Rect2(r.position + r.size * u.position, r.size * u.size)
+
+func _fx_layer() -> CanvasLayer:
+	if _fly_layer == null or not is_instance_valid(_fly_layer):
+		_fly_layer = CanvasLayer.new()
+		_fly_layer.layer = 60
+		get_tree().root.add_child(_fly_layer)
+	return _fly_layer
 
 # s342w B1 (owner, 7 Dec — TFT-style sell zone): dragging an own unit dims the shop dock (thin dark veil) with one plate
 # "ขาย +N 🪙" in the scene's chip look; the creature more than half inside the dock column = veil darker + plate grows
@@ -1039,6 +1170,7 @@ func _sell_drop(ref: Dictionary) -> void: # s342w D1: pixel break-up where the c
 	app.do_sell(ref)
 
 func drag_ended() -> void:
+	var let: Variant = _drag_from # 339zzl
 	# s342w: released with the creature red (over half in the dock column) but the pointer below the dock → no drop
 	# target took it (can_drop refuses while red) → sell here. Every cell gets DRAG_END; the first call does it.
 	if _drag_from is Dictionary and _drag_from["at"] != "shop" and _drag_sell and not get_viewport().gui_is_drag_successful():
@@ -1051,23 +1183,19 @@ func drag_ended() -> void:
 	if sp != null:
 		sp.set("tint", Color.WHITE)
 	_sell_hint(null)
-	_stage_dim_drag(_drag_from, false)
-	_show_col_labels(false)
 	if app.stage != null:
 		app.stage.show_rims(false)
 	_drag_from = null
 	_hover = null
 	for k in cells:
 		var cell: Control = cells[k]
-		if cell.has_meta("pre_drag"): # a drop re-renders the cells first (look() sets modulate) → restore only a cancelled drag
-			if cell.modulate == Color(1, 1, 1, 0.35):
-				cell.modulate = cell.get_meta("pre_drag")
-			cell.remove_meta("pre_drag")
 		if cell.mergeable or cell.drop_ok:
 			cell.mergeable = false
 			cell.drop_ok = false
 			restyle(cell)
 	_dock_style(false)
+	if let is Dictionary:
+		_let_go(let)
 
 # s342ze ① (owner, 7 Dec): the flying copy starts where the drag preview is SEEN at the drop. Over the bench it is the
 # card (form < 0.5) → the picture square on that card (same proportions as _pic_rect's bench card) · else the creature
@@ -1112,6 +1240,12 @@ func can_drop(from: Dictionary, to: Dictionary) -> bool:
 		var b: Variant = unit_at(to)
 		return b == null or (a != null and str(b["id"]) == str(a["id"]) and float(b["level"]) == float(a["level"]))
 	return true # own unit: board/bench = move/swap/merge · shop = sell
+
+# 339zzk (owner C1): would drop_on take it? A shop card on a taken cell only merges; anything else there is refused with a
+# message (can_drop stays true so the message shows)
+func lands(from: Dictionary, to: Dictionary) -> bool:
+	return from["at"] != "shop" or unit_at(to) == null \
+		or shop_merge_targets(shop_id(from)).any(func(r: Dictionary) -> bool: return _key(r) == _key(to))
 
 func drop_on(from: Dictionary, to: Dictionary) -> void:
 	_dock_style(false)
@@ -1160,6 +1294,11 @@ func bench_add(from: Dictionary, to: Dictionary) -> bool:
 		return false
 	var mt: Array = shop_merge_targets(shop_id(from)) if from["at"] == "shop" else merge_targets(u)
 	return not mt.any(func(r: Dictionary) -> bool: return _key(r) == _key(to))
+
+# 339zzg: the held card can go on the bench as a new card (from the shop or the board, a free slot is left)
+func bench_takes() -> bool:
+	return _drag_from is Dictionary and _drag_from["at"] != "bench" and not _drag_sell and _free_bench() >= 0 \
+		and (_drag_from["at"] == "shop" or unit_at(_drag_from) != null) and _bench_can_drop(Vector2.ZERO, {"ref": _drag_from})
 
 # set 339zze (owner C1): would letting go right now add the held card? → bench_hand.gd lights the whole bench
 func bench_adds_now() -> bool:
@@ -1373,9 +1512,26 @@ func _input(e: InputEvent) -> void:
 func show_msg(list: Array, err: bool) -> void:
 	if list.is_empty():
 		return
-	msg_label.text = " · ".join(PackedStringArray(list.map(func(x): return str(x))))
+	# 339zzg (audit #9): a plate as wide as its text, in the middle; the income line is gone (the +n beside the gold says it)
+	var up := "ร้านขึ้นเป็นระดับ "
+	var said: Array = list.map(func(x: Variant) -> String: return TH.ui_text("g_shop_up", {"n": str(x).trim_prefix(up).get_slice(" ", 0)}) if str(x).begins_with(up) else TH.food(str(x))).filter(func(x: String) -> bool: return not x.begins_with("รายได้ "))
+	if said.is_empty():
+		return
+	msg_label.text = " · ".join(PackedStringArray(said))
 	msg_label.visible = true
-	_msg_style(true, err)
+	msg_label.self_modulate.a = 0.0 # the plate shows it
+	if msg_plate == null:
+		msg_plate = TIP_PLATE.new()
+		msg_plate.name = "MsgPlate"
+		msg_plate.modulate.a = 0.0
+		msg_plate.z_index = 5
+		msg_bar.get_parent().add_child(msg_plate)
+	msg_plate.call("fill", null, msg_label.text)
+	msg_plate.call("warn", err)
+	if is_inside_tree():
+		var mr := msg_bar.get_global_rect()
+		msg_plate.call("place", Vector2(get_viewport_rect().size.x / 2.0 - msg_plate.size.x / 2.0, mr.get_center().y - msg_plate.size.y / 2.0))
+		create_tween().tween_property(msg_plate, "modulate:a", 1.0, 0.2)
 	_msg_token += 1
 	var tok := _msg_token
 	if is_inside_tree():
@@ -1384,6 +1540,11 @@ func show_msg(list: Array, err: bool) -> void:
 			hide_msg()
 
 func hide_msg() -> void:
+	if msg_plate != null:
+		if is_inside_tree():
+			create_tween().tween_property(msg_plate, "modulate:a", 0.0, 0.2)
+		else:
+			msg_plate.modulate.a = 0.0
 	_msg_token += 1
 	msg_label.visible = false
 	msg_label.text = ""
@@ -1575,7 +1736,9 @@ func render() -> void:
 	next_gold.text = TH.ui_text("g_next_gold", {"g": inc})
 	var gchip := chip_gold.get_parent() as Control
 	if gchip != null:
-		gchip.tooltip_text = TH.ui_text("g_next_gold_tip", {"g": inc, "b": _n(S["winBonus"])})
+		var gl := [TH.ui_text("g_gold_win", {"b": _n(S["winBonus"])})] if float(S["winBonus"]) != 0.0 else []
+		gl.append(TH.ui_text("g_gold_keep"))
+		HOVER.attach(gchip, func() -> Array: return [COIN_TEX, TH.ui_text("g_next_gold", {"g": inc}).strip_edges(), gl])
 	# set 212: tribe chip row (shape + count/next step, reached = yellow) · rune button: count + warning when a held rune does nothing
 	var entries := SH.team_entries(st)
 	var counts := T.count_tribes(entries, app.cm)
@@ -1735,7 +1898,6 @@ func _fill_unit(cell: Control, ref: Dictionary) -> void:
 	var worn: Array = app.runes_on(u)
 	if worn.size() > 0:
 		var rm := TH.label("◆%d" % worn.size(), 13, "r-epic" if ref["at"] == "board" else "mute", "body_b")
-		rm.tooltip_text = ", ".join(PackedStringArray(worn))
 		rm.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		rm.offset_left = -26
 		rm.offset_top = 0
@@ -1757,6 +1919,7 @@ func _fill_bench_card(cell: Control, ref: Dictionary) -> void:
 	var u: Variant = unit_at(ref)
 	cell.picked = sel != null and u != null and sel.has("uid") and float(sel["uid"]) == float(u["uid"])
 	cell.set_meta("pick3d", cell.picked) # r4m A3: the open bench card pops up
+	cell.set_meta("uid", float(u["uid"]) if u != null else -1.0) # 339zzl: bench_hand.gd follows the unit, not the slot
 	cell.mergeable = _sel_mt.has(_key(ref))
 	cell.owned = false
 	cell.hi = 0
@@ -1787,7 +1950,6 @@ func _fill_bench_card(cell: Control, ref: Dictionary) -> void:
 	var worn: Array = app.runes_on(u)
 	if worn.size() > 0:
 		var rm := TH.label("◆%d" % worn.size(), 11, "r-epic", "body_b")
-		rm.tooltip_text = ", ".join(PackedStringArray(worn))
 		rm.position = Vector2(cell.size.x - 30.0, 16.0)
 		rm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ov.add_child(rm)
@@ -2086,6 +2248,8 @@ func _merge_fly_start(st: Dictionary) -> void:
 			continue
 		var cb := [] # same Array object: _later fills it during this render, the last copy runs it
 		_merge_wait[uid] = cb
+		if shop3d != null:
+			shop3d.bench_wait(true) # 339zzl (owner D1)
 		_fly_go.call_deferred(now[uid][2], id, froms, cb)
 	_drop_uid = -1.0
 	_drop_shop = -1
@@ -2095,6 +2259,13 @@ func _fly_go(ref: Dictionary, id: String, froms: Array, done: Array) -> void:
 	# _process, so bench_hand.gd moves the cards later in that frame → measured 1 frame after the merge = the old spot
 	# (s342zd: aim x 478 vs real 427). Wait until the target rect holds still for 1 frame (max 20 frames).
 	var to := _pic_rect(ref)
+	var go := func() -> void: shop3d.bench_wait(false)
+	var sp: Array = TH.TRIBE_SHAPE.get(app.cm[id].get("tribe"), ["square", "mute"])
+	var fl := []
+	for k in froms.size():
+		var fr: Dictionary = froms[k]
+		fl.append(MFLY.play(_fx_layer(), id, fr["r"], to.get_center(), TH.c(sp[1]), MFLY.GAP_S * float(k), done if k == froms.size() - 1 else [],
+			fr.get("tex"), bool(fr.get("flip", false)), go if k == froms.size() - 1 else Callable()))
 	var nf := 0
 	for i in 20:
 		await get_tree().process_frame
@@ -2103,19 +2274,12 @@ func _fly_go(ref: Dictionary, id: String, froms: Array, done: Array) -> void:
 		if i > 0 and r2.is_equal_approx(to):
 			break
 		to = r2
-	if to.size.x <= 0.0:
-		for f in done:
-			(f as Callable).call()
-		return
-	if _fly_layer == null or not is_instance_valid(_fly_layer):
-		_fly_layer = CanvasLayer.new()
-		_fly_layer.layer = 60
-		get_tree().root.add_child(_fly_layer)
-	var sp: Array = TH.TRIBE_SHAPE.get(app.cm[id].get("tribe"), ["square", "mute"])
-	for k in froms.size():
-		var fr: Dictionary = froms[k]
-		MFLY.play(_fly_layer, id, fr["r"], to.get_center(), TH.c(sp[1]), MFLY.GAP_S * float(k), done if k == froms.size() - 1 else [],
-			fr.get("tex"), bool(fr.get("flip", false)))
+	for f in fl:
+		if is_instance_valid(f):
+			if to.size.x > 0.0:
+				f._to = to.get_center()
+			else: # the place is not on screen any more: no flight, only the result
+				f._t = 99.0
 
 # creature picture rect in canvas px: board = its 3D sprite on screen · bench / shop card = a square on the card's upper part
 func _pic_rect(ref: Dictionary) -> Rect2:
@@ -2227,6 +2391,7 @@ func _snap_pos() -> void:
 					at.region = Rect2(fw * (spr.frame % maxi(1, spr.hframes)), 0, fw, spr.texture.get_height() / maxi(1, spr.vframes))
 					_pos_uid[float(u["uid"])]["tex"] = at
 					_pos_uid[float(u["uid"])]["flip"] = spr.flip_h
+					_pos_uid[float(u["uid"])]["d"] = _board_pic(ref) # 339zzl
 	_pos_shop = []
 	for i in st["shop"].size():
 		var sid: Variant = shop_id({"at": "shop", "i": float(i)})
@@ -2265,8 +2430,8 @@ func _summon_test(summon: bool) -> void: # s342s SAMPLE keys (owner C1): G = sum
 # first) · picture 42 (no badge) · padlock top-right (gold closed = locked, grey open; tap = lock / unlock) · stats row (level-1
 # attack · HP · cooldown) · name bottom-left · price bottom-right. Own a copy → yellowish card · buying it completes a star-up → "อัปดาว" top centre.
 # set 323 (sample set 321 eq11, owner C1): the painted card of scenes/shop_card.tscn — tribe body, rarity frame, hub picture,
-# tribe coins, name, coin + price (red when you cannot pay), stat pills. A bought slot = a dark floor + a paw, no line (339zz). States (merge
-# target, drop) = a coloured ring from slot_cell.look(); no ring for picked / locked (set 325 D4). Buying it completes a star-up → "อัปดาว" on the top edge.
+# tribe coins, name, coin + price (red when you cannot pay), stat pills. A bought slot = a dark floor + a paw, no line (339zz). No ring
+# for picked / locked (set 325 D4) nor for "can merge" (339zzj). Buying it completes a star-up → "อัปดาว" on the top edge.
 # s342m (owner F1 G1 H1): new shop cards swing in 3D — on every reroll / new round, and the first time the shop shows;
 # a card kept by the lock (locked before, same creature) does not swing; left → right order comes from the slot index
 var shop3d: Node = null
@@ -2287,6 +2452,41 @@ func _deal_swing(st: Dictionary) -> void:
 				shop3d.deal(cells["s_%d" % i], i)
 	_deal_prev = now
 
+func _empty_floor(cell: Control, cn: Control) -> Control: # the dark floor + paw of a slot without a card
+	var e := Panel.new()
+	e.name = "EmptySlot"
+	var est := TH.box(Color(0, 0, 0, 0.32), Color(0, 0, 0, 0), 10, 0, 0, 0)
+	est.corner_radius_top_right = 0 # house shape (ui-patterns V1.9 §6): cut top-left + bottom-right only
+	est.corner_radius_bottom_left = 0
+	e.add_theme_stylebox_override("panel", est)
+	e.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var cr := cn.get_node("Card") as Control # owner: the floor = the painted card's own size (shop_card.tscn Card inset)
+	e.offset_left = cr.offset_left + 1.0 # + the painted frame's own soft edge (measured on the 1920 shot)
+	e.offset_top = cr.offset_top + 1.5
+	e.offset_right = cr.offset_right - 1.0
+	e.offset_bottom = cr.offset_bottom - 1.5
+	e.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var wrap := Control.new() # the cell is a container (it would stretch the frame over the whole cell)
+	wrap.name = "EmptyWrap"
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var paw := TextureRect.new() # on the slot's centre, both ways
+	paw.name = "Paw"
+	paw.texture = PAW
+	paw.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	paw.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	paw.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	paw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paw.set_anchors_preset(Control.PRESET_CENTER)
+	var pw := PAW_H * PAW.get_width() / PAW.get_height()
+	paw.offset_left = -pw / 2.0
+	paw.offset_right = pw / 2.0
+	paw.offset_top = -PAW_H / 2.0
+	paw.offset_bottom = PAW_H / 2.0
+	e.add_child(paw)
+	wrap.add_child(e)
+	cell.add_child(wrap)
+	return wrap
+
 func _fill_shop(cell: Control, i: int) -> void:
 	var cn: Control = cell.get_node_or_null("ShopCard")
 	if cn == null:
@@ -2305,38 +2505,7 @@ func _fill_shop(cell: Control, i: int) -> void:
 	if id == null: # 339zz (owner, was 325 A1 + 339zr B1): a bought slot = the dark floor without a line + the paw, no text
 		cn.visible = false
 		cell.look(false, true)
-		var e := Panel.new()
-		e.name = "EmptySlot"
-		var est := TH.box(Color(0, 0, 0, 0.32), Color(0, 0, 0, 0), 10, 0, 0, 0)
-		est.corner_radius_top_right = 0 # house shape (ui-patterns V1.9 §6): cut top-left + bottom-right only
-		est.corner_radius_bottom_left = 0
-		e.add_theme_stylebox_override("panel", est)
-		e.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var cr := cn.get_node("Card") as Control # owner: the floor = the painted card's own size (shop_card.tscn Card inset)
-		e.offset_left = cr.offset_left + 1.0 # + the painted frame's own soft edge (measured on the 1920 shot)
-		e.offset_top = cr.offset_top + 1.5
-		e.offset_right = cr.offset_right - 1.0
-		e.offset_bottom = cr.offset_bottom - 1.5
-		e.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var wrap := Control.new() # the cell is a container (it would stretch the frame over the whole cell)
-		wrap.name = "EmptyWrap"
-		wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var paw := TextureRect.new() # on the slot's centre, both ways
-		paw.name = "Paw"
-		paw.texture = PAW
-		paw.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		paw.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		paw.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		paw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		paw.set_anchors_preset(Control.PRESET_CENTER)
-		var pw := PAW_H * PAW.get_width() / PAW.get_height()
-		paw.offset_left = -pw / 2.0
-		paw.offset_right = pw / 2.0
-		paw.offset_top = -PAW_H / 2.0
-		paw.offset_bottom = PAW_H / 2.0
-		e.add_child(paw)
-		wrap.add_child(e)
-		cell.add_child(wrap)
+		_empty_floor(cell, cn)
 		return
 	cn.visible = true
 	var c: Dictionary = app.cm[id]
@@ -2540,7 +2709,6 @@ func _lock_look() -> void:
 	var lt := btn_lock.get_node_or_null("LockText") as Label
 	if lt != null: # set 325 step 8 (owner C1): locked shop → the button reads ปลดล็อก
 		lt.text = TH.ui_text("unlock" if on else "lock") # s339t A1 = set 325 C1 words
-	btn_lock.tooltip_text = TH.ui_text("unlock" if on else "lock") # 339zt: same word as the button
 
 # padlock tapped on a shop card (slot_cell) — same command as the card's lock button
 func lock_tapped(ref: Dictionary) -> void:

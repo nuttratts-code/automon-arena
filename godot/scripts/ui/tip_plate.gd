@@ -25,7 +25,7 @@ func _init() -> void:
 
 # icon + title, and any number of quieter lines under it; the plate takes the size of its text
 func fill(icon: Texture2D, title: String, lines: Array = []) -> void:
-	var key := "%s|%s|%s" % [icon.resource_path, title, lines]
+	var key := "%s|%s|%s" % [icon.resource_path if icon != null else "", title, lines]
 	if key == _key: # the hover box asks every frame
 		return
 	_key = key
@@ -48,9 +48,10 @@ func fill(icon: Texture2D, title: String, lines: Array = []) -> void:
 		_frame.set(g, pad_px * TEX)
 	var h := (56.0 if one else 32.0 + 38.0 + 33.0 * lines.size()) * PX
 	var ih := (30.0 if one else 44.0) * PX
-	var iw := ih * icon.get_width() / icon.get_height()
+	var iw := ih * icon.get_width() / icon.get_height() if icon != null else 0.0
 	var box := maxf(ih, iw) # wide and narrow icons keep the text on the same x
-	var tx := PAD + box + (11.0 if one else 14.0) * PX
+	var tx := PAD + box + (11.0 if one else 14.0) * PX if icon != null else PAD # 339zzg: no icon = the text starts at the padding
+	_icon.visible = icon != null
 	_icon.texture = icon
 	_icon.size = Vector2(iw, ih)
 	_icon.position = Vector2(PAD + (box - iw) / 2.0, (h - ih) / 2.0)
@@ -83,3 +84,7 @@ func fill(icon: Texture2D, title: String, lines: Array = []) -> void:
 func place(global_pos: Vector2) -> void:
 	var k := maxf(get_viewport().get_final_transform().get_scale().x, 0.01)
 	global_position = (global_pos * k).round() / k
+
+# 339zzg: a message that says "this did not work" carries a red line
+func warn(on: bool) -> void:
+	_frame.modulate = Color(1.7, 0.55, 0.5) if on else Color.WHITE

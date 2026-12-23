@@ -13,7 +13,9 @@ var mergeable := false
 var picked := false
 var hi := 0 # 1 = tribe highlight on · -1 = dimmed
 var drop_ok := false
+var held := false # 339zzl (owner A1 B1): its card / unit is in the hand → this place is empty (cards: shop_card3d.gd hides the picture)
 var owned := false # set 207 P9: shop card of a kind you already own
+const DROP := Color("#5fd6ff")
 const GLASS := 0.94 # = prep.gd GLASS (set 212 near-solid)
 var stage_slot: Array = [] # set 206: [side, row, lane] = a board cell on the 3D arena (no box; states light the tile's rune rim)
 var stage: Node3D = null
@@ -22,35 +24,30 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 
-func look(filled: bool, shop: bool = false, locked: bool = false, cant: bool = false) -> void:
+
+
+func look(filled: bool, _shop: bool = false, locked: bool = false, _cant: bool = false) -> void:
+	modulate = Color(1, 1, 1, 0.35) if hi < 0 else Color.WHITE # set 320 A1: an unaffordable card is not faded (red price only)
+	if held and not stage_slot.is_empty():
+		modulate.a = 0.0
+	if stage_slot.is_empty():
+		# 339zzj + 339zzk (owner B1 C2 D1 · A2 B2): a card (bench + shop) draws no ring in any state. Tapped = it pops up · can merge = its
+		# gold glow · tribe look-up = the other tribes fade (modulate above) · letting go swaps = no mark
+		add_theme_stylebox_override("panel", TH.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 10, 0, 0, 0))
+		return
+	# set 207 P0: arena cells draw no 2D frame — every state lights the tile's rune rim only
 	var line := TH.c("line") if filled else TH.c("arena-line")
-	var bw := 0
-	if locked:
+	if locked or mergeable:
 		line = TH.c("gold")
-		bw = 2
-	if mergeable:
-		line = TH.c("gold")
-		bw = 3
 	if hi > 0:
 		line = TH.c("accent")
-		bw = 3
 	if picked:
 		line = TH.c("sel")
-		bw = 3
 	if drop_ok:
-		line = TH.c("ok")
-		bw = 3
-	# set 323: bench sockets + shop cards are painted (scenes/bench_socket.tscn, shop_card.tscn) → the cell itself is clear and
-	# only a state (locked / merge target / tribe highlight / picked / drop ok) draws a coloured ring over the painting
-	var st := TH.box(Color(0, 0, 0, 0), line if bw > 0 else Color(0, 0, 0, 0), 10, bw, 0, 0)
-	st.set_border_width_all(bw)
-	if not stage_slot.is_empty(): # set 207 P0: arena cells draw no 2D frame — every state lights the tile's rune rim only
-		var lit := locked or mergeable or hi > 0 or picked or drop_ok
-		st = TH.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 10, 0, 3, 2)
-		if stage != null:
-			stage.tint(int(stage_slot[0]), int(stage_slot[1]), int(stage_slot[2]), line if lit else null)
-	add_theme_stylebox_override("panel", st)
-	modulate = Color(1, 1, 1, 0.35) if hi < 0 else Color.WHITE # set 320 A1: an unaffordable card is not faded (red price only)
+		line = TH.c("gold") if mergeable else DROP # 339zzg: light blue of the arena rings, gold = this drop merges
+	if stage != null:
+		stage.tint(int(stage_slot[0]), int(stage_slot[1]), int(stage_slot[2]), line if locked or mergeable or hi > 0 or picked or drop_ok else null)
+	add_theme_stylebox_override("panel", TH.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 10, 0, 3, 2))
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
@@ -79,7 +76,8 @@ func _get_drag_data(_at: Vector2) -> Variant:
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
 	var ok: bool = data is Dictionary and data.get("ref") is Dictionary and prep != null and prep.can_drop(data["ref"], ref)
-	var ring: bool = ok and not prep.bench_add(data["ref"], ref) # set 339zze C1: "add" lights the whole bench, not this one card
+	# set 339zze C1: "add" lights the whole bench, not this one card · 339zzk C1: no light where drop_on refuses
+	var ring: bool = ok and prep.lands(data["ref"], ref) and not prep.bench_add(data["ref"], ref)
 	if ring != drop_ok:
 		drop_ok = ring
 		prep.restyle(self)
@@ -87,12 +85,18 @@ func _can_drop_data(_at: Vector2, data: Variant) -> bool:
 		prep.hover(self)
 	return ok
 
+# 339zzk: the light goes out here — a refused drop draws nothing new, so the cell stayed lit until the next change
+func _unlight() -> void:
+	if drop_ok:
+		drop_ok = false
+		prep.restyle(self)
+
 func _drop_data(_at: Vector2, data: Variant) -> void:
-	drop_ok = false
+	_unlight()
 	if prep != null and data is Dictionary and data.get("ref") is Dictionary:
 		prep.drop_on(data["ref"], ref)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END and prep != null:
-		drop_ok = false
+		_unlight()
 		prep.drag_ended()

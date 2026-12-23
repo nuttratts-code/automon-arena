@@ -18,7 +18,15 @@ extends Control
 @export var max_slots := 6        # game rule shop.bench (prep.gd sets it; 6 since set 339zzd)
 @export var count_fmt := "ม้านั่ง {n}/{m}"
 
+var takes := Callable() # 339zzg: prep.bench_takes — can the bench take the held card at all?
 var adds_now := Callable() # set 339zze C1: prep.bench_adds_now — would letting go right now add the held card?
+var held_at := Callable() # 339zzi: the pointer while a card is held (mouse or finger)
+const SLIDE_S := 0.12 # 339zzl (owner C1): a card that changed its place slides there
+var slider: Node = null # shop_card3d.gd (prep sets it)
+var come := {} # uid → canvas px of the top-left of the card that was just let go (prep.gd)
+var _had := {} # cell → [uid, position] as of the last frame
+var _lay := [] # the room of the hand; changed (resize, hearts, screen shown again) = no slide
+const FRAME := Rect2(7.5, 5.95, 92, 80) # the painted card frame inside the 107 x 91.9 card box
 var _top_keep := -1 # s339u4r5: top card index kept while a drag is held
 func cards() -> Array[Control]:
 	var out: Array[Control] = []
@@ -52,6 +60,11 @@ func _process(dt: float) -> void:
 	var base := size.y - text_h - ch
 	var m := get_global_mouse_position()
 	var top_i := -1
+	var lay := [size, lo, hi, is_visible_in_tree()]
+	var was := {} # uid → where its card was drawn in the last frame
+	if slider != null and lay == _lay and lay[3]:
+		for cl in _had:
+			was[_had[cl][0]] = slider.drawn_at(cl)
 	for i in n:
 		var p := Vector2(hcx + (i - c) * step - cw / 2.0, base - curve * (c * c - (i - c) * (i - c)))
 		if not list[i].position.is_equal_approx(p):
@@ -62,6 +75,9 @@ func _process(dt: float) -> void:
 			list[i].scale = Vector2(card_scale, card_scale)
 		if not Engine.is_editor_hint() and not _menu_open() and list[i].get_global_rect().has_point(m):
 			top_i = i   # later cards draw on top → the last hit is the one the player sees
+	if slider != null:
+		_slide_moved(list, was)
+		_lay = lay
 	# s339u4r5 B1 (owner): while something is held, the hand keeps the order it had at pick-up (no card jumps to the top)
 	if not Engine.is_editor_hint() and is_inside_tree() and get_viewport().gui_is_dragging(): # set 398: no viewport outside a live tree
 		top_i = _top_keep if _top_keep < n else -1
@@ -78,9 +94,11 @@ func _process(dt: float) -> void:
 			drop.position = dr.position
 		if not drop.size.is_equal_approx(dr.size):
 			drop.size = dr.size
-		var light := get_node_or_null("BenchLight") as Control
-		if light:
-			light.call("aim", Rect2(hcx - room / 2.0, base, room, ch), _adds_now(), dt) # same room left and right of the cards
+		var fs := get_node_or_null("BenchShadow") as Control # 339zzi: dark ground under the whole bench, same room left and right of the middle
+		if fs:
+			var fw := FRAME.size * card_scale
+			var held: bool = not Engine.is_editor_hint() and is_inside_tree() and get_viewport().gui_is_dragging() and takes.is_valid() and bool(takes.call())
+			fs.call("aim", Rect2(hcx - room / 2.0, base + FRAME.position.y * card_scale, room, fw.y), held, held and _adds_now(), n == 0, (inv * (held_at.call() as Vector2)).x if held and held_at.is_valid() else 0.0, dt)
 	var cnt := get_node_or_null("BenchCount") as Label
 	if cnt:
 		var t := count_fmt.format({"n": n, "m": max_slots})
@@ -89,6 +107,22 @@ func _process(dt: float) -> void:
 		var cp := Vector2(hcx - cnt.size.x / 2.0, minf(size.y - text_h / 2.0 - cnt.size.y / 2.0, size.y - cnt.size.y)) # centred in the strip, kept inside the screen
 		if not cnt.position.is_equal_approx(cp):
 			cnt.position = cp
+
+
+func _slide_moved(list: Array[Control], was: Dictionary) -> void: # 339zzl C1
+	var had := {}
+	for c in list:
+		var uid := float(c.get_meta("uid", -1.0))
+		var old: Array = _had.get(c, [])
+		had[c] = [uid, c.position]
+		if come.has(uid):
+			slider.slide(c, come[uid], SLIDE_S, true)
+		elif not was.has(uid):
+			slider.stop(c)
+		elif old.is_empty() or old[0] != uid or not (old[1] as Vector2).is_equal_approx(c.position):
+			slider.slide(c, was[uid], SLIDE_S)
+	come = {}
+	_had = had
 
 
 func _adds_now() -> bool: # set 339zze C1

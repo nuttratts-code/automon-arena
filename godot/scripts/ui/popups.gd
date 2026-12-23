@@ -5,7 +5,9 @@ extends RefCounted
 
 const TH := preload("res://scripts/ui/theme.gd")
 const Pop := preload("res://scripts/ui/pop.gd")
-const SHAPE := preload("res://scripts/ui/shape.gd")
+const SC := preload("res://scripts/ui/shop_card.gd")
+const CARD := preload("res://scenes/shop_card.tscn")
+const TRIBE_EN := preload("res://scripts/ui/detail_panel.gd").TRIBE_EN
 const SH := preload("res://scripts/shop.gd")
 const RR := preload("res://scripts/runrunes.gd")
 const RN := preload("res://scripts/runes.gd")
@@ -46,6 +48,9 @@ func close() -> void:
 
 # re-draw the open popup from the current P (called after every action)
 func refresh() -> void:
+	TH.as_dark(_refresh) # set 339zo A1: dark plate in both themes
+
+func _refresh() -> void:
 	if kind == "":
 		return
 	var st: Dictionary = app.P
@@ -94,10 +99,6 @@ func refresh() -> void:
 				pop.close()
 				return
 	pop.show_nodes(nodes, extra)
-	if kind == "shop": # 339zt: only this window has English words so far
-		var x := pop.find_child("PopClose", true, false) as Button
-		if x != null:
-			x.text = TH.ui_text("shop_close")
 
 func _hint(t: String, col: String = "mute") -> Label:
 	var l := TH.label(t, 13, col)
@@ -115,38 +116,76 @@ func _btn(text: String, fn: Callable, nm: String = "", disabled: bool = false) -
 
 # ---------- shop ----------
 const RAR_EN := {"ธรรมดา": "Common", "ไม่ธรรมดา": "Uncommon", "หายาก": "Rare", "หายากมาก": "Epic", "ตำนาน": "Legendary"} # 339zt (owner E1)
+const RAR_TOK := {"ธรรมดา": "mute", "ไม่ธรรมดา": "r-unc", "หายาก": "r-rare", "หายากมาก": "r-epic", "ตำนาน": "r-legend"}
+
+static func rar_name(r: String) -> String:
+	return str(RAR_EN.get(r, r)) if TH.lang == "en" else r
+
+static func tribe_name(t: Variant) -> String:
+	return str(TRIBE_EN.get(str(t), t)) if TH.lang == "en" else str(t)
+
+# a cell of a number table: fixed width, centred
+func _cell(t: String, col: String, w: float, key: String = "body") -> Label:
+	var l := TH.label(t, 14, col, key)
+	l.custom_minimum_size.x = w
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+# 339zzg: the odds as a table (TFT): this level and the next three, the current row lit
 func _shop() -> Array:
-	var st: Dictionary = app.P
-	var S: Dictionary = R.RULES()["shop"]
-	var lv := SH.shop_lv_of(st)
-	var nx := SH.lv_for_round(float(st["round"]) + 1.0)
-	var sub := TH.ui_text("shop_lv_long", {"lv": _n(lv), "max": _n(SH.shop_levels())})
-	if nx > lv:
-		sub += TH.ui_text("shop_next_lv", {"n": _n(nx)})
-	sub += TH.ui_text("shop_next_gold", {"g": _n(SH.base_income_at(float(st["round"]) + 1.0))})
-	if float(S["winBonus"]) != 0.0:
-		sub += TH.ui_text("shop_win_bonus", {"b": _n(S["winBonus"])})
-	var odds := SH.odds_at(lv)
-	var box := HBoxContainer.new()
+	var lv := SH.shop_lv_of(app.P)
+	var top := SH.shop_levels()
+	var from := maxf(1.0, minf(lv, top - 3.0))
+	var box := VBoxContainer.new()
 	box.name = "ShopOdds"
-	box.add_theme_constant_override("separation", 10)
-	box.add_child(TH.label(TH.ui_text("odds"), 13, "mute"))
-	var rar_tok := {"ธรรมดา": "mute", "ไม่ธรรมดา": "r-unc", "หายาก": "r-rare", "หายากมาก": "r-epic", "ตำนาน": "r-legend"}
-	for r in odds:
-		if float(odds[r]) > 0.0:
-			box.add_child(TH.label("%s %s%%" % [RAR_EN.get(r, r) if TH.lang == "en" else r, _n(odds[r])], 13, rar_tok.get(r, "mute"), "body_b"))
-	return [Pop.head(TH.ui_text("shop_title"), sub), box, _hint(TH.ui_text("shop_help", {"c": _n(S["rerollCost"])}))]
+	box.add_theme_constant_override("separation", 2)
+	var hd := HBoxContainer.new()
+	hd.add_theme_constant_override("separation", 0)
+	hd.add_child(_cell("Lv", "mute", 52, "body_b"))
+	hd.add_child(_cell(TH.ui_text("g_from_round"), "mute", 80, "body_b"))
+	for r in SH.odds_at(lv):
+		hd.add_child(_cell(rar_name(r), RAR_TOK.get(r, "mute"), 80, "body_b"))
+	box.add_child(hd)
+	for i in 4:
+		var l := from + i
+		if l > top:
+			break
+		var on := l == lv
+		var pc := PanelContainer.new()
+		pc.name = "OddsLv%d" % int(l)
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(1, 1, 1, 0.09 if on else 0.0)
+		st.content_margin_top = 4
+		st.content_margin_bottom = 4
+		pc.add_theme_stylebox_override("panel", st)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 0)
+		h.add_child(_cell(_n(l), "ink" if on else "mute", 52, "body_b"))
+		var rd := 1.0
+		while rd < 99.0 and SH.lv_for_round(rd) < l:
+			rd += 1.0
+		h.add_child(_cell(_n(rd), "ink" if on else "mute", 80))
+		var odds := SH.odds_at(l)
+		for r in odds:
+			var v := float(odds[r])
+			h.add_child(_cell(_n(v) + "%" if v > 0.0 else "–", ("ink" if r == "ธรรมดา" else str(RAR_TOK.get(r, "ink"))) if on and v > 0.0 else "mute", 80, "body_b" if on else "body"))
+		pc.add_child(h)
+		box.add_child(pc)
+	return [Pop.head(TH.ui_text("g_odds_title")), box]
 
 # ---------- runes ----------
 func _rar_th(r: String) -> String:
 	for p in R.mod("stage")["RUNE_RARITY"]:
 		if p[0] == r:
-			return p[1]
+			return rar_name(str(p[1]))
 	return r
+
+static func _rar_tok(r: String) -> String:
+	return "r-legend" if r == "legend" else "r-rare" if r == "rare" else "mute"
 
 func scope_label(r: Dictionary) -> String:
 	if r.get("scope") == "tribe":
-		return "เผ่า" + str(r.get("tribe"))
+		return TH.ui_text("tribe_name", {"t": tribe_name(r.get("tribe"))})
 	for s in R.mod("stage")["RUNE_SCOPES"]:
 		if s[0] == r.get("scope"):
 			return str(s[1])
@@ -200,9 +239,15 @@ func _runes(st: Dictionary, extra: Array) -> Array:
 		v.add_theme_constant_override("separation", 0)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if r is Dictionary:
-			var nm := TH.label("%s%s %s" % [r["name"], " ×%s" % _n(e[1]) if e[1] > 1.0 else "", _rar_th(str(r["rarity"]))], 14, "ink", "body_b")
-			nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			v.add_child(nm)
+			var nl := HBoxContainer.new() # set 402 spot 4 A1: the rarity word in its own colour, as on the food card
+			nl.name = "RuneName"
+			nl.add_theme_constant_override("separation", 8)
+			nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			nl.add_child(TH.label("%s%s" % [r["name"], " ×%s" % _n(e[1]) if e[1] > 1.0 else ""], 14, "ink", "body_b"))
+			nl.add_child(TH.label(_rar_th(str(r["rarity"])), 13, _rar_tok(str(r["rarity"]))))
+			for x in nl.get_children():
+				(x as Label).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(nl)
 			var wear := RR.rn_wear(st, id)
 			var on: Variant = RR.rn_unit_of(st, id)
 			var sm := TH.label(TH.ui_dyn("wear_" + wear) if wear != "ok" else TH.ui_text("worn_by", {"name": app.cm[on["id"]]["name"]}) if on != null else scope_label(r), 13, "bad" if wear != "ok" else "mute")
@@ -223,36 +268,29 @@ func _runes(st: Dictionary, extra: Array) -> Array:
 		var dis := bool(st["over"]) or traded or float(ht["left"]) <= 0.0 or float(st["hearts"]) < float(ht["min"])
 		var t := _btn(TH.ui_text("heart_trade", {"g": _n(ht["gold"]), "n": _n(ht["left"])}) if float(ht["left"]) > 0.0 else TH.ui_text("heart_used"), func() -> void: app.do_heart_trade(), "RTrade", dis)
 		extra.append(t)
-	return [Pop.head(TH.ui_text("runes_title", {"n": str(bag.size())}), TH.ui_text("runes_hint")), list]
+	return [Pop.head(TH.ui_text("runes_title", {"n": str(bag.size())})), list]
 
-func _rune_card(st: Dictionary, id: String) -> Control:
+# 339zzg: one title (icon · name · rarity in its colour), then the text on the plate itself: no inner box, no name twice
+func _rune_text(st: Dictionary, id: String) -> Control:
 	var r: Dictionary = RR.rn_rec(id)
-	var card := PanelContainer.new()
-	card.name = "RuneCard"
-	card.add_theme_stylebox_override("panel", TH.box(TH.c("soft"), TH.c("line"), 8, 1, 8, 8))
 	var v := VBoxContainer.new()
+	v.name = "RuneText"
 	v.add_theme_constant_override("separation", 4)
-	card.add_child(v)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 6)
-	head.add_child(_icon(id, 28))
-	var nm := TH.label(str(r["name"]), 15, "ink", "body_b")
-	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(nm)
-	head.add_child(TH.label(_rar_th(str(r["rarity"])), 13, "r-legend" if r["rarity"] == "legend" else "r-rare" if r["rarity"] == "rare" else "mute", "body_b"))
-	v.add_child(head)
-	v.add_child(_hint(str(TH.labels().get("runeDesc", {}).get(id, "")), "ink"))
+	var d := TH.label(str(TH.labels().get("runeDesc", {}).get(id, "")), 15, "ink")
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(d)
 	var held := RR.rn_held(st, id)
 	if held > 0.0:
-		v.add_child(_hint(TH.ui_text("rune_held", {"n": _n(held), "max": _n(r.get("max", 1))})))
+		if float(r.get("max", 1)) > 1.0:
+			v.add_child(_hint(TH.ui_text("rune_held", {"n": _n(held), "max": _n(r.get("max", 1))})))
 		if r.get("eff") == "flag":
-			v.add_child(_hint(TH.ui_text("rune_flag_tribes", {"list": ", ".join(PackedStringArray(RN.rn_flag_tribes(r, held, RR.rn_flag_picks(st, id))))})))
+			v.add_child(_hint(TH.ui_text("rune_flag_tribes", {"list": ", ".join(PackedStringArray(RN.rn_flag_tribes(r, held, RR.rn_flag_picks(st, id)).map(tribe_name)))})))
 		if held > 1.0 and r.get("eff") == "growth":
 			v.add_child(_hint(TH.ui_text("rune_growth", {"n": _n(held), "a": _n(float(r["stepPct"]) * held), "b": _n(float(r["maxPct"]) * held)})))
-	return card
+	return v
 
 func _slot_th(row: int, lane: int) -> String:
-	return ["หน้า", "กลาง", "หลัง"][row] + ["บน", "ล่าง"][lane]
+	return TH.ui_text(["fm_front", "col_mid", "col_back"][row]) + TH.ui_text(["g_lane_top", "g_lane_bot"][lane])
 
 # web slotPick: worn by a unit (follows it) · the list = units on the board
 func _slot_pick(st: Dictionary, id: String, partner: bool, label: String) -> Control:
@@ -297,7 +335,7 @@ func _slot_pick(st: Dictionary, id: String, partner: bool, label: String) -> Con
 func _rune(st: Dictionary, id: String, extra: Array) -> Array:
 	var r: Dictionary = RR.rn_rec(id)
 	var n := float(st["rn"]["bag"].get(id, 0))
-	var nodes: Array = [Pop.head(TH.ui_text("rune_title", {"name": r["name"]}) + (" ×%s" % _n(n) if n > 1.0 else ""), scope_label(r)), _rune_card(st, id)]
+	var nodes: Array = [Pop.head(str(r["name"]) + (" ×%s" % _n(n) if n > 1.0 else ""), scope_label(r), _icon(id, 36), TH.label(_rar_th(str(r["rarity"])), 14, _rar_tok(str(r["rarity"])), "body_b")), _rune_text(st, id)]
 	if RR.rn_needs_slot(r):
 		nodes.append(_slot_pick(st, id, false, TH.ui_text("wear_label")))
 	if RR.rn_needs_partner(r):
@@ -306,9 +344,8 @@ func _rune(st: Dictionary, id: String, extra: Array) -> Array:
 	return nodes
 
 # ---------- tribes ----------
-func _tribe_ico(t: String, px: float = 20.0) -> Control:
-	var sp: Array = TH.TRIBE_SHAPE.get(t, ["square", "mute"])
-	var s := SHAPE.make(sp[0], sp[1], px)
+func _tribe_ico(t: String, px: float = 20.0, tight: bool = false) -> Control:
+	var s := SC.tribe_icon(t, px, tight)
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return s
 
@@ -328,15 +365,9 @@ func _tribes(st: Dictionary) -> Array:
 	have.sort_custom(func(a, b): return float(counts[a]) > float(counts[b]))
 	if have.is_empty():
 		list.add_child(_hint(TH.ui_text("board_empty")))
-	var top := float(tsteps[tsteps.size() - 1])
 	for t in have:
 		var n := float(counts[t])
 		var step := float(steps.get(t, 0))
-		var nxt: Variant = null
-		for s in tsteps:
-			if float(s) > n:
-				nxt = s
-				break
 		var b := Button.new()
 		b.name = "Tribe_" + str(t)
 		b.set_meta("tribe", t)
@@ -349,31 +380,27 @@ func _tribes(st: Dictionary) -> Array:
 		h.add_theme_constant_override("separation", 8)
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(_tribe_ico(t))
-		var v := VBoxContainer.new()
-		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_theme_constant_override("separation", 0)
-		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var l1 := TH.label(TH.ui_text("tribe_n", {"t": str(t), "n": _n(n)}), 14, "ink", "body_b")
-		l1.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(l1)
-		var s2 := TH.ui_text("tribe_on", {"s": _n(step)}) if step > 0.0 else TH.ui_text("tribe_off")
-		if nxt != null:
-			s2 += TH.ui_text("tribe_more", {"d": _n(float(nxt) - n), "s": _n(nxt)})
-		var l2 := TH.label(s2, 13, "mute")
-		l2.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(l2)
-		h.add_child(v)
-		var pips := Label.new()
-		pips.text = "●".repeat(int(minf(n, top))) + "○".repeat(int(maxf(0.0, top - n)))
-		pips.add_theme_font_size_override("font_size", 13)
-		pips.add_theme_color_override("font_color", TH.c(TH.TRIBE_SHAPE.get(t, ["square", "mute"])[1]))
-		pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		h.add_child(pips)
+		var l1 := TH.label(tribe_name(t), 15, "ink" if step > 0.0 else "mute", "body_b")
+		l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l1)
+		h.add_child(TH.label(_n(n), 15, "ink", "body_b"))
+		var sp := HBoxContainer.new() # 339zzg: 2 / 4 / 6, only the reached number is bright (as in the tribe column)
+		sp.name = "Steps"
+		sp.custom_minimum_size.x = 84
+		sp.alignment = BoxContainer.ALIGNMENT_END
+		sp.add_theme_constant_override("separation", 5)
+		for i in tsteps.size():
+			if i > 0:
+				sp.add_child(TH.label("/", 14, "mute"))
+			var hit := float(tsteps[i]) == step
+			sp.add_child(TH.label(_n(tsteps[i]), 14, "gold" if hit else "mute", "body_b" if hit else "body"))
+		h.add_child(sp)
+		for x in h.get_children() + sp.get_children():
+			(x as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			(x as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.add_child(h)
 		list.add_child(b)
-	var steps_txt := " / ".join(PackedStringArray(tsteps.map(func(x): return _n(x))))
-	return [Pop.head(TH.ui_text("tribes_title"), TH.ui_text("tribes_hint", {"steps": steps_txt})), list]
+	return [Pop.head(TH.ui_text("tribes_title")), list]
 
 func _tribe(st: Dictionary, t: String, extra: Array) -> Array:
 	var now := _tribe_now(st)
@@ -389,7 +416,7 @@ func _tribe(st: Dictionary, t: String, extra: Array) -> Array:
 	grid.add_theme_constant_override("v_separation", 3)
 	grid.add_child(TH.label(TH.ui_text("bonus_col"), 13, "mute", "body_b"))
 	for s in tsteps:
-		grid.add_child(TH.label(TH.ui_text("n_col", {"n": _n(s)}), 13, "accent" if float(s) == step else "mute", "body_b"))
+		grid.add_child(TH.label(TH.ui_text("n_col", {"n": _n(s)}), 13, "gold" if float(s) == step else "mute", "body_b"))
 	for k in bonus:
 		var v: Variant = bonus[k]
 		if not (v is Array):
@@ -403,16 +430,16 @@ func _tribe(st: Dictionary, t: String, extra: Array) -> Array:
 		lbl.custom_minimum_size.x = 220
 		grid.add_child(lbl)
 		for i in tsteps.size():
-			grid.add_child(TH.label(_n(v[i]) if i < v.size() else "", 13, "accent" if float(tsteps[i]) == step else "ink", "body_b" if float(tsteps[i]) == step else "body"))
+			grid.add_child(TH.label(_n(v[i]) if i < v.size() else "", 13, "gold" if float(tsteps[i]) == step else "ink", "body_b" if float(tsteps[i]) == step else "body"))
 	extra.append(_btn(TH.ui_text("back"), func() -> void: open("tribes"), "PopBack"))
 	extra.append(_btn(TH.ui_text("highlight"), func() -> void:
 		close()
 		app.set_highlight(t), "PopHighlight"))
-	return [Pop.head(TH.ui_text("tribe_name", {"t": t}), TH.ui_text("tribe_sub", {"n": _n(counts.get(t, 0))}) + (TH.ui_text("tribe_on", {"s": _n(step)}) if step > 0.0 else TH.ui_text("tribe_off")), _tribe_ico(t, 28)), grid]
+	return [Pop.head(TH.ui_text("tribe_name", {"t": tribe_name(t)}), TH.ui_text("g_on_board", {"n": _n(counts.get(t, 0))}), _tribe_ico(t, 32)), grid]
 
 # ---------- enemy of this round (web POPS.diff · renderDiff · RN_OFF_TH) ----------
 # the rune-offer odds of a win (% per rarity of this round) or of a boss (cards per rarity)
-func _off_th(kind: String) -> String:
+func _off_row(kind: String) -> Control:
 	var st: Dictionary = RB.RUN_STAGE()["settings"]
 	var rk := {"common": "C", "rare": "R", "legend": "L"}
 	var boss := kind == "boss"
@@ -424,12 +451,14 @@ func _off_th(kind: String) -> String:
 		tot += R.js_or0(ro.get(p[0]))
 	if tot == 0.0:
 		tot = 1.0
-	var out := []
+	var row := HBoxContainer.new()
+	row.name = "OfferOdds"
+	row.add_theme_constant_override("separation", 12)
 	for p in R.mod("stage")["RUNE_RARITY"]:
 		var n: float = float(R.js_i32(st.get("offBoss" + rk.get(p[0], "C")))) if boss else R.js_round(R.js_or0(ro.get(p[0])) * 100.0 / tot)
 		if n > 0.0:
-			out.append("%s %s" % [p[1], _n(n)] if boss else "%s %s%%" % [p[1], _n(n)])
-	return " · ".join(PackedStringArray(out))
+			row.add_child(TH.label("%s %s%s" % [rar_name(str(p[1])), _n(n), "" if boss else "%"], 14, "ink" if p[0] == "common" else _rar_tok(str(p[0])), "body_b"))
+	return row
 
 func scout_text(st: Dictionary, rb: Variant) -> String:
 	if rb != null:
@@ -449,22 +478,27 @@ func scout_text(st: Dictionary, rb: Variant) -> String:
 func _diff(st: Dictionary) -> Array:
 	var rb: Variant = app.run_boss_at()
 	var S: Dictionary = RB.RUN_STAGE()["settings"]
-	var want := BT.foe_want_pct(bool(st["extra"]))
-	var hint := ""
+	var nodes: Array = [Pop.head(TH.ui_text("scout_boss", {"b": str(rb["boss"]["name"])}) if rb != null else TH.ui_text("diff_t_foe"))]
 	if rb != null and RB.is_dummy(rb["boss"]):
-		hint = TH.ui_text("diff_dummy", {"s": _n(S["dummySec"])})
-	elif rb != null:
-		hint = TH.ui_text("diff_boss", {"o": _off_th("boss")})
-	else:
-		hint = TH.ui_text("diff_foe", {"w": _n(want), "x": TH.ui_text("diff_x_extra" if bool(st["extra"]) else "diff_x_plain"), "c": _n(S["offCards"]), "o": _off_th("win")})
-	var nodes := [Pop.head(TH.ui_text("diff_t_boss" if rb != null else "diff_t_foe")), _hint(hint, "ink")]
+		nodes.append(_hint(TH.ui_text("diff_dummy", {"s": _n(S["dummySec"])}), "ink"))
+		return nodes
+	# 339zzg: short lines instead of two paragraphs
+	var g := GridContainer.new()
+	g.name = "FoeFacts"
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 18)
+	g.add_theme_constant_override("v_separation", 6)
+	var line := func(k: String, v: Control) -> void:
+		g.add_child(TH.label(TH.ui_text(k), 14, "mute"))
+		g.add_child(v)
 	if rb == null:
-		var line := (TH.ui_text("diff_extra_pre", {"p": _n(S["foeExtraPct"])}) if bool(st["extra"]) else "") + TH.ui_text("diff_line")
-		nodes.append(_hint(line))
+		line.call("g_foe_power", TH.label("%s%%" % _n(BT.foe_want_pct(bool(st["extra"]))), 14, "bad" if bool(st["extra"]) else "ink", "body_b"))
+	line.call("g_foe_win", TH.label(TH.ui_text("g_foe_win_boss") if rb != null else TH.ui_text("g_foe_win_v", {"c": _n(S["offCards"])}), 14, "ink"))
+	line.call("g_foe_odds", _off_row("boss" if rb != null else "win"))
+	line.call("g_foe_lose", TH.label(TH.ui_text("g_foe_lose_v"), 14, "ink"))
+	nodes.append(g)
 	if rb == null and RR.rn_fx(st).get("scout", false):
 		nodes.append(foe_mini(st)) # set 128: rune ทำนาย → the enemy mini board (web foeMini)
-	else:
-		nodes.append(_hint(scout_text(st, rb)))
 	return nodes
 
 # web foeMini(): the next enemy team laid out like the board (หน้า กลาง หลัง × 2 lanes) + the runes that work in that fight
@@ -502,7 +536,10 @@ func foe_mini(st: Dictionary) -> Control:
 			var cell := PanelContainer.new()
 			cell.name = "Fm%d%d" % [row, lane]
 			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			cell.add_theme_stylebox_override("panel", TH.box(TH.c("card") if e != null else Color(0, 0, 0, 0), TH.c("line"), 8, 1, 6, 4))
+			var cb := StyleBoxFlat.new() # 339zzg: nothing to press here = a quiet ground, no frame
+			cb.bg_color = Color(1, 1, 1, 0.08 if e != null else 0.03)
+			cb.set_content_margin_all(5)
+			cell.add_theme_stylebox_override("panel", cb)
 			var cv := VBoxContainer.new()
 			cv.add_theme_constant_override("separation", 1)
 			cell.add_child(cv)
@@ -510,7 +547,7 @@ func foe_mini(st: Dictionary) -> Control:
 			if c is Dictionary:
 				var h := HBoxContainer.new()
 				h.add_theme_constant_override("separation", 4)
-				h.add_child(UV.make(c, int(e["level"]), 30))
+				h.add_child(UV.make(c, int(e["level"]), 36))
 				var nv := VBoxContainer.new()
 				nv.add_theme_constant_override("separation", 0)
 				nv.add_child(TH.label(str(c["name"]), 13, "ink", "body_b"))
@@ -566,9 +603,12 @@ func _legend() -> Array:
 		return g
 	var tribes := []
 	for t in TH.TRIBE_SHAPE:
-		tribes.append([_tribe_ico(t, 22), t])
-	var rars := []
-	for r in UV.RING:
+		tribes.append([_tribe_ico(t, 22, true), tribe_name(t)])
+	var rars := HFlowContainer.new() # set 402 spot 5 A1: the real shop card per rarity (frame = rarity), rarity name under it
+	rars.name = "LegendRarity"
+	rars.add_theme_constant_override("h_separation", 10)
+	rars.add_theme_constant_override("v_separation", 6)
+	for r in SC.RAR_FILE:
 		var c: Variant = null
 		for x in app.chars:
 			if x.get("rarity") == r:
@@ -576,13 +616,28 @@ func _legend() -> Array:
 				break
 		if c == null:
 			c = app.chars[0]
-		rars.append([UV.make(c, 1, 40), r])
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 1)
+		var cd := CARD.instantiate() as Control
+		cd.custom_minimum_size = Vector2(98, 84) # the card's own size: frame 92 × 80
+		cd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vb.add_child(cd)
+		cd.call("fill", c, {}, false, false, false)
+		for h in ["Coin", "Price", "Name", "Chips"]:
+			(cd.get_node("Card/" + h) as CanvasItem).visible = false
+		var mc := MarginContainer.new() # the name starts at the frame's left edge, not at the card box
+		mc.add_theme_constant_override("margin_left", 5)
+		mc.add_child(TH.label(rar_name(r), 13, "ink"))
+		vb.add_child(mc)
+		rars.add_child(vb)
+	var rm := MarginContainer.new() # first frame's left edge = the text's left edge
+	rm.add_theme_constant_override("margin_left", -4)
+	rm.add_child(rars)
 	return [Pop.head(TH.ui_text("lg_t")),
-		_hint(TH.ui_text("lg_tribe")), grid.call("LegendTribes", tribes),
-		_hint(TH.ui_text("lg_rar")), grid.call("LegendRarity", rars),
-		_hint(TH.ui_text("lg_star")),
-		_hint(TH.ui_text("lg_merge", {"n": _n(R.RULES()["shop"]["mergeCount"])})),
-		_hint(TH.ui_text("lg_art")), _hint(TH.ui_text("lg_owner"))]
+		_hint(TH.ui_text("g_lg_tribe")), grid.call("LegendTribes", tribes),
+		_hint(TH.ui_text("g_lg_rar")), rm,
+		_hint(TH.ui_text("g_lg_star")),
+		_hint(TH.ui_text("g_lg_merge", {"n": _n(R.RULES()["shop"]["mergeCount"])}))]
 
 # ---------- glossary (web POPS.gloss) = labels.js GLOSSARY ----------
 func _gloss() -> Array:
@@ -603,7 +658,7 @@ func _gloss() -> Array:
 		l.pop()
 		l.add_text(str(kt[1]))
 		box.add_child(l)
-	return [Pop.head(TH.ui_text("gl_t"), TH.ui_text("gl_sub")), box]
+	return [Pop.head(TH.ui_text("gl_t")), box]
 
 # ---------- Log (web #logScr, set 200 user A1: offline = the runs played on this device) · copy the newest 60 run codes for the Balance Room ----------
 func _log() -> Array:
@@ -667,7 +722,7 @@ func _replays() -> Array:
 		h.add_child(l)
 		h.add_child(_btn(TH.ui_text("rep_watch"), func() -> void: app.watch_replay(i), "Watch%d" % i))
 		list.add_child(h)
-	return [Pop.head(TH.ui_text("rep_title", {"n": str(app.replays.size())}), TH.ui_text("rep_sub")), list]
+	return [Pop.head(TH.ui_text("rep_title", {"n": str(app.replays.size())})), list]
 
 # ---------- run code in a box (web POPS.runcode): shown when the clipboard is not available, to copy by hand ----------
 func _runcode() -> Array:

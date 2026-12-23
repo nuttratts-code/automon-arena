@@ -302,9 +302,9 @@ func _initialize() -> void:
 	app.run_end.show_details(true) # set 325 step 8: the details sheet (EndMore) · top and scrolled down
 	await _frames()
 	await _shot("runend-won-details")
-	app.run_end.get_node("Scroll").scroll_vertical = 100000
+	app.run_end.details.scroll_vertical = 100000
 	await _shot("runend-won-bottom")
-	app.run_end.get_node("Scroll").scroll_vertical = 0
+	app.run_end.details.scroll_vertical = 0
 	app.run_end.show_details(false)
 	app.clip_ok = false
 	app.copy_run_code()

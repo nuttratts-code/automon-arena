@@ -9,6 +9,7 @@ const Pop := preload("res://scripts/ui/pop.gd")
 const MX := preload("res://scripts/matchcalc.gd")
 const BattleScr := preload("res://scripts/ui/battle.gd")
 const R := preload("res://scripts/rules.gd")
+const UV := preload("res://scripts/ui/unit_view.gd")
 
 const TABS := ["mx_tab_out", "mx_tab_in", "mx_tab_fx", "mx_tab_stat"]
 const SRC_COL := {"hit": "n-hit", "counter": "n-cnt", "reflect": "n-reflect", "shock": "n-shock", "burn": "n-burn", "storm": "n-storm", "skill": "n-skill",
@@ -27,16 +28,6 @@ static func _unit_name(u: Dictionary, cm: Dictionary) -> String:
 static func _src_name(w: String) -> String:
 	return TH.ui_text("mx_src_skill") if w == "skill" else TH.ui_dyn("why_" + w)
 
-static func _chip(lab: String, val: String) -> Control:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", TH.box(TH.c("soft"), TH.c("soft"), 8, 0, 8, 2))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 5)
-	h.add_child(TH.label(lab, 13, "mute"))
-	h.add_child(TH.label(val, 13, "ink", "body_b"))
-	p.add_child(h)
-	return p
-
 static func _dot(tok: String, text: String) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 4)
@@ -48,37 +39,41 @@ static func _dot(tok: String, text: String) -> Control:
 	h.add_child(TH.label(text, 13, "mute"))
 	return h
 
-# one unit row: name · value · note, then the bar
-static func _row(name_text: String, lab: String, val: String, note: String, frac: float, parts: Array) -> Control:
+# one unit row (339zzg, TFT damage list): picture · name + note + number at the right edge · bar under them
+static func _row(c: Variant, u: Dictionary, val: String, note: String, frac: float, parts: Array) -> Control:
+	var row := HBoxContainer.new()
+	row.name = "MxRow"
+	row.set_meta("tag", "MxRow")
+	row.add_theme_constant_override("separation", 8)
+	if c is Dictionary:
+		var pic: Control = UV.make(c, int(R.js_or0(u.get("level"))), 32, false)
+		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(pic)
 	var v := VBoxContainer.new()
-	v.name = "MxRow"
-	v.set_meta("tag", "MxRow")
-	v.add_theme_constant_override("separation", 2)
+	v.name = "Txt"
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 1)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
-	var n := TH.label(name_text, 13, "ink", "body_b")
-	n.custom_minimum_size.x = 170
-	n.clip_text = true
-	n.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	h.add_child(n)
-	h.add_child(TH.label(lab, 13, "mute"))
-	var vl := TH.label(val, 13, "ink", "mono")
+	h.add_child(TH.label(str(c["name"]) if c is Dictionary else str(u.get("name", u["id"])), 13, "ink", "body_b"))
+	var nt := TH.label(note, 13, "mute")
+	nt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nt.clip_text = true
+	nt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	h.add_child(nt)
+	var vl := TH.label(val, 14, "ink", "body_b")
 	vl.name = "MxVal"
 	h.add_child(vl)
-	if note != "":
-		var nt := TH.label(note, 13, "mute")
-		nt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nt.clip_text = true
-		nt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		h.add_child(nt)
 	v.add_child(h)
 	var bar := BattleScr.Bar.new()
 	bar.frac = clampf(frac, 0.0, 1.0)
 	bar.parts = parts
-	bar.under = TH.c("soft")
-	bar.custom_minimum_size = Vector2(0, 9)
+	bar.under = Color(1, 1, 1, 0.08)
+	bar.custom_minimum_size = Vector2(0, 6)
 	v.add_child(bar)
-	return v
+	row.add_child(v)
+	return row
 
 static func _src_parts(by: Dictionary, total: float) -> Array:
 	var parts := []
@@ -106,16 +101,11 @@ static func build(res: Dictionary, cm: Dictionary, log: Array, state: Dictionary
 	var tab := int(state.get("tab", 0))
 	var nodes: Array = [Pop.head(TH.ui_text("r_details"))]
 	var w: Variant = res.get("winner")
-	var sum := HFlowContainer.new()
+	var sum := HBoxContainer.new()
 	sum.name = "MxHead"
-	sum.add_theme_constant_override("h_separation", 6)
-	sum.add_theme_constant_override("v_separation", 4)
-	var win := TH.label(TH.ui_text("mx_win_l" if R.js_seq(w, 0.0) else "mx_win_r" if R.js_seq(w, 1.0) else "r_draw"), 15, "bad" if R.js_seq(w, 1.0) else "ok", "display_b")
-	sum.add_child(win)
-	sum.add_child(_chip(TH.ui_text("mx_time"), TH.ui_text("t_sec", {"t": "%.1f" % (float(res["timeMs"]) / 1000.0)})))
-	sum.add_child(_chip(TH.ui_text("mx_l_did"), nf(m["tot"][0])))
-	sum.add_child(_chip(TH.ui_text("mx_r_did"), nf(m["tot"][1])))
-	sum.add_child(_chip(TH.ui_text("mx_alive"), "%d / %d" % [m["alive"][0], m["alive"][1]]))
+	sum.add_theme_constant_override("separation", 10)
+	sum.add_child(TH.label(TH.ui_text("res_w" if R.js_seq(w, 0.0) else "res_l" if R.js_seq(w, 1.0) else "r_draw"), 16, "bad" if R.js_seq(w, 1.0) else "ok", "display_b"))
+	sum.add_child(TH.label(TH.ui_text("t_sec", {"t": "%.1f" % (float(res["timeMs"]) / 1000.0)}), 15, "ink", "body_b"))
 	nodes.append(sum)
 	# tabs
 	var tabs := HBoxContainer.new()
@@ -151,16 +141,30 @@ static func build(res: Dictionary, cm: Dictionary, log: Array, state: Dictionary
 	var fin := {}
 	for x in (res["units"] if res.get("units") is Array else []):
 		fin[int(x["uid"])] = x
-	var units := VBoxContainer.new()
-	units.name = "MxUnits"
-	units.add_theme_constant_override("separation", 6)
+	var both := HBoxContainer.new() # 339zzg: your team left, the other right, as they stood in the arena
+	both.name = "MxUnits"
+	both.add_theme_constant_override("separation", 28)
 	for sd in 2:
-		units.add_child(TH.label(TH.ui_text("side_you" if sd == 0 else "side_foe"), 13, "accent", "body_b"))
+		var units := VBoxContainer.new()
+		units.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		units.custom_minimum_size.x = 1
+		units.add_theme_constant_override("separation", 6)
+		both.add_child(units)
+		var hd := HBoxContainer.new()
+		hd.add_theme_constant_override("separation", 10)
+		hd.add_child(TH.label(TH.ui_text("side_you" if sd == 0 else "side_foe"), 14, "ink", "body_b"))
+		hd.add_child(TH.label(TH.ui_text("g_mx_alive", {"n": str(m["alive"][sd])}), 13, "mute"))
+		var sp := Control.new()
+		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hd.add_child(sp)
+		if tab == 0:
+			hd.add_child(TH.label(nf(m["tot"][sd]), 14, "gold", "body_b"))
+		units.add_child(hd)
 		for u in m["units"]:
 			if int(u["side"]) != sd:
 				continue
 			var p: Dictionary = m["per"][int(u["uid"])]
-			var nm := _unit_name(u, cm)
+			var c: Variant = cm.get(u["id"])
 			match tab:
 				0:
 					var parts := []
@@ -170,10 +174,10 @@ static func build(res: Dictionary, cm: Dictionary, log: Array, state: Dictionary
 						parts.append(TH.ui_text("mx_shock_u", {"n": nf(p["shockU"])}))
 					if p["burnU"] > 0.0:
 						parts.append(TH.ui_text("mx_burn_u", {"n": nf(p["burnU"])}))
-					units.add_child(_row(nm, TH.ui_text("mx_did"), nf(p["out_t"]), " · ".join(PackedStringArray(parts)), p["out_t"] / m["max"]["out"], _src_parts(p["out"], p["out_t"])))
+					units.add_child(_row(c, u, nf(p["out_t"]), " · ".join(PackedStringArray(parts)), p["out_t"] / m["max"]["out"], _src_parts(p["out"], p["out_t"])))
 				1:
 					var note := TH.ui_text("mx_in_note", {"a": nf(float(p["in_from"].size())), "n": nf(p["in_n"])}) if p["in_n"] > 0.0 else TH.ui_text("mx_in_none")
-					units.add_child(_row(nm, TH.ui_text("mx_took"), nf(p["in_t"]), note, p["in_t"] / m["max"]["in"], _src_parts(p["in"], p["in_t"])))
+					units.add_child(_row(c, u, nf(p["in_t"]), note, p["in_t"] / m["max"]["in"], _src_parts(p["in"], p["in_t"])))
 				2:
 					var tot: float = p["heal"] + p["armor"]
 					var parts2 := []
@@ -186,27 +190,26 @@ static func build(res: Dictionary, cm: Dictionary, log: Array, state: Dictionary
 					var segs := []
 					if tot > 0.0:
 						segs = [[p["heal"] / tot, TH.c("n-heal")], [p["armor"] / tot, TH.c("n-armor")]]
-					units.add_child(_row(nm, TH.ui_text("mx_did"), nf(tot), " · ".join(PackedStringArray(parts2)), tot / m["max"]["fx"], segs))
+					units.add_child(_row(c, u, nf(tot), " · ".join(PackedStringArray(parts2)), tot / m["max"]["fx"], segs))
 				_:
 					var x: Dictionary = fin.get(int(u["uid"]), {})
 					var fd: Variant = x.get("fin")
 					var mxhp := maxf(1.0, float(fd["maxHp"]) if fd is Dictionary else float(R.js_or0(x.get("maxHp"))))
 					var hp := maxf(0.0, float(R.js_or0(x.get("hp"))))
-					var row := _row(nm, TH.ui_text("mx_hp_end"), "%s/%s" % [nf(hp), nf(mxhp)], TH.ui_text("li_down") if x.get("down") == true else TH.ui_text("mx_alive"), hp / mxhp, [[1.0, TH.c("hp")]])
+					var row := _row(c, u, "%s/%s" % [nf(hp), nf(mxhp)], TH.ui_text("li_down") if x.get("down") == true else "", hp / mxhp, [[1.0, TH.c("hp")]])
 					var fl := _fin_line(x)
 					if fl != "":
 						var l := TH.label(fl, 13, "mute")
 						l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-						row.add_child(l)
+						row.get_node("Txt").add_child(l)
 					units.add_child(row)
-	nodes.append(units)
+	nodes.append(both)
 	# battle log (the ticker lines of the whole match), optionally one unit only
 	var open := bool(state.get("log_open", false))
 	var lb := Button.new()
 	lb.name = "MxLToggle"
 	lb.text = ("▾ " if open else "▸ ") + TH.ui_text("mx_log")
-	lb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	lb.custom_minimum_size.y = 36
+	lb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	lb.pressed.connect(func() -> void: on_change.call("log_open", not open))
 	nodes.append(lb)
 	if open:

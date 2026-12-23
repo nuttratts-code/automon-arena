@@ -5,7 +5,7 @@ extends ScrollContainer
 signal submitted(name: String)
 
 const TH := preload("res://scripts/ui/theme.gd")
-const SHAPE := preload("res://scripts/ui/shape.gd")
+const SKIN := preload("res://scripts/ui/pop_skin.gd")
 const RL := preload("res://scripts/runlog.gd")
 
 var input: LineEdit
@@ -13,9 +13,26 @@ var go: Button
 var err: Label
 
 func _init() -> void:
+	TH.as_dark(_build) # 339zzg: dark plate in both themes
+
+func _build() -> void:
 	name = "NameScreen"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	theme = TH.build()
+	z_index = SKIN.Z # over the 3D shop / bench cards (rename from the pause menu)
+	var back := Control.new() # not a direct child: a scroll box lays out its own children
+	back.name = "Back"
+	back.top_level = true
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE # 339zzh: a top_level node gets the mouse before its parent's children = it covered every button; the page itself stops the mouse
+	back.show_behind_parent = true
+	SKIN.fade(back).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(back, false, Node.INTERNAL_MODE_FRONT)
+	var fit := func() -> void:
+		back.global_position = global_position
+		back.size = size
+	resized.connect(fit)
+	visibility_changed.connect(func() -> void: back.visible = visible)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -24,24 +41,10 @@ func _init() -> void:
 	col.add_theme_constant_override("separation", 20)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(col)
-	# hero
-	var hero := VBoxContainer.new()
-	hero.add_theme_constant_override("separation", 4)
-	var shapes := HBoxContainer.new()
-	shapes.alignment = BoxContainer.ALIGNMENT_CENTER
-	shapes.add_theme_constant_override("separation", 14)
-	for t in ["เหล็กกล้า", "เพลิงเผา", "สายฟ้า", "วายุ", "ภูติ", "อสูร"]:
-		shapes.add_child(SHAPE.make(TH.TRIBE_SHAPE[t][0], TH.TRIBE_SHAPE[t][1], 32))
-	hero.add_child(shapes)
-	var ttl := TH.label(TH.ui_text("title"), TH.SIZE["title"], "ink", "display_b")
-	ttl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hero.add_child(ttl)
-	var tag := TH.label(TH.ui_text("tagline"), TH.SIZE["tagline"], "mute")
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hero.add_child(tag)
-	col.add_child(hero)
+	col.add_child(SKIN.hero())
 	# card
-	var card := PanelContainer.new()
+	var card := SKIN.PB.panel(SKIN.PB.info_parts(), Vector4(24, 20, 24, 20), 46)
+	card.name = "Card"
 	card.custom_minimum_size.x = 420
 	var form := VBoxContainer.new()
 	form.add_theme_constant_override("separation", 10)
@@ -54,11 +57,12 @@ func _init() -> void:
 	input.custom_minimum_size.y = 46
 	input.add_theme_font_size_override("font_size", 17)
 	input.text_submitted.connect(func(_t: String) -> void: _submit())
+	SKIN.field(input)
 	form.add_child(input)
 	go = Button.new()
 	go.name = "NameGo"
 	go.text = TH.ui_text("name_go")
-	TH.primary(go, true)
+	SKIN.main_btn(go)
 	go.pressed.connect(_submit)
 	form.add_child(go)
 	err = TH.label(TH.ui_text("name_err"), TH.SIZE["hint"], "bad")

@@ -22,6 +22,61 @@ var _down := false
 var _deal_q := {} # s342m: cell → slot index, waiting for its Card3D
 const DEAL_GAP := 0.03 # s342m R8f owner M1 (was 0.06, H1): seconds between slots, left → right
 
+# 339zzl (owner C1 D1): the cell (tap box, merge aim) is at the new place at once, only the card's picture slides after it
+var _fly := {} # cell → [canvas px of its top-left at the start, time, seconds, on top of the others, offset now]
+var _in := {} # cell → [time, seconds]: fades in while its creature flies back
+var _held_n := {} # cell → frames since its card was picked up
+var _wait := 0.0 # > 0: the bench does not close up yet (merge copies still stand there); runs out by itself
+
+func slide(cell: Control, from: Vector2, secs: float, top := false) -> void:
+	_fly[cell] = [from, 0.0, secs, top, cell.get_global_transform_with_canvas().affine_inverse() * from]
+
+func stop(cell: Control) -> void:
+	_fly.erase(cell)
+
+func fade_in(cell: Control, secs: float) -> void:
+	_in[cell] = [0.0, secs]
+
+func bench_wait(on: bool) -> void:
+	_wait = 1.0 if on else 0.0
+
+func drawn_at(cell: Control) -> Vector2: # canvas px of the card's top-left as it is drawn now
+	return cell.get_global_transform_with_canvas() * ((_fly[cell][4] as Vector2) if _fly.has(cell) else Vector2.ZERO)
+
+func _offset(cell: Control, dt: float) -> Vector2:
+	if not _fly.has(cell):
+		return Vector2.ZERO
+	var f: Array = _fly[cell]
+	if _wait <= 0.0 or f[3] or cell.get_parent() != bench:
+		f[1] += minf(dt, 1.0 / 30.0)
+	var x := clampf(float(f[1]) / float(f[2]), 0.0, 1.0)
+	if x >= 1.0:
+		_fly.erase(cell)
+		return Vector2.ZERO
+	f[4] = (cell.get_global_transform_with_canvas().affine_inverse() * (f[0] as Vector2)) * pow(1.0 - x, 3.0) # fast start, soft end
+	return f[4]
+
+func _resort(cell: Control) -> void: # the cell is a container: a fresh 3D card makes it sort, which would drop the offset for a frame
+	if _fly.has(cell):
+		for nm in ["ShopCard", "Card3D"]:
+			var c := cell.get_node_or_null(nm) as Control
+			if c != null:
+				c.position = _fly[cell][4]
+
+func _seen(cell: Control, dt: float) -> float: # 0 = its card is in the hand · 0..1 = coming back · 1 = there
+	if _in.has(cell):
+		var f: Array = _in[cell]
+		f[0] += minf(dt, 1.0 / 30.0)
+		if f[0] < f[1]:
+			return smoothstep(0.3, 1.0, float(f[0]) / float(f[1]))
+		_in.erase(cell)
+		return 1.0
+	if not bool(cell.get("held")):
+		_held_n.erase(cell)
+		return 1.0
+	_held_n[cell] = int(_held_n.get(cell, 0)) + 1
+	return 1.0 if _held_n[cell] <= 2 else 0.0 # the card in the hand is a new 3D card too: it shows from the 3rd frame on (drag_card.gd _young)
+
 func deal(cell: Control, slot: int) -> void:
 	_deal_q[cell] = slot
 
@@ -84,7 +139,8 @@ static func fill_from(c3: Control, cell: Control, cn: Control) -> void:
 	c3.set_meta("n", int(cn.get("fill_n")))
 	c3.match_card(cn)
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_wait = maxf(_wait - dt, 0.0)
 	var want: Control = null
 	var all := _cells()
 	var shown := not all.is_empty()
@@ -127,15 +183,27 @@ func _process(_dt: float) -> void:
 			c3.set_meta("rect", r)
 			wake = 3
 		c3.match_card(cn)
-		# s342r ②: the picked-up card stays faint in its slot while dragged (the tilt shader ignores the cell's modulate) ·
-		# bench cells keep their own dim (tribe highlight) as the still card had it
-		var fa: float = (cell as Control).modulate.a if ((cell as Control).has_meta("pre_drag") or (cell as Control).get_parent() == bench) else 1.0
+		# 339zzl (owner A1 B1, was s342r ② faint): the picked-up card leaves its place empty (the tilt shader ignores the cell's
+		# modulate, so the share goes in here) · bench cells keep their own dim (tribe highlight) as the still card had it
+		var seen := _seen(cell, dt)
+		var fa: float = ((cell as Control).modulate.a if (cell as Control).get_parent() == bench else 1.0) * seen
+		var ov := cell.get_node_or_null("Over") as Control # the rune mark over a bench card
+		if ov != null:
+			ov.modulate.a = seen
+		# a new 3D card (a card just put on the bench) draws nothing for 1–2 frames → the still card stands in meanwhile, one
+		# frame longer than the 3D card stays off
+		var fresh := int(c3.get_meta("fresh", 0))
+		c3.set_meta("fresh", maxi(fresh - 1, 0))
+		if fresh > 1:
+			fa = 0.0
 		# s353c B1 (owner A1): a frozen card (set_live false = no _process) never passed the new alpha to its shader
 		# ("fade", card3d.gd) → after a refused / cancelled shop drag it stayed faint until hovered. A changed alpha wakes it.
 		if not is_equal_approx(fa, c3.modulate.a):
 			wake = 3
+		if not is_equal_approx(fa, c3.modulate.a): # its shader gets the new alpha now, not one frame later (card3d.gd _process)
+			((c3.get("view") as CanvasItem).material as ShaderMaterial).set_shader_parameter("fade", fa)
 		c3.modulate.a = fa
-		cn.modulate.a = 0.0
+		cn.modulate.a = seen if fresh > 0 else 0.0
 		if _deal_q.has(cell):
 			c3.deal(float(_deal_q[cell]) * DEAL_GAP)
 			_deal_q.erase(cell)
@@ -143,6 +211,16 @@ func _process(_dt: float) -> void:
 		c3.drop_clip_y = line if (cell as Control).get_parent() == row else -1.0 # s339u4r4: the bench hand has no frame
 		c3.pick_on = bool((cell as Control).get_meta("pick3d", false)) # r4m A3: the card whose detail panel is open pops up
 		c3.z_index = 2 if cell == want or c3.pick_on else 1 # the hovered card's tilted corners draw over its neighbours
+		var top: bool = _fly.has(cell) and bool(_fly[cell][3])
+		var spot := _offset(cell, dt) # the cell has no inner margin: both cards rest at (0, 0)
+		if not c3.position.is_equal_approx(spot):
+			c3.position = spot
+		if not cn.position.is_equal_approx(spot):
+			cn.position = spot
+		cn.z_index = (4 if top else 1) if fresh > 0 else 0
+		if top: # the card that was in the hand: over the others, its shadow is not cut at the shop's line
+			c3.z_index = 4
+			c3.drop_clip_y = -1.0
 		if force_at.x >= 0.0:
 			c3.force_point = _local(cell) if cell == want else Vector2(99999, 99999) # s342i: shots ignore the real mouse
 		var live: bool = cell == want or wake > 0 or not c3.settled()
@@ -176,6 +254,10 @@ func _attach(cell: Control) -> void:
 	c3.set("_down", _down)
 	var cn := _card(cell)
 	fill_from(c3, cell, cn)
+	c3.set_meta("fresh", 4 if cell.get_parent() == bench else 0)
+	var again := _resort.bind(cell)
+	if not cell.is_connected("sort_children", again):
+		cell.connect("sort_children", again)
 	cn.modulate.a = 0.0
 	c3.modulate.a = 1.0
 	c3.set_meta("live", true)
@@ -187,6 +269,8 @@ func _attach(cell: Control) -> void:
 func _release(cell: Control) -> void:
 	var c3: Control = _on[cell]
 	_on.erase(cell)
+	_fly.erase(cell)
+	_in.erase(cell)
 	var cn := cell.get_node_or_null("ShopCard") as Control
 	if cn != null:
 		cn.modulate.a = 1.0
