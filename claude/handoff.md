@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 339zzd · bench 5 → 6 in the sample game (owner E1 · F2 old saves dropped) · files/areas: s339zp/g + s342h/g only (data/game.json shop.bench, tests)
 - **Set 402 (22 Dec, PC · COMPLETE WITH NOTES · docs on main only · no gate/values/publish):** TFT techniques, claude/research-set402-tft.md section L. Picked: spots 1, 3, 4, 5 = A1 · spot 2 keep. Notes: claude/preview-set402/{s402d-1,s402e-3,s402e-2,s402f-4,s402g-5}. **Ported in 339zo (WIP branch, not on main).**
 - **Set 401 (22 Dec, PC · COMPLETE WITH NOTES · claude/win-main-guard-401 → main 04d76d51 · GATE: PASS (tests 351/351 · ui_smoke 344/344 ×2) · CI ✓ green (gate · godot · godot-web) · ripple ✓ · regression test ✓ (seen failing) · review: diff read by hand, code-review skill ไม่ได้ตรวจ (chat ≥ 200k) · values same · no publish):** 7 CLI tools (cfgdiff, cfgcode, apply-stage, golden-save check, measure, formula, bossref) did nothing or crashed on Windows, now run; bossref not run live (25–30 min). Set 398b port notes (goldens, r38port stage3d frame 1): archive (bottom).
 - **Do not re-propose (owner 21 Dec):** form-1 icons (that look is no longer used) · idle FX rounds (set 396 B1) · new boss stills (all six have one in the hub, ★ B1 B5; the owner uses the hub ones, fixes later; none has an idle).
