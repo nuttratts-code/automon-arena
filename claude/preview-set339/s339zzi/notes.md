@@ -22,3 +22,10 @@ Sample: D:/GitHub/automon-scratch/s339zzf/g. No repo code, no values, no gate, n
 
 ## Port
 Carry bench_shadow.gd + the two text keys + the click.gd part. Do not carry: bench_slots.gd, bench_light.gd (unused since 339zzg), data/ui_shop/s339zzg_slot_fill.png (unused now). s339zzg_slot.png stays (ring on cards, slot_cell.gd).
+
+## Next (339zzj): owner's order of 23 Dec, nothing edited (chat was over 200k)
+Owner, with two shots: "หน้า กลาง เอาออก" (the floor labels หลัง / กลาง / หน้า →, they show only while a card is held) · "วงสีฟ้า เหลือง มันคืออะไร มันล้นการ์ดด้วย" (two Foxlash on the bench: left gold ring, right blue ring, no card held).
+- **What the rings are** (slot_cell.gd look()): gold = `mergeable`, this card can merge with the tapped / held one · blue = `picked`, the card that was tapped (its detail is open); the same blue family also marks a swap on a full bench while dragging (`drop_ok`, DROP).
+- **Why they stick out** (measured on the owner's shot): ring 7 px left and 11 px right of the card frame. slot_cell.gd _ring_show() lays the ring over the whole cell (107 x 91.9 units), the painted card frame inside it is 92 x 80 at 7.5, 5.95 (bench_hand.gd FRAME). The tapped card also pops up (`pick3d`), its ring stays on the cell: card frame bottom 20 px above the ring's bottom line.
+- **Labels:** prep.gd _show_col_labels (drag start / end), col_labels, text keys col_back / col_mid / g_col_front; xs_label is a copy of the third one (overflow slot, separate job, keep unless the owner says so).
+- **Ask first:** A = labels: all three off (the owner named only หน้า + กลาง) or หลัง stays · B = blue ring on the tapped card: off (the card already pops up, recommended) or refit to the card frame and move with it · C = gold ring: refit to the card frame (recommended, it is the only merge sign) or off · the shop cards use the same ring (locked, merge target): same fix there?
