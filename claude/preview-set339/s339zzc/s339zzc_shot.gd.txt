@@ -1,0 +1,169 @@
+# set 339zzc: form-3 card picture + dark shape, shot in the running game. args: <out dir> <tag> <dark|light>
+# Own user:// files. Sets the shop slot / bench by hand, everything else goes through the game's own calls (tap, tab, move, drag preview).
+extends SceneTree
+
+const ONE := ["WN-2", "SF-6", "WY-6", "HL-8", "PL-5", "PT-1"] # one per tribe (WN-2 = Bhameleon)
+const FF := "user://s339zzc-forms_file.json"
+var app: Node
+var out := ""
+var tag := ""
+var bad := 0
+
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+
+func _img() -> Image:
+	for i in 4:
+		await process_frame
+	return root.get_texture().get_image()
+
+func _shot(n: String, r := Rect2()) -> void:
+	var im := await _img()
+	if r.has_area():
+		var ft := root.get_final_transform()
+		var q := Rect2i(ft * r).intersection(Rect2i(Vector2i.ZERO, im.get_size()))
+		im = im.get_region(q)
+	im.save_png("%s/%s_%s.png" % [out, tag, n])
+
+func _name(card: Node) -> String:
+	return ((card.get_node("Card/ClipMask/Pic") as PicBox).texture as Texture2D).resource_path.get_file()
+
+func _want(what: String, got: Array, want: String) -> void:
+	var ok := got.all(func(x: String) -> bool: return x == want)
+	if not ok:
+		bad += 1
+	print("%s %s · got %s · want %s" % ["OK  " if ok else "BAD ", what, got, want])
+
+func _panel_names() -> Array:
+	var h: Control = app.prep.dpanel._keep
+	var c3 := h.get_node("Card3D")
+	return [_name(h.get_child(0)), _name(c3.get("card")), _name(c3.get("card_lo"))]
+
+func _panel(n: String) -> void:
+	var h: Control = app.prep.dpanel._keep
+	await _shot(n, h.get_global_rect().grow(6))
+
+func _tab(L: int) -> void:
+	app.prep.card.vl = L
+	app.prep._refresh_card()
+	await _wait(0.5)
+
+func _bench_tap(i: int) -> void:
+	app.prep.tapped({"at": "bench", "i": float(i)}, app.prep.cells["n_%d" % i])
+	await _wait(0.8)
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	tag = a[1]
+	DirAccess.make_dir_recursive_absolute(out)
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_" + a[2], true)
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file", "forms_file"]:
+		app.set(k, "user://s339zzc-%s.json" % k)
+	if FileAccess.file_exists(FF):
+		DirAccess.remove_absolute(FF)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10:
+		await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	app.start_new_run(4242)
+	await _wait(1.5)
+	var P: Dictionary = app.P
+	var pr: Control = app.prep
+	pr.get_node("ShopCard3D").set("force_at", Vector2(5, 5))
+	# 1. a shop card of every tribe: ★ ★★ ★★★, never unlocked
+	for id in ONE:
+		P["shop"][0]["id"] = id
+		app.render()
+		pr.sel = null
+		pr.tapped({"at": "shop", "i": 0.0}, pr.shop_row.get_child(0))
+		await _wait(0.8)
+		_want("%s panel ★" % id, _panel_names(), id + ".png")
+		if id == "WN-2":
+			await _panel("panel_%s_1" % id)
+		await _tab(2)
+		_want("%s panel ★★" % id, _panel_names(), id + ".png")
+		if id == "WN-2":
+			await _panel("panel_%s_2" % id)
+		await _tab(3)
+		_want("%s panel ★★★ locked" % id, _panel_names(), id + "_f3_sil.png")
+		await _panel("panel_%s_3lock" % id)
+		if id == "WN-2":
+			await _shot("full_locked")
+	print("INFO unlock file before any ★★★: ", FileAccess.file_exists(FF))
+	# 2. the last one (PT-1) becomes an own ★★★ while its shop card is open at the ★★★ tab
+	P["bench"][0] = {"uid": 901.0, "id": "PT-1", "level": 3.0, "paid": 27.0, "perm": {}}
+	app.render()
+	await _wait(1.0)
+	_want("PT-1 open panel after the own ★★★", _panel_names(), "PT-1_f3.png")
+	# 3. five ★★★ on the bench, panel of each = the picture
+	var B := ["WN-2", "SF-6", "WY-6", "HL-8", "PL-5"]
+	for i in 5:
+		P["bench"][i] = {"uid": 910.0 + i, "id": B[i], "level": 3.0, "paid": 27.0, "perm": {}}
+	app.prep.sel = null
+	app.prep.card.visible = false
+	app.prep.dpanel.close()
+	app.render()
+	await _wait(1.5)
+	for i in 5:
+		_want("%s bench card ★★★" % B[i], [_name(pr.cells["n_%d" % i].get_node("ShopCard"))], B[i] + "_f3.png")
+	await _shot("full_bench")
+	var br: Rect2 = pr.cells["n_0"].get_global_rect()
+	for i in 5:
+		br = br.merge(pr.cells["n_%d" % i].get_global_rect())
+	await _shot("bench", br.grow(8))
+	for i in 5:
+		await _bench_tap(i)
+		_want("%s panel ★★★ unlocked" % B[i], _panel_names(), B[i] + "_f3.png")
+		await _panel("panel_%s_3open" % B[i])
+	await _shot("full_open")
+	await _bench_tap(0)
+	await _tab(1)
+	_want("WN-2 own ★★★, viewed at ★", _panel_names(), "WN-2.png")
+	app.prep.sel = null
+	app.prep.card.visible = false
+	app.prep.dpanel.close()
+	# 4. in the hand: from the bench (creature form + card form) and from the field
+	app.do_move({"at": "bench", "i": 4.0}, {"at": "board", "row": 1.0, "lane": 1.0})
+	await _wait(1.5)
+	for it in [["bench", {"at": "bench", "i": 0.0}, 1.0, "WN-2"], ["bench_card", {"at": "bench", "i": 0.0}, 0.0, "WN-2"], ["field", {"at": "board", "row": 1.0, "lane": 1.0}, 1.0, "PL-5"], ["field_card", {"at": "board", "row": 1.0, "lane": 1.0}, 0.0, "PL-5"]]:
+		var cell: Control = pr.cells.get(pr._key(it[1]))
+		var pv: Control = pr.drag_preview(it[1], cell, Vector2(20, 20))
+		pv.set("force_want", it[2])
+		pr.add_child(pv)
+		pv.global_position = Vector2(430, 250)
+		await _wait(0.8)
+		_want("hand %s" % it[0], [(pv.pic_tex() as Texture2D).resource_path.get_file(), _name(pv.c3.get("card"))], it[3] + "_f3.png")
+		await _shot("hand_" + it[0], Rect2(330, 130, 200, 170))
+		pv.queue_free()
+		await _wait(0.2)
+	# 5. a real merge: three ★★ → ★★★ with the unit's panel open; the field unit gets the panel's new picture
+	P["shop"][0]["id"] = "HL-1"
+	for i in 5:
+		P["bench"][i] = null
+	P["board"][0][0] = {"uid": 921.0, "id": "HL-1", "level": 2.0, "paid": 9.0, "perm": {}}
+	P["bench"][0] = {"uid": 922.0, "id": "HL-1", "level": 2.0, "paid": 9.0, "perm": {}}
+	P["bench"][1] = {"uid": 923.0, "id": "HL-1", "level": 2.0, "paid": 9.0, "perm": {}}
+	app.render()
+	await _wait(1.0)
+	pr.tapped({"at": "board", "row": 0.0, "lane": 0.0}, pr.cells.get(pr._key({"at": "board", "row": 0.0, "lane": 0.0})))
+	await _wait(0.8)
+	await _tab(3)
+	_want("HL-1 ★★ viewed at ★★★, locked", _panel_names(), "HL-1_f3_sil.png")
+	var r: Variant = app.do_move({"at": "bench", "i": 0.0}, {"at": "board", "row": 0.0, "lane": 0.0})
+	print("INFO merge ok=%s level=%s" % [r.get("ok"), P["board"][0][0]["level"]])
+	await _wait(2.0)
+	_want("HL-1 open panel after the merge", _panel_names(), "HL-1_f3.png")
+	await _shot("full_merge")
+	print("INFO unlock file: ", FileAccess.get_file_as_string(FF))
+	# 6. the boss card: no form 3, no dark shape
+	pr._toggle_boss()
+	await _wait(1.0)
+	print("INFO boss card picture: ", _panel_names())
+	await _panel("boss")
+	print("SHOT DONE bad=%d" % bad)
+	quit()
