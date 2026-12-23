@@ -1,0 +1,109 @@
+# set 339zzd: bench 6, shot + measured in the running game. args: <out dir> <tag> <dark|light>
+# Own user:// files. Sets the bench by hand, the rest goes through the game's own calls (tap, buy, move, boot with an old save).
+extends SceneTree
+
+const B := ["WN-2", "HL-1", "WY-8", "SF-6", "PL-5", "PT-1"]
+var app: Node
+var out := ""
+var tag := ""
+
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+
+func _shot(n: String, r := Rect2()) -> void:
+	for i in 4:
+		await process_frame
+	var im := root.get_texture().get_image()
+	if r.has_area():
+		var ft := root.get_final_transform()
+		im = im.get_region(Rect2i(ft * r).intersection(Rect2i(Vector2i.ZERO, im.get_size())))
+	im.save_png("%s/%s_%s.png" % [out, tag, n])
+
+func _mouse(p: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = root.get_final_transform() * p
+	e.global_position = e.position
+	Input.parse_input_event(e)
+	for i in 6:
+		await process_frame
+
+func _fill(n: int, lv: Array) -> void:
+	for i in 6:
+		app.P["bench"][i] = {"uid": 901.0 + i, "id": B[i], "level": float(lv[i]), "paid": 3.0, "perm": {}} if i < n else null
+	app.P["uid"] = 990.0
+	app.render()
+	await _wait(0.6)
+
+func _measure(what: String) -> void: # real screen px
+	var h: Control = app.prep.bench_hand
+	var ft := root.get_final_transform()
+	var l: Array = h.cards()
+	var x := []
+	for c in l:
+		var r: Rect2 = ft * (c as Control).get_global_rect()
+		x.append([snappedf(r.position.x, 0.1), snappedf(r.end.x, 0.1)])
+	var ov := []
+	for i in range(1, x.size()):
+		ov.append(snappedf(x[i - 1][1] - x[i][0], 0.1))
+	var info := h.get_node_or_null(String(h.info_path) + "Num") as Control
+	if info == null:
+		info = h.get_node(h.info_path)
+	var lim := [(ft * info.get_global_rect()).end.x, (ft * (h.get_node(h.fight_path) as Control).get_global_rect()).position.x]
+	print("INFO %s · cards %d · x %s · overlap px %s · free left %.1f right %.1f · %s" % [what, l.size(), x, ov, x[0][0] - lim[0], lim[1] - x[-1][1], (h.get_node("BenchCount") as Label).text])
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	tag = a[1]
+	DirAccess.make_dir_recursive_absolute(out)
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_" + a[2], true)
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file", "forms_file"]:
+		app.set(k, "user://s339zzd-%s.json" % k)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10:
+		await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	app.start_new_run(4242)
+	await _wait(1.5)
+	var pr: Control = app.prep
+	pr.get_node("ShopCard3D").set("force_at", Vector2(5, 5))
+	var hr := Rect2(pr.bench_hand.get_global_rect())
+	await _fill(5, [1, 1, 1, 1, 1, 1])
+	_measure("5 cards")
+	await _shot("five", hr)
+	await _fill(6, [1, 1, 1, 1, 1, 1])
+	_measure("6 cards")
+	await _shot("full")
+	await _shot("six", hr)
+	await _fill(6, [1, 2, 3, 2, 3, 3])
+	await _shot("stars", hr)
+	await _shot("stars_full")
+	# full bench: the message of a 7th buy
+	app.P["gold"] = 99.0
+	var r: Variant = app.do_buy(1, null)
+	print("INFO 7th buy: ", r)
+	await _wait(0.4)
+	await _shot("full_msg")
+	# detail panel over the 6-card bench
+	pr.tapped({"at": "bench", "i": 5.0}, pr.cells["n_5"])
+	await _wait(0.8)
+	await _shot("panel6")
+	pr.tapped({"at": "bench", "i": 5.0}, pr.cells["n_5"])
+	# the owner's case: a run saved with 5 slots, then the game is started
+	var P5: Dictionary = app.P.duplicate(true)
+	var B5: Dictionary = app.B.duplicate(true)
+	P5["bench"].resize(5)
+	B5["bench"].resize(5)
+	var SV: GDScript = load("res://scripts/save.gd")
+	SV.store_text(app.save_file, SV.make_save(P5, B5, app.stats, app.started_at, "deadbeef"))
+	print("INFO old save before: ", FileAccess.file_exists(app.save_file))
+	app.boot()
+	await _wait(1.5)
+	print("INFO after boot: screen %s · round %s · bench %d · msgs %s" % [app.screen, app.P["round"], app.P["bench"].size(), app.msgs])
+	await _shot("oldsave")
+	print("SHOT DONE")
+	quit()
