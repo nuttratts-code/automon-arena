@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ร้อยหินใต้สมุทร</title>
+<meta name="claude:search" content="Playable browser game prototype in Thai: a deep-sea diver survives an eight-minute swarm while skills cast by themselves. The player levels up, picks one stone of three, and threads skill stones and support stones on ropes so the supports change how each skill works. Dark teal sea, coral rope, white diver's slate panels. Survivors-like, bullet heaven, linked skill gems, build crafting.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="สนามเล่น เดินด้วยปุ่มลูกศรหรือ WASD"></canvas>
+
+<div id="hud" hidden>
+  <div id="xp"><i></i></div>
+  <div id="bar">
+    <div id="facts"><b id="lv">เลเวล 1</b><span id="kills">0 ตัว</span></div>
+    <b id="clock">0:00</b>
+    <div id="btns"><button id="sndBtn" class="dark" type="button" aria-pressed="true">เสียงเปิด</button><button id="rigBtn" class="dark" type="button">จัดหิน</button></div>
+  </div>
+  <div id="strip" aria-hidden="true"></div>
+  <div id="boss" hidden><span></span><div><i></i></div></div>
+</div>
+<div id="say" role="status"></div>
+<div id="joy" hidden><i></i></div>
+<div id="ghost" hidden></div>
+
+<main id="veil">
+  <section id="start" class="slate" hidden>
+    <div id="poster"><canvas id="art" aria-hidden="true"></canvas><h1>ร้อยหินใต้สมุทร</h1></div>
+    <p class="lead">สกิลร่ายเอง คุณแค่ว่ายหลบฝูงให้ถึงนาทีที่ 8 แล้วล้มปลาโคม</p>
+    <div id="demo"></div>
+    <h2>เลือกหินสกิลก้อนแรก แล้วลงน้ำ</h2>
+    <div id="starters"></div>
+    <p class="help">คอม: ลูกศรหรือ WASD เดิน, E จัดหิน. มือถือ: แตะค้างแล้วลากนิ้วเพื่อเดิน</p>
+    <div class="foot"><button id="codexBtn" class="plain" type="button">ดูหินทั้งหมด 23 ก้อน</button><span id="best"></span></div>
+  </section>
+
+  <section id="pick" class="slate" hidden>
+    <h2 id="pickTitle">เลเวล 2 เลือกหิน 1 ก้อน</h2>
+    <p id="pickNote"></p>
+    <div id="cards"></div>
+    <div class="foot"><button id="reroll" class="plain" type="button">สุ่มใหม่ (เหลือ 3)</button><button id="skip" class="plain" type="button">ไม่เอา ขอเลือด 25</button></div>
+  </section>
+
+  <section id="rig" class="slate" hidden>
+    <h2>จัดหิน</h2>
+    <p id="rigNote"></p>
+    <div id="rigGrid">
+      <div id="ropes"></div>
+      <div id="side">
+        <h3>กระเป๋า</h3>
+        <div id="bag" data-bag></div>
+        <div id="detail"></div>
+      </div>
+    </div>
+    <div class="foot" id="rigFoot"><button id="go" class="main" type="button">ลงน้ำต่อ</button><button id="quit" class="plain" type="button">เลิกตานี้</button></div>
+    <div class="foot" id="quitFoot" hidden><button id="quitNo" class="main" type="button">เล่นต่อ</button><button id="quitYes" class="plain" type="button">เลิกเลย</button><span>หินและเลเวลของตานี้จะหายทั้งหมด</span></div>
+  </section>
+
+  <section id="end" class="slate" hidden>
+    <h1 id="endTitle"></h1>
+    <p id="endNote" class="lead"></p>
+    <div id="endFacts"></div>
+    <h2>ดาเมจมาจากสกิลไหน</h2>
+    <div id="endBars"></div>
+    <h2>เชือกตอนจบ</h2>
+    <div id="endRopes"></div>
+    <div class="foot"><button id="again" class="main" type="button">เล่นอีกครั้ง</button></div>
+  </section>
+
+  <section id="codex" class="slate" hidden>
+    <h2>หินทั้งหมด</h2>
+    <p>หินสกิล (กลม) ร่ายเอง หินเสริม (หกเหลี่ยม) เปลี่ยนทุกสกิลที่อยู่บนเชือกเส้นเดียวกัน</p>
+    <div id="allStones"></div>
+    <div class="foot"><button id="codexBack" class="main" type="button">กลับ</button></div>
+  </section>
+</main>
+
+<script src="stones.js"></script>
+<script src="sim.js"></script>
+<script src="view.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
