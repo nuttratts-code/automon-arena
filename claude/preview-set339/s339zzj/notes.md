@@ -9,8 +9,8 @@ Sample: D:/GitHub/automon-scratch/s339zzf/g. No repo code, no values, no gate, n
 | tapped (bench) | light blue | none, the card pops up |
 | can merge with the tapped / held one (bench, shop) | gold | none · the gold glow around the creature (3 copies owned) and "อัปดาว" on a shop card stay |
 | letting go here merges | gold | none |
-| letting go here swaps (full bench) | light blue, whole cell | light blue, on the card frame |
-| tribe look-up ("ดูตัวในทีม" of a tribe) | light blue, whole cell | light blue, on the card frame |
+| letting go here swaps (bench card onto bench card any time · board unit onto a full bench) | light blue, whole cell | light blue, on the card frame |
+| tribe look-up (tribe window → button "ไฮไลต์บนบอร์ด") | light blue, whole cell | light blue, on the card frame |
 Told to the owner before the picks: the last two use the same ring and stay. Board tiles are not cards: the gold / blue light of the round floor rings is as before.
 
 ## Built
@@ -26,6 +26,10 @@ Told to the owner before the picks: the last two use the same ring and stay. Boa
 
 ## Not checked
 - A hand on a real mouse · phone (owner: skip).
+
+## Found after the round (read in the code, not tried, nothing edited)
+Owner asked 23 Dec what the blue ring is for. While answering: a SHOP card held over a full bench gets the blue ring too (slot_cell._can_drop_data: can_drop = true for shop → any cell, bench_add = false when full), but letting go is refused with "buy_occupied" (prep.drop_on). The ring says yes, the game says no. Fix idea: no ring for a shop card over a card it cannot merge with. Ask first: A1 keep the ring for real swaps only · A2 take the blue swap ring off too · B the look-up ring stays / goes (the other tribes already fade to 35 %).
+Claude's own calls, not asked: 7 px line · the next card covers the ring's right side on a full bench.
 
 ## Port
 Carry: s339zzj_ring.png · slot_cell.gd look() · card3d.gd set_ring · shop_card3d.gd (5 lines) · prep.gd label cut · click.gd part. Delete ColBack + ColMid from prep_layout.tscn then (left in the sample: the owner has the scene open). Not needed any more: s339zzg_slot.png. unit_card.gd "merge_hint" ("…ที่มีกรอบสีทอง") is the old card, never shown here; check it at the port.
