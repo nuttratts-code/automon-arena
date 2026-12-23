@@ -24,6 +24,13 @@ extends Control
 		place = v
 		queue_redraw()
 
+## set 339zzc: art px of extra edge around the picture (the dark shape's light edge = 1) — the fit uses the size without it, so the
+## shape stands exactly where the real picture will
+@export var pad := 0:
+	set(v):
+		pad = v
+		queue_redraw()
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -31,16 +38,16 @@ func _init() -> void:
 func pic_rect() -> Rect2: ## where the picture lands (local units); empty when there is no picture
 	if texture == null:
 		return Rect2()
-	var ts := texture.get_size()
+	var ts := texture.get_size() - Vector2.ONE * float(pad * 2)
 	if ts.x <= 0.0 or ts.y <= 0.0:
 		return Rect2()
 	var k := minf(size.x / ts.x, size.y / ts.y)
 	var dw := ts * k
 	var ax := roundf((size.x - dw.x) * 0.5)
 	if place == Vector3(0, 0, 1):
-		return Rect2(Vector2(ax, size.y - dw.y), dw)
+		return Rect2(Vector2(ax, size.y - dw.y), dw).grow(k * float(pad))
 	var w := dw * place.z
-	return Rect2(Vector2(ax + dw.x * 0.5 + place.x - w.x * 0.5, size.y + place.y - w.y), w)
+	return Rect2(Vector2(ax + dw.x * 0.5 + place.x - w.x * 0.5, size.y + place.y - w.y), w).grow(k * place.z * float(pad))
 
 func _draw() -> void:
 	var r := pic_rect()

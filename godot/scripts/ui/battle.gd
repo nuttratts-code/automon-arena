@@ -8,6 +8,10 @@ const TH := preload("res://scripts/ui/theme.gd")
 const BV := preload("res://scripts/ui/battle_view.gd")
 const Live := preload("res://scripts/ui/live.gd")
 const ARENA := preload("res://scripts/ui/arena.gd")
+const PB := preload("res://scripts/ui/plate_bake.gd") # s347 r8k: the shop's painted plates
+const R8_INK := Color8(240, 236, 222) # s347 r8k: r8b mock text colours
+const R8_MUTE := Color8(160, 170, 182)
+const R8_GOLD := Color8(238, 200, 96)
 
 signal next_pressed
 signal replay_pressed
@@ -89,20 +93,29 @@ func setup(a: Control) -> void:
 	replay_tag.name = "ReplayTag"
 	replay_tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	hud.add_child(replay_tag)
+	# s347 r8k part 1 (r8b mock): the time on a lock-row plate (150 × 54 px @1600 = 80 × 29 UI), Mitr SemiBold 16
 	var cp := PanelContainer.new()
 	cp.name = "ClockPlate"
 	var cpb := StyleBoxEmpty.new()
-	cpb.content_margin_right = 12
+	cpb.content_margin_right = 3 # r8b mock: plate ends 3 px @1600 before the pause button (was 12 with bare text)
 	cp.add_theme_stylebox_override("panel", cpb)
 	cp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	clock = TH.label(TH.ui_text("t_sec", {"t": "0.0"}), 15, "ink", "mono")
+	var cpl := Control.new()
+	cpl.name = "Plate"
+	cpl.custom_minimum_size = Vector2(80, 29)
+	cpl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	PB.skin(cpl, PB.lock_parts())
+	cp.add_child(cpl)
+	clock = Label.new()
+	clock.text = TH.ui_text("t_sec", {"t": "0.0"})
 	clock.name = "Clock"
 	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	clock.custom_minimum_size.x = 64
-	clock.add_theme_color_override("font_color", Color("#eef3f6"))
-	clock.add_theme_color_override("font_outline_color", Color("#16202a", 0.85))
-	clock.add_theme_constant_override("outline_size", 5)
-	cp.add_child(clock)
+	clock.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	clock.add_theme_font_override("font", TH.font("display_b"))
+	clock.add_theme_font_size_override("font_size", 16)
+	PB.text_look(clock, R8_INK)
+	cpl.add_child(clock)
+	clock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var tv := VBoxContainer.new() # set 205: hud + rune row slide in from the top after the arena move
 	tv.add_theme_constant_override("separation", 5)
 	tv.add_child(hud)
@@ -171,19 +184,42 @@ func _process(_d: float) -> void:
 		_team.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_team.view = view
 	_team.stage = app.stage
+	if view.team_board != _team: # s347 r8j B1: the near tap zones end at the team cards
+		view.team_board = _team
+		view.place_cells()
 
 func _cycle_speed() -> void:
 	var i := SPEEDS.find(int(app.speed))
 	speed_changed.emit(SPEEDS[(i + 1) % SPEEDS.size()])
 
+# s347 r8k part 2 (r8b mock, set 346 runes shown as food): cloche icon + "อาหารศัตรู N" on a lock-row plate
+# (236 × 46 px @1600 = 126 × 25 UI; icon 26 px = 14 UI at 18 px in; words Mitr 24 px = 13 UI). Tap = the full list as before.
 func _rune_btn(nm: String) -> Button:
-	var b := Button.new()
+	var b := PB.button(PB.lock_parts(), "", 13, TH.font("display"), R8_INK)
 	b.name = nm
-	b.flat = true
-	b.add_theme_font_size_override("font_size", 13)
-	b.add_theme_color_override("font_color", TH.c("mute"))
 	b.visible = false
+	var l: Label = b.get_node("Text")
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.offset_left = 9.6 + 14.0 + 5.3
+	var ic := TextureRect.new()
+	ic.name = "Cloche"
+	ic.texture = load("res://data/ui_shop/s347/rune.png")
+	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ic.size = Vector2(14.0, 14.0)
+	ic.position = Vector2(9.6, 5.5)
+	b.add_child(ic)
+	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	return b
+
+func _rune_btn_text(b: Button, t: String) -> void:
+	var l: Label = b.get_node("Text")
+	l.text = t
+	var w: float = l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	b.custom_minimum_size = Vector2(maxf(126.0, ceilf(l.offset_left + w + 12.0)), 25.0)
 
 # clock + pause + fast-forward (tap = next speed 1 → 2 → 4 → 8 → 16) as white icons, grouped at the top-right edge.
 # No skip / auto-skip (owner set 325 B2: the sample has none; a match plays to its end, up to 16×).
@@ -213,7 +249,8 @@ func _build_top(hud: HBoxContainer, cp: PanelContainer) -> void:
 	var grp := HBoxContainer.new()
 	grp.name = "TopGroup"
 	grp.add_theme_constant_override("separation", -14) # the buttons carry ~10 px empty sides around the icon
-	grp.modulate.a = 0.75
+	btn_stop.modulate.a = 0.75 # s347 r8k: the icons as before; the clock plate is solid (r8b mock)
+	sb.modulate.a = 0.75
 	for nd in [cp, btn_stop, sb]:
 		grp.add_child(nd)
 	var spc := Control.new()
@@ -225,36 +262,51 @@ func _build_top(hud: HBoxContainer, cp: PanelContainer) -> void:
 
 var _icons := {}
 
-func _chip(bg: String, ink: String, art: String, nm: String) -> Array:
-	var p := PanelContainer.new()
+# s347 r8k part 6 (r8b mock): result chips = lock-row plates (58 px @1600 = 31 UI) · shop icon 30 px = 16 UI at 18 px in ·
+# words Mitr 26 px = 14 UI (gold words for the win bonus)
+func _chip(icon: String, gold: bool, nm: String) -> Array:
+	var p := PB.panel(PB.lock_parts(), Vector4(9.6, 0, 10.7, 0))
 	p.name = nm
-	p.add_theme_stylebox_override("panel", TH.box(TH.c(bg), TH.c(bg), 20, 0, 12, 4))
+	p.custom_minimum_size.y = 31
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	var tex: Texture2D = TH.art("ui", art) if art != "" else null
-	if tex != null:
-		var ic := TextureRect.new()
-		ic.texture = tex
-		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.custom_minimum_size = Vector2(20, 20)
-		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(ic)
-	var l := TH.label("", 15, ink, "body_b")
+	h.add_theme_constant_override("separation", 5)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ic := TextureRect.new()
+	ic.texture = load("res://data/ui_shop/%s.png" % icon)
+	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.custom_minimum_size = Vector2(16, 16)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(ic)
+	var l := Label.new()
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", TH.font("display"))
+	l.add_theme_font_size_override("font_size", 14)
+	PB.text_look(l, R8_GOLD if gold else R8_INK)
 	h.add_child(l)
 	p.add_child(h)
 	return [p, l]
 
+func _plate_btn(nm: String, t: String, fn: Callable) -> Button:
+	var b := PB.button(PB.lock_parts(), t, 14, TH.font("display"), R8_INK)
+	b.name = nm
+	var f: Font = TH.font("display")
+	b.custom_minimum_size = Vector2(ceilf(f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 26.0), 44)
+	b.pressed.connect(fn)
+	return b
+
 # 7d: the full result card (web #result): small line (round · time) · big win / lose word · chips (hearts, wins, win-bonus gold)
 # · messages · recap (top 3 damage dealers of your team + who took the most) · what comes next · replay / match details / next
+# s347 r8k part 6 (owner B1, r8b mock): the card = the shop's m338_info panel (608 × 240 UI at least) on a darker dim ·
+# replay + details on lock-row plates · next on the Fight plate · recap damage bars kept as they are (r8b)
 func _build_result() -> Control:
 	var box := Control.new()
 	box.name = "Result"
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	box.mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = Color(20 / 255.0, 16 / 255.0, 12 / 255.0, 0.45)
+	dim.color = Color8(4, 8, 14, 110)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(dim)
@@ -262,15 +314,16 @@ func _build_result() -> Control:
 	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(cc)
-	var p := PanelContainer.new()
+	var p := PB.panel(PB.info_parts(), Vector4(20, 14, 14, 12), 46)
 	p.name = "ResCard"
-	p.add_theme_stylebox_override("panel", TH.box(TH.c("panel"), TH.c("line"), 16, 1, 20, 14))
+	p.custom_minimum_size = Vector2(608, 240)
 	cc.add_child(p)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
 	p.add_child(vb)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 20)
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(cols)
 	# left: the outcome
 	var left := VBoxContainer.new()
@@ -279,16 +332,17 @@ func _build_result() -> Control:
 	cols.add_child(left)
 	res_sub = TH.label("", 13, "mute")
 	res_sub.name = "ResSub"
+	res_sub.add_theme_color_override("font_color", R8_MUTE)
 	left.add_child(res_sub)
-	res_title = TH.label("", 38, "ink", "display_b")
+	res_title = TH.label("", 34, "ink", "display_b")
 	res_title.name = "ResTitle"
 	left.add_child(res_title)
 	res_chips = HBoxContainer.new()
 	res_chips.name = "ResChips"
 	res_chips.add_theme_constant_override("separation", 6)
-	var c1 := _chip("heart-bg", "heart-ink", "heart", "ChipHearts")
-	var c2 := _chip("ok-bg", "ok", "", "ChipWins")
-	var c3 := _chip("gold-bg", "gold-ink", "gold", "ChipGold")
+	var c1 := _chip("icon_heart", false, "ChipHearts")
+	var c2 := _chip("icon_trophy", false, "ChipWins")
+	var c3 := _chip("coin", true, "ChipGold")
 	chip_hearts = c1[1]
 	chip_wins = c2[1]
 	chip_gold = c3[1]
@@ -308,27 +362,22 @@ func _build_result() -> Control:
 	cols.add_child(recap)
 	res_next = TH.label("", 13, "mute")
 	res_next.name = "ResNext"
+	res_next.add_theme_color_override("font_color", R8_MUTE)
 	vb.add_child(res_next)
 	var acts := HBoxContainer.new()
 	acts.name = "ResActs"
 	acts.alignment = BoxContainer.ALIGNMENT_END
-	acts.add_theme_constant_override("separation", 8)
-	btn_again = Button.new()
-	btn_again.name = "ReplayThis"
-	btn_again.text = TH.ui_text("r_replay")
-	btn_again.custom_minimum_size = Vector2(0, 44)
-	btn_again.pressed.connect(func() -> void: replay_pressed.emit())
+	acts.add_theme_constant_override("separation", 7)
+	btn_again = _plate_btn("ReplayThis", TH.ui_text("r_replay"), func() -> void: replay_pressed.emit())
+	btn_again.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	acts.add_child(btn_again)
-	btn_details = Button.new()
-	btn_details.name = "ToMx"
-	btn_details.text = TH.ui_text("r_details")
-	btn_details.custom_minimum_size = Vector2(0, 44)
-	btn_details.pressed.connect(func() -> void: details_pressed.emit())
+	btn_details = _plate_btn("ToMx", TH.ui_text("r_details"), func() -> void: details_pressed.emit())
+	btn_details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	acts.add_child(btn_details)
-	btn_next = Button.new()
+	# the next step on the Fight plate (282 × 92 px @1600 = 150 × 49 UI; fight_btn corner 70 px → 26 px @1600 = 13.9 UI)
+	btn_next = PB.button(["fight_btn"], "", 15, TH.font("display_b"), R8_INK, 70, 13.9 / 70.0)
 	btn_next.name = "Next"
-	btn_next.custom_minimum_size = Vector2(150, 44)
-	TH.primary(btn_next, false)
+	btn_next.custom_minimum_size = Vector2(150, 49)
 	btn_next.pressed.connect(func() -> void: next_pressed.emit())
 	acts.add_child(btn_next)
 	vb.add_child(acts)
@@ -419,7 +468,7 @@ func _finished() -> void:
 func show_result(d: Dictionary) -> void:
 	res_title.text = str(d["title"])
 	res_title.add_theme_color_override("font_color", TH.c("bad" if int(d["win"]) == 1 else "ok"))
-	res_title.add_theme_font_size_override("font_size", 38 if d.get("chips") != null else 24)
+	res_title.add_theme_font_size_override("font_size", 34 if d.get("chips") != null else 24)
 	res_sub.text = str(d["sub"])
 	var ch: Variant = d.get("chips")
 	res_chips.visible = ch is Dictionary
@@ -440,7 +489,9 @@ func show_result(d: Dictionary) -> void:
 	_fill_recap(view.result)
 	res_next.text = str(d["next_line"])
 	res_next.visible = res_next.text != ""
-	btn_next.text = str(d["next_text"])
+	(btn_next.get_node("Text") as Label).text = str(d["next_text"])
+	var nf: Font = TH.font("display_b")
+	btn_next.custom_minimum_size.x = maxf(150.0, ceilf(nf.get_string_size(str(d["next_text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 40.0))
 	btn_again.visible = view.result != null
 	btn_details.visible = view.result != null
 	result_box.visible = true
@@ -528,7 +579,7 @@ func _place_runes(runes: Array) -> void:
 		rune_text[i] = TH.ui_text("b_runes_full", {"who": TH.ui_text("b_who_foe" if i == 1 else "b_who_you"), "list": " · ".join(PackedStringArray(team))}) if not team.is_empty() else ""
 		var b: Button = rn_r if i == 1 else rn_l
 		b.visible = not team.is_empty()
-		b.text = TH.ui_text("b_runes", {"who": TH.ui_text("b_who_foe" if i == 1 else "b_who_you"), "n": str(team.size())})
+		_rune_btn_text(b, TH.ui_text("b_runes", {"who": TH.ui_text("b_who_foe" if i == 1 else "b_who_you"), "n": str(team.size())}))
 		for key in d["slot"]:
 			slot_runes[key] = d["slot"][key]
 			var cell: Variant = view.cells.get(key)

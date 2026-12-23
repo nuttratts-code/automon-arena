@@ -67,7 +67,7 @@ func _ready() -> void:
 			"period": rng.randf_range(3.0, 5.0), "ph": rng.randf(), "size": rng.randf_range(1.0, 2.2),
 			"drift": rng.randf_range(-10, 10)})
 
-static func _make_dot() -> ImageTexture:
+static func _make_dot_raw() -> ImageTexture:
 	var n := 16
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	for y in n:
@@ -77,7 +77,7 @@ static func _make_dot() -> ImageTexture:
 			img.set_pixel(x, y, Color(1, 1, 1, a * a))
 	return ImageTexture.create_from_image(img)
 
-static func _load(path: String) -> Texture2D:
+static func _load_raw(path: String) -> Texture2D:
 	var t := load(path) as Texture2D if ResourceLoader.exists(path) else null
 	var img: Image = t.get_image() if t != null else null
 	if img == null or img.is_empty():
@@ -140,3 +140,19 @@ func _draw_dust() -> void:
 		var at := _map(tp)
 		var hs := Vector2(s * sl.x, s * sl.y) * 2.0
 		_dust_node.draw_texture_rect(_dot, Rect2(at - hs, hs * 2.0), false, Color(0.85, 0.9, 1.0, al))
+
+# s342n (owner A1, 6 Dec): reroll hitch = every card that changed tribe rebuilt this rig's pictures in one frame
+# (fiend 115 ms, fire 37 ms ...). The slow helpers now keep their result in one cache shared by every card (same files +
+# fixed seeds = same pictures); shop_card3d.gd builds each rig once at start so a reroll only reuses them.
+static var _cache := {}
+static func _load(path: String) -> Texture2D:
+	var k = ["_load", path]
+	if not _cache.has(k):
+		_cache[k] = _load_raw(path)
+	return _cache[k]
+
+static func _make_dot() -> ImageTexture:
+	var k = ["_make_dot", 0]
+	if not _cache.has(k):
+		_cache[k] = _make_dot_raw()
+	return _cache[k]

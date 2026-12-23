@@ -197,7 +197,7 @@ static func check_unit(u: Variant, cm: Dictionary, rules: Dictionary, at: String
 		for e in r["errors"]:
 			errors.append("%s: %s" % [at, e])
 
-const _ST_KEYS := ["v", "op", "seed", "n", "round", "gold", "wins", "hearts", "lastWon", "over", "shop", "bench", "board", "uid", "charges", "rn", "bw", "bk", "extra", "ls", "ws", "sc", "fp"]
+const _ST_KEYS := ["v", "op", "seed", "n", "round", "gold", "wins", "hearts", "lastWon", "over", "shop", "bench", "board", "uid", "charges", "rn", "bw", "bk", "extra", "ls", "ws", "sc", "fp", "xs"]
 # one side's run state (the shape of new_run in shop.gd)
 static func validate_run_state(st: Variant, cm: Dictionary, rules: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
 	var rl := _rules(rules)
@@ -205,6 +205,8 @@ static func validate_run_state(st: Variant, cm: Dictionary, rules: Dictionary = 
 	var errors := []
 	if not sv_obj(st):
 		return {"ok": false, "errors": ["สถานะผิดรูปแบบ"]}
+	if not st.has("xs"): # s342zf SAMPLE: saves from before the overflow slot
+		st["xs"] = null
 	if not sv_only_keys(st, _ST_KEYS) or not _has_all(st, _ST_KEYS):
 		return {"ok": false, "errors": ["ช่องสถานะไม่ครบหรือมีช่องแปลกปลอม"]}
 	var W: float = S["winsToFinish"]
@@ -249,6 +251,8 @@ static func validate_run_state(st: Variant, cm: Dictionary, rules: Dictionary = 
 			if not sv_obj(s) or not sv_only_keys(s, ["id", "locked"]) or not (s.get("locked") is bool) \
 					or not (s.has("id") and (s["id"] == null or (s["id"] is String and cm.has(s["id"])))):
 				errors.append("ร้านช่อง %d ผิด" % (i + 1))
+	if st["xs"] != null:
+		check_unit(st["xs"], cm, rl, "ช่องพัก", errors)
 	var bench: Variant = st["bench"]
 	if not (bench is Array) or bench.size() != S["bench"]:
 		errors.append("ม้านั่งผิด")
@@ -494,11 +498,11 @@ static func history_entry(PL: Dictionary, stats: Dictionary, at: float) -> Dicti
 	return {"at": at, "won": float(PL["wins"]) >= float(R.RULES()["shop"]["winsToFinish"]), "wins": PL["wins"], "hearts": PL["hearts"], "rounds": PL["round"], "matches": stats["matches"],
 		"team": team, "top": t["id"] if t != null else null, "topDmg": t["v"] if t != null else 0.0}
 
-const _H_KEYS := ["at", "won", "wins", "hearts", "rounds", "team", "top", "topDmg", "matches"]
+const _H_KEYS := ["at", "won", "wins", "hearts", "rounds", "team", "top", "topDmg", "matches", "gu"] # s347 r4 SAMPLE: + gu (gave up)
 static func _hist_ok(h: Variant, rl: Dictionary) -> bool:
 	if not sv_obj(h) or not sv_only_keys(h, _H_KEYS):
 		return false
-	if not (sv_int_in(h.get("at"), 0, 1e15) and h.get("won") is bool and sv_int_in(h.get("wins"), 0, 1000) and sv_int_in(h.get("rounds"), 0, 1000)
+	if not (sv_int_in(h.get("at"), 0, 1e15) and h.get("won") is bool and (not h.has("gu") or h["gu"] is bool) and sv_int_in(h.get("wins"), 0, 1000) and sv_int_in(h.get("rounds"), 0, 1000)
 			and float(h["wins"]) <= float(h["rounds"]) and sv_int_in(h.get("hearts"), 0, 50) and sv_int_in(h.get("matches"), 0, 1000)
 			and (h.has("top") and (h["top"] == null or RL.rx_ok("^[A-Z]{2}-\\d{1,2}\\z", h["top"]))) and sv_int_in(h.get("topDmg"), 0, 1e12)
 			and h.get("team") is Array and h["team"].size() <= rl["maxBoard"]):

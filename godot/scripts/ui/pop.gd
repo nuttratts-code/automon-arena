@@ -3,12 +3,10 @@
 extends Control
 
 const TH := preload("res://scripts/ui/theme.gd")
-const SKIN := preload("res://scripts/ui/pop_skin.gd")
 
 signal closed
 
 var _panel: PanelContainer
-var _frame: Control # set 339zo: painted plate (pop_skin.gd)
 var _scroll: ScrollContainer
 var _body: VBoxContainer
 var wide := false # 7d: the match details popup (web dialog.wide)
@@ -17,8 +15,6 @@ func _init() -> void:
 	name = "Pop"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	z_index = SKIN.Z # set 339zo: the 3D shop / bench cards (z 1–2) stayed bright over the dim layer
-	theme = TH.as_dark(TH.build) # dark plate in both themes (owner A1)
 	var dim := ColorRect.new()
 	dim.color = Color(20 / 255.0, 16 / 255.0, 12 / 255.0, 0.45)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -31,6 +27,10 @@ func _init() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_panel = PanelContainer.new()
+	var st := TH.box(TH.c("panel"), TH.c("line"), 14, 1, 14, 12)
+	st.shadow_color = Color(0, 0, 0, 0.35)
+	st.shadow_size = 16
+	_panel.add_theme_stylebox_override("panel", st)
 	center.add_child(_panel)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -39,9 +39,9 @@ func _init() -> void:
 	_body.add_theme_constant_override("separation", 8)
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_body)
-	_frame = SKIN.frame(_panel, 14.0, 12.0)
 	visible = false
 	resized.connect(_fit)
+	_body.minimum_size_changed.connect(_fit) # 339zt L1: the labels wrap after the first layout → measure again, else the window stays far too tall
 
 func is_open() -> bool:
 	return visible
@@ -53,15 +53,14 @@ func close() -> void:
 
 func _fit() -> void:
 	var w := minf(780.0 if wide else 560.0, size.x - 24.0)
+	_body.custom_minimum_size.x = w - 28.0 # width first: the height depends on it
 	var h := minf(_body.get_combined_minimum_size().y + 24.0, size.y - 24.0)
 	_panel.custom_minimum_size = Vector2(w, h)
 	_scroll.custom_minimum_size = Vector2(w - 28.0, h - 24.0)
-	_body.custom_minimum_size.x = w - 28.0
 
 # nodes = the content (header, lists, buttons); a "ปิด" row is appended unless no_close
 func show_nodes(nodes: Array, extra_acts: Array = [], is_wide: bool = false) -> void:
 	wide = is_wide
-	_frame.texture = SKIN.POP_780 if wide else SKIN.POP_560
 	for ch in _body.get_children():
 		_body.remove_child(ch)
 		ch.queue_free()
@@ -79,7 +78,6 @@ func show_nodes(nodes: Array, extra_acts: Array = [], is_wide: bool = false) -> 
 	x.pressed.connect(close)
 	acts.add_child(x)
 	_body.add_child(acts)
-	SKIN.buttons(_body)
 	visible = true
 	_fit()
 	_fit.call_deferred()

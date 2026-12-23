@@ -24,6 +24,7 @@ static var _col := {}
 static var _tone := {}
 static var _fonts := {}
 static var _ui := {}
+static var lang := "" # s342z: "" / th = Thai · en = English (ui_en.json over ui_th.json)
 static var _labels := {}
 static var _tex := {}
 
@@ -55,7 +56,6 @@ static func c(name: String) -> Color:
 		v = colours()[mode].get(name)
 	return Color.html(v) if v is String and Color.html_is_valid(v) else Color.MAGENTA
 
-# set 339zo (owner A1): popups stand on dark plates in both themes → their content is built in the dark-theme colours
 static func as_dark(fn: Callable) -> Variant:
 	var was := dark
 	dark = true
@@ -83,6 +83,14 @@ static func ui_text(key: String, args: Dictionary = {}) -> String:
 	if _ui.is_empty():
 		var d: Variant = _json("res://data/ui_th.json")
 		_ui = d if d is Dictionary else {"_": ""}
+		# s342z A1a (owner, 7 Dec): first English texts — sample test switch only (env AM_LANG=en); keys missing in
+		# ui_<lang>.json fall back to Thai. The real language setting comes with the port (tr() keys, memory two-languages).
+		if lang == "":
+			lang = OS.get_environment("AM_LANG").to_lower()
+		if lang != "" and lang != "th":
+			var e: Variant = _json("res://data/ui_%s.json" % lang)
+			if e is Dictionary:
+				_ui.merge(e, true)
 	var s: Variant = _ui.get(key)
 	if not (s is String):
 		return key

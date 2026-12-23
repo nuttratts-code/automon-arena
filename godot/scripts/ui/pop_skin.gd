@@ -36,6 +36,26 @@ static func frame(panel: PanelContainer, pad_x: float, pad_y: float) -> Control:
 	panel.add_child(f)
 	return f
 
+# 339zw (owner R2): a card with something to press inside = the same gold plate as the buttons (frame rule 339ze). pad = content margin
+static func card(panel: PanelContainer, pad: float) -> Control:
+	var e := StyleBoxEmpty.new()
+	for s in 4:
+		e.set_content_margin(s, pad)
+	panel.add_theme_stylebox_override("panel", e)
+	var f: Control = NF.new()
+	f.name = "CardFrame"
+	f.texture = BTN
+	f.margin_px = 60.0
+	f.corner_scale = 1.0 / PX
+	f.grow_left = pad
+	f.grow_right = pad
+	f.grow_top = pad
+	f.grow_bottom = pad
+	f.open_seams = true # 339zr: no dark dots at the seams
+	f.show_behind_parent = true
+	panel.add_child(f)
+	return f
+
 # every normal button under root (call again after new content is added)
 static func buttons(root: Node) -> void:
 	for n in root.find_children("*", "Button", true, false):
@@ -58,6 +78,7 @@ static func buttons(root: Node) -> void:
 		f.hover_gain = 1.12
 		f.pressed_gain = 0.9
 		f.disabled_tint = Color(0.6, 0.6, 0.6)
+		f.open_seams = true # 339zr: no dark dots at the seams
 		f.toggle_off = 0.55 # tabs: the picked one is lit
 		f.show_behind_parent = true
 		f.set_anchors_preset(Control.PRESET_FULL_RECT)

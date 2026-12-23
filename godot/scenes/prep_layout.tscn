@@ -17,9 +17,9 @@
 [ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_fill.png" id="22_sof"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_border.png" id="23_sob"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_reroll_fill.png" id="24_rrf"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/m338_reroll_border.png" id="25_rrb"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/m338_lock_fill.png" id="26_lkf"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/m338_lock_border.png" id="27_lkb"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s339zu_reroll_border.png" id="25_rrb"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s339zu_lock_fill.png" id="26_lkf"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s339zu_lock_border.png" id="27_lkb"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/coin_s336t.png" id="28_coin2"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/icon_reroll_s336t.png" id="29_irr2"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/icon_lock_open_s336t.png" id="30_ilk2"]
@@ -31,10 +31,18 @@
 [ext_resource type="Texture2D" path="res://data/ui_shop/m338_info_border.png" id="43_inb"]
 [ext_resource type="Script" path="res://scripts/ui/editor_preview.gd" id="90_edprev"]
 [ext_resource type="Script" path="res://scripts/ui/round_box.gd" id="339_rbox"]
+[ext_resource type="Script" path="res://scripts/ui/tip_plate.gd" id="339_tip"]
 [ext_resource type="Script" path="res://scripts/ui/bench_hand.gd" id="339_hand"]
 [ext_resource type="Shader" path="res://data/ui_shop/s339p/liquid_fill.gdshader" id="339_liq"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/s339o/e4_fade.png" id="339_e4"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/s339o/bottom_band.png" id="339_band"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s347/rune.png" id="347_rune"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s347/enemy.png" id="347_enemy"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s347/legend.png" id="347_legend"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s347/gear.png" id="347_gear"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s347/replay.png" id="347_replay"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s347/gear_plate_fill.png" id="347_gpf"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/s347/gear_plate_border.png" id="347_gpb"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/s339zm_panel.png" id="339zm_panel"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/s339zm_odds.png" id="339zm_odds"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/s339zm_strip.png" id="339zm_strip"]
@@ -69,22 +77,6 @@ shader_parameter/glow_h = 0.035
 shader_parameter/pad = 0.03
 shader_parameter/outline_col = Color(0.024, 0.031, 0.039, 1)
 shader_parameter/outline_w = 0.012
-
-[sub_resource type="StyleBoxFlat" id="Style339_tip"]
-content_margin_left = 5.0
-content_margin_top = 1.0
-content_margin_right = 5.0
-content_margin_bottom = 1.0
-bg_color = Color(0.05490196, 0.07058824, 0.09411765, 0.92156863)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.7882353, 0.6431373, 0.36078432, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [node name="Layout" type="Control"]
 layout_mode = 3
@@ -299,6 +291,7 @@ script = ExtResource("2_nine")
 texture = ExtResource("24_rrf")
 margin_px = 40.0
 corner_scale = 0.222222
+open_seams = true
 hover_gain = 1.12
 
 [node name="Frame" type="Control" parent="Top/Reroll"]
@@ -315,6 +308,7 @@ grow_vertical = 2
 mouse_filter = 2
 margin_px = 40.0
 corner_scale = 0.222222
+open_seams = true
 
 [node name="Row" type="HBoxContainer" parent="Top/Reroll"]
 layout_mode = 1
@@ -422,6 +416,7 @@ script = ExtResource("2_nine")
 texture = ExtResource("26_lkf")
 margin_px = 40.0
 corner_scale = 0.222222
+open_seams = true
 hover_gain = 1.12
 
 [node name="Frame" type="Control" parent="Top/Lock"]
@@ -438,6 +433,7 @@ grow_vertical = 2
 mouse_filter = 2
 margin_px = 40.0
 corner_scale = 0.222222
+open_seams = true
 
 [node name="LockText" type="Label" parent="Top/Lock"]
 layout_mode = 1
@@ -566,8 +562,10 @@ layout_mode = 2
 metadata/sty = "glass_btn"
 
 [node name="RuneBtn" type="Button" parent="Top/HudButtons"]
+visible = false
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
+icon = ExtResource("347_rune")
 
 [node name="ReplayBtn" type="Button" parent="Top/HudButtons"]
 visible = false
@@ -575,18 +573,283 @@ custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 
 [node name="DiffBtn" type="Button" parent="Top/HudButtons"]
+visible = false
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
+icon = ExtResource("347_enemy")
 
 [node name="LegendBtn" type="Button" parent="Top/HudButtons"]
+visible = false
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 text = "?"
+icon = ExtResource("347_legend")
 
-[node name="MenuBtn" type="Button" parent="Top/HudButtons"]
-custom_minimum_size = Vector2(36, 36)
-layout_mode = 2
-text = "⋯"
+[node name="GearBtn" type="Button" parent="Top"]
+layout_mode = 1
+anchor_left = 0.75
+anchor_right = 0.75
+offset_left = 179.99
+offset_top = -2.2
+offset_right = 209.09
+offset_bottom = 26.9
+tooltip_text = "เมนู"
+focus_mode = 0
+
+[node name="FrameFill" type="Control" parent="Top/GearBtn"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("347_gpf")
+mode = 2
+margin_px = 40.0
+corner_scale = 0.222222
+hover_gain = 1.12
+
+[node name="Frame" type="Control" parent="Top/GearBtn"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("347_gpb")
+mode = 2
+margin_px = 40.0
+corner_scale = 0.222222
+hover_gain = 1.12
+
+[node name="GearShadow" type="TextureRect" parent="Top/GearBtn"]
+self_modulate = Color(0, 0.02, 0.06, 0.85)
+texture_filter = 4
+layout_mode = 0
+offset_left = 5.55
+offset_top = 6.55
+offset_right = 23.55
+offset_bottom = 24.55
+mouse_filter = 2
+texture = ExtResource("347_gear")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GearIcon" type="TextureRect" parent="Top/GearBtn"]
+texture_filter = 4
+layout_mode = 0
+offset_left = 5.55
+offset_top = 5.55
+offset_right = 23.55
+offset_bottom = 23.55
+mouse_filter = 2
+texture = ExtResource("347_gear")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SideRune" type="Button" parent="Top"]
+layout_mode = 1
+offset_left = -3.76
+offset_top = -2.20
+offset_right = 25.34
+offset_bottom = 26.90
+tooltip_text = "อาหาร"
+focus_mode = 0
+
+[node name="FrameFill" type="Control" parent="Top/SideRune"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("347_gpf")
+mode = 2
+margin_px = 40.0
+corner_scale = 0.222222
+hover_gain = 1.12
+
+[node name="Frame" type="Control" parent="Top/SideRune"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("347_gpb")
+mode = 2
+margin_px = 40.0
+corner_scale = 0.222222
+hover_gain = 1.12
+
+[node name="IconShadow" type="TextureRect" parent="Top/SideRune"]
+self_modulate = Color(0, 0.02, 0.06, 0.85)
+texture_filter = 4
+layout_mode = 0
+offset_left = 5.55
+offset_top = 6.55
+offset_right = 23.55
+offset_bottom = 24.55
+mouse_filter = 2
+texture = ExtResource("347_rune")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Icon" type="TextureRect" parent="Top/SideRune"]
+texture_filter = 4
+layout_mode = 0
+offset_left = 5.55
+offset_top = 5.55
+offset_right = 23.55
+offset_bottom = 23.55
+mouse_filter = 2
+texture = ExtResource("347_rune")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SideBoss" type="Button" parent="Top"]
+layout_mode = 1
+offset_left = -3.76
+offset_top = 36.35
+offset_right = 25.34
+offset_bottom = 65.45
+tooltip_text = "บอส"
+focus_mode = 0
+
+[node name="FrameFill" type="Control" parent="Top/SideBoss"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("347_gpf")
+mode = 2
+margin_px = 40.0
+corner_scale = 0.222222
+hover_gain = 1.12
+
+[node name="Frame" type="Control" parent="Top/SideBoss"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("347_gpb")
+mode = 2
+margin_px = 40.0
+corner_scale = 0.222222
+hover_gain = 1.12
+
+[node name="IconShadow" type="TextureRect" parent="Top/SideBoss"]
+self_modulate = Color(0, 0.02, 0.06, 0.85)
+texture_filter = 4
+layout_mode = 0
+offset_left = 5.55
+offset_top = 6.55
+offset_right = 23.55
+offset_bottom = 24.55
+mouse_filter = 2
+texture = ExtResource("347_enemy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Icon" type="TextureRect" parent="Top/SideBoss"]
+texture_filter = 4
+layout_mode = 0
+offset_left = 5.55
+offset_top = 5.55
+offset_right = 23.55
+offset_bottom = 23.55
+mouse_filter = 2
+texture = ExtResource("347_enemy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SideReplay" type="Button" parent="Top"]
+layout_mode = 1
+offset_left = -3.76
+offset_top = 74.90
+offset_right = 25.34
+offset_bottom = 104.00
+tooltip_text = "รีเพลย์"
+focus_mode = 0
+
+[node name="FrameFill" type="Control" parent="Top/SideReplay"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("347_gpf")
+mode = 2
+margin_px = 40.0
+corner_scale = 0.222222
+hover_gain = 1.12
+
+[node name="Frame" type="Control" parent="Top/SideReplay"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("347_gpb")
+mode = 2
+margin_px = 40.0
+corner_scale = 0.222222
+hover_gain = 1.12
+
+[node name="IconShadow" type="TextureRect" parent="Top/SideReplay"]
+self_modulate = Color(0, 0.02, 0.06, 0.85)
+texture_filter = 4
+layout_mode = 0
+offset_left = 5.55
+offset_top = 6.55
+offset_right = 23.55
+offset_bottom = 24.55
+mouse_filter = 2
+texture = ExtResource("347_replay")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Icon" type="TextureRect" parent="Top/SideReplay"]
+texture_filter = 4
+layout_mode = 0
+offset_left = 5.55
+offset_top = 5.55
+offset_right = 23.55
+offset_bottom = 23.55
+mouse_filter = 2
+texture = ExtResource("347_replay")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="MsgBar" type="PanelContainer" parent="Top"]
 custom_minimum_size = Vector2(0, 24)
@@ -981,9 +1244,9 @@ shadow_grow = 2.0
 
 [node name="Swords" type="Control" parent="Tray/Fight"]
 layout_mode = 0
-offset_left = 40.18
+offset_left = 38.22
 offset_top = 16.52
-offset_right = 69.94
+offset_right = 67.98
 offset_bottom = 46.28
 script = ExtResource("3_swords")
 
@@ -992,15 +1255,12 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 36.6
+offset_left = 76.78
 offset_top = -1.5
-offset_right = 5.8
 offset_bottom = -1.5
 theme_type_variation = &"FightTitle"
 text = "เริ่มสู้"
-horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
 
 [node name="RoundBox" type="Control" parent="Tray"]
 layout_mode = 1
@@ -1102,23 +1362,12 @@ mouse_filter = 2
 texture = ExtResource("14_heart")
 expand_mode = 1
 
-[node name="Tip" type="PanelContainer" parent="Tray/RoundBox"]
+[node name="Tip" type="Control" parent="Tray/RoundBox"]
 visible = false
-layout_mode = 0
+layout_mode = 3
+anchors_preset = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Style339_tip")
-
-[node name="TipText" type="Label" parent="Tray/RoundBox/Tip"]
-layout_mode = 2
-theme_type_variation = &"HudBig"
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
-theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.039215688, 1)
-theme_override_constants/outline_size = 1
-theme_override_colors/font_color = Color(0.9764706, 0.8117647, 0.47058824, 1)
-theme_override_font_sizes/font_size = 10
-text = "ชนะ 3/10"
-horizontal_alignment = 1
-vertical_alignment = 1
+script = ExtResource("339_tip")
 
 [node name="EditorPreview" type="Node" parent="."]
 script = ExtResource("90_edprev")

@@ -71,6 +71,7 @@ func _app() -> Control:
 	var app: Control = load("res://scenes/main.tscn").instantiate()
 	app.set_meta("no_boot", true)
 	app.set_meta("no_hub_names", true) # set 248: names the owner types in the asset hub must not change UI tests
+	app.set("forms_file", "user://test-forms.json") # set 339zzc: never the owner's own unlock list
 	(_opts["root"] as Window).add_child(app)
 	app.build()
 	return app
@@ -153,7 +154,7 @@ func _app_tmp() -> Control:
 	return app
 
 func _cleanup() -> void:
-	for f in ["test-save.json", "test-runlog.json", "test-runlog_prev.json", "test-replays.json", "test-replays_prev.json", "test-history.json", "test-runcodes.json", "test-prefs.json"]:
+	for f in ["test-save.json", "test-runlog.json", "test-runlog_prev.json", "test-replays.json", "test-replays_prev.json", "test-history.json", "test-runcodes.json", "test-prefs.json", "test-forms.json"]:
 		if FileAccess.file_exists("user://" + f):
 			DirAccess.remove_absolute("user://" + f)
 
@@ -230,8 +231,8 @@ func test_prep_drag_sell_msg() -> String:
 		if bad == "":
 			prep.tapped({"at": "bench", "i": 2.0}, prep.cells["n_2"])
 			prep._place_card(prep.cells["n_2"], false)
-			if not prep.card.visible or prep.card.find_child("CardSell", true, false) == null:
-				bad = "tap on an own unit must open the card with a sell button"
+			if not prep.card.visible: # set 398: the detail panel has no sell button (sell = drag, checked below)
+				bad = "tap on an own unit must open the detail panel"
 		if bad == "":
 			prep._dock_drop(Vector2.ZERO, {"ref": {"at": "bench", "i": 2.0}})
 			if app.P["bench"][2] != null or float(app.P["gold"]) != gold0:
@@ -597,8 +598,9 @@ func test_run_end() -> String:
 		bad = "losing the last heart must end the run (over %s)" % [app.P["over"]]
 	if bad == "":
 		app.battle.skip_now()
-		if app.battle.btn_next.text != TH.ui_text("n_end"):
-			bad = "next button on the last match: " + app.battle.btn_next.text
+		var nx := app.battle.btn_next.get_node("Text") as Label # set 398: painted button, its words are a child label
+		if nx.text != TH.ui_text("n_end"):
+			bad = "next button on the last match: " + nx.text
 		app._on_next()
 		if bad == "" and (app.screen != "runEnd" or not app.run_end.visible or app.battle.visible or app.prep.visible):
 			bad = "the run end screen did not open"
@@ -739,7 +741,7 @@ func test_resume() -> String:
 	_cleanup()
 	return "ok" if bad == "" else bad
 
-# ⋯ menu: new run asks twice (once the run is over, once) · Log / rename open · ? = symbols with every tribe + rarity · card คำศัพท์ = glossary
+# gear = pause menu (s347): give up asks first · Log / rename open · ? = symbols with every tribe + rarity · card คำศัพท์ = glossary
 func test_menu_legend_gloss() -> String:
 	var app := _app_tmp()
 	app.prefs_file = "user://test-prefs.json"
@@ -748,19 +750,18 @@ func test_menu_legend_gloss() -> String:
 	var seed0 := float(app.P["seed"])
 	var bad := ""
 	app.prep.btn_menu.pressed.emit()
-	if not app.prep.menu.visible:
-		bad = "⋯ must open the menu"
-	if bad == "":
-		app.prep.menu_new.pressed.emit()
-		if float(app.P["seed"]) != seed0 or app.prep.menu_new.text != TH.ui_text("menu_confirm"):
-			bad = "the first press must only ask to confirm"
+	if not app.sysm.visible or not app.sysm.boxes["pause"].visible:
+		bad = "the gear must open the pause menu"
+	if bad == "": # set 398: s347 pause menu — give up asks first, "no" goes back, the run is untouched
+		(app.sysm.boxes["pause"].find_child("GiveUp", true, false) as Button).pressed.emit()
+		if not app.sysm.boxes["giveup"].visible or app.sysm.boxes["pause"].visible or bool(app.P["over"]):
+			bad = "give up must only ask to confirm"
 		else:
-			app.prep.menu_new.pressed.emit()
-			if float(app.P["seed"]) == seed0 or app.prep.menu.visible:
-				bad = "the second press must start a new run and close the menu"
+			(app.sysm.boxes["giveup"].find_child("No", true, false) as Button).pressed.emit()
+			if not app.sysm.boxes["pause"].visible or bool(app.P["over"]) or float(app.P["seed"]) != seed0:
+				bad = "no must go back to the pause menu with the same run"
 	if bad == "":
-		app.prep.show_menu(true)
-		app.prep._pick("rename")
+		app.sysm._pick("rename")
 		if not app.name_scr.visible:
 			bad = "menu rename must open the name screen"
 		else:
@@ -777,14 +778,12 @@ func test_menu_legend_gloss() -> String:
 		app.popups.close()
 		app.do_buy(0, null)
 		app.prep.tapped({"at": "bench", "i": 0.0}, app.prep.cells["bench:0"] if app.prep.cells.has("bench:0") else app.prep)
-		var gl := _find_all(app.prep.card, "CardGloss", [])
-		if gl.is_empty():
-			bad = "the unit card has no คำศัพท์ button"
-		else:
-			(gl[0] as Button).pressed.emit()
-			var lst := _find_all(app.pop, "GlossList", [])
-			if app.popups.kind != "gloss" or lst.size() != 1 or lst[0].get_child_count() != (TH.labels()["tables"]["GLOSSARY"] as Array).size():
-				bad = "คำศัพท์ must list the whole glossary"
+		if not app.prep.card.visible:
+			bad = "tap must open the detail panel"
+		app.popups.open("gloss")
+		var lst := _find_all(app.pop, "GlossList", [])
+		if bad == "" and (app.popups.kind != "gloss" or lst.size() != 1 or lst[0].get_child_count() != (TH.labels()["tables"]["GLOSSARY"] as Array).size()):
+			bad = "คำศัพท์ must list the whole glossary"
 	app.queue_free()
 	_cleanup()
 	return "ok" if bad == "" else bad
@@ -903,8 +902,12 @@ func test_card_rune_merge_drag() -> String:
 		bad = "bench units get no rune numbers (runes work on the board only)"
 	if bad == "":
 		prep.tapped(hit, prep.cells[prep._key(hit)])
-		if prep.card.find_children("RuneAdd", "", true, false).size() < 2 or prep.card.find_child("AddKey", true, false) == null:
-			bad = "the card of that unit must show the purple (+rune) numbers and the colour key"
+		# set 398: the detail panel adds the rune numbers into its stats (no purple +rune labels any more)
+		var cu: Dictionary = {"c": app.cm[id], "level": 1.0, "perm": {}, "rb": app.rune_bonus_at(hit)}
+		var with_r: Dictionary = prep.dpanel._stats(cu, 1)
+		cu["rb"] = null
+		if not prep.card.visible or str(with_r) == str(prep.dpanel._stats(cu, 1)):
+			bad = "the detail panel of that unit must count the rune numbers"
 	if bad == "":
 		# every board unit is the same Lv1 kind → the open card's unit has merge targets → gold frames on the others
 		var framed := 0
@@ -1006,7 +1009,7 @@ func test_prep_layout_scene() -> String:
 	# after render the shop parts keep exactly the offsets saved in the scene (G1: code fills data only)
 	var ref: Control = (ps as PackedScene).instantiate()
 	for path in ["Top/ShopPlateFill", "Top/ShopPlate", "Top/OddsClip/OddsTagFill", "Top/OddsClip/OddsTag", "Top/ChipGold", "Top/Reroll", "Top/Reroll/Row", "Top/Lock", "Top/Dock",
-			"Tray/BenchTray", "Tray/Bench", "Tray/Info", "Tray/Fight", "Tray/Fight/FightTitle"]: # TribeRow grows with the tribe count
+			"Tray/BenchTray", "Tray/Bench", "Tray/Info", "Tray/Fight"]: # TribeRow grows with the tribe count · FightTitle + Swords are centred by the text width (339zs, prep.gd _fit_fight)
 		var a := lay.get_node_or_null(path) as Control
 		var b := ref.get_node_or_null(path) as Control
 		if bad == "" and (a == null or b == null):
@@ -1034,7 +1037,7 @@ func test_prep_layout_scene() -> String:
 	p2.render()
 	if bad == "" and (p2.btn_reroll.get_parent() != null or p2.tribe_btn.get_parent() != null or p2.btn_lock.get_parent() != null):
 		bad = "deleted parts get stand-ins outside the tree"
-	if bad == "" and p2.cells.size() != 6 + 5 + 5:
+	if bad == "" and p2.cells.size() != 6 + 5 + int(R.RULES()["shop"]["bench"]) + 1: # board + shop + bench + the extra slot
 		bad = "cells are still made without those parts (%d)" % p2.cells.size()
 	p2.free()
 	app.queue_free()
@@ -1189,19 +1192,19 @@ func test_stage_r38() -> String:
 			bad = "the prep lens must zoom in, fill PREP_BAND on one axis and stay on screen: %s band %s (x%s)" % [str(r), str(tgt), str(pl[1])]
 	return "ok" if bad == "" else bad
 
-# set 325 step 4 (owner C1 + hub rule set 268): arena units use the hub picture, size k, flip, feet, idle order + first-frame hold
+# set 325 step 4 (owner C1 + hub rule set 268): arena units use the hub picture, size k, flip, feet, idle order (every frame the same time, art-style V3.8)
 func test_stage_hub_units() -> String:
 	var ST := load("res://scripts/ui/stage3d.gd")
-	# idle order: 8 frames x 150 ms, frame 1 held 3 x ms; ping-pong 1..n..2
+	# idle order: 8 frames x 150 ms, every frame held ms (set 396, art-style V3.8); ping-pong 1..n..2
 	var seq := []
 	for i in 12:
 		seq.append(ST.idle_frame(8, 150.0, false, 0.001 + 0.15 * i))
-	if seq != [0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 0, 0]:
-		return "idle order with the first-frame hold: %s" % str(seq)
+	if seq != [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3]:
+		return "idle order, equal hold: %s" % str(seq)
 	var pp := []
 	for i in 9:
 		pp.append(ST.idle_frame(4, 100.0, true, 0.001 + 0.1 * i))
-	if pp != [0, 0, 0, 1, 2, 3, 2, 1, 0]:
+	if pp != [0, 1, 2, 3, 2, 1, 0, 1, 2]:
 		return "ping-pong order: %s" % str(pp)
 	var st: Node3D = ST.new()
 	st.build()
@@ -1230,7 +1233,7 @@ func test_rims_drag_only() -> String:
 	_board_one(app)
 	app.prep.render()
 	var st: Node3D = app.stage
-	var own := func() -> Array: return st.rims.keys().filter(func(k): return str(k).begins_with("0:")).map(func(k): return st.rims[k])
+	var own := func() -> Array: return st.rims.keys().filter(func(k): return str(k).begins_with("0:") and k != st.XK).map(func(k): return st.rims[k])
 	var bad := ""
 	if own.call().size() != 6 or own.call().any(func(m): return m.visible):
 		bad = "own rims must be hidden at rest"
@@ -1252,6 +1255,39 @@ func test_rims_drag_only() -> String:
 
 # set 213 (R1+R2): next-round gold on the gold chip · "drop here to sell +N" over the shop only while an own unit is dragged ·
 # HUD buttons = Kenney pixel icon + number · set 323: reroll / lock / Fight = painted frames (NineFrame) from the theme pieces
+# 339zza: the plate's gold line + edge are read from the picture itself, so a new shop panel picture cannot move them unnoticed
+# (339zp did: the card shadow ran past the gold line again, the detail panel slid 40 px down)
+func _shop_plate_edge_bad(app: Node) -> String:
+	var p: Control = app.prep
+	var sp := p.find_child("ShopPlate", true, false) as Control
+	var img := Image.load_from_file(ProjectSettings.globalize_path((sp.get("texture") as Texture2D).resource_path))
+	var h := img.get_height()
+	var x := img.get_width() / 2
+	var edge := h # first row under the plate (from here down only the soft shadow)
+	while edge > 0 and img.get_pixel(x, edge - 1).a < 0.97:
+		edge -= 1
+	var line := edge # top row of the gold line: yellow rows right above the dark rim
+	var seen := false
+	for y in range(edge - 1, edge - 40, -1):
+		var c := img.get_pixel(x, y)
+		if c.r > c.b + 0.01 and c.r > 0.1:
+			seen = true
+			line = y
+		elif seen and c.r < c.b:
+			break
+	if not seen:
+		return "shop panel picture: no gold line found above its bottom edge"
+	# both in picture rows (this test has no window, so no screen pixels)
+	var fr: Rect2 = sp.call("frame_rect")
+	var per := fr.size.y / float(h)
+	var cut: float = (float(p.get_node("ShopCard3D").call("line_ui")) - fr.position.y) / per
+	if cut > line + 0.5 or cut < line - 4.0:
+		return "a lifted shop card's shadow must stop at the gold line: cut at picture row %.1f, line at %d" % [cut, line]
+	var end: float = (float(p.dpanel._shop_end(sp)) - sp.get_global_rect().position.y - fr.position.y) / per
+	if absf(end - edge) > 4.0:
+		return "the detail panel must hang from the shop plate's own edge: picture row %.1f, edge at %d" % [end, edge]
+	return ""
+
 func test_prep_set213_parts() -> String:
 	var app := _app_tmp()
 	app.start_new_run(4242)
@@ -1265,11 +1301,30 @@ func test_prep_set213_parts() -> String:
 		bad = "sell hint must be hidden at rest"
 	if bad == "":
 		p.drag_started({"at": "board", "row": 0.0, "lane": 0.0})
-		if not p.sell_hint.visible or not p.sell_text.text.contains("+"):
+		if not p.sell_hint.visible or not p._sell_lbl2.text.contains("+"):
 			bad = "sell hint must show with the refund while an own unit is dragged"
+		var edge: Image = p._sell_edge.texture.get_image()
+		if edge.get_pixel(edge.get_width() / 2, edge.get_height() / 2).a > 0.02:
+			bad = "sell zone border copy must be see-through in the middle (the shop shows behind it)"
 		p.drag_ended()
 		if bad == "" and p.sell_hint.visible:
 			bad = "sell hint hides after the drag"
+	if bad == "": # 339zz: a bought shop slot = no line, the paw on its centre
+		var was: Dictionary = app.P["shop"][0]
+		app.P["shop"][0] = {"id": null, "locked": false}
+		app.render()
+		var es := (p.cells["s_0"] as Control).find_child("EmptySlot", true, false) as Panel
+		var paw := es.get_node_or_null("Paw") as TextureRect if es != null else null
+		if paw == null or paw.texture == null:
+			bad = "bought shop slot must show the paw"
+		elif (es.get_theme_stylebox("panel") as StyleBoxFlat).border_width_left != 0:
+			bad = "bought shop slot must have no line"
+		elif absf(paw.offset_left + paw.offset_right) > 0.01 or absf(paw.offset_top + paw.offset_bottom) > 0.01:
+			bad = "bought shop slot: the paw must sit on the slot's centre"
+		app.P["shop"][0] = was
+		app.render()
+	if bad == "":
+		bad = _shop_plate_edge_bad(app)
 	if bad == "":
 		for path in ["Reroll/Frame", "Lock/Frame", "Fight/Frame"]:
 			var f := p.find_child(path.get_slice("/", 0), true, false)
@@ -1317,13 +1372,13 @@ func test_shop_lock_all() -> String:
 			if bool(s.get("locked", false)):
 				bad = "a second press unlocks every card"
 	if bad == "":
-		app.do_lock(0) # locked from elsewhere (card button) → render refreshes the picture
+		app.do_lock(0) # locked card by card → the padlock keeps the button's own state (s339t A1), open here
 		for i in range(1, app.P["shop"].size()):
 			if app.P["shop"][i].get("id") != null:
 				app.do_lock(i)
 		p.render()
-		if not p.lock_icon.texture.resource_path.ends_with("icon_lock_s336t.png"):
-			bad = "render must refresh the padlock picture"
+		if not p.lock_icon.texture.resource_path.ends_with("icon_lock_open_s336t.png"):
+			bad = "cards locked one by one must not close the padlock"
 	if bad == "":
 		p.lock_tapped({"at": "shop", "i": 1.0})
 		if bool(app.P["shop"][1].get("locked", false)):
@@ -1496,11 +1551,11 @@ func test_shop_card_chips() -> String:
 	var chips := card.get_node("Card/Chips")
 	var names := []
 	for ch in chips.get_children():
-		names.append(str(ch.name))
+		names.append(str(ch.name).trim_prefix("Px_"))
 	if names != ["Chip_hp", "Chip_atk", "Chip_burn"]:
 		card.free()
 		return "chips %s, want hp atk burn (multi 1 and 0 stats hidden)" % [names]
-	var num: Variant = chips.get_child(0).get_node("Num").get("text")
+	var num: Variant = chips.get_child(0).find_child("Num", true, false).get("text")
 	var g2 := card.get_node("Card/Glyph2") as TextureRect
 	var fr := card.get_node("Card/Frame") as TextureRect
 	var bad := ""
@@ -1514,6 +1569,263 @@ func test_shop_card_chips() -> String:
 		bad = "old pill column still in the card"
 	card.free()
 	return bad if bad != "" else "ok"
+
+# set 339zze (owner A1 B1 C1): while the bench has a free slot, letting go over any bench card ADDS the held one; only a card it
+# can merge with now merges. A full bench still swaps, and a bench card dragged onto a board unit still swaps.
+func test_bench_add_drop() -> String:
+	_cleanup()
+	var app := _app_tmp()
+	app.start_new_run(4242)
+	var bad := _bench_add_bad(app)
+	app.queue_free()
+	_cleanup()
+	return bad if bad != "" else "ok"
+
+func _bench_add_set(app: Control, bench: Array, board: Array) -> void: # ids, "" = empty · board = row 1 lane 0, row 0 lane 0
+	var P: Dictionary = app.P
+	for i in 6:
+		P["bench"][i] = {"uid": 901.0 + i, "id": bench[i], "level": 1.0, "paid": 3.0, "perm": {}} if str(bench[i]) != "" else null
+	for r in 3:
+		for l in 2:
+			P["board"][r][l] = null
+	for i in 2:
+		if str(board[i]) != "":
+			P["board"][1 - i][0] = {"uid": 951.0 + i, "id": board[i], "level": 1.0, "paid": 3.0, "perm": {}}
+	P["gold"] = 99.0
+	P["uid"] = 990.0
+	app.prep.render()
+
+func _bench_add_ids(app: Control) -> Array:
+	return app.P["bench"].map(func(u): return "" if u == null else "%s:%d" % [u["id"], int(u["level"])])
+
+func _bench_add_drag(app: Control, from: Dictionary, to: String) -> bool: # through the cell itself, as Godot calls it → ring lit?
+	var cell: Control = app.prep.cells[to]
+	var data := {"ref": from}
+	app.prep.drag_started(from)
+	var ok: bool = cell._can_drop_data(Vector2.ZERO, data)
+	var ring: bool = cell.drop_ok
+	if ok:
+		cell._drop_data(Vector2.ZERO, data)
+	app.prep.drag_ended()
+	return ring
+
+func _bench_add_bad(app: Control) -> String:
+	var P: Dictionary = app.P
+	var f10 := {"at": "board", "row": 1.0, "lane": 0.0}
+	var five := ["WN-2", "WN-7", "PT-1", "SF-6", "HL-1", ""]
+	var l5 := ["WN-2:1", "WN-7:1", "PT-1:1", "SF-6:1", "HL-1:1"]
+	# board unit over another card, slot 6 free
+	_bench_add_set(app, five, ["PL-5", ""])
+	var ring := _bench_add_drag(app, f10, "n_2")
+	if _bench_add_ids(app) != l5 + ["PL-5:1"] or P["board"][1][0] != null:
+		return "board unit over a card, slot 6 free: bench %s, board %s (want it added in slot 6)" % [_bench_add_ids(app), P["board"][1][0]]
+	if ring:
+		return "adding lights the one card under the pointer"
+	# the free slot is in the middle
+	_bench_add_set(app, ["WN-2", "", "PT-1", "SF-6", "HL-1", "WN-7"], ["PL-5", ""])
+	_bench_add_drag(app, f10, "n_5")
+	if _bench_add_ids(app) != ["WN-2:1", "PL-5:1", "PT-1:1", "SF-6:1", "HL-1:1", "WN-7:1"]:
+		return "free slot in the middle: bench %s" % [_bench_add_ids(app)]
+	# the same kind, only 2 copies: added, not refused
+	_bench_add_set(app, five, ["PT-1", ""])
+	_bench_add_drag(app, f10, "n_2")
+	if _bench_add_ids(app) != l5 + ["PT-1:1"]:
+		return "2 copies: bench %s (want it added)" % [_bench_add_ids(app)]
+	# 3 copies: on its own kind = merge (ring on that card), on another card = added
+	_bench_add_set(app, five, ["PT-1", "PT-1"])
+	ring = _bench_add_drag(app, f10, "n_2")
+	var lv: Array = SH.all_units(P).filter(func(x): return x["u"]["id"] == "PT-1").map(func(x): return int(x["u"]["level"]))
+	if lv != [2] or P["bench"][2] != null or P["bench"][5] != null: # the merged unit goes to the board (owner 7 Dec, s342zf)
+		return "3 copies on the same card: PT-1 levels %s, bench %s (want one level 2 on the board)" % [lv, _bench_add_ids(app)]
+	if not ring:
+		return "a merge does not light its card"
+	_bench_add_set(app, five, ["PT-1", "PT-1"])
+	_bench_add_drag(app, f10, "n_3")
+	if _bench_add_ids(app) != l5 + ["PT-1:1"]:
+		return "3 copies on another card: bench %s (want it added)" % [_bench_add_ids(app)]
+	# shop card over another card = bought into the free slot
+	_bench_add_set(app, five, ["", ""])
+	P["shop"][0] = {"id": "PL-5", "locked": false}
+	_bench_add_drag(app, {"at": "shop", "i": 0.0}, "n_1")
+	if P["bench"][5] == null or P["bench"][5]["id"] != "PL-5" or P["gold"] >= 99.0 or P["bench"][1] == null or P["bench"][1]["id"] != "WN-7":
+		return "shop card over a card: bench %s, gold %s (want PL-5 bought into slot 6)" % [_bench_add_ids(app), P["gold"]]
+	# red = sale: never an add
+	_bench_add_set(app, five, ["PL-5", ""])
+	app.prep._drag_sell = true
+	var sell_ok: bool = app.prep.can_drop(f10, {"at": "bench", "i": 2.0})
+	app.prep._drag_sell = false
+	if sell_ok:
+		return "a red (sale) drag is taken by the bench"
+	# full bench: swap as before, no buy
+	_bench_add_set(app, ["WN-2", "WN-7", "PT-1", "SF-6", "HL-1", "WY-8"], ["PL-5", ""])
+	ring = _bench_add_drag(app, f10, "n_2")
+	if P["bench"][2]["id"] != "PL-5" or P["board"][1][0] == null or P["board"][1][0]["id"] != "PT-1" or not ring:
+		return "full bench: no swap (bench %s, ring %s)" % [_bench_add_ids(app), ring]
+	P["shop"][0] = {"id": "HL-7", "locked": false}
+	_bench_add_drag(app, {"at": "shop", "i": 0.0}, "n_1")
+	if P["bench"][1]["id"] != "WN-7" or P["gold"] != 99.0:
+		return "full bench: the shop card was bought"
+	# from the bench: onto a board unit and onto another card = swap as before
+	_bench_add_set(app, five, ["PL-5", ""])
+	_bench_add_drag(app, {"at": "bench", "i": 1.0}, "b_1_0")
+	if P["board"][1][0]["id"] != "WN-7" or P["bench"][1] == null or P["bench"][1]["id"] != "PL-5":
+		return "bench card onto a board unit: no swap (bench %s)" % [_bench_add_ids(app)]
+	_bench_add_set(app, five, ["", ""])
+	_bench_add_drag(app, {"at": "bench", "i": 0.0}, "n_4")
+	if P["bench"][0]["id"] != "HL-1" or P["bench"][4]["id"] != "WN-2":
+		return "bench card onto a bench card: no swap (bench %s)" % [_bench_add_ids(app)]
+	return ""
+
+# set 339zzd (owner E1 + F2): the bench has 6 slots — the 6th card is a real slot, a 7th buy is refused, and a run saved
+# with 5 slots is not loaded (its data hash is another one; even with the right hash the bench length stops it)
+func test_bench_six() -> String:
+	_cleanup()
+	var app := _app_tmp()
+	app.start_new_run(4242)
+	var bad := _bench_six_bad(app)
+	app.queue_free()
+	_cleanup()
+	return bad if bad != "" else "ok"
+
+func _bench_six_bad(app: Control) -> String:
+	var P: Dictionary = app.P
+	if int(R.RULES()["shop"]["bench"]) != 6 or P["bench"].size() != 6 or app.B["bench"].size() != 6:
+		return "bench = %s slots, the run has %d, the bot %d (want 6)" % [R.RULES()["shop"]["bench"], P["bench"].size(), app.B["bench"].size()]
+	if not app.prep.cells.has("n_5") or app.prep.cells.has("n_6"):
+		return "the prep screen has not exactly 6 bench cells"
+	for i in 5:
+		P["bench"][i] = {"uid": 901.0 + i, "id": ["WN-2", "WN-7", "PT-1", "SF-6", "HL-1"][i], "level": 1.0, "paid": 3.0, "perm": {}}
+	P["gold"] = 99.0
+	P["uid"] = 990.0
+	app.prep.render()
+	if not app.prep._bench_can_drop(Vector2.ZERO, {"ref": {"at": "shop", "i": 0.0}}):
+		return "5 cards on the bench: the 6th slot takes no drop"
+	var id := str(P["shop"][0]["id"])
+	app.do_buy(0, null)
+	if P["bench"][5] == null or str(P["bench"][5]["id"]) != id:
+		return "the 6th buy did not land in slot 6"
+	var h: Control = app.prep.bench_hand
+	h._process(0.0)
+	var l: Array = h.cards()
+	if l.size() != 6 or (h.get_node("BenchCount") as Label).text != TH.ui_text("g_bench_n").format({"n": 6, "m": 6}):
+		return "hand shows %d cards, count %s (want 6 and 6/6)" % [l.size(), (h.get_node("BenchCount") as Label).text]
+	if app.prep._bench_can_drop(Vector2.ZERO, {"ref": {"at": "shop", "i": 1.0}}):
+		return "a full bench still takes a drop"
+	var g: float = P["gold"]
+	var r: Variant = app.do_buy(1, null)
+	if (r is Dictionary and R.js_seq(r.get("ok"), true)) or P["gold"] != g or P["shop"][1]["id"] == null:
+		return "a 7th unit was bought with a full bench"
+	# the save: 6 slots read back, 5 slots refused both ways
+	var six := SV.make_save(P, app.B, app.stats, app.started_at, app.data_hash)
+	var a := SV.read_save(six, app.cm, R.RULES(), app.data_hash)
+	if a["status"] != "ok":
+		return "a 6-slot save does not read back: %s" % [a]
+	var P5: Dictionary = P.duplicate(true)
+	var B5: Dictionary = app.B.duplicate(true)
+	P5["bench"].resize(5)
+	B5["bench"].resize(5)
+	var same := SV.read_save(SV.make_save(P5, B5, app.stats, app.started_at, app.data_hash), app.cm, R.RULES(), app.data_hash)
+	if same["status"] != "bad":
+		return "a 5-slot bench passes as a 6-slot save (%s)" % same["status"]
+	var r5: Dictionary = R.RULES().duplicate(true)
+	r5["shop"]["bench"] = 5.0
+	var chars: Array = R.game()["derived"]["characters"]
+	if SV.data_hash(chars, r5) == SV.data_hash(chars, R.RULES()):
+		return "the data hash does not see the bench size"
+	return ""
+
+# set 339zzc (owner B2 C1 D1): ★★★ = the form-3 picture on the bench card, in the hand and in the detail panel; a form 3 this
+# player never had = its dark shape (panel only); a shop card stays form 1, also with the gold word UPGRADE (up_lv 3, no stars)
+func _pic_name(card: Node) -> String:
+	var t: Texture2D = (card.get_node("Card/ClipMask/Pic") as PicBox).texture
+	return t.resource_path.get_file() if t != null else "none"
+
+func test_form3_cards() -> String:
+	for c in R.game()["derived"]["characters"]: # every creature of the game has both pictures, the shape 1 px bigger on each side
+		var id := str(c["id"])
+		var a := load("res://data/units/%s_f3.png" % id) as Texture2D if ResourceLoader.exists("res://data/units/%s_f3.png" % id) else null
+		var b := load("res://data/units/%s_f3_sil.png" % id) as Texture2D if ResourceLoader.exists("res://data/units/%s_f3_sil.png" % id) else null
+		if a == null or b == null or b.get_size() != a.get_size() + Vector2(2, 2):
+			return "%s: form-3 picture or its dark shape missing / wrong size" % id
+	_cleanup()
+	var app := _app_tmp()
+	app.start_new_run(4242)
+	var bad := _form3_bad(app)
+	app.queue_free()
+	_cleanup()
+	return bad if bad != "" else "ok"
+
+func _form3_bad(app: Control) -> String:
+	var P: Dictionary = app.P
+	P["bench"][0] = {"uid": 901.0, "id": "WN-2", "level": 2.0, "paid": 9.0, "perm": {}}
+	P["bench"][1] = {"uid": 902.0, "id": "WY-8", "level": 3.0, "paid": 27.0, "perm": {}}
+	app.prep.render()
+	var n0 := _pic_name(app.prep.cells["n_0"].get_node("ShopCard"))
+	var n1 := _pic_name(app.prep.cells["n_1"].get_node("ShopCard"))
+	if n0 != "WN-2.png" or n1 != "WY-8_f3.png":
+		return "bench ★★ + ★★★ show %s + %s, want WN-2.png + WY-8_f3.png" % [n0, n1]
+	var pb := app.prep.cells["n_1"].get_node("ShopCard/Card/ClipMask/Pic") as PicBox
+	if pb.place != Vector3(4, 0, 1) or not pb.flip_h: # hub: card_f3 + units_f3 mirror of WY-8 (its form 1 has neither)
+		return "bench ★★★: the hub placement + facing of form 3 are not used (%s, flip %s)" % [pb.place, pb.flip_h]
+	var dc: Control = load("res://scripts/ui/drag_card.gd").new()
+	dc.set("_lvl", 3)
+	dc._build_mon("WY-8")
+	var dn: String = (dc.pic_tex() as Texture2D).resource_path.get_file()
+	dc.free()
+	if dn != "WY-8_f3.png":
+		return "a ★★★ in the hand shows %s, want WY-8_f3.png" % dn
+	# the unlock list: from zero, own ★★★ only, kept in the file, a broken file = empty
+	if not app.has_method("f3_open"):
+		return "no unlock list"
+	app.set("forms_file", "user://test-forms.json")
+	app.set("_forms_of", "")
+	if app.f3_open("WY-8") or app.f3_open("WN-2"):
+		return "the unlock list must start empty"
+	var card: Control = (load("res://scenes/shop_card.tscn") as PackedScene).instantiate()
+	card.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	card.size = Vector2(107, 92)
+	(card.get_node("Card/ClipMask/Pic") as Control).size = Vector2(91, 66) # no layout pass in this test
+	var c: Dictionary = app.cm["WY-8"]
+	var v: Dictionary = app.prep.card_vals(c, 3)
+	card.fill(c, v, false, false, true, 3, false) # gold UPGRADE = a shop card
+	var up := _pic_name(card)
+	card.fill(c, v, false, false, true, 3, true)
+	var f3 := _pic_name(card)
+	var r3: Rect2 = (card.get_node("Card/ClipMask/Pic") as PicBox).pic_rect()
+	card.fill(c, v, false, false, true, 3, true, false, false, true)
+	var sil := _pic_name(card)
+	var rs: Rect2 = (card.get_node("Card/ClipMask/Pic") as PicBox).pic_rect()
+	var art: Vector2 = r3.size / (card.get_node("Card/ClipMask/Pic") as PicBox).texture.get_size() # not the real art px, only a bound
+	card.free()
+	if up != "WY-8.png" or f3 != "WY-8_f3.png" or sil != "WY-8_f3_sil.png":
+		return "card pictures: UPGRADE %s · ★★★ %s · locked %s" % [up, f3, sil]
+	if not rs.get_center().is_equal_approx(r3.get_center()) or rs.size.x <= r3.size.x or rs.size.x > r3.size.x + art.x * 4.0:
+		return "the dark shape does not stand where the picture will: %s vs %s" % [rs, r3]
+	var ctx := {"c": c, "level": 1, "shop": true}
+	if not app.prep.dpanel._sil(ctx, 3) or app.prep.dpanel._sil(ctx, 2):
+		return "panel, never unlocked: ★★★ = dark shape, ★★ = the picture"
+	if app.prep.dpanel._sil({"c": c, "level": 1, "boss": {}}, 3):
+		return "the boss card has no dark shape"
+	var kb: String = app.prep.dpanel._kb(ctx, [])
+	app.render() # the own ★★★ on the bench counts now
+	if not app.f3_open("WY-8") or app.f3_open("WN-2") or app.prep.dpanel._sil(ctx, 3):
+		return "an own ★★★ unlocks its form 3 (and only that one)"
+	if app.prep.dpanel._kb(ctx, []) == kb:
+		return "an open panel must redraw when the form is unlocked"
+	var txt: Variant = SV.load_text("user://test-forms.json")
+	if txt != "{\"v\":1,\"f3\":[\"WY-8\"]}":
+		return "unlock file reads %s" % [txt]
+	P["bench"][1] = null
+	app.start_new_run(77) # another run, read back from the file
+	app.set("_forms_of", "")
+	if not app.f3_open("WY-8"):
+		return "the unlock list must stay for the next run"
+	for t in ["{broken", "[]", "{\"f3\":5}", "{\"f3\":[5,null,\"NO-1\",{\"id\":\"WY-8\"}]}"]:
+		SV.store_text("user://test-forms.json", t)
+		app.set("_forms_of", "")
+		if app.f3_open("WY-8") or app.f3_open("NO-1"):
+			return "a broken unlock file must read as empty: %s" % t
+	return ""
 
 # set 342 (owner A1 C1): hub card tab placement — (0, 0, 1) = the old auto fit; x, y move the bottom centre; k scales around it
 func test_pic_box_place() -> String:
@@ -1534,100 +1846,3 @@ func test_pic_box_place() -> String:
 	var SC: GDScript = load("res://scripts/ui/shop_card.gd")
 	var v: Vector3 = SC.card_of("NO-SUCH")
 	return "ok" if v == Vector3(0, 0, 1) else "absent id must give the auto fit, got %s" % v
-
-# set 339zo (plan-set339 8x-b…8x-e): painted shop plates set · popups + rune offer: plate behind the content, over the 3D cards,
-# gold buttons, dark-theme text also in the light theme, and the app's own theme untouched afterwards
-func test_popup_skin_339zo() -> String:
-	var app: Control = load("res://scenes/main.tscn").instantiate()
-	app.set_meta("no_boot", true)
-	app.set_meta("no_hub_names", true)
-	app.set_meta("force_light", true)
-	(_opts["root"] as Window).add_child(app)
-	app.build()
-	var SK := load("res://scripts/ui/pop_skin.gd")
-	var bad := ""
-	for pr in [["ShopPlate", "s339zm_panel"], ["OddsTag", "s339zm_odds"], ["Strip", "s339zm_strip"]]:
-		var n: Node = app.prep.find_child(pr[0], true, false)
-		if n == null or n.get("texture") == null or not str(n.get("texture").resource_path).ends_with(pr[1] + ".png"):
-			bad = "%s must use the baked plate %s" % pr
-	app.start_new_run(777)
-	app.P["rn"]["offer"] = {"kind": "win", "ids": ["T8", "T1", "T3"], "rr": 0.0}
-	app.render()
-	app.popups.open("shop")
-	app.popups.open("log") # has an accent button (dark text on its old bright fill)
-	for w in [app.pop, app.offer]:
-		if bad != "":
-			break
-		var pn: PanelContainer = w._panel
-		var f := pn.get_node_or_null("PopFrame")
-		if f == null or not f.show_behind_parent or not (pn.get_child(0) is ScrollContainer):
-			bad = "%s: plate must be drawn behind and stay after the scroll box" % w.name
-		elif w.z_index <= 100:
-			bad = "%s: must be over the 3D cards" % w.name
-		else:
-			for b in w.find_children("*", "Button", true, false):
-				if not (b as Button).flat and not b.has_node("BtnFrame"):
-					bad = "%s: button %s has no gold plate" % [w.name, b.name]
-				elif not (b as Button).flat and (b as Button).get_theme_color("font_color").get_luminance() < 0.3:
-					bad = "%s: dark text on the dark button %s" % [w.name, b.name]
-			for l in w.find_children("*", "Label", true, false):
-				if (l as Label).get_theme_color("font_color").get_luminance() < 0.3:
-					bad = "%s: dark text on the dark plate: %s" % [w.name, (l as Label).text]
-	if bad == "" and TH.dark:
-		bad = "the light theme must stay on after a popup was built"
-	var x: Button = app.pop.find_child("PopClose", true, false)
-	x.size = x.get_combined_minimum_size()
-	if bad == "" and x.size.x < SK.NARROW and x.get_node("BtnFrame").texture != SK.BTN_S:
-		bad = "narrow button (%s) = the narrow plate, else its gold line breaks in the middle" % x.size.x
-	app.popups.open("shop")
-	if bad == "" and app.pop._frame.texture != SK.POP_560:
-		bad = "normal popup = the 560 plate"
-	app.queue_free()
-	return "ok" if bad == "" else bad
-
-# set 339zo C1 + set 402 spots 3–5: 0 % odds are quiet · rarity word in its colour · symbols popup shows the cards' own icons and frames
-func test_set402_picks() -> String:
-	var app := _app()
-	app.start_new_run(777)
-	app.P["rn"]["offer"] = null
-	app.P["rn"]["bag"] = {"T1": 1.0, "T3": 1.0, "X2": 1.0}
-	app.render()
-	var bad := ""
-	for lv in [1.0, 15.0]:
-		app.prep._fill_odds(lv)
-		var odds: Dictionary = SH.odds_at(lv)
-		var i := 0
-		for r in odds:
-			var it: Control = app.prep.odds_row.get_children().filter(func(c: Node) -> bool: return String(c.name).begins_with("Odds_"))[i]
-			var quiet := String((it.get_node("Pct") as Label).theme_type_variation).ends_with("0")
-			if quiet != (float(odds[r]) <= 0.0) or quiet != ((it.get_node("Gem") as TextureRect).self_modulate.r < 0.9):
-				bad = "Lv %s %s: only 0 %% is quiet" % [lv, r]
-			i += 1
-	app.popups.open("runes")
-	var want := {"T1": "mute", "T3": "r-rare", "X2": "r-legend"}
-	var rows := _find_all(app.pop, "RuneName", [])
-	rows.append_array(app.pop.find_children("*", "HBoxContainer", true, false).filter(func(n: Node) -> bool: return not rows.has(n) and n.get_child_count() == 2 and n.get_parent() is VBoxContainer and n.get_child(0) is Label and n.get_child(1) is Label))
-	if bad == "" and rows.size() != 3:
-		bad = "3 rune rows, got %d" % rows.size()
-	if bad == "":
-		var got := rows.map(func(n: Node) -> String: return (n.get_child(1) as Label).get_theme_color("font_color").to_html(false))
-		for k in want:
-			if not got.has(TH.as_dark(func() -> Color: return TH.c(want[k])).to_html(false)):
-				bad = "rarity word of %s must be %s" % [k, want[k]]
-	app.popups.open("legend")
-	var tr := _find_all(app.pop, "LegendTribes", [])
-	var ra := _find_all(app.pop, "LegendRarity", [])
-	if bad == "" and (tr.size() != 1 or tr[0].find_children("TribeIcon*", "TextureRect", true, false).size() != TH.TRIBE_SHAPE.size()):
-		bad = "symbols popup: the cards' tribe icons"
-	if bad == "" and (ra.size() != 1 or ra[0].get_child_count() != 5):
-		bad = "symbols popup: one card per rarity"
-	if bad == "":
-		var files := {}
-		for v in ra[0].get_children():
-			files[str((v.get_child(0).get_node("Card/Frame") as TextureRect).texture.resource_path)] = true
-			if (v.get_child(0).get_node("Card/Price") as CanvasItem).visible:
-				bad = "symbols popup: no price on the cards"
-		if files.size() != 5:
-			bad = "symbols popup: 5 different frames"
-	app.queue_free()
-	return "ok" if bad == "" else bad

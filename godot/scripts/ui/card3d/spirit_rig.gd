@@ -87,7 +87,7 @@ func _ready() -> void:
 		var pos := Vector2(float(p["x"]), float(p["y"]))
 		_pieces.append({"tex": tex, "pos": pos, "col": col, "ph": _pieces.size() * 0.29})
 
-static func _load(path: String) -> Texture2D:
+static func _load_raw(path: String) -> Texture2D:
 	var t := load(path) as Texture2D if ResourceLoader.exists(path) else null
 	var img: Image = t.get_image() if t != null else null
 	if img == null or img.is_empty():
@@ -206,7 +206,7 @@ static func glow_noise(t: float, ph1: float, ph2: float) -> float:
 	return n * n * (3.0 - 2.0 * n)
 
 # Gaussian dot: exp(-4.6 r²) shifted + rescaled so it is exactly 0 at the edge (r = 1) → no rim
-static func _make_dot() -> ImageTexture:
+static func _make_dot_raw() -> ImageTexture:
 	var n := 128
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	var e := exp(-4.6)
@@ -216,3 +216,19 @@ static func _make_dot() -> ImageTexture:
 			var a := maxf((exp(-4.6 * r * r) - e) / (1.0 - e), 0.0) if r < 1.0 else 0.0
 			img.set_pixel(x, y, Color(1, 1, 1, a))
 	return ImageTexture.create_from_image(img)
+
+# s342n (owner A1, 6 Dec): reroll hitch = every card that changed tribe rebuilt this rig's pictures in one frame
+# (fiend 115 ms, fire 37 ms ...). The slow helpers now keep their result in one cache shared by every card (same files +
+# fixed seeds = same pictures); shop_card3d.gd builds each rig once at start so a reroll only reuses them.
+static var _cache := {}
+static func _load(path: String) -> Texture2D:
+	var k = ["_load", path]
+	if not _cache.has(k):
+		_cache[k] = _load_raw(path)
+	return _cache[k]
+
+static func _make_dot() -> ImageTexture:
+	var k = ["_make_dot", 0]
+	if not _cache.has(k):
+		_cache[k] = _make_dot_raw()
+	return _cache[k]

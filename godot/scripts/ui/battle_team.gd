@@ -6,6 +6,12 @@
 extends Control
 const TH := preload("res://scripts/ui/theme.gd")
 const ST := preload("res://scripts/ui/stage3d.gd")
+const SC := preload("res://scripts/ui/shop_card.gd") # s347 r8k part 5: the board's make_chip chips above the HP bars
+const PB := preload("res://scripts/ui/plate_bake.gd") # s347 r8k parts 3 + 4: the shop's painted plates
+var _cd_layer: Control = null   # s347 r8k: team-card plates, drawn behind this control's own drawing (smooth filter)
+var _cd_q: Array = []           # [Rect2, picked?]
+var _chip_layer: Control = null # s347 r8k: chip nodes above the bars
+var _chip_rows := {}            # uid -> [key, chips]
 var _icons := {} # "id:side" -> Texture2D (null = none)
 
 # set 325: head icon = the starred form-1 hub icon (data/units_icon, tools/asset-hub/export_pics.py); a character without
@@ -85,6 +91,19 @@ var _c2w287 := 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cd_layer = Control.new()
+	_cd_layer.name = "CardPlates"
+	_cd_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cd_layer.show_behind_parent = true
+	_cd_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_cd_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_cd_layer)
+	_cd_layer.draw.connect(_draw_cards)
+	_chip_layer = Control.new()
+	_chip_layer.name = "BarChips"
+	_chip_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chip_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_chip_layer)
 	_ic_layer = Control.new()
 	_ic_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ic_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -119,7 +138,72 @@ func _process(_d: float) -> void:
 		var hu := _unit_at(get_viewport().get_mouse_position())
 		if hu >= 0 and view.units.has(hu) and int(view.units[hu]["side"]) == 0: _hov287 = hu
 	_sync_outline()
+	_place_chips()
 	queue_redraw()
+
+# s347 r8k part 5 (owner B1, r8b mock): the board's own chips (shop_card.make_chip) in one row centred above each HP bar:
+# atk · armour per hit · multi · burn · shock · heal (the bar-end shield = current armour stays as drawn). Rebuilt only
+# when a unit's values change; placed every frame from the same bar spot _feet_bars draws.
+func _place_chips() -> void:
+	var seen := {}
+	for v in view.units.values():
+		var br: Variant = _bar_rect(v)
+		if br == null: continue
+		var uid := int(v["uid"])
+		var list := []
+		for it in _haves(v):
+			var kd := String(it[0])
+			if kd == "armhit": kd = "armor"
+			list.append([kd, String(it[1]).replace("×", "x")])
+		var at := 1 if not list.is_empty() and String(list[0][0]) == "atk" else 0   # s347 r8l (owner A B1 C1): current cooldown s, right after atk
+		if _cd_now(v) > 0.0: list.insert(at, ["cd", SC._n(_cd_now(v))])
+		var key := str(list)
+		var row: Array = _chip_rows.get(uid, ["", []])
+		if String(row[0]) != key:
+			for c in row[1]: (c as Node).queue_free()
+			var made := []
+			for it in list:
+				var c: Control = SC.make_chip(String(it[0]), String(it[1]))
+				_chip_layer.add_child(c)
+				made.append(c)
+			row = [key, made]
+			_chip_rows[uid] = row
+		var w := 0.0
+		for c in row[1]: w += (c as Control).size.x + 1.0
+		var r: Rect2 = br
+		var x := r.get_center().x - (w - 1.0) * 0.5
+		for c in row[1]:
+			(c as Control).position = Vector2(x, r.position.y - SC.CHIP_H - 1.5)
+			x += (c as Control).size.x + 1.0
+		seen[uid] = true
+	for k in _chip_rows.keys():
+		if not seen.has(k):
+			for c in _chip_rows[k][1]: (c as Node).queue_free()
+			_chip_rows.erase(k)
+
+func _cd_now(v: Dictionary) -> float:   # s347 r8l: the unit's current cooldown in seconds (stat "cd" ms, changes with buffs)
+	var st: Variant = v.get("stat")
+	return float(st.get("cd", 0.0)) / 1000.0 if st is Dictionary else 0.0
+
+func _bar_rect(v: Dictionary) -> Variant: # = the Rect2 _feet_bars keeps in _bar287 (null = no bar drawn)
+	if v.get("down") == true or float(v["hp"]) <= 0.0: return null
+	var g: Variant = _grp(int(v["uid"]))
+	if g == null: return null
+	var sh: Variant = g.get("shadow")
+	if not (sh is Node3D) or not (sh as Node3D).is_visible_in_tree(): return null
+	var cam := get_viewport().get_camera_3d()
+	if cam == null: return null
+	var gp := (sh as Node3D).global_position
+	if cam.is_position_behind(gp): return null
+	var inv := get_global_transform_with_canvas().affine_inverse()
+	var c: Vector2 = inv * cam.unproject_position(gp)
+	var low: Vector2 = inv * cam.unproject_position(gp + Vector3(0, 0, 0.40))
+	return Rect2(roundf(c.x - BAR_W * 0.5), roundf(low.y + 4.0), BAR_W, HP_H + 3.0)
+
+func _draw_cards() -> void:
+	for q in _cd_q:
+		var r: Rect2 = q[0]
+		_cd_layer.draw_texture_rect(PB.tex(PB.lock_parts(), r.size.x, r.size.y), r, false, Color(1.3, 1.3, 1.3) if q[1] else Color(1, 1, 1))
 
 func _own_count() -> int:
 	var n := 0
@@ -171,6 +255,8 @@ func _side_order(side: int) -> Array:
 func _draw() -> void:
 	_rects.clear()
 	_ic_q.clear()
+	_cd_q.clear()
+	if _cd_layer != null: _cd_layer.queue_redraw()
 	_arm299.clear()
 	_tips.clear()
 	if _ic_layer != null: _ic_layer.queue_redraw()
@@ -193,8 +279,7 @@ func _draw() -> void:
 			if k0 % 2 == 0: _c1w287 = maxf(_c1w287, cw0)
 			else: _c2w287 = maxf(_c2w287, cw0)
 	_tw287 = 27.0 + _c1w287 + (VG + _c2w287 if _c2w287 > 0.0 else 0.0) + 5.0
-	for uidg in _bar287.keys():
-		if view.units.has(uidg): _on_grid(view.units[uidg], _bar287[uidg])
+	# s347 r8k part 5: the old code tags (_on_grid) gave way to the board chips (_place_chips)
 	_layout4()
 	if _pn_layer != null: _pn_layer.queue_redraw()
 
@@ -688,8 +773,22 @@ const ICON_COL := {"stun": Color("#e8eef2"), "burn": Color("#ef8a3c"), "shock": 
 	"heal": Color("#7fd18a"), "cd": Color("#9fc4ea"), "h2a": Color("#e88fa0"), "vuln": Color("#e07a7a")}
 
 # ---------- picking: tap a card, or tap a unit (either side) on the arena ----------
+# s353 B2 (owner A1): _input runs before the GUI, so a tap on a popup button over the team band (match details "ปิด"
+# at the bottom right) was eaten here and never reached the button → while the popup (app.pop) or the pause menu
+# (app.sysm) is open over the battle, the team board takes no taps.
+func _over_layer() -> bool:
+	var n: Node = get_parent()
+	while n != null and not ("popups" in n):
+		n = n.get_parent()
+	if n == null:
+		return false
+	var p: Variant = n.get("pop")
+	var m: Variant = n.get("sysm")
+	return (p is Control and (p as Control).visible) or (m is Control and (m as Control).visible)
+
 func _input(ev: InputEvent) -> void:
 	if not is_visible_in_tree() or view == null: return
+	if _over_layer(): return   # s353 B2
 	var mb := ev as InputEventMouseButton
 	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT: return
 	var p := get_global_transform_with_canvas().affine_inverse() * mb.position
@@ -831,6 +930,10 @@ var E297 := "4"   # s297 r35v: bottom-board look 1 / 2 / 3
 
 func _l4_col(kd: String) -> String:   # armour number uses the armour-per-hit hue
 	return "armhit" if kd == "armor" else kd
+
+# s347 r8j SAMPLE: top of the bottom team cards (_layout4), canvas px like slot_rect — battle_view's near tap zones end here (owner B1)
+func cards_top() -> float:
+	return get_global_rect().position.y + size.y - L4_PB - (L4_SH * 2.0 + L4_G)
 
 func _layout4() -> void:
 	var bw := L4_SW * 3.0 + L4_G * 2.0
@@ -1237,6 +1340,14 @@ static func _cutpts299(r: Rect2, k: float) -> PackedVector2Array:   # s299 r35w:
 		Vector2(r.end.x - k, r.end.y), Vector2(r.position.x, r.end.y), Vector2(r.position.x, r.position.y + k)])
 
 func _card299(r: Rect2, on: bool, side_col: Color, a: float, ci: CanvasItem, mark := false, flip := false) -> void:   # s299 r35w F1 card
+	# s347 r8k parts 3 + 4 (owner B1, r8b mock): team card = m338_lock plate, tap console = m338_info plate (no old frame,
+	# no see-through fill, no side lines); picked card = the same plate lit up
+	if ci == self:
+		_cd_q.append([r, on])
+		return
+	if mark:
+		ci.draw_texture_rect(PB.tex(PB.info_parts(), r.size.x, r.size.y, 46), r, false)
+		return
 	var p := _cutpts299(r, 5.0)
 	var pl := _pl299()
 	var fill: Color = Color(pl[1], pl[3] * a) if on else Color(pl[0], pl[2] * a)

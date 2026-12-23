@@ -158,11 +158,7 @@ func fill(ctx: Dictionary, cm: Dictionary) -> void:
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	acts.add_child(gap)
 	if bool(ctx["shop"]):
-		var lk := Button.new()
-		lk.name = "CardLock"
-		lk.text = TH.ui_text("unlock" if bool(ctx["locked"]) else "lock")
-		lk.pressed.connect(func() -> void: act.emit("lock"))
-		acts.add_child(lk)
+		# s339s SAMPLE (owner B2): no lock button on the card — locking only through the shop's ล็อก pick mode
 		var price := float(c["price"])
 		var cant := price > float(ctx["gold"])
 		if bool(ctx.get("buy_merge_ok", false)):

@@ -23,6 +23,7 @@ const BattleScr := preload("res://scripts/ui/battle.gd")
 const Prep := preload("res://scripts/ui/prep.gd")
 const Pop := preload("res://scripts/ui/pop.gd")
 const Popups := preload("res://scripts/ui/popups.gd")
+const SysMenu := preload("res://scripts/ui/sys_menu.gd") # s347 r4 SAMPLE: pause menu · settings · give up · hotkeys
 const NameScreen := preload("res://scripts/ui/name_screen.gd")
 const RuneOffer := preload("res://scripts/ui/rune_offer.gd")
 const RunEnd := preload("res://scripts/ui/run_end.gd")
@@ -35,6 +36,7 @@ var prefs_file := "user://prefs.json" # tests point it at their own file
 
 var post: ColorRect = null # set 325: HD-2D screen pass (arena_post.gd), shown with the stage
 var chars: Array = []
+var deal_n := 0 # s342m (owner F1): +1 each time the shop deals new cards (reroll · new round) → prep swings them in
 var cm: Dictionary = {}
 var P: Variant = null # run state (shop.gd new_run shape) · null before the first run
 var B: Variant = null # the bot's run state (kept in the save, web B)
@@ -47,6 +49,11 @@ var log_file := "user://runlog.json"
 var msgs: Array = [] # newest first, max 5 (web msgs)
 var confirm_empty := false # 7c: "ยืนยันสู้" two-step fight button
 var speed := 4 # battle speed 1/2/4/8/16 · web default 4× · remembered in prefs.json
+var pref_full := false # s347 r4 SAMPLE settings: fullscreen (prefs.json "full")
+var pref_lang := "" # s347 r4 (A1): "th" | "en", used when the game opens (prefs.json "lang")
+var pref_calm := false # s347 r4 (B2): reduce flashing / shake — kept and shown, no effect yet (prefs.json "calm")
+var sysm: Control # s347 r4: sys_menu.gd
+var gave_up := false # s347 r4 (E1): this run ended by giving up → run end title + history "ยอมแพ้"
 var replays: Array = [] # this run's match replays (web replays) · saved to replays_file after every match
 var replay_mode: Variant = null # {back, x} while a stored replay is shown (display only)
 var pending_end: Variant = null # {r, w} of the match on screen: applied to the run already, shown at its end
@@ -76,6 +83,11 @@ var runcodes_file := "user://runcodes.json" # set 200 (7e, user A1): this device
 var log_msg := "" # Log popup: message after "copy 60 runs"
 var log_box := "" # Log popup: the codes in a box when there is no clipboard
 const RUNCODES_MAX := 60
+# set 339zzc (owner B2 D1, 23 Dec): the creatures this player once had at ★★★ in the own team → their form 3 is known from then on
+# (the detail panel shows the others as a dark shape). {"v":1,"f3":["WN-2",…]}: one list for every run, counted from zero.
+var forms_file := "user://forms.json" # tests + shot scripts point it at their own file
+var _forms := {} # id → true
+var _forms_of := "" # the file _forms was read from
 
 var stage: Node3D # set 206: the 3D arena (floor, light, camera, unit sprites) under prep + battle
 var world: Control # set 205: the shared arena (camera move between prep and battle)
@@ -91,6 +103,7 @@ func build() -> void:
 		return
 	built = true
 	TH.dark = bool(get_meta("force_dark", false)) or (DisplayServer.is_dark_mode() and not bool(get_meta("force_light", false))) # metas = tests/shots.gd only
+	_early_lang() # s347 r4 (A1): the saved language, before the first text is read
 	theme = TH.build()
 	var base: Array = R.game()["derived"]["characters"]
 	chars = base if bool(get_meta("no_hub_names", false)) else CH.with_names(base, CH.hub_names()) # set 248: asset-hub names (meta = tests only)
@@ -157,6 +170,7 @@ func build() -> void:
 		resume_scr.visible = true))
 	add_child(resume_scr)
 	add_child(pop) # above every screen: match details open over the battle, the run code box over the run end
+	pop.z_index = RenderingServer.CANVAS_ITEM_Z_MAX - 1 # s339zl D1 (owner): tree order alone lost to the 3D shop cards (z 1–2); pause menu stays on top (MAX)
 	name_scr = NameScreen.new()
 	name_scr.visible = false
 	name_scr.submitted.connect(_on_name)
@@ -175,6 +189,11 @@ func build() -> void:
 	_sync_stage()
 	rotate_box = _rotate_notice()
 	add_child(rotate_box)
+	sysm = SysMenu.new() # s347 r4 SAMPLE: over every screen; it opens on the shop screen only (D1)
+	add_child(sysm)
+	sysm.z_index = RenderingServer.CANVAS_ITEM_Z_MAX # s347 r5 D1 (owner): no card draws over the pause menu
+	sysm.setup(self)
+	sysm.pick.connect(_on_menu)
 	if is_inside_tree():
 		get_viewport().size_changed.connect(_on_resize)
 		_on_resize()
@@ -268,7 +287,7 @@ func resume_log() -> Variant:
 	if not R.js_seq(RL.rl_check(o), true) or not R.js_seq(o.get("seed"), P["seed"]) or not R.js_seq(o.get("data"), data_hash):
 		return null
 	var r := RL.rl_replay(o, chars, {}, false)
-	var k := func(x: Dictionary) -> String: return SV.js_json([x["gold"], x["round"], x["n"], x["uid"], x["hearts"], x["wins"], x["shop"], x["bench"], x["board"], x["rn"]])
+	var k := func(x: Dictionary) -> String: return SV.js_json([x["gold"], x["round"], x["n"], x["uid"], x["hearts"], x["wins"], x["shop"], x["bench"], x["board"], x["rn"], x.get("xs")])
 	return o if int(r["firstBad"]) < 0 and k.call(r["st"]) == k.call(P) else null
 
 # web askName(then) / setName(): the name goes on this run's journal too
@@ -290,6 +309,30 @@ func _on_menu(k: String) -> void:
 			ask_name(func() -> void: render())
 		"credits":
 			_open_credits()
+		"giveup": # s347 r4 SAMPLE (C1 E1)
+			give_up()
+		"quit": # s347 r4: every action is saved already — save once more and close
+			save_run()
+			get_tree().quit()
+
+# s347 r4 SAMPLE (owner C1 + E1): give up = the run ends now → run end screen "จบ run · ยอมแพ้" + device history "ยอมแพ้"
+# (like a lost run: history entry, save removed; the run journal gets no entry — port question, notes.md r4)
+func give_up() -> void:
+	if P == null or bool(P.get("over", false)) or screen != "prep":
+		return
+	popups.close()
+	prep.card.visible = false
+	prep.sel = null
+	P["over"] = true
+	gave_up = true
+	clear_at = 0.0
+	var h := SV.history_entry(P, stats, floorf(Time.get_unix_time_from_system() * 1000.0))
+	h["gu"] = true
+	SV.store_text(history_file, SV.js_json(SV.push_history(SV.read_history(SV.load_text(history_file)), h)))
+	DirAccess.remove_absolute(save_file)
+	save_run()
+	screen = "runEnd"
+	render()
 
 # credits screen = plan-set196 7f1 (scripts/ui/credits.gd, another chat): opened only when that file exists
 func _open_credits() -> void:
@@ -297,9 +340,44 @@ func _open_credits() -> void:
 	if not ResourceLoader.exists(CREDITS):
 		return
 	var c: Control = load(CREDITS).new()
+	c.name = "Credits" # s347 r4: Esc (sys_menu.gd) finds it
 	add_child(c)
 	if c.has_signal("closed"):
 		c.closed.connect(func() -> void: c.queue_free())
+
+# ---------- unlocked forms (set 339zzc) ----------
+func f3_open(id: String) -> bool:
+	_read_forms()
+	return _forms.has(id)
+
+# our own file but still read as untrusted (HARD RULE 7): size limit, ids of the character list only, anything else = empty
+func _read_forms() -> void:
+	if _forms_of == forms_file:
+		return
+	_forms_of = forms_file
+	_forms = {}
+	var t: Variant = SV.load_text(forms_file, 10000)
+	if not (t is String):
+		return
+	var p := SV.js_parse(t)
+	if not p["ok"] or not (p["v"] is Dictionary) or not (p["v"].get("f3") is Array):
+		return
+	for x in p["v"]["f3"]:
+		if x is String and cm.has(x):
+			_forms[x] = true
+
+# every own unit at ★★★ now (board, bench, overflow; never the enemy's) · called by render(), so every way to get one counts
+func _note_forms() -> void:
+	_read_forms()
+	var n := _forms.size()
+	for x in SH.all_units(P):
+		var id := str(x["u"]["id"])
+		if float(x["u"]["level"]) >= 3.0 and cm.has(id):
+			_forms[id] = true
+	if _forms.size() != n:
+		var ids := _forms.keys()
+		ids.sort()
+		SV.store_text(forms_file, SV.js_json({"v": 1, "f3": ids}))
 
 # ---------- offline Log (set 200, user A1): one ARUN1 code per finished / left run on this device, newest first, max 60 ----------
 # runcodes.json = [{at, upd, data, nm, round, wins, hearts, gold, over, code}] · our own file but still read as untrusted (shape + size checked)
@@ -390,6 +468,7 @@ func copy_all_codes() -> void:
 	popups.refresh()
 
 func start_new_run(seed: int) -> void:
+	gave_up = false # s347 r4
 	archive_run() # the run on log_file (finished or left) → the offline Log (set 200)
 	resume_save = null
 	resume_scr.visible = false
@@ -424,12 +503,14 @@ func start_new_run(seed: int) -> void:
 # web beginRound(): startRound on the player AND on the bot state
 func begin_round() -> void:
 	push_msgs(J("st", [], func() -> Variant: return SH.start_round(P, chars)))
+	deal_n += 1
 	SH.start_round(B, chars)
 	render()
 
 func render() -> void:
 	if P == null:
 		return
+	_note_forms() # set 339zzc: before the screens draw, so an open detail panel shows the new form at once
 	if screen == "battle" or screen == "resume":
 		return
 	if screen == "runEnd":
@@ -475,9 +556,30 @@ func _load_prefs() -> void:
 		if sp is float or sp is int:
 			if [1, 2, 4, 8, 16].has(int(sp)):
 				speed = int(sp)
+		var fl: Variant = d.get("full") # s347 r4 SAMPLE: settings
+		pref_full = fl is bool and fl
+		var lg: Variant = d.get("lang")
+		pref_lang = str(lg) if lg is String and ["th", "en"].has(lg) else ""
+		var cl: Variant = d.get("calm")
+		pref_calm = cl is bool and cl
+	if pref_full and not has_meta("no_boot") and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
-func _save_prefs() -> void:
-	SV.store_text(prefs_file, JSON.stringify({"name": player_name, "speed": speed}))
+func _save_prefs() -> void: # s347 r4: + full · lang · calm
+	SV.store_text(prefs_file, JSON.stringify({"name": player_name, "speed": speed, "full": pref_full, "lang": pref_lang, "calm": pref_calm}))
+
+# s347 r4 (A1): the saved language is read once, before any text (screens build their texts once → a change applies at the next start)
+func _early_lang() -> void:
+	var t: Variant = SV.load_text(prefs_file, 10000)
+	var d: Variant = JSON.parse_string(t) if t is String else null
+	if d is Dictionary and d.get("lang") is String and ["th", "en"].has(d["lang"]):
+		TH.lang = str(d["lang"])
+		TH._ui = {}
+
+func set_fullscreen(on: bool) -> void: # s347 r4: settings "หน้าจอ"
+	pref_full = on
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+	_save_prefs()
 
 func set_speed(v: int, save: bool = true) -> void:
 	if not [1, 2, 4, 8, 16].has(v):
@@ -591,10 +693,13 @@ func _on_fight() -> void:
 		say_err(TH.ui_text("m_offer_first"))
 		render()
 		return
+	if P.get("xs") != null: # s342zf SAMPLE (owner C1): the overflow slot must be empty before a fight
+		render()
+		prep.fight_msg_xs() # 339zs: the message plate over the button, not the red bar
+		return
 	var entries := SH.team_entries(P)
 	if entries.is_empty() and not confirm_empty:
-		confirm_empty = true
-		say_err(TH.ui_text("m_empty"))
+		confirm_empty = true # 339zs: render() shows the message plate over the button
 		render()
 		return
 	var unworn := RR.rn_unworn(P)
@@ -805,6 +910,7 @@ func _on_extra() -> void:
 	screen = "prep"
 	run_end.visible = false
 	push_msgs(J("st", [], func() -> Variant: return SH.start_round(P, chars)))
+	deal_n += 1
 	SH.start_round(B, chars)
 	push_msgs(r)
 	render()
@@ -930,7 +1036,10 @@ func do_move(from: Dictionary, to: Dictionary) -> Variant:
 	return _done(J("mv", [rf(from), rf(to)], func() -> Variant: return SH.move(P, from, to, chars)))
 
 func do_reroll() -> Variant:
-	return _done(J("rr", [], func() -> Variant: return SH.reroll(P, chars)))
+	var r: Variant = J("rr", [], func() -> Variant: return SH.reroll(P, chars))
+	if r is Dictionary and bool(r.get("ok", false)):
+		deal_n += 1 # s342m F1
+	return _done(r)
 
 func do_lock(slot: int) -> Variant:
 	return _done(J("lk", [slot], func() -> Variant: return SH.toggle_lock(P, float(slot))))

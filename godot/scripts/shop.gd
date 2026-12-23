@@ -54,6 +54,11 @@ static func _find_char(chars: Array, id: Variant) -> Variant:
 			return c
 	return null
 
+# set 353d (B3, owner A1): player messages show the character name, never the internal id (PL-1) — same as JS charName in src/core/shop.js
+static func _char_name(chars: Array, id: Variant) -> String:
+	var c: Variant = _find_char(chars, id)
+	return str(c["name"]) if c is Dictionary and c.get("name") is String and c["name"] != "" else str(id)
+
 static func _tribes_of_char(c: Dictionary) -> Array:
 	var ts := [c["tribe"]]
 	ts.append_array(c["extraTribes"])
@@ -70,7 +75,7 @@ static func new_run(chars: Array, seed: Variant, rules: Dictionary = {}) -> Dict
 	return {
 		"v": 11.0, "op": false, "seed": float(Rng.u32(int(float(seed)))), "n": 0.0, "round": 0.0, "gold": 0.0, "wins": 0.0, "hearts": S["hearts"],
 		"lastWon": false, "over": false, "shop": shop, "bench": bench, "board": [[null, null], [null, null], [null, null]], "uid": 1.0,
-		"charges": [], "rn": RR.new_runes(), "bw": 0.0, "bk": 0.0, "extra": false, "ls": 0.0, "ws": 0.0, "sc": 0.0, "fp": 0.0,
+		"charges": [], "rn": RR.new_runes(), "xs": null, "bw": 0.0, "bk": 0.0, "extra": false, "ls": 0.0, "ws": 0.0, "sc": 0.0, "fp": 0.0,
 	}
 
 # random 0–1 from the seed in the state
@@ -160,6 +165,9 @@ static func refill(st: Dictionary, chars: Array, rules: Dictionary = {}) -> void
 			s["locked"] = false
 
 # ---------- places ----------
+const XS_FULL := "ช่องพักไม่ว่าง ย้ายตัวออกจากช่องพักก่อนรวมร่าง"
+const XS_IN := "ช่องพักเปิดเองเฉพาะตอนรวมร่างแล้วสนามเต็ม วางตัวลงไปไม่ได้" # s342zh SAMPLE (owner B2)
+const XS_SWAP := "ตัวในช่องพักย้ายได้เฉพาะไปช่องว่าง หรือรวมร่าง" # s342zh SAMPLE (owner B2)
 # ref: {at: 'bench', i} | {at: 'board', row, lane} | {at: 'shop', i}
 static func ok_ref(st: Dictionary, ref: Variant) -> bool:
 	if not (ref is Dictionary):
@@ -172,6 +180,8 @@ static func ok_ref(st: Dictionary, ref: Variant) -> bool:
 			and R.is_int(ref.get("lane")) and float(ref["lane"]) >= 0.0 and float(ref["lane"]) < 2.0
 	if R.js_seq(at, "shop"):
 		return R.is_int(ref.get("i")) and float(ref["i"]) >= 0.0 and float(ref["i"]) < st["shop"].size()
+	if R.js_seq(at, "xslot"): # s342zf SAMPLE (owner G1): the overflow slot in front of the front row
+		return true
 	return false
 
 static func get_at(st: Dictionary, ref: Dictionary) -> Variant:
@@ -179,11 +189,15 @@ static func get_at(st: Dictionary, ref: Dictionary) -> Variant:
 		return st["bench"][int(ref["i"])]
 	if ref["at"] == "board":
 		return st["board"][int(ref["row"])][int(ref["lane"])]
+	if ref["at"] == "xslot":
+		return st.get("xs")
 	return null
 
 static func put(st: Dictionary, ref: Dictionary, u: Variant) -> void:
 	if ref["at"] == "bench":
 		st["bench"][int(ref["i"])] = u
+	elif ref["at"] == "xslot":
+		st["xs"] = u
 	else:
 		st["board"][int(ref["row"])][int(ref["lane"])] = u
 
@@ -197,7 +211,30 @@ static func all_units(st: Dictionary) -> Array:
 	for i in st["bench"].size():
 		if st["bench"][i] is Dictionary:
 			out.append({"u": st["bench"][i], "ref": {"at": "bench", "i": float(i)}})
+	if st.get("xs") is Dictionary:
+		out.append({"u": st["xs"], "ref": {"at": "xslot"}})
 	return out
+
+# s342zf SAMPLE (owner G1 · F2 · A1 · E1, 7 Dec): a merge result goes ONLY to the board — the target's own board slot,
+# else the first empty board slot (front row first, top lane first), else the overflow slot (xs) · null = nowhere
+static func merge_place(st: Dictionary, keep: Variant) -> Variant:
+	if keep is Dictionary and keep.get("at") == "board":
+		return keep
+	for row in 3:
+		for lane in 2:
+			if st["board"][row][lane] == null:
+				return {"at": "board", "row": float(row), "lane": float(lane)}
+	return {"at": "xslot"} if st.get("xs") == null else null
+
+# where the result would go once these refs are emptied (nothing changes)
+static func merge_place_after(st: Dictionary, gone: Array, keep: Variant) -> Variant:
+	var held := gone.map(func(r): return get_at(st, r))
+	for r in gone:
+		put(st, r, null)
+	var p: Variant = merge_place(st, keep)
+	for i in gone.size():
+		put(st, gone[i], held[i])
+	return p
 
 static func board_units(st: Dictionary) -> Array:
 	return all_units(st).filter(func(x): return x["ref"]["at"] == "board")
@@ -322,7 +359,7 @@ static func fire_shop_skill(st: Dictionary, u: Dictionary, ref: Variant, when: S
 		if s.get("chance") != null and float(s["chance"]) < 100.0 and draw(st) * 100.0 >= float(s["chance"]):
 			continue
 		var v: Variant = s["v"][int(u["level"]) - 1]
-		var name := "%s %s" % [c["id"], c["name"]]
+		var name := str(c["name"])
 		if s.get("to") == "nextTribeBuy":
 			if not (st.get("charges") is Array):
 				st["charges"] = []
@@ -378,7 +415,7 @@ static func use_charges(st: Dictionary, u: Dictionary, chars: Array, rules: Dict
 			continue
 		var owner: Dictionary = charge_owner(st, x)
 		var got := add_perm(u, give, s["v"][int(owner["level"]) - 1], rules)
-		msgs.append("%s %s: %s %s ได้ %s ถาวร (ใช้ประจุ Lv%s)" % [sc["id"], sc["name"], c["id"], c["name"], give_amt(give, got), R.js_num(owner["level"])])
+		msgs.append("%s: %s ได้ %s ถาวร (ใช้ประจุ Lv%s)" % [sc["name"], c["name"], give_amt(give, got), R.js_num(owner["level"])])
 	st["charges"] = keep
 
 # ---------- start a shop round ----------
@@ -479,7 +516,7 @@ static func buy(st: Dictionary, slot: Variant, dest: Variant, chars: Array, rule
 		return fail("ไม่มีตัวละครนี้")
 	if float(st["gold"]) < float(c["price"]):
 		return fail("เงินไม่พอ (ต้องใช้ %s)" % R.js_num(c["price"]))
-	var to: Variant = dest if ok_ref(st, dest) and dest["at"] != "shop" and get_at(st, dest) == null else null
+	var to: Variant = dest if ok_ref(st, dest) and dest["at"] != "shop" and dest["at"] != "xslot" and get_at(st, dest) == null else null
 	if to == null:
 		to = first_empty_bench(st)
 	if to == null:
@@ -508,7 +545,7 @@ static func sell(st: Dictionary, ref: Variant, chars: Array, rules: Dictionary =
 		return fail("ช่องนี้ว่าง")
 	put(st, ref, null)
 	st["gold"] = float(st["gold"]) + float(u["paid"])
-	var msgs := ["ขาย %s ได้คืน %s" % [u["id"], R.js_num(u["paid"])]]
+	var msgs := ["ขาย %s ได้คืน %s" % [_char_name(chars, u["id"]), R.js_num(u["paid"])]]
 	if st.get("rn") is Dictionary:
 		put(st, ref, u)
 		var sh: Array = RR.rn_fx(st)["shadow"].filter(func(x): return R.js_seq(x["uid"], u["uid"]))
@@ -521,7 +558,7 @@ static func sell(st: Dictionary, ref: Variant, chars: Array, rules: Dictionary =
 			put(st, to, {"uid": st["uid"], "id": u["id"], "level": 1.0, "perm": {}, "paid": 0.0})
 			st["uid"] = float(st["uid"]) + 1.0
 			st["rn"]["shadow"] = float(st["rn"]["shadow"]) + 1.0
-			msgs.append("รูนเงา: ได้ %s เลเวล 1 คืนที่ม้านั่ง" % u["id"])
+			msgs.append("รูนเงา: ได้ %s เลเวล 1 คืนที่ม้านั่ง" % _char_name(chars, u["id"]))
 		RR.rn_sync(st)
 	fire_shop_skill(st, u, ref, "sell", chars, rl, msgs)
 	drop_dead_charges(st)
@@ -535,9 +572,9 @@ static func reroll(st: Dictionary, chars: Array, rules: Dictionary = {}) -> Dict
 	if st.get("rn") is Dictionary and float(st["rn"]["free"]) > 0.0:
 		st["rn"]["free"] = float(st["rn"]["free"]) - 1.0
 		refill(st, chars, rl)
-		return done(["สุ่มร้านฟรี (เหลือ %s)" % R.js_num(st["rn"]["free"])])
+		return done(["สุ่มใหม่ฟรี (เหลือ %s)" % R.js_num(st["rn"]["free"])])
 	if float(st["gold"]) < cost:
-		return fail("เงินไม่พอ (รีโรลใช้ %s)" % R.js_num(cost))
+		return fail("เงินไม่พอ (สุ่มใหม่ใช้ %s)" % R.js_num(cost))
 	st["gold"] = float(st["gold"]) - cost
 	refill(st, chars, rl)
 	return done()
@@ -567,6 +604,8 @@ static func buy_merge(st: Dictionary, slot: Variant, to: Variant, chars: Array, 
 		return fail("ไม่มีตัวละครนี้")
 	if not ok_ref(st, to) or to["at"] == "shop":
 		return fail("ตำแหน่งไม่ถูกต้อง")
+	if to["at"] == "xslot": # s342zh SAMPLE (owner B2): the player never puts anything on the overflow slot
+		return fail(XS_IN)
 	var b: Variant = get_at(st, to)
 	if b == null or not R.js_seq(b["id"], c["id"]) or float(b["level"]) != 1.0 or float(rl["maxLevel"]) < 2.0:
 		return fail("ซื้อแล้วรวมร่างได้เฉพาะเมื่อลากไปทับตัวชนิดเดียวกันเลเวล 1")
@@ -578,9 +617,11 @@ static func buy_merge(st: Dictionary, slot: Variant, to: Variant, chars: Array, 
 				third = x
 				break
 	if not fast and third == null:
-		return fail("รวมร่างต้องมี %s เลเวล 1 ครบ %s ตัว (มีอยู่ 1 ตัว ซื้อลงช่องว่างก่อน)" % [c["id"], R.js_num(rl["shop"]["mergeCount"])])
+		return fail("รวมร่างต้องมี %s เลเวล 1 ครบ %s ตัว (มีอยู่ 1 ตัว ซื้อลงช่องว่างก่อน)" % [c["name"], R.js_num(rl["shop"]["mergeCount"])])
 	if float(st["gold"]) < float(c["price"]):
 		return fail("เงินไม่พอ (ต้องใช้ %s)" % R.js_num(c["price"]))
+	if merge_place_after(st, [third["ref"], to] if third != null else [to], to) == null:
+		return fail(XS_FULL)
 	st["gold"] = float(st["gold"]) - float(c["price"])
 	var u := {"uid": st["uid"], "id": c["id"], "level": 1.0, "perm": {}, "paid": c["price"]}
 	st["uid"] = float(st["uid"]) + 1.0
@@ -593,7 +634,6 @@ static func buy_merge(st: Dictionary, slot: Variant, to: Variant, chars: Array, 
 	var all := msgs.duplicate()
 	all.append_array(r["msgs"])
 	r["msgs"] = all
-	r["ref"] = to
 	return r
 
 # ---------- move / swap / merge ----------
@@ -607,8 +647,12 @@ static func move(st: Dictionary, from: Variant, to: Variant, chars: Array, rules
 		return fail("ไม่มีตัวละครที่ช่องต้นทาง")
 	if is_same(a, b):
 		return done()
+	if to["at"] == "xslot": # s342zh SAMPLE (owner B2): nothing goes onto the overflow slot by hand (no swap, no merge onto it)
+		return fail(XS_IN)
 	if b != null and R.js_seq(b["id"], a["id"]) and float(b["level"]) == float(a["level"]) and float(a["level"]) < float(rl["maxLevel"]):
 		if _fast_need(st, a["id"], rl) <= 2.0:
+			if merge_place_after(st, [from, to], to) == null:
+				return fail(XS_FULL)
 			return merge(st, [from], to, chars, rl)
 		var third: Variant = null
 		for x in all_units(st):
@@ -616,8 +660,12 @@ static func move(st: Dictionary, from: Variant, to: Variant, chars: Array, rules
 				third = x
 				break
 		if third == null:
-			return fail("รวมร่างต้องมี %s เลเวล %s ครบ %s ตัว" % [a["id"], R.js_num(a["level"]), R.js_num(rl["shop"]["mergeCount"])])
+			return fail("รวมร่างต้องมี %s เลเวล %s ครบ %s ตัว" % [_char_name(chars, a["id"]), R.js_num(a["level"]), R.js_num(rl["shop"]["mergeCount"])])
+		if merge_place_after(st, [from, third["ref"], to], to) == null:
+			return fail(XS_FULL)
 		return merge(st, [from, third["ref"]], to, chars, rl)
+	if from["at"] == "xslot" and b != null: # s342zh SAMPLE (owner B2): out of the overflow slot = empty slot or merge only (a swap would put the other unit in)
+		return fail(XS_SWAP)
 	put(st, to, a)
 	put(st, from, b)
 	return done()
@@ -638,13 +686,18 @@ static func merge(st: Dictionary, src_refs: Array, dest_ref: Dictionary, chars: 
 	res["paid"] = maxf(0.0, float(res["paid"]) - cp)
 	for r in src_refs:
 		put(st, r, null)
-	put(st, dest_ref, res)
+	put(st, dest_ref, null)
+	var place: Dictionary = merge_place(st, dest_ref) # s342zf: callers checked there is a place
+	put(st, place, res)
 	RR.rn_sync(st, {"from": srcs.map(func(x): return x["uid"]), "to": res["uid"]})
 	var c: Dictionary = _find_char(chars, res["id"])
-	var msgs := ["รวมร่าง %s %s → เลเวล %s" % [c["id"], c["name"], R.js_num(res["level"])]]
-	fire_shop_skill(st, res, dest_ref, "merge", chars, rules, msgs)
+	var msgs := ["รวมร่าง %s → เลเวล %s" % [c["name"], R.js_num(res["level"])]]
+	if place["at"] == "xslot":
+		msgs.append("สนามเต็ม: %s อยู่ที่ช่องพัก ย้ายออกก่อนเริ่มสู้" % c["name"])
+	fire_shop_skill(st, res, place, "merge", chars, rules, msgs)
 	var out := done(msgs)
 	out["merged"] = res["level"]
+	out["ref"] = place
 	return out
 
 # ---------- team for the fight + end of match ----------
@@ -739,8 +792,7 @@ static func apply_battle_perm(st: Dictionary, gains: Variant, chars: Array, rule
 			sum[k] = float(sum.get(k, 0.0)) + got
 	for k in sum:
 		var parts: PackedStringArray = k.split("|")
-		var c: Variant = _find_char(chars, parts[0])
-		msgs.append("%s%s: ได้ %s ถาวร (จากสกิลระหว่างสู้)" % [parts[0], " " + c["name"] if c != null else "", give_amt(parts[1], sum[k])])
+		msgs.append("%s: ได้ %s ถาวร (จากสกิลระหว่างสู้)" % [_char_name(chars, parts[0]), give_amt(parts[1], sum[k])])
 
 static func _truthy(v: Variant) -> bool:
 	if v == null:

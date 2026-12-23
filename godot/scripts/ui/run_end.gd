@@ -253,6 +253,9 @@ func render() -> void:
 	title.text = TH.ui_text("end_all", {"n": _n(P["round"])}) if all_rounds else TH.ui_text("end_extra_done", {"n": _n(P["wins"])}) if is_extra \
 		else TH.ui_text("g_end_won", {"n": _n(S["winsToFinish"])}) if won else TH.ui_text("g_end_lost")
 	title.add_theme_color_override("font_color", TH.c("ok" if won or all_rounds else "bad"))
+	if bool(app.get("gave_up")): # s347 r4 SAMPLE (owner E1): ended by giving up
+		title.text = TH.ui_text("g_end_gaveup")
+		title.add_theme_color_override("font_color", TH.c("bad"))
 	summary.text = TH.ui_text("g_end_sum", {"w": _n(P["wins"]), "n": _n(S["winsToFinish"]), "h": _n(P["hearts"]), "m": _n(S["hearts"]), "r": _n(P["round"])}) \
 		+ (TH.ui_text("r_dummy", {"n": _n(app.dummy_dmg)}) if app.dummy_dmg > 0.0 else "")
 	btn_extra.visible = can_extra
@@ -337,7 +340,7 @@ func render() -> void:
 		var tm := []
 		for u in hh["team"]:
 			tm.append("%s★%s" % [u["id"], _n(u["level"])])
-		var line := TH.ui_text("end_hrow", {"d": "%d/%d/%d" % [d["day"], d["month"], d["year"] + 543], "res": TH.ui_text("end_h_won" if bool(hh["won"]) else "end_h_lost"),
+		var line := TH.ui_text("end_hrow", {"d": "%d/%d/%d" % [d["day"], d["month"], d["year"] + 543], "res": TH.ui_text("end_h_gaveup" if bool(hh.get("gu", false)) else "end_h_won" if bool(hh["won"]) else "end_h_lost"), # s347 r4: + gave up
 			"w": _n(hh["wins"]), "r": _n(hh["rounds"]), "t": " ".join(PackedStringArray(tm)) if not tm.is_empty() else "-"})
 		if hh.get("top") != null:
 			line += TH.ui_text("end_htop", {"n": str(hh["top"])})

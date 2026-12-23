@@ -15,9 +15,11 @@ extends Control
 @export var card_scale := 0.926   # r15 card 219 px (shop box 107 units)
 @export var box := Vector2(107, 91.9)
 @export var text_h := 18.1        # 40 px under the cards for "ม้านั่ง n/m"
-@export var max_slots := 5        # game rule shop.bench (prep.gd sets it; 6 = ค่าเสนอ, needs balance-import)
+@export var max_slots := 6        # game rule shop.bench (prep.gd sets it; 6 since set 339zzd)
 @export var count_fmt := "ม้านั่ง {n}/{m}"
 
+var adds_now := Callable() # set 339zze C1: prep.bench_adds_now — would letting go right now add the held card?
+var _top_keep := -1 # s339u4r5: top card index kept while a drag is held
 func cards() -> Array[Control]:
 	var out: Array[Control] = []
 	for c in get_children():
@@ -25,13 +27,14 @@ func cards() -> Array[Control]:
 			out.append(c)
 	return out
 
-func _process(_d: float) -> void:
+func _process(dt: float) -> void:
 	var info := get_node_or_null(info_path) as Control
+	var num := get_node_or_null(String(info_path) + "Num") as Control # 339zp K2: LivesNum is made at run time by round_box.gd; the editor has only the heart
 	var fight := get_node_or_null(fight_path) as Control
 	if info == null or fight == null:
 		return
 	var inv := get_global_transform().affine_inverse()
-	var lo: float = (inv * info.get_global_rect().end).x + gap
+	var lo: float = (inv * (num if num else info).get_global_rect().end).x + (gap * 0.5 if num else gap)
 	var hi: float = (inv * fight.get_global_rect().position).x - gap
 	var list := cards()
 	var n := list.size()
@@ -57,8 +60,13 @@ func _process(_d: float) -> void:
 			list[i].size = box
 		if not list[i].scale.is_equal_approx(Vector2(card_scale, card_scale)):
 			list[i].scale = Vector2(card_scale, card_scale)
-		if not Engine.is_editor_hint() and list[i].get_global_rect().has_point(m):
+		if not Engine.is_editor_hint() and not _menu_open() and list[i].get_global_rect().has_point(m):
 			top_i = i   # later cards draw on top → the last hit is the one the player sees
+	# s339u4r5 B1 (owner): while something is held, the hand keeps the order it had at pick-up (no card jumps to the top)
+	if not Engine.is_editor_hint() and is_inside_tree() and get_viewport().gui_is_dragging(): # set 398: no viewport outside a live tree
+		top_i = _top_keep if _top_keep < n else -1
+	else:
+		_top_keep = top_i
 	for i in n:   # 339m r11b (owner): hovered card on top, nothing moves
 		var z := 1 if i == top_i else 0
 		if list[i].z_index != z:
@@ -70,6 +78,9 @@ func _process(_d: float) -> void:
 			drop.position = dr.position
 		if not drop.size.is_equal_approx(dr.size):
 			drop.size = dr.size
+		var light := get_node_or_null("BenchLight") as Control
+		if light:
+			light.call("aim", Rect2(hcx - room / 2.0, base, room, ch), _adds_now(), dt) # same room left and right of the cards
 	var cnt := get_node_or_null("BenchCount") as Label
 	if cnt:
 		var t := count_fmt.format({"n": n, "m": max_slots})
@@ -78,3 +89,14 @@ func _process(_d: float) -> void:
 		var cp := Vector2(hcx - cnt.size.x / 2.0, minf(size.y - text_h / 2.0 - cnt.size.y / 2.0, size.y - cnt.size.y)) # centred in the strip, kept inside the screen
 		if not cnt.position.is_equal_approx(cp):
 			cnt.position = cp
+
+
+func _adds_now() -> bool: # set 339zze C1
+	return not Engine.is_editor_hint() and is_inside_tree() and get_viewport().gui_is_dragging() and adds_now.is_valid() and bool(adds_now.call())
+
+
+func _menu_open() -> bool:   # s347 r5 D1 (owner): no hover lift under the open pause menu
+	if not is_inside_tree(): # set 398: tests run outside a live tree
+		return false
+	var sm := get_tree().get_first_node_in_group("sys_menu") as CanvasItem
+	return sm != null and sm.visible

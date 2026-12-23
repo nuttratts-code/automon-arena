@@ -19,6 +19,7 @@ extends Control
 @export var lives_max := 5
 @export_enum("th", "en") var lang := "th":
 	set(v): lang = v; _texts()
+@export_enum("th", "en") var tip_lang := "th" # 339zs: words of the hover box (prep.gd sets it)
 @export_group("Layout")   # r7b owner A1 + C1: equal gaps both sides of every divider, one middle line, icons same height
 @export var auto_layout := true
 @export var left_pad := 18.0
@@ -30,8 +31,10 @@ extends Control
 @export var icon_pad := 0.03       # = shader pad (outline room)
 @export var text_nudge_y := 2.3    # font boxes sit high: measured ink centre 2.3 units above the line (1920 render)
 @export var text_ink_trim := 2.0   # font side bearing: measured text ink ends 2 units before the string box
+@export var num_size := 18          # s339x G2 (owner): wins / lives number right of its icon
+@export var num_gap := 2.0          # icon rect right edge -> number
 @export var band_pad := 12.66      # 339zn Q1 band: 16 px over/under the dividers + 12 px soft edge (1920 px) = 28 px
-@export var band_fade := 14.93     # 339zn Q1 band: heart rect end -> fades to 0 (bench gap 10.86 + card art inset 9 px@1920)
+@export var band_fade := 9.5       # 339zp: lives number end -> 0 at the first bench card's painted edge (K2 gap 5.43 + card art inset 4.07)
 @export_group("Water")
 @export var flow_speed := 0.6      # share of the icon height per second toward the new level (E1)
 @export var stiffness := 60.0      # slosh spring
@@ -41,8 +44,13 @@ extends Control
 @export var idle_wave := 0.004     # tiny ripple so the water looks alive (0 = flat when still)
 @export var wave_per_speed := 0.012
 
-const TXT := {"th": {"round": "รอบ", "wins": "ชนะ", "lives": "ชีวิต"},
-	"en": {"round": "ROUND", "wins": "Wins", "lives": "Lives"}}
+const TXT := {"th": {"round": "รอบ", "wins": "ชนะ", "lives": "ชีวิต", "lost": "แพ้หนึ่งรอบ เสีย 1 ดวง", "back": "หมดครั้งแรก ได้คืน 1 ดวง"},
+	"en": {"round": "Round", "wins": "Wins", "lives": "Lives", "lost": "A lost round costs 1 life", "back": "First time at 0: get 1 back"}}
+const T_HEART := preload("res://data/ui_shop/s339zs_heart.png")
+const T_TROPHY := preload("res://data/ui_shop/s339zs_trophy.png")
+const TIP_GAP := 4.52 # 10 px at 1920: box -> icon, box -> first bench card
+const TIP_LEFT := 10.86 # 24 px at 1920: box -> screen edge
+const CARD_INSET := 4.07 # a bench card's painted edge inside its cell
 
 # per icon: [node, level now, tilt, tilt speed]
 var _wins_s := {"node": "Wins", "lv": -1.0, "t": 0.0, "v": 0.0}
@@ -60,6 +68,28 @@ func _texts() -> void:
 	if rl: rl.text = t.round
 	var rn := get_node_or_null("RoundNum") as Label
 	if rn: rn.text = str(round_no)
+	for p in [["WinsNum", wins], ["LivesNum", lives]]:
+		var l := _num(p[0], rn)
+		if l: l.text = str(p[1])
+
+# s339x G2: the two number labels, made here in the round number's font + colour (not saved into the scene)
+func _num(n: String, src: Label) -> Label:
+	var l := get_node_or_null(n) as Label
+	if l != null or src == null:
+		return l
+	l = Label.new()
+	l.name = n
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_override("font", src.get_theme_font("font"))
+	l.add_theme_font_size_override("font_size", num_size)
+	l.add_theme_color_override("font_color", src.get_theme_color("font_color"))
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_offset_y", 1)
+	add_child(l)
+	var tip := get_node_or_null("Tip")
+	if tip: move_child(l, tip.get_index()) # the hover box stays on top
+	return l
 
 # set 339q (game port): jump straight to the current levels, no flow / splash (first draw of the screen, a new run)
 func snap() -> void:
@@ -95,12 +125,20 @@ func _layout() -> void:
 		var w := icon_h * t.get_width() / t.get_height()
 		var R := Vector2(w, icon_h) / (1.0 - 2.0 * icon_pad)
 		ic.size = R; ic.position = Vector2(x - (R.x - w) / 2.0, yc - R.y / 2.0)
-		x += w + gap
-	var bd := get_node_or_null("Q1Band") as Control # 339zn Q1: screen left edge -> heart rect end + band_fade, centred on the dividers
+		x += w
+		var nl := get_node_or_null(String(ic.name) + "Num") as Label
+		if nl:
+			nl.size = nl.get_minimum_size()
+			nl.position = Vector2(ic.position.x + R.x + num_gap, yc - nl.size.y / 2.0)
+			x = nl.position.x + nl.size.x - text_ink_trim * float(num_size) / 23.0 # ink end (trim measured at size 23)
+		x += gap
+	var bd := get_node_or_null("Q1Band") as Control # 339zn Q1: screen left edge -> lives number (heart when there is none) + band_fade, centred on the dividers
 	if bd:
+		var ln := get_node_or_null("LivesNum") as Control
+		var last: Control = ln if ln else li
 		var x0: float = (get_global_transform().affine_inverse() * Vector2.ZERO).x
 		var bh := dh + 2.0 * band_pad
-		var r := Rect2(x0, yc - bh / 2.0, li.position.x + li.size.x + band_fade - x0, bh)
+		var r := Rect2(x0, yc - bh / 2.0, last.position.x + last.size.x + band_fade - x0, bh)
 		if not bd.position.is_equal_approx(r.position) or not bd.size.is_equal_approx(r.size):
 			bd.position = r.position; bd.size = r.size
 
@@ -130,7 +168,8 @@ func _process(dt: float) -> void:
 			s.lv = target
 		else:
 			s.lv = move_toward(s.lv, target, flow_speed * dt)
-		var over: bool = not Engine.is_editor_hint() and n.is_visible_in_tree() and n.get_global_rect().has_point(m)
+		var over: bool = not Engine.is_editor_hint() and n.is_visible_in_tree() and n.get_global_rect().has_point(m) \
+			and not get_viewport().gui_is_dragging() # s339u4r5 B1 (owner): no tilt / tip while something is held
 		if over:
 			hover = s.node
 			s.v += dx * drag_push
@@ -150,11 +189,16 @@ func _tip(which: String) -> void:
 	if which == "" or Engine.is_editor_hint():
 		tip.visible = Engine.is_editor_hint() and tip.visible
 		return
-	var t: Dictionary = TXT.get(lang, TXT.th)
-	var lbl := tip.get_node_or_null("TipText") as Label
-	if lbl:
-		lbl.text = "%s %d/%d" % [t.wins, wins, wins_max] if which == "Wins" else "%s %d/%d" % [t.lives, lives, lives_max]
-	tip.reset_size()
-	var icon := get_node(which) as Control
-	tip.position = Vector2(icon.position.x + icon.size.x / 2.0 - tip.size.x / 2.0, icon.position.y - tip.size.y - 2.0)
+	var t: Dictionary = TXT.get(tip_lang, TXT.th) # 339zs (owner 339zc): silver plate, icon left
+	if which == "Wins":
+		tip.call("fill", T_TROPHY, "%s %d/%d" % [t.wins, wins, wins_max])
+	else:
+		tip.call("fill", T_HEART, "%s %d/%d" % [t.lives, lives, lives_max], [t.lost, t.back])
+	var ir := (get_node(which) as Control).get_global_rect()
+	var x := ir.get_center().x - tip.size.x / 2.0
+	var hand := get_node_or_null("../BenchHand")
+	var cards: Array = hand.call("cards") if hand != null and hand.has_method("cards") else []
+	if not cards.is_empty(): # never over the first bench card
+		x = minf(x, (cards[0] as Control).get_global_rect().position.x + CARD_INSET - TIP_GAP - tip.size.x)
+	tip.call("place", Vector2(maxf(x, TIP_LEFT), ir.position.y - TIP_GAP - tip.size.y))
 	tip.visible = true

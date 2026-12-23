@@ -19,6 +19,15 @@ opentype_features = {
 spacing_top = 1
 spacing_bottom = -1
 
+[sub_resource type="FontVariation" id="FontVariation_namebold"]
+base_font = ExtResource("2_plexb")
+variation_embolden = 0.5
+opentype_features = {
+1953396077: 1
+}
+spacing_top = 1
+spacing_bottom = -1
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fight"]
 content_margin_left = 44.0
 
@@ -68,15 +77,17 @@ CardName/constants/shadow_offset_y = 0
 CardName/font_sizes/font_size = 11
 CardName/fonts/font = SubResource("FontVariation_plexc")
 CardPrice/base_type = &"Label"
-CardPrice/colors/font_color = Color(0.9608, 0.9569, 0.9294, 1)
+CardPrice/colors/font_color = Color(1, 1, 1, 1)
 CardPrice/colors/font_outline_color = Color(0.16, 0.08, 0.01, 0.95)
 CardPrice/colors/font_shadow_color = Color(0, 0, 0, 0)
 CardPrice/constants/outline_size = 3
 CardPrice/constants/shadow_offset_y = 0
 CardPrice/font_sizes/font_size = 9
 CardPrice/fonts/font = SubResource("FontVariation_tnum")
+CardName7/base_type = &"CardPrice"
+CardName7/fonts/font = SubResource("FontVariation_namebold")
 CardPriceCant/base_type = &"CardPrice"
-CardPriceCant/colors/font_color = Color(1, 0.4157, 0.3529, 1)
+CardPriceCant/colors/font_color = Color(1, 0.502, 0.439, 1)
 FightButton/base_type = &"Button"
 FightButton/styles/disabled = SubResource("StyleBoxEmpty_fight")
 FightButton/styles/hover = SubResource("StyleBoxEmpty_fight")

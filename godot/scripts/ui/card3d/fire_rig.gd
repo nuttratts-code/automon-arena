@@ -74,7 +74,7 @@ func _ready() -> void:
 				"sp": _rng.randf_range(0.85, 1.2), "next": _rng.randf_range(0.1, 0.6), "big": img.get_width() * img.get_height() > 4000})
 		i += 1
 
-static func _tex(img: Image) -> ImageTexture:
+static func _tex_raw(img: Image) -> ImageTexture:
 	if img.is_compressed():
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
@@ -86,13 +86,13 @@ func _load(path: String) -> Texture2D:
 	return null if img == null else _tex(img)
 
 # imported texture → its image (own pieces in res://, never player files)
-static func _img(path: String) -> Image:
+static func _img_raw(path: String) -> Image:
 	var t := load(path) as Texture2D if ResourceLoader.exists(path) else null
 	var img: Image = t.get_image() if t != null else null
 	return null if img == null or img.is_empty() else img
 
 # top of the flame (mean x of the highest mostly-opaque row), piece-local px
-static func _tip(img: Image) -> Vector2:
+static func _tip_raw(img: Image) -> Vector2:
 	for y in img.get_height():
 		var sx := 0.0
 		var n := 0
@@ -207,3 +207,25 @@ func _put(ci: CanvasItem, tex: Texture2D, xf: Transform2D, at: Vector2, sl: Vect
 	var screen := Transform2D(Vector2(xf.x.x * sl.x, xf.x.y * sl.y), Vector2(xf.y.x * sl.x, xf.y.y * sl.y), _map(o))
 	ci.draw_set_transform_matrix(screen * Transform2D.IDENTITY.translated(-at))
 	ci.draw_texture(tex, Vector2.ZERO, mod)
+
+# s342n (owner A1, 6 Dec): reroll hitch = every card that changed tribe rebuilt this rig's pictures in one frame
+# (fiend 115 ms, fire 37 ms ...). The slow helpers now keep their result in one cache shared by every card (same files +
+# fixed seeds = same pictures); shop_card3d.gd builds each rig once at start so a reroll only reuses them.
+static var _cache := {}
+static func _img(path: String) -> Image:
+	var k = ["_img", path]
+	if not _cache.has(k):
+		_cache[k] = _img_raw(path)
+	return _cache[k]
+
+static func _tex(img: Image) -> ImageTexture:
+	var k = ["_tex", img.get_instance_id()]
+	if not _cache.has(k):
+		_cache[k] = _tex_raw(img)
+	return _cache[k]
+
+static func _tip(img: Image) -> Vector2:
+	var k = ["_tip", img.get_instance_id()]
+	if not _cache.has(k):
+		_cache[k] = _tip_raw(img)
+	return _cache[k]

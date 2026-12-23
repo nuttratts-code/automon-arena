@@ -136,7 +136,7 @@ func _ready() -> void:
 		_puffs.append({"life": rng.randf_range(3.6, 5.6), "ph": rng.randf(), "side": k % 2, "seed": rng.randf() * 100.0})
 
 # fiend g: soft puff = Gaussian falloff (to 0 at the edge) × fbm noise → irregular, cloudy edge (not a clean dot)
-static func _make_puff(sd: int, solid := false) -> ImageTexture:
+static func _make_puff_raw(sd: int, solid := false) -> ImageTexture:
 	var n := 128
 	var nz := FastNoiseLite.new()
 	nz.seed = sd
@@ -172,7 +172,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	print("fiend smoke sample ", smoke_mode)
 
 # Gaussian dot exp(-4.6 r²) shifted + rescaled to exactly 0 at the edge (standard glow recipe, 339u e)
-static func _make_dot() -> ImageTexture:
+static func _make_dot_raw() -> ImageTexture:
 	var n := 64
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	var e := exp(-4.6)
@@ -184,7 +184,7 @@ static func _make_dot() -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 # fiend l (owner: sparks come out of the smoke streaks): up to 160 spots inside the streak (alpha > 0.35), texture px
-static func _opaque_pts(tex: Texture2D) -> PackedVector2Array:
+static func _opaque_pts_raw(tex: Texture2D) -> PackedVector2Array:
 	var img := tex.get_image()
 	var out := PackedVector2Array()
 	if img == null:
@@ -200,7 +200,7 @@ static func _opaque_pts(tex: Texture2D) -> PackedVector2Array:
 				break
 	return out
 
-static func _load(path: String) -> Texture2D:
+static func _load_raw(path: String) -> Texture2D:
 	var t := load(path) as Texture2D if ResourceLoader.exists(path) else null
 	var img: Image = t.get_image() if t != null else null
 	if img == null or img.is_empty():
@@ -435,3 +435,31 @@ func _draw_puffs() -> void:
 			_puff_node.draw_set_transform(up, rot, Vector2(sl.x, sl.y) * size * 0.72 / 128.0)
 			_puff_node.draw_texture(tex[(ti + 1) % 3], Vector2(-64, -64), lc)
 	_puff_node.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+# s342n (owner A1, 6 Dec): reroll hitch = every card that changed tribe rebuilt this rig's pictures in one frame
+# (fiend 115 ms, fire 37 ms ...). The slow helpers now keep their result in one cache shared by every card (same files +
+# fixed seeds = same pictures); shop_card3d.gd builds each rig once at start so a reroll only reuses them.
+static var _cache := {}
+static func _load(path: String) -> Texture2D:
+	var k = ["_load", path]
+	if not _cache.has(k):
+		_cache[k] = _load_raw(path)
+	return _cache[k]
+
+static func _make_dot() -> ImageTexture:
+	var k = ["_make_dot", 0]
+	if not _cache.has(k):
+		_cache[k] = _make_dot_raw()
+	return _cache[k]
+
+static func _make_puff(sd: int, solid := false) -> ImageTexture:
+	var k = ["_make_puff", str(sd, solid)]
+	if not _cache.has(k):
+		_cache[k] = _make_puff_raw(sd, solid)
+	return _cache[k]
+
+static func _opaque_pts(tex: Texture2D) -> PackedVector2Array:
+	var k = ["_opaque_pts", tex.get_instance_id()]
+	if not _cache.has(k):
+		_cache[k] = _opaque_pts_raw(tex)
+	return _cache[k]

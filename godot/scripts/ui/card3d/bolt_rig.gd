@@ -50,7 +50,7 @@ func _ready() -> void:
 			clampf(float(p.get("strength", 1.0)), 0.05, 1.0))
 		_pieces.append({"tex": tex, "pos": Vector2(float(p["x"]), float(p["y"])), "col": col})
 
-static func _load(path: String) -> Texture2D:
+static func _load_raw(path: String) -> Texture2D:
 	var t := load(path) as Texture2D if ResourceLoader.exists(path) else null
 	var img: Image = t.get_image() if t != null else null
 	if img == null or img.is_empty():
@@ -97,3 +97,13 @@ func _draw() -> void:
 		draw_set_transform_matrix(Transform2D(Vector2(sl.x, 0), Vector2(0, sl.y), _map(p["pos"])))
 		draw_texture(p["tex"], Vector2.ZERO, p["col"])
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+# s342n (owner A1, 6 Dec): reroll hitch = every card that changed tribe rebuilt this rig's pictures in one frame
+# (fiend 115 ms, fire 37 ms ...). The slow helpers now keep their result in one cache shared by every card (same files +
+# fixed seeds = same pictures); shop_card3d.gd builds each rig once at start so a reroll only reuses them.
+static var _cache := {}
+static func _load(path: String) -> Texture2D:
+	var k = ["_load", path]
+	if not _cache.has(k):
+		_cache[k] = _load_raw(path)
+	return _cache[k]

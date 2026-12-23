@@ -12,11 +12,13 @@ static func rarity_token(c: Dictionary) -> String:
 	return RING_TOKEN[int(RING.get(c.get("rarity"), 0))]
 
 # set 212 (note 3): stars everywhere = gold glyph with a thin dark outline, no background pill
-const STAR := Color(1.0, 0.85, 0.3)
+const STAR := Color(1.0, 0.85, 0.3) # old gold #FFD94D — s342zk (owner A1): no longer used, stars take the level colour (star_col)
+static func star_col(level: int) -> Color:
+	return SC.star_col(level)
 static func stars(level: int, fs: int) -> Label:
 	var l := TH.label("★".repeat(level), fs, "ink")
 	l.name = "StarText"
-	l.add_theme_color_override("font_color", STAR)
+	l.add_theme_color_override("font_color", star_col(level))
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.add_theme_constant_override("outline_size", 4)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -52,10 +54,12 @@ static func make(c: Dictionary, level: int, px: float, badge: bool = true) -> Co
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(tr)
 		if badge:
-			var h := maxf(14.0, px * 0.375) # set 339zo C1: card icon, top left as on the shop card (bottom right lies under the stars)
-			var b := SC.tribe_icon(str(c.get("tribe")), h)
-			b.position = Vector2(1, 1)
-			b.size = Vector2(h, h)
+			var b := SHAPE.make(sp[0], sp[1], maxf(10.0, px * 0.3))
+			b.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+			b.offset_left = -b.custom_minimum_size.x
+			b.offset_top = -b.custom_minimum_size.y
+			b.offset_right = 0
+			b.offset_bottom = 0
 			box.add_child(b)
 	else:
 		var s := SHAPE.make(sp[0], sp[1], px)

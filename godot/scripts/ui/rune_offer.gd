@@ -14,6 +14,8 @@ const RR := preload("res://scripts/runrunes.gd")
 const RN := preload("res://scripts/runes.gd")
 const T := preload("res://scripts/team.gd")
 const SH := preload("res://scripts/shop.gd")
+const RAR_EN := {"common": "Common", "rare": "Rare", "legend": "Legendary"} # 339zv: same words as the shop window
+const TRIBE_EN := preload("res://scripts/ui/detail_panel.gd").TRIBE_EN # 339zt J1, one list
 const RAR_COL := {"common": "mute", "rare": "r-rare", "legend": "r-legend"}
 
 var flag_pick: Variant = null # offer card index while asking which tribe (web flagPick)
@@ -44,10 +46,12 @@ func _init() -> void:
 	scroll.add_child(_body)
 	SKIN.frame(_panel, 14.0, 14.0)
 	resized.connect(_fit)
+	_body.minimum_size_changed.connect(_fit) # 339zt L1: the texts wrap after the first layout → measure again
 
 # web: dialog width min(600px, 100vw − 24px) · max-height 100dvh − 24px (scrolls inside)
 func _fit() -> void:
 	var w := minf(600.0, size.x - 24.0)
+	_body.custom_minimum_size.x = w - 28.0 # width first: the height depends on it
 	var h := minf(_body.get_combined_minimum_size().y + 28.0, size.y - 24.0)
 	_panel.custom_minimum_size = Vector2(w, h)
 	(_panel.get_child(0) as ScrollContainer).custom_minimum_size = Vector2(w - 28.0, h - 28.0)
@@ -109,9 +113,9 @@ static func _n(x: Variant) -> String:
 
 func _card(st: Dictionary, id: Variant, i: int, cols: int) -> Control:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", TH.box(TH.c("soft"), TH.c("line"), 8, 1, 7, 7))
+	SKIN.card(card, 9.0) # 339zw R2: gold plate, was the blue-grey code box
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.custom_minimum_size.x = (minf(600.0, size.x - 24.0) - 28.0 - 6.0 * (cols - 1)) / cols
+	card.custom_minimum_size.x = floorf((minf(600.0, size.x - 24.0) - 28.0 - 6.0 * (cols - 1)) / cols) # 339zv: 186.67 rounded up to 187 → the last card's right line was cut off
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	card.add_child(v)
@@ -129,10 +133,12 @@ func _card(st: Dictionary, id: Variant, i: int, cols: int) -> Control:
 		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.custom_minimum_size = Vector2(24, 24)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		if TH.TRIBE_SHAPE.has(r.get("tribe")):
 			var fr := PanelContainer.new()
 			fr.add_theme_stylebox_override("panel", TH.box(Color(0, 0, 0, 0), TH.c(TH.TRIBE_SHAPE[r["tribe"]][1]), 4, 2, 1, 1))
+			fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN # 339zv: a two-line name stretched the icon frame
 			fr.add_child(ic)
 			head.add_child(fr)
 		else:
@@ -159,18 +165,20 @@ func _card(st: Dictionary, id: Variant, i: int, cols: int) -> Control:
 	if held > 0.0:
 		v.add_child(_hint(TH.ui_text("rune_held", {"n": _n(held), "max": _n(r.get("max", 1))})))
 		if r.get("eff") == "flag":
-			v.add_child(_hint(TH.ui_text("rune_flag_tribes", {"list": ", ".join(PackedStringArray(RN.rn_flag_tribes(r, held, RR.rn_flag_picks(st, id))))})))
+			v.add_child(_hint(TH.ui_text("rune_flag_tribes", {"list": _tribes(RN.rn_flag_tribes(r, held, RR.rn_flag_picks(st, id)))})))
 		if held > 1.0 and r.get("eff") == "growth":
 			v.add_child(_hint(TH.ui_text("rune_growth", {"n": _n(held), "a": _n(float(r["stepPct"]) * held), "b": _n(float(r["maxPct"]) * held)})))
 	var b := Button.new()
 	b.text = TH.ui_text("offer_pick_flag" if r.get("eff") == "flag" else "offer_pick")
 	b.add_theme_font_size_override("font_size", 13)
+	b.add_theme_stylebox_override("normal", TH.box(TH.c("panel"), TH.c("line"), 8, 1, 8)) # 339zw: 8 beside the text (theme 12, SKIN.buttons reads it): the English "Pick, then choose a tribe" made its card wider than the others
 	b.pressed.connect(func() -> void:
 		if r.get("eff") == "flag":
 			flag_pick = i
 			take.emit(-1, null) # app re-renders → tribe picker
 		else:
 			take.emit(i, null))
+	b.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END # 339zv: the pick buttons of all cards on one line
 	v.add_child(b)
 	return card
 
@@ -179,7 +187,15 @@ func _hint(t: String) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
+static func _tribe(t: Variant) -> String:
+	return str(TRIBE_EN.get(str(t), t)) if TH.lang == "en" else str(t)
+
+static func _tribes(a: Array) -> String:
+	return ", ".join(PackedStringArray(a.map(_tribe)))
+
 static func _rarity_th(r: String) -> String:
+	if TH.lang == "en":
+		return RAR_EN.get(r, r)
 	for p in R_RARITY():
 		if p[0] == r:
 			return p[1]
@@ -196,7 +212,7 @@ func _flag_picker(st: Dictionary, cm: Dictionary, i: int, r: Dictionary) -> Cont
 	var have := RR.rn_flag_picks(st, r["id"])
 	var head := TH.ui_text("flag_head", {"name": r.get("name", ""), "count": _n(r.get("count", 1))})
 	if have.size() > 0:
-		head += TH.ui_text("flag_have", {"list": ", ".join(PackedStringArray(have))})
+		head += TH.ui_text("flag_have", {"list": _tribes(have)})
 	box.add_child(_hint(head))
 	var grid := GridContainer.new()
 	grid.columns = 3
@@ -205,7 +221,7 @@ func _flag_picker(st: Dictionary, cm: Dictionary, i: int, r: Dictionary) -> Cont
 	for t in RR.rn_flag_choices(st, cm):
 		var b := Button.new()
 		b.set_meta("tribe", t)
-		b.custom_minimum_size = Vector2(170, 44)
+		b.custom_minimum_size = Vector2(170, 54) # 339zv: two text rows need 44 alone, they touched the frame
 		var h := HBoxContainer.new()
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -216,7 +232,8 @@ func _flag_picker(st: Dictionary, cm: Dictionary, i: int, r: Dictionary) -> Cont
 		h.add_child(shp)
 		var tv := VBoxContainer.new()
 		tv.add_theme_constant_override("separation", 0)
-		tv.add_child(TH.label(str(t), TH.SIZE["body"], "ink", "body_b"))
+		tv.alignment = BoxContainer.ALIGNMENT_CENTER
+		tv.add_child(TH.label(_tribe(t), TH.SIZE["body"], "ink", "body_b"))
 		var n := float(counts.get(t, 0))
 		tv.add_child(TH.label(TH.ui_text("flag_on_board", {"n": _n(n)}) if n > 0.0 else TH.ui_text("flag_none"), TH.SIZE["hint"], "mute"))
 		h.add_child(tv)

@@ -59,6 +59,8 @@ static func rl_ref(r: Variant) -> String:
 		return "B" + R.js_str_of(r, "i")
 	if R.js_seq(r.get("at"), "board"):
 		return "F" + R.js_str_of(r, "row") + R.js_str_of(r, "lane")
+	if R.js_seq(r.get("at"), "xslot"): # s342zf SAMPLE
+		return "X"
 	return "-"
 
 # → null ("-") · {at, ...} · UNDEF (false) when the text is not a ref
@@ -69,6 +71,8 @@ static func rl_unref(x: Variant) -> Variant:
 	var m := _rx("^B(\\d{1,2})\\z").search(s)
 	if m != null:
 		return {"at": "bench", "i": float(m.get_string(1).to_int())}
+	if s == "X":
+		return {"at": "xslot"}
 	m = _rx("^F([0-2])([0-1])\\z").search(s)
 	if m != null:
 		return {"at": "board", "row": float(m.get_string(1).to_int()), "lane": float(m.get_string(2).to_int())}

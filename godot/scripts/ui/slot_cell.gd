@@ -70,15 +70,18 @@ func _gui_input(e: InputEvent) -> void:
 func _get_drag_data(_at: Vector2) -> Variant:
 	if prep == null or not prep.has_thing(ref):
 		return null
+	if ref["at"] == "shop" and bool(prep.get("lock_pick")): # s339s SAMPLE: no buying by drag in lock pick mode
+		return null
 	_dragged = true
-	set_drag_preview(prep.drag_preview(ref))
+	set_drag_preview(prep.drag_preview(ref, self, _at)) # s342r ②: the cell + grab spot (whole-card drag)
 	prep.drag_started(ref)
 	return {"ref": ref}
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
 	var ok: bool = data is Dictionary and data.get("ref") is Dictionary and prep != null and prep.can_drop(data["ref"], ref)
-	if ok != drop_ok:
-		drop_ok = ok
+	var ring: bool = ok and not prep.bench_add(data["ref"], ref) # set 339zze C1: "add" lights the whole bench, not this one card
+	if ring != drop_ok:
+		drop_ok = ring
 		prep.restyle(self)
 	if ok: # set 207 P0: one hover cell at a time — the prep screen clears the cell the pointer left
 		prep.hover(self)

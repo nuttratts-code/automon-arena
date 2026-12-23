@@ -22,6 +22,10 @@ const TILE := 1.8
 const COL_X := [1.8, 4.2, 6.6] # row 0 front … 2 back: distance from the midline
 const LANE_Z := [-5.2, 3.2] # lane 0 = far line (top of the screen), lane 1 = near line
 const FAR_SHIFT := 1.2 # the far lane stands this much further from the midline (staggered: nobody hides anybody)
+# s347 r7b SAMPLE (owner A1, 11 Dec): far lane x = COL_X * FAR_K + FAR_B → on the prep screen the far gaps = the near gaps and
+# every far slot sits the same 1/4 near gap further out (was FAR_SHIFT: +52 / -42 / -135 px, columns leaned both ways)
+const FAR_K := 1.367
+const FAR_B := -0.018
 const ARENA := "res://art/arena_r38/arena_r38.tscn"
 const ArenaFx := preload("res://scripts/ui/arena_fx.gd")
 const UNIT_SHADOW := "res://art/arena_r38/shader/s239_unitshadow.gdshader"
@@ -55,8 +59,58 @@ var _blob: Texture2D = blob_tex()
 static func key(side: int, row: int, lane: int) -> String:
 	return "%d:%d:%d" % [side, row, lane]
 
+# s342zf SAMPLE (owner G1 + B-a): the overflow slot = row -1. Placement system: one row step (2.4) ahead of the front
+# row's middle (x 1.8 near / 3.0 far → 2.4) = 0.0 from the midline, half-way between the two lanes in depth
+const XS_X := 0.0
+const XS_COL := Color("#ffa820")
+const XK := "0:-1:-1"
+var xs_on := false
+# s347 r8d SAMPLE (owner B2 B3 B4, 11 Dec): placement variants so the board does not run under the detail panel.
+# column distance = back column + R8D_D - (back - COL_X) * R8D_K → B2 shift all 6 out (D) · B3 squeeze, back column fixed (K)
+# · B4 half of each. Default 0 / 1 = today's slots. The prep camera keeps today's framing (prep_lens uses the default slots).
+static var r8d_d := -0.5290 # s347 r8i: one table, solved at 1600 with r8d_k (was 0)
+static var r8d_k := 0.6533 # s347 r8i one table (r8f shop 0.7268) · s347 r8f: SHOP squeeze K, solved at 1600 (1920 needs 0.7339); battle K = r8e_k_battle
+static var r8d_b1 := false # B1: only the right column's tap zones are cut at the panel (prep._board_zones)
+# s347 r8f SAMPLE (owner A1 B1 C1, 11 Dec): shop and battle get their own slots. Shop = far line leads 1/2 squeezed gap
+# (r8e_lead 2) + its own K (r8d_k); battle stays as r8e (K 0.7929, lead 1/4 gap). cam_k = the camera k (0 shop … 1 battle),
+# set by set_k; slot_pos blends both tables, so units glide while the camera moves (set_k re-places them).
+static var cam_k := 0.0
+static var r8e_k_battle := 0.7929
+static var r8e_lead_battle := 1.0
+static func _kk() -> float:
+	return r8d_k # s347 r8i: one slot table for shop + battle (was lerp to r8e_k_battle by cam_k)
+static func _ll() -> float:
+	return r8e_lead # s347 r8i: one table (was lerp to r8e_lead_battle by cam_k)
+static func col_x(row: int) -> float:
+	var back := float(COL_X[2])
+	return back + r8d_d - (back - float(COL_X[row])) * _kk()
+
+# s347 r8e SAMPLE (owner B3 + A1 B1, 11 Dec): the far line LEADS the near line by 1/4 of the (squeezed) near gap toward the
+# midline (r8e_lead +1; -1 = r7b, 1/4 gap further out). FAR_K keeps far gaps = near gaps on the prep screen; FAR_B0 = no stagger.
+# 0.6 = 1/4 of the 2.4 column step. r8e_k = the squeeze solved by tools/s347/s347r8d_shot.gd search (front zones end before the panel).
+const FAR_B0 := FAR_B - 0.6 * FAR_K
+static var r8e_lead := 2.0 # s347 r8f: shop lead 1/2 gap (r8e: 1 = 1/4)
+# s347 r8g SAMPLE (owner A1 B1, 11 Dec): shop near line only — the front near unit stays, middle + back step out (away from the
+# midline) so the near rim rings keep an equal ~16 px gap at 1600 (they overlapped 6-8 px). World x added per row in the
+# shop, faded out by cam_k (battle = r8e). Far line unchanged (uses col_x). Solved by tools/s347/s347r8g_probe.gd solve.
+# s347 r8h SAMPLE (owner A1, 11 Dec): r8g re-solved — near ring gaps = far ring gaps (~62 px at 1600, was 16), front stays.
+static var r8g_near_dx := [0.0, 0.4836, 0.9828] # solved at 1600 (1920: 0.4828 / 0.9816) by tools/s347/s347r8h_probe.gd solve
+# s347 r8h SAMPLE (owner B1c, 11 Dec): battle near line — ring gaps = far ring gaps, the back near ring stops 10 px (at 900 high)
+# from the screen edge, the front near unit moves in. World x per [side][row] (+ = away from the midline), × cam_k (shop = 0).
+static var r8h_bdx := [[-0.5655, -0.0545, 0.4693], [-0.5777, -0.0668, 0.4568]] # solved at 1600 (wider 1920 keeps more edge room) by tools/s347/s347r8h_probe.gd solve
+# s347 r8i SAMPLE (owner A1, 11 Dec): units never move between shop and battle = ONE slot table (r8f split + glide off: the
+# glide now moves 0). Far line leads 1/2 gap (r8e_lead 2) on the ground. Near line world x per [side][row] (+ = away from the
+# midline): shop front zones end at the panel, battle back near ring 10 px from the edge, near/far ring gaps balanced over
+# both cameras. Solved by tools/s347/s347r8i_solve.gd.
+static var r8i_ndx := [[0.0, 0.4922, 0.9983], [0.0, 0.4922, 0.9983]] # solved at 1600 (1920 fits wider: K 0.6782)
 static func slot_pos(side: int, row: int, lane: int) -> Vector3:
-	return Vector3((-1.0 if side == 0 else 1.0) * (float(COL_X[row]) + (FAR_SHIFT if lane == 0 else 0.0)), 0.0, float(LANE_Z[lane]))
+	if row < 0:
+		return Vector3((-1.0 if side == 0 else 1.0) * XS_X, 0.0, (float(LANE_Z[0]) + float(LANE_Z[1])) / 2.0)
+	var cx := col_x(row) # s347 r8d
+	var x := FAR_K * (cx - 0.6 * _kk() * _ll()) + FAR_B0 if lane == 0 else cx # s347 r8e (r7b: cx * FAR_K + FAR_B)
+	if lane == 1:
+		x += float(r8i_ndx[side][row]) # s347 r8i (r8g/r8h: shop r8g_near_dx × (1 − cam_k) + battle r8h_bdx × cam_k)
+	return Vector3((-1.0 if side == 0 else 1.0) * x, 0.0, float(LANE_Z[lane]))
 
 static func cam_basis() -> Basis:
 	return Basis.from_euler(Vector3(deg_to_rad(-PITCH), 0.0, 0.0))
@@ -101,7 +155,18 @@ static func rect_of(points: Array, xf: Transform3D, size: Vector2, ls: float = 1
 # lens crop (frustum offset) so your half fills PREP_BAND. Returns [camera origin, lens zoom, lens centre].
 static func prep_lens(size: Vector2) -> Array:
 	var b := cam_basis()
+	var keep := [r8d_d, r8d_k, r8e_lead, cam_k, r8i_ndx] # s347 r8d/r8e (owner B1): frame on the r7b slots, so the units move on screen, not the camera
+	r8i_ndx = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]] # s347 r8i
+	r8d_d = 0.0
+	r8d_k = 1.0
+	r8e_lead = -1.0
+	cam_k = 0.0
 	var pts := side_points([0])
+	r8d_d = keep[0]
+	r8d_k = keep[1]
+	r8e_lead = keep[2]
+	cam_k = keep[3]
+	r8i_ndx = keep[4]
 	var tgt := Rect2(PREP_BAND.position * size, PREP_BAND.size * size)
 	var full: Transform3D = fit_pose(pts, tgt, size)
 	var org := BATTLE_POS.lerp(full.origin, PREP_DOLLY)
@@ -257,6 +322,12 @@ func _floor(dark: bool) -> void:
 					foe_tiles.append([r1, r1.position.y])
 					if t1 != null:
 						foe_tiles.append([t1, t1.position.y])
+	var xm := _mat(XS_COL, 1.1) # s342zf: the overflow slot's gold ring (shows while a unit stands on it)
+	var xr := _ring(RING_R + 0.05, RING_W * 2.0, slot_pos(0, -1, -1) + Vector3(0, 0.05, 0), xm, "RimXS")
+	tiles[XK] = xm
+	rims[XK] = xr
+	xr.set_meta("key", XK)
+	xr.visible = false
 	if not scene_loaded: # the scene's plaza picture has its own midline
 		_box(Vector3(0.08, 0.04, 5.2), Vector3(0, 0.02, 0), _mat(Color("#cfc3a8") if dark else Color("#efe6d0"), 0.1), "Mid")
 
@@ -439,6 +510,7 @@ func _apply_lens() -> void:
 func set_k(v: float) -> void:
 	var was := k
 	k = clampf(v, 0.0, 1.0)
+	_r8f_glide() # s347 r8f: shop slots → battle slots with the camera
 	if fx != null and was <= 0.0 and k > 0.0:
 		fx.burst() # set 325: the flock bursts out of the bushes as the camera leaves prep for a fight
 	if cam != null:
@@ -446,6 +518,30 @@ func set_k(v: float) -> void:
 		_apply_lens()
 	_foe_rise()
 	moved.emit()
+
+func _r8f_glide() -> void: # s347 r8f SAMPLE: move rims + units from the old blend of the slot tables to the new one
+	if is_equal_approx(cam_k, k):
+		return
+	var old := {}
+	for s in 2:
+		for row in 3:
+			for lane in 2:
+				old[key(s, row, lane)] = slot_pos(s, row, lane)
+	cam_k = k
+	for rk in old:
+		var p: Array = (rk as String).split(":")
+		var d: Vector3 = slot_pos(int(p[0]), int(p[1]), int(p[2])) - old[rk]
+		if rims.has(rk) and is_instance_valid(rims[rk]):
+			(rims[rk] as Node3D).position += d
+		for g in groups:
+			for id in groups[g]:
+				var v: Dictionary = groups[g][id]
+				if v.get("slot", "") != rk:
+					continue
+				v["home"] += d
+				for n in [v.get("spr"), v.get("shadow"), v.get("ring")]:
+					if n != null and is_instance_valid(n):
+						(n as Node3D).position += d
 
 # set 207 P1: the prep pose shows only your half — the enemy tiles sit sunk under the plaza and rise in with the dolly
 static func foe_rise_of(v: float) -> float: # 0 = hidden under the plaza … 1 = in place (reached halfway through the move)
@@ -483,10 +579,10 @@ func tint(side: int, row: int, lane: int, col: Variant) -> void:
 	else:
 		lit.erase(rk)
 	_rim_show(rk)
-	var c: Color = col if col is Color else rim_idle
+	var c: Color = col if col is Color else (XS_COL if rk == XK else rim_idle)
 	m.albedo_color = c
 	m.emission = c
-	m.emission_energy_multiplier = 0.9 if col is Color else 0.25
+	m.emission_energy_multiplier = (1.1 if rk == XK else 0.9) if col is Color or rk == XK else 0.25
 
 # own-side rims show while a unit is dragged (prep.drag_started / drag_ended); a lit rim always shows
 func show_rims(on: bool) -> void:
@@ -496,7 +592,13 @@ func show_rims(on: bool) -> void:
 
 func _rim_on(m: MeshInstance3D) -> bool:
 	var rk := str(m.get_meta("key", ""))
+	if rk == XK:
+		return lit.has(rk) or xs_on
 	return lit.has(rk) or (rims_drag and rk.begins_with("0:"))
+
+func xs_mark(on: bool) -> void:
+	xs_on = on
+	_rim_show(XK)
 
 func _rim_show(rk: String) -> void:
 	var m: MeshInstance3D = rims.get(rk)
@@ -520,9 +622,9 @@ const SHADOW_DEF := {"feet": Vector2(0.5, 1.0), "size": Vector2i.ZERO, "dx": 0.0
 const STAGE_PICS := "res://data/units_stage/%s.png"
 const STAGE_META := "res://data/units_stage.json"
 const K_VIEW_H := 1061.0
+const F3 := "_f3" # set 393 (owner D1): form 3 = file + value key "<ID>_f3", shown at 3 stars (art-style: stars 1-2 = form 1, 3 = form 3)
 const USHADOW := Vector3(0.5, 1.4, 0.15) # sample USHADOW: strength (x hub str / 0.5), max length (x unit height), lift
 const LIT := Color(0.97, 0.96, 0.93) # sample: sprites a touch warm-dim under the sun
-const IDLE_HOLD := 3.0 # art-style V2.9 (set 298 C2): the first frame of an idle loop shows 3 x ms
 static var _stage_meta := {}
 static var _sun_ground := Vector2.ZERO # hub "sun" = ground direction [x, z] the cast shadow goes
 static var _sil := {} # cid -> frame-1 texture (shadow silhouette)
@@ -544,9 +646,15 @@ static func load_shadows(d: Variant = null) -> void: # d = parsed JSON (tests pa
 	_shadow_lift = _fnum(d.get("lift"), 0.0, 0.5, 0.065)
 	var sg: Variant = d.get("sun")
 	_sun_ground = Vector2(_fnum(sg[0], -1.0, 1.0, 0.0), _fnum(sg[1], -1.0, 1.0, 0.0)) if sg is Array and sg.size() == 2 else Vector2.ZERO
-	var sc: Dictionary = d.get("scale") if d.get("scale") is Dictionary else {}
-	for id in d["units"]:
-		var u: Variant = d["units"][id]
+	_load_form(d.get("units"), d.get("scale"), "")
+	_load_form(d.get("units_f3"), d.get("scale_f3"), F3) # set 393: form 3 (3 stars)
+
+static func _load_form(units: Variant, scale: Variant, suffix: String) -> void:
+	if not (units is Dictionary):
+		return
+	var sc: Dictionary = scale if scale is Dictionary else {}
+	for id in units:
+		var u: Variant = units[id]
 		if not (id is String) or id.length() > 40 or not (u is Dictionary):
 			continue
 		var s := SHADOW_DEF.duplicate()
@@ -574,7 +682,7 @@ static func load_shadows(d: Variant = null) -> void: # d = parsed JSON (tests pa
 			s["ox"] = _fnum(c.get("ox"), -2.0, 2.0, 0.0)
 			s["oy"] = _fnum(c.get("oy"), -2.0, 2.0, 0.0)
 			s["blur"] = _fnum(c.get("blur"), 0.0, 2.0, 0.3)
-		_shadows[id] = s
+		_shadows[id + suffix] = s
 
 static func unit_shadow(id: String) -> Dictionary:
 	if not _shadows_loaded:
@@ -594,18 +702,21 @@ static func stage_meta(id: String) -> Dictionary: # {n, ms, pingpong, fw, fh} of
 	if not _stage_meta.has("_loaded"):
 		_stage_meta = {"_loaded": true}
 		var d: Variant = TH._json(STAGE_META)
-		if d is Dictionary and d.get("units") is Dictionary:
-			for k in d["units"]:
-				var m: Variant = d["units"][k]
+		for part in [["units", ""], ["units_f3", F3]]:
+			var us: Variant = d.get(part[0]) if d is Dictionary else null
+			if not (us is Dictionary):
+				continue
+			for k in us:
+				var m: Variant = us[k]
 				if k is String and k.length() <= 40 and m is Dictionary:
-					_stage_meta[k] = {"n": int(_fnum(m.get("n"), 1.0, 64.0, 1.0)), "ms": _fnum(m.get("ms"), 20.0, 2000.0, 150.0), "pingpong": m.get("pingpong") == true, "fw": int(_fnum(m.get("fw"), 1.0, 1024.0, 1.0)), "fh": int(_fnum(m.get("fh"), 1.0, 1024.0, 1.0))}
+					_stage_meta[k + part[1]] = {"n": int(_fnum(m.get("n"), 1.0, 64.0, 1.0)), "ms": _fnum(m.get("ms"), 20.0, 2000.0, 150.0), "pingpong": m.get("pingpong") == true, "fw": int(_fnum(m.get("fw"), 1.0, 1024.0, 1.0)), "fh": int(_fnum(m.get("fh"), 1.0, 1024.0, 1.0))}
 	return _stage_meta.get(id, {})
 
 static func wpp() -> float: # world size of one screen px at the board centre in the battle view, 1061 px tall
 	var d0 := (Vector3.ZERO - BATTLE_POS).dot(-cam_basis().z)
 	return 2.0 * d0 * tan(deg_to_rad(FOV) / 2.0) / K_VIEW_H
 
-# idle frame at time t (s): hub order 1..n (ping-pong 1..n..2), first frame held IDLE_HOLD x ms (same as the hub players)
+# idle frame at time t (s): hub order 1..n (ping-pong 1..n..2), every frame shows ms (art-style V3.8, same as the hub players)
 static func idle_frame(n: int, ms: float, pingpong: bool, t: float) -> int:
 	if n <= 1:
 		return 0
@@ -613,11 +724,7 @@ static func idle_frame(n: int, ms: float, pingpong: bool, t: float) -> int:
 	if pingpong and n > 2:
 		seq += range(n - 2, 0, -1)
 	var step := ms / 1000.0
-	var total := step * (float(seq.size()) - 1.0 + IDLE_HOLD)
-	var x := fposmod(t, total) - step * IDLE_HOLD
-	if x < 0.0:
-		return 0
-	return int(seq[mini(seq.size() - 1, 1 + int(floor(x / step)))])
+	return int(seq[mini(seq.size() - 1, int(floor(fposmod(t, step * seq.size()) / step)))])
 
 static func sun_dir(sun_node: DirectionalLight3D) -> Array: # [ground direction (unit, xz), reach (ground per height)]
 	var sd := Vector3(0.55, -0.72, -0.42).normalized()
@@ -666,6 +773,14 @@ func remove_unit(group: String, id: Variant) -> void:
 			v[n].queue_free()
 	g.erase(id)
 
+static func pic_key(cid: String, level: int) -> String: # the hub picture + values a unit of this level uses
+	return cid + F3 if level >= 3 and not stage_meta(cid + F3).is_empty() and _has(cid + F3) else cid
+
+static func _has(id: String) -> bool:
+	if not _shadows_loaded:
+		load_shadows()
+	return _shadows.has(id)
+
 func add_unit(group: String, u: Dictionary) -> void:
 	if not groups.has(group):
 		groups[group] = {}
@@ -678,12 +793,13 @@ func add_unit(group: String, u: Dictionary) -> void:
 		feet = u["at"]
 	var tall := SPR_H * (1.5 if big else 1.0)
 	var cid := str(c.get("id"))
-	var us := unit_shadow(cid) # set 240: per-creature feet + oval from the asset hub
-	var sm9 := stage_meta(cid)
+	var pk := pic_key(cid, int(u.get("level", u.get("form_level", 1))))
+	var us := unit_shadow(pk) # set 240: per-creature feet + oval from the asset hub
+	var sm9 := stage_meta(pk)
 	var tex: Texture2D = null
 	var fsize := Vector2i.ZERO # one frame of the picture
-	if not sm9.is_empty() and ResourceLoader.exists(STAGE_PICS % cid):
-		tex = load(STAGE_PICS % cid)
+	if not sm9.is_empty() and ResourceLoader.exists(STAGE_PICS % pk):
+		tex = load(STAGE_PICS % pk)
 		fsize = Vector2i(int(sm9["fw"]), int(sm9["fh"]))
 		if tex != null and (tex.get_width() != fsize.x * int(sm9["n"]) or tex.get_height() != fsize.y):
 			tex = null # sheet and meta disagree: fall back
@@ -731,7 +847,7 @@ func add_unit(group: String, u: Dictionary) -> void:
 	sh.position = feet + Vector3(odx, _shadow_lift, float(us["dy"]) * TILE)
 	add_child(sh)
 	if arena_loaded and not sm9.is_empty():
-		_sun_shadow(sh, s, cid, us, fsize, feet)
+		_sun_shadow(sh, s, pk, us, fsize, feet)
 	var ring: MeshInstance3D = null
 	var rt := UV.rarity_token(c)
 	if rt != "" and FLOOR_MARKS: # rarity = a thin coloured ring on the tile around the feet (it was a 2D ring before set 206)
@@ -752,7 +868,8 @@ func add_unit(group: String, u: Dictionary) -> void:
 	sh.visible = vis
 	if ring != null:
 		ring.visible = vis
-	groups[group][u["id"]] = {"spr": s, "shadow": sh, "ring": ring, "home": home, "side": side, "cid": cid}
+	groups[group][u["id"]] = {"spr": s, "shadow": sh, "ring": ring, "home": home, "side": side, "cid": cid,
+		"slot": "" if u.get("at") is Vector3 else key(side, int(u["row"]), int(u["lane"]))} # s347 r8f: glide key
 	if s.hframes > 1:
 		s.set_meta("idle", [int(sm9["n"]), float(sm9["ms"]), bool(sm9["pingpong"]), float(absi(hash(str(u["id"]))) % 1000) / 1000.0 * 1.2])
 
@@ -793,7 +910,8 @@ func _sun_shadow(blob: MeshInstance3D, s: Sprite3D, cid: String, us: Dictionary,
 	m.set_shader_parameter("strength", USHADOW.x * float(us["str"]) / 0.5)
 	m.set_shader_parameter("dir", g2 * tall * f.y * minf(float(sdr[1]), USHADOW.y) * float(us["len"]))
 	mi.material_override = m
-	var at := feet + Vector3(float(us["ox"]) * TILE * (-1.0 if s.flip_h else 1.0), USHADOW.z, float(us["oy"]) * TILE)
+	var ht := TILE * tall / SPR_H # set 393: the hub measures ox / oy against the picture height, so they grow with the size
+	var at := feet + Vector3(float(us["ox"]) * ht * (-1.0 if s.flip_h else 1.0), USHADOW.z, float(us["oy"]) * ht)
 	mi.position = at - blob.position # the blob carries the hub oval offset; the cast starts at the feet
 	blob.add_child(mi)
 
@@ -864,7 +982,7 @@ func foot_marks(s: Sprite3D, c: Dictionary, level: int, tall: float) -> void:
 	star.font = TH.font("body")
 	star.font_size = FOOT_FS
 	star.outline_size = 14
-	star.modulate = UV.STAR
+	star.modulate = UV.star_col(n) # s342zk A1: level colour (was old gold UV.STAR)
 	star.outline_modulate = Color(0.05, 0.04, 0.02, 0.95)
 	star.pixel_size = FOOT_PX
 	star.shaded = false
@@ -909,6 +1027,22 @@ func set_down(group: String, id: Variant, down: bool) -> void:
 	# alpha-cut sprites vanish below half alpha: a fallen unit is darkened instead of faded
 	v["spr"].modulate = Color(0.32, 0.32, 0.36) if down else LIT
 	v["shadow"].visible = not down and shown == group
+
+const OUTLINE := preload("res://scripts/ui/unit_outline.gdshader")
+func outline(group: String, id: Variant, on: bool) -> void: # r4m (owner B1): white 1-picture-px line around the picked unit
+	var v: Variant = unit(group, id)
+	if v == null:
+		return
+	var s: Sprite3D = v["spr"]
+	if not on:
+		s.material_override = null
+		return
+	if s.material_override == null:
+		var m := ShaderMaterial.new()
+		m.shader = OUTLINE
+		m.set_shader_parameter("tex", s.texture)
+		m.set_shader_parameter("hframes", s.hframes)
+		s.material_override = m
 
 func shade(group: String, id: Variant, dim: bool) -> void: # tribe highlight: the other units step back
 	var v: Variant = unit(group, id)

@@ -33,7 +33,7 @@ func _initialize() -> void:
 	app.log_file = "user://preview-runlog.json"
 	app.replays_file = "user://preview-replays.json"
 	app.history_file = "user://preview-history.json"
-	app.runcodes_file = "user://preview-runcodes.json"
+	app.runcodes_file = "user://preview-runcodes.json"; app.set("forms_file", "user://preview-forms.json")
 	app.prefs_file = "user://preview-prefs.json"
 	await _frames()
 	app.name_scr.visible = false

@@ -48,6 +48,7 @@ func _initialize() -> void:
 	app.replays_file = "user://shots-replays.json"
 	app.history_file = "user://shots-history.json"
 	app.runcodes_file = "user://shots-runcodes.json"
+	app.set("forms_file", "user://shots-forms.json") # set 339zzc
 	app.prefs_file = "user://shots-prefs.json"
 	if args.has("--late"): # set 325 step 8: only the late-team battle shots (fast re-shoot)
 		await _late_battle()
@@ -338,7 +339,7 @@ func _initialize() -> void:
 	quit()
 
 func _cleanup() -> void:
-	for f in ["shots-save.json", "shots-runlog.json", "shots-replays.json", "shots-history.json", "shots-runlog_prev.json", "shots-replays_prev.json", "shots-runcodes.json", "shots-prefs.json"]:
+	for f in ["shots-save.json", "shots-runlog.json", "shots-replays.json", "shots-history.json", "shots-runlog_prev.json", "shots-replays_prev.json", "shots-runcodes.json", "shots-forms.json", "shots-prefs.json"]:
 		if FileAccess.file_exists("user://" + f):
 			DirAccess.remove_absolute("user://" + f)
 

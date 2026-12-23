@@ -9,7 +9,7 @@ func _initialize() -> void:
 	for i in 10:
 		await process_frame
 	app.name_scr.visible = false
-	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file", "forms_file"]:
 		app.set(k, "user://s342-%s.json" % k)
 	app.start_new_run(4242)
 	for i in 10:

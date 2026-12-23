@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://data/ui_shop/glyphol_steel.png" id="8_glyph"]
 [ext_resource type="Texture2D" path="res://data/ui_shop/card_mask.png" id="9_mask"]
 [ext_resource type="Script" path="res://scripts/ui/price_coin.gd" id="10_pricecoin"]
+[ext_resource type="Texture2D" path="res://data/ui_shop/icon_lock_s336t.png" id="11_lockbig"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_up"]
 content_margin_left = 5.0
@@ -156,7 +157,7 @@ offset_top = -17.55
 offset_right = 68.0
 offset_bottom = 0.45
 grow_vertical = 0
-theme_type_variation = &"CardPrice"
+theme_type_variation = &"CardName7"
 theme_override_font_sizes/font_size = 7
 text = "Name"
 vertical_alignment = 1
@@ -234,17 +235,39 @@ color = Color(0.949, 0.757, 0.306, 1)
 [node name="UpStar" type="Label" parent="Card"]
 visible = false
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -24.0
-offset_top = -8.0
-offset_right = 24.0
-offset_bottom = 8.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.11, 0.09, 0.05, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_up")
-horizontal_alignment = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -56.0
+offset_top = -10.0
+offset_right = -7.0
+offset_bottom = 10.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.95, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.06, 1)
+theme_override_constants/outline_size = 6
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 7
+theme_override_font_sizes/font_size = 13
+text = "★★"
+horizontal_alignment = 2
 vertical_alignment = 1
+
+[node name="LockBig" type="TextureRect" parent="."]
+visible = false
+texture_filter = 4
+layout_mode = 1
+anchor_left = 0.375
+anchor_top = 0.22
+anchor_right = 0.625
+anchor_bottom = 0.62
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("11_lockbig")
+expand_mode = 1
+stretch_mode = 5

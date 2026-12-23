@@ -30,6 +30,10 @@ enum Mode { NINE, THREE, WHOLE } # NINE = 9-slice · THREE = ends + stretched mi
 	set(v):
 		end_frac = v
 		queue_redraw()
+@export var open_seams := false: ## NINE: no UV clamp per piece. The clamp drops the mipmap for the pixels at a seam = dark dots on the outer edge (339zr)
+	set(v):
+		open_seams = v
+		queue_redraw()
 @export_group("Grow (UI units, fractions OK)")
 @export var grow_left := 0.0:
 	set(v):
@@ -99,7 +103,7 @@ func _enter_tree() -> void:
 		_btn.mouse_exited.connect(queue_redraw)
 		_btn.button_down.connect(queue_redraw)
 		_btn.button_up.connect(queue_redraw)
-		_btn.draw.connect(queue_redraw) # the button redraws when `disabled` / the picked tab changes → the frame follows (sample s339r A1)
+		_btn.draw.connect(queue_redraw) # s339r A1 (owner yes): the button redraws when `disabled` changes → the frame follows (off look ×0.62)
 
 func _exit_tree() -> void:
 	_unhook()
@@ -149,9 +153,9 @@ func _paint(r: Rect2, mod: Color) -> void:
 		Mode.THREE:
 			paint_three(self, texture, r, end_frac, mod)
 		_:
-			paint_nine(self, texture, r, margin_px, corner_scale, mod)
+			paint_nine(self, texture, r, margin_px, corner_scale, mod, not open_seams)
 
-static func paint_nine(ci: CanvasItem, t: Texture2D, r: Rect2, m: float, sc: float, mod: Color) -> void:
+static func paint_nine(ci: CanvasItem, t: Texture2D, r: Rect2, m: float, sc: float, mod: Color, clip := true) -> void:
 	var tw := float(t.get_width())
 	var th := float(t.get_height())
 	var d := minf(m * sc, minf(r.size.x, r.size.y) * 0.5)
@@ -162,7 +166,7 @@ static func paint_nine(ci: CanvasItem, t: Texture2D, r: Rect2, m: float, sc: flo
 	for i in 3:
 		for j in 3:
 			ci.draw_texture_rect_region(t, Rect2(dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]),
-				Rect2(sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j]), mod)
+				Rect2(sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j]), mod, false, clip)
 
 static func paint_three(ci: CanvasItem, t: Texture2D, r: Rect2, f: float, mod: Color) -> void:
 	var tw := float(t.get_width())

@@ -13,7 +13,7 @@ uniform float blur_px = 0.0;  // hub cast blur in texture px
 uniform vec2 tex_px = vec2(64.0);
 uniform vec3 tint = vec3(0.05, 0.07, 0.13);  // A5: shadows lean blue
 void vertex() {
-	vec3 side = normalize(vec3(dir.z, 0.0, -dir.x));   // v45: sprite right stays on screen right (was mirrored)
+	vec3 side = vec3(1.0, 0.0, 0.0);   // set 393: world x like the hub shadow tab (set 240 port note; was across the cast direction)
 	float u = VERTEX.x;            // -0.5..0.5 across the sprite
 	float v = VERTEX.y + 0.5;      // 0 = feet, 1 = head
 	float uf = mix(u + 0.5 - feet_u, u + 0.5 - (1.0 - feet_u), flip);   // feet x at the origin
