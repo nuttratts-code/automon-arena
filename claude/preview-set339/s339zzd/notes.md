@@ -30,8 +30,11 @@ Undo = *.bak-s339zzd.
 ## Port note (bench 6 in the real code = one gated set)
 src/core/rules.js:88 bench + :196 lock text "หน้าจอจัดไว้ 5 ช่อง" · src/lab/balance/js/40-sim-skill.js BENCH_N 5 · src/tests/ui_smoke.py:54 + :134 (5 cells, "%d/5"; web page = frozen v132, but the gate builds it) · godot/tests/test_shop.gd:84 (bench i 5.0 is in the list of bad refs, it becomes a good one) · exportdata + golden rebuild (port-parity) · then drop "(ค่าเสนอ)" in shop-merge-rules row "ม้านั่ง" and build-plan.
 
-## Verdict: COMPLETE WITH NOTES — waits for the owner's look
-Open question to the owner: 6 cards cover each other by 16 px (price digit hidden) → keep, or cards about 9 % smaller so 6 fit side by side.
+## Verdict: COMPLETE WITH NOTES
+Owner (23 Dec, after the picture): **H1 "คงไว้แบบซ้อน"** = 6 cards keep covering each other by 16 px, no smaller cards. Do not propose shrinking them again.
+Claude's own calls: none the player sees (script default 6, "hash" + editor placeholder left alone).
+check.sh / run.sh give the test its own APPDATA folder, because the owner was playing on the same user:// folder at the time; the path in them is that chat's scratchpad → put the new chat's own there.
 
 ## Next (339zze)
-Owner's look + the answer above. Windows page stays parked until the owner brings it up.
+The owner names the next work. Windows page stays parked until the owner brings it up. The port waits for the owner's order.
+Skill idea to ask (close-out step 0; chat was over 200k, so not asked): the sample-game round done in 339zz, zza, zzc, zzd (test copy → apply.py test, see it fail → fix → tests → shots → same files to s342h/g → notes) is in no skill → add it to `ui-preview`?
