@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 403 · backup of samples s342h/g + s339zzf/g on branch claude/sample-339zz + read-only bug review of that copy · files/areas: D:/GitHub/automon-scratch/sample339zz (new), claude/review-2026-12-23-sample-code.md; only READS s339zzf/g, after 339zzl is done
 - 🔒 set 339zzl · drag of cards: empty place while held, slide / fly back, merge order (sample only) · files/areas: D:/GitHub/automon-scratch/s339zzf/g, claude/preview-set339/s339zzl
 - **Set 402 (22 Dec, PC · COMPLETE WITH NOTES · docs on main only · no gate/values/publish):** TFT techniques, claude/research-set402-tft.md section L. Picked: spots 1, 3, 4, 5 = A1 · spot 2 keep. Notes: claude/preview-set402/{s402d-1,s402e-3,s402e-2,s402f-4,s402g-5}. **Ported in 339zo (WIP branch, not on main).**
 - **Set 401 (22 Dec, PC · COMPLETE WITH NOTES · main 04d76d51 · GATE: PASS · CI ✓ green · values same · no publish):** 7 CLI tools (cfgdiff, cfgcode, apply-stage, golden-save check, measure, formula, bossref) did nothing or crashed on Windows, now run; bossref not run live (25–30 min). Full line + set 398b port notes: archive (bottom).
