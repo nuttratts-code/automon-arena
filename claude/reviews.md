@@ -6,6 +6,7 @@ Exception (set 318 G4-09): a decided review that code or a rule doc still links 
 
 | File | Topic | Status |
 | --- | --- | --- |
+| review-2026-12-23-sample-code.md | Set 403 code review of the 339zz sample (branch claude/sample-339zz): 27 bugs, test keys, dead code; nothing fixed yet | open (owner picks) |
 | archive/reviews/review-2026-12-21-weekly.md | Weekly review 10–21 Dec (set 397): A1 hub starts with Windows (experiment) · B1 home folder ff with changed files · C3 no freeze date · D2 Opus for everything · E1 transcripts in the review · F1 hub warnings queued · G1 20 worktrees removed | decided |
 | review-2026-12-16-ccgs.md | Set 368 CCGS workflow vs ours: docs picks (368b) + hooks (368c) applied; 2d vertical slice parked | decided (2d parked) |
 | review-2026-12-16-hallmark.md | Set 369 hallmark design skill vs ui-patterns: picks applied (V2.11–V2.12, ui.md); hub + Balance Room audit fixes queued in the pending bundle | decided (kept: linked) |
