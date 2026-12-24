@@ -1,7 +1,6 @@
-# set 407f (round 7): symbol wholly outside the box, ALL digits inside; the rest = round 6 (K1 one line on the flame's edge, M2 foes mirrored). Pictures only.
+# set 407f (rounds 7 + 8): symbol wholly outside the box, ALL digits inside; the rest = round 6 (K1 one line on the flame's edge, M2 foes mirrored). Pictures only.
 # usage: python -I mock407f.py <folder of shot407e.gd> <out folder>      (reads the drawing half of mock407e.py next to it)
 import os, sys
-from PIL import ImageFilter
 SRC = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock407e.py'), encoding='utf-8').read()
 exec(compile(SRC[:SRC.index("print('UP', UP")], 'mock407e.py', 'exec'))   # everything above its first output line = functions + data
 
@@ -58,9 +57,25 @@ for u in U:   # each number alone: where its coloured digits start / end against
         gap = [k for k in range(len(c) - 1) if c[k + 1] - c[k] > 3]; s = c[:gap[0] + 1] if u['side'] == 0 else c[gap[-1] + 1:]; g = c[gap[0] + 1:] if u['side'] == 0 else c[:gap[-1] + 1]
         print(u['id'], 'foe' if u['side'] else 'own', q[0], q[1], 'edge', e, 'symbol', s[0], s[-1], 'digits', g[0], g[-1], 'OK' if (s[-1] < e <= g[0] if u['side'] == 0 else g[-1] < e <= s[0]) else 'CROSSES')
 
-# the lion's 36 meets the shield number of the cannon in front of it: how far down does its block have to go to be 2 px clear of it
-lion = [u for u in U if u['id'] == 'PL-1'][0]; hit = ImageChops.multiply(LAY[lion['uid'], 'mark'], T); print('lion on the shield number', hit.getbbox(), area(hit), 'px')
-near = T.filter(ImageFilter.MaxFilter(5)); drop = next(k for k in range(40) if not area(ImageChops.multiply(ImageChops.offset(LAY[lion['uid'], 'mark'], 0, k), near))); print('drop', drop)
+
+# round 8: the front row (lower on the screen) starts its marks at the middle line between the two rows, the back row stays as round 7
+def low(u): return u['foot'][1] > 780   # front row = the lower foot line
+def span(u): bx, by, bw, bh = [round(v) for v in u['bar']]; q = bw_bars.crop((bx - 20, by - 45, bx + bw + 60, by + 60)).getbbox(); return by - 45 + q[1] - UP, by - 45 + q[3] - UP
+bw_bars = bw(BARS); LINE = round((max(span(u)[1] for u in U if not low(u)) + min(span(u)[0] for u in U if low(u))) / 2)   # middle of the free gap: back row's bars end .. front row's tags start
+print('gap', max(span(u)[1] for u in U if not low(u)), min(span(u)[0] for u in U if low(u)), 'LINE', LINE)
 _top = top
-def top(u, per): return _top(u, per) + (drop if u is lion else 0)
-R7B = draw(NEW); sheet('s407f-2-lion.jpg', (('ตอนนี้', 'เลข 36 แตะเลขโล่ 1.2K ของตัวหน้า', R7), ('ถ้าหลบ', 'เลื่อนชุดของสิงโตลง %d พิกเซล' % drop, R7B)), ((1500, 640, 1700, 750),), 4)
+def top(u, per): return LINE if low(u) else _top(u, per)
+R8 = draw(NEW); G8 = R8.copy(); d = ImageDraw.Draw(G8)
+for x in range(200, 1760, 14): d.line([(x, LINE), (x + 6, LINE)], fill=(255, 255, 255, 255), width=1)
+R8.convert('RGB').save(OUT + 's407f-3-full.jpg', quality=93)
+sheet('s407f-3-zoom.jpg', (('ฝั่งเรา', 'แถวล่างเริ่มจากเส้นกลาง', R8),), (own,), 2)
+sheet('s407f-3-zoom-foe.jpg', (('ฝั่งศัตรู', 'แถวล่างเริ่มจากเส้นกลาง', R8),), (foe,), 2)
+sheet('s407f-3-compare.jpg', (('รอบก่อน', 'แถวล่างเริ่มจากหัวของตัวเอง', R7), ('รอบนี้', 'แถวล่างเริ่มจากเส้นกลางระหว่างสองแถว (เส้นประ ไม่โชว์ในเกม)', G8)), (own, foe), 1.4)
+LAY = {(u['uid'], k): m for u in U for k, m in parts(u).items()}
+for u in U:
+    if not low(u): continue
+    for k in ('symbol', 'digits', 'chip'):
+        m = LAY[u['uid'], k]
+        if not area(m): continue
+        q = lambda o: round(100 * area(ImageChops.multiply(m, o)) / area(m)); b = m.getbbox()
+        print(u['id'], 'foe' if u['side'] else 'own', k, 'x', b[0] + AREA[0], b[2] + AREA[0], 'y', b[1] + AREA[1], b[3] + AREA[1], 'body', q(SOL[u['uid']]), 'other', max(q(v) for i, v in SOL.items() if i != u['uid']), 'tags', q(T), 'marks', max(q(l) for (i, kk), l in LAY.items() if i != u['uid'] and kk in ('mark', 'chip')))

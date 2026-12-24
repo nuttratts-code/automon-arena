@@ -143,6 +143,12 @@ Pictures: s407f-0-compare.jpg (round 6 / round 7 + dashed box edge) · s407f-1-f
 Checked on the pixels: 13 of 13 numbers stand wholly inside the box edge, 13 of 13 symbols wholly outside (only the dark outline sits on the edge) · on other creatures / other marks = 0 %.
 On the own body now, digits / chips (round 6 in brackets): WN-8 39 / 52 % (14 / 38) · foe cannon PL-5 43 / 74 % (16 / 61) · PL-4 37 / 46 % (0 / 19) · HL-1 0 / 35 % (0 / 23) · own cannon PL-5 30 / 2 % (5 / 0) · PL-7 14 / 0 % · SF-3 1 / 3 % · HL-8, PL-1 0 / 0 %.
 New clash: foe PL-1's "36" touches the "K" of the "1.2K" shield number of PL-5 in front of it (12 px, 3 % of the digits). 8 px lower for that block clears it by 2 px (drawn, asked, not decided).
+**Owner:** back row = OK as drawn. Front row: "ตีเส้นแบ่ง ตรงกลางระหว่างบนล่าง และให้ไฟแถวล่างเริ่มจากเส้นนั้นแทน จะได้ไม่ไปกินแถวบน" → round 8.
+
+## Round 8 done (407f, 24 Dec): front row starts at the middle line · pictures only · waits for the owner's OK
+Rule: back row (upper on the screen) = round 7, starts at the box's top edge (+ the raise for short bodies). Front row = first line starts at LINE = middle of the free gap between the back row's bars / shield numbers (end y 685) and the front row's tags (start y 838) = 762 at 1920x1061. The same line for every front-row unit, own and foe. The line itself is a guide, not drawn in the game (Claude's reading, told). Middle of the two foot lines would be 771: then flame + bolt + chips run 2 px into the own tags; at 762 they end at 831.
+Pictures: s407f-3-compare.jpg (dashed line) · s407f-3-full.jpg · s407f-3-zoom.jpg · s407f-3-zoom-foe.jpg. Same script.
+Checked: front row marks + chips on tags / other creatures / other marks = 0 % → the "36" on "1.2K" clash is gone (s407f-2-lion.jpg = old). On the own body now, digits / chips: HL-8 52 / 40 % (0 / 0 in round 7) · own cannon PL-5 73 / 5 % · PL-1 92 / 0 % (on its tail).
 Next: the owner's OK → the panel G1 / G2 (below).
 
 ## Round 7 order (owner after round 6)
