@@ -67,3 +67,19 @@ References: Triangle Strategy turn row (layout) + TFT fight (feel). Not default:
 - Already in the game now: armour of 1000+ ("1.2K") is printed over the end of the HP bar.
 - Heads need a face spot per picture (48 × 2 forms), as in round 1.
 Rebuild: shot407b.gd (godot-run.sh, --resolution 1920x1061, args: out folder) + in0_pick.png of shot407.gd → `python -I mock407b.py <that folder> <out>`.
+
+## Round 3 (407c, 24 Dec): idea 3 wide + live info in the shop panel · pictures only
+Owner on round 2: "ลองแบบ 3 ตรงกลางเราไม่มีแล้ว ใช่มั้ย ลองขายไป แต่อย่าลืมสิ่งที่ตรงกลางทำได้แต่ในดีเทลยังไม่มีด้วย" (Claude reads "ขาย" as "ขยาย" = make it wider) + **E1** the shop's own panel on the opposite side, although it covers most of that team.
+The old middle panel could do, the shop panel cannot yet: HP now / max with bar (orange under 30 %) · armour (white part of the bar + number) · cooldown now, with buffs, + running bar · burn on the unit per second · shock on the unit · every buff / debuff in words with % and time left · "ล้มแล้ว" for a fallen unit · the six values as they are NOW (the shop shows start values + added).
+
+| Picture | What |
+|---|---|
+| s407c-0-bands.jpg | now / 3ก low band 66 / 3ข tall band 92 |
+| s407c-1-band-low.jpg · s407c-2-band-tall.jpg | whole screen, nothing picked |
+| s407c-0-panel.jpg | A ★ tabs kept (HP row runs into a three-line skill) · B HP + cooldown in the place of the ★ tabs (**Claude's advice**) |
+| s407c-3-panel-own.jpg · s407c-4-panel-foe.jpg | whole screen with 3ข + B, own / foe unit picked |
+
+Placement at 1920: two bands 908 wide, 28 apart in the middle, 38 from the edges, bottom y 1043 · 6 cells of 149, left to right as the units stand · 3ข: face ×3 64x78, lines (burn, shock, chips) 25 apart, centred on the band · 3ก: face ×2 46x52, chips right behind their own numbers · picked = light cell with a white cut-corner line · fallen = grey face in its place.
+Panel B: HP | cooldown side by side in the old tab row, states at the bottom of the skill box in rows of two, 26 apart, thin line above. Price off. Room checked with the second longest skill (120 letters; longest = 132, PT-7).
+Open for the build: 5+ effects ("+N" on the band, rows of two in the panel) · worn-food box of own units needs the same place · four-digit burn / shock on the band · armour far above HP squeezes the green part to a sliver (same rule as the old panel) · phone, English, live stat values, fallen unit's panel = ไม่ได้ตรวจ.
+Rebuild: shot407c.gd → `python -I mock407c.py <folder> <out>` (uses the first part of mock407b.py).
