@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 407 (407j) · fight + shop panel, upper part 18 px up, pictures only · files/areas: claude/preview-set339/s407, handoff.md
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla as a 3D test. 408b: agy + Nano Banana 3 makes 4-angle pictures. 408c: owner picked V, built from cubes in Blender, shown. **Next:** owner says OK / what to fix → claude/preview-set408/notes.md. Files: automon-scratch/hl6-3d (keep).
 - **Set 406 (24 Dec, PC · COMPLETE WITH NOTES · sample only):** creature shadows never on a creature, start at the feet, follow attack step / idle / summon; HL-1 HP bar back under it → **claude/preview-set339/s406/notes.md** (p18.py after p17; port = 5 files). Values, hub same. **Owner todo:** play it. ไม่ได้ตรวจ: web export (stencil), phone, frame cost.
 - **Set 403b left (full line: archive, bottom):** B2 B8 before any export · B10 B11 B13–B27 → claude/review-2026-12-23-sample-code.md. Its dead-code list names `_sym299` / `_area299` = the owner's picked look, do NOT delete (s407 notes).
