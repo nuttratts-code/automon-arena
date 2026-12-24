@@ -129,3 +129,11 @@ Seen: the rhino's marks stand 5 px behind the bull's face (box to box), the rhin
 Not checked (ไม่ได้ตรวจ): box as union over the idle frames · 4-digit burn, 5+ chips · unit with chips but no burn / shock (rule meant: chips move up to the first line) · foes / own at other forms and in attack step · phone · English · design-critique (skill not in this chat). Tells ✓ 0 new (positions only).
 Build: `_bar_rect` + `_feet_bars` `low.y + 4.0` → `low.y - HP_H` (also battle_view.gd R8J_BAR) · tags hang on the bar.
 Rebuild: shot407e.gd (godot-run.sh, --resolution 1920x1061, args: out folder, ~10 s; bars + tags come as their own layer tm_k / tm_w) → `python -I mock407e.py <that folder> <out>`.
+
+## Round 6 done (407e, 24 Dec): the owner's picks in one picture · pictures only
+Picks: **K1** "เอาบรรทัดเดียว และให้ขอบซ้ายของบัฟ เท่ากับขอบไฟ" · **M2** foes fully mirrored (number first, symbol at the outer end, chips from the outer end inwards).
+Rule: chips' outer edge = the flame's own edge (the flame fills 4..16 of its 20 px cell → chips 4 px in from the cell; same line also when only a bolt is there; the bolt keeps its place under the flame's middle) · one line, pitch 21 · the rest = round 5.
+Pictures: s407e-4-full.jpg (screen) · s407e-4-zoom.jpg (own) · s407e-4-zoom-foe.jpg (foe). Checked on the pixels: own chip left = flame left, foe chip right = flame right, every unit; marks + chips on tags / other creatures / other marks = 0 %.
+Seen: 4 chips in one line lie on the own body: WN-8 38 %, HL-1 23 %, foe cannon 61 % (its block is raised 12 px, short body). Not checked: the same list as round 5.
+**Waiting for the owner:** is this part OK → then the panel: draw G1 and G2 as pictures on this screen (only the list of missing things exists so far).
+Rebuild: as round 5 (mock407e.py writes both rounds).

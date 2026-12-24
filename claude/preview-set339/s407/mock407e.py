@@ -82,11 +82,14 @@ def marks(im, u, how, foe='read', per=2):   # how: in / out / half · foe side: 
             im.alpha_composite(icon(q[0], IC, HUE[q[0]]), (bx - 2, cy - 12)); d.text((bx + IC + 2, cy), q[1], font=MONO, fill=HUE[q[0]], anchor='lm', stroke_width=3, stroke_fill=DARK)
 
 
-def chips(im, u, per, foe='read'):   # next line under burn / shock, first chip right under the symbols · per = chips in one line
+FLAME = 4   # empty edge of the flame inside its 20 px cell, both sides (picture 4..16)
+
+
+def chips(im, u, per, foe='read', edge=0):   # next line under burn / shock, first chip right under the symbols · per = chips in one line · edge = moved in so the chip's outer edge = the flame's own edge
     if not u['eff']: return
     y0 = top(u, per) + 1 + len(u['nums']) * PITCH; back = u['side'] == 1 and foe == 'flip'
     for k, e in enumerate(u['eff']):
-        c, r = k % per, k // per; px = left(u, foe) + (-CH - c * (CH + 1) if back else c * (CH + 1)); im.alpha_composite(chip(e), (px, y0 + r * (CH + 1)))
+        c, r = k % per, k // per; px = left(u, foe) + (-edge - CH - c * (CH + 1) if back else edge + c * (CH + 1)); im.alpha_composite(chip(e), (px, y0 + r * (CH + 1)))
 
 
 def old_chips(im, u):   # round 4: touching the cooldown bar
@@ -154,3 +157,20 @@ for z in Z:   # foot line check: the row's foot line drawn between the units onl
         for x in range(r[0], r[1], 12): d.line([(x, y), (x + 5, y)], fill=(255, 255, 255, 255), width=1)
 sheet('s407e-0-foot.jpg', (('เดิม', 'หลอดอยู่ใต้เส้นเท้า', Z[0]), ('ใหม่', 'ขอบล่างหลอดเลือด = เส้นเท้า (เส้นประ)', Z[1])), ((270, 630, 900, 895),), 2)
 print('raised', {k: [(u['id'], u['side'], round(u['box'][1]) - top(u, n)) for u in U if round(u['box'][1]) != top(u, n)] for k, n in (('K1', 9), ('K2', 2))})
+
+
+# round 6 = the owner's picks: K1 one line, chips' outer edge = the flame's own edge · M2 foes fully mirrored
+R6 = scene()
+for u in U: chips(R6, u, 9, 'flip', FLAME); marks(R6, u, 'half', 'flip', 9)
+R6.convert('RGB').save(OUT + 's407e-4-full.jpg', quality=93)
+sheet('s407e-4-zoom.jpg', (('ฝั่งเรา', 'ชิปบรรทัดเดียว ขอบซ้าย = ขอบไฟ', R6),), ((240, 505, 890, 900),), 2)
+sheet('s407e-4-zoom-foe.jpg', (('ฝั่งศัตรู', 'กลับด้าน ขอบขวาของชิป = ขอบขวาของไฟ', R6),), ((1060, 505, 1710, 900),), 2)
+SOL = {u['uid']: solid(u) for u in U}; T = Image.new('L', (W, H)); T.paste(BARS.getchannel('A').crop((0, UP, W, H)).point(lambda v: 255 if v > 100 else 0), (0, 0)); LAY = {}
+for u in U:
+    for k, fn in (('mark', lambda i: marks(i, u, 'half', 'flip', 9)), ('chip', lambda i: chips(i, u, 9, 'flip', FLAME))):
+        i = Image.new('RGBA', (W, H)); fn(i); LAY[u['uid'], k] = i.getchannel('A').point(lambda v: 255 if v > 100 else 0)
+for (n, k), m in LAY.items():
+    if not area(m): continue
+    q = lambda o: round(100 * area(ImageChops.multiply(m, o)) / area(m)); un = [u for u in U if u['uid'] == n][0]
+    oth = max([(q(s), i) for i, s in SOL.items() if i != n]); lay = max([(q(l), i) for i, l in LAY.items() if i[0] != n and area(l)])
+    print(un['id'], 'foe' if un['side'] else 'own', k, 'box', m.getbbox(), 'own body', q(SOL[n]), 'other body', oth, 'tags', q(T), 'other marks', lay)
