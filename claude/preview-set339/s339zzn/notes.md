@@ -33,3 +33,15 @@ Carry the 4 files. No rule, value or text changed.
 
 ## Run it again
 `bash D:/GitHub/automon-scratch/s339zzf/zzn/shot.sh g <th|en> <out name> <fizz|wide>` (copies here: shot.sh, shot339zzn.gd).
+
+## Next round = 339zzn-2 (owner, 24 Dec, after seeing the pictures): "เปลียนฟองให้เป็นเม็ดเพคเวล" = the bubbles become pixel grains · NOT STARTED
+The chat was over 200k tokens, so nothing was asked and nothing was changed. Nothing else of 339zzn was commented on (shadow, numbers, hover light: no verdict yet).
+### Ask first (list sheet with real-size copies, ui-preview 3b)
+- Grain look: one plain square · a small pixel bubble (ring of pixels + 1 light pixel) · a mix of both sizes.
+- Grain size: the creature sprites' pixel size on a bench card, or finer (the icon is only 82x70 px at 1920).
+- Movement: steps from pixel to pixel, or smooth.
+- The hover light (two flat bands) and the water line: pixel steps too, or as now. The order names the bubbles only.
+### Where
+data/ui_shop/s339p/liquid_fill.gdshader, the `for (int i = 0; i < BUBBLES; i++)` loop: place (x, y), radius r .030-.066 icon heights = 2-4.6 px at 1920, then disc / rim / glint. Pixel version = snap q and c0 to one grid (cells in SCREEN px, whole numbers, else grains differ in size at 1600 / 1366) and draw cells in place of circles. round_box.gd (clock, share alive, hover) can stay.
+Base = the sample as it is now (p15.py applied); write p16.py from new *.bak-s339zzn2 copies.
+Shots: `zzn/shot.sh g <th|en> <out> fizz` (rest + hover, ~45 s).
