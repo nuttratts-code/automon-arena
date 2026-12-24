@@ -17,7 +17,7 @@ Owner: let `agy` use "Nano Banana 3" to turn the pixel picture into a 3D look fr
 - Gate: show the owner the sheet and get an OK before sculpting. Record tool, prompt and date in art/PROVENANCE.csv if a picture is kept.
 
 ## Round 2 pictures (408b, 24 Dec) — shown, waits for the owner's pick
-- Checked: agy 1.6.4 CAN see a picture (`@creature.png` in the prompt, file in the start folder) and CAN make one (built-in `image-generator` subagent; a 503 error named the model `gemini-nano-banana-3`). Both work with `--mode plan --sandbox`. claude/workflow/gemini.md still says pictures cannot be sent (set 293) = out of date, fix on the owner's OK.
+- Checked: agy 1.6.4 CAN see a picture (`@creature.png` in the prompt, file in the start folder) and CAN make one (built-in `image-generator` subagent; a 503 error named the model `gemini-nano-banana-3`). Both work with `--mode plan --sandbox`. claude/workflow/gemini.md corrected (owner A2).
 - Recipe: say "Do NOT run any shell command, do NOT inspect the workspace, do NOT write a plan: the picture is already attached. Call invoke_subagent with image-generator now" - without it agy tries a shell command, is denied and stops. 503 = server full, run again. ~45-60 s and ~23k Gemini tokens per picture. Result lands in `~/.gemini/antigravity-cli/brain/<conversation>/`, copy it out.
 - Owner's answer to the style question: "pixel as before, but 3D - possible?" (not smooth 3D). Questions on the arm armour (same on both arms or not) and on the number of pictures were skipped = still open.
 - Files in `D:/GitHub/automon-scratch/hl6-3d/agy/`: `408b-V-voxel.jpg` (cubes; armour on one arm, straps on the other) · `408b-P-pixel.jpg` (3D that reads as pixel art, black outline; armour on both arms) · `input-creature.png` (hub still x16 on grey).
@@ -31,3 +31,9 @@ Owner: let `agy` use "Nano Banana 3" to turn the pixel picture into a 3D look fr
 - Colour trap: view transform `Khronos PBR Neutral` turned the dark fur navy and the straps orange; `Standard` matches the picture.
 - Differs from V: fur and steel a little lighter, back smoother (no muscle grooves), V's broken hand holes left out. No rig, not in Godot.
 - PROVENANCE.csv line only if the picture or model is kept for use.
+
+## Round 4 (NEXT = 408d, not started) — owner, 24 Dec: "what would P look like? can it be 2D instead?"
+- Answered: yes. Picture P (`agy/408b-P-pixel.jpg`) is already 2D pixel art, plate on both forearms with the straps on the inner side, black outline = what the owner described for the arms. Its pixels are not on a true grid, so it needs a clean-up to be a real sprite.
+- The owner has not said OK or not OK to the cubes (V) yet.
+- Ask first: way A1 = clean P into real sprites on the hub still's 48 px grid and palette (front, 3/4, back; side = the hub still, untouched) · A2 = render the cube model small with a black outline (any angle, later also movement, but further from the hub still) · and what for: a look only, or for the game (today one picture per form, mirrored).
+- Still a sample: hub, godot/ and the owner's ★ still are not touched.
