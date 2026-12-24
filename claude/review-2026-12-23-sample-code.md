@@ -3,6 +3,8 @@
 Compared with the shipped version 72797b07. CONFIRMED = traced through the code, not seen on screen. PLAUSIBLE = the missing proof is named.
 Paths are relative to `godot/scripts/`. "P2" after the ID = new or changed in pass 2.
 
+**Fixed in the sample (set 403b, 24 Dec):** B1 B3 B4 B5 B6 B7 B9 B12, each symptom seen in a run first → claude/preview-set339/s403b/notes.md. The rest is open.
+
 ## Bugs, most severe first
 
 | ID | File:line | Defect | Trigger → effect | Evidence | Status | Smallest fix |
