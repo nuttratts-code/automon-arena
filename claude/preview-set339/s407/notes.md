@@ -83,3 +83,15 @@ Placement at 1920: two bands 908 wide, 28 apart in the middle, 38 from the edges
 Panel B: HP | cooldown side by side in the old tab row, states at the bottom of the skill box in rows of two, 26 apart, thin line above. Price off. Room checked with the second longest skill (120 letters; longest = 132, PT-7).
 Open for the build: 5+ effects ("+N" on the band, rows of two in the panel) · worn-food box of own units needs the same place · four-digit burn / shock on the band · armour far above HP squeezes the green part to a sliver (same rule as the old panel) · phone, English, live stat values, fallen unit's panel = ไม่ได้ตรวจ.
 Rebuild: shot407c.gd → `python -I mock407c.py <folder> <out>` (uses the first part of mock407b.py).
+
+## Round 4 = the next chat (407d): owner's order after round 3, NOT started (chat at 306k tokens)
+Owner, word for word: "แถบทีมไม่เอาละ ย้ายไปไว้บนตัวละครให้หมด ถ้าเป็นพวกบัฟดีบัฟ เอาไว้ติดด้านล่างของหลอดคูลดาว ส่วนไฟ ใช้เป็นคำว่า เผา / ช็อต ด้านมุมขวา คนละบรรทัดกัน"
+Claude reads it as: no team band at all (ideas 2 and 3 are out, back to idea 1) · buff / debuff chips touch the underside of the cooldown bar · burn and shock = the WORDS เผา / ช็อต, one line each, at the right corner · nothing at the bottom of the screen. Still standing: burn, shock and buffs of every unit readable without a tap (B2) · shop panel on the opposite side with the live info of the old middle panel (E1).
+Ask first (chat rule set 299), then pictures, then the owner says when it goes into the sample:
+1. "มุมขวา" = right of the HP + cooldown bars (Claude's guess: two lines beside the two bars) or the creature's upper right corner?
+2. The number behind the word ("เผา 120" / "ช็อต 48")? Claude's guess: yes, both number and colour (red-orange / yellow).
+3. The armour shield + number sits at the right end of the HP bar today = the same spot → where does it go (left end of the bar as in Slay the Spire = Claude's advice)?
+4. ★ tabs of the panel in a fight: owner did not answer; Claude's advice = B, HP + cooldown in their place (s407c-0-panel.jpg).
+Measured at 1920: bars 102 wide; back row bars start 190 apart at the closest (341 / 531 / 721; foes 1097 / 1287 / 1478) = 88 px free on the right of a bar, "เผา 120" at 18 px is about 62 · chips 20 px in a row of 4 = 86 wide, fits under the bar · the back row's bars end at y 696, the front unit's head starts at about 690 when it stands in the same column (knight, lion) → a chip row there covers the top 20 px of that head: show it, smaller chips (16) or drawn behind the front unit are the two ways out · a stat tag row of 4 is 163 wide.
+English words: Burn / Shock (texts go to ui_th / ui_en). Units at the screen's edge: check the right side.
+Start: mock407b.py `idea1()` + `panel()` of mock407c.py on the shots of shot407c.gd (run it again, ~15 s).
