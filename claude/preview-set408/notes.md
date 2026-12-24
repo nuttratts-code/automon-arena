@@ -32,8 +32,15 @@ Owner: let `agy` use "Nano Banana 3" to turn the pixel picture into a 3D look fr
 - Differs from V: fur and steel a little lighter, back smoother (no muscle grooves), V's broken hand holes left out. No rig, not in Godot.
 - PROVENANCE.csv line only if the picture or model is kept for use.
 
-## Round 4 (NEXT = 408d, not started) — owner, 24 Dec: "what would P look like? can it be 2D instead?"
+## Round 4 (408d, 24 Dec: done, see "Round 4 result") — owner, 24 Dec: "what would P look like? can it be 2D instead?"
 - Answered: yes. Picture P (`agy/408b-P-pixel.jpg`) is already 2D pixel art, plate on both forearms with the straps on the inner side, black outline = what the owner described for the arms. Its pixels are not on a true grid, so it needs a clean-up to be a real sprite.
-- The owner has not said OK or not OK to the cubes (V) yet.
+- Cubes (V): owner OK, keep the files (408d).
 - Ask first: way A1 = clean P into real sprites on the hub still's 48 px grid and palette (front, 3/4, back; side = the hub still, untouched) · A2 = render the cube model small with a black outline (any angle, later also movement, but further from the hub still) · and what for: a look only, or for the game (today one picture per form, mirrored).
 - Still a sample: hub, godot/ and the owner's ★ still are not touched.
+
+## Round 4 result (408d, 24 Dec) — 2D pixels in 3 new views, shown, waits for the owner
+- Owner picks: A1 (clean picture P) · B1 (front, side, back new; the hub still is the 3/4 view, untouched) · cubes V OK, kept. A look only: hub, godot/ and the star still not touched.
+- Found: the hub still is NOT a side view. It is P's 3/4 view almost pixel for pixel (both 33 x 30), so P's third view is the real side.
+- Files in `D:/GitHub/automon-scratch/hl6-3d/px2d/` (keep): `HL-6_px_front.png`, `_side.png`, `_back.png` (48x48, transparent, 30 px high, feet on the still's ground line, only the still's 9 colours), `HL-6_px_sheet.png` (all four views), `HL-6_px_vs_P.png` (check), `snap.py` (P to raw rows; P's pixel = ~9.5 px, the grid lines are found per row and column because P is uneven), `sprites.py` (the final rows as text, one letter per colour, with an outline and colour check; edit a row, run, done).
+- Cleaned by hand against P: the gap in the outline behind the head (side), P's ring-shaped hands (back), two straps across the back of each forearm (back, P had none), the far forearm's front edge in steel (side), the shoulder shine as in the hub still (side). Front and back are mirrored left to right, as in P.
+- If a picture is ever kept for use: hub round + PROVENANCE.csv line (Nano Banana 3 picture, cleaned by hand).
