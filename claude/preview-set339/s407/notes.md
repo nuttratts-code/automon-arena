@@ -287,6 +287,21 @@ Patch = `p19/p19c.py` + `p19/tribe_col.gd`, after p19b (own backups `*.bak-s407m
 **Older, found now, NOT changed (report):** the SHOP's column does not count such a food (`prep.gd` count_tribes without `tribeExtra`), so shop 5 (step 4) and fight 6 (step 6) can differ for the same team.
 Pictures: s407n-1-full.jpg · s407n-2-before-after.jpg · s407n-3-tribes.jpg.
 
+## Round 18 result (407n, 24 Dec): second play-test fixes, BUILT in the sample, waits for the owner's play test
+Owner's picks (after trial pictures of 10 / 16 / 22 px): upper row **A3 = 16 px down** · shield **S1** = under the stat tags · shock before burn **B1** = field + the fight's panel, NOT the stat tags · shop column **A1** = counts like the fight.
+Patch = `p19/p19d.py`, after p19c (own backups `*.bak-s407n`; `patch.sh [root]` runs all four again, checked on a copy = the same files). Files: battle_team.gd · detail_panel.gd · app.gd · battle.gd · tribe_col.gd · prep.gd (NEW in the port list) · popups.gd.
+| Owner's point | Cause (proved) | Fix |
+|---|---|---|
+| tags of the upper row cover the faces | tags stand on the feet (HL-1: body ends y 672, tags start 646 at 1920x1061); the shop has them under the feet | `BACK_DN` 16: tags + HP + cooldown bar of the upper row lower, both sides; the owner's red line (round 9) goes down the same 16 px · a boss on several cells does not move |
+| shield covers the last stat tag | it was centred on the HP bar, its top reached over the tag | starts at the HP bar's top edge (~4 px lower) |
+| burn above shock | order of `_row1` (round 5) | shock first: field, page 2, page button |
+| shop column lower than the fight | shop counted creatures only | one count for all: `app.tribe_counts` / `board_tribes` (built team + foods) → shop column, tribe table, both fight columns |
+**Found while fixing:** 407m's FIGHT column missed the "blood" foods (D1-D6, a creature gets one more tribe): only the tribe flag (T8) was added. Fixed by the same count. The bonus itself was always right.
+**Test:** n407t.gd: tribes, 8 teams (flag, blood, both, two flags, flag of a tribe not there, same creature twice, empty): shop = table = fight = step of the real fight, 0 wrong · all 48 characters in all places (95 units), shield numbers 7 to 999K: 0 shields on a tag, TH 1920x1061 + EN 1366x768 · bosses 5 / 10 / 15 / 20 seen · l407.gd taps / loop / boss / summon = 0 broken checks · m407.gd EN = all ok · 0 script errors. The count takes ~1 ms per shop redraw.
+**ไม่ได้ตรวจ:** frame cost · `click.sh` (once before the port) · unit tests · phone · web export.
+**Seen, not changed (`ask`):** a tall creature in the front row (big lion, foe side) is touched on its head by the upper row's HP bar, more than before (s407o-3-tall.jpg) · A3 leaves the toes of the lowest creatures under the tags (up to 14 px) · ui_en.json has no `no_skill` → the panel shows "ไม่มีสกิล" in English (→ 339zzo) · the flag picker still says how many stand "on the board" (creatures only, true as worded).
+Pictures: s407o-1-before-after.jpg · s407o-1-row.jpg (10 / 16 / 22 px) · s407o-2-shield.jpg (S1 / S2) · s407o-2-tribe.jpg · s407o-3-tall.jpg. Trial shots: o407n.gd (the owner's own team).
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
