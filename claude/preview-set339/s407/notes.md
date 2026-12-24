@@ -138,7 +138,14 @@ Seen: 4 chips in one line lie on the own body: WN-8 38 %, HL-1 23 %, foe cannon 
 **Owner after this round:** one more move, see "Round 7" (the panel waits until this part is OK). Was: is this part OK → then the panel: draw G1 and G2 as pictures on this screen (only the list of missing things exists so far).
 Rebuild: as round 5 (mock407e.py writes both rounds).
 
-## Round 7 = the next chat (407f): owner's order after round 6, NOT started (chat at 207k tokens)
+## Round 7 done (407f, 24 Dec): symbol outside, all digits inside · pictures only · waits for the owner's OK
+Pictures: s407f-0-compare.jpg (round 6 / round 7 + dashed box edge) · s407f-1-full.jpg · s407f-1-zoom.jpg (own) · s407f-1-zoom-foe.jpg (foe) · s407f-2-lion.jpg (the one clash). Rebuild: `python -I mock407f.py <shot folder> <out>` (~5 s, prints the checks).
+Checked on the pixels: 13 of 13 numbers stand wholly inside the box edge, 13 of 13 symbols wholly outside (only the dark outline sits on the edge) · on other creatures / other marks = 0 %.
+On the own body now, digits / chips (round 6 in brackets): WN-8 39 / 52 % (14 / 38) · foe cannon PL-5 43 / 74 % (16 / 61) · PL-4 37 / 46 % (0 / 19) · HL-1 0 / 35 % (0 / 23) · own cannon PL-5 30 / 2 % (5 / 0) · PL-7 14 / 0 % · SF-3 1 / 3 % · HL-8, PL-1 0 / 0 %.
+New clash: foe PL-1's "36" touches the "K" of the "1.2K" shield number of PL-5 in front of it (12 px, 3 % of the digits). 8 px lower for that block clears it by 2 px (drawn, asked, not decided).
+Next: the owner's OK → the panel G1 / G2 (below).
+
+## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
 Do: mock407e.py `STICK` = IC + 2 (22 px) instead of IC + 2 + DIG (33 px), only for round 6's block (`R6`) → everything moves 11 px towards the body · foe flip uses the same STICK. Then the same pixel check as round 6 + ×2 zoom of both sides, and tell the owner how much of the numbers / chips lies on the own body now (round 6: WN-8 mark 10 %, foe cannon mark 13 %, its chips 61 %).
