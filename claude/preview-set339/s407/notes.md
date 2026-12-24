@@ -135,5 +135,13 @@ Picks: **K1** "เอาบรรทัดเดียว และให้ข�
 Rule: chips' outer edge = the flame's own edge (the flame fills 4..16 of its 20 px cell → chips 4 px in from the cell; same line also when only a bolt is there; the bolt keeps its place under the flame's middle) · one line, pitch 21 · the rest = round 5.
 Pictures: s407e-4-full.jpg (screen) · s407e-4-zoom.jpg (own) · s407e-4-zoom-foe.jpg (foe). Checked on the pixels: own chip left = flame left, foe chip right = flame right, every unit; marks + chips on tags / other creatures / other marks = 0 %.
 Seen: 4 chips in one line lie on the own body: WN-8 38 %, HL-1 23 %, foe cannon 61 % (its block is raised 12 px, short body). Not checked: the same list as round 5.
-**Waiting for the owner:** is this part OK → then the panel: draw G1 and G2 as pictures on this screen (only the list of missing things exists so far).
+**Owner after this round:** one more move, see "Round 7" (the panel waits until this part is OK). Was: is this part OK → then the panel: draw G1 and G2 as pictures on this screen (only the list of missing things exists so far).
 Rebuild: as round 5 (mock407e.py writes both rounds).
+
+## Round 7 = the next chat (407f): owner's order after round 6, NOT started (chat at 207k tokens)
+Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
+Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
+Do: mock407e.py `STICK` = IC + 2 (22 px) instead of IC + 2 + DIG (33 px), only for round 6's block (`R6`) → everything moves 11 px towards the body · foe flip uses the same STICK. Then the same pixel check as round 6 + ×2 zoom of both sides, and tell the owner how much of the numbers / chips lies on the own body now (round 6: WN-8 mark 10 %, foe cannon mark 13 %, its chips 61 %).
+Shot: reuse `C:/Users/nuttr/AppData/Local/Temp/claude/s/208969136542/scratchpad/e` if it still exists, else shot407e.gd (~10 s).
+After the owner's OK: the panel, G1 (HP + cooldown bars in the place of the ★ tabs) and G2 (keep the tabs, ~40 px taller), both drawn on this screen.
+**Claude's own calls so far (owner told, not answered = `ask`):** short body with 4 chips → its block starts higher (12 px in round 6) · one foot line per row, not per creature (real toes 2-8 px around it) · only a bolt → chips still on the flame's line.
