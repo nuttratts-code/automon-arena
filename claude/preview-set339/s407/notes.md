@@ -95,3 +95,19 @@ Ask first (chat rule set 299), then pictures, then the owner says when it goes i
 Measured at 1920: bars 102 wide; back row bars start 190 apart at the closest (341 / 531 / 721; foes 1097 / 1287 / 1478) = 88 px free on the right of a bar, "เผา 120" at 18 px is about 62 · chips 20 px in a row of 4 = 86 wide, fits under the bar · the back row's bars end at y 696, the front unit's head starts at about 690 when it stands in the same column (knight, lion) → a chip row there covers the top 20 px of that head: show it, smaller chips (16) or drawn behind the front unit are the two ways out · a stat tag row of 4 is 163 wide.
 English words: Burn / Shock (texts go to ui_th / ui_en). Units at the screen's edge: check the right side.
 Start: mock407b.py `idea1()` + `panel()` of mock407c.py on the shots of shot407c.gd (run it again, ~15 s).
+
+## Round 4 done (407d, 24 Dec): everything at the units · pictures only
+Owner's answers: **number behind the mark = yes** · **armour stays at the right end of the HP bar** · asked to see what the shop panel lacks first (→ s407d-0-missing.jpg, not answered yet). Then, after the words were shown (s407d-0-corner.jpg): "ตีช่องตัวละครเป็นสีเหลี่ยมก่อน เพราะความสูงต่ำ มันไม่เท่ากัน และเอาคำว่า เผาช็อตออกไปใช้สัญลักเดิม ตำแหน่งที่อยุ่คือ เริ่มจากด้านมุมบนซ็าย สูงสุดคือขอบบน ของ และขอบ หลังสุดของตัวละครนั้นๆ ฝ้ายตรงก็ตรงข้่ามกัน"
+**Rule now:** box = the creature's own picture without empty edge · old symbols (flame, bolt) + number, NO words เผา / ช็อต · first row at the box's top edge, block at the BACK edge (own = left, foe = right, mirrored) · burn above shock, 24 apart, symbol 20, number mono 19 · chips 20 px touch the cooldown bar's underside, centred like the tags · no team cards / bands.
+
+| Picture | What |
+|---|---|
+| s407d-0-marks.jpg | boxes drawn / **H1** marks start in the corner, inside the box (Claude's reading of the order + advice) / **H2** behind the back edge, outside |
+| s407d-0-stack.jpg | back unit over front unit: **J1** chips 20 · **J2** back row chips 16 · **J3** back row's tags + bars + chips 20 px up (advice) |
+| s407d-1-inside.jpg · s407d-2-outside.jpg | whole screen H1 / H2 |
+| s407d-0-missing.jpg | shop panel against the old middle panel: HP now, armour now, cooldown now + time to the next hit, 6 values now, burn / shock, buffs in words = missing |
+
+Seen: H2 puts the rhino's marks on the bull's head and the bull's next to the lion's face (reads as theirs) · H1 covers a wing / the cannon · with J1 / J2 the front lion's flame covers the armour number of the crab behind it, J3 nearly clears it (J3 covers the back row's own feet; a few stray pixels at the lion = mock only).
+Open questions for the owner: H1 / H2 · J1 / J2 / J3 · panel G1 six live things, HP + cooldown in the place of the ★ tabs (advice) / G2 keep the tabs, panel ~40 px taller.
+Build: box per form = union over all idle frames, else the marks jump with the idle · mirror for foes · 4-digit numbers, 5+ chips, phone, English = ไม่ได้ตรวจ. design-critique count not done.
+Rebuild: shot407d.gd with --resolution 1920x1061 (~15 s; the window can open at 1600x900 without it) → `python -I mock407d.py <d folder> <shot407.gd folder> <out> ask|mock`.
