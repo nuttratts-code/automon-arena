@@ -1,4 +1,4 @@
-# set 407 (24 Dec 2026, PC): battle screen, bottom team cards · picture mocks only · OPEN (waits for the owner's picks)
+# set 407 (24 Dec 2026, PC): battle screen, bottom team cards · picture mocks only · OPEN (round 2 = ideas for the whole bottom area)
 Order: "หน้าร้านค้าโอเคแล้วเหลือเก็บดีเทลอีกนิด ต่อไปแก้หน้าต่อสู้ต่อ". Shop page = OK, its small details rest.
 Picks round 1: **A1** Claude designs round by round (closes set 350, GPT plays + redesigns: never started) · **B1** only the team cards for now (detail panel, tags under the units, top-right corner not picked) · **C1** keep the cards, redo the inside (bigger picture inside the frame, numbers + buffs fill the card) · **D1** result window after the battle page is OK.
 Base: fresh shot of D:/GitHub/automon-scratch/s339zzf/g (1920x1061), paused fight, statuses put on by the script. No game code or sample code touched.
@@ -30,3 +30,15 @@ References: Triangle Strategy turn row (portrait cards along the bottom) for lay
 - Four-digit burn / shock, more than 4 chips ("+N") not drawn in the mock.
 
 Rebuild: shot407.gd (godot-run.sh, args: out folder) → `python -I mock407.py <out> <out>`.
+
+## Round 2 = the next chat (407b): "คุณมีไอเดีย อย่างอื่นมั้ย ด้านล่างมันดูอึดอัดอะ ลองหาไอเดีย หรือข้อมูลมาหน่อย"
+The owner answered round 1 with this order instead of picking: no look 0–3, no foe side, no panel choice is agreed. Not started (chat at 263k tokens).
+What is there now, measured at 1920x1061: 12 plates of 168x57 in 2 rows (y 924–1043) + the detail panel (about 790 wide) = about 95 % of the width when a unit is picked; every plate has its own gold frame, most are empty, and armour repeats the shield under the unit.
+Do: skill `ui-patterns` idea mode (library first: TFT = main reference, Triangle Strategy, Octopath, Underlords) → one web research pass on battle HUDs of auto-battlers → 2–3 ideas + a recommended one → one ChatGPT opinion on the real shot (workflow/chatgpt.md) → mocks on ground.png of shot407.gd → owner picks.
+Starting ideas by Claude, NOT researched:
+- **I1** no plates: one row of small heads per side, burn / shock / buffs as small badges on the head, only what is active.
+- **I2** no team cards at all: burn / shock / buffs at the unit itself, bottom empty until a unit is tapped (this is C2 of round 1, passed over then; the units already carry tags + bars).
+- **I3** heads up at the top beside the clock, bottom only for the detail panel.
+- **I4** one calm band per side instead of 6 framed plates.
+Ask first: may the cards go away completely · must burn / shock / buffs of all units be readable at the same time · does the detail panel stay at the bottom.
+Still true for any idea: picture = the form on the field · fallen unit = out · numbers never vanish · the panel's skill text must come back · TH + EN.
