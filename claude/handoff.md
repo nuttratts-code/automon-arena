@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 339zzn · round / trophy / heart box: shadow, numbers off, fizz (sample only) · files/areas: automon-scratch/s339zzf/g scripts/ui/round_box.gd + bench_hand.gd, liquid_fill.gdshader, scenes/prep_layout.tscn (built in a copy first, set 405 runs tests in g)
 - 🔒 set 405 · sample click.gd `insert:` (test's mouse, not the game) · files/areas: automon-scratch/s339zzf/g/tests/click.gd + click339zzm.gd, claude/handoff.md
 - **Set 404 (24 Dec, PC · COMPLETE WITH NOTES · .claude + docs + sample tests, main 44c13380, CI not yet checked · no gate/values/publish):** frozen empty test windows → `godot-run.sh` stops on a start-function error (exit 125) · sample test windows off the screen (workflow/gdscript.md §7). **Next (find-cause):** sample `click.gd` FAILS `insert:` every run, old file too — not run after 339zzm.
 - **Set 403 / 403b (24 Dec, PC · COMPLETE WITH NOTES · sample only):** code review of the sample = 27 bugs → claude/review-2026-12-23-sample-code.md (backup before the fixes: branch claude/sample-339zz 40d43706, never merge). **403b fixed 8 in s339zzf/g: B1 B3 B4 B5 B6 B7 B9 B12** → **claude/preview-set339/s403b/notes.md**. **Owner todo:** play it. **Left:** B2 B8 (cheat / test keys, before any export) · B10 B11 B13–B27.
