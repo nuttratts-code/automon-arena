@@ -180,6 +180,17 @@ Rebuild: shot407h.gd (= shot407e.gd, RuneMark hidden, + tb_k / tb_w = bars witho
 **Owner after round 11:** **E1 picked** (1 px on everything) · F1 / F2 = "ผมให้เอาออกตอนไหนนะ" → the owner did NOT mean to take the shield off; Claude read "เอาออกไปก่อน" wrong. The shield is back in; what "เอาออกไปก่อน" meant is asked with s407g-2-shield.jpg (E1 edge): **S1** all digits outside the shield · **S2** = N1 · **S3** = N2 · **S4** shield without a number. F1 / F2 are void. The full pictures s407g-1-* still show E2 without shields → draw again after the answer.
 Next: the owner's pick → the panel G1 / G2 (below). For the panel: the shop's panel already has a worn-food box, own units only; fullest case (skill 3 lines + burn, shock, 4 chips) just fits today's height, 3 foods need ~110 px more, the ★ tabs of G2 ~40 px more.
 
+## Round 12 = the next chat (407h): shield number, NOT started (chat at 232k tokens)
+Owner, word for word, after S1-S4: "เลขโล่เอางี้ ให้อยุ่กึ่งกลางเหมือนเดิม 3 หลักแรก  แต่ถ้าเกิน 3 ค่า เช่น 1234 ให้ 4 อยุ่ดันออกไป"
+Claude reads it as: none of S1-S4. The first 3 digits stand centred on the shield, as in the game today (the row "เดิม" of s407f-5-shield.jpg) · a 4th digit goes on to the right, outside the shield, and the first 3 do NOT move for it (1234 → "123" on the shield, "4" behind it). 1, 2 and 3 digits = centred. Outline = E1 (1 px on shield and digits).
+Ask first (rule set 299), Claude did not ask because of the token limit:
+1. The game shortens 1,000+ to "1.2K" today (`R_num`). With this rule: the whole number 1234 (Claude's reading of the owner's example), or keep "1.2K" with the K pushed out?
+2. 10,000+ (5 digits): both extra digits pushed out, or short from there ("12K" fits the 3 places)?
+Do: `bars11(how=…)` in mock407h.py, new mode 'three': `pos` of digit k = shield middle - 1.5 * ADV + k * ADV for 4+ digits; fewer = centred by their own count. 3 digits are ~32 px wide, the shield 27 → they stick out ~3 px on both sides, the left one onto the HP bar's end. Look at 7 / 70 / 125 / 1234.
+Shot to reuse if it still exists: `C:/Users/nuttr/AppData/Local/Temp/claude/s/865579131784/scratchpad/h` (else shot407h.gd, 12 s).
+Then: the whole screen again with E1 + shields (s407g-1-* still show E2 without shields) → the panel G1 / G2 on that screen, both as full pictures and side by side. Ask with it: panel taller than today when it is full (D1 down = Claude's advice / D2 up / D3 same height, skipped by the owner).
+Rounds 9 + 10 (places, red line, two tag rows): the owner said nothing against them, never a plain "ผ่าน".
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
