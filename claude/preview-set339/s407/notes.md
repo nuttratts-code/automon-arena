@@ -227,7 +227,7 @@ Rebuild (~35 s): shot407k.gd with run.sh of s339zzf, `th 1920x1061 <tag> <shots>
 Not drawn / not checked: 7+ states, stun with time left, a food text of two lines, English, phone, moving bars, the press itself. Food names + pictures = the runes of today (set 346 renames them).
 Build (on the owner's order, sample first): detail_panel.gd = food button + scroll list for shop and fight, `_val` red by good / bad · battle.gd / battle_team.gd = open that panel instead of the old one, two pages, marks clipped under it, tags + shield number of rounds 9-12.
 
-## Round 15 = the next chat (407j): the panel's upper part goes up, NOT started (chat at 257k tokens)
+## Round 15 order (407j): the panel's upper part goes up
 Owner on a crop of the shop panel's top (s407k-owner-top.png), word for word: "ขยับพื้นที่ด้านบน ขึ้นให้หาเส้นขอบบนหน่อยด้านล่างจะได้เหลือเยอะๆ". Nothing said about the rest of round 14 → not a "ผ่าน"; ask once with the new pictures.
 Claude reads it as: card, stat cells and the bars / star tabs go up together towards the top border, the panel keeps its size, all the room won goes to the skill box. Shop and fight = the same panel → both.
 Measured on s407k-4-shop.jpg (1920x1061, y): panel's top line 287 · gem badge 266-307 · star picture 313 (yellow 318) · card's top line 331 · heart 357 · skill box 582-809. The stars stand ~18 px above the card, so they are the limit: 18 px up = 8 px of air under the line (Claude's advice), 26 = the stars touch it. Badge (x 1580-1622) stands between the card (ends 1560) and nothing else; after 18 px the heart is 32 px under it.
@@ -236,6 +236,16 @@ Ask first (rule set 299): how far, **V1** 18 px (advice) · **V2** about 24 px, 
 Do: mocks first. In the shot script set `dp._top` smaller after `_build` is not possible (it is set inside, detail_panel.gd:543 `_top = 7.0 + rise`; card, column, tabs and skill box all follow from it, the bottom stays) → shift the layers in mock407k.py (cut the panel layer at the skill box's top edge, everything above and inside the frame goes up, the skill box is drawn 18 px taller), or a scratch copy of the sample with that one line changed (truer; s339zzf/g itself stays untouched).
 Then the four sheets + whole screens again as s407l-*.
 Verdict of round 14: COMPLETE WITH NOTES (pictures). Claude's own calls, all `ask`: food row = picture + name + effect · button only where a skill is shown · foes without the button · T1 hides tags and bars too · "3 แถว" read as one food per line.
+
+## Round 15 done (407j, 24 Dec): the panel's upper part 18 px up, shop + fight · pictures only · waits for the owner's OK
+Owner's pick: **V1** = 18 px (in the paste-message). Card, stat cells, bars / star tabs and the skill text up together, panel size and bottom unchanged.
+Measured (1920x1061): every part moved 18 px, icons and numbers alike (own, worse, fallen, other star) · stars' dark outline 5 px under the panel's line, yellow 10 px (the 8 px of the plan was counted to the picture's edge) · skill box 227 → 245 px · food window 171 → 189.
+**Trap for the build:** a smaller `_top` alone moves the numbers 20 px and the icons 18 (Controls are floored to whole UI units, 18 px = 8.14 units). Hang everything between fill and frame on one Node2D at -18 screen px (`_lift` in shot407l.gd, the StatShift trick) and make the skill box plate 18 px taller; `sk_top` in `_g` / `_fit` must follow.
+Changed with it: 4+ foods = the list still ends after 171 px, under the 4th name; with the full 189 px the cut ran through a text line.
+Pictures: s407l-0-compare.jpg (round 14 | 15, fight + shop) · s407l-0-own / -cases / -foe / -shop.jpg · whole screens s407l-1-own / 2-foe / 3-fallen / 4-shop.jpg.
+Rebuild (~35 s): shot407l.gd with run.sh of s339zzf and env UP=18, `th 1920x1061 <tag> <shots> X4 D1 X6` → `python -I mock407i.py <shots> <tmp>` → `python -I mock407l.py <shots> <tmp> <out>`.
+Not drawn / not checked: 7 states (room by arithmetic only), English, phone, 1600x900, the design critique (its skill was not in this chat). The rest = round 14's list.
+Still open from round 14 (asked again with these pictures): food button + food list, foes without the button, worse values red, fallen.
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
