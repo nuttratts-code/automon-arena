@@ -302,12 +302,23 @@ Patch = `p19/p19d.py`, after p19c (own backups `*.bak-s407n`; `patch.sh [root]` 
 **Seen, not changed (`ask`):** a tall creature in the front row (big lion, foe side) is touched on its head by the upper row's HP bar, more than before (s407o-3-tall.jpg) · A3 leaves the toes of the lowest creatures under the tags (up to 14 px) · ui_en.json has no `no_skill` → the panel shows "ไม่มีสกิล" in English (→ 339zzo) · the flag picker still says how many stand "on the board" (creatures only, true as worded).
 Pictures: s407o-1-before-after.jpg · s407o-1-row.jpg (10 / 16 / 22 px) · s407o-2-shield.jpg (S1 / S2) · s407o-2-tribe.jpg · s407o-3-tall.jpg. Trial shots: o407n.gd (the owner's own team).
 
-## Round 19 = the next chat (407o): all tall creatures side by side, NOT started (chat at 252k tokens)
-Owner, after round 18's question (A1 leave it / A2 upper row only 10 px down): "ลองเอาตัวสูงๆทั้งหมดมาวางดูหน่อย" → no pick yet, show the pictures first. Pictures only, no change to the sample before the pick.
-Reading: every creature tall enough in the FRONT row that its head is touched by the upper row's tags / HP bar / shield, stood there in the real fight screen, own and foe side. Unsure, ask or show both: 3-star pictures (form 3) are other pictures, so measure stars 1 and 3.
-Do: `_body407` top of all 48 creatures x stars 1 / 3 x 3 columns x 2 sides in the front row, against `_bar_rect` of the upper row at the same x (upper row's bars end y 698 at 1920x1061, shield ~6 px lower) → list of the ones that touch + by how many px, at `BACK_DN` 16 (now) and 10 (A2). Then full-screen pictures with only those in the front row, 16 beside 10, and one x3 zoom of the worst.
-Tools: n407t.gd `_p_row` stands 6 creatures at a time and reads all rects (copy it) · `BACK_DN` is a const: for the 10 px pictures change it in a trial copy, never in s339zzf/g (`cp` of addons art data scenes scripts .godot project.godot, ~140 MB; one is left at C:/Users/nuttr/AppData/Local/Temp/claude/s/880668374072/scratchpad/gx, same scripts as the sample) · run.sh's log file is APPENDED to: a new tag per run, or old lines are read again.
-Seen so far: the big red lion (3-star foe, s407o-3-tall.jpg) is touched on the top of its head; the owner's own six are free.
+## Round 19 result (407o, 24 Dec): all tall creatures side by side · pictures only, sample untouched · waits for the owner's pick
+Owner on the 407n play test: **passed**. English words + older point B = later, with 339zzo. A, C, D of the older list = not now. (Pasted message was the old 407m one; the owner confirmed 407o.)
+**Order:** "ลองเอาตัวสูงๆทั้งหมดมาวางดูหน่อย" (after A1 leave 16 px / A2 10 px).
+**Measured** (t407o.gd, trial copy, 1920x1061 TH): 48 creatures x 1 star / 3 stars x 3 columns x 2 sides = 576 places; the highest solid pixel of all idle pictures over the columns of the upper row's bar and shield, against their lower edge (bar with its edge = 18 px high).
+| | touches at 16 px (now) | at 10 px | at 0 (before 407n) |
+|---|---|---|---|
+| 1 star (form 1; 2 stars = the same picture) | 12 of 48 (4 by more than 18 px) | 9 (2) | 5 (1) |
+| 3 stars (form 3) | **48 of 48** (44 by more than 18 px), median 44 px, worst 97 | 46 (43) | 44 (35) |
+- Setting 10 moves the bars 7 px, not 6 (whole UI units: 3 UI = 6.6 px).
+- 1 star, worst first: Ultistaga 50 (glowing antlers), Ifrira 30, Lunabear 19 (its staff), Mantimmor 19 (tail), Onithunda 16, Shamonba 15, Vulturiest 13, Windragon 12, Pufferbomb 10, Axoloty 6, Craler 4, Log-Log 1.
+- 3 stars, worst first: Ifrira 97, Onithunda 96, Windragon 89, Swaerow 83, Snaitle 76, Jellight 73. Least: Spidlood 0, Bhameleon 3, Steerhino 10.
+- The outer column of the front row has no bar over it = always free. Own and foe side the same.
+**So:** 16 or 10 does not decide it; the form 3 pictures reach over the whole gap between the rows (they also cover the lower body of the creature behind).
+**Ideas told to the owner, not drawn, not checked:** upper row's tags + bars over the heads of the upper row · whole upper row ~45 px higher (clears about half of form 3; shop uses the same places = check).
+Traps: SF-6 blows itself up at the start of a fight (no bar) → its picture is taken before the first ms · info_<first>.json is overwritten when a list with the same first name is shot again.
+Pictures: s407p-1-star1.jpg (12) · s407p-2-full1.jpg, s407p-2-full3.jpg (whole field, 16 over 10) · s407p-3-star3-a.jpg, s407p-4-star3-b.jpg (all 48, worst first) · s407p-5-zoom.jpg (x3). Script: t407o.gd (needs a copy with `static var BACK_DN` and `next_foe` reading the meta "foe407").
+**ไม่ได้ตรวจ:** creatures in an attack step or a skill · other window sizes · bosses in the front row.
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
