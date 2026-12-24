@@ -215,6 +215,18 @@ Rebuild: `python -I mock407j.py <folder of shot407d.gd> <out>` (~40 s; run shot4
 Claude's own calls (`ask`): corner = right · gold line on the mark (frame rule 339ze) · one state per line · "(+16)" = an example, 80 + 20 %; the real number comes from the fight.
 Not drawn / not checked: worn-food box with 1-3 foods, 7+ states, stun with time left, a fallen unit, values going down (colour?), English, phone, moving bars.
 
+## Round 14 done (407i, 24 Dec): last pictures of the fight panel + the food button, shop page too · pictures only · waits for the owner's OK
+Owner's picks: **M3** · **S1** · **T1** · worse values = **B1** red, by good / bad and not by the sign (HP (-80) and cooldown (+1.2) both red) · fallen = **C1** empty bar "HP 0/160", "ล้มแล้ว" in the place of คูลดาวน์, card picture dark as on the field, skill still there · nothing on the unit = **D1** page 2 shows that star's skill, the mark's symbols dim.
+Food, word for word: "อาหารแก้หน้า ร้านค้าด้วย ให้มีปุ่มดูอาหารฝั่งมุมล่าง ซ้าย กดไปดูได้ ใช้ทั้งช่องสกิลดูอาหาร เรียง 3 แถวก็ได้ถ้าใส่พอ ถ้าเลยอีกก็ให้เลื่อลงไปด้านล่าง ได้ไปเลย" → the shop's worn-food box goes away on BOTH pages; a button (cloche + count) in the skill box's lower left corner opens the food over the whole skill box, 3 rows, 4+ = scroll.
+Why: with 3 foods the shop's own box leaves the skill 83 of 227 px, text in the smallest font and cut at the edge (a flaw in the sample's shop today, detail_panel.gd ~620-646).
+Claude's own calls (told): one row = picture 32 px + name + what it does (runeDesc of labels.json) · open = the button becomes the arrow back · the button is there wherever a skill is shown, not on the state list (the 6th line needs the place) · foes have no button ("อาหารศัตรู" plate stays) · T1 hides everything of the field under the panel: digits, chips, stat tags, bars, shield numbers; creatures stay faint.
+Measured: all 129 skill texts (43 x 3 stars) at the normal font end at 140 px or higher in the skill box, the buttons start at 187 → no text meets a button (Thai, 1920x1061). 6 states fit on page 2. 3 foods = 146 of 171 px.
+Values that can get worse in a fight, as found in battle.gd: max HP (maxHpCut), cooldown (cdSlowPct, boss cdSlow).
+Pictures: s407k-0-own.jpg (page 1, page 2, other star, food) · s407k-0-cases.jpg (worse values, 6 foods, fallen 1 + 2) · s407k-0-foe.jpg · s407k-0-shop.jpg · whole screens s407k-1-own / 2-foe / 3-fallen / 4-shop.jpg.
+Rebuild (~35 s): shot407k.gd with run.sh of s339zzf, `th 1920x1061 <tag> <shots> X4 D1 X6` → `python -I mock407i.py <shots> <tmp>` → `python -I mock407k.py <shots> <tmp> <out>`.
+Not drawn / not checked: 7+ states, stun with time left, a food text of two lines, English, phone, moving bars, the press itself. Food names + pictures = the runes of today (set 346 renames them).
+Build (on the owner's order, sample first): detail_panel.gd = food button + scroll list for shop and fight, `_val` red by good / bad · battle.gd / battle_team.gd = open that panel instead of the old one, two pages, marks clipped under it, tags + shield number of rounds 9-12.
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
