@@ -227,6 +227,16 @@ Rebuild (~35 s): shot407k.gd with run.sh of s339zzf, `th 1920x1061 <tag> <shots>
 Not drawn / not checked: 7+ states, stun with time left, a food text of two lines, English, phone, moving bars, the press itself. Food names + pictures = the runes of today (set 346 renames them).
 Build (on the owner's order, sample first): detail_panel.gd = food button + scroll list for shop and fight, `_val` red by good / bad · battle.gd / battle_team.gd = open that panel instead of the old one, two pages, marks clipped under it, tags + shield number of rounds 9-12.
 
+## Round 15 = the next chat (407j): the panel's upper part goes up, NOT started (chat at 257k tokens)
+Owner on a crop of the shop panel's top (s407k-owner-top.png), word for word: "ขยับพื้นที่ด้านบน ขึ้นให้หาเส้นขอบบนหน่อยด้านล่างจะได้เหลือเยอะๆ". Nothing said about the rest of round 14 → not a "ผ่าน"; ask once with the new pictures.
+Claude reads it as: card, stat cells and the bars / star tabs go up together towards the top border, the panel keeps its size, all the room won goes to the skill box. Shop and fight = the same panel → both.
+Measured on s407k-4-shop.jpg (1920x1061, y): panel's top line 287 · gem badge 266-307 · star picture 313 (yellow 318) · card's top line 331 · heart 357 · skill box 582-809. The stars stand ~18 px above the card, so they are the limit: 18 px up = 8 px of air under the line (Claude's advice), 26 = the stars touch it. Badge (x 1580-1622) stands between the card (ends 1560) and nothing else; after 18 px the heart is 32 px under it.
+18 px → skill box 227 → 245 high: 7 states instead of 6.
+Ask first (rule set 299): how far, **V1** 18 px (advice) · **V2** about 24 px, stars almost on the line. Everything else is clear.
+Do: mocks first. In the shot script set `dp._top` smaller after `_build` is not possible (it is set inside, detail_panel.gd:543 `_top = 7.0 + rise`; card, column, tabs and skill box all follow from it, the bottom stays) → shift the layers in mock407k.py (cut the panel layer at the skill box's top edge, everything above and inside the frame goes up, the skill box is drawn 18 px taller), or a scratch copy of the sample with that one line changed (truer; s339zzf/g itself stays untouched).
+Then the four sheets + whole screens again as s407l-*.
+Verdict of round 14: COMPLETE WITH NOTES (pictures). Claude's own calls, all `ask`: food row = picture + name + effect · button only where a skill is shown · foes without the button · T1 hides tags and bars too · "3 แถว" read as one food per line.
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
