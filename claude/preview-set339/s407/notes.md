@@ -157,7 +157,16 @@ Front row here: HL-8 (box top 655) and PL-1 (671) start on the line · own PL-5 
 Pictures: s407f-4-compare.jpg (old line dashed / red line) · s407f-4-full.jpg · s407f-4-zoom.jpg · s407f-4-zoom-foe.jpg. Same script.
 Checked: front row marks + chips on tags / other creatures / other marks = 0 %. On the own body, digits / chips: HL-8 0 / 37 % · PL-1 0 / 0 % · own PL-5 30 / 2 %.
 Not checked: moving creatures (idle, attack step), other screen sizes.
-Next: the owner's OK → the panel G1 / G2 (below).
+**Owner:** no word against round 9, new order → round 10.
+
+## Round 10 done (407f, 24 Dec): 5+ stat tags + shield number · pictures only · waits for the owner (N1 / N2, OK for rounds 9 + 10)
+Order: "ตัวละครที่เตี้ย ถ้ามีค่าพลังเยอะจนเพิ่มแถวสอง ให้ขยับด้านบนของไฟขึ้นไปบรรทัดนึง" + shield number narrower, first digit inside the shield, the next ones pushed out.
+- **Tag rows = the OLD rule (owner: "ไปดูกฎเก่า"):** set 326 G1 / 342zl, `shop_card.chip_rows`, ROW_N 4: tags 1-4 on the row at the bar, 5+ on the row ABOVE, each row centred. Shop + board use it; the fight does not yet (`battle_team._place_chips` = one long row) → port it there. Row step in the fight = tag height + the 1 unit gap = 21 px (Claude's call, told).
+- Marks: same "raise" rule as before, counted from the upper tag row → the foe cannon's block goes up exactly 21 px (starts y 554, was 575), marks on tags 0 px. Tall bodies with room do not move.
+- **Shield number: B1 picked** = every length the same rule. Two samples: **N1** (recommended) first digit in the middle of the shield, next digit from the shield's edge, the dot right behind the first digit · **N2** first digit against the shield's right edge, digits closest together. Shield stays where it is.
+Pictures: s407f-5-two-rows.jpg · s407f-5-shield.jpg (old / N1 / N2) · s407f-5-full.jpg (rounds 9 + 10, N1). Script: mock407g.py (runs mock407f.py first).
+Not checked: moving creatures, other screen sizes, 6-7 tags, a shield number of 100-999 on its own picture.
+Next: the owner's pick → the panel G1 / G2 (below).
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
