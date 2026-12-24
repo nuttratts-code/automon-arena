@@ -1,1 +1,1 @@
-G=D:/GitHub/automon-scratch/s339zzf/g; cd /d/GitHub/automon-scratch/s407 && python -I p19a.py $G && python -I p19b.py $G | tail -1
+G=${1:-D:/GitHub/automon-scratch/s339zzf/g}; cd /d/GitHub/automon-scratch/s407 && python -I p19a.py $G && python -I p19b.py $G | tail -1 && (cd $G/scripts/ui && rm -f battle_team.gd.bak-s407m battle.gd.bak-s407m detail_panel.gd.bak-s407m app.gd.bak-s407m) && python -I p19c.py $G

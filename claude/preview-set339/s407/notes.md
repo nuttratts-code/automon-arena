@@ -271,6 +271,22 @@ Sample = D:/GitHub/automon-scratch/s339zzf/g. Scripts = `p19/` here (work folder
 **ไม่ได้ตรวจ:** golden battle test (does not end within its 200 s limit here; its files are unchanged) · web export · phone · `click.sh` in EN.
 **Claude's own calls (`ask`):** wheel = one row per notch · food button 10 px wider from 10 foods · boss rules scroll at the shop's size 5 · closing the panel = page 1 next time · numbers in a fight get smaller, then K · red cooldown when slower. The English words = list sent in chat, `ask`.
 
+## Round 17 result (407m, 24 Dec): the owner's play-test fixes, BUILT in the sample, waits for the owner's play test
+Owner's picks: tribe column **both sides** (A2), closed like the shop (B1), buffs above burn / shock on the field AND on page 2 (D1) · "บัฟเผ่า เอาออกไป เพราะมีแถบเผ่าอยุ่แล้ว" = a tribe's buff is never a chip on a creature nor a line on page 2.
+Patch = `p19/p19c.py` + `p19/tribe_col.gd`, after p19b (own backups `*.bak-s407m`; `patch.sh [root]` runs all three again, checked on a copy = the same files). Files: battle_team.gd · battle.gd · stage3d.gd · detail_panel.gd · popups.gd · app.gd · new tribe_col.gd (port = these + the 8 of round 16).
+| Owner's point | Cause (proved) | Fix |
+|---|---|---|
+| edge of the numbers thinner than the symbol's | symbol = 8 stamps of 1 px, number = the font's outline, half hidden under the digit | numbers use the same 8 stamps (`EDGE8`): burn, shock, "+N", shield |
+| 8 not in the middle of the shield | centred by the font's ascent - descent, which holds the Thai fallback font's (0.79 UI too high at size 8) | centred by the digit's own ink (`DIG_MID`) on the drawn shield |
+| fallen ones stay bright | `flash` of a skill ends in LIT over the dark colour: 6 of 19 in 3 fights; two skills in one picture = two flashes | one flash at a time, killed by `set_down` |
+| fallen ones move | `_process` had no check: 19 of 19 | the picture it fell in stays, a revived one moves again |
+| steel 2 shows nothing | only wind + bolt are stats with a chip; steel, fire, spirit, fiend had no place at all (the buff itself works) | tribe columns; the wind / bolt part is taken off the chips (`_tribe_part`) |
+**Test:** same 3 fights + 1 more, 25 fallen = 0 bright, 0 moving (before 6 / 19) · l407.gd now checks this and the columns in every frame: quick taps, replay, fight → shop → fight, bosses 5 / 10 / 20, summon = 0 broken checks, 0 script errors · m407.gd (real taps on both columns, row → table, panel each side) TH 1920x1061, 1737x960, 1366x768 + EN 1920x1061 = all ok.
+**ไม่ได้ตรวจ:** frame cost · `click.sh` (once before the port) · unit tests · phone · web export.
+**Claude's own calls (`ask`):** the open panel stands 11 px over the column of its side → that column is off while the panel is open · tap a row = the tribe's table, the fight goes on behind it, no "back" / "highlight" buttons there · number in the column counts foods that add to a tribe (5 creatures + food = 6) · no buffs → burn / shock move up to the first line · the page button shows buff, burn, shock in the new order · own column's count = the shop's order of tribes.
+**Older, found now, NOT changed (report):** the SHOP's column does not count such a food (`prep.gd` count_tribes without `tribeExtra`), so shop 5 (step 4) and fight 6 (step 6) can differ for the same team.
+Pictures: s407n-1-full.jpg · s407n-2-before-after.jpg · s407n-3-tribes.jpg.
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.

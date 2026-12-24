@@ -12,6 +12,7 @@ var watch := false
 var off := {}       # name -> frames an invariant has been broken in a row
 var slow := 0.0
 var frames := 0
+var _still := {}
 var rng := RandomNumberGenerator.new()
 
 func _initialize() -> void:
@@ -76,6 +77,23 @@ func _mon() -> void:
 	frames += 1
 	slow = maxf(slow, root.get_process_delta_time() * 1000.0)
 	var on: bool = tm.picked >= 0
+	for v in view.units.values():   # set 407m: a fallen one is dark and stays in one picture
+		var g: Variant = view.stage.unit("battle", int(v["uid"]))
+		if g == null or v["down"] != true:
+			_still.erase(int(v["uid"]))
+			continue
+		var sp: Sprite3D = g["spr"]
+		if not _still.has(int(v["uid"])): _still[int(v["uid"])] = sp.frame
+		_inv("fallen %s is bright" % v["id"], sp.modulate.r < 0.5, 2)
+		_inv("fallen %s moves" % v["id"], sp.frame == _still[int(v["uid"])], 0)
+	if app.battle._cols.size() == 2 and app.battle.visible:
+		var ps := -1
+		if fp.visible and view.units.has(tm.picked): ps = int(view.units[tm.picked]["side"])
+		for ci in 2:
+			var cc: Button = app.battle._cols[ci]
+			_inv("tribe column %d under the panel" % ci, not (cc.visible and ps == 1 - ci), 2)
+			_inv("tribe column %d missing" % ci, cc.visible or ps == 1 - ci or cc._list.get_child_count() == 0, 2)
+			if app.battle._away == 0.0: _inv("tribe column %d not at the edge" % ci, absf((cc.get_global_rect().end.x - root.get_visible_rect().size.x) if ci == 1 else cc.global_position.x) < 0.6, 2)
 	_inv("panel open without a pick / pick without a panel", on == fp.visible, 3)
 	_inv("panel shows another unit than the picked one", not on or fp.uid() == tm.picked, 3)
 	_inv("panel stays invisible", not fp.visible or fp.modulate.a > 0.5, 90)
