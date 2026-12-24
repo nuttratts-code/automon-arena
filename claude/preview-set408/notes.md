@@ -21,4 +21,13 @@ Owner: let `agy` use "Nano Banana 3" to turn the pixel picture into a 3D look fr
 - Recipe: say "Do NOT run any shell command, do NOT inspect the workspace, do NOT write a plan: the picture is already attached. Call invoke_subagent with image-generator now" - without it agy tries a shell command, is denied and stops. 503 = server full, run again. ~45-60 s and ~23k Gemini tokens per picture. Result lands in `~/.gemini/antigravity-cli/brain/<conversation>/`, copy it out.
 - Owner's answer to the style question: "pixel as before, but 3D - possible?" (not smooth 3D). Questions on the arm armour (same on both arms or not) and on the number of pictures were skipped = still open.
 - Files in `D:/GitHub/automon-scratch/hl6-3d/agy/`: `408b-V-voxel.jpg` (cubes; armour on one arm, straps on the other) · `408b-P-pixel.jpg` (3D that reads as pixel art, black outline; armour on both arms) · `input-creature.png` (hub still x16 on grey).
-- Next: owner picks V or P + the arms -> Claude builds it in Blender. PROVENANCE.csv line only for the picture that is kept.
+- Owner picked V (408c).
+
+## Round 3 (408c, 24 Dec) — cubes built in Blender, shown, waits for the owner
+- Owner: V, cubes, no outline · plate on BOTH forearms, strapped on, so the straps show as lines at the back of the arm · both shoulder balls (A1).
+- Files in `D:/GitHub/automon-scratch/hl6-3d/` (keep): `build_vox.py` (model + render), `sheet_vox.py`, `HL-6_guarilla_cubes.blend`, `HL-6_vox_4views.png`, `HL-6_vox_vs_pixel.png`, `final_vox/`. Rebuild: `blender.exe -b --factory-startup --python build_vox.py -- --out <dir> --views q34,game --res 420 --spp 8` (~4 s a view; final 720 px / 16 = ~50 s for five; the processor renders, no usable graphics card).
+- Size read off picture V (one cube = 8.65 px): 39 high x 32 wide x 35 long, left and right mirrored. 11,352 cubes, only the 5,804 visible faces are kept.
+- Model = one row table per part (rows counted from the top, h = distance from the middle). Plate = front + outer side of the forearm, 1 cube above the fur; inner side and back open, 2 straps.
+- Colour trap: view transform `Khronos PBR Neutral` turned the dark fur navy and the straps orange; `Standard` matches the picture.
+- Differs from V: fur and steel a little lighter, back smoother (no muscle grooves), V's broken hand holes left out. No rig, not in Godot.
+- PROVENANCE.csv line only if the picture or model is kept for use.
