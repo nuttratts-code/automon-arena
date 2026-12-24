@@ -29,4 +29,14 @@ Two grains can sit in cells next to each other and read as one 6x3 block for a m
 Together with 339zzn: the same 4 files, take liquid_fill.gdshader + round_box.gd from this round. ui-patterns §10 M2 note of 339zzn still stands. No rule, value or text changed.
 
 ## Run it again
-`bash shot2.sh g <th|en> <out name> <fizz|grid> [WxH]` (copies here: shot2.sh, shot339zzn2.gd; shot2.sh holds a scratchpad path to the .gd → point it at the copy first) · `python grid.py <out folder> <grain px>` counts whole / cut grains · sheets: sim.py (needs a clean shot = the median of 8 rest frames).
+`bash shot2.sh g <th|en> <out name> <fizz|grid> [WxH]` (copies here: shot2.sh, shot339zzn2.gd; shot2.sh now points at the copy here, not run from here yet) · `python grid.py <out folder> <grain px>` counts whole / cut grains · sheets: sim.py (needs a clean shot = the median of 8 rest frames).
+
+## Claude's own calls (the owner never named them; ask)
+Grain colour = flat 74 % white over the water colour · grains appear and vanish at once, no fade · 1366 px window = 2 px grains.
+
+## Next round = 339zzn-3 (owner, 24 Dec, after seeing the result picture): "กันเม็ดไม่ให้ติดกัน แก้เฉพาะเกมตัวอย่างแล้ววัดซ้ำ บางจังหวะเม็ดจะน้อยลงเล็กน้อย" · NOT STARTED
+The chat was at 210k tokens (HARD RULE 1), so nothing was changed for this order. Sample only, then measure again; a few grains fewer at times is OK'd.
+- **Ask first (one point):** touching sides only (the 6x3 bar), or corners too (two grains in a diagonal). Recommended: corners too.
+- **Where:** liquid_fill.gdshader, the grain loop, after `if (c0 != here) continue;`: hide grain i when an alive grain j < i has its cell within 1 cell. Check that a hidden grain does not blink on / off while two pass each other (compare frames in a row); if it does, hide it for its whole trip instead, or give the grains fixed columns.
+- Write p17.py from new *.bak-s339zzn3 copies (base = the sample now, p16.py applied).
+- **Measure:** shot2.sh … grid at 1920x1061, 1600x900, 1366x768 (run the three at the same time, ~40 s) → grid.py. It passes a 6x3 pair as "whole": change it to count every shape that is not exactly one grain, and join corners too if the owner picks that. Target 0 pairs, 0 cut; write down the mean number of grains per frame before / after.
