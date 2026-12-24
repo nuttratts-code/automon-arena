@@ -245,7 +245,20 @@ Changed with it: 4+ foods = the list still ends after 171 px, under the 4th name
 Pictures: s407l-0-compare.jpg (round 14 | 15, fight + shop) · s407l-0-own / -cases / -foe / -shop.jpg · whole screens s407l-1-own / 2-foe / 3-fallen / 4-shop.jpg.
 Rebuild (~35 s): shot407l.gd with run.sh of s339zzf and env UP=18, `th 1920x1061 <tag> <shots> X4 D1 X6` → `python -I mock407i.py <shots> <tmp>` → `python -I mock407l.py <shots> <tmp> <out>`.
 Not drawn / not checked: 7 states (room by arithmetic only), English, phone, 1600x900, the design critique (its skill was not in this chat). The rest = round 14's list.
-Still open from round 14 (asked again with these pictures): food button + food list, foes without the button, worse values red, fallen.
+Rounds 14 + 15 = **OK** (owner 24 Dec: "ผ่าน"), with the food button + list, foes without the button, worse values red and the fallen look. Verdict: COMPLETE WITH NOTES (pictures); the calls listed under round 14 = `kept`; 4+ foods end at 171 px = told in the notes only, `ask`.
+
+## Round 16 = the next chat (407k): build in the Godot SAMPLE + a thorough bug test, NOT started (chat at 185k tokens)
+Owner, word for word: "ผ่าน เอาเข้าตัวอย่าง Godot เลย และเทสบัคให้ละเอียดด้วย เทสลองใส่ค่าให้มาก บัฟมากสุด ทุกอย่าง มากสุดไรงี้ ว่าเจอไรแปลกๆ มั้ย"
+Scope: sample only = D:/GitHub/automon-scratch/s339zzf/g, patch **p19.py** after s406/p18.py (backup of the touched files first, s342h/g and godot/ stay untouched, no merge, no game values).
+**Build:** ① field = rounds 5-12 (marks half outside, chips under them, stat tags 5+, one outline, shield number 1.2K / 12K, no violet mark, no team cards / bands) ② panel in a fight = the shop's panel, two pages (M3 S1 T1), foes on the left ③ food button + list, shop page too, the worn-food box goes ④ upper part 18 px up (Node2D, see the trap above) ⑤ red by good / bad ⑥ fallen. Files: detail_panel.gd · battle.gd · battle_team.gd. Also from "Open points" / "For the build": Thai text inside `_area299` → ui_th / ui_en · a form 3 the player has not unlocked must not be black in a fight.
+**Test (the owner asked for thorough, so the short check of ui-preview 5c ⑪ does not apply this time):** two levels of values: (A) the highest a real run can reach, (B) far above it.
+- numbers: HP / attack / burn / shock / heal / shield at 0, 999, 1,250, 12,500, 999,999 · cooldown 0.1 and 99 · bonus (+n) of 4+ digits beside the value · decimals.
+- all states at once = **13** (7 buffs + 3 debuffs of battle_team.gd BUFF_KEYS / DEBUFF_KEYS + stun with time + burn + shock): page 2 holds 7 → see the open question; chips on the field, stat tags, shield number together, short and tall bodies, front row against back row, all 12 units at once.
+- food 0 / 1 / 3 / 6 / all, long text of two lines, scroll to the end.
+- panel: every character x 3 stars x both pages (43 x 3), every corner button, own → foe → fallen in quick taps, open while the unit falls / is summoned / a state ends, pause, speed, the fight ends with the panel open, fight → shop → fight.
+- TH + EN, 1920x1061 · 1600x900 · 1366x768 (phone stays skipped). `click.sh` (s339zzh) once at the end. Script errors and warnings in every log = 0.
+Report: each odd thing = crop + cause + in-build or older. Then open the Godot editor on the sample for the owner.
+**Ask first (rule set 299):** 13 states on page 2: **W1** scroll like the food list (advice) · **W2** two columns. Bugs found: **X1** fix what the new build causes, only report older ones (advice) · **X2** report all, fix nothing before a yes. More than 4 chips on the field: **Y1** 4 + "+N" (advice) · **Y2** a second line.
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
