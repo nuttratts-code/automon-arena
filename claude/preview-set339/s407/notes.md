@@ -260,6 +260,8 @@ Scope: sample only = D:/GitHub/automon-scratch/s339zzf/g, patch **p19.py** after
 Report: each odd thing = crop + cause + in-build or older. Then open the Godot editor on the sample for the owner.
 **Ask first (rule set 299):** 13 states on page 2: **W1** scroll like the food list (advice) · **W2** two columns. Bugs found: **X1** fix what the new build causes, only report older ones (advice) · **X2** report all, fix nothing before a yes. More than 4 chips on the field: **Y1** 4 + "+N" (advice) · **Y2** a second line.
 
+**407k (24 Dec): answered W1 X1 Y1, helper + English words = A1 B1. Only read and planned (242k tokens), NO sample file changed → build16.md (plan in 3 steps + code map + measured values), start there.**
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
