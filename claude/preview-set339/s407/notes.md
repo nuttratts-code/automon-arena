@@ -191,6 +191,16 @@ Shot to reuse if it still exists: `C:/Users/nuttr/AppData/Local/Temp/claude/s/86
 Then: the whole screen again with E1 + shields (s407g-1-* still show E2 without shields) → the panel G1 / G2 on that screen, both as full pictures and side by side. Ask with it: panel taller than today when it is full (D1 down = Claude's advice / D2 up / D3 same height, skipped by the owner).
 Rounds 9 + 10 (places, red line, two tag rows): the owner said nothing against them, never a plain "ผ่าน".
 
+## Round 12 done (407h, 24 Dec): shield number, first 3 characters centred, the 4th to the right · pictures only · waits for the owner's OK
+Owner's picks: 1,000-9,999 = **A2 "1.2K"** (short, as the game does today) · 10,000+ = **B1 "12K"**. So `short_num` stays as it is, only the places change.
+Rule: characters 1-3 are centred on the shield as one group, character 4 goes on to the right and the first 3 do not move for it. 7 / 70 / 125 / 12K / 1K = centred · 1.2K = "1.2" centred, K behind it, wholly outside the shield. The dot's cell is 5 px, not a full digit (10.8), else "1.2" is as wide as "125" with a hole in it (Claude's call, told). Outline E1 = 1 px on shield, number, marks, chips.
+Measured at 1920x1061: the shield you see is 19 px wide (the 27 in the round 12 order was the picture with its empty edge) · 3 digits = 32 px → 6-7 px out on each side, the left digit on the HP bar's end.
+Pictures: s407h-0-number.jpg (7 / 70 / 125 / 1.2K / 12K) · s407h-1-full.jpg (whole screen, E1 + shields, no violet mark; foe PL-4 set to 125 to show 3 digits) · s407h-1-zoom.jpg · s407h-1-zoom-foe.jpg.
+Checked on the pixels, 9 units: marks + chips on shields / tags / bars / other creatures = 0 px. Seen: with 3+ stat tags the shield covers the lowest 6 px of the last tag, the same as in the game today (asked, not decided). Not checked: moving creatures, other screen sizes, phone.
+Rebuild: `python -I mock407i.py <folder of shot407h.gd> <out>` (~15 s).
+Build: battle_team.gd `_arm299` / `_vs299` = draw by character, not one centred string.
+Next, on the owner's OK: the panel G1 / G2 on this screen (order in "Round 12 = the next chat").
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
