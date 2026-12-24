@@ -111,3 +111,21 @@ Seen: H2 puts the rhino's marks on the bull's head and the bull's next to the li
 Open questions for the owner: H1 / H2 · J1 / J2 / J3 · panel G1 six live things, HP + cooldown in the place of the ★ tabs (advice) / G2 keep the tabs, panel ~40 px taller.
 Build: box per form = union over all idle frames, else the marks jump with the idle · mirror for foes · 4-digit numbers, 5+ chips, phone, English = ไม่ได้ตรวจ. design-critique count not done.
 Rebuild: shot407d.gd with --resolution 1920x1061 (~15 s; the window can open at 1600x900 without it) → `python -I mock407d.py <d folder> <shot407.gd folder> <out> ask|mock`.
+
+## Round 5 done (407e, 24 Dec): marks half outside, chips under them, bars up to the foot line · pictures only
+Owner's answers to round 4: H = "เอาครึ่งทางให้ สัญลักกับตัวเลขแรกอยุ่นอกกรอบจะยังทับอยุ่มั้ย" · J = none of J1-J3: "บัฟย้ายไปต่อบรรทัดด้านล่าง ของเผาช้อต และขยับทั้งเซทด้านล่างขึ้นให้ขอบล่างของหลอดเลือดเท่ากับเส้นเท้าตัวละคร" · **G (panel) = parked until this part is done** (s407d-0-missing.jpg, G1 / G2 still open).
+**Rule now:** symbol + first digit stand outside the box's back edge (33 px), the rest inside · chips 20 px = the next line under burn / shock (pitch 24), first chip right under the symbols · tags + bars of every unit 14 px up: HP bar's lower edge = the row's foot line (the line the game already places the bar from: shadow middle + 0.40; real toes lie 2-8 px around it), cooldown bar just under it.
+
+| Picture | What |
+|---|---|
+| s407e-0-chips.jpg | round 4 / **K1** all chips in one line / **K2** two per line (advice) |
+| s407e-0-foe.jpg | foe side: **M1** symbol first, half the symbol on the box, numbers outside (advice) / **M2** mirrored: number first, symbol at the outer end |
+| s407e-0-foot.jpg | bars before / after with the foot line drawn |
+| s407e-1-line.jpg · s407e-2-pair.jpg | whole screen K1 + M1 / K2 + M1 |
+
+Measured (share of the mark's pixels on its own creature, mean of 9 units): H1 33 % (cannon 83, WN-8 69) · H2 0 % · **half 2 %** (worst WN-8 10) · chips K1 9 % (WN-8 34) · K2 6 % (foe cannon 22). Marks and chips on tags / bars / other creatures: 0 %.
+Claude's own addition, told to the owner: a short body with 4 chips (foe cannon, box 88 px high) would push its chips onto its own tags → the whole block starts higher, just enough (K1 12 px, K2 33 px above the box). Only that unit in this shot.
+Seen: the rhino's marks stand 5 px behind the bull's face (box to box), the rhino's own body starts further right at that height · tags now cover the lower third of the foe cannon.
+Not checked (ไม่ได้ตรวจ): box as union over the idle frames · 4-digit burn, 5+ chips · unit with chips but no burn / shock (rule meant: chips move up to the first line) · foes / own at other forms and in attack step · phone · English · design-critique (skill not in this chat). Tells ✓ 0 new (positions only).
+Build: `_bar_rect` + `_feet_bars` `low.y + 4.0` → `low.y - HP_H` (also battle_view.gd R8J_BAR) · tags hang on the bar.
+Rebuild: shot407e.gd (godot-run.sh, --resolution 1920x1061, args: out folder, ~10 s; bars + tags come as their own layer tm_k / tm_w) → `python -I mock407e.py <that folder> <out>`.
