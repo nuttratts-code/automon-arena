@@ -14,8 +14,12 @@ The one full statement; skills point here (ui-patterns §9 D5 says the same for 
 - **Missing input = stop, say so.** No AMCFG1, no golden files, git/CI/db unreachable, file absent → stop that check and report `ไม่ได้ตรวจ (<input> missing)`; never write an empty table, a "0" or "nothing waiting" that reads like a clean result.
 - **A skipped step names itself in the output** (Relay line, report, Thai reply), not only in the runbook. Self-test before reporting: "if this step silently did not run, would my report look the same?" → yes = add the ไม่ได้ตรวจ line.
 
-## Ask before deciding (owner rule set 299, 26 Nov)
-- Every owner order, not only the first of a set: write what you understood + each unsure point (which version/picture, which spot, keep/remove, clash with an earlier decision, mock vs real), ask with buttons BEFORE editing or running. Never guess an unsure point. Full rule: CLAUDE.md Decisions "Ask before deciding"; the prompt hook prints it every message.
+## Asking (one rule since set 409 A1; full text: CLAUDE.md Decisions "Asking")
+- Clear order → plan in 1–2 Thai lines, then work to the end. Unsure points that change the result → one AskUserQuestion round before editing. Always wait for a yes: game values · a layout/position/look the owner placed or picked · deleting · publishing · a sample round · irreversible or out of scope.
+- Before touching something the owner placed (set 339j, still the way to do it): report ① what happened, with a crop ② the cause with evidence ③ what Claude would change ④ why + which earlier placement it touches (check notes / gui327 parts first).
+
+## Open it for the owner (sets 339u, 376 A1; moved from CLAUDE.md in set 409)
+- **Open it for the owner (owner rule set 339u, 10 Dec):** every time Claude changes work or asks the owner to check something, it also opens the program the check happens in on the owner's PC, unless that program is already open on the same project: a Godot sample/round → the Godot editor on that sample folder (`<Godot_v4.7.2-stable_win64.exe> --path <folder> -e`, exe: claude/workflow/gdscript.md §7; check `Get-Process Godot*` first; never a 2nd editor on the same folder) · asset hub / a local page → that page. Sheets/shots are still sent too. **A local page = the app's built-in browser pane (preview_start / a pane tab) or a link the owner clicks — never `Start-Process <url>` or anything that opens/replaces a tab in the owner's own browser (set 376 A1: it replaced the owner's hub tab with unsaved work).** Cloud chat = no PC → say so.
 
 ## Choice labels (user rule 8 Nov, set 136)
 - When the user must pick, label each question/topic with a capital letter A, B, C… and its options A1, A2, A3… (B1, B2…), so the user can answer e.g. "A2 B1". Never use other ad-hoc labels (F1, Q1, ก/ข) for choices. Review files under claude/ follow the same labels.

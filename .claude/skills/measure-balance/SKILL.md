@@ -9,7 +9,7 @@ description: Claude measures balance (วัดบาลานซ์ / วัด
 **Dormant since set 167 (CLAUDE.md topic table):** run only on the owner's order or for a skill-mechanic change that hits characters in use; normally the owner measures in the Balance Room → skill `balance-import`.
 
 1. **Blocked?** handoff `บาลานซ์: กำลังปรับ` → do not measure; log it as "รอวัด". Stop.
-2. **Permission (§12):** ask the user before every measurement, together with the set's other questions (rule A1). Exceptions that need no permission: tests, ui_smoke, non-simulating data checks. Publishing character values = permission to measure first; never publish unmeasured character values.
+2. **Permission (§12):** ask the user before every measurement, together with the set's other questions (CLAUDE.md "Asking"). Exceptions that need no permission: tests, ui_smoke, non-simulating data checks. Publishing character values = permission to measure first; never publish unmeasured character values.
 3. **Tuning round (only if the user orders tuning):** `cd src && node lab/formula.mjs <round> 12000 4242 - ID,ID` → `node tools/apply-tune.mjs ID,ID` → repeat until on target. One 12,000 round per problem; outliers / near-limit = user intent unless told otherwise (list names only).
 4. **Final:** `node tools/bootstrap.mjs final` (build + tests + ui_smoke + `lab/measure.mjs 24000 4242` in parallel, ~2.5 min) or `node tools/bootstrap.mjs measure 24000 4242` alone. Pass = mixed ±6 pts, per level ±10 pts. Near limit (mixed ≥5 / level ≥9) → re-measure with more matches before concluding.
 5. **Abnormal matches:** any `ผิดปกติ N แมตช์ …` line, or a run far slower than ~2.5 min → suspect endlessly stacking skills; find the cause, never publish (HARD RULE 5).

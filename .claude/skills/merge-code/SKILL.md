@@ -8,6 +8,7 @@ description: Code branch → main (รวมเข้า main / merge / ส่�
 
 Docs-only commits (claude/, *.md, .claude/skills, .claude/hooks + .claude/settings.json — run a changed hook once by hand first, set 318 G1-11 — Relay) skip this skill and go straight to main.
 
+0. **Follow-ups count too (set 249 C1):** code changes after a merge (src/, godot/, tools/) go on a branch again and need their own GATE: PASS.
 1. **New files:** every new file in src/core or src/game is in `CORE` in src/build.mjs in the same commit (HARD RULE 2): `git diff --name-status origin/main...HEAD -- src/core src/game | grep ^A` → each one grep'd in src/build.mjs.
 1b. **UI check (set 158 A1; Godot + hub paths set 319):** `git diff --name-only origin/main...HEAD | grep -E '^(src/(game/|lab/balance/|.*\.template\.html)|godot/(scenes|scripts/ui)/|tools/asset-hub/.*\.(html|css|js)$)'` lists files → the `ui-work` skill (3D battle look only: `art-look`) must have run in this chat (design skill + shots of the changed screen at the sizes it names, looked at). Not done → do it now, before the gate. Relay line gets the ui-work step 6 tag.
 1c. **Ripple check (set 186 A1, claude/workflow/ripple.md):** every changed id/name/text/value/field grep'd across src + claude docs + tests (old spelling too) and the ripple.md map row walked; the merge commit (step 5) carries the `ripple:` line (set 218 E1; WIP commits exempt). Missing → do it now. Relay line gets `ripple ✓`.

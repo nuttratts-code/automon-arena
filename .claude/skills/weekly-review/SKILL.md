@@ -75,7 +75,7 @@ The skill set is derived, not listed: `ls .claude/skills/*/SKILL.md` (a new skil
 2. **Overlap:** two descriptions sharing distinctive trigger words → name the owner request that would reach the wrong skill (the "skill descriptions clash" worry); fix by moving the word to one skill and pointing from the other.
 3. **Result words:** a skill that checks or judges names its results (✓ / ✗ / ไม่ได้ตรวจ, GATE: PASS/FAIL, PROCEED / PIVOT / KILL…) and its ไม่ได้ตรวจ path (claude/workflow/replies.md "Check results").
 4. **Inputs guard:** missing input → the skill says stop + tell the owner, never an empty report.
-5. **Ask before write:** a skill that edits files or runs writing commands has the owner-yes step (set 299 / 339j), or is docs-only / read-only by design.
+5. **Ask before write:** a skill that edits files or runs writing commands has the owner-yes step (CLAUDE.md "Asking"), or is docs-only / read-only by design.
 6. **Hand-off:** it ends with the next skill or step (merge-code, close-out…).
 7. **Rules pointer:** the `> Rules: … win` line names a doc that still exists.
 Each ✗ → a report item (A/B), same as §3b.

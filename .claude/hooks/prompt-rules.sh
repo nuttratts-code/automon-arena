@@ -4,10 +4,9 @@
 # Counter (set 288): count the owner's messages in the transcript the hook names (turn-count.py).
 # The old per-session-id file (set 254) restarted at 1 whenever the app moved the chat to a new session id.
 # Background <task-notification> prompts are not owner turns. Read-only. Never fails the prompt.
-# Set 292 (owner A1): also print the chat size (k tokens of the last call); >= 250k = close-out due (set 293: 300k · set 295 C2: 250k)
+# Set 292 (owner A1): also print the chat size (k tokens of the last call)
 # (measured 17-24 Nov: calls past 200k cost ~4.9M extra per chat vs ~2.6M for a new chat + close-out).
 # Set 339b (owner 4 Dec): warn at >= 170k (estimate; an order that would pass 200k goes to the next chat), STOP at >= 200k, close-out + new-chat card without asking.
-# Set 340 B1 (old): warn at >= 220k (last round), STOP at >= 250k (29 of 121 chats 26 Nov-3 Dec ran past 250k, max 350k).
 cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
 in=$(cat 2>/dev/null)
 py=$(command -v python || command -v python3)
@@ -19,8 +18,8 @@ case "$r" in
   ''|*[!0-9]*) n=0; echo "=== rules check (hook) · owner turn count unavailable — count the owner's messages yourself (HARD RULE 1) ===" ;;
   *) n=$r; echo "=== rules check (hook, set 292) · owner turn $n of this chat · chat ${k}k tokens ===" ;;
 esac
-echo "- Reply in Thai: 3-line header (ทำแล้ว/พบ · ต้องตัดสินใจ · ไม่แน่ใจ). Conflict check vs docs before acting. Ask everything up front (A/B + AskUserQuestion)."
-echo "- EVERY owner order (each message, not only set start; owner rule set 299, 26 Nov): first write what you understood + EVERY unsure point (which version/picture, which spot/corner, keep or remove, clash with an earlier decision, method mock vs real) → ask with AskUserQuestion BEFORE any edit or run. Never pick an unsure point yourself; 100 % clear = go."
+echo "- Reply in Thai: 3-line header (ทำแล้ว/พบ · ต้องตัดสินใจ · ไม่แน่ใจ). Conflict check vs docs before acting."
+echo "- Order (CLAUDE.md Decisions \"Asking\", set 409): clear = plan in 1-2 Thai lines, then to the end. Unsure point that changes the result = one AskUserQuestion round BEFORE editing, never guess. Always wait for a yes: game values, a layout/position/look the owner placed, deleting, publishing, a sample round, out of scope."
 echo "- Open the CLAUDE.md topic-table skill for this task BEFORE working (UI → ui-work · bug → find-cause · values → balance-import · code → merge-code)."
 echo "- HARD 3 gate before main · 5 cause before fix · 6 values need AMCFG1+cfgdiff · 8 ripple line · 9 security + secret grep."
 if [ "$k" -ge 200 ] 2>/dev/null; then
