@@ -302,6 +302,13 @@ Patch = `p19/p19d.py`, after p19c (own backups `*.bak-s407n`; `patch.sh [root]` 
 **Seen, not changed (`ask`):** a tall creature in the front row (big lion, foe side) is touched on its head by the upper row's HP bar, more than before (s407o-3-tall.jpg) · A3 leaves the toes of the lowest creatures under the tags (up to 14 px) · ui_en.json has no `no_skill` → the panel shows "ไม่มีสกิล" in English (→ 339zzo) · the flag picker still says how many stand "on the board" (creatures only, true as worded).
 Pictures: s407o-1-before-after.jpg · s407o-1-row.jpg (10 / 16 / 22 px) · s407o-2-shield.jpg (S1 / S2) · s407o-2-tribe.jpg · s407o-3-tall.jpg. Trial shots: o407n.gd (the owner's own team).
 
+## Round 19 = the next chat (407o): all tall creatures side by side, NOT started (chat at 252k tokens)
+Owner, after round 18's question (A1 leave it / A2 upper row only 10 px down): "ลองเอาตัวสูงๆทั้งหมดมาวางดูหน่อย" → no pick yet, show the pictures first. Pictures only, no change to the sample before the pick.
+Reading: every creature tall enough in the FRONT row that its head is touched by the upper row's tags / HP bar / shield, stood there in the real fight screen, own and foe side. Unsure, ask or show both: 3-star pictures (form 3) are other pictures, so measure stars 1 and 3.
+Do: `_body407` top of all 48 creatures x stars 1 / 3 x 3 columns x 2 sides in the front row, against `_bar_rect` of the upper row at the same x (upper row's bars end y 698 at 1920x1061, shield ~6 px lower) → list of the ones that touch + by how many px, at `BACK_DN` 16 (now) and 10 (A2). Then full-screen pictures with only those in the front row, 16 beside 10, and one x3 zoom of the worst.
+Tools: n407t.gd `_p_row` stands 6 creatures at a time and reads all rects (copy it) · `BACK_DN` is a const: for the 10 px pictures change it in a trial copy, never in s339zzf/g (`cp` of addons art data scenes scripts .godot project.godot, ~140 MB; one is left at C:/Users/nuttr/AppData/Local/Temp/claude/s/880668374072/scratchpad/gx, same scripts as the sample) · run.sh's log file is APPENDED to: a new tag per run, or old lines are read again.
+Seen so far: the big red lion (3-star foe, s407o-3-tall.jpg) is touched on the top of its head; the owner's own six are free.
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
