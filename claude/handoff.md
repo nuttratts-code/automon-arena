@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 406 · creature shadows in the arena (over the legs, not following) + HL-1 HP bar place · sample D:/GitHub/automon-scratch/s339zzf/g: scripts/ui/stage3d.gd, battle_team.gd, unit_outline / merge_line_3d.gdshader, art/arena_r38/shader/s239_unitshadow.gdshader · no values, no repo game code
 - **Set 403 / 403b (24 Dec, PC · COMPLETE WITH NOTES · sample only):** code review of the sample = 27 bugs → claude/review-2026-12-23-sample-code.md (backup before the fixes: branch claude/sample-339zz 40d43706, never merge). **403b fixed 8 in s339zzf/g: B1 B3 B4 B5 B6 B7 B9 B12** → **claude/preview-set339/s403b/notes.md**. **Owner todo:** play it. **Left:** B2 B8 (cheat / test keys, before any export) · B10 B11 B13–B27.
 - **Do not re-propose (owner 21 Dec):** form-1 icons (that look is no longer used) · idle FX rounds (set 396 B1) · new boss stills (all six have one in the hub, ★ B1 B5; the owner uses the hub ones, fixes later; none has an idle).
 - **Set 368/368b/368c (16 Dec, PC · OPEN · docs + .claude only · values same):** CCGS review → claude/review-2026-12-16-ccgs.md. **2d PARKED** (owner: hub first) — vertical slice via rule-change. Full line: archive (bottom).
