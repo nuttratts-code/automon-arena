@@ -149,6 +149,14 @@ New clash: foe PL-1's "36" touches the "K" of the "1.2K" shield number of PL-5 i
 Rule: back row (upper on the screen) = round 7, starts at the box's top edge (+ the raise for short bodies). Front row = first line starts at LINE = middle of the free gap between the back row's bars / shield numbers (end y 685) and the front row's tags (start y 838) = 762 at 1920x1061. The same line for every front-row unit, own and foe. The line itself is a guide, not drawn in the game (Claude's reading, told). Middle of the two foot lines would be 771: then flame + bolt + chips run 2 px into the own tags; at 762 they end at 831.
 Pictures: s407f-3-compare.jpg (dashed line) · s407f-3-full.jpg · s407f-3-zoom.jpg · s407f-3-zoom-foe.jpg. Same script.
 Checked: front row marks + chips on tags / other creatures / other marks = 0 % → the "36" on "1.2K" clash is gone (s407f-2-lion.jpg = old). On the own body now, digits / chips: HL-8 52 / 40 % (0 / 0 in round 7) · own cannon PL-5 73 / 5 % · PL-1 92 / 0 % (on its tail).
+**Owner:** "เส้นกลางใช้เส้นสีแดงที่ผมวาดแทน ถ้าตัวไหนเตี้ยกว่าเส้นกลางนี้ให้ยึดเส้นตัวเอง" (red line drawn on s407f-3-compare.jpg) → round 9 replaces the 762 line.
+
+## Round 9 done (407f, 24 Dec): the owner's red line · pictures only · waits for the owner's OK
+Rule: front row starts at max(red line, the round 7 start = own box top) · red line = y 694 at 1920x1061 (measured on the owner's picture, ± 1 px) = 9 px under the lowest end of the back row's bars / shield numbers (685) = back row's foot line + 19. Guide only, not drawn in the game. Back row = round 7.
+Front row here: HL-8 (box top 655) and PL-1 (671) start on the line · own PL-5 (749), HL-5 (736), PL-2 (716) are shorter → own top.
+Pictures: s407f-4-compare.jpg (old line dashed / red line) · s407f-4-full.jpg · s407f-4-zoom.jpg · s407f-4-zoom-foe.jpg. Same script.
+Checked: front row marks + chips on tags / other creatures / other marks = 0 %. On the own body, digits / chips: HL-8 0 / 37 % · PL-1 0 / 0 % · own PL-5 30 / 2 %.
+Not checked: moving creatures (idle, attack step), other screen sizes.
 Next: the owner's OK → the panel G1 / G2 (below).
 
 ## Round 7 order (owner after round 6)

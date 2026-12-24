@@ -1,4 +1,4 @@
-# set 407f (rounds 7 + 8): symbol wholly outside the box, ALL digits inside; the rest = round 6 (K1 one line on the flame's edge, M2 foes mirrored). Pictures only.
+# set 407f (rounds 7 - 9): symbol wholly outside the box, ALL digits inside; the rest = round 6 (K1 one line on the flame's edge, M2 foes mirrored). Pictures only.
 # usage: python -I mock407f.py <folder of shot407e.gd> <out folder>      (reads the drawing half of mock407e.py next to it)
 import os, sys
 SRC = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock407e.py'), encoding='utf-8').read()
@@ -71,6 +71,17 @@ R8.convert('RGB').save(OUT + 's407f-3-full.jpg', quality=93)
 sheet('s407f-3-zoom.jpg', (('ฝั่งเรา', 'แถวล่างเริ่มจากเส้นกลาง', R8),), (own,), 2)
 sheet('s407f-3-zoom-foe.jpg', (('ฝั่งศัตรู', 'แถวล่างเริ่มจากเส้นกลาง', R8),), (foe,), 2)
 sheet('s407f-3-compare.jpg', (('รอบก่อน', 'แถวล่างเริ่มจากหัวของตัวเอง', R7), ('รอบนี้', 'แถวล่างเริ่มจากเส้นกลางระหว่างสองแถว (เส้นประ ไม่โชว์ในเกม)', G8)), (own, foe), 1.4)
+
+# round 9: the middle line = the owner's red line (measured on the owner's picture: y 694 = 9 px under the back row's bars) · a front-row body shorter than the line keeps its own top edge
+RED = 694
+def top(u, per): return max(RED, _top(u, per)) if low(u) else _top(u, per)
+R9 = draw(NEW); G9 = R9.copy(); d = ImageDraw.Draw(G9); d.line([(200, RED), (1760, RED)], fill=(230, 30, 40, 255), width=2)
+R9.convert('RGB').save(OUT + 's407f-4-full.jpg', quality=93)
+sheet('s407f-4-zoom.jpg', (('ฝั่งเรา', 'แถวล่างเริ่มจากเส้นแดง · ตัวเตี้ยยึดขอบบนของตัวเอง', R9),), (own,), 2)
+sheet('s407f-4-zoom-foe.jpg', (('ฝั่งศัตรู', 'แถวล่างเริ่มจากเส้นแดง', R9),), (foe,), 2)
+sheet('s407f-4-compare.jpg', (('รอบก่อน', 'เส้นกลางเดิม (เส้นประ)', G8), ('รอบนี้', 'เส้นแดงของคุณ (ไม่โชว์ในเกม) · ตัวเตี้ยยึดขอบบนของตัวเอง', G9)), (own, foe), 1.4)
+for u in U:
+    if low(u): print(u['id'], 'foe' if u['side'] else 'own', 'box top', round(u['box'][1]), '-> starts', top(u, 9), 'line' if top(u, 9) == RED else 'own top')
 LAY = {(u['uid'], k): m for u in U for k, m in parts(u).items()}
 for u in U:
     if not low(u): continue
