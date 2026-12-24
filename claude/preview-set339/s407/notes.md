@@ -201,6 +201,20 @@ Rebuild: `python -I mock407i.py <folder of shot407h.gd> <out>` (~15 s).
 Build: battle_team.gd `_arm299` / `_vs299` = draw by character, not one centred string.
 Next, on the owner's OK: the panel G1 / G2 on this screen (order in "Round 12 = the next chat").
 
+**Owner after round 12:** "ผ่าน" → the field (places, red line, tag rows, E1, shield number) is OK.
+
+## Round 13 done (407h, 24 Dec): the panel in a fight = the shop's panel with two pages · pictures only · waits for the owner
+Owner, word for word (instead of answering height / food box): "เอาแทปดาว ออก ใส้เลือด คูลดาวนแทน · ค่าพลัง ก็ทำให้ของร้านขยับตามไม่ได้หรอ · เผา ช้อต / บัฟ ให้มุมล่าง มีเครื่องหมายกดเปิดไปได้ เพื่อไปดู แทนตำแหน่ง ช่องสกิล และ เอาแทปดาวกลับมาแทน เลือดในนี้นี้ ส่วนค่าพลังอยุ่ที่เดิม" → G1 / G2 are both replaced:
+- **Page 1:** HP + armour + cooldown bars in the place of the ★ tabs · skill box as in the shop · a mark in the box's lower right corner turns the page.
+- **Page 2:** ★ tabs back in the place of the bars · burn / shock / buffs in whole words in the place of the skill, one per line, 32 apart, 6 lines fit · the same corner turns back.
+- **Stat cells** stay where they are on both pages and show the value NOW with the shop's own green "(+n)".
+- Panel height = the shop's: with two pages everything fits, so the height question and D1-D3 are gone; the worn-food box stays as in the shop (Claude's reading, told).
+Pictures: s407i-0-panel.jpg (own + foe, both pages) · s407i-0-mark.jpg (**M1** arrow · **M2** count + arrow · **M3** flame, bolt, buff symbol + arrow = advice, drawn in the panels: shows without a press if anything is on, dim when not) · s407i-1-page1.jpg · s407i-2-page2.jpg (whole screen).
+Rebuild: `python -I mock407j.py <folder of shot407d.gd> <out>` (~40 s; run shot407d.gd again if the shots are gone).
+**Asked, not answered:** ① M1-M3 · ② a press on another ★ on page 2: **S1** (advice) that star's values + its skill in the box, a press on the unit's own ★ brings the states back · **S2** only the values change · ③ burn / shock digits of the units behind the panel shine through it (see "48" beside คูลดาวน์, foe picture): **T1** (advice) hide the marks under an open panel · **T2** leave.
+Claude's own calls (`ask`): corner = right · gold line on the mark (frame rule 339ze) · one state per line · "(+16)" = an example, 80 + 20 %; the real number comes from the fight.
+Not drawn / not checked: worn-food box with 1-3 foods, 7+ states, stun with time left, a fallen unit, values going down (colour?), English, phone, moving bars.
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
