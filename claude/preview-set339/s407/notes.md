@@ -168,6 +168,17 @@ Pictures: s407f-5-two-rows.jpg · s407f-5-shield.jpg (old / N1 / N2) · s407f-5-
 Not checked: moving creatures, other screen sizes, 6-7 tags, a shield number of 100-999 on its own picture.
 Next: the owner's pick → the panel G1 / G2 (below).
 
+## Round 11 done (407g, 24 Dec): one outline width, shield number + violet mark off · pictures only · waits for the owner (E1-E3, F1 / F2)
+Owner's answers to round 10: shield number = "เอาออกไปก่อน" (neither N1 nor N2) · rounds 9 + 10 = "ปรับให้มันเข้ากันหน่อย ไฟ ช็อต โล บางของหนาขอบบางมั่วไปหมด" · ◆ 3 (RuneMark, battle.gd 633) = "เอาออก" · panel too tall = question skipped, NOT decided (D1 grow down = Claude's advice, D2 up hits the food button, D3 same height).
+Cause (measured, Claude's own mock script): dark outline = symbol 1 px · its digits 3 px · chips 0 · shield 2 px, its digits 1 px. Stat tags' frame = 1 px.
+**New rule:** the same outline on symbol, digits, chips (and the shield, should it come back). **E1** 1 px · **E2** 2 px (advice: digits readable on grass and on a body, shield still a shield) · **E3** 3 px (shield number hides the shield). Chips' pitch = 20 + outline. Places = rounds 9 + 10, the owner said nothing against them.
+**Shield number off:** the shield symbol goes with it (Claude's reading, told). Then nothing on the field shows armour: ARM299 also switched the white part of the HP bar off. **F1** nothing · **F2** the white part back (the look before set 299; 1,250 armour squeezes the green to a fifth). Not picked.
+Pictures: s407g-0-edges.jpg · s407g-0-armour.jpg · s407g-1-full.jpg (E2 + F1) · s407g-1-zoom.jpg · s407g-1-zoom-foe.jpg.
+Checked on the pixels, E1 E2 E3, 9 units with marks: marks + chips on tags / bars / other creatures / other marks = 0 px. Not checked: moving creatures, other screen sizes, phone, English.
+Build: one shared outline constant for `_dicon` (now 0.5 unit), `_vs299(3)` and the chips · `ARM299` false gives F2 · RuneMark label out of `_place_runes` (slot_runes stays, the panel reads it).
+Rebuild: shot407h.gd (= shot407e.gd, RuneMark hidden, + tb_k / tb_w = bars without shields; godot-run.sh, --resolution 1920x1061, 12 s) → `python -I mock407h.py <that folder> <out>` (~10 s).
+Next: the owner's pick → the panel G1 / G2 (below). For the panel: the shop's panel already has a worn-food box, own units only; fullest case (skill 3 lines + burn, shock, 4 chips) just fits today's height, 3 foods need ~110 px more, the ★ tabs of G2 ~40 px more.
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
