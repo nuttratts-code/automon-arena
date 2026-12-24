@@ -1,4 +1,4 @@
-# set 339zzm (24 Dec 2026, PC): move / insert cards on the bench · light round everything that will merge · PICKED, NOT BUILT
+# set 339zzm (24 Dec 2026, PC): move / insert cards on the bench · light round everything that will merge · BUILT IN THE SAMPLE (24 Dec), waits for the owner's play
 Owner's order: "ย้ายตำแหน่งการ์ดบนม้านั่ง จากซ้ายไปขวา หรือแทรกกลาง … เทคนิคอะไรบอกว่าการ์ดที่ถืออยู่กำลังจะวางตรงไหน" + "ตอนจะอัปดาว ให้ทั้งสามตัวมีวงแสง … 2 ดาว = เทา, 3 ดาว = ทอง, ไล่แสงเงา วิ่งช้าๆ".
 Pictures (PIL mocks on the 339zzl shots, not the game): s339zzm-1-bench-insert.jpg · s339zzm-2-merge-light.jpg (`mock.py`). Sample to build in: D:/GitHub/automon-scratch/s339zzf/g.
 **Before building:** set 403b fixes 8 bugs in the same files → wait until its 🔒 line is gone from the Relay, read what it changed.
@@ -16,7 +16,24 @@ Pictures (PIL mocks on the 339zzl shots, not the game): s339zzm-1-bench-insert.j
 - The held one is lit too. A rune that lowers the merge count to 2 → only 2 are lit.
 - Light: bright head, long tail into the dark tone of the same metal, 4 s per lap (ค่าเสนอ, the owner judges it in the game).
 
-## Claude's own calls, not told yet → ask when showing the round
+## Built (24 Dec, after 403b)
+Patch: `python p13.py D:/GitHub/automon-scratch/s339zzf/g` (from the *.bak-s339zzm copies; new files merge_line.gd, merge_line_3d / _2d.gdshader, tests/click339zzm.gd). Undo = put the copies back. Pictures: s339zzm-3-built-gap.jpg · s339zzm-4-built-line.jpg.
+**Later picks (24 Dec):** E1 4+ copies = over one of them only the ones this drop uses stay lit · light = **a sharp line like the white one round a picked unit, not hazy** (owner's words instead of F1–F3) → no halo at all, bench cards too; the shading still runs round it, 4 s.
+- Rule: `SH.insert(st, from, k)` (new; `move` / `buy` untouched). k = how many other cards stay left of it; the bench has its free slots at the end afterwards. Run log: new type `in` = [from, k], from = B2 / F10 / X / S0 (shop); replay checked.
+- Aim: bench_hand.gd `_aim`: the MIDDLE OF THE HELD CARD counts, not the pointer. A card moves aside when that middle passed its own middle; one it can merge with only after the merge zone (MERGE_ZONE 0.3 of the pitch each way, ค่าเสนอ). The row opens for a shop card / board unit only when it aims at a place, not at a merge.
+- Off the bench: a held bench card's gap goes back to its own place (= where a swapped board unit lands).
+- Line: board = merge_line_3d (Sprite3D material_override) · card = card_tilt.gdshader `ml_*` (tilts with the card) · creature in the hand = merge_line_2d. Weak = 0.45 of the bright head. Grey 232 238 246 → 118 124 136, gold 255 214 70 → 168 104 14 (tail lighter than in the mock: without the halo the dark tail vanished beside the black outline).
+- Tile ring over a merge on the board: grey for 2 stars, gold for 3 (was always gold); tiles that could merge but are not pointed at keep the plain ring while dragging.
+- A merge copy flies off from where its card stands now (the gap may have moved it).
+
+### Checked (short check)
+click339zzm 44/44 at 1920x1061 TH (GAP 18 · EDGE + FOUR 9 · LINE 17) · the old bench parts of click.gd 37/37 (3 lines changed to the new rule) · ui suite 39/39 (old-rule lines changed, insert + run-log replay added) · golden shop 302 / save 1441 lines differ as before 403b.
+### Not checked
+EN run (no text changed) · full click.gd (once before the port) · a finger on a phone · a hand on a real mouse · merge with the board AND the overflow slot full: the line shows, the drop is refused with the old message.
+### Port
+Carry the patched files above + the 3 new ones. src/core has no `insert` and the web run log no `in` type → both + the golden fixtures at the port.
+
+## Claude's own calls before the build (E1 and the line replaced them)
 - 4 or more copies owned: before the aim is known every possible copy is lit weakly; over one of them only the ones that will really be used stay lit.
 - Silver = neutral grey (232 238 246 → 70 78 92), not the silver-blue of the ★★ stars (the owner had blue rings removed twice). Gold = 255 214 70 → 104 62 8.
 - Outer part of the merge zone (how near the edge = insert): not set, measure by trying.
