@@ -177,6 +177,7 @@ Pictures: s407g-0-edges.jpg · s407g-0-armour.jpg · s407g-1-full.jpg (E2 + F1) 
 Checked on the pixels, E1 E2 E3, 9 units with marks: marks + chips on tags / bars / other creatures / other marks = 0 px. Not checked: moving creatures, other screen sizes, phone, English.
 Build: one shared outline constant for `_dicon` (now 0.5 unit), `_vs299(3)` and the chips · `ARM299` false gives F2 · RuneMark label out of `_place_runes` (slot_runes stays, the panel reads it).
 Rebuild: shot407h.gd (= shot407e.gd, RuneMark hidden, + tb_k / tb_w = bars without shields; godot-run.sh, --resolution 1920x1061, 12 s) → `python -I mock407h.py <that folder> <out>` (~10 s).
+**Owner after round 11:** **E1 picked** (1 px on everything) · F1 / F2 = "ผมให้เอาออกตอนไหนนะ" → the owner did NOT mean to take the shield off; Claude read "เอาออกไปก่อน" wrong. The shield is back in; what "เอาออกไปก่อน" meant is asked with s407g-2-shield.jpg (E1 edge): **S1** all digits outside the shield · **S2** = N1 · **S3** = N2 · **S4** shield without a number. F1 / F2 are void. The full pictures s407g-1-* still show E2 without shields → draw again after the answer.
 Next: the owner's pick → the panel G1 / G2 (below). For the panel: the shop's panel already has a worn-food box, own units only; fullest case (skill 3 lines + burn, shock, 4 chips) just fits today's height, 3 foods need ~110 px more, the ★ tabs of G2 ~40 px more.
 
 ## Round 7 order (owner after round 6)

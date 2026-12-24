@@ -44,7 +44,7 @@ def bare():   # tags + bars without shields, as the game draws them (tb_k / tb_w
 BARE = bare()
 
 
-def bars11(r=0, white=False):   # r = 0: no shield at all · white = the old white part behind the HP (the look before set 299)
+def bars11(r=0, white=False, how='in'):   # how: in = N1 · tight = N2 · out = all digits outside the shield · none = shield alone · r = 0: no shield at all · white = the old white part behind the HP (the look before set 299)
     o = BARE.copy()
     for u in ALL:
         if u['armor'] <= 0: continue
@@ -56,11 +56,11 @@ def bars11(r=0, white=False):   # r = 0: no shield at all · white = the old whi
         if r:
             cx, cy, ss = bx + 102 + 1.8 * SC, by + 1.5 * SC, round(12 * SC); x, y = round(cx - ss / 2), round(cy - ss / 2); sym(o, 'armor', ss, (169, 200, 238), x, y, r)
             b = Image.open(G + 'ui_icons/r35d/armor.png').convert('RGBA').getchannel('A').resize((ss, ss), Image.LANCZOS).point(lambda v: 255 if v > 100 else 0).getbbox(); edge = x + b[2]
-            t = num(u['armor']); d = ImageDraw.Draw(o); px = cx - ADV / 2; pos = [(px, t[0])]; px = edge - 1
+            t = num(u['armor']); d = ImageDraw.Draw(o); px = {'in': cx - ADV / 2, 'tight': edge - ADV - 1, 'out': edge + 2, 'none': 0}[how]; pos = [(px, t[0])]; px = edge - 1 if how in ('in', 'tight') else px + ADV - 1
             for c in t[1:]:
-                if c == '.': pos.append((pos[0][0] + ADV - 1 - (ADV - 5) / 2, c)); px = max(px, pos[0][0] + ADV + 4)
+                if c == '.': pos.append(((pos[0][0] + ADV - 1 if how != 'tight' else px) - (ADV - 5) / 2, c)); px = max(px, pos[0][0] + ADV + 4)
                 else: pos.append((px, c)); px += ADV - 1
-            for st in (1, 0):
+            for st in (1, 0) if how != 'none' else ():
                 for q, c in pos: d.text((q, cy), c, font=AF, fill=DARK if st else (255, 255, 255), anchor='lm', stroke_width=r if st else 0, stroke_fill=DARK)
     return o
 
@@ -101,3 +101,7 @@ for r in (1, 2, 3):
     for u in U:
         i = Image.new('RGBA', (W, H)); chips11(i, u, r); marks11(i, u, r); LL[r, u['uid']] = bw(i)
     print('edge', r, [(u['id'], 'tags %d' % area(ImageChops.multiply(LL[r, u['uid']], T)), 'other %d' % max(area(ImageChops.multiply(LL[r, u['uid']], solid(o))) for o in U if o is not u), 'marks %d' % max(area(ImageChops.multiply(LL[r, u['uid']], LL[r, o['uid']])) for o in U if o is not u)) for u in U if area(LL[r, u['uid']])])
+
+# the owner after round 11: E1, and "when did I say to take it out?" -> the shield back with the E1 edge, four readings of "เอาออกไปก่อน"
+R = [(a, b, screen(1, 1, bars11(1, how=h))) for a, b, h in (('S1', 'เลขอยู่นอกโล่|ทั้งหมด', 'out'), ('S2', 'N1 เดิม|ตัวแรกกลางโล่', 'in'), ('S3', 'N2 เดิม|ตัวแรกชิดขอบโล่', 'tight'), ('S4', 'มีแต่โล่|ไม่มีเลข', 'none'))]
+table('s407g-2-shield.jpg', R, ((350, 636, 500, 692), (730, 636, 890, 692), (580, 836, 730, 886)), 3, ('เกราะ 70', 'เกราะ 1,250', 'เกราะ 42'))
