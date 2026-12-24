@@ -302,7 +302,7 @@ Patch = `p19/p19d.py`, after p19c (own backups `*.bak-s407n`; `patch.sh [root]` 
 **Seen, not changed (`ask`):** a tall creature in the front row (big lion, foe side) is touched on its head by the upper row's HP bar, more than before (s407o-3-tall.jpg) · A3 leaves the toes of the lowest creatures under the tags (up to 14 px) · ui_en.json has no `no_skill` → the panel shows "ไม่มีสกิล" in English (→ 339zzo) · the flag picker still says how many stand "on the board" (creatures only, true as worded).
 Pictures: s407o-1-before-after.jpg · s407o-1-row.jpg (10 / 16 / 22 px) · s407o-2-shield.jpg (S1 / S2) · s407o-2-tribe.jpg · s407o-3-tall.jpg. Trial shots: o407n.gd (the owner's own team).
 
-## Round 19 result (407o, 24 Dec): all tall creatures side by side · pictures only, sample untouched · waits for the owner's pick
+## Round 19 result (407o, 24 Dec): all tall creatures side by side · pictures only, sample untouched · answered = round 20
 Owner on the 407n play test: **passed**. English words + older point B = later, with 339zzo. A, C, D of the older list = not now. (Pasted message was the old 407m one; the owner confirmed 407o.)
 **Order:** "ลองเอาตัวสูงๆทั้งหมดมาวางดูหน่อย" (after A1 leave 16 px / A2 10 px).
 **Measured** (t407o.gd, trial copy, 1920x1061 TH): 48 creatures x 1 star / 3 stars x 3 columns x 2 sides = 576 places; the highest solid pixel of all idle pictures over the columns of the upper row's bar and shield, against their lower edge (bar with its edge = 18 px high).
@@ -319,6 +319,15 @@ Owner on the 407n play test: **passed**. English words + older point B = later, 
 Traps: SF-6 blows itself up at the start of a fight (no bar) → its picture is taken before the first ms · info_<first>.json is overwritten when a list with the same first name is shot again.
 Pictures: s407p-1-star1.jpg (12) · s407p-2-full1.jpg, s407p-2-full3.jpg (whole field, 16 over 10) · s407p-3-star3-a.jpg, s407p-4-star3-b.jpg (all 48, worst first) · s407p-5-zoom.jpg (x3). Script: t407o.gd (needs a copy with `static var BACK_DN` and `next_foe` reading the meta "foe407").
 **ไม่ได้ตรวจ:** creatures in an attack step or a skill · other window sizes · bosses in the front row.
+
+## Round 20 = the next chat (407p): guide line on the hub page "ปรับขนาด", NOT started (chat at 211k tokens)
+Owner, instead of picking A1-A4 of round 19 (with a shot of the hub's size page, ทุกตัว, ภาพใหญ่, row เหล็กกล้า ร่าง 3): "ไปเขียนเส้นขอบล่างของตัวด้านบนไว้ที่หน้านี้หน่อย เดะผมไปปรับบน Hub เพิ่มเอา".
+**Reading:** on every strip of the size page one line at the height where the upper row's things end in the fight; the owner then makes the creatures smaller by hand until their heads stay under it. So the bars stay at 16 px (A1 for the sample), the sizes change = the owner's own work, Claude changes no size.
+**Numbers (measured, 1920x1061; strip units of sizes.js are the same px, `SZ_COL` comment):** feet line of the front row y 858 (median of all 48, 856-860) · lower edge of the upper row's HP + cooldown bar with its edge y 701 → line = **157 px above the ground line** · lower edge of the shield number y 705 → 153 px.
+**Where:** tools/asset-hub/sizes.js, the strip's draw function, beside `g.fillRect(0, st.up, W, 2)` (the shared ground line) → the same at `st.up - 157`. README §"Size page" + test tests/e2e_sizes.py.
+**Unsure = ask before the edit:** line at the bar (157) or at the shield (153) · on ร่าง 1 rows too, or only ร่าง 3 · in front of the creatures or behind them · also in the view "ดูในสนาม 6 ตัว" and in ภาพเล็ก · how it looks (colour, a short label) · the outer column of the front row has no bar over it, so a creature that stands only there could stay tall.
+**Watch:** the hub at 127.0.0.1:5177 runs from the home folder, the owner's live hub.json is changed and not committed: test on a test copy (README "Testing on a test copy"), never reload or open their tab, tell them to press F5 when it is in. Code = branch + gate before main. A size set here also moves the shop's creatures (same `scale` / `scale3`).
+**After the owner's sizes:** "ส่งค่าเข้า Godot" → copy unit_shadows.json into the sample → t407o.gd `m 3 0 48` again (list of those still touching). Trial copy with the two test switches: C:/Users/nuttr/AppData/Local/Temp/claude/s/426313207873/scratchpad/g (else make it new, see round 19).
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
