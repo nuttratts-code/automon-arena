@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 407e · battle screen: burn / shock marks half outside the box, chips under them, bars up to the foot line (pictures only) · files: claude/preview-set339/s407, handoff.md
 - **Set 406 (24 Dec, PC · COMPLETE WITH NOTES · sample only):** creature shadows never on a creature, start at the feet, follow attack step / idle / summon; HL-1 HP bar back under it → **claude/preview-set339/s406/notes.md** (p18.py after p17; port = 5 files). Values, hub same. **Owner todo:** play it. ไม่ได้ตรวจ: web export (stencil), phone, frame cost.
 - **Set 403b left (full line: archive, bottom):** B2 B8 before any export · B10 B11 B13–B27 → claude/review-2026-12-23-sample-code.md. Its dead-code list names `_sym299` / `_area299` = the owner's picked look, do NOT delete (s407 notes).
 - **Do not re-propose (owner 21 Dec):** form-1 icons (that look is no longer used) · idle FX rounds (set 396 B1) · new boss stills (all six have one in the hub, ★ B1 B5; the owner uses the hub ones, fixes later; none has an idle).
