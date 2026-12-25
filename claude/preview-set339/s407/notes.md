@@ -431,7 +431,17 @@ Pictures: s407y-1-HL-3-foe.jpg · s407y-2-HL-3-own.jpg · s407y-3-WN-2-foe.jpg �
 **Owner's first answers:** A and B were read as "the creatures move" (they do not, only numbers / tags) · then "the upper row still overlaps, can it be fixed?" = B → B1 built in the trial copy. C + D not answered: C taken as C1 (leave).
 **B1 in the trial copy** (`_rows407y`, switch `b1_407y`): a creature whose widest tag row is wider than the distance to the next cell gets 3 tags per row. Two teams (form 1 small, form 3 big), 7 tags each: "real" 8 px overlap → 0 · 999,999: 34 px → 3 px · lowest numbers unchanged (2 rows). Lower line at "real": only its middle/narrow cells checked by eye, stays 2 rows. Price: 7 tags = 3 rows, ~20 px more of the body covered (small form 1: up to the chin). Rows may change during a fight when a value grows wide. Pictures: s407y-5-B1-small.jpg · s407y-6-B1-big.jpg. Run: y/one.sh <name> row small|big.
 **D cause found (code + count):** battle_view.gd `_place_cells` writes the boss's name (label "BossTag") on every cell of the boss except the first = left from the old card screen (step 7c). Round 5: 6 cells = 5 names, round 10: 2 cells = 1 name, as in the picture. Fix (needs the owner's yes) = do not make the labels.
-**Next:** owner's answers on A1 and B / C / D of round 27 → A1 OK = put the 2 lines into s339zzf/g (patch p24).
+**Next:** round 29.
+
+## Round 29 order (owner after seeing B1, 25 Dec): NOT started (chat over 200k) · sample file s339zzf/g still NOT changed
+**Order (word for word):** "เองงี้งั้นให้เช็คก่อนว่าจะซ้อนกันกับตัวอื่นมั้ย ถ้าซ้อนค่อยเด้งไปใช้แบบ 3 แถว และเพิ่มนี่ถ้าในสนามต่อสู้จะไม่เห็นค่าลดคูลดวาน จะเห็นแค่ในร้านค้า กับเลือด"
+**Claude's reading, to be confirmed first (set 299):**
+1. B: go to 3 tags per row only when the tags would really overlap ANOTHER creature's tags. The trial now switches on the row's width against the cell distance, also with nobody beside it → change `_rows407y` to a real check against the neighbours of the same side and line (4-per-row boxes of both, so the test does not depend on its own result and does not flicker).
+2. No cooldown tag (hourglass, `_place_chips`, set 347 r8l) on the creatures in the fight; the shop keeps it. Changes an earlier pick of the owner (r8l: cooldown right after attack). Then at most 6 tags = with 3 per row only 2 rows, so B1's third row is gone.
+**Unsure, ask:** (a) "ค่าลดคูลดาวน์" = the hourglass tag (3.4), or a buff chip? (b) "กับเลือด" = the HP number also only in the shop, or the fight shows only the bars (HP + cooldown bar)? The fight has no HP number now. (c) "3 แถว" = 3 tags per row, or 3 rows? (d) the fight's detail panel: does it keep the cooldown? (e) only one of two overlapping creatures switches, or both?
+**Still without a yes:** A1 (block inside the window) · D (remove the floating boss names) into the sample file. C = left as it is (Claude's assumption, owner did not answer).
+**Claude's own calls (ask):** the whole block moves to exactly the window edge, no margin · B1 compares with the cell distance (replaced by point 1).
+**Do:** questions → trial copy s407y/g → y/one.sh (row small|big; add a team with gaps between the creatures) → before / after x2 → owner's OK → s339zzf/g, patch p24.
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
