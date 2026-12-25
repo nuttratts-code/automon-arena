@@ -17,6 +17,14 @@ with sync_playwright() as p:
     HOME = pg.evaluate("szRows().map(r=>r.id)")
     check("6 tribes, both forms each, tribe order", len(HOME) == 12 and pg.evaluate("[...document.querySelectorAll('.szstrip')].map(s=>s.dataset.row)") == HOME)
     check("no boss, nothing but size to edit", pg.locator(".szwall input:not(.szn)").count() == 0 and pg.locator(".szwall .szname b", has_text="B1").count() == 0)
+    # set 407p: the guide line, on every row, over the creatures, its lower edge 140 px above the ground line (plain floor = both lines have one known colour)
+    LINE = """()=>[...document.querySelectorAll('.szcv')].map(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,W=c.width,n=(y,r,g,b)=>{let k=0;for(let x=0;x<W;x++){const i=(y*W+x)*4;if(Math.abs(d[i]-r)<3&&Math.abs(d[i+1]-g)<3&&Math.abs(d[i+2]-b)<3)k++}return k/W};
+      const pink=[],gr=[];for(let y=0;y<c.height;y++){if(n(y,255,79,216)===1)pink.push(y);gr.push(n(y,171,171,165))}const top=Math.max(...gr);return [pink.length,gr.findIndex(v=>v>top*.8)-pink[pink.length-1]-1]})"""
+    def guide(name, lw):
+        was = pg.evaluate("(()=>{const w=teamCfg().showBg;teamCfg().showBg=false;render();return w})()"); pg.wait_for_timeout(3000); g = pg.evaluate(LINE)
+        check(f"{name}: guide line 140 px over the ground on all rows, in front of the creatures", len(g) == 12 and all(x == [lw, 140] for x in g), g)
+        pg.evaluate("(w)=>{teamCfg().showBg=w;render()}", was); pg.wait_for_timeout(3000)
+    guide("big view", 3)
     # cells sit under their creature: column centre = picture column centre
     off = pg.evaluate("(()=>{const r=document.querySelector('.szrow'),c=r.querySelector('canvas').getBoundingClientRect();return Math.max(...[...r.querySelectorAll('.szctl')].map((x,i)=>{const q=x.getBoundingClientRect();return Math.abs(q.left+q.width/2-(c.left+c.width*(i+.5)/8))}))})()")
     check("buttons centred under the creature", off < 2, off)
@@ -105,6 +113,7 @@ with sync_playwright() as p:
     pg.locator("#tabs button[data-tab=team]").click(); pg.wait_for_timeout(800); pg.locator("button", has_text="ภาพเล็ก").click(); pg.wait_for_timeout(3500)
     ys = pg.evaluate("(()=>{const c=[...document.querySelectorAll('.szcv')];return c.every((x,i)=>i%2||(x.height===c[i+1].height&&Math.abs(x.getBoundingClientRect().top-c[i+1].getBoundingClientRect().top)<1))})()")
     check("small view: both forms side by side on one line", ys); check("small view fits the width", pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+    guide("small view", 5)
     pg.locator("button", has_text="ดูในสนาม 6 ตัว").click(); pg.wait_for_timeout(2500)
     check("6-slot view still there", pg.locator(".team-cv").count() == 1 and pg.locator(".fslot").count() == 6); pg.locator("button", has_text="ทุกตัว").first.click(); pg.wait_for_timeout(500)
     check("back to every creature", pg.locator(".szcell").count() == n * 2)
