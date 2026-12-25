@@ -115,7 +115,15 @@ Ours (new file `scripts/ui/afx_fire.gd` = drawing only; time, run, dark, limits 
 - Creatures count by MAIN tribe (PL-2 = fire, although lightning is its second tribe).
 
 ## Next
-0a. **Fire = shown, waits for the owner's OK or fixes.** After OK: next kind = steel / wind / spirit / fiend, the owner picks; add `afx_<kind>.gd` + one line in battle_view.gd AFX_KIND + the branches marked `fire` in attack_fx.gd `_draw`. The recipe is now in skill art-look §4 step 5.
+0a. **Fire = NOT OK yet (owner 25 Dec, first look at 411e): "same drawing method as lightning? why does it look like lumps".** Next = 411f, fix the lumps; the way = the owner's pick in the paste-message.
+   Cause, read from the code + the x3 zooms (s411fx/k5/z.jpg), NOT proved by a test yet:
+   (1) other method than lightning: lightning = thin ribbons with a sharp white core, a new jagged shape every 0.034 s; fire = a few wide quads (1.7-3.0 units) whose shape comes from noise in the shader
+   (2) that noise (`vn`, value noise) is smooth and round by nature, its strongest part has cells of about 0.4 unit = blobs
+   (3) hard outline (`a = smoothstep(0.0, 0.06, v)`) + a large flat white-yellow inside = lava lamp, no strands
+   (4) the shape slides and melts instead of jumping to a new one like the bolts.
+   Ways: **A1** draw the flames like the bolts: many thin pointed tongues (ribbons), new shape every ~0.034-0.05 s, only a soft glow behind · **A2** keep the shader, sharper noise (stretched, warped, thin strands), less white, soft edge · **A3** flames in the creatures' own square pixels, 3-4 flat colours.
+   Try the chosen way on form 3 first, next to 411e in one sheet, before doing the other forms. Kept from 411e: timing, deep red scene, run, ring, burnt mark, embers, wall behind the creatures after 0.15 s.
+   After the OK: next kind = steel / wind / spirit / fiend, the owner picks; add `afx_<kind>.gd` + one line in battle_view.gd AFX_KIND + the branches marked `fire` in attack_fx.gd `_draw`. Recipe = skill art-look §4 step 5.
 0. **Lightning = OK (owner 25 Dec, round 411d): CLOSED.** Next = the owner picks the next kind (A fire / steel / wind / spirit / fiend, one at a time) in the paste-message; nothing built yet.
    **Recipe that worked (for the next kind):** ① cut the reference clip picture by picture, hit = 0, list what is on screen per moment + mean brightness (files/means.py) ② table of gaps, reference against ours ③ owner picks ④ build in attack_fx.gd from seed + time only,
    3 strengths by form (tables LAST / SIZE / DARK), light centre on the MIDDLE of the body, run-back dust thin ⑤ shots of forms 1-3 at the same moments (files/t411.gd, 3 runs side by side; sheet files/lv.py) + x3 zoom ⑥ real fight: x1 alone for frame time, x2 x4 x8 side by side (files/live411.gd), and once with six of the kind at form 3 (arg all3; its team list is in the script).
