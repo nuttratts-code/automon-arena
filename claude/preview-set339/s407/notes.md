@@ -405,6 +405,20 @@ Owner's picks: **A1** the shield line leaves the state list (replaces 407v B3) �
 **Seen:** a unit with only a shield shows "ไม่มีสถานะ" in the list (told before the pick).
 **ไม่ได้ตรวจ:** bosses · the number falling in a running fight · other window sizes · `click.sh` · design critique and tell count.
 
+## Round 27 (407x, 25 Dec): position test, big / small creatures x lowest / highest numbers · NO sample file changed · order for A1 = open
+**Order:** "ลองเทสเล่นหลายๆแบบหน่อย ตัวใหญ่ตัวเล็ก ตัวเลข max min … เน้นดูตำแหน่งที่เราปรับกันไปทั้งหมดว่ามีจุดไหนแปลกๆ มั้ย", then "ขอดูตัวอย่าง a1 หน่อย" (not started: chat over 200k).
+**How:** x/pos407.gd, started by x/one.sh <small|big|backbig|frontbig|boss> (~20 s each, own APPDATA; its folder paths = the old chat's scratchpad, change them first). The foe team comes from a subclass made in the script, the sample is not touched. 18 shots, 1920x1061 TH: 4 teams x min (all 1) / real (round 20's highest) / over (999,999) + boss rounds 5, 10, 15 x min / over. 0 script errors.
+**Found:**
+- **A. Off the right edge:** HL-3 form 3, foe, front row, outermost column: body box ends at ~1915 of 1920 px, so the burn / shock symbols (they stand 22 px outside the box) and part of the first chip are gone, at every number. Only the creatures of these teams were tried, not all 48. Cause = `_marks_of` in battle_team.gd puts x at the box edge and never looks at the window edge.
+  - **A1 (Claude advised, owner asked to SEE it):** when the block would leave the window, move the whole block (chips + numbers + symbols) inwards until it fits; all others stay. A2: smaller size in the hub.
+- **B. Stat tags of the upper row overlap the neighbour's:** 8 px at "real" ("32" reads "3"), 34 px at 999,999; only with 4 wide tags in the lower tag row on neighbours, all high at once = rare. B1 (advised): row too wide → 3 tags per row. B2: leave. Owner has NOT answered B.
+- **C. (look, no fix proposed)** foe front row, wide creatures side by side: the burn / shock block lies on the back of the next creature (24x70 px), may read as that one's number.
+- **D. Bosses:** round 5 (B5) = plain green plate, the sample's unit_shadows.json has only B1 and B6. The boss name floats on the ground at several cells (rounds 5 and 10): cause NOT known.
+**Clean:** nothing on the tribe column, no shield number or bar hit, no marks on their own tags.
+**ไม่ได้ตรวจ:** other window sizes · EN · attack steps · the detail panel with these teams · all 48 at the edge.
+Pictures: s407x-0-zoom.jpg (A + B) · s407x-1-big.jpg · s407x-2-small-boss.jpg.
+**Next (A1 sample):** trial first, sample file only after the owner's OK: all 48 x form 1 + 3 at both outer front cells (left edge too, own side) → list who leaves the window · then before / after picture of A1 for HL-3 and the worst others, min and real numbers, zoom x2.
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
