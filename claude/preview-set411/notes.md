@@ -54,9 +54,20 @@ owner's FF Re clip as light reference. E replaces "never its pictures" of A1 for
 ## Next
 1. **B1 docs: DONE 25 Dec** (CLAUDE.md "Ideas" row, chatgpt.md marked retired, gemini.md, workflow.md, instructions.md V7.2, skills rule-change + ui-patterns). Kept as history: ui-patterns.md H9 + shipped pieces,
    security.md:14. **Waiting job:** hub button "ร่างด้วย GPT" (tools/asset-hub: app.js, server.mjs, sketch_prep.py, README, tests) = code → own branch + gate; security.md:18 and the note in chatgpt.md change with it.
-1b. **"F6 brings the bird down" (owner, 25 Dec) — cause found, not fixed:** the owner's run was `--scene res://scenes/main.tscn` (process list), so the game opened, not fx411. In the shop F6 is an old
-   test key (prep.gd:1631 → `_cheat_two_rows` :1836, set 342zj): it puts PL-7 (Phoenix) on the board and the bench, one in the shop, +50 gold; the owner's save had 6 of them. Claude's chat had told them to press F6
-   without checking that key. fx411 started with `--scene` works (130 frames recorded: strikes + numbers). Proposed: main_scene of s411fx/g = fx411 + F6 test key off, in this sample only. Waits for a yes.
-2. Owner picks (asked 25 Dec, A not answered; B C D skipped → Claude assumes B1 numbers on hits only, C1 softer first flash, D none): code / Gemini / a mix; edits to numbers (which hits get one). Then fix, PROVENANCE row if Gemini.
+1b. **F6 bird (25 Dec), cause found, not fixed:** in the GAME's shop F6 is an old test key (prep.gd:1631, set 342zj: puts PL-7 on board + bench). The editor reopened on fx411 runs the right page. Proposed, no yes yet:
+   main_scene of s411fx/g = fx411 + that key off, this sample only.
+2. **Owner saw fx411 (25 Dec):** code and Gemini "hardly differ"; "still not much like FF, look at every beat, something is still missing". So the pictures are not the gap → Claude recommends A3 (code for both). B1 numbers on hits only = Claude's assumption.
+   **Gaps, FF clip picture by picture (hit = 3.10 s in the clip) against r2_code/big_near_*:**
+   | # | FF Re | Ours |
+   |---|---|---|
+   | G1 | attacker runs up to the target (-0.27 s), dust behind it, hits, is back by about +0.3 s, dust again | stands still, 0.45 unit step |
+   | G2 | the hit makes the WHOLE screen brighter: mean 71 → 105 (+48 %), then falls to 59 at +0.30 | the hit makes it darker: 139 → 119, lowest 89 |
+   | G3 | scene is dark blue before the hit (71) | bright daylight (139): white light has little to stand out from |
+   | G4 | TWO light centres: star of thin cyan rays at the chest + white cloud at the feet; about 1/3 of the screen wide | one centre at the feet, rays point down, about 1/4 wide |
+   | G5 | first picture: 4-5 jagged bolts bend round the body to the ground on both sides | smooth ribbons from the top |
+   | G6 | squares fly over the whole body and above its head, several sizes, from +0.10 | small, few, low round the feet |
+   | G7 | ring = filled see-through disc, ~4 bodies wide at +0.13, gone at +0.17 | slow outline, still there at +0.32 |
+   Correction to the table on top: the blue flames + splash at the boss's feet are there BEFORE the hit (-0.33 s) = its own effect, not part of the lightning. Its boss is large, our creatures are small: copy the proportions to the body, not pixels.
+   **Build order proposed (411c), waits for the owner's pick:** A1 = all 7 · A2 = light only (G2-G7, attacker stays) · limits x1 x2 big + small, x4 small, x8 none, max 2 big stay. G2 full-screen flash: one short pulse per big hit, never a repeated strobe.
 3. After the look is OK: next kind (fire / steel / wind / spirit / fiend), one at a time, same parts in other colours + timing.
 Security: no outside asset, no secret; clip frames of the reference are NOT in the repo.
