@@ -34,12 +34,27 @@ Clip: owner's recording 14 Nov (boss fight, 30 pictures/s; fast-forward may have
 - Budget (ค่าเสนอ): big ≤ 64 squares + ~300 quads, 0 extra lights, 0 textures; small ≤ 14 squares.
 - Known: the r339 sample draws no damage numbers on the field, the reference does (a number is part of its hit feeling).
 
+## Round 2 (411b, 25 Dec) — Gemini pictures beside the code version + damage numbers, shown (r2-code-vs-gemini.jpg)
+Owner answers: **A1** code version = the comparison as it is · **B1** GPT cancelled in the WHOLE project, rule docs to be changed · **C1** limits decided:
+x1 x2 big + small · x4 small only · x8 up none · at most 2 big at once · **D1** try damage numbers · **E** "ส่ง FF ไปเลย": Gemini gets a crop of the
+owner's FF Re clip as light reference. E replaces "never its pictures" of A1 for this one use: input only, no FF frame in the repo or the game, nothing cut from it.
+- Gemini: Nano Banana 3 through agy, 3 sheets (files/gemini_brief.txt), 10 calls in all (7 failed, server full), 233,796 Gemini tokens. Sheets: s411fx/gemini/*.jpg,
+  cut by files/prep_sheets.py → g/data/fx411/*.png. NOT in the repo, no PROVENANCE row yet: both only when the owner picks this version.
+- attack_fx.gd `look` = "code" / "paint". Paint swaps burst, ground splash, bolts; dark layer, ring, ground light, squares, arcs, shake, timing = the same code.
+- Page fx411: key 4 = code / Gemini · 5 = numbers on / off (1 2 3 S as before). The page starts on code.
+- Numbers: dmg_num.gd + dmg_digits.gd (px_num digits, dark edge 2 dots). Middle of the body, up at 0-0.10 s, still at 0.17 s, gone at 0.86 s. Big 4 px dots,
+  plain hit 3, burn / shock 2; burn orange, shock yellow, storm pale blue; 3 per creature at most; none at x8 up. Above the head was tried: lands under the HP bar of the lane behind.
+- Checked: same moments shot in both versions, x3 zoom; real fight x1 = 3 big + 7 small, x4 = 0 big + 10 small; rules file unchanged.
+  Frame time (paint, owner's PC, 1920x1061): x1 median 9.05 → 9.67 ms, p95 13.1 → 14.7. x4 p95 15.4 → 33.7 (only 44 frames, cause not looked at).
+- **Seen, not fixed:** in a real fight every hit has a number: up to 11 at once at x1, 18 at x4. Busy.
+- **Claude's own calls (ask):** number place, sizes, colours, times; burn / shock ticks shown too; paint burst 6.4 units wide (picture enlarged ~1.5x); small paint strike hides the
+  creature for one picture more than code does.
+- **Not checked:** phone / web export, sound; the paint version INSIDE the real fight was only counted, its live shots fell after the strikes (seen by eye only in the fixed-moment shots).
+
 ## Next
-1. Owner looks at round 1 → edits (none given yet).
-   Claude's own calls the owner has not judged: the speed limits above, max 2 big, small strike on the other targets, colours, dark layer 48 %.
-2. D3 second half = one **Gemini** picture call through `agy` (claude/workflow/gemini.md "Making a picture"). **Owner 25 Dec: GPT is cancelled,
-   only Gemini is left** — no ChatGPT / Codex call. The owner has seen the brief in chat, no edits to it yet. Brief: own original game, flat black background, no text, no
-   creature; ① burst 8 steps (white core, blue rim, spikes) ② ground splash 6 steps ③ 4 bolt shapes top to bottom. Attach round 1 crop. Code keeps:
-   dark layer, ring, squares, arcs, shake, timing. Then both versions side by side on the same moments.
+1. **B1 docs (decided, not started; docs only → main):** GPT out as a tool, history stays. CLAUDE.md topic row "Ideas" · claude/workflow/chatgpt.md (mark retired; keep the piece recipes, they hold
+   for Gemini) · workflow/gemini.md · workflow.md:19 · instructions.md:3,31 · skills rule-change step 4 + ui-patterns:12 · ui-patterns.md H9 = history, stays · security.md:14 (shipped pieces) stays.
+   Hub button "ร่างด้วย GPT" (tools/asset-hub) = code → own branch + gate, waiting job; security.md:18 changes with it.
+2. Owner picks: code / Gemini / a mix; edits to numbers (which hits get one). Then fix, PROVENANCE row if Gemini.
 3. After the look is OK: next kind (fire / steel / wind / spirit / fiend), one at a time, same parts in other colours + timing.
 Security: no outside asset, no secret; clip frames of the reference are NOT in the repo.

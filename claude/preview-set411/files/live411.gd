@@ -10,6 +10,8 @@ func _initialize() -> void:
 		await process_frame
 		g += 1
 	var view: Node = d.app.battle.view
+	load("res://scripts/ui/attack_fx.gd").look = A[2] if A.size() > 2 else "code"
+	var most := 0
 	var want := 0
 	for e in view.events:
 		if e["k"] == "set" and e.get("target") != null and str(view.cm[view.units[int(e["who"])]["id"]].get("tribe")) == "สายฟ้า": want += 1
@@ -23,6 +25,7 @@ func _initialize() -> void:
 		var a := Time.get_ticks_usec()
 		await process_frame
 		var ms := (Time.get_ticks_usec() - a) / 1000.0
+		if view.nums != null: most = maxi(most, view.nums.live.size())
 		var on: bool = view.afx != null and not view.afx.live.is_empty()
 		(busy if on else idle).append(ms)
 		if on and shot < 3 and float(view.afx.live[0]["t"]) > 0.24:
@@ -34,5 +37,6 @@ func _initialize() -> void:
 	print("INFO x", A[1], " lightning attacks ", want, " shown small/big ", view.afx.count if view.afx != null else null)
 	if idle.size() > 10 and busy.size() > 10:
 		print("INFO frame ms idle median ", idle[idle.size() / 2], " p95 ", idle[int(idle.size() * 0.95)], " | busy median ", busy[busy.size() / 2], " p95 ", busy[int(busy.size() * 0.95)], " n ", idle.size(), "/", busy.size())
+	print("INFO most numbers at once ", most)
 	print("DONE")
 	quit()

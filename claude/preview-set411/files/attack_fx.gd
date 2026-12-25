@@ -58,6 +58,29 @@ void vertex() { POSITION = vec4(VERTEX.xy, 0.5, 1.0); }
 void fragment() { ALBEDO = col.rgb; ALPHA = col.a; }
 """
 
+const SH_PAINT := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, blend_premul_alpha, fog_disabled, shadows_disabled;
+uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;
+varying flat vec4 tint; // r = fade the top in · g, b = v range of this quad · a = strength
+void vertex() { tint = COLOR; }
+void fragment() {
+	vec3 c = texture(tex, UV).rgb;
+	float a = tint.a;
+	if (tint.r > 0.5) { a *= smoothstep(0.0, 0.35, (UV.y - tint.g) / max(tint.b - tint.g, 0.01)); }
+	float white = smoothstep(0.35, 0.95, min(c.r, min(c.g, c.b)));
+	float lum = max(c.r, max(c.g, c.b));
+	ALBEDO = c * a;
+	ALPHA = clamp(white + lum * 0.35, 0.0, 1.0) * a;
+}
+"""
+# set 411b: "code" = everything drawn by code · "paint" = burst, ground splash and bolts are Gemini pictures (data/fx411), the rest stays code
+const SHEETS := {"burst": 8, "splash": 6, "bolts": 4} # cells side by side in each picture
+const SPLASH_BASE := 0.92 # the splash stands on this height of its cell
+const BURST_T := [-0.034, 0.0, 0.04, 0.08, 0.12, 0.17, 0.23, 0.31, 0.42] # start of each step, last = end
+const SPLASH_T := [0.0, 0.03, 0.10, 0.18, 0.28, 0.40, 0.52]
+static var look := "code"
+
 var stage: Node3D
 var hold := false           # shots: time moves only by seek()
 var rate := 1.0             # the fight's speed (view.speed)
@@ -76,6 +99,20 @@ func _ready() -> void:
 		_mats[k] = _mat(k, false, 121 if k != 1 else 120)
 		if ground or k == 1:
 			_mats["g%d" % k] = _mat(k, true, 112)
+	for k in SHEETS:
+		var path := "res://data/fx411/%s.png" % k
+		if not FileAccess.file_exists(path):
+			continue
+		var im := Image.new()
+		if im.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+			continue
+		im.generate_mipmaps()
+		var pm := ShaderMaterial.new()
+		pm.shader = Shader.new()
+		pm.shader.code = SH_PAINT
+		pm.set_shader_parameter("tex", ImageTexture.create_from_image(im))
+		pm.render_priority = 121
+		_mats[k] = pm
 	_dim = MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(2, 2)
@@ -183,6 +220,28 @@ func _quad(key: Variant, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Co
 		_q[key] = []
 	_q[key].append([a, b, c, d, col])
 
+func _painted() -> bool:
+	return look == "paint" and _mats.has("burst") and _mats.has("splash") and _mats.has("bolts")
+
+# one cell of a painted sheet: middle c and half size in the screen plane, v0..v1 = the part of the height that is used
+func _cell(key: String, at: Vector3, c: Vector2, half: Vector2, i: int, al: float, flip: bool = false, v0: float = 0.0, fade: bool = false) -> void:
+	if al <= 0.003:
+		return
+	var m := at + Vector3.RIGHT * c.x + _up() * c.y
+	var x := Vector3.RIGHT * half.x * (-1.0 if flip else 1.0)
+	var y := _up() * half.y
+	if not _q.has(key):
+		_q[key] = []
+	var n := float(SHEETS[key])
+	_q[key].append([m - x + y, m + x + y, m + x - y, m - x - y, Color(1.0 if fade else 0.0, v0, 1.0, al), Rect2(i / n, v0, 1.0 / n, 1.0 - v0)])
+
+static func _step_at(t: Array, h: float) -> int: # -1 = not on show
+	if h < t[0] or h >= t[t.size() - 1]:
+		return -1
+	var i := 0
+	while h >= t[i + 1]: i += 1
+	return i
+
 func _disc(key: Variant, at: Vector3, r: float, col: Color, squash: float = 1.0) -> void:
 	var x := Vector3.RIGHT * r
 	var y := _up() * r * squash
@@ -264,6 +323,8 @@ func _draw() -> void:
 		if big:
 			dim = maxf(dim, _dim_at(h))
 			_charge(f, h)
+		if _painted() and h >= BURST_T[0]:
+			_paint_burst(f, v, h, big)
 		if h < 0.0:
 			continue
 		_strike(f, v, h, big)
@@ -271,7 +332,7 @@ func _draw() -> void:
 	_dim.visible = dim > 0.002
 	(_dim.material_override as ShaderMaterial).set_shader_parameter("col", Color(DIM_COL.r, DIM_COL.g, DIM_COL.b, dim))
 	_put(_ground, ["g1", "g3"])
-	_put(_air, [1, 0, 2])
+	_put(_air, ["splash", 1, 0, "bolts", "burst", 2])
 	_paint(tint)
 
 static func _dim_at(h: float) -> float: # reference: 14 % darker at the hit, darkest 0.3 s after it, normal 0.5 s after it
@@ -308,6 +369,37 @@ func _curl(rng: RandomNumberGenerator, at: Vector3, mid: Vector2, r: Vector2, w:
 		ws.append(w * (1.0 - absf(q * 2.0 - 1.0) * 0.6))
 	_ribbon(at, pts, ws, Color(COL.r, COL.g, COL.b, al))
 
+func _paint_burst(f: Dictionary, v: Dictionary, h: float, big: bool) -> void:
+	var i := _step_at(BURST_T, h if big else h * 2.0)
+	if i < 0:
+		return
+	var at: Vector3 = v["home"] + _to_cam() * 0.5
+	var r := 3.2 if big else 1.2
+	_cell("burst", at, f["mid"], Vector2(r, r), i, 1.0, int(f["seed"]) % 2 == 0)
+
+func _paint_strike(f: Dictionary, at: Vector3, mid: Vector2, low: Vector2, h: float, big: bool) -> void:
+	var rng := RandomNumberGenerator.new()
+	var step := int(h / STEP)
+	rng.seed = int(f["seed"]) + step * 131
+	var end := 0.21 if big else 0.13
+	if h < end:
+		var al := 1.0 - smoothstep(0.55, 1.0, h / end)
+		if big:
+			var tall := 10.5 - low.y
+			_cell("bolts", at, low + Vector2(0, tall * 0.5), Vector2(tall * 0.125, tall * 0.5), [0, 1, 0, 2, 3, 3][mini(step, 5)], al, rng.randf() < 0.5)
+			if step == 0:
+				for i in 3:
+					var x: float = [-2.6, -1.2, 2.0][i]
+					_cell("bolts", at, Vector2(low.x + x * 0.55, low.y + tall * 0.5 + 0.3), Vector2(tall * 0.10, tall * 0.5), [2, 3, 1][i], 0.95, rng.randf() < 0.5)
+		else:
+			var tall2: float = float(f["tall"]) + 2.4
+			_cell("bolts", at, low + Vector2(0, tall2 * 0.5), Vector2(tall2 * 0.22, tall2 * 0.5), [1, 3, 2, 3][mini(step, 3)], al, rng.randf() < 0.5, 0.45, true)
+	if big:
+		var j := _step_at(SPLASH_T, h)
+		if j >= 0:
+			var r := 1.75
+			_cell("splash", at, low + Vector2(0, r * (2.0 * SPLASH_BASE - 1.0)), Vector2(r, r), j, 1.0, int(f["seed"]) % 3 == 0)
+
 func _strike(f: Dictionary, v: Dictionary, h: float, big: bool) -> void:
 	var tall: float = f["tall"]
 	var feet: Vector3 = f["feet"]
@@ -317,8 +409,11 @@ func _strike(f: Dictionary, v: Dictionary, h: float, big: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	var step := int(h / STEP)
 	var end := 0.21 if big else 0.13
+	var painted := _painted()
+	if painted:
+		_paint_strike(f, at, mid, low, h, big)
 	# bolts
-	if h < end:
+	if h < end and not painted:
 		rng.seed = int(f["seed"]) + step * 131
 		var q := h / end
 		var w := (0.72 if big else 0.26) * (1.0 - q * 0.72)
@@ -330,7 +425,7 @@ func _strike(f: Dictionary, v: Dictionary, h: float, big: bool) -> void:
 				_bolt(rng, at, Vector2(x + rng.randf_range(-0.4, 0.4), 10.5), low + Vector2(x * 0.42, rng.randf_range(0.2, tall)), w * 0.45, 0.95, 2, 0.0, true)
 	# star of rays
 	var ray_end := 0.23 if big else 0.12
-	if h < ray_end:
+	if h < ray_end and not painted:
 		rng.seed = int(f["seed"]) + 77
 		var q := h / ray_end
 		for i in (22 if big else 8):
@@ -342,11 +437,13 @@ func _strike(f: Dictionary, v: Dictionary, h: float, big: bool) -> void:
 			_spike(at, mid, Vector2.from_angle(an), 0.1 + ln * q * 0.45, ln * (0.75 + 0.35 * q), (0.17 if big else 0.09) * (1.0 - q / life * 0.75), 1.0)
 	# white flash on the body + the splash at the feet
 	var fl := exp(-h * (13.0 if big else 22.0))
-	_disc(1, at + Vector3.RIGHT * mid.x + _up() * mid.y, maxf(tall, 1.1) * (1.35 if big else 0.72) * (0.75 + 0.35 * fl), Color(COL.r, COL.g, COL.b, clampf(fl * 1.25, 0.0, 1.0)))
+	if not painted:
+		_disc(1, at + Vector3.RIGHT * mid.x + _up() * mid.y, maxf(tall, 1.1) * (1.35 if big else 0.72) * (0.75 + 0.35 * fl), Color(COL.r, COL.g, COL.b, clampf(fl * 1.25, 0.0, 1.0)))
 	if big:
 		var sp := exp(-h * 3.6)
-		_disc(1, at + Vector3.RIGHT * low.x + _up() * (low.y + 0.15), 0.95 * (0.7 + 0.3 * sp), Color(COL.r, COL.g, COL.b, clampf(sp * 1.1, 0.0, 1.0)), 0.55)
-		if h < 0.50:
+		if not painted:
+			_disc(1, at + Vector3.RIGHT * low.x + _up() * (low.y + 0.15), 0.95 * (0.7 + 0.3 * sp), Color(COL.r, COL.g, COL.b, clampf(sp * 1.1, 0.0, 1.0)), 0.55)
+		if h < 0.50 and not painted:
 			rng.seed = int(f["seed"]) + 300 + int(h / 0.07)
 			for i in 11:
 				var an := lerpf(0.12, PI - 0.12, (float(i) + rng.randf()) / 9.0)
@@ -438,8 +535,9 @@ func _put(node: MeshInstance3D, order: Array) -> void:
 		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _mats[key])
 		for q in _q[key]:
 			im.surface_set_color(q[4])
+			var uv: Rect2 = q[5] if q.size() > 5 else Rect2(0, 0, 1, 1)
 			for i in [0, 1, 2, 0, 2, 3]:
 				im.surface_set_color(q[4])
-				im.surface_set_uv([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)][i])
+				im.surface_set_uv(uv.position + uv.size * ([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)][i] as Vector2))
 				im.surface_add_vertex(q[i])
 		im.surface_end()

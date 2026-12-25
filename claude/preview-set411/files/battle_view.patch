@@ -1,26 +1,38 @@
 --- a/scripts/ui/battle_view.gd
 +++ b/scripts/ui/battle_view.gd
-@@ -32,6 +32,9 @@
+@@ -32,6 +32,11 @@
  var picked: Variant = null
  var log: Array = [] # every ticker line so far: {t, text, ids: [uid]}
  
 +const AFX := preload("res://scripts/ui/attack_fx.gd") # set 411 sample
 +var afx: Node3D = null
++const NUM := preload("res://scripts/ui/dmg_num.gd") # set 411b sample: damage numbers on the hit creature
++var nums: Control = null
 +var _fx_i := 0 # next event the attack effects look at (a little ahead of idx)
  var stage: Node3D = null # set 206: app.stage (the 3D arena) — null in bare tests
  var _skill_tok := {}
  
-@@ -49,6 +52,9 @@
+@@ -49,6 +54,11 @@
  	events = res["events"]
  	idx = 0
  	clock = 0.0
 +	_fx_i = 0
++	if nums != null:
++		nums.clear()
 +	if afx != null and is_instance_valid(afx):
 +		afx.clear()
  	is_ended = false
  	playing = false
  	fast = false
-@@ -566,12 +572,50 @@
+@@ -414,6 +424,7 @@
+ 				v["hp"] = float(v["hp"]) - (amount - ab)
+ 				if not fast:
+ 					_float(v, "-" + fmt(amount), WHY_CLASS.get(e.get("why"), "n-hit"))
++					_num(int(e["to"]), amount, str(e.get("why", "")))
+ 				_say(TH.ui_text("t_dmg", {"to": _nm(e["to"]), "why": TH.ui_dyn("why_" + str(e.get("why", ""))), "n": fmt(amount)}) + (TH.ui_text("t_absorb", {"n": fmt(ab)}) if ab > 0.0 else ""), e)
+ 				_paint(v)
+ 		"chainAbsorb":
+@@ -566,12 +577,67 @@
  	if not playing or result == null:
  		return
  	clock += ms
@@ -30,6 +42,21 @@
  		idx += 1
  	time_changed.emit(minf(clock, float(result["timeMs"])))
  
++# set 411b sample: the number of a hit, x8 / x16 = none (same limit as the attack effects)
++func _num(id: int, amount: float, why: String) -> void:
++	if stage == null or speed >= 8.0 or not is_inside_tree():
++		return
++	if nums == null:
++		nums = NUM.new()
++		nums.stage = stage
++		add_child(nums)
++	nums.rate = speed
++	var big := false
++	if afx != null and is_instance_valid(afx) and why == "hit":
++		for f in afx.live:
++			if f["big"] and f["to"] == id: big = true
++	nums.pop("battle", id, fmt(amount), why, big)
++
 +# set 411 sample: the strike starts LEAD s (real time) before its event, so it lands when the number appears
 +func _fx_ahead() -> void:
 +	if fast or stage == null or speed >= 8.0: # x8 / x16: no attack effects
@@ -65,6 +92,8 @@
 +			afx.hit("battle", int(e["who"]), o, false)
 +
  func skip() -> void:
++	if nums != null:
++		nums.clear()
 +	if afx != null and is_instance_valid(afx):
 +		afx.clear()
 +	_fx_i = events.size()

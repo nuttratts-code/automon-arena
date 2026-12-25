@@ -1,5 +1,5 @@
 extends Node
-# set 411 SAMPLE page: a lightning team fights; keys 1 = skill strike · 2 = plain strike · 3 = play / stop the real fight · S = slow motion
+# set 411 SAMPLE page: a lightning team fights; keys 1 = skill strike · 2 = plain strike · 3 = play / stop the real fight · 4 = code / Gemini pictures · 5 = numbers on / off · S = slow motion
 const AFX := preload("res://scripts/ui/attack_fx.gd")
 var app: Control
 var fx: Node3D
@@ -8,6 +8,7 @@ var foes := []
 var n := 0
 var auto := 0.0
 var slow := false
+var num_on := true
 var lab: Label
 
 func _t(ids: Array) -> Array:
@@ -35,7 +36,7 @@ func _ready() -> void:
 	_text()
 
 func _text() -> void:
-	lab.text = "ตัวอย่างสายฟ้า · 1 ท่าใหญ่ · 2 ท่าเล็ก · 3 เล่น/หยุดการสู้จริง · S ช้าลง 5 เท่า (%s)" % ("เปิด" if slow else "ปิด")
+	lab.text = "ตัวอย่างสายฟ้า · 1 ท่าใหญ่ · 2 ท่าเล็ก · 3 เล่น/หยุดการสู้จริง · 4 สลับแบบ (ตอนนี้: %s) · 5 ตัวเลขดาเมจ (%s) · S ช้าลง 5 เท่า (%s)" % ["ภาพ Gemini" if AFX.look == "paint" else "โค้ด", "เปิด" if num_on else "ปิด", "เปิด" if slow else "ปิด"]
 
 func fight() -> void:
 	app.zoom_s = 0.0
@@ -72,6 +73,11 @@ func strike(big: bool) -> void:
 	if fx == null: return
 	fx.hit("battle", uid.get("SF-8" if big else "SF-1"), foes[n % foes.size()], big)
 	n += 1
+	if num_on:
+		var to: Variant = foes[(n - 1) % foes.size()]
+		await get_tree().create_timer(AFX.LEAD).timeout
+		app.battle.view.afx = fx
+		app.battle.view._num(to, 38.0 if big else 12.0, "hit") # sample value, no damage is dealt here
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if not (e is InputEventKey and e.pressed and not e.echo): return
@@ -79,6 +85,12 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_1: strike(true)
 		KEY_2: strike(false)
 		KEY_3: app.battle.view.playing = not app.battle.view.playing
+		KEY_4:
+			AFX.look = "paint" if AFX.look == "code" else "code"
+			_text()
+		KEY_5:
+			num_on = not num_on
+			_text()
 		KEY_S:
 			slow = not slow
 			Engine.time_scale = 0.2 if slow else 1.0

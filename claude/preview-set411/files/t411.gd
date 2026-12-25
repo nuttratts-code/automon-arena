@@ -65,11 +65,20 @@ func _initialize() -> void:
 	fx.hold = true
 	app.stage.add_child(fx)
 	Engine.time_scale = 0.0
+	AFX.look = A[4] if A.size() > 4 else "code"
+	view.afx = fx
 	await _snap("%s/%s_%s_before.png" % [A[0], A[1], A[2]])
 	fx.hit("battle", from, to, A[1] == "big")
 	var last := -int(AFX.LEAD * 1000.0)
 	for ms in A[3].split(","):
 		fx.seek((int(ms) - last) / 1000.0)
+		if int(ms) >= 0:
+			if view.nums == null:
+				view._num(to, 38.0 if A[1] == "big" else 12.0, "hit")
+				view.nums.hold = true
+				view.nums.seek(int(ms) / 1000.0)
+			else:
+				view.nums.seek((int(ms) - last) / 1000.0)
 		last = int(ms)
 		await _snap("%s/%s_%s_%s.png" % [A[0], A[1], A[2], ms])
 	fx.seek(3.0)
