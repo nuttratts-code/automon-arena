@@ -1,0 +1,42 @@
+#!/bin/sh
+# automon-secret-check v1 (set 410 A3): stop a commit that adds something shaped like a real key.
+# Looks at key SHAPES, not words: this repo writes "token" and "secret" all the time.
+# Installed into the shared .git/hooks by .claude/hooks/session-start.sh, so every worktree uses it.
+# Also: `sh pre-commit --stdin` reads a diff (used to check old commits) · `--selftest`.
+SHAPES='(^|[^A-Za-z0-9])(gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50}|sk-[A-Za-z0-9_-]{24}|[sr]k_live_[A-Za-z0-9]{20}|AIza[A-Za-z0-9_-]{35}|(AKIA|ASIA)[A-Z0-9]{16}|xox[abprs]-[A-Za-z0-9-]{20}|npm_[A-Za-z0-9]{36}|hf_[A-Za-z0-9]{30}|glpat-[A-Za-z0-9_-]{20}|eyJ[A-Za-z0-9_-]{16,}\.eyJ[A-Za-z0-9_-]{16,})|-----BEGIN [A-Z ]*PRIVATE KEY'
+NAMED='(api[_-]?key|access[_-]?key|encryption[_-]?key|secret|token|passw(or)?d|bearer)["'"'"']?[ ]*[:= ][ ]*["'"'"']?[A-Za-z0-9_./+-]{24,}'
+FILES='(^|/)(\.env(\.[a-z]+)?|export_credentials\.cfg|id_(rsa|ed25519)|[^/]*\.(pem|p12|pfx|keystore|jks))$'
+
+# diff on stdin -> "file<TAB>why" for each added line that looks like a key (the key itself is never printed)
+scan() {
+  added=$(awk '/^\+\+\+ /{f=substr($0,7);next} /^\+/{print f "\t" substr($0,2)}')
+  printf '%s\n' "$added" | grep -E "$SHAPES" | awk -F'\t' '{print $1 "\tkey shape"}'
+  # a named value counts only when it mixes letters and digits and is one unbroken piece (a path or a word is not a key)
+  printf '%s\n' "$added" | grep -iE "$NAMED" | awk -F'\t' '{
+    s=$0; sub(/^[^\t]*\t/,"",s); low=tolower(s)
+    while (match(low,/(key|secret|token|password|passwd|bearer)["\047]?[ ]*[:= ][ ]*["\047]?[a-z0-9_.\/+-]+/)) {
+      v=substr(low,RSTART,RLENGTH); sub(/^[a-z]+["\047]?[ ]*[:= ][ ]*["\047]?/,"",v); low=substr(low,RSTART+RLENGTH)
+      d=v; n=gsub(/[0-9]/,"",d); if (length(v)>=24 && n>=4 && v ~ /[a-z]/ && v !~ /[\/.]/) { print $1 "\tlong value after a key name"; break }
+    } }'
+}
+
+case "$1" in
+  --stdin) hits=$(scan) ;;
+  --selftest)
+    r=ABCDEFGHIJ0123456789abcdefghij0123456789; bad=0
+    t() { got=$(printf '+++ b/x\n+%s\n' "$2" | scan); [ -n "$got" ] && g=block || g=pass; [ "$g" = "$1" ] || { bad=1; echo "WRONG want $1: $3"; }; }
+    t block "k = gh""p_$r" github; t block "sk""-ant-api03-$r" anthropic; t block "AI""za${r%?????}" google; t block "-----BEGIN RSA PRIV""ATE KEY-----" pem
+    t block "\"api_key\": \"6f1d2c3b-1a2b-4c3d-8e9f-0a1b2c3d4e5f\"" uuid; t block "script_encryption_key=\"0123456789abcdef0123456789abcdef\"" godot
+    t pass 'max_tokens = 200000' tokens; t pass 'token: see claude/workflow/security.md' doc; t pass 'const secret = readSecretFromEnvironmentVariable()' code
+    t pass 'task-risk-assessment-of-something-long' slug; t pass 'chat 135k tokens · secret grep before every commit' prose
+    [ $bad = 0 ] && echo "selftest: 11 of 11 OK"; exit $bad ;;
+  *)
+    hits=$(git diff --cached -U0 --no-color --no-ext-diff --diff-filter=ACMR | scan)
+    names=$(git diff --cached --name-only --diff-filter=ACMR | grep -iE "$FILES" | sed 's/$/\tkey file/')
+    hits=$(printf '%s\n%s\n' "$hits" "$names" | sed '/^$/d') ;;
+esac
+[ -z "$hits" ] && exit 0
+echo "COMMIT STOPPED (set 410): this looks like a real key:" >&2
+printf '%s\n' "$hits" | sort | uniq -c >&2
+echo "Real key -> take it out and revoke it. False alarm -> ask the owner; never use --no-verify without their yes." >&2
+exit 1

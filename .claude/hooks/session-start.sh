@@ -1,7 +1,7 @@
 #!/bin/bash
 # Set 158 B1: at chat start, fetch and print the Relay block of origin/main so Claude
 # sees it every chat (skill chat-start continues from here). Read-only: never edits or pushes
-# (only writes the daily stamp file inside the git dir, set 250).
+# (only writes inside the git dir: the daily stamp, set 250 · the pre-commit secret check, set 410).
 # Never fails the session: every step falls back quietly.
 cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
 src=$(cat 2>/dev/null | grep -o '"source"[^,}]*' | grep -o '[a-z]*"$' | tr -d '"')
@@ -36,6 +36,14 @@ gd=$(git rev-parse --git-common-dir 2>/dev/null); today=$(date +%F 2>/dev/null)
 if [ -n "$gd" ] && [ -n "$today" ] && [ "$(cat "$gd/automon-daily" 2>/dev/null)" != "$today" ]; then
   echo "🌅 DAILY: first chat today ($today) → run skill daily-brief after the Relay, before proposing work (PC; cloud session: only if the owner asks — chat-start 5b)"
   echo "$today" > "$gd/automon-daily" 2>/dev/null
+fi
+# Set 410 A3: install the secret check (tools/git-hooks/pre-commit of main) into the shared .git/hooks; never replaces a hook that is not ours.
+sc=$(git show "$ref:tools/git-hooks/pre-commit" 2>/dev/null); hk="$gd/hooks/pre-commit"
+if [ -n "$gd" ] && [ -n "$sc" ]; then
+  if [ -f "$hk" ] && ! grep -q automon-secret-check "$hk"; then echo "⚠ secret check NOT installed: another pre-commit hook is in $hk → tell the owner"
+  elif [ "$(cat "$hk" 2>/dev/null)" != "$sc" ]; then
+    mkdir -p "$gd/hooks" && printf '%s\n' "$sc" > "$hk" && chmod +x "$hk" && echo "secret check installed/updated in $hk"
+  fi
 fi
 # Set 344 A1: owner rules lived only in Claude's memory 4 weeks running -> every memory file ends with "Doc: <file §>" (close-out 0b).
 md="$HOME/.claude/projects/D--GitHub-automon-arena/memory"
