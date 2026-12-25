@@ -4,6 +4,7 @@ Claude asks Google Gemini for a second opinion and merges it with its own ideas.
 
 ## When
 - Topics (owner C: all four): game design / rules · UI screens · art / look · workflow / code.
+- The only outside AI for second opinions and pictures since set 411 B1 (ChatGPT cancelled). Screens / look: send the real shot ("Pictures" below). Painted UI pieces + icon sets: steps in chatgpt.md, those two sections only.
 - Flow: Claude does its own research pass + 2–3 options first (CLAUDE.md "Ideas" row) → asks Gemini the SAME question once → reply shows: same as Claude · different · new from Gemini · Claude's recommendation. One call per topic, not per small detail.
 - Skip Gemini for small decide-and-inform things (text, colours, internal code) and for pure fact checks.
 

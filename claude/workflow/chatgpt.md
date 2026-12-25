@@ -1,4 +1,8 @@
-# ChatGPT as a design second opinion (owner set 301 A1, 27 Nov 2026)
+# RETIRED — ChatGPT as a design second opinion (owner set 301 A1, 27 Nov 2026 · cancelled set 411 B1, 25 Dec 2026)
+
+> **Owner, set 411 B1: ChatGPT is cancelled in the whole project. Never call or offer ChatGPT / Codex CLI; second opinions and AI pictures = Gemini (claude/workflow/gemini.md).**
+> Still valid, with Gemini in GPT's place: "Painted UI pieces" and "Icon sets" (sheet first, brief, key, split, clean-cut gate). Their pixel findings were measured on GPT pictures: check them again on the first Gemini piece.
+> Everything else here = history. The hub button "ร่างด้วย GPT" is still in the hub code until its own branch removes it (waiting job, claude/preview-set411/notes.md "Next" 1); do not press it.
 
 Claude asks OpenAI ChatGPT (owner's ChatGPT Plus) through **Codex CLI**, same role as Gemini (claude/workflow/gemini.md): ideas only, decisions still go through the normal skills (ui-preview, ui-patterns, art-look, rule-change, balance-import).
 

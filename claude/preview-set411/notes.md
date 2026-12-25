@@ -52,9 +52,11 @@ owner's FF Re clip as light reference. E replaces "never its pictures" of A1 for
 - **Not checked:** phone / web export, sound; the paint version INSIDE the real fight was only counted, its live shots fell after the strikes (seen by eye only in the fixed-moment shots).
 
 ## Next
-1. **B1 docs (decided, not started; docs only → main):** GPT out as a tool, history stays. CLAUDE.md topic row "Ideas" · claude/workflow/chatgpt.md (mark retired; keep the piece recipes, they hold
-   for Gemini) · workflow/gemini.md · workflow.md:19 · instructions.md:3,31 · skills rule-change step 4 + ui-patterns:12 · ui-patterns.md H9 = history, stays · security.md:14 (shipped pieces) stays.
-   Hub button "ร่างด้วย GPT" (tools/asset-hub) = code → own branch + gate, waiting job; security.md:18 changes with it.
-2. Owner picks: code / Gemini / a mix; edits to numbers (which hits get one). Then fix, PROVENANCE row if Gemini.
+1. **B1 docs: DONE 25 Dec** (CLAUDE.md "Ideas" row, chatgpt.md marked retired, gemini.md, workflow.md, instructions.md V7.2, skills rule-change + ui-patterns). Kept as history: ui-patterns.md H9 + shipped pieces,
+   security.md:14. **Waiting job:** hub button "ร่างด้วย GPT" (tools/asset-hub: app.js, server.mjs, sketch_prep.py, README, tests) = code → own branch + gate; security.md:18 and the note in chatgpt.md change with it.
+1b. **"F6 brings the bird down" (owner, 25 Dec) — cause found, not fixed:** the owner's run was `--scene res://scenes/main.tscn` (process list), so the game opened, not fx411. In the shop F6 is an old
+   test key (prep.gd:1631 → `_cheat_two_rows` :1836, set 342zj): it puts PL-7 (Phoenix) on the board and the bench, one in the shop, +50 gold; the owner's save had 6 of them. Claude's chat had told them to press F6
+   without checking that key. fx411 started with `--scene` works (130 frames recorded: strikes + numbers). Proposed: main_scene of s411fx/g = fx411 + F6 test key off, in this sample only. Waits for a yes.
+2. Owner picks (asked 25 Dec, A not answered; B C D skipped → Claude assumes B1 numbers on hits only, C1 softer first flash, D none): code / Gemini / a mix; edits to numbers (which hits get one). Then fix, PROVENANCE row if Gemini.
 3. After the look is OK: next kind (fire / steel / wind / spirit / fiend), one at a time, same parts in other colours + timing.
 Security: no outside asset, no secret; clip frames of the reference are NOT in the repo.
