@@ -35,8 +35,10 @@ Clip: owner's recording 14 Nov (boss fight, 30 pictures/s; fast-forward may have
 - Known: the r339 sample draws no damage numbers on the field, the reference does (a number is part of its hit feeling).
 
 ## Next
-1. Owner looks at round 1 → edits.
-2. D3 second half = one ChatGPT picture call (memory rule: owner sees brief first). Brief: own original game, flat black background, no text, no
+1. Owner looks at round 1 → edits (none given yet).
+   Claude's own calls the owner has not judged: the speed limits above, max 2 big, small strike on the other targets, colours, dark layer 48 %.
+2. D3 second half = one **Gemini** picture call through `agy` (claude/workflow/gemini.md "Making a picture"). **Owner 25 Dec: GPT is cancelled,
+   only Gemini is left** — no ChatGPT / Codex call. The owner has seen the brief in chat, no edits to it yet. Brief: own original game, flat black background, no text, no
    creature; ① burst 8 steps (white core, blue rim, spikes) ② ground splash 6 steps ③ 4 bolt shapes top to bottom. Attach round 1 crop. Code keeps:
    dark layer, ring, squares, arcs, shake, timing. Then both versions side by side on the same moments.
 3. After the look is OK: next kind (fire / steel / wind / spirit / fiend), one at a time, same parts in other colours + timing.
