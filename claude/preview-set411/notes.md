@@ -126,7 +126,7 @@ How (afx_fire.gd, all `lv == 3` branches; forms 1 + 2 still run the 411e code):
 **Claude's own calls (ask):** number, width and life of the tongues; the hit is less white than 411e.
 Tools: s411fx/shot3.sh <folder> (form 3, two runs at once, ~20 s) → z3.jpg + zz.jpg; r6_sheets.py = both sheets. Back-up of 411e: s411fx/bak-411e.
 
-## Round 7 (411g, 25 Dec) — FIRE form 3 after the owner's own clip, shown, no OK yet (r7-fire-form3.jpg = 411f left, 411g right; with the clip: s411fx/r7-clip-411f-411g.jpg, stays OUTSIDE the repo)
+## Round 7 (411g, 25 Dec) — FIRE form 3 after the owner's own clip, shown, NOT OK (owner: not pretty at all) (r7-fire-form3.jpg = 411f left, 411g right; with the clip: s411fx/r7-clip-411f-411g.jpg, stays OUTSIDE the repo)
 **The clip** (Firaga on a big boss, cast twice: pictures 91-185 and 264-355; 0 = picture 118.5, the fire catches): scene dark (mean 47) by -0.1 s → red spots on the ground -0.12 → pool +0.05 → the mass covers the body +0.15 → full +0.3 (white = 77 % of the fire, thin yellow edge torn small, everything round it lit red-orange, mean 100) → tears into shreds from the top down +0.7-1.1 → pool alone +1.2 → red bits + square embers +1.5.
 Gaps found in 411f: G1 separate tongues, white 5-7 % · G2 no catching fire from the ground · G3 all tongues fade together · G4 ground and body not lit · G5 scene less dark before the hit · G6 about 4 bodies wide and 5 high, hides the neighbours · G7 0.6 s against 1.5 s (do not copy, our fight is faster).
 Owner picks: **A1** close G1-G4 · **B1** scene as dark as before (six form 3 creatures = dark half of the time already) · **C1** about 2 bodies wide and high. This replaces the 411f pick "thin tongues" for form 3.
@@ -137,7 +137,11 @@ How (afx_fire.gd): new shader SH_M, 1 quad per layer, shape made in the shader. 
 **Claude's own calls (ask):** pool instead of the ring · target hidden 0.05-0.4 s after the hit, as in the clip (number, HP bar and tags stay on top).
 
 ## Next
-00. **411g shown, waits for the owner:** OK → forms 1 + 2 in the same way (smaller mass, same shader), then the next kind · not OK → fix what the owner names.
+00. **411h: fire form 3 = NOT OK (owner 25 Dec, on 411g: "ไม่สวยเลย" = not pretty at all, no reason given).** Third fire look shown (411e lumps · 411f never judged · 411g). Forms 1 + 2 keep waiting. Lightning stays closed.
+   Claude's own guess from the pictures, NOT confirmed by the owner, ask first: (1) the clip's target is a huge boss, ours is a small creature: a mass that is mostly white becomes an empty white box, the detail sits only in a thin rim (2) the creature vanishes for about 0.35 s, so there is nothing to look at (3) smooth HD fire beside square pixel art (4) our scene is brighter, white stands out less (5) the runner's way reads as a tube.
+   Way = the owner's pick in the paste-message. Do NOT build a 4th full animation first: show still pictures of the peak moment (+0.13 s, same shot, x1 and x3 zoom) for each look, the owner picks, then animate that one.
+   Looks to draw: **L1** 411f's flame outline + the torn edge of SH_M, yellow-orange body, little white, creature visible inside, 2 bodies wide · **L2** pixel fire: 3-4 flat colours in the creatures' own pixel size, no blur inside · **L3** painted flame pictures (flipbook, Gemini via agy, needs the owner's OK for the pictures).
+   Keep whatever the look: SH_M's 1 quad per layer (smooth, p95 15.8 ms; never tongues in GDScript every frame), neighbours not covered, timing, dark as before (B1), 2 bodies (C1). Back-ups: 411e = s411fx/bak-411e, 411f = s411fx/bak-411f, 411g = files/ here.
 0a. (done in 411f, way A1) **Fire = NOT OK yet (owner 25 Dec, first look at 411e): "same drawing method as lightning? why does it look like lumps".** Next = 411f, fix the lumps; the way = the owner's pick in the paste-message.
    Cause, read from the code + the x3 zooms (s411fx/k5/z.jpg), NOT proved by a test yet:
    (1) other method than lightning: lightning = thin ribbons with a sharp white core, a new jagged shape every 0.034 s; fire = a few wide quads (1.7-3.0 units) whose shape comes from noise in the shader
