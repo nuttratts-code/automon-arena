@@ -374,6 +374,15 @@ Scripts: t407q.gd (= t407o.gd, 16 px only, + a shop shot for names starting with
 **When the owner resizes in the hub:** run t407r.gd `l` on a trial copy; FAIL = lower NEAR.
 Scripts: t407r.gd (modes l, s, b, u, p in its head). Pictures: s407r-1-before-after · 2-rise · 3-shop. Trial copy + shots: automon-scratch/s407r (1.5 GB, Claude's own, can go when the round is OK).
 
+## Round 24 (407t, 25 Dec): the fight panel opens on the states, the skill is on page 2 · built in the sample s339zzf/g · owner's look = open
+Owner, word for word (on a shot of the fight panel): "สลับหน้านี้หน่อย ให้เแิดมาครั้งแรก เจอพวกเผา ช็อตเลย และย้ายสกิลไปอยุ่หน้าถัดไปแทน".
+Owner's picks: **A1** page 1 = HP + cooldown bars + burn / shock / buffs, page 2 = star tabs + skill · **B1** nothing on the unit = "ไม่มีสถานะ" / "No effects" (replaces round 14 D1 "show the skill") · **C2** corner button = the arrow alone on both pages (replaces M3, the lit bolt / flame) · **D1** food button on both pages.
+**How:** patch p21/p21.py (after p20; one file, detail_panel.gd, backup `*.bak-s407t`) = goes on the port list. The words use the text key `g_b_none` that was there already, placed and coloured like "no skill". The shop's panel has no pages: unchanged. A press on a star stays on page 2 and shows that star's skill; back on page 1 = the unit as it stands there.
+**Checked** (g407.gd, 1920x1061, real mouse events): TH 4 / 4_p / 4_1 / 4_pf / 7 / 7_p / 5 / 0 / shop / shopfood, EN 4 / 4_p / 7 · no script error. Pictures: s407t-0-pages.jpg · s407t-1-cases.jpg (`python -I p21/sheet407t.py <shots> <out>`).
+**Open question:** own unit with food and 6 states: the last line (burn) ends ~2 px over the food button (new, because of D1).
+**Seen:** more than 6 states = the list scrolls and shock / burn stand last (407m D1: buffs first), so they are below the edge then.
+**ไม่ได้ตรวจ:** bosses · 7+ states · other window sizes · `click.sh` (once before the port) · design critique and tell count (parts only changed pages, nothing new drawn).
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.

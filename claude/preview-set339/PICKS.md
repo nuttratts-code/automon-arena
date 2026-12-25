@@ -37,9 +37,9 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Part | Pick | Round | State |
 |---|---|---|---|
 | Bottom team cards / bands | none, do not propose again | 407d | sample |
-| Detail panel | the shop's panel with two pages, on the opposite side, upper part 18 px up | 407h, 407j V1 | sample |
+| Detail panel | the shop's panel with two pages, on the opposite side, upper part 18 px up · page 1 = bars + burn / shock / buffs (none = "ไม่มีสถานะ"), page 2 = star tabs + skill · corner button = arrow alone | 407h, 407j V1, 407t A1 B1 C2 | sample |
 | Worse values | red by good / bad, not by the sign | 407i B1 | sample |
-| Food | button bottom left, list in the skill box, scrolls · foes have no button | 407i | sample |
+| Food | button bottom left on both pages, list in the skill box, scrolls · foes have no button | 407i, 407t D1 | sample |
 | Fallen | dark + still, empty bar, "ล้มแล้ว" | 407i C1, 407m | sample |
 | Burn / shock | symbol outside the creature's box, digits inside · shock first (field + panel) | 407f, 407n B1 | sample |
 | Buff chips | above burn / shock, one line · a tribe's buff is never a chip | 407m D1 | sample |
