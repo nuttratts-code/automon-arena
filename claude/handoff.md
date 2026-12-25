@@ -2,7 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 done on main, A3 (secret check before commit) written + tested. Owner answered every question for B. **Next:** claude/plan-set410.md "A3 left" (gate, merge), then draft B.
+- **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - **Set 409 (25 Dec · COMPLETE WITH NOTES · full line: archive, bottom):** weekly review. Hub task checks every 5 min (after a PC start = not yet seen). Read **claude/preview-set339/PICKS.md** before offering a screen choice.
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test. Cubes (V) = OK, kept. 408d: P as real 2D pixels, front + side + back (the hub still = the 3/4 view), shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Files: automon-scratch/hl6-3d (px2d = the 2D ones; keep).
 - **Set 403b left (full line: archive, bottom):** B2 B8 before any export · B10 B11 B13–B27 → claude/review-2026-12-23-sample-code.md. Its dead-code list names `_sym299` / `_area299` = the owner's picked look, do NOT delete (s407 notes).
