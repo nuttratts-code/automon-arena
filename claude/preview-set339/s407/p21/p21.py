@@ -29,6 +29,13 @@ EDITS = [
      '	_hits["food"].visible = not _foods.is_empty()\n'),
     ('	elif lg: _long_rows()\n	_ov.queue_redraw()\n',
      '	elif lg: _long_rows()\n	_none.visible = m == "states" and _rowsd.is_empty()\n	_ov.queue_redraw()\n'),
+    # set 407u (owner): 30 instead of 32 px a line when the food button stands below, so 6 lines end 12 px above it
+    ('			y = _u(23.0)\n			for e in _effs(): _rowsd.append({"y": y, "eff": e}); y += _u(32.0)',
+     '			y = _u(23.0)\n			var step := _u(32.0 if _foods.is_empty() else 30.0)   # set 407u: clear of the food button\n'
+     '			for e in _effs(): _rowsd.append({"y": y, "eff": e}); y += step'),
+    ('			for q in _nums(): _rowsd.append({"y": y, "num": q}); y += _u(32.0)\n',
+     '			for q in _nums(): _rowsd.append({"y": y, "num": q}); y += step\n'),
+    ('			_total = y - _u(22.0)\n', '			_total = y - step + _u(10.0)\n'),
 ]
 for old, new in EDITS:
     assert t.count(old) == 1, (t.count(old), old[:90])

@@ -379,9 +379,9 @@ Owner, word for word (on a shot of the fight panel): "สลับหน้า�
 Owner's picks: **A1** page 1 = HP + cooldown bars + burn / shock / buffs, page 2 = star tabs + skill · **B1** nothing on the unit = "ไม่มีสถานะ" / "No effects" (replaces round 14 D1 "show the skill") · **C2** corner button = the arrow alone on both pages (replaces M3, the lit bolt / flame) · **D1** food button on both pages.
 **How:** patch p21/p21.py (after p20; one file, detail_panel.gd, backup `*.bak-s407t`) = goes on the port list. The words use the text key `g_b_none` that was there already, placed and coloured like "no skill". The shop's panel has no pages: unchanged. A press on a star stays on page 2 and shows that star's skill; back on page 1 = the unit as it stands there.
 **Checked** (g407.gd, 1920x1061, real mouse events): TH 4 / 4_p / 4_1 / 4_pf / 7 / 7_p / 5 / 0 / shop / shopfood, EN 4 / 4_p / 7 · no script error. Pictures: s407t-0-pages.jpg · s407t-1-cases.jpg (`python -I p21/sheet407t.py <shots> <out>`).
-**Open question:** own unit with food and 6 states: the last line (burn) ends ~2 px over the food button (new, because of D1).
+**407u (owner: "ขยับให้ชิดขึ้น · ลดระยะบรรทัดเฉพาะตอนมีปุ่มอาหาร ยังเห็นครบ 6 บรรทัด"):** state lines 30 px apart instead of 32, only when the food button is there (in p21.py too). Measured, last flame pixel to the button's top line: 5 → 14 px, TH and EN; a unit without food keeps 32. All 13 states + food (first view): 6 whole lines, scroll bar, clear of the button. Picture: s407u-0-lines.jpg (p21/sheet407u.py).
 **Seen:** more than 6 states = the list scrolls and shock / burn stand last (407m D1: buffs first), so they are below the edge then.
-**ไม่ได้ตรวจ:** bosses · 7+ states · other window sizes · `click.sh` (once before the port) · design critique and tell count (parts only changed pages, nothing new drawn).
+**ไม่ได้ตรวจ:** bosses · scrolling the 7+ list by hand · other window sizes · `click.sh` (once before the port) · design critique and tell count (parts only changed pages, nothing new drawn).
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
