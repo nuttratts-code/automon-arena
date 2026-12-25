@@ -440,8 +440,8 @@ func _draw() -> void:
 	_flash.visible = flash > 0.002
 	(_flash.material_override as ShaderMaterial).set_shader_parameter("col", Vector4(flash_col.r, flash_col.g, flash_col.b, flash))
 	(_flash.material_override as ShaderMaterial).set_shader_parameter("at", flash_at)
-	_put(_ground, ["u4", "g1", "u1", "u2", "g3", "g4", "u3", "u0", "tu"])
-	_put(_air, [1, "f1", 5, 0, 2, "f0", "f5", "tf"])
+	_put(_ground, ["u4", "g1", "u1", "u2", "g3", "g4", "u3", "u7", "u0", "u6", "tu"])
+	_put(_air, [1, "f1", "f8", 5, 0, "f6", 2, "f0", "f5", "tf"])
 	_paint(tint)
 
 # the screen pass warms every pixel (white turns cream): cooler while it is night, back to its own value after
@@ -640,6 +640,7 @@ func _light_up(f: Dictionary, v: Dictionary, h: float, big: bool, tint: Dictiona
 		var was := float(t[0]) + float(t[1])
 		if id == f["to"]:
 			t[0] = maxf(t[0], 1.0 - smoothstep(0.05, 0.13 if big else 0.08, h))
+			if f["kind"] == "fire" and int(f["lv"]) == 3: t[1] = maxf(t[1], 1.0 - smoothstep(0.38, 0.85, h)) # 411g: gold as long as it burns
 		elif big:
 			var d := (u["home"] as Vector3).distance_to(home)
 			t[1] = maxf(t[1], SIZE[f["lv"] - 1] * exp(-h * 6.0) * clampf(1.0 - d / 9.0, 0.0, 1.0))

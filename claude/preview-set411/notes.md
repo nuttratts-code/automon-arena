@@ -126,9 +126,18 @@ How (afx_fire.gd, all `lv == 3` branches; forms 1 + 2 still run the 411e code):
 **Claude's own calls (ask):** number, width and life of the tongues; the hit is less white than 411e.
 Tools: s411fx/shot3.sh <folder> (form 3, two runs at once, ~20 s) → z3.jpg + zz.jpg; r6_sheets.py = both sheets. Back-up of 411e: s411fx/bak-411e.
 
+## Round 7 (411g, 25 Dec) — FIRE form 3 after the owner's own clip, shown, no OK yet (r7-fire-form3.jpg = 411f left, 411g right; with the clip: s411fx/r7-clip-411f-411g.jpg, stays OUTSIDE the repo)
+**The clip** (Firaga on a big boss, cast twice: pictures 91-185 and 264-355; 0 = picture 118.5, the fire catches): scene dark (mean 47) by -0.1 s → red spots on the ground -0.12 → pool +0.05 → the mass covers the body +0.15 → full +0.3 (white = 77 % of the fire, thin yellow edge torn small, everything round it lit red-orange, mean 100) → tears into shreds from the top down +0.7-1.1 → pool alone +1.2 → red bits + square embers +1.5.
+Gaps found in 411f: G1 separate tongues, white 5-7 % · G2 no catching fire from the ground · G3 all tongues fade together · G4 ground and body not lit · G5 scene less dark before the hit · G6 about 4 bodies wide and 5 high, hides the neighbours · G7 0.6 s against 1.5 s (do not copy, our fight is faster).
+Owner picks: **A1** close G1-G4 · **B1** scene as dark as before (six form 3 creatures = dark half of the time already) · **C1** about 2 bodies wide and high. This replaces the 411f pick "thin tongues" for form 3.
+How (afx_fire.gd): new shader SH_M, 1 quad per layer, shape made in the shader. `_mass3` = the same shape twice: "u6" behind the creatures in full, "f6" in front only over the target (so the neighbours stay readable and no second outline shows) · pool "u7" in `ring()` replaces the turning ring for form 3 · runner's way = one strip "f8" · `die` tears it into long strands · 10 loose shreds = the old `_tongue`. attack_fx.gd: draw order + the target stays gold while it burns. `_burn`, `_burst3`, `_wall3` removed (back-up s411fx/bak-411f). Built by s411fx/patch_411g.py from bak-411f.
+**Checked:** against 411f in one run: lightning 144 moments, fire forms 1 + 2 96 moments, 0 different (same411g.gd). x2 x4 x8 were played to the end with 411f only. No shader / script error.
+**Frame time** (real fight x1, 1920x1061, owner's PC, ms while an effect is on, median / p95): 411e 11.1 / 13.9 · 411f 11.8 / **26.8** · 411g 11.5 / 15.8 (no effect on: 10.9 / 14.9). Six fire creatures at form 3, perf411.gd, one form 3 strike on: 411f 15.1 / 30.0 → 411g 8.8 / 11.8. Cause in 411f = tongues built in GDScript every frame (`_draw` p95 17.7 → 2.9 ms) + GPU p95 13.3 → 4.7 ms.
+**NOT checked:** frame time at x2 x4 x8 · phone / web · 411g at x2 x4 x8.
+**Claude's own calls (ask):** pool instead of the ring · target hidden 0.05-0.4 s after the hit, as in the clip (number, HP bar and tags stay on top).
+
 ## Next
-00. **411g: study the owner's own clip FIRST (order of 25 Dec, "take this one and study it more", sent while 411f was being checked).** File: D:/GitHub/automon-scratch/s411fx/ff3/owner-fire-clip.mp4 (1330x746, 30 pictures/s, 13.6 s; look only, never into the repo or the game). NOT opened yet: what is in it is unknown.
-   Do: cut it picture by picture (hit = 0; files/means.py), list what is on screen per moment, table clip | 411f | gap, then ask the owner which gaps to close. The owner has NOT said OK or not OK to 411f form 3 yet; forms 1 + 2 wait for that OK. Then the frame time above.
+00. **411g shown, waits for the owner:** OK → forms 1 + 2 in the same way (smaller mass, same shader), then the next kind · not OK → fix what the owner names.
 0a. (done in 411f, way A1) **Fire = NOT OK yet (owner 25 Dec, first look at 411e): "same drawing method as lightning? why does it look like lumps".** Next = 411f, fix the lumps; the way = the owner's pick in the paste-message.
    Cause, read from the code + the x3 zooms (s411fx/k5/z.jpg), NOT proved by a test yet:
    (1) other method than lightning: lightning = thin ribbons with a sharp white core, a new jagged shape every 0.034 s; fire = a few wide quads (1.7-3.0 units) whose shape comes from noise in the shader

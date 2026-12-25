@@ -3,8 +3,8 @@ extends RefCounted
 # Look measured on the look reference (claude/preview-set411/notes.md "Round 5"), all by code, everything from seed + time.
 # form 1 = one flame from the feet, about 2 bodies high, brown smoke at the tips
 # form 2 = a higher flame + a turning ring of fire on the ground
-# Set 411f: form 3 is drawn like the lightning: many thin pointed tongues (ribbons), each lives 0.10-0.17 s, then a new shape takes its place.
-# form 3 = fire runs along the ground to the target, a burst on the middle of the body, a high wall of fire, a burnt mark on the ground
+# form 3 (set 411g, after the owner's clip) = one white mass of fire with a thin yellow edge torn into small points, about 2 bodies wide and high:
+#   red spots on the ground → a pool of fire → the mass climbs over the body → it tears into shreds from the top down → the pool breaks into embers → burnt mark
 
 const NIGHT := Color(0.50, 0.135, 0.15)      # the scene is multiplied by this at full dark: deep red (owner G1)
 const NIGHT_UNIT := Color(0.98, 0.74, 0.68)  # creatures that are not part of the strike, at full dark
@@ -130,12 +130,98 @@ void fragment() {
 }
 """
 
+# 411g mass of fire: one quad per layer, the shape is made in the shader
+const SH_M := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, blend_premul_alpha, fog_disabled, shadows_disabled;
+%s
+uniform float only_target = 0.0; // 1 = front layer: same shape, fades out before the neighbours
+uniform int kind = 6; // 6 mass · 7 pool on the ground · 8 low fire along the runner's way
+varying flat vec4 tint; // 6: seed · time · torn 0..1 · grown 0..1 | 7: seed · filled · heat · strength | 8: seed · time · - · strength
+varying flat vec2 size; // world units, with the margin for the glow
+varying flat float lit; // 0 = no glow round it (height given as a minus)
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float crease(float v) { return 1.0 - abs(2.0 * v - 1.0); } // sharp folds, no round lumps
+float torn(vec2 q) { // about 0..1, points that lean and climb
+	q += (vec2(vn(q * 1.6), vn(q * 1.6 + 9.2)) - 0.5) * 0.75;
+	return crease(vn(vec2(q.x * 2.5, q.y * 1.3))) * 0.44 + crease(vn(vec2(q.x * 5.6, q.y * 2.7) + 4.0)) * 0.34 + vn(vec2(q.x * 12.0, q.y * 6.5)) * 0.22;
+}
+vec3 heat(float v) { // edge → inside: red, orange, yellow, white
+	vec3 c = mix(vec3(0.80, 0.05, 0.01), vec3(1.0, 0.36, 0.02), smoothstep(-0.05, 0.10, v));
+	c = mix(c, vec3(1.0, 0.80, 0.14), smoothstep(0.08, 0.24, v));
+	return mix(c, vec3(1.0, 0.99, 0.88) * 1.12, smoothstep(0.22, 0.48, v));
+}
+void vertex() { tint = COLOR; size = abs(UV2); lit = step(0.0, UV2.y); }
+void fragment() {
+	float s = tint.r * 61.0;
+	vec3 c = vec3(0.0); float a = 0.0; float al = 1.0;
+	if (kind == 6) {
+		float t = tint.g * 1.28; float die = tint.b;
+		vec2 w = vec2((UV.x - 0.5) * size.x, (1.0 - UV.y) * size.y - 0.5);
+		float hw = size.x * 0.5 - 0.8; float top = (size.y - 1.4) * tint.a;
+		vec2 q = vec2(w.x, w.y - t * 5.5) + s;
+		float n = torn(q);
+		float thin = crease(vn(vec2(q.x * 7.5 + (vn(q * 2.1) - 0.5) * 3.0, q.y * 1.7))) * 0.62 + vn(vec2(q.x * 17.0, q.y * 6.0)) * 0.38; // long narrow strands
+		n = mix(n + (vn(q * vec2(21.0, 13.0)) - 0.5) * 0.16, thin, 0.72 * smoothstep(0.05, 0.45, die)); // it tears into strands, not into round holes
+		float yn = clamp(w.y / max(top, 0.2), 0.0, 1.0);
+		float lump = (vn(vec2(w.x * 0.9 + s, t * 5.0)) - 0.5) * 0.55 * tint.a; // the top is not level
+		float side = hw * (0.98 - 0.16 * yn * yn) - abs(w.x);
+		float foot = w.y + 0.26 - 0.42 * (w.x * w.x) / (hw * hw);
+		float d = min(min(side, top + lump - w.y), foot * 1.6);
+		float inside = min(d / 0.50, 1.9);
+		float v = inside + (n - 0.56) * (mix(1.5, 2.6, yn) + die * 3.4) - die * (1.7 + 1.9 * yn);
+		a = smoothstep(0.0, max(0.05, fwidth(v) * 0.8), v);
+		c = heat(v * 0.62 - die * 0.16) * a;
+		float edge = smoothstep(0.0, 0.8, size.x * 0.5 - abs(w.x)) * smoothstep(0.0, 0.9, size.y - 0.5 - w.y) * smoothstep(-0.5, 0.1, w.y) * smoothstep(1.35, 0.75, length(vec2(w.x / (size.x * 0.5), (w.y / (size.y - 0.5)) * 2.0 - 1.0)));
+		float glow = exp(min(d, 0.0) * 2.4) * edge * edge * 0.62 * (1.0 - die) * tint.a;
+		c += vec3(1.0, 0.34, 0.04) * glow * (1.0 - a) * (1.0 - only_target) * lit; // warm light round the mass
+		al = mix(1.0, (1.0 - smoothstep(0.52, 0.80, abs(w.x) / hw)) * (1.0 - smoothstep(0.58, 0.80, w.y / (size.y - 1.4))), only_target);
+	} else if (kind == 7) {
+		vec2 p = UV * 2.0 - 1.0; float r = length(p);
+		vec2 q = p * size * 0.5 * vec2(1.25, 2.3) + s;
+		q += (vec2(vn(q * 1.3), vn(q * 1.3 + 7.0)) - 0.5) * 0.9;
+		float n = vn(q * vec2(1.6, 2.4)) * 0.40 + crease(vn(q * vec2(3.0, 5.0))) * 0.36 + vn(q * vec2(7.0, 11.0)) * 0.24;
+		float v = n - mix(0.80, -0.05, tint.g) - smoothstep(mix(0.60, 0.72, tint.g), 1.0, r) * 1.0;
+		a = smoothstep(0.0, max(0.03, fwidth(v)), v);
+		c = heat(v * 1.05 + tint.b * 0.20 - 0.10) * a;
+		c += vec3(1.0, 0.26, 0.03) * exp(-r * r * 3.4) * (1.0 - smoothstep(0.7, 1.0, r)) * tint.g * 0.55 * tint.b * (1.0 - a);
+		al = tint.a;
+	} else {
+		float h = tint.g * 1.28 - 0.40;
+		vec2 w = vec2(UV.x * size.x, (1.0 - UV.y) * size.y - 0.15);
+		float age = (h + 0.31 - 0.24 * UV.x) / mix(0.34, 0.46, vn(vec2(w.x * 1.7 + s, 3.0)));
+		float hi = (0.10 + 0.85 * vn(vec2(w.x * 1.15 + s, 8.0))) * smoothstep(0.0, 0.16, age) * (1.0 - 0.75 * smoothstep(0.35, 1.0, age));
+		float n = torn(vec2(w.x, w.y - h * 4.5) * 1.25 + s);
+		float d = min(hi - w.y, w.y + 0.10);
+		float v = min(d / 0.30, 1.3) + (n - 0.60) * (2.3 + 1.2 * age) - smoothstep(0.55, 1.0, age) * 2.4 - step(age, 0.0) * 9.0;
+		v -= (1.0 - smoothstep(0.0, 0.25, w.x)) * 2.0;
+		a = smoothstep(0.0, max(0.06, fwidth(v) * 0.8), v);
+		c = heat(v * 0.50 + 0.02 - age * 0.14) * a;
+		al = tint.a;
+	}
+	ALBEDO = c * al;
+	ALPHA = clamp(a * al, 0.0, 1.0);
+}
+"""
+
 # "f" = in front of everything, "u" = under the creatures (they stay readable in front of the wall of fire)
 static func mats(fx: Node3D) -> void:
 	var front := {"f0": 121, "f1": 119, "f3": 119, "f5": 122}
 	var under := {"u4": 111, "u1": 112, "u2": 113, "u3": 114, "u0": 116, "u5": 116}
 	for k in front: fx._mats[k] = _mat(int(k[1]), false, front[k])
 	for k in under: fx._mats[k] = _mat(int(k[1]), true, under[k])
+	for k in {"u7": 113, "u6": 116, "f8": 119, "f6": 120}:
+		var m := ShaderMaterial.new()
+		m.shader = Shader.new()
+		m.shader.code = SH_M % ("stencil_mode read, compare_not_equal, 7;" if k[0] == "u" else "")
+		m.set_shader_parameter("kind", int(k[1]))
+		m.set_shader_parameter("only_target", 1.0 if k == "f6" else 0.0)
+		m.render_priority = {"u7": 113, "u6": 116, "f8": 119, "f6": 120}[k]
+		fx._mats[k] = m
 	for k in ["tu", "tf"]:
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
@@ -219,31 +305,13 @@ static func strips(im: ImmediateMesh, mat: Material, list: Array) -> void:
 			if i == out.size() - 1: im.surface_add_vertex(p[1])
 	im.surface_end()
 
-# a place where fire burns: one tongue after the other, every one with its own shape. t = seconds since it caught fire
-static func _burn(fx: Node3D, key: String, at: Vector3, foot: Vector2, l: float, w: float, lean: float, sd: int, t: float, heat: float, al: float) -> void:
-	var r := RandomNumberGenerator.new()
-	r.seed = sd * 7919 + 13
-	var per := r.randf_range(0.10, 0.17)
-	var x := t / per + r.randf()
-	var c := floori(x)
-	var q := x - c
-	r.seed = sd * 7919 + c * 104729 + 31
-	var ll := l * r.randf_range(0.74, 1.10) * (0.70 + 0.30 * sqrt(q))
-	var ww := w * r.randf_range(0.75, 1.25) * (1.0 - 0.45 * q)
-	var bend := (lean + r.randf_range(-0.14, 0.14)) * ll
-	var wave := r.randf_range(0.05, 0.10) * ll * (1.0 if r.randf() < 0.5 else -1.0)
-	var ph := r.randf() * TAU + q * 2.4 # the S climbs
-	var o := foot + Vector2(r.randf_range(-0.5, 0.5) * w * 2.0, 0.0)
-	var cut := smoothstep(0.45, 1.0, q)
-	var a := al * smoothstep(0.0, 0.12, q) * (1.0 - smoothstep(0.80, 1.0, q))
-	var s := r.randf()
-	_tongue(fx, key, at, o, Vector2(0, 1), ll, ww, bend, wave, ph, cut, s, heat, a)
-	for n in (0 if l < 0.9 else (1 if l < 2.0 else 3)): # licks that leave the tongue on its way up
-		var u := r.randf_range(0.18, 0.62)
-		var sg := 1.0 if r.randf() < 0.5 else -1.0
-		var p := o + Vector2(-(bend * u * u) + sg * ww * 0.45 * (1.0 - u), ll * u)
-		var pl := minf(ll * r.randf_range(0.20, 0.36), 1.7)
-		_tongue(fx, key, at, p, Vector2(sg * r.randf_range(0.10, 0.34), 1.0).normalized(), pl, minf(ww * 0.55, pl * 0.20), -sg * r.randf_range(-0.05, 0.22) * pl, 0.07 * pl, ph + n, maxf(cut, 0.85), r.randf(), heat * (0.90 - 0.5 * u), a)
+# the mass: hw = half width, hi = height, foot = middle of its bottom edge
+static func _mass(fx: Node3D, key: String, foot: Vector3, hw: float, hi: float, sd: float, t: float, die: float, grow: float, glow: bool = true) -> void:
+	if grow <= 0.02 or die >= 0.99: return
+	var x := Vector3.RIGHT * (hw + 0.8)
+	var lo: Vector3 = foot - fx._up() * 0.5
+	var y: Vector3 = fx._up() * (hi + 1.4)
+	_q(fx, key, lo - x + y, lo + x + y, lo + x, lo - x, Color(sd, clampf(t / 1.28, 0.0, 1.0), clampf(die, 0.0, 1.0), clampf(grow, 0.0, 1.0)), Vector2(hw * 2.0 + 1.6, (hi + 1.4) * (1.0 if glow else -1.0)))
 
 static func _glow(al: float) -> Color: return Color(GLOW.r, GLOW.g, GLOW.b, clampf(al, 0.0, 1.0))
 
@@ -261,9 +329,7 @@ static func charge(fx: Node3D, f: Dictionary, h: float) -> void:
 		var low: Vector3 = at + Vector3.RIGHT * b.get_center().x + fx._up() * b.position.y
 		rng.seed = int(f["seed"]) + 900
 		if lv == 3:
-			for i in 9:
-				var x: float = lerpf(-0.48, 0.48, (i + rng.randf()) / 9.0) * b.size.x
-				_burn(fx, "tu", low, Vector2(x, 0.0), b.size.y * rng.randf_range(1.2, 2.1) * (0.4 + 0.6 * k), rng.randf_range(0.28, 0.42), 0.0, int(f["seed"]) + 900 + i, h + 0.5, 0.95, k)
+			_mass(fx, "u6", low, b.size.x * 0.52, b.size.y * 1.55, 0.27, h + 0.5, 0.26 + 0.72 * smoothstep(0.0, 0.10, h), k, false)
 		for i in (0 if lv == 3 else 2):
 			var x: float = rng.randf_range(-0.32, 0.32) * b.size.x
 			_flame(fx, "u0", low + Vector3.RIGHT * x, b.size.x * rng.randf_range(0.8, 1.1), b.size.y * rng.randf_range(1.25, 1.7) * (0.4 + 0.6 * k), _tone(rng.randf(), 0.2, h + 0.4, k))
@@ -273,28 +339,23 @@ static func charge(fx: Node3D, f: Dictionary, h: float) -> void:
 	var way: Vector3 = r["to"]
 	if way.length() < 0.3: return
 	if lv == 3:
-		rng.seed = int(f["seed"]) + 1700
-		var many := clampi(int(way.length() / 0.38), 5, 22)
-		for i in many:
-			var q := (float(i) + 0.5) / float(many)
-			var born := -0.31 + 0.24 * q # just behind the runner, reaches the target 0.07 s before the hit
-			var life := rng.randf_range(0.34, 0.46)
-			var sd := rng.randf()
-			var w := rng.randf_range(1.1, 2.1)
-			var hi := rng.randf_range(0.7, 1.0) + 1.3 * pow(rng.randf(), 2.5)
-			var jz := rng.randf_range(-0.14, 0.14)
-			var t := h - born
-			if t < 0.0 or t > life: continue
-			var g := smoothstep(0.0, 0.07, t)
-			var p: Vector3 = (r["feet"] as Vector3) + way * q + Vector3(0, 0.02, jz)
-			var go := 1.0 - smoothstep(0.55, 1.0, t / life)
-			for j in 6: # low and dense, a high one here and there
-				var jx := (float(j) - 2.5 + (sd - 0.5)) * 0.13
-				_burn(fx, "tf", p, Vector2(jx, 0.0), hi * [1.30, 0.80, 1.05, 0.70, 0.95, 0.55][j] * (0.35 + 0.65 * g) * (0.35 + 0.65 * go), (0.27 + 0.09 * w) * [1.0, 0.9, 0.9, 0.8, 0.9, 0.7][j] * (0.5 + 0.5 * go), 0.12, int(f["seed"]) + 3000 + i * 10 + j, t, [0.55, 0.95, 0.70, 0.95, 0.60, 1.0][j] - 0.25 * t / life, g * (1.0 - smoothstep(0.8, 1.0, t / life)))
-			_ground(fx, "u1", p + Vector3(0, 0.03, 0), 1.0, _glow(0.30 * g * (1.0 - t / life)))
+		if h < 0.40:
+			var foot0: Vector3 = (r["feet"] as Vector3) - fx._up() * 0.15
+			var up: Vector3 = fx._up() * 1.9
+			_q(fx, "f8", foot0 + up, foot0 + way + up, foot0 + way, foot0, Color(float(int(f["seed"]) % 97) / 97.0, clampf((h + 0.40) / 1.28, 0.0, 1.0), 0.0, 1.0), Vector2(way.length(), 1.9))
+			for i in 4:
+				var q := (float(i) + 0.5) / 4.0
+				var t := h + 0.31 - 0.24 * q
+				if t > 0.0: _ground(fx, "u1", (r["feet"] as Vector3) + way * q + Vector3(0, 0.05, 0), 1.5, _glow(0.34 * smoothstep(0.0, 0.07, t) * (1.0 - smoothstep(0.10, 0.44, t))))
 
 # ring of fire under the target: form 2 and 3, starts while the attacker runs
 static func ring(fx: Node3D, f: Dictionary, h: float) -> void:
+	if f["lv"] == 3: # 411g: no ring, the ground itself catches fire: spots, a full pool, then it breaks up again
+		var full := lerpf(0.16, 0.42, smoothstep(-0.24, -0.06, h)) + 0.58 * smoothstep(-0.06, 0.05, h)
+		full *= 1.0 - 0.45 * smoothstep(0.26, 0.48, h) - 0.40 * smoothstep(0.44, 0.88, h)
+		var hot := smoothstep(-0.14, 0.02, h) * (1.0 - smoothstep(0.28, 0.66, h))
+		_ground(fx, "u7", (f["feet"] as Vector3) + Vector3(0, 0.05, 0), _half(f) * 1.55 + 0.25, Color(0.37, full, hot, smoothstep(-0.24, -0.18, h) * (1.0 - smoothstep(0.86, 0.94, h))))
+		return
 	var z: float = fx.SIZE[f["lv"] - 1]
 	var t0 := -0.24
 	var end := 0.26 if f["lv"] == 3 else 0.22
@@ -318,17 +379,19 @@ static func strike(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 	var main_life: float = [0.38, 0.54, 0.74][lv - 1]
 	# light in the air and on the ground
 	var fade := exp(-h * [7.0, 4.5, 3.2][lv - 1]) * (1.0 - smoothstep(last * 0.7, last, h))
-	_ground(fx, "u1", feet + Vector3(0, 0.05, 0), [1.7, 3.0, 4.6][lv - 1], _glow(0.75 * fade))
-	_round(fx, "u1", pt.call(mid + Vector2(0, tall * 0.4)), [1.5, 2.9, 4.8][lv - 1], _glow(0.42 * fade))
+	if lv == 3: # 411g: the light stays as long as the mass does
+		fade = smoothstep(-0.02, 0.08, h) * (1.0 - smoothstep(0.26, 0.82, h))
+		_ground(fx, "u1", feet + Vector3(0, 0.05, 0), 6.4, Color(1.0, 0.27, 0.05, 0.80 * fade))
+	_ground(fx, "u1", feet + Vector3(0, 0.05, 0), [1.7, 3.0, 4.0][lv - 1], _glow(0.75 * fade))
+	_round(fx, "u1", pt.call(mid + Vector2(0, tall * 0.4)), [1.5, 2.9, 5.2][lv - 1], _glow(0.42 * fade))
 	# burst on the middle of the body
 	var bl: float = [0.12, 0.17, 0.22][lv - 1]
-	if h < bl:
+	if h < bl and lv < 3:
 		var q := h / bl
-		if lv == 3: _burst3(fx, f, at, mid + Vector2(0, tall * 0.1), h, q)
-		else: _round(fx, "f5", pt.call(mid + Vector2(0, tall * [0.05, 0.22, 0.45][lv - 1])), [1.15, 2.2, 3.9][lv - 1] * (0.62 + 0.38 * sqrt(q)), _tone(0.61, q, h * 1.6, 1.0), 0.92)
+		_round(fx, "f5", pt.call(mid + Vector2(0, tall * [0.05, 0.22, 0.45][lv - 1])), [1.15, 2.2, 3.9][lv - 1] * (0.62 + 0.38 * sqrt(q)), _tone(0.61, q, h * 1.6, 1.0), 0.92)
 		_round(fx, "f1", pt.call(mid), [1.0, 1.8, 2.3][lv - 1], _glow((1.0 if lv < 3 else 0.85) * (1.0 - smoothstep(0.15, 0.75 if lv < 3 else 0.55, q))))
 	# the main flame climbs from the feet: in front of everything at the hit, then behind the creatures
-	if lv == 3: _wall3(fx, f, at, low, h, main_life)
+	if lv == 3: _mass3(fx, f, at, low, h)
 	elif h < main_life:
 		var up := 0.45 + 0.55 * smoothstep(0.0, [0.10, 0.10, 0.12][lv - 1], h)
 		var front := 1.0 - smoothstep(0.10, 0.20, h) if lv > 1 else 1.0 - smoothstep(0.12, 0.24, h)
@@ -345,16 +408,6 @@ static func strike(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 	# small flames that stay on the body and round the feet
 	var stay := last - 0.06
 	rng.seed = int(f["seed"]) + 500
-	if lv == 3:
-		for i in 20:
-			var side := lerpf(-1.0, 1.0, (float(i) + rng.randf()) / 20.0)
-			var x := side * (wide * 0.5 + 0.75)
-			var end := stay * rng.randf_range(0.70, 1.0)
-			var hh := (0.45 + 0.75 * pow(rng.randf(), 1.8)) * (0.7 + 0.6 * absf(side))
-			var ww := rng.randf_range(0.18, 0.30)
-			if h < 0.04 or h > end: continue
-			var k := h / end
-			_burn(fx, "tf", at, Vector2(low.x + x, low.y - 0.10 + 0.10 * absf(sin(float(i) * 2.4))), hh * (1.0 - 0.5 * k), ww, 0.0, int(f["seed"]) + 5000 + i, h, 0.95 - 0.35 * k, 1.0 - smoothstep(0.85, 1.0, k))
 	for i in [4, 6, 0][lv - 1]:
 		var q := (float(i) + rng.randf()) / float([4, 6, 9][lv - 1])
 		var side := lerpf(-1.0, 1.0, q)
@@ -372,8 +425,8 @@ static func strike(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 	for i in [3, 6, 11][lv - 1]:
 		var born := rng.randf_range(0.10, 0.34) * (0.7 if lv == 1 else 1.0)
 		var life := minf(rng.randf_range(0.26, 0.50), last - born)
-		var x: float = rng.randf_range(-1.0, 1.0) * [0.4, 0.8, 1.5][lv - 1]
-		var y0: float = HIGH[lv - 1] * rng.randf_range(0.35, 0.80)
+		var x: float = rng.randf_range(-1.0, 1.0) * [0.4, 0.8, 0.9][lv - 1]
+		var y0: float = (HIGH[lv - 1] if lv < 3 else tall * 2.0) * rng.randf_range(0.35, 0.80)
 		var r := rng.randf_range(0.5, 0.9) * (0.7 + 0.6 * z)
 		var sd := rng.randf()
 		var t := h - born
@@ -406,45 +459,31 @@ static func strike(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 		sh = (2 if lv == 3 else 1) * (1 if int(h / 0.035) % 2 == 0 else -1)
 	(v["spr"] as Sprite3D).offset = f["off"] + Vector2(sh, 0)
 
-# form 3, the hit: tongues shoot out of the middle of the body to all sides, longer upwards, their feet let go at once
-static func _burst3(fx: Node3D, f: Dictionary, at: Vector3, mid: Vector2, h: float, q: float) -> void:
+# form 3: half width of the mass, about 2 bodies wide in all (owner C1, 411g)
+static func _half(f: Dictionary) -> float: return clampf(float(f["wide"]) * 0.98, 0.95, 1.7)
+
+# form 3: the same shape twice: behind the creatures in full, in front of them only over the target, so the neighbours stay readable
+static func _mass3(fx: Node3D, f: Dictionary, at: Vector3, low: Vector2, h: float) -> void:
+	var hw := _half(f)
+	var hi := maxf(float(f["tall"]) * 2.0, 2.4)
+	var sd := float(int(f["seed"]) % 89) / 89.0
+	var foot: Vector3 = at + Vector3.RIGHT * low.x + fx._up() * (low.y - 0.05)
+	var grow := lerpf(0.30, 1.0, smoothstep(0.0, 0.11, h))
+	var die := smoothstep(0.20, 0.58, h)
+	for key in ["u6", "f6"]: _mass(fx, key, foot, hw, hi, sd, h + 0.1, die, grow)
+	# loose shreds thrown off the edge
 	var r := RandomNumberGenerator.new()
 	r.seed = int(f["seed"]) + 77
-	for i in 38:
-		var an := -0.10 + (PI + 0.2) * (float(i) + r.randf_range(-0.4, 1.4)) / 38.0
-		var dir := Vector2(cos(an), sin(an))
-		var far := r.randf_range(1.5, 3.5) * (0.80 + 0.45 * maxf(dir.y, 0.0))
-		var late := r.randf_range(0.0, 0.22)
-		var w := r.randf_range(0.20, 0.44)
-		var bend := r.randf_range(-0.12, 0.12)
-		var sd := r.randf()
+	for i in 10:
+		var born := r.randf_range(0.06, 0.30)
+		var life := r.randf_range(0.13, 0.22)
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var o := low + Vector2(side * hw * r.randf_range(0.35, 1.05), hi * r.randf_range(0.25, 0.95))
+		var dir := Vector2(side * r.randf_range(0.15, 0.95), 1.0).normalized()
+		var l := r.randf_range(0.35, 0.80)
+		var bend := r.randf_range(-0.40, 0.40)
 		var ph := r.randf() * TAU
-		var k := clampf((q - late) / (1.0 - late), 0.0, 1.0)
-		if q < late * 0.5: continue
-		var go := 1.0 - pow(1.0 - k, 2.4)
-		var r0 := far * 0.45 * go
-		var l := far * (0.30 + 0.70 * go) - r0
-		_tongue(fx, "tf", at, mid + dir * r0, dir, l, w * (1.0 - 0.5 * k), bend * l, 0.07 * l, ph + k * 2.0, 0.30 + 0.70 * k, sd, 1.05 - 0.62 * k, 1.0 - smoothstep(0.35, 0.80, k))
-
-# form 3, the wall of fire: three layers, dark red and high at the back, bright and low in front; the outline is made of points only
-static func _wall3(fx: Node3D, f: Dictionary, at: Vector3, low: Vector2, h: float, life: float) -> void:
-	if h >= life: return
-	var up := 0.40 + 0.60 * smoothstep(0.0, 0.12, h)
-	var die := smoothstep(0.50, 1.0, h / life)
-	var front := 1.0 - smoothstep(0.10, 0.20, h)
-	var r := RandomNumberGenerator.new()
-	for lay in 3:
-		r.seed = int(f["seed"]) + 60 + lay
-		var n: int = [15, 14, 15][lay]
-		for i in n:
-			var x := lerpf(-1.0, 1.0, (float(i) + r.randf_range(0.1, 0.9)) / float(n))
-			var peak := pow(maxf(0.0, 1.0 - absf(x)), 0.75) # highest in the middle
-			var l: float = HIGH[2] * [1.0, 0.74, 0.42][lay] * (0.14 + 0.98 * peak) * r.randf_range(0.80, 1.08)
-			var w: float = [0.66, 0.50, 0.32][lay] * (0.55 + 0.55 * peak)
-			var gone := r.randf() # they go out one after the other
-			var on := 1.0 - smoothstep(gone * 0.7, gone * 0.7 + 0.3, die)
-			var foot := Vector2(low.x + x * [1.9, 2.2, 2.35][lay], low.y - 0.06 - 0.04 * lay)
-			var heat: float = [0.62, 0.82, 0.98][lay] - 0.34 * die
-			var sd := int(f["seed"]) + 7000 + lay * 100 + i
-			_burn(fx, "tu", at, foot, l * up * (1.0 - 0.35 * die), w, -x * 0.10, sd, h, heat, on)
-			if front > 0.0: _burn(fx, "tf", at, foot, l * up, w, -x * 0.10, sd, h, heat, on * front)
+		var t := h - born
+		if t < 0.0 or t > life: continue
+		var k := t / life
+		_tongue(fx, "tf", at, o + dir * (2.6 * t), dir, l * (0.6 + 0.4 * k), 0.15 * (1.0 - 0.6 * k), bend * l, 0.16 * l, ph + k * 3.0, 1.0, r.randf(), 1.25 - 0.5 * k, 1.0 - smoothstep(0.7, 1.0, k))
