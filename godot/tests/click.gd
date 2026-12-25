@@ -120,6 +120,8 @@ func _straight(key: String) -> void:
 	check(worst <= 3.0, "main button %s: corner line bent by %.1f px" % [key, worst])
 
 func _initialize() -> void:
+	if OS.get_name() == "Windows": # set 404: really off the screen; Godot pulls --position back until 1/3 of the window shows
+		DisplayServer.window_set_position(Vector2i(6000, 200))
 	var errs := Errs.new()
 	OS.add_logger(errs)
 	var a := OS.get_cmdline_user_args()
@@ -165,7 +167,7 @@ func _drag(from: Vector2, to: Vector2) -> void:
 	for i in 10:
 		var e := InputEventMouseMotion.new()
 		e.button_mask = MOUSE_BUTTON_MASK_LEFT
-		e.relative = (to - from) / 10.0
+		e.relative = root.get_final_transform().basis_xform((to - from) / 10.0) # set 405: screen pixels like a real mouse, else the grab spot is off
 		await _send(e, from.lerp(to, (i + 1) / 10.0))
 	await create_timer(0.4).timeout
 
@@ -329,7 +331,7 @@ func _rings() -> void:
 	app.render()
 	await _fr(10)
 	await _hold(shop, unit)
-	check(_tile("b_1_0") == TH.c("gold"), "shop card = the 3rd copy over a board unit: the tile lights gold")
+	check(_tile("b_1_0") == pr.cells["b_1_0"].METAL, "shop card = the 3rd copy over a board unit: the tile lights grey (2 stars)")
 	await _shot("tile-merge")
 	await _back(unit, off)
 	await create_timer(0.4).timeout
@@ -372,13 +374,12 @@ func _held() -> void:
 	check(alpha.call("n_3") == 1.0 and pr._flying == null and not pr.cells["n_3"].held and ids.call() == was, "let go on bare ground: the card is back in its place")
 	# swap on the bench
 	if DisplayServer.get_name() != "headless": # letting go of a CARD copies the last drawn frame (prep._drag_fly_rect)
-		await _hold(mid.call("n_3"), mid.call("n_1"))
-		await _press(mid.call("n_1"), false)
-		await _fr(2)
-		check(off.call("n_3") > 5.0, "swap: the other card slides to its new place (offset %.1f)" % off.call("n_3"))
+		var spot: Vector2 = mid.call("n_1") - Vector2(12, 0) # 339zzm: insert (was: swap)
+		await _hold(mid.call("n_3"), spot)
+		await _press(spot, false)
 		await create_timer(0.4).timeout
 		check(off.call("n_1") == 0.0 and off.call("n_3") == 0.0 and alpha.call("n_1") == 1.0 and alpha.call("n_3") == 1.0, "swap: both cards end in their places")
-		check(ids.call() == ["HL-1", "PL-5", "SF-6", "WY-8", "PT-1", "HL-7"], "swap: %s" % str(ids.call()))
+		check(ids.call() == ["HL-1", "PL-5", "WY-8", "SF-6", "PT-1", "HL-7"], "insert: %s" % str(ids.call()))
 	# board unit onto a full bench: the card it swaps with goes up, the unit comes down
 	await _hold(mid.call("n_2"), mid.call("b_1_0"))
 	await _press(mid.call("b_1_0"), false)
@@ -405,10 +406,11 @@ func _held() -> void:
 	# bought onto the bench: it slides in from the hand, the others make room
 	if DisplayServer.get_name() != "headless":
 		await put.call(["HL-1", "WY-8", "SF-6"])
-		await _hold(mid.call("s_0"), mid.call("n_0"))
-		await _press(mid.call("n_0"), false)
+		var left: Vector2 = mid.call("n_0") - Vector2(20, 0)
+		await _hold(mid.call("s_0"), left)
+		await _press(left, false)
 		await _fr(1)
-		check(app.P["bench"][3] != null and off.call("n_3") > 5.0 and off.call("n_1") > 5.0, "bought onto the bench: new card %.1f and the others %.1f slide" % [off.call("n_3"), off.call("n_1")])
+		check(app.P["bench"][3] != null and app.P["bench"][0]["id"] == "HL-7" and off.call("n_0") > 5.0 and off.call("n_1") < 1.0, "bought onto the bench: new card %.1f slides, the others %.1f stand already" % [off.call("n_0"), off.call("n_1")])
 		await create_timer(0.5).timeout
 		check(off.call("n_3") == 0.0 and off.call("n_1") == 0.0 and alpha.call("n_3") == 1.0, "bought onto the bench: all at rest")
 	# merge: the cards that stay do not move before the copies left

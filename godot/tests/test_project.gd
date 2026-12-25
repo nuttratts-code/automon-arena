@@ -16,6 +16,20 @@ func _read_json(path: String) -> Variant:
 		return null
 	return JSON.parse_string(f.get_as_text())
 
+# set 403b (B1): an exported game holds the imported pictures only, never the source PNGs → scripts load() them
+func _source_pictures(dir: String) -> Array:
+	var out := []
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd") and FileAccess.get_file_as_string(dir + "/" + f).contains("load_from_file("):
+			out.append(dir + "/" + f)
+	for d in DirAccess.get_directories_at(dir):
+		out.append_array(_source_pictures(dir + "/" + d))
+	return out
+
+func test_no_source_pictures() -> String:
+	var bad := _source_pictures("res://scripts")
+	return "ok" if bad.is_empty() else "Image.load_from_file is not possible in an exported game: %s" % [bad]
+
 func test_empty() -> String:
 	return "ok"
 

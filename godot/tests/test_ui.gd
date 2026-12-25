@@ -224,18 +224,18 @@ func test_prep_drag_sell_msg() -> String:
 		if prep.cells["s_0"]._can_drop_data(Vector2.ZERO, {"ref": sref}):
 			bad = "a shop card must not drop on the shop"
 		prep.cells["n_2"]._drop_data(Vector2.ZERO, {"ref": sref})
-		if bad == "" and (app.P["bench"][2] == null or app.P["bench"][2]["id"] != sid or float(app.P["gold"]) != gold0 - float(app.cm[sid]["price"])):
-			bad = "drop shop → bench must buy into that slot"
-		if bad == "" and not prep.cells["s_0"]._can_drop_data(Vector2.ZERO, {"ref": {"at": "bench", "i": 2.0}}):
+		if bad == "" and (app.P["bench"][0] == null or app.P["bench"][0]["id"] != sid or float(app.P["gold"]) != gold0 - float(app.cm[sid]["price"])):
+			bad = "drop shop → empty bench must buy into the first slot"
+		if bad == "" and not prep.cells["s_0"]._can_drop_data(Vector2.ZERO, {"ref": {"at": "bench", "i": 0.0}}):
 			bad = "an own unit must be droppable on the shop (sell)"
 		if bad == "":
-			prep.tapped({"at": "bench", "i": 2.0}, prep.cells["n_2"])
-			prep._place_card(prep.cells["n_2"], false)
+			prep.tapped({"at": "bench", "i": 0.0}, prep.cells["n_0"])
+			prep._place_card(prep.cells["n_0"], false)
 			if not prep.card.visible: # set 398: the detail panel has no sell button (sell = drag, checked below)
 				bad = "tap on an own unit must open the detail panel"
 		if bad == "":
-			prep._dock_drop(Vector2.ZERO, {"ref": {"at": "bench", "i": 2.0}})
-			if app.P["bench"][2] != null or float(app.P["gold"]) != gold0:
+			prep._dock_drop(Vector2.ZERO, {"ref": {"at": "bench", "i": 0.0}})
+			if app.P["bench"][0] != null or float(app.P["gold"]) != gold0:
 				bad = "drop on the dock must sell and give the price back"
 		if bad == "":
 			app.P["gold"] = 0.0
@@ -1617,19 +1617,19 @@ func _bench_add_bad(app: Control) -> String:
 	# board unit over another card, slot 6 free
 	_bench_add_set(app, five, ["PL-5", ""])
 	var ring := _bench_add_drag(app, f10, "n_2")
-	if _bench_add_ids(app) != l5 + ["PL-5:1"] or P["board"][1][0] != null:
-		return "board unit over a card, slot 6 free: bench %s, board %s (want it added in slot 6)" % [_bench_add_ids(app), P["board"][1][0]]
+	if _bench_add_ids(app) != ["WN-2:1", "WN-7:1", "PL-5:1", "PT-1:1", "SF-6:1", "HL-1:1"] or P["board"][1][0] != null: # 339zzm
+		return "board unit over a card, slot 6 free: bench %s, board %s (want it in that place)" % [_bench_add_ids(app), P["board"][1][0]]
 	if ring:
 		return "adding lights the one card under the pointer"
 	# the free slot is in the middle
 	_bench_add_set(app, ["WN-2", "", "PT-1", "SF-6", "HL-1", "WN-7"], ["PL-5", ""])
 	_bench_add_drag(app, f10, "n_5")
-	if _bench_add_ids(app) != ["WN-2:1", "PL-5:1", "PT-1:1", "SF-6:1", "HL-1:1", "WN-7:1"]:
+	if _bench_add_ids(app) != ["WN-2:1", "PT-1:1", "SF-6:1", "HL-1:1", "PL-5:1", "WN-7:1"]:
 		return "free slot in the middle: bench %s" % [_bench_add_ids(app)]
 	# the same kind, only 2 copies: added, not refused
 	_bench_add_set(app, five, ["PT-1", ""])
 	_bench_add_drag(app, f10, "n_2")
-	if _bench_add_ids(app) != l5 + ["PT-1:1"]:
+	if _bench_add_ids(app) != ["WN-2:1", "WN-7:1", "PT-1:1", "PT-1:1", "SF-6:1", "HL-1:1"]:
 		return "2 copies: bench %s (want it added)" % [_bench_add_ids(app)]
 	# 3 copies: on its own kind = merge (ring on that card), on another card = added
 	_bench_add_set(app, five, ["PT-1", "PT-1"])
@@ -1641,14 +1641,35 @@ func _bench_add_bad(app: Control) -> String:
 		return "a merge does not light its card"
 	_bench_add_set(app, five, ["PT-1", "PT-1"])
 	_bench_add_drag(app, f10, "n_3")
-	if _bench_add_ids(app) != l5 + ["PT-1:1"]:
+	if _bench_add_ids(app) != ["WN-2:1", "WN-7:1", "PT-1:1", "PT-1:1", "SF-6:1", "HL-1:1"]:
 		return "3 copies on another card: bench %s (want it added)" % [_bench_add_ids(app)]
 	# shop card over another card = bought into the free slot
 	_bench_add_set(app, five, ["", ""])
 	P["shop"][0] = {"id": "PL-5", "locked": false}
 	_bench_add_drag(app, {"at": "shop", "i": 0.0}, "n_1")
-	if P["bench"][5] == null or P["bench"][5]["id"] != "PL-5" or P["gold"] >= 99.0 or P["bench"][1] == null or P["bench"][1]["id"] != "WN-7":
-		return "shop card over a card: bench %s, gold %s (want PL-5 bought into slot 6)" % [_bench_add_ids(app), P["gold"]]
+	if P["bench"][1]["id"] != "PL-5" or P["gold"] >= 99.0 or P["bench"][2]["id"] != "WN-7":
+		return "shop card over a card: bench %s, gold %s (want PL-5 bought into that place)" % [_bench_add_ids(app), P["gold"]]
+	# 339zzm: bench card over a bench card = insert, both ways · the run log plays the same moves again
+	_bench_add_set(app, five, ["PL-5", ""])
+	P["shop"][0] = {"id": "WY-8", "locked": false}
+	var start: Dictionary = P.duplicate(true)
+	var n0: int = app.RLOG["ev"].size() if app.RLOG != null else -1
+	_bench_add_drag(app, {"at": "bench", "i": 0.0}, "n_3")
+	if _bench_add_ids(app) != ["WN-7:1", "PT-1:1", "SF-6:1", "WN-2:1", "HL-1:1", ""]:
+		return "first card dragged onto the 4th: bench %s" % [_bench_add_ids(app)]
+	_bench_add_drag(app, {"at": "bench", "i": 4.0}, "n_1")
+	if _bench_add_ids(app) != ["WN-7:1", "HL-1:1", "PT-1:1", "SF-6:1", "WN-2:1", ""]:
+		return "5th card dragged onto the 2nd: bench %s" % [_bench_add_ids(app)]
+	_bench_add_drag(app, {"at": "shop", "i": 0.0}, "n_0")
+	var RL := preload("res://scripts/runlog.gd")
+	if n0 < 0 or app.RLOG["ev"].size() != n0 + 3:
+		return "3 inserts made %s log lines" % (app.RLOG["ev"].size() - n0 if n0 >= 0 else "no log, 0")
+	if RL.rl_check(app.RLOG) is String:
+		return "the run log refuses an insert: %s" % RL.rl_check(app.RLOG)
+	for e in app.RLOG["ev"].slice(n0):
+		RL.rl_apply(start, e, app.chars)
+	if JSON.stringify(start["bench"]) != JSON.stringify(P["bench"]) or start["gold"] != P["gold"]:
+		return "the run log plays the inserts differently: %s, want %s" % [start["bench"], P["bench"]]
 	# red = sale: never an add
 	_bench_add_set(app, five, ["PL-5", ""])
 	app.prep._drag_sell = true
@@ -1685,15 +1706,15 @@ func _bench_add_bad(app: Control) -> String:
 	ring = _bench_add_drag(app, {"at": "shop", "i": 0.0}, "b_0_0")
 	if not ring or P["board"][0][0] == null or P["board"][0][0]["id"] != "HL-7":
 		return "shop card over an empty tile: tile lit %s (want lit + bought)" % ring
-	# from the bench: onto a board unit and onto another card = swap as before
+	# from the bench: onto a board unit = swap as before · onto another card = insert (339zzm)
 	_bench_add_set(app, five, ["PL-5", ""])
 	_bench_add_drag(app, {"at": "bench", "i": 1.0}, "b_1_0")
 	if P["board"][1][0]["id"] != "WN-7" or P["bench"][1] == null or P["bench"][1]["id"] != "PL-5":
 		return "bench card onto a board unit: no swap (bench %s)" % [_bench_add_ids(app)]
 	_bench_add_set(app, five, ["", ""])
 	_bench_add_drag(app, {"at": "bench", "i": 0.0}, "n_4")
-	if P["bench"][0]["id"] != "HL-1" or P["bench"][4]["id"] != "WN-2":
-		return "bench card onto a bench card: no swap (bench %s)" % [_bench_add_ids(app)]
+	if _bench_add_ids(app) != ["WN-7:1", "PT-1:1", "SF-6:1", "HL-1:1", "WN-2:1", ""]:
+		return "bench card onto the last bench card: not put there (bench %s)" % [_bench_add_ids(app)]
 	return ""
 
 # set 339zzd (owner E1 + F2): the bench has 6 slots — the 6th card is a real slot, a 7th buy is refused, and a run saved

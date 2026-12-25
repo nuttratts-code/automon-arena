@@ -65,6 +65,8 @@ var _sway_on := false # fill_card: owned or upstar
 const GLOW_DUP := [Color(1.0, 0.80, 0.42), 1.1] # s342o (owner B2): duplicate = pale gold, softer
 const GLOW_UP := [Color(1.0, 0.70, 0.16), 1.5] # up-star = bright gold
 const GLOW_R := 3.0 # halo radius, UI units (owner C1 thin)
+const MLINE := preload("res://scripts/ui/merge_line.gd")
+var _ml := 0.0
 var _glow_kind := 0 # 0 none · 1 duplicate · 2 up-star (fill_card)
 var _glow := 0.0 # eases in/out 0.3 s
 var _sway := 0.0 # 0…1, eases in/out over ~0.3 s (no snap when a card becomes / stops being a duplicate)
@@ -332,6 +334,11 @@ func _match_box(s: Control, d: Control) -> void:
 	d.scale = s.scale
 
 # set 339v: viewports render only while this card is in use (the shop keeps a hidden spare)
+func merge_line(k: float, lv: int) -> void: # 339zzm: the running line round the card (card_tilt.gdshader, tilts with it); 0 = off
+	if view != null and not (k <= 0.0 and _ml <= 0.0):
+		_ml = k
+		MLINE.dress(view.material, k, lv, "ml_")
+
 func set_live(on: bool) -> void:
 	var m := SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	for v: SubViewport in [vp, vp_lo, bg_vp, mask_vp, back_vp, frame_vp, chip_vp, win_vp]:

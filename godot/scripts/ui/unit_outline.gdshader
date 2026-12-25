@@ -3,6 +3,7 @@
 // ring = see-through texels that touch the body (4 sides). Neighbours never read across into the next sheet frame.
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_opaque;
+stencil_mode write, compare_always, 7; // set 406: no shadow is drawn on a creature (stage3d.gd STENCIL)
 uniform sampler2D tex : source_color, filter_nearest;
 uniform int hframes = 1;
 uniform vec4 line_col : source_color = vec4(1.0);

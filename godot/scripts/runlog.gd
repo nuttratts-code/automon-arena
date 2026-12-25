@@ -13,8 +13,8 @@ const RR := preload("res://scripts/runrunes.gd")
 const RLOG_VERSION := 1.0
 const RLOG_MAX := 20000
 const RLOG_PART := 2500
-const RL_TYPES := {"st": 0, "by": 2, "sl": 1, "rr": 0, "lk": 1, "bm": 2, "mv": 2, "en": 3, "of": 1, "tk": 1, "or": 0, "sk": 0, "ht": 0, "pl": 3, "ex": 0}
-const RL_TH := {"st": "เริ่มรอบ", "by": "ซื้อ", "sl": "ขาย", "rr": "สุ่มร้าน", "lk": "ล็อก/ปลดล็อก", "bm": "ซื้อ+รวมร่าง", "mv": "ย้าย/รวมร่าง", "en": "จบแมตช์", "of": "ได้การ์ดรูน", "tk": "เลือกรูน", "or": "สุ่มการ์ดรูน", "sk": "ไม่รับรูน", "ht": "แลกหัวใจ", "pl": "วางรูน", "ex": "เล่นต่อแมตช์พิเศษ"}
+const RL_TYPES := {"st": 0, "by": 2, "sl": 1, "rr": 0, "lk": 1, "bm": 2, "mv": 2, "in": 2, "en": 3, "of": 1, "tk": 1, "or": 0, "sk": 0, "ht": 0, "pl": 3, "ex": 0}
+const RL_TH := {"st": "เริ่มรอบ", "by": "ซื้อ", "sl": "ขาย", "rr": "สุ่มร้าน", "lk": "ล็อก/ปลดล็อก", "bm": "ซื้อ+รวมร่าง", "mv": "ย้าย/รวมร่าง", "in": "แทรกบนม้านั่ง", "en": "จบแมตช์", "of": "ได้การ์ดรูน", "tk": "เลือกรูน", "or": "สุ่มการ์ดรูน", "sk": "ไม่รับรูน", "ht": "แลกหัวใจ", "pl": "วางรูน", "ex": "เล่นต่อแมตช์พิเศษ"}
 # JS `t in RL_TYPES` also finds what every object inherits (port trap: 'toString' in {} is true)
 const OBJ_PROTO := ["constructor", "toString", "toLocaleString", "valueOf", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "__proto__", "__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__"]
 const RL_NAME_MAX := 20
@@ -123,6 +123,11 @@ static func _gold(x: Variant) -> bool:
 static func _slot(x: Variant) -> bool:
 	return _int(x, 0.0, 20.0)
 
+# 339zzm "in" = [from, k]: from = "B2" / "F10" / "X" as in "mv", or "S0" = shop slot
+static func _in_from(x: Variant) -> Variant:
+	var m := _rx("^S(\\d{1,2})\\z").search(x) if x is String else null
+	return {"at": "shop", "i": float(m.get_string(1).to_int())} if m != null else rl_unref(x)
+
 static func _ref(x: Variant) -> bool:
 	return x is String and not (rl_unref(x) is bool)
 
@@ -141,6 +146,8 @@ static func _args_ok(e: Array) -> bool:
 			return _ref(a[0]) and a[0] != "-"
 		"mv":
 			return _ref(a[0]) and _ref(a[1]) and a[0] != "-" and a[1] != "-"
+		"in":
+			return a[0] is String and _in_from(a[0]) is Dictionary and _slot(a[1])
 		"lk", "tk":
 			return _slot(a[0])
 		"of":
@@ -203,6 +210,8 @@ static func rl_apply(st: Dictionary, e: Array, chars: Array, rules: Dictionary =
 			return SH.buy_merge(st, _at(a, 0), rl_unref(_at(a, 1)), chars, rules)
 		"mv":
 			return SH.move(st, rl_unref(_at(a, 0)), rl_unref(_at(a, 1)), chars, rules)
+		"in":
+			return SH.insert(st, _in_from(_at(a, 0)), _at(a, 1), chars, rules)
 		"en":
 			var gains := []
 			for g in a[2]:

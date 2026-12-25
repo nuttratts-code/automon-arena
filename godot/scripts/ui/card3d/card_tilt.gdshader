@@ -35,6 +35,13 @@ uniform float shade = 0.35;
 uniform float rim_px = 1.5; // rim width, UI units (9c: half of 9b)
 uniform float max_rot = 0.1745; // radians of full tilt (max_tilt_deg)
 
+// set 339zzm (owner): a line with a light that runs round it, just outside the painted frame = this card will merge
+uniform float ml_k = 0.0; // 0 = off · strength: the head gets darker, the line stays sharp
+uniform vec4 ml_hi = vec4(1.0);
+uniform vec4 ml_lo = vec4(0.3, 0.3, 0.3, 1.0);
+const float ML_W = 1.7; // width, UI units
+const float ML_LAP = 4.0; // s per round
+
 void fragment() {
 	vec2 p = (UV - 0.5) * rect_size + snap_shift;
 	vec3 r = vec3(p, dist);
@@ -96,6 +103,18 @@ void fragment() {
 			c.rgb = clamp(c.rgb * (1.0 + (shade * lit * ch + shade * 1.4 * crim) * tlen), vec3(0.0), vec3(c.a));
 		}
 		c.rgb += glow_add;
+		if (ml_k > 0.0) { // 339zzm-2 (owner A1): under the card picture → the stars and the word on the top edge cover it
+			float near_card = 0.0;
+			for (int i = 0; i < 16; i++) {
+				float a = float(i) * 0.39269908;
+				vec2 q = cuv + vec2(cos(a), sin(a)) * ML_W / card_size;
+				near_card = max(near_card, max(texture(mask_tex, q).a, texture(frame_tex, q).a));
+			}
+			vec2 d = (cuv - 0.5) * 2.0 * card_size / (card_size - vec2(20.0)); // 1 = the card's edge (PAD 10)
+			float tt = fract(TIME / ML_LAP - atan(d.y, d.x) / 6.2831853);
+			float b = clamp(exp(-pow(tt / 0.30, 2.0)) + exp(-pow((1.0 - tt) / 0.045, 2.0)), 0.0, 1.0);
+			c += vec4(mix(ml_lo.rgb, ml_hi.rgb, b * ml_k), 1.0) * smoothstep(0.3, 0.7, near_card) * (1.0 - smoothstep(0.5, 1.0, max(m, f))) * (1.0 - c.a);
+		}
 		if (use_bg) {
 			// r13 (owner L1): cut by the real window too, so the bigger far layer never shows past the frame
 			vec4 under = texture(bg_tex, UV + snap_shift / rect_size) * m * texture(win_tex, cuv).a;

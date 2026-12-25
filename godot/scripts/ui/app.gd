@@ -190,7 +190,11 @@ func build() -> void:
 	battle.field.resized.connect(func() -> void: refit_stage.call_deferred())
 	_sync_stage()
 	rotate_box = _rotate_notice()
-	add_child(rotate_box)
+	var rl := CanvasLayer.new() # set 403b (B5): over every screen, popup and menu, drawn and tapped (they have z MAX - 1 / MAX)
+	rl.name = "RotateLayer"
+	rl.layer = 128 # over the sell burst too (120)
+	rl.add_child(rotate_box)
+	add_child(rl)
 	sysm = SysMenu.new() # s347 r4 SAMPLE: over every screen; it opens on the shop screen only (D1)
 	add_child(sysm)
 	sysm.z_index = RenderingServer.CANVAS_ITEM_Z_MAX # s347 r5 D1 (owner): no card draws over the pause menu
@@ -671,6 +675,27 @@ func _sim(ps: Dictionary, fo: Dictionary, extra: Dictionary) -> Dictionary:
 	return Battle.simulate(ps["units"], fo["units"], o)
 
 # the screen's card data: a boss is not a character → add its card
+# set 407n: creatures of each tribe as the fight counts them (battle.gd, the "start" part): one per id, tribes given by foods too,
+# a tribe flag adds only to a tribe that stands there. units = build_team / equip_runes output
+static func tribe_counts(units: Array, more: Array) -> Dictionary:
+	var counts := {}
+	for t in R.mod("rules")["TRIBES"]: counts[t] = 0.0
+	var seen := {}
+	for u in units:
+		if seen.has(u["id"]): continue
+		seen[u["id"]] = true
+		var ts := [u["tribe"]]
+		ts.append_array(u["extraTribes"] if u.get("extraTribes") is Array else [])
+		for t in ts: counts[t] = float(counts.get(t, 0.0)) + 1.0
+	for x in more:
+		if float(counts.get(x["tribe"], 0.0)) > 0.0: counts[x["tribe"]] += float(x["count"])
+	return counts
+
+func board_tribes(st: Dictionary) -> Dictionary:   # the shop's board, foods on it
+	var ents := SH.team_entries(st)
+	var ps := player_side(ents, RR.rn_compact(st), 0.0)
+	return T.count_tribes(ents, cm) if ps.has("error") else tribe_counts(ps["units"], ps["opts"].get("tribeExtra", []))
+
 func view_map(b: Variant) -> Dictionary:
 	var rec: Variant = RB.run_boss_by_id(b["boss"]) if b is Dictionary else null
 	if rec == null:
@@ -683,6 +708,7 @@ func view_map(b: Variant) -> Dictionary:
 func show_result_of(team_a: Array, team_b: Variant, result: Dictionary, runes: Array, streak: Variant, d: Variant, round: Variant, fn: Array, fs: Variant) -> Dictionary:
 	var ps := player_side(team_a, runes, streak)
 	var fo := foe_units(team_b, d, round, fn, fs)
+	battle.tribe_n = [{}, {}] if ps.has("error") or fo.has("error") else [tribe_counts(ps["units"], ps["opts"].get("tribeExtra", [])), tribe_counts(fo["units"], fo["opts"].get("tribeExtraB", []))] # set 407n: tribes of both sides, foods in
 	if ps.has("error") or fo.has("error"):
 		return result
 	var r := _sim(ps, fo, {"detail": true, "live": true, "cdlog": true}) # cdlog: unit bars on the battle screen (set 325)
@@ -781,7 +807,7 @@ func _on_fight() -> void:
 	else:
 		save_run()
 	popups.close()
-	_show_battle(shown, view_map(team_b), _battle_title(rb, foe, round), [_rn_battle(runes), [] if rb != null else _rn_battle(fr)], false)
+	_show_battle(shown, view_map(team_b), _battle_title(rb, foe, round), [_rn_battle(runes), [] if rb != null else _rn_battle(fr)], false, {"team": team_a, "boss": rb})
 
 func _battle_title(rb: Variant, foe: Variant, round: Variant) -> String:
 	if rb != null:
@@ -794,6 +820,7 @@ func _battle_title(rb: Variant, foe: Variant, round: Variant) -> String:
 func _rn_battle(list: Array) -> Dictionary:
 	var team := []
 	var slot := {}
+	var ids := {} # set 407: "row:lane" -> [[food id, name]] for the panel's food list
 	for e in RR.rn_from_compact(list):
 		var r: Dictionary = e["r"]
 		if RN.RUNE_RUN_ONLY().has(r.get("eff")):
@@ -802,14 +829,18 @@ func _rn_battle(list: Array) -> Dictionary:
 		if e["slot"] != null and RR.rn_needs_slot(r):
 			var k := "%d:%d" % [int(e["slot"][0]), int(e["slot"][1])]
 			slot[k] = (slot.get(k, []) as Array) + [nm]
+			ids[k] = (ids.get(k, []) as Array) + [[str(r["id"]), nm]]
 		else:
 			team.append(nm)
 		if e["partner"] != null:
 			var k2 := "%d:%d" % [int(e["partner"][0]), int(e["partner"][1])]
 			slot[k2] = (slot.get(k2, []) as Array) + [nm + " (คู่)"]
-	return {"team": team, "slot": slot}
+			ids[k2] = (ids.get(k2, []) as Array) + [[str(r["id"]), nm + TH.ui_text("food_pair")]]
+	return {"team": team, "slot": slot, "ids": ids}
 
-func _show_battle(res: Dictionary, charmap: Dictionary, title: String, runes: Array, as_replay: bool) -> void:
+func _show_battle(res: Dictionary, charmap: Dictionary, title: String, runes: Array, as_replay: bool, info := {}) -> void:
+	battle.remember_panel() # set 407: the fight's panel stands where the shop's stands; read it before anything moves
+	battle.fight_info = info
 	var move := screen == "prep" and _can_move() # set 205: from the shop the camera zooms out to the whole arena
 	screen = "battle"
 	prep.visible = move # stays on screen until the move takes it away
@@ -825,7 +856,10 @@ func _show_battle(res: Dictionary, charmap: Dictionary, title: String, runes: Ar
 		var sl := {}
 		for k in d["slot"]:
 			sl["%d:%s" % [i, k]] = d["slot"][k]
-		full.append({"team": d["team"], "slot": sl})
+		var il := {}
+		for k in d.get("ids", {}):
+			il["%d:%s" % [i, k]] = d["ids"][k]
+		full.append({"team": d["team"], "slot": sl, "ids": il})
 	battle.start(res, charmap, title, full, as_replay)
 	if move:
 		battle.view.pause() # the fight plays once the camera has arrived
@@ -967,12 +1001,12 @@ func watch_replay(i: int) -> void:
 	pending_end = null
 	replay_mode = {"back": "runEnd" if screen == "runEnd" else "prep", "x": x}
 	var shown := show_result_of(x["a"], x["b"], res, n, x.get("g", 0.0), x.get("d"), x["r"], fn, x.get("fs", 0.0))
-	_show_battle(shown, view_map(x["b"]), TH.ui_text("b_replay", {"r": R.js_num(float(x["r"]))}), [_rn_battle(n), _rn_battle(fn) if x["b"] is Array else []], true)
+	_show_battle(shown, view_map(x["b"]), TH.ui_text("b_replay", {"r": R.js_num(float(x["r"]))}), [_rn_battle(n), _rn_battle(fn) if x["b"] is Array else []], true,
+		{"team": x["a"], "boss": {"boss": RB.run_boss_by_id(x["b"]["boss"]), "k": x["b"]["k"]} if x["b"] is Dictionary else null})
 
 func say_info(t: String) -> void:
 	if screen == "battle":
-		battle.tick.text = t # the prep message line is hidden during a fight: the ticker line carries it
-		battle.tick_cur = t
+		battle.tick_cur = t # set 403b (B4): no ticker on screen since set 325; the rune names have their own plate (battle.gd)
 	else:
 		push_msgs({"ok": true, "msgs": [t]})
 
@@ -1036,6 +1070,10 @@ func do_buy_merge(slot: int, to: Dictionary) -> Variant:
 func do_sell(ref: Dictionary) -> Variant:
 	return _done(J("sl", [rf(ref)], func() -> Variant: return SH.sell(P, ref, chars)))
 
+func do_insert(from: Dictionary, k: int) -> Variant: # 339zzm
+	var f: String = "S%d" % int(from["i"]) if from["at"] == "shop" else rf(from)
+	return _done(J("in", [f, float(k)], func() -> Variant: return SH.insert(P, from, float(k), chars)))
+
 func do_move(from: Dictionary, to: Dictionary) -> Variant:
 	return _done(J("mv", [rf(from), rf(to)], func() -> Variant: return SH.move(P, from, to, chars)))
 
@@ -1076,6 +1114,15 @@ func runes_on(u: Dictionary) -> Array:
 			if pr[0] != null and is_same(pr[0], u):
 				var rec: Variant = RR.rn_rec(id)
 				out.append((str(rec["name"]) if rec is Dictionary else str(id)) + pr[1])
+	return out
+
+func foods_on(u: Dictionary) -> Array: # set 407: = runes_on with the ids: [[food id, name]]
+	var out := []
+	for id in P["rn"]["bag"]:
+		for pr in [[RR.rn_unit_of(P, id), ""], [RR.rn_unit_of(P, id, true), TH.ui_text("food_pair")]]:
+			if pr[0] != null and is_same(pr[0], u):
+				var rec: Variant = RR.rn_rec(id)
+				out.append([str(id), (str(rec["name"]) if rec is Dictionary else str(id)) + pr[1]])
 	return out
 
 # ---------- the win rune offer (7a) ----------

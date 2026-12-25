@@ -670,6 +670,39 @@ static func move(st: Dictionary, from: Variant, to: Variant, chars: Array, rules
 	put(st, from, b)
 	return done()
 
+# set 339zzm SAMPLE (owner A1 D1, 24 Dec): the held card goes BETWEEN the bench cards. k = how many other cards stay left of it.
+# From the bench = only the order changes · from the board / overflow slot = it leaves there · from the shop = buy().
+# The bench has no gaps after it (the free slots are at the end; the hand never shows them). change both: src/core has no insert yet
+static func insert(st: Dictionary, from: Variant, k: Variant, chars: Array, rules: Dictionary = {}) -> Dictionary:
+	if not ok_ref(st, from) or not R.is_int(k) or float(k) < 0.0:
+		return fail("ตำแหน่งไม่ถูกต้อง")
+	var u: Variant = null
+	if from["at"] != "shop":
+		u = get_at(st, from)
+		if u == null:
+			return fail("ไม่มีตัวละครที่ช่องต้นทาง")
+	var bench: Array = st["bench"]
+	var was := bench.duplicate()
+	var line := was.filter(func(x: Variant) -> bool: return x != null and not is_same(x, u))
+	if line.size() >= was.size():
+		return fail("ม้านั่งเต็ม ขายก่อนซื้อ" if u == null else "ม้านั่งเต็ม")
+	var i := mini(int(k), line.size())
+	line.insert(i, u)
+	line.resize(was.size())
+	var to := {"at": "bench", "i": float(i)}
+	if u == null:
+		bench.assign(line)
+		var r := buy(st, from["i"], to, chars, rules)
+		if not bool(r["ok"]):
+			bench.assign(was)
+		return r
+	if from["at"] != "bench":
+		put(st, from, null)
+	bench.assign(line)
+	var out := done()
+	out["ref"] = to
+	return out
+
 static func merge(st: Dictionary, src_refs: Array, dest_ref: Dictionary, chars: Array, rules: Dictionary, extra: Array = []) -> Dictionary:
 	var dest: Dictionary = get_at(st, dest_ref)
 	var srcs := src_refs.map(func(r): return get_at(st, r))

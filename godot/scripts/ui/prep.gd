@@ -130,6 +130,8 @@ var msg_bar: PanelContainer
 var msg_label: Label
 var board_grid: Control # set 206: plain holder, cells placed by place_cells()
 var star_layer: Control # s342zh: level-up star effects (above the chips, same space)
+var _old_lv := {} # 339zzm-2 (owner B1 C1): uid of a board unit whose level went up where it stands → what it still shows until the light bursts: {lv: shown, to: real, k: cell, st: stage, until: ms, tex: the new form's picture, kept loaded}
+const OLD_LV_MS := 4000 # the light never came (its nodes were freed): the next render shows the real form
 var _star_hold := {} # s342zh: uid → true while its star row waits for the merge / runs the effect
 var unit_chips: Control # set 339h (owner D1): stat chips under the feet of the board units (sample p3 UnitChips, set 335)
 var xs_label: Label # s342zf SAMPLE: "ช่องพัก" under the overflow slot
@@ -474,6 +476,7 @@ func _bind(lay: Control) -> void:
 		bench_hand.set("takes", bench_takes)
 		bench_hand.set("adds_now", bench_adds_now)
 		bench_hand.set("held_at", func() -> Vector2: return _drag_at)
+		bench_hand.set("held_info", bench_held) # 339zzm
 		bench_hand.set("slider", shop3d) # 339zzl
 	for i in int(R.RULES()["shop"]["bench"]):
 		var c := _new_cell({"at": "bench", "i": float(i)})
@@ -867,10 +870,20 @@ func drag_started(ref: Dictionary) -> void:
 	if app.stage != null: # r4n A (owner): the white line shows only while the detail panel is open → off on every prep unit (board + overflow x) when a drag starts
 		for k in (app.stage.groups.get("prep", {}) as Dictionary).keys():
 			app.stage.outline("prep", k, false)
+	for k in cells: # set 403b (B12): the panel closes here → its raised card / lit tile and its merge lights go too
+		var c0: Control = cells[k]
+		if c0.picked or c0.mergeable or bool(c0.get_meta("pick3d", false)):
+			c0.picked = false
+			c0.mergeable = false
+			c0.set_meta("pick3d", false)
+			restyle(c0)
 	_back_done()
 	_held_snap = []
 	_held_id = _thing(ref)
 	_held_bench = _bench_uid_list()
+	_ml_start(ref)
+	if bench_hand != null:
+		bench_hand.aim = {}
 	_empty_place(ref, true)
 	if app.stage != null: # set 212 (note 12 + C1): the tile rims show only while a unit is dragged
 		app.stage.show_rims(true)
@@ -994,7 +1007,10 @@ func _go_back(from: Dictionary) -> void:
 	var is_card: bool = from["at"] == "bench" or from["at"] == "shop"
 	if is_card and _held_snap[0]:
 		_empty_place(from, false)
-		shop3d.slide(cell, _held_snap[1], BACK_S, true)
+		if from["at"] == "bench" and bench_hand != null: # 339zzm: the gap closes in the same frame → the hand slides it home
+			bench_hand.come[float(unit_at(from)["uid"])] = _held_snap[1]
+		else:
+			shop3d.slide(cell, _held_snap[1], BACK_S, true)
 		return
 	var tex: Texture2D = _held_snap[3]
 	if tex == null:
@@ -1169,6 +1185,10 @@ func _sell_drop(ref: Dictionary) -> void: # s342w D1: pixel break-up where the c
 	_drag_sell = false
 	app.do_sell(ref)
 
+func cancel_drag() -> void: # set 403b (B6, owner A1): Esc while something is held (sys_menu.gd) = it goes back, nothing is sold
+	_drag_sell = false # else a unit red over the shop is sold in drag_ended
+	get_viewport().gui_cancel_drag()
+
 func drag_ended() -> void:
 	var let: Variant = _drag_from # 339zzl
 	# s342w: released with the creature red (over half in the dock column) but the pointer below the dock → no drop
@@ -1187,6 +1207,7 @@ func drag_ended() -> void:
 		app.stage.show_rims(false)
 	_drag_from = null
 	_hover = null
+	_ml_end()
 	for k in cells:
 		var cell: Control = cells[k]
 		if cell.mergeable or cell.drop_ok:
@@ -1254,10 +1275,16 @@ func drop_on(from: Dictionary, to: Dictionary) -> void:
 	var du: Variant = unit_at(from)
 	_drop_uid = float(du["uid"]) if du != null else -1.0
 	_drop_shop = int(from["i"]) if from["at"] == "shop" else -1
+	var goal := bench_goal(from, to) # 339zzm (owner A1 D1): where the gap is, not the cell under the pointer
+	if goal.has("merge"):
+		_bench_moved()
+		to = goal["merge"]
+	elif goal.has("k"):
+		if from["at"] != "bench" or int(goal["k"]) != _bench_line(null).find(du):
+			app.do_insert(from, int(goal["k"]))
+		return
 	if from["at"] == to["at"] and _key(from) == _key(to):
 		return
-	if bench_add(from, to): # set 339zze (owner A1): the card under the pointer stays, the held one takes the free slot
-		to = {"at": "bench", "i": float(_free_bench())}
 	if from["at"] == "shop":
 		if to["at"] == "shop":
 			return
@@ -1295,6 +1322,123 @@ func bench_add(from: Dictionary, to: Dictionary) -> bool:
 	var mt: Array = shop_merge_targets(shop_id(from)) if from["at"] == "shop" else merge_targets(u)
 	return not mt.any(func(r: Dictionary) -> bool: return _key(r) == _key(to))
 
+# 339zzm (owner A1 D1, 24 Dec) — replaces the bench ↔ bench swap (339zze) and "always at the end": a card let go on the bench goes into
+# the gap · over the middle of a card it can merge with = merge · a full bench + a board unit / shop card = as before (swap / merge)
+func _bench_line(without: Variant) -> Array: # the bench cards from the left
+	return P()["bench"].filter(func(x: Variant) -> bool: return x != null and not is_same(x, without))
+
+func _merge_refs(from: Dictionary) -> Array: # the places it can be dropped on to merge
+	var u: Variant = unit_at(from)
+	var l: Array = shop_merge_targets(shop_id(from)) if from["at"] == "shop" else (merge_targets(u) if u != null else [])
+	return l.filter(func(r: Dictionary) -> bool: return _key(r) != _key(from) and r["at"] != "xslot")
+
+func bench_held() -> Dictionary: # → bench_hand.gd, every frame
+	if not (_drag_from is Dictionary) or _thing(_drag_from) != _held_id:
+		return {}
+	var own: bool = _drag_from["at"] == "bench"
+	var c3: Variant = _dc.get("c3") if is_instance_valid(_dc) else null
+	return {"own": cells[_key(_drag_from)] if own else null,
+		"over": not _drag_sell and (own or _free_bench() >= 0) and bench_drop.get_global_rect().has_point(_drag_at),
+		"x": (c3.get_global_transform_with_canvas() * (c3.size * 0.5)).x if c3 is Control else _drag_at.x,
+		"merges": _merge_refs(_drag_from).filter(func(r: Dictionary) -> bool: return r["at"] == "bench").map(func(r: Dictionary) -> Control: return cells[_key(r)])}
+
+func bench_goal(from: Dictionary, to: Dictionary) -> Dictionary:
+	if to["at"] != "bench" or _drag_sell or (from["at"] != "bench" and _free_bench() < 0):
+		return {}
+	if bench_hand != null and not bench_hand.aim.is_empty():
+		return bench_hand.aim
+	if _merge_refs(from).any(func(r: Dictionary) -> bool: return _key(r) == _key(to)): # no frame aimed yet (tests): the card under the pointer
+		return {"merge": to}
+	var t: Variant = unit_at(to)
+	var line := _bench_line(null if from["at"] == "bench" else unit_at(from))
+	return {"k": line.find(t) if t != null else P()["bench"].slice(0, int(to["i"])).filter(func(x: Variant) -> bool: return x != null).size()}
+
+func _bench_moved() -> void: # the cards moved aside since the last render: a merge copy flies off from where it stands now
+	if not is_inside_tree():
+		return
+	for i in P()["bench"].size():
+		var u: Variant = P()["bench"][i]
+		if u != null and _pos_uid.has(float(u["uid"])):
+			_pos_uid[float(u["uid"])]["r"] = _pic_rect({"at": "bench", "i": float(i)})
+
+# 339zzm (owner B1 C1 E1 + "a line as round a picked unit, not hazy"): while a unit is held, a line runs round every copy that would
+# merge with it — grey = it will be 2 stars, gold = 3 stars. From the pick-up: all copies, weak · over one of them: only the ones this
+# drop uses, full. The held one is lit too.
+const ML_WEAK := 0.45
+const ML_S := 0.12 # s, in and out
+var _ml_refs: Array = [] # every copy but the held one (all_units order, as the merge picks its third copy)
+var _ml_need := 3
+var _ml_lv := 1 # level of the copies
+var _ml_now := {} # key ("held" = in the hand) → strength now
+
+func _ml_start(ref: Dictionary) -> void:
+	_ml_end()
+	var id: Variant = null
+	var u: Variant = unit_at(ref)
+	id = u["id"] if u != null else shop_id(ref)
+	_ml_lv = int(u["level"]) if u != null else 1
+	_ml_need = int(merge_need(id))
+	_ml_refs = []
+	if not _merge_refs(ref).is_empty():
+		for x in SH.all_units(P()):
+			if not is_same(x["u"], u) and x["u"]["id"] == id and int(x["u"]["level"]) == _ml_lv:
+				_ml_refs.append(x["ref"])
+
+func merge_aim() -> Variant: # the copy that letting go now would merge with
+	if _drag_sell or _ml_refs.is_empty():
+		return null
+	if bench_drop.get_global_rect().has_point(_drag_at) and (_drag_from["at"] == "bench" or _free_bench() >= 0):
+		return bench_hand.aim.get("merge")
+	return _hover.ref if is_instance_valid(_hover) and _hover.mergeable and _hover.get_global_rect().has_point(_drag_at) else null
+
+func _ml_want() -> Dictionary: # key → strength
+	var out := {}
+	if _drag_sell or _ml_refs.is_empty():
+		return out
+	var aim: Variant = merge_aim()
+	out["held"] = ML_WEAK if aim == null else 1.0
+	var left := _ml_need - 2 # copies used besides the held one and the one under it
+	for r in _ml_refs:
+		if aim == null:
+			out[_key(r)] = ML_WEAK
+		elif _key(r) == _key(aim):
+			out[_key(r)] = 1.0
+		elif left > 0:
+			left -= 1
+			out[_key(r)] = 1.0
+	return out
+
+func _ml_step(dt: float) -> void:
+	var want := _ml_want()
+	for k in want:
+		if not _ml_now.has(k):
+			_ml_now[k] = 0.0
+	for k in _ml_now.keys():
+		_ml_now[k] = move_toward(_ml_now[k], want.get(k, 0.0), dt / ML_S)
+		_ml_draw(k, _ml_now[k])
+		if _ml_now[k] <= 0.0:
+			_ml_now.erase(k)
+
+func _ml_draw(k: String, v: float) -> void:
+	if k == "held":
+		if is_instance_valid(_dc) and _dc.has_method("merge_line"):
+			_dc.merge_line(v, _ml_lv)
+	elif k.begins_with("n_"):
+		shop3d.merge_line(cells[k], v, _ml_lv)
+	elif app.stage != null:
+		var s: Variant = app.stage.unit("prep", k)
+		app.stage.merge_line("prep", k, v, _ml_lv, _drawn_rect(s["spr"]) if s is Dictionary and s.get("spr") is Sprite3D else Rect2(0, 0, 1, 1))
+
+func _ml_end() -> void:
+	for k in _ml_now:
+		_ml_draw(k, 0.0)
+	_ml_now = {}
+	_ml_refs = []
+
+func _process(dt: float) -> void:
+	if _drag_from is Dictionary and not _ml_refs.is_empty():
+		_ml_step(dt)
+
 # 339zzg: the held card can go on the bench as a new card (from the shop or the board, a free slot is left)
 func bench_takes() -> bool:
 	return _drag_from is Dictionary and _drag_from["at"] != "bench" and not _drag_sell and _free_bench() >= 0 \
@@ -1315,11 +1459,11 @@ func _bench_can_drop(_at: Vector2, data: Variant) -> bool:
 	if not (data is Dictionary and data.get("ref") is Dictionary):
 		return false
 	var from: Dictionary = data["ref"]
-	return from["at"] != "bench" and _free_bench() >= 0 and not _drag_sell
+	return (from["at"] == "bench" or _free_bench() >= 0) and not _drag_sell # 339zzm: a bench card too (the gap)
 
 func _bench_drop(_at: Vector2, data: Variant) -> void:
 	if _bench_can_drop(_at, data):
-		drop_on(data["ref"], {"at": "bench", "i": float(_free_bench())})
+		drop_on(data["ref"], {"at": "bench", "i": float(_free_bench())} if _free_bench() >= 0 else data["ref"])
 
 func _dock_can_drop(_at: Vector2, data: Variant) -> bool:
 	var ok: bool = data is Dictionary and data.get("ref") is Dictionary and data["ref"]["at"] != "shop"
@@ -1741,7 +1885,7 @@ func render() -> void:
 		HOVER.attach(gchip, func() -> Array: return [COIN_TEX, TH.ui_text("g_next_gold", {"g": inc}).strip_edges(), gl])
 	# set 212: tribe chip row (shape + count/next step, reached = yellow) · rune button: count + warning when a held rune does nothing
 	var entries := SH.team_entries(st)
-	var counts := T.count_tribes(entries, app.cm)
+	var counts: Dictionary = app.board_tribes(st)   # set 407n (owner A1): foods that add to a tribe count here too, as in the fight
 	var steps := T.tribe_steps(counts)
 	var have := counts.keys().filter(func(t): return float(counts[t]) > 0.0)
 	have.sort_custom(func(a, b): return float(counts[a]) > float(counts[b]))
@@ -2045,9 +2189,19 @@ func _stage_units() -> void:
 	var sig := [st.get_instance_id(), st.arena_loaded, chip_test, long_test]
 	for it in list:
 		sig.append([str(it["id"]), int(it["row"]), int(it["lane"]), str(it["c"].get("id")), int(it["level"]), float(it["uid"])])
-	var keep := _e2_same("stage", sig) and _stage_intact(st, list)
+	var stale := _old_lv_step(st, list)
+	var keep := _e2_same("stage", sig) and _stage_intact(st, list) and not stale
+	var look := list # as shown: a unit that waits for its light keeps its old level (the key above holds the real one → no rebuild meanwhile)
 	if not keep:
 		st.set_units("prep", list)
+		if not _old_lv.is_empty():
+			look = list.map(func(x: Dictionary) -> Dictionary: return _as_shown(x))
+			for i in list.size():
+				if int(look[i]["level"]) != int(list[i]["level"]): # the new form was built just now = its picture + shadow are ready for the burst
+					var nv: Dictionary = st.unit("prep", list[i]["id"])
+					_old_lv[float(list[i]["uid"])]["tex"] = nv["spr"].texture
+					_drawn_rect(nv["spr"])
+					st.add_unit("prep", look[i])
 	for it in list: # r4m B1 (cause fix 9 Dec): white line around the picked board unit AFTER the sprites are rebuilt (set_units frees the old ones)
 		st.outline("prep", it["id"], sel != null and sel.has("uid") and float(sel["uid"]) == float(it["uid"]))
 	var now := {} # s342r ⑤ / s342s SAMPLE (owner A1): a unit new on the board (bought / moved up from the bench) = summon light
@@ -2058,7 +2212,8 @@ func _stage_units() -> void:
 		now[it["uid"]] = [it["level"], it["row"], it["lane"]]
 		if _board_uids is Dictionary:
 			var old: Variant = (_board_uids as Dictionary).get(it["uid"])
-			if old == null and _merge_wait.has(float(it["uid"])):
+			var came: bool = old != null and int(it["level"]) > int(old[0]) and not _old_lv.has(float(it["uid"])) # 339zzm-2: the result left the rest slot for a tile = it comes in with the light too
+			if (old == null or came) and _merge_wait.has(float(it["uid"])):
 				# s342zg: a merge result that came from the bench (s342zf: results go to the board) = a merge, not a summon →
 				# no ring rise now; the slot stays empty while the copies fly, then the merge light (style 2) brings it in
 				var v: Variant = st.unit("prep", it["id"])
@@ -2072,13 +2227,12 @@ func _stage_units() -> void:
 			elif old == null:
 				_summon(it, 3)
 			elif int(it["level"]) > int(old[0]):
-				_star_hold[float(it["uid"])] = true # s342zh: its new stars wait for the merge light
 				_later(float(it["uid"]), _level_up.bind(it))
 			elif int(it["row"]) != int(old[1]) or int(it["lane"]) != int(old[2]):
 				_summon(it, 3)
 	_board_uids = now
 	if not keep:
-		_unit_chips(list)
+		_unit_chips(look)
 	for id in hid: # s342zg C1: its stat chips wait too
 		var ch := unit_chips.get_node_or_null("Chips_" + id) as Control if unit_chips != null else null
 		if ch != null:
@@ -2086,6 +2240,76 @@ func _stage_units() -> void:
 	for it in list:
 		var cell: Control = cells[it["id"]]
 		st.shade("prep", it["id"], cell.hi < 0)
+
+# 339zzm-2: which board units still show their old level. true = one stopped waiting without its light (moved, sold, another run, too late) → rebuild
+func _old_lv_step(st: Node3D, list: Array) -> bool:
+	var now := Time.get_ticks_msec()
+	var here := {}
+	for it in list:
+		var uid := float(it["uid"])
+		here[uid] = it
+		var old: Variant = (_board_uids as Dictionary).get(it["uid"]) if _board_uids is Dictionary else null
+		if old != null and int(it["level"]) > int(old[0]) and int(it["row"]) == int(old[1]) and int(it["lane"]) == int(old[2]):
+			var lv := int(_old_lv[uid]["lv"]) if _old_lv.has(uid) else int(old[0]) # a second merge before the first light: still the oldest form
+			_old_lv[uid] = {"lv": lv, "to": int(it["level"]), "k": str(it["id"]), "st": st.get_instance_id(), "until": now + OLD_LV_MS}
+	var stale := false
+	for uid in _old_lv.keys():
+		var e: Dictionary = _old_lv[uid]
+		var it: Variant = here.get(uid)
+		if it == null or str(it["id"]) != str(e["k"]) or int(it["level"]) != int(e["to"]) or int(e["st"]) != st.get_instance_id() or now > int(e["until"]):
+			_old_lv.erase(uid)
+			stale = true
+	return stale
+
+func _as_shown(it: Dictionary) -> Dictionary:
+	var e: Variant = _old_lv.get(float(it["uid"]))
+	if e == null:
+		return it
+	var o := it.duplicate()
+	o["level"] = int(e["lv"])
+	return o
+
+# the unit turns into its new form now: sprite, shadow, ring, chips, tap box
+func _form_set(it: Dictionary) -> void:
+	var uid := float(it["uid"])
+	var st: Node3D = app.stage
+	if int(_old_lv[uid]["to"]) > int(it["level"]): # a second merge is on its way: this level until then
+		_old_lv[uid]["lv"] = int(it["level"])
+	else:
+		_old_lv.erase(uid)
+	st.add_unit("prep", it)
+	st.outline("prep", it["id"], sel != null and sel.has("uid") and float(sel["uid"]) == uid)
+	st.shade("prep", it["id"], cells[it["id"]].hi < 0)
+	for nm in ["Chips_", "Stars_"]:
+		var ch := unit_chips.get_node_or_null(nm + str(it["id"])) if unit_chips != null else null
+		if ch != null:
+			unit_chips.remove_child(ch)
+			ch.queue_free()
+	_unit_chip_row(it)
+	_chips_place()
+	_snap_unit(_ref_of(it))
+	_place_cells_later.call_deferred()
+
+func _ref_of(it: Dictionary) -> Dictionary:
+	return {"at": "xslot"} if str(it["id"]) == "x" else {"at": "board", "row": float(it["row"]), "lane": float(it["lane"])}
+
+func _form_burst(it: Dictionary) -> Variant: # summon_fx at the burst → the new sprite, null when the unit is not there any more
+	var uid := float(it["uid"])
+	if not _old_lv.has(uid) or app.stage == null:
+		return null
+	_star_hold[uid] = true # s342zh: its new stars wait for the star effect
+	_form_set(it)
+	_star_fx(it, STAR_FX.BURST_T)
+	return app.stage.unit("prep", it["id"])["spr"]
+
+func _show_stars(uid: float) -> void: # the star row of this unit, wherever it stands by now
+	_star_hold.erase(uid)
+	var at: Variant = (_board_uids as Dictionary).get(uid) if _board_uids is Dictionary else null
+	if at == null or unit_chips == null:
+		return
+	var row := unit_chips.get_node_or_null("Stars_" + ("x" if int(at[1]) < 0 else "b_%d_%d" % [int(at[1]), int(at[2])])) as Control
+	if row != null:
+		row.visible = true
 
 # r4r E2: the stage still holds exactly these prep units with live sprites (else rebuild)
 func _stage_intact(st: Node3D, list: Array) -> bool:
@@ -2118,23 +2342,32 @@ func _merge_reveal(it: Dictionary) -> void:
 	if app.stage == null:
 		return
 	var v: Variant = app.stage.unit("prep", it["id"])
+	var here: bool = app.stage.shown == "prep"
 	if v is Dictionary:
 		for n in ["shadow", "ring"]:
 			if v.get(n) != null and is_instance_valid(v[n]):
-				v[n].visible = true
+				v[n].visible = here
 	var ch := unit_chips.get_node_or_null("Chips_" + str(it["id"])) as Control if unit_chips != null else null
 	if ch != null:
 		ch.visible = true
+	if not here: # 339zzm-2: the fight began while the copies flew → no light, show_group brings the unit back
+		_show_stars(float(it["uid"]))
+		return
 	_star_fx(it) # s342zh: before the merge light touches the sprite (head point = its rest pose)
 	_summon(it, 2)
 
 # s342zh SAMPLE: a board unit whose level went up in place (merge onto it) → star effect + merge light
+# 339zzm-2 (owner B1 C1): the old form stands on; at the burst _form_burst puts the new one there
 func _level_up(it: Dictionary) -> void:
-	_star_fx(it)
-	_summon(it, 2)
+	if app.stage == null or not _old_lv.has(float(it["uid"])): # moved, sold, another run: it shows its real form already
+		return
+	if app.stage.shown != "prep": # the fight began while the copies flew
+		_form_set(it)
+		return
+	_summon(it, 2, _form_burst.bind(it))
 
 # s342zh SAMPLE (owner ②): the level-up star effect from the orb burst / the head to the unit's star row
-func _star_fx(it: Dictionary) -> void:
+func _star_fx(it: Dictionary, t0 := 0.0) -> void:
 	var uid := float(it.get("uid", -1.0))
 	var st: Node3D = app.stage
 	var v: Variant = st.unit("prep", it["id"]) if st != null else null
@@ -2159,11 +2392,7 @@ func _star_fx(it: Dictionary) -> void:
 		mid = gt * Vector3(cx, (ty + by) / 2.0, 0.0)
 		top = gt * Vector3(cx, ty, 0.0)
 	var id := str(it["id"])
-	STAR_FX.play(star_layer, id, int(it["level"]), st.on_screen(mid) - o, st.on_screen(top) - o, func() -> void:
-		_star_hold.erase(uid)
-		var row := unit_chips.get_node_or_null("Stars_" + id) as Control if unit_chips != null else null
-		if row != null:
-			row.visible = true)
+	STAR_FX.play(star_layer, id, int(it["level"]), st.on_screen(mid) - o, st.on_screen(top) - o, _show_stars.bind(uid), t0)
 
 static var _drawn := {} # s342zh: texture id → drawn-pixel rect of frame 0 (0..1)
 static func _drawn_rect(s3: Sprite3D) -> Rect2:
@@ -2197,10 +2426,7 @@ func _star_test(_next: bool) -> void: # s342zh SAMPLE keys: F3 / F4 = play the s
 		app.say_err("ไม่มีตัวเลเวล 2+ บนสนาม (F2 = ทางลัดซื้อ ★★★)")
 		return
 	var it: Dictionary = list[0]
-	_star_hold[float(it["uid"])] = true
-	var row_n := unit_chips.get_node_or_null("Stars_" + str(it["id"])) as Control
-	if row_n != null:
-		row_n.visible = false
+	_old_lv[float(it["uid"])] = {"lv": int(it["level"]) - 1, "to": int(it["level"]), "k": str(it["id"]), "st": app.stage.get_instance_id(), "until": Time.get_ticks_msec() + OLD_LV_MS}
 	_level_up(it)
 
 # s342zb SAMPLE (owner C): the merge light waits until the flying copies arrive
@@ -2373,25 +2599,28 @@ func _place_cells_later() -> void: # s347 r7 B1: after a render the unit sprites
 	await get_tree().process_frame
 	place_cells()
 
+func _snap_unit(ref: Dictionary) -> void:
+	var u: Variant = unit_at(ref)
+	if u != null:
+		_pos_uid[float(u["uid"])] = {"id": str(u["id"]), "lv": int(u["level"]), "r": _pic_rect(ref), "k": _key(ref)} # k: s342zg
+		if ref["at"] == "board" or ref["at"] == "xslot": # its sprite frame now, so the flying copy starts exactly as it looked
+			var v: Variant = app.stage.unit("prep", _key(ref))
+			if v is Dictionary and v.get("spr") is Sprite3D:
+				var spr: Sprite3D = v["spr"]
+				var fw := spr.texture.get_width() / maxi(1, spr.hframes)
+				var at := AtlasTexture.new()
+				at.atlas = spr.texture
+				at.region = Rect2(fw * (spr.frame % maxi(1, spr.hframes)), 0, fw, spr.texture.get_height() / maxi(1, spr.vframes))
+				_pos_uid[float(u["uid"])]["tex"] = at
+				_pos_uid[float(u["uid"])]["flip"] = spr.flip_h
+				_pos_uid[float(u["uid"])]["d"] = _board_pic(ref) # 339zzl
+
 func _snap_pos() -> void:
 	await get_tree().process_frame
 	var st := P()
 	_pos_uid = {}
 	for ref in _unit_refs(st):
-		var u: Variant = unit_at(ref)
-		if u != null:
-			_pos_uid[float(u["uid"])] = {"id": str(u["id"]), "lv": int(u["level"]), "r": _pic_rect(ref), "k": _key(ref)} # k: s342zg
-			if ref["at"] == "board" or ref["at"] == "xslot": # its sprite frame now, so the flying copy starts exactly as it looked
-				var v: Variant = app.stage.unit("prep", _key(ref))
-				if v is Dictionary and v.get("spr") is Sprite3D:
-					var spr: Sprite3D = v["spr"]
-					var fw := spr.texture.get_width() / maxi(1, spr.hframes)
-					var at := AtlasTexture.new()
-					at.atlas = spr.texture
-					at.region = Rect2(fw * (spr.frame % maxi(1, spr.hframes)), 0, fw, spr.texture.get_height() / maxi(1, spr.vframes))
-					_pos_uid[float(u["uid"])]["tex"] = at
-					_pos_uid[float(u["uid"])]["flip"] = spr.flip_h
-					_pos_uid[float(u["uid"])]["d"] = _board_pic(ref) # 339zzl
+		_snap_unit(ref)
 	_pos_shop = []
 	for i in st["shop"].size():
 		var sid: Variant = shop_id({"at": "shop", "i": float(i)})
@@ -2401,13 +2630,13 @@ func _merge_card(i: int, u: Dictionary) -> void:
 	var sp: Array = TH.TRIBE_SHAPE.get(app.cm[u["id"]].get("tribe"), ["square", "mute"])
 	MERGE_CARD.play(cells["n_%d" % i], TH.c(sp[1]))
 
-func _summon(it: Dictionary, use_style := -1) -> void: # s342r ⑤ SAMPLE
+func _summon(it: Dictionary, use_style := -1, at_burst := Callable()) -> void: # s342r ⑤ SAMPLE
 	var st: Node3D = app.stage
 	var v: Variant = st.unit("prep", it["id"])
 	if not (v is Dictionary) or not st.has_method("slot_pos"):
 		return
 	var sp: Array = TH.TRIBE_SHAPE.get(it["c"].get("tribe"), ["square", "mute"])
-	SUMMON.play(st, v["spr"], st.slot_pos(0, int(it["row"]), int(it["lane"])), TH.c(sp[1]), use_style)
+	SUMMON.play(st, v["spr"], st.slot_pos(0, int(it["row"]), int(it["lane"])), TH.c(sp[1]), use_style, at_burst)
 
 func _summon_test(summon: bool) -> void: # s342s SAMPLE keys (owner C1): G = summon light (style 3) · H = merge light (style 2) on the
 	# first board unit; H also plays the bench-card merge light on the first bench card
@@ -2528,8 +2757,17 @@ func _unit_chips(list: Array) -> void:
 	for ch in unit_chips.get_children():
 		unit_chips.remove_child(ch)
 		ch.queue_free()
-	var SC: GDScript = SHOP_CARD_GD
 	for it in list:
+		_unit_chip_row(it)
+	_chips_place()
+
+func _chips_place() -> void:
+	if app != null and app.stage != null and board_grid != null:
+		_place_unit_chips(app.stage, board_grid.get_global_rect().position)
+
+func _unit_chip_row(it: Dictionary) -> void: # 339zzm-2: one unit (its form changes alone at the burst)
+	var SC: GDScript = SHOP_CARD_GD
+	if unit_chips != null:
 		var row := Control.new()
 		row.name = "Chips_" + str(it["id"])
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2570,8 +2808,6 @@ func _unit_chips(list: Array) -> void:
 			sr.set_meta("stars", true)
 			sr.visible = not _star_hold.has(float(it["uid"]))
 			unit_chips.add_child(sr)
-	if app != null and app.stage != null and board_grid != null:
-		_place_unit_chips(app.stage, board_grid.get_global_rect().position)
 
 func _place_unit_chips(st: Node3D, o: Vector2) -> void:
 	if unit_chips == null:

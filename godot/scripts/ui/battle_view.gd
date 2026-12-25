@@ -42,6 +42,7 @@ func _init() -> void:
 # ---------- load ----------
 func load_result(res: Dictionary, charmap: Dictionary) -> void:
 	for ch in get_children():
+		remove_child(ch) # set 403b (B7): queue_free alone keeps the name "Arena" taken → the new node got another name, place_cells found none
 		ch.queue_free()
 	cm = charmap
 	result = res
@@ -194,7 +195,7 @@ func _stage_add(v: Dictionary) -> void:
 # s347 r8j SAMPLE (owner A1 E1 B1 F1, 11 Dec): every cell = one zone of a full grid per side (the shop r7b method,
 # prep._board_zones) — no overlap, no holes. Was the plain slot_rect box: far boxes' bottom corners lay under the near boxes.
 var team_board: Control = null # battle_team.gd (set by battle.gd): the near zones end at its team cards' top (B1)
-const R8J_BAR := 4.0 + 6.0 # battle_team._feet_bars: bar top = shadow front edge + 4, bar height HP_H 3 + 3
+const R8J_BAR := -3.0 + 6.0 # battle_team._feet_bars: bar top = shadow front edge - HP_H 3 (set 407), bar height HP_H 3 + 3
 func place_cells() -> void:
 	if stage == null or not has_node("Arena"):
 		return

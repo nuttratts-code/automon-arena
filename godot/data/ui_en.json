@@ -206,5 +206,21 @@
 "g_b_every": "Every",
 "g_b_left": "{t} left",
 "g_b_none": "No effects",
-"g_bench_put": "Place a card here"
+"g_bench_put": "Place a card here",
+"fallen": "Fallen",
+"food_pair": " (pair)",
+"st_burnon": "Takes {n} damage / s",
+"st_shockon": "Takes {n} damage, ignores armor",
+"st_stun": "Stunned, {t} s left",
+"st_hitAmp": "Attack damage +{n}%",
+"st_burnAmp": "Burn damage +{n}%",
+"st_shockAmp": "Shock damage +{n}%",
+"st_armorAmp": "Armor gained +{n}%",
+"st_healAmp": "Healing received +{n}%",
+"st_cdAmp": "Cooldown cuts +{n}%",
+"st_healToAtk": "{n}% of healing turns into attack",
+"st_dmgTaken": "Takes {n}% more attack damage",
+"st_burnTaken": "Takes {n}% more burn damage",
+"st_shockTaken": "Takes {n}% more shock damage",
+"cd": "Cooldown"
 }

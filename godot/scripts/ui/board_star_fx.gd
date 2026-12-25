@@ -58,7 +58,7 @@ static func make_row(level: int) -> Label:
 static func star_w() -> float:
 	return FONT.get_string_size("★", HORIZONTAL_ALIGNMENT_LEFT, -1, SC.STAR_FS).x
 
-static func play(layer: Control, unit_id: String, level: int, burst_at: Vector2, head_at: Vector2, on_done: Callable) -> void:
+static func play(layer: Control, unit_id: String, level: int, burst_at: Vector2, head_at: Vector2, on_done: Callable, t0 := 0.0) -> void: # t0: 339zzm-2 starts it at the burst
 	var fx: Control = load("res://scripts/ui/board_star_fx.gd").new()
 	fx.id = unit_id
 	fx.n = clampi(level, 2, 3)
@@ -66,6 +66,7 @@ static func play(layer: Control, unit_id: String, level: int, burst_at: Vector2,
 	fx.burst = burst_at
 	fx.head = head_at
 	fx.done = on_done
+	fx.t = t0
 	fx.name = "StarFx_" + unit_id
 	layer.add_child(fx)
 

@@ -16,6 +16,17 @@ var _cm := {}
 func setup(opts: Dictionary) -> void:
 	_opts = opts
 
+# set 403b (B3): the overflow slot (samples only, not in the golden files): its unit keeps its runes, a unit that is gone loses them
+func test_overflow_unit_keeps_runes() -> String:
+	var st: Dictionary = load("res://scripts/shop.gd").new_run([], 1.0)
+	st["xs"] = {"uid": 7.0, "id": "HL-1", "level": 1.0, "perm": {}, "paid": 3.0}
+	st["rn"]["at"] = {"U5": 7.0, "S8": 9.0}
+	st["rn"]["pt"] = {"U5": 7.0}
+	RR.rn_sync(st)
+	if st["rn"]["at"] != {"U5": 7.0} or st["rn"]["pt"] != {"U5": 7.0}:
+		return "runes of the overflow unit: at %s pt %s" % [st["rn"]["at"], st["rn"]["pt"]]
+	return "ok"
+
 func test_golden_runrunes_exact() -> String:
 	if not FileAccess.file_exists(FILE):
 		if _opts.get("require_golden", false):

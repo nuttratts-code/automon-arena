@@ -21,6 +21,13 @@ extends Control
 var takes := Callable() # 339zzg: prep.bench_takes — can the bench take the held card at all?
 var adds_now := Callable() # set 339zze C1: prep.bench_adds_now — would letting go right now add the held card?
 var held_at := Callable() # 339zzi: the pointer while a card is held (mouse or finger)
+# 339zzm (owner A1 D1): while a card is held over the bench the others open a gap = where it lands. held_info = prep.bench_held:
+# {} = nothing held / not for the bench · own = its cell (a bench card) · over = pointer on the bench · x = middle of the held card
+# (canvas px) · merges = the cells it can merge with
+var held_info := Callable()
+var aim := {} # what letting go now does: {"k": other cards left of it} · {"merge": ref} · {} = the bench has no say
+var _k := -1 # the gap's place among the other cards, -1 = the pointer is not on the bench
+const MERGE_ZONE := 0.3 # the held card's middle this close to a card it can merge with (share of the pitch, each way) = merge
 const SLIDE_S := 0.12 # 339zzl (owner C1): a card that changed its place slides there
 var slider: Node = null # shop_card3d.gd (prep sets it)
 var come := {} # uid → canvas px of the top-left of the card that was just let go (prep.gd)
@@ -37,14 +44,16 @@ func cards() -> Array[Control]:
 
 func _process(dt: float) -> void:
 	var info := get_node_or_null(info_path) as Control
-	var num := get_node_or_null(String(info_path) + "Num") as Control # 339zp K2: LivesNum is made at run time by round_box.gd; the editor has only the heart
 	var fight := get_node_or_null(fight_path) as Control
 	if info == null or fight == null:
 		return
 	var inv := get_global_transform().affine_inverse()
-	var lo: float = (inv * (num if num else info).get_global_rect().end).x + (gap * 0.5 if num else gap)
+	var lo: float = (inv * info.get_global_rect().end).x + gap
 	var hi: float = (inv * fight.get_global_rect().position).x - gap
 	var list := cards()
+	var hd: Dictionary = held_info.call() if held_info.is_valid() and not Engine.is_editor_hint() else {}
+	var own: Control = hd.get("own")
+	var others := list.filter(func(c: Control) -> bool: return c != own)
 	var n := list.size()
 	var cw := box.x * card_scale
 	var ch := box.y * card_scale
@@ -53,10 +62,13 @@ func _process(dt: float) -> void:
 	if center_on_screen:   # middle of the hand = middle of the screen; width fits the nearer side
 		hcx = size.x / 2.0
 		room = 2.0 * minf(hcx - lo, hi - hcx)
-	var step := pitch
-	if n > 1 and (n - 1) * pitch + cw > room:
-		step = (room - cw) / (n - 1)
-	var c := (n - 1) / 2.0
+	var row := func(m: int) -> Array: # [middle of the first card, step] of a row of m cards
+		var s := pitch if m < 2 or (m - 1) * pitch + cw <= room else (room - cw) / (m - 1)
+		return [hcx - (m - 1) / 2.0 * s, s]
+	var gap_at := _aim(hd, others, list.find(own) if own != null else -1, (inv * Vector2(hd.get("x", 0.0), 0.0)).x, row)
+	var places := others.size() + (1 if gap_at >= 0 else 0)
+	var g: Array = row.call(places)
+	var c := (places - 1) / 2.0
 	var base := size.y - text_h - ch
 	var m := get_global_mouse_position()
 	var top_i := -1
@@ -66,7 +78,10 @@ func _process(dt: float) -> void:
 		for cl in _had:
 			was[_had[cl][0]] = slider.drawn_at(cl)
 	for i in n:
-		var p := Vector2(hcx + (i - c) * step - cw / 2.0, base - curve * (c * c - (i - c) * (i - c)))
+		var at := gap_at if list[i] == own else others.find(list[i])
+		if list[i] != own and gap_at >= 0 and at >= gap_at:
+			at += 1
+		var p := Vector2(g[0] + at * g[1] - cw / 2.0, base - curve * (c * c - (at - c) * (at - c)))
 		if not list[i].position.is_equal_approx(p):
 			list[i].position = p
 		if not list[i].size.is_equal_approx(box):
@@ -107,6 +122,40 @@ func _process(dt: float) -> void:
 		var cp := Vector2(hcx - cnt.size.x / 2.0, minf(size.y - text_h / 2.0 - cnt.size.y / 2.0, size.y - cnt.size.y)) # centred in the strip, kept inside the screen
 		if not cnt.position.is_equal_approx(cp):
 			cnt.position = cp
+
+
+# a card moves aside only when the held card's middle has passed its own middle (never in between = no jitter); one it can
+# merge with moves only after the merge zone. Returns the gap's place, -1 = no gap
+func _aim(held: Dictionary, others: Array, start: int, x: float, row: Callable) -> int:
+	aim = {}
+	if held.is_empty() or not bool(held["over"]):
+		_k = -1
+		return start # a bench card held somewhere else: its own place stays empty (339zzl A1)
+	var m := others.size()
+	var zone := func(i: int, s: float) -> float: return s * MERGE_ZONE if (held["merges"] as Array).has(others[i]) else 0.0
+	if _k < 0 and start < 0: # it comes from the shop / the board: the row is still closed
+		var cl: Array = row.call(m)
+		var k := 0
+		for i in m:
+			var mid: float = cl[0] + i * cl[1]
+			if absf(x - mid) < zone.call(i, cl[1]):
+				aim = {"merge": others[i].ref}
+				return -1
+			if x > mid:
+				k += 1
+		_k = k
+	elif _k < 0:
+		_k = start
+	var g: Array = row.call(m + 1)
+	while _k < m and x > g[0] + (_k + 1) * g[1] + zone.call(_k, g[1]):
+		_k += 1
+	while _k > 0 and x < g[0] + (_k - 1) * g[1] - zone.call(_k - 1, g[1]):
+		_k -= 1
+	aim = {"k": _k}
+	for i in [_k - 1, _k]: # its neighbours left and right of the gap
+		if i >= 0 and i < m and absf(x - (g[0] + (i if i < _k else i + 1) * g[1])) < zone.call(i, g[1]):
+			aim = {"merge": others[i].ref}
+	return _k
 
 
 func _slide_moved(list: Array[Control], was: Dictionary) -> void: # 339zzl C1

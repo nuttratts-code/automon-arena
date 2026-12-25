@@ -623,11 +623,12 @@ const STAGE_PICS := "res://data/units_stage/%s.png"
 const STAGE_META := "res://data/units_stage.json"
 const K_VIEW_H := 1061.0
 const F3 := "_f3" # set 393 (owner D1): form 3 = file + value key "<ID>_f3", shown at 3 stars (art-style: stars 1-2 = form 1, 3 = form 3)
-const USHADOW := Vector3(0.5, 1.4, 0.15) # sample USHADOW: strength (x hub str / 0.5), max length (x unit height), lift
+const USHADOW := Vector3(0.5, 1.4, 0.06) # sample USHADOW: strength (x hub str / 0.5), max length (x unit height), lift (set 406: 0.15 → 0.06,
+# the sun shines toward the camera, so a sheet above the feet lay over the shins)
+const STENCIL := 7 # set 406: creatures mark their pixels with it, the shadow shader leaves those out (= the hub: creature drawn over the shadow)
 const LIT := Color(0.97, 0.96, 0.93) # sample: sprites a touch warm-dim under the sun
 static var _stage_meta := {}
 static var _sun_ground := Vector2.ZERO # hub "sun" = ground direction [x, z] the cast shadow goes
-static var _sil := {} # cid -> frame-1 texture (shadow silhouette)
 static var _shadows := {}
 static var _shadow_lift := 0.065
 static var _shadows_loaded := false
@@ -829,6 +830,7 @@ func add_unit(group: String, u: Dictionary) -> void:
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	s.rotation = Vector3(deg_to_rad(-PITCH), 0, 0)
 	s.modulate = LIT
+	s.material_override = unit_mat(tex)
 	var home := feet + lean() * (tall / 2.0) + Vector3(0, 0.05, 0) + feet_shift(us, fsize, tall, s.flip_h)
 	s.position = home
 	add_child(s)
@@ -843,11 +845,13 @@ func add_unit(group: String, u: Dictionary) -> void:
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sh.material_override = sm
 	sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var odx := float(us["dx"]) * TILE * (-1.0 if side == 1 else 1.0) # the enemy faces the other way: mirror the oval offset
-	sh.position = feet + Vector3(odx, _shadow_lift, float(us["dy"]) * TILE)
+	var oval := 1.0 if float(us["a"]) > 0.0 else 0.0 # set 406: an oval that is off moves nothing (the HP bar hangs on this node; HL-1's stood 122 px off)
+	var odx := float(us["dx"]) * TILE * (-1.0 if side == 1 else 1.0) * oval # the enemy faces the other way: mirror the oval offset
+	sh.position = feet + Vector3(odx, _shadow_lift, float(us["dy"]) * TILE * oval)
 	add_child(sh)
+	var cast: MeshInstance3D = null
 	if arena_loaded and not sm9.is_empty():
-		_sun_shadow(sh, s, pk, us, fsize, feet)
+		cast = _sun_shadow(sh, s, us, fsize, feet)
 	var ring: MeshInstance3D = null
 	var rt := UV.rarity_token(c)
 	if rt != "" and FLOOR_MARKS: # rarity = a thin coloured ring on the tile around the feet (it was a 2D ring before set 206)
@@ -868,24 +872,13 @@ func add_unit(group: String, u: Dictionary) -> void:
 	sh.visible = vis
 	if ring != null:
 		ring.visible = vis
-	groups[group][u["id"]] = {"spr": s, "shadow": sh, "ring": ring, "home": home, "side": side, "cid": cid,
+	groups[group][u["id"]] = {"spr": s, "shadow": sh, "cast": cast, "ring": ring, "home": home, "side": side, "cid": cid,
 		"slot": "" if u.get("at") is Vector3 else key(side, int(u["row"]), int(u["lane"]))} # s347 r8f: glide key
 	if s.hframes > 1:
 		s.set_meta("idle", [int(sm9["n"]), float(sm9["ms"]), bool(sm9["pingpong"]), float(absi(hash(str(u["id"]))) % 1000) / 1000.0 * 1.2])
 
 # the unit's silhouette laid on the ground away from the sun (sample v44, s239_unitshadow): child of the blob, follows it
-func _sun_shadow(blob: MeshInstance3D, s: Sprite3D, cid: String, us: Dictionary, fsize: Vector2i, feet: Vector3) -> void:
-	if not _sil.has(cid):
-		var t: Texture2D = s.texture
-		if s.hframes > 1:
-			var im := t.get_image()
-			if im == null:
-				return
-			if im.is_compressed():
-				im.decompress()
-			t = ImageTexture.create_from_image(im.get_region(Rect2i(0, 0, fsize.x, fsize.y)))
-		_sil[cid] = t
-	var stex: Texture2D = _sil[cid]
+func _sun_shadow(blob: MeshInstance3D, s: Sprite3D, us: Dictionary, fsize: Vector2i, feet: Vector3) -> MeshInstance3D:
 	var tall := float(fsize.y) * s.pixel_size
 	var wide := float(fsize.x) * s.pixel_size
 	var sdr: Array = sun_dir(sun)
@@ -900,7 +893,9 @@ func _sun_shadow(blob: MeshInstance3D, s: Sprite3D, cid: String, us: Dictionary,
 	mi.extra_cull_margin = 8.0
 	var m := ShaderMaterial.new()
 	m.shader = load(UNIT_SHADOW)
-	m.set_shader_parameter("tex", stex)
+	m.set_shader_parameter("tex", s.texture)
+	m.set_shader_parameter("hframes", float(s.hframes))
+	m.set_shader_parameter("frame", float(s.frame))
 	m.set_shader_parameter("flip", 1.0 if s.flip_h else 0.0)
 	m.set_shader_parameter("feet_v", f.y)
 	m.set_shader_parameter("feet_u", f.x)
@@ -908,12 +903,54 @@ func _sun_shadow(blob: MeshInstance3D, s: Sprite3D, cid: String, us: Dictionary,
 	m.set_shader_parameter("tex_px", Vector2(fsize))
 	m.set_shader_parameter("width", wide)
 	m.set_shader_parameter("strength", USHADOW.x * float(us["str"]) / 0.5)
-	m.set_shader_parameter("dir", g2 * tall * f.y * minf(float(sdr[1]), USHADOW.y) * float(us["len"]))
+	var dir := g2 * tall * f.y * minf(float(sdr[1]), USHADOW.y) * float(us["len"])
+	m.set_shader_parameter("dir", dir)
 	mi.material_override = m
 	var ht := TILE * tall / SPR_H # set 393: the hub measures ox / oy against the picture height, so they grow with the size
 	var at := feet + Vector3(float(us["ox"]) * ht * (-1.0 if s.flip_h else 1.0), USHADOW.z, float(us["oy"]) * ht)
 	mi.position = at - blob.position # the blob carries the hub oval offset; the cast starts at the feet
+	mi.set_meta("rest", [mi.position, f.y, dir, tall]) # _follow
 	blob.add_child(mi)
+	return mi
+
+# set 406: a creature's own look (= Sprite3D's: unshaded, nearest, hard edge, modulate) + its stencil mark
+static func unit_mat(tex: Texture2D) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	m.alpha_scissor_threshold = 0.5
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
+	m.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
+	m.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
+	m.stencil_reference = STENCIL
+	return m
+
+# set 406 (owner C1): the cast shadow does what the creature does: same picture, same place on the ground, gone while it is hidden;
+# a creature coming up out of the ground (summon light) casts only the part that is out. The HP bar's node stays on the slot.
+func _follow(v: Dictionary) -> void:
+	var c: Variant = v.get("cast")
+	if c == null or not is_instance_valid(c) or not is_instance_valid(v["spr"]):
+		return
+	var s: Sprite3D = v["spr"]
+	var r: Array = c.get_meta("rest")
+	var d: Vector3 = s.position - v["home"]
+	var feet_row := maxf(float(r[1]), 0.01)
+	var rows := clampf(feet_row + minf(d.y, 0.0) / float(r[3]), 0.0, 1.0) # picture rows above the ground
+	c.position = r[0] + Vector3(d.x, 0.0, d.z)
+	c.visible = s.visible and rows > 0.02
+	var now := [s.frame, rows]
+	if c.get_meta("now", []) == now:
+		return
+	c.set_meta("now", now)
+	var m: ShaderMaterial = c.material_override
+	m.set_shader_parameter("frame", float(s.frame))
+	m.set_shader_parameter("feet_v", rows)
+	m.set_shader_parameter("dir", (r[2] as Vector3) * (rows / feet_row))
 
 var _clock := 0.0
 func _process(delta: float) -> void: # idle frames of the units on show
@@ -923,9 +960,10 @@ func _process(delta: float) -> void: # idle frames of the units on show
 	var g: Dictionary = groups.get(shown, {})
 	for id in g.keys():
 		var s: Sprite3D = g[id]["spr"]
-		if is_instance_valid(s) and s.has_meta("idle"):
+		if is_instance_valid(s) and s.has_meta("idle") and g[id].get("down") != true:   # set 407m (owner): a fallen one stays in the picture it fell in
 			var a: Array = s.get_meta("idle")
 			s.frame = idle_frame(int(a[0]), float(a[1]), bool(a[2]), _clock + float(a[3]))
+		_follow(g[id])
 
 # set 212 foot marks (prep units pass "level"; battle units do not — they show HP bars): tribe shape (main tribe, dark outline)
 # then gold stars, centred under the sprite at its feet. They are children of the sprite and depth-tested, so a unit standing
@@ -1024,6 +1062,10 @@ func set_down(group: String, id: Variant, down: bool) -> void:
 	var v: Variant = unit(group, id)
 	if v == null:
 		return
+	v["down"] = down
+	if down and v.get("flash") is Tween:   # set 407m: a skill flash still running ended in LIT, the fallen one stayed bright
+		(v["flash"] as Tween).kill()
+		v.erase("flash")
 	# alpha-cut sprites vanish below half alpha: a fallen unit is darkened instead of faded
 	v["spr"].modulate = Color(0.32, 0.32, 0.36) if down else LIT
 	v["shadow"].visible = not down and shown == group
@@ -1034,15 +1076,40 @@ func outline(group: String, id: Variant, on: bool) -> void: # r4m (owner B1): wh
 	if v == null:
 		return
 	var s: Sprite3D = v["spr"]
+	var plain := s.material_override is StandardMaterial3D
 	if not on:
-		s.material_override = null
+		if not plain:
+			s.material_override = unit_mat(s.texture)
 		return
-	if s.material_override == null:
+	if plain:
 		var m := ShaderMaterial.new()
 		m.shader = OUTLINE
 		m.set_shader_parameter("tex", s.texture)
 		m.set_shader_parameter("hframes", s.hframes)
 		s.material_override = m
+
+const MERGE_LINE := preload("res://scripts/ui/merge_line_3d.gdshader")
+const ML := preload("res://scripts/ui/merge_line.gd")
+func merge_line(group: String, id: Variant, k: float, lv: int, body: Rect2) -> void: # 339zzm: k 0 = off
+	var v: Variant = unit(group, id)
+	if v == null:
+		return
+	var s: Sprite3D = v["spr"]
+	var m := s.material_override as ShaderMaterial
+	var on := m != null and m.shader == MERGE_LINE
+	if k <= 0.0:
+		if on:
+			s.material_override = unit_mat(s.texture)
+		return
+	if not on:
+		m = ShaderMaterial.new()
+		m.shader = MERGE_LINE
+		m.set_shader_parameter("tex", s.texture)
+		m.set_shader_parameter("hframes", s.hframes)
+		m.set_shader_parameter("body", Vector4(body.position.x, body.position.y, body.size.x, body.size.y))
+		m.set_shader_parameter("flip", s.flip_h)
+		s.material_override = m
+	ML.dress(m, k, lv)
 
 func shade(group: String, id: Variant, dim: bool) -> void: # tribe highlight: the other units step back
 	var v: Variant = unit(group, id)
@@ -1062,16 +1129,24 @@ func lunge(group: String, id: Variant, to_id: Variant, sec: float) -> void:
 		if d.length() > 0.1:
 			dir = d.normalized() * 0.45
 	var tw := s.create_tween()
+	var c: Variant = v.get("cast") # set 406: moved in the same tween (_follow runs before tweens = one picture late)
+	var rest: Vector3 = c.get_meta("rest")[0] if c != null else Vector3.ZERO
 	tw.tween_property(s, "position", v["home"] + dir, sec * 0.4)
+	if c != null:
+		tw.parallel().tween_property(c, "position", rest + Vector3(dir.x, 0.0, dir.z), sec * 0.4)
 	tw.tween_property(s, "position", v["home"], sec * 0.6)
+	if c != null:
+		tw.parallel().tween_property(c, "position", rest, sec * 0.6)
 
 func flash(group: String, id: Variant) -> void: # a skill fired
 	var v: Variant = unit(group, id)
 	if v == null or not is_inside_tree():
 		return
 	var s: Sprite3D = v["spr"]
-	if s.modulate != LIT:
+	if s.modulate != LIT or v.get("down") == true:
 		return
+	if v.get("flash") is Tween: (v["flash"] as Tween).kill()   # two skills in one picture = two flashes, only one was known to set_down
 	var tw := s.create_tween()
+	v["flash"] = tw
 	tw.tween_property(s, "modulate", Color(1.6, 1.6, 1.3), 0.08)
 	tw.tween_property(s, "modulate", LIT, 0.25)

@@ -11,17 +11,17 @@ spacing_bottom = -1
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
-[sub_resource type="FontVariation" id="FontVariation_tnum"]
+[sub_resource type="FontVariation" id="FontVariation_namebold"]
 base_font = ExtResource("2_plexb")
+variation_embolden = 0.5
 opentype_features = {
 1953396077: 1
 }
 spacing_top = 1
 spacing_bottom = -1
 
-[sub_resource type="FontVariation" id="FontVariation_namebold"]
+[sub_resource type="FontVariation" id="FontVariation_tnum"]
 base_font = ExtResource("2_plexb")
-variation_embolden = 0.5
 opentype_features = {
 1953396077: 1
 }
@@ -76,6 +76,8 @@ CardName/colors/font_shadow_color = Color(0, 0, 0, 0)
 CardName/constants/shadow_offset_y = 0
 CardName/font_sizes/font_size = 11
 CardName/fonts/font = SubResource("FontVariation_plexc")
+CardName7/base_type = &"CardPrice"
+CardName7/fonts/font = SubResource("FontVariation_namebold")
 CardPrice/base_type = &"Label"
 CardPrice/colors/font_color = Color(1, 1, 1, 1)
 CardPrice/colors/font_outline_color = Color(0.16, 0.08, 0.01, 0.95)
@@ -84,8 +86,6 @@ CardPrice/constants/outline_size = 3
 CardPrice/constants/shadow_offset_y = 0
 CardPrice/font_sizes/font_size = 9
 CardPrice/fonts/font = SubResource("FontVariation_tnum")
-CardName7/base_type = &"CardPrice"
-CardName7/fonts/font = SubResource("FontVariation_namebold")
 CardPriceCant/base_type = &"CardPrice"
 CardPriceCant/colors/font_color = Color(1, 0.502, 0.439, 1)
 FightButton/base_type = &"Button"
@@ -119,21 +119,31 @@ LockName/base_type = &"ShopTitle"
 LockName/fonts/font = SubResource("FontVariation_lockup")
 OddsEpic/base_type = &"OddsPct"
 OddsEpic/colors/font_color = Color(0.7882, 0.6353, 0.949, 1)
+OddsEpic0/base_type = &"OddsEpic"
+OddsEpic0/colors/font_color = Color(0.6187, 0.4987, 0.745, 1)
 OddsLegend/base_type = &"OddsPct"
 OddsLegend/colors/font_color = Color(0.9412, 0.7843, 0.3765, 1)
+OddsLegend0/base_type = &"OddsLegend"
+OddsLegend0/colors/font_color = Color(0.6447, 0.5372, 0.2579, 1)
 OddsLv/base_type = &"Label"
 OddsLv/colors/font_color = Color(0.9373, 0.9098, 0.8627, 1)
 OddsLv/font_sizes/font_size = 9
 OddsLv/fonts/font = SubResource("FontVariation_oddsup")
 OddsMute/base_type = &"OddsPct"
 OddsMute/colors/font_color = Color(0.6039, 0.6627, 0.702, 1)
+OddsMute0/base_type = &"OddsMute"
+OddsMute0/colors/font_color = Color(0.5073, 0.5567, 0.5897, 1)
 OddsPct/base_type = &"Label"
 OddsPct/font_sizes/font_size = 9
 OddsPct/fonts/font = SubResource("FontVariation_oddsup")
 OddsRare/base_type = &"OddsPct"
 OddsRare/colors/font_color = Color(0.498, 0.698, 0.9412, 1)
+OddsRare0/base_type = &"OddsRare"
+OddsRare0/colors/font_color = Color(0.4009, 0.5619, 0.7577, 1)
 OddsUnc/base_type = &"OddsPct"
 OddsUnc/colors/font_color = Color(0.498, 0.8196, 0.549, 1)
+OddsUnc0/base_type = &"OddsUnc"
+OddsUnc0/colors/font_color = Color(0.366, 0.6024, 0.4035, 1)
 PillNum/base_type = &"Label"
 PillNum/colors/font_color = Color(1, 0.99, 0.95, 1)
 PillNum/colors/font_outline_color = Color(0.06, 0.04, 0.03, 0.85)
@@ -152,16 +162,6 @@ ShopGold/base_type = &"Label"
 ShopGold/colors/font_color = Color(1, 0.8314, 0.4824, 1)
 ShopGold/font_sizes/font_size = 15
 ShopGold/fonts/font = SubResource("FontVariation_goldup")
-OddsEpic0/base_type = &"OddsEpic"
-OddsEpic0/colors/font_color = Color(0.6187, 0.4987, 0.745, 1)
-OddsLegend0/base_type = &"OddsLegend"
-OddsLegend0/colors/font_color = Color(0.6447, 0.5372, 0.2579, 1)
-OddsMute0/base_type = &"OddsMute"
-OddsMute0/colors/font_color = Color(0.5073, 0.5567, 0.5897, 1)
-OddsRare0/base_type = &"OddsRare"
-OddsRare0/colors/font_color = Color(0.4009, 0.5619, 0.7577, 1)
-OddsUnc0/base_type = &"OddsUnc"
-OddsUnc0/colors/font_color = Color(0.366, 0.6024, 0.4035, 1)
 ShopNext/base_type = &"Label"
 ShopNext/colors/font_color = Color(0.6417, 0.6072, 0.5244, 1)
 ShopNext/font_sizes/font_size = 12

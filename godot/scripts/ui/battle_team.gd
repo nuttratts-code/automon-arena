@@ -104,6 +104,13 @@ func _ready() -> void:
 	_chip_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_chip_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_chip_layer)
+	_mk_layer = Control.new()   # set 407: burn / shock / buff marks at the creatures
+	_mk_layer.name = "Marks"
+	_mk_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mk_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_mk_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_mk_layer)
+	_mk_layer.draw.connect(_draw_marks)
 	_ic_layer = Control.new()
 	_ic_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ic_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -116,6 +123,10 @@ func _ready() -> void:
 	_pn_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_pn_layer)
 	_pn_layer.draw.connect(_draw_panels)
+	_mat407 = ShaderMaterial.new()
+	_mat407.shader = load("res://scripts/ui/hole407.gdshader")
+	material = _mat407
+	for ch in get_children(): _own_mat(ch)
 
 func _process(_d: float) -> void:
 	if view == null or not is_visible_in_tree():
@@ -164,17 +175,23 @@ func _place_chips() -> void:
 			var made := []
 			for it in list:
 				var c: Control = SC.make_chip(String(it[0]), String(it[1]))
+				_own_mat(c)
 				_chip_layer.add_child(c)
 				made.append(c)
 			row = [key, made]
 			_chip_rows[uid] = row
-		var w := 0.0
-		for c in row[1]: w += (c as Control).size.x + 1.0
 		var r: Rect2 = br
-		var x := r.get_center().x - (w - 1.0) * 0.5
-		for c in row[1]:
-			(c as Control).position = Vector2(x, r.position.y - SC.CHIP_H - 1.5)
-			x += (c as Control).size.x + 1.0
+		var y := r.position.y - SC.CHIP_H - 1.5
+		_tagtop[uid] = r.position.y if (row[1] as Array).is_empty() else y
+		for part in SC.chip_rows(row[1]):   # set 407: 4 per row, the first row at the bar, 5+ above it
+			var w := 0.0
+			for c in part: w += (c as Control).size.x + 1.0
+			var x := r.get_center().x - (w - 1.0) * 0.5
+			for c in part:
+				(c as Control).position = Vector2(x, y)
+				x += (c as Control).size.x + 1.0
+			_tagtop[uid] = y
+			y -= SC.CHIP_H + 1.0
 		seen[uid] = true
 	for k in _chip_rows.keys():
 		if not seen.has(k):
@@ -184,6 +201,11 @@ func _place_chips() -> void:
 func _cd_now(v: Dictionary) -> float:   # s347 r8l: the unit's current cooldown in seconds (stat "cd" ms, changes with buffs)
 	var st: Variant = v.get("stat")
 	return float(st.get("cd", 0.0)) / 1000.0 if st is Dictionary else 0.0
+
+func _bar_y(v: Dictionary, low: float) -> float:   # top of the HP bar (low = front edge of the shadow) · a boss on several cells stands between the rows: not moved
+	var cl: Variant = v.get("cells")
+	var back := int(v["lane"]) == 0 and not (cl is Array and (cl as Array).size() > 1)
+	return roundf(low - HP_H + (BACK_DN / D407 if back else 0.0))
 
 func _bar_rect(v: Dictionary) -> Variant: # = the Rect2 _feet_bars keeps in _bar287 (null = no bar drawn)
 	if v.get("down") == true or float(v["hp"]) <= 0.0: return null
@@ -198,12 +220,181 @@ func _bar_rect(v: Dictionary) -> Variant: # = the Rect2 _feet_bars keeps in _bar
 	var inv := get_global_transform_with_canvas().affine_inverse()
 	var c: Vector2 = inv * cam.unproject_position(gp)
 	var low: Vector2 = inv * cam.unproject_position(gp + Vector3(0, 0, 0.40))
-	return Rect2(roundf(c.x - BAR_W * 0.5), roundf(low.y + 4.0), BAR_W, HP_H + 3.0)
+	return Rect2(roundf(c.x - BAR_W * 0.5), _bar_y(v, low.y), BAR_W, HP_H + 3.0)   # set 407: was low.y + 4 (battle_view.gd R8J_BAR)
 
 func _draw_cards() -> void:
 	for q in _cd_q:
 		var r: Rect2 = q[0]
 		_cd_layer.draw_texture_rect(PB.tex(PB.lock_parts(), r.size.x, r.size.y), r, false, Color(1.3, 1.3, 1.3) if q[1] else Color(1, 1, 1))
+
+# ---------- set 407 (owner rounds 5-12): burn / shock, buff chips and the shield number stand at the creature, no team cards ----------
+const CARDS407 := false        # the bottom team cards + console (owner: off, do not propose again); their functions stay in this file
+const D407 := 2.2104           # the owner's pictures are 1920x1061, there 1 UI = 2.2104 px; sizes below are px of those pictures
+const MK_COL := {"burn": Color8(255, 128, 96), "shock": Color8(255, 216, 74)}
+const MK_DARK := Color8(5, 8, 10)
+const MK_CHIPS := 4            # more states = 4 chips + "+N" (owner Y1)
+const DIG_MID := 0.349         # middle of a digit above its baseline / font size (IBM Plex Mono); the font's ascent - descent holds the Thai fallback's
+const BACK_DN := 16.0          # set 407n (owner A3): tags + bars of the upper row stand this much lower, they covered the faces
+const EDGE8 := [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(-0.7, -0.7), Vector2(0.7, -0.7), Vector2(-0.7, 0.7), Vector2(0.7, 0.7)]   # 1 px edge of symbols and numbers
+const SHIELD_DOT := 5.0        # the dot's own cell in "1.2K"
+var _mk_layer: Control = null
+var block := Rect2()          # the open detail panel (canvas px): taps there are not for the board
+var _k407 := 1.0               # screen px of 1 UI in this window
+var _tagtop := {}              # uid -> top of the upper row of stat tags
+var _mat407: ShaderMaterial = null
+static var _used407 := {}      # texture:flip -> [used part of all idle pictures together, frame w, frame h]
+
+var keep_out: Array = []   # set 407m: more places with their own taps
+func set_hole(r: Rect2) -> void:   # T1: nothing of this layer inside the open panel (canvas px; an empty rect = no hole)
+	if _mat407 == null: return
+	var vs := get_viewport().get_visible_rect().size
+	_mat407.set_shader_parameter("hole", Vector4(r.position.x / vs.x, r.position.y / vs.y, r.end.x / vs.x, r.end.y / vs.y) if r.has_area() else Vector4(-1, -1, -1, -1))
+
+static var _baked407 := {}   # "icon:px" -> the 128 px icon made once in the exact size it is drawn (a mipmap would blur it)
+func _ic407(key: String, side: float) -> Texture2D:
+	var n := maxi(4, roundi(side * _k407))
+	var id := "%s:%d" % [key, n]
+	if not _baked407.has(id):
+		var tx := icon_tex(key)
+		var im: Image = tx.get_image() if tx != null else null
+		if im != null:
+			im = im.duplicate()
+			if im.is_compressed(): im.decompress()
+			im.clear_mipmaps()
+			im.convert(Image.FORMAT_RGBA8)
+			im.resize(n, n, Image.INTERPOLATE_LANCZOS)
+		_baked407[id] = ImageTexture.create_from_image(im) if im != null else null
+	return _baked407[id]
+
+func _own_mat(n: CanvasItem) -> void:   # every node of this layer draws with the layer's material (T1)
+	n.use_parent_material = true
+	for ch in n.get_children():
+		if ch is CanvasItem: _own_mat(ch)
+
+func _scale407() -> float:
+	return maxf(0.1, (get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().x)
+
+func _px407(n: float) -> float:   # n px of the pictures -> UI, whole screen pixels of this window
+	return maxf(1.0, roundf(n / D407 * _k407)) / _k407
+
+func _sn407(x: float) -> float:   # on a screen pixel
+	return roundf(x * _k407) / _k407
+
+func _body407(uid: int) -> Variant:   # box round the creature's own pixels, all its idle pictures together (it must not shake)
+	var s := _spr(uid)
+	var cam := get_viewport().get_camera_3d()
+	if s == null or s.texture == null or cam == null: return null
+	var key := "%d:%d" % [s.texture.get_instance_id(), int(s.flip_h)]
+	if not _used407.has(key):
+		var im := s.texture.get_image()
+		if im == null: return null
+		if im.is_compressed(): im.decompress()
+		var fw := im.get_width() / s.hframes
+		var fh := im.get_height() / s.vframes
+		var all := Rect2i()
+		for i in s.hframes * s.vframes:
+			var q := im.get_region(Rect2i((i % s.hframes) * fw, (i / s.hframes) * fh, fw, fh)).get_used_rect()
+			if not q.has_area(): continue
+			if s.flip_h: q.position.x = fw - q.end.x
+			all = all.merge(q) if all.has_area() else q
+		if not all.has_area(): all = Rect2i(0, 0, fw, fh)
+		_used407[key] = [all, fw, fh]
+	var u: Rect2i = _used407[key][0]
+	var o := Vector2(-float(_used407[key][1]) * 0.5, -float(_used407[key][2]) * 0.5) if s.centered else Vector2(0.0, -float(_used407[key][2]))
+	var inv := get_global_transform_with_canvas().affine_inverse()
+	var r: Variant = null
+	for c in [u.position, u.end]:
+		var l := Vector3((o.x + float(c.x) + s.offset.x) * s.pixel_size, (-(o.y + float(c.y)) + s.offset.y) * s.pixel_size, 0.0)
+		var p: Vector2 = inv * cam.unproject_position(s.global_transform * l)
+		r = Rect2(p, Vector2.ZERO) if r == null else (r as Rect2).expand(p)
+	return r
+
+func _draw_marks() -> void:
+	if view == null or stage == null: return
+	_k407 = _scale407()
+	var inv := get_global_transform_with_canvas().affine_inverse()
+	var ST3D: Script = stage.get_script()
+	var red: float = _sn407((inv * (stage.on_screen(ST3D.slot_pos(0, 0, 0) + Vector3(0, ST3D._shadow_lift, 0.40)) as Vector2)).y + (19.0 + BACK_DN) / D407)   # the owner's red line (407n: goes down with the upper row's bars): marks of the near line never start above it
+	for v in view.units.values():
+		if _bar_rect(v) == null: continue
+		var num := _row1(v).filter(func(q: Array) -> bool: return MK_COL.has(q[0]))
+		var ef := _effects(v)
+		if num.is_empty() and ef.is_empty(): continue
+		var bx: Variant = _body407(int(v["uid"]))
+		if bx == null: continue
+		_marks_of(v, bx, num, ef, red)
+
+func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float) -> void:
+	var own := int(v["side"]) == 0
+	var line := _px407(24.0)
+	var cell := _px407(20.0)
+	var top := 0 if ef.is_empty() else 1   # set 407m (owner): buffs / debuffs = the first line, burn and shock under them
+	var end := box.position.y + line * (num.size() + top) - _px407(2.0)
+	var y0 := box.position.y - maxf(0.0, end + _px407(1.0) - float(_tagtop.get(int(v["uid"]), 1.0e9)))   # a short body: the last line ends above its own tags
+	if int(v["lane"]) == 1: y0 = maxf(red, y0)
+	y0 = _sn407(y0)
+	var x := _sn407(box.position.x if own else box.end.x)   # the creature's back edge: digits inside, symbols outside
+	var f: Font = TH.font("mono")
+	for i in num.size():
+		var kd := String(num[i][0])
+		var t := String(num[i][1])
+		var cy := y0 + _px407(11.0) + line * (i + top)
+		_outlined(kd, Rect2(x - _px407(22.0) if own else x + _px407(2.0), cy - _px407(10.0), cell, cell), MK_COL[kd])
+		_mktext(f, Vector2(x if own else x - f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x, cy), t, 9, MK_COL[kd])
+	var cx := x - _px407(18.0) if own else x + _px407(18.0) - cell   # the chip's outer edge = the flame's own edge
+	var cy0 := y0 + _px407(1.0)
+	var step := (cell + _px407(1.0)) * (1.0 if own else -1.0)
+	for i in mini(ef.size(), MK_CHIPS):
+		_mkchip(Rect2(cx + step * i, cy0, cell, cell), ef[i])
+	if ef.size() > MK_CHIPS:
+		var t := "+%d" % (ef.size() - MK_CHIPS)
+		var ex := cx + step * MK_CHIPS + _px407(1.0) if own else cx + step * (MK_CHIPS - 1) - _px407(3.0) - f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+		_mktext(f, Vector2(ex, cy0 + cell * 0.5), t, 9, Color.WHITE)
+
+func _outlined(key: String, r: Rect2, col: Color, ci: Control = _mk_layer) -> void:   # symbol with the same 1 px edge as everything here (E1)
+	var tx := _ic407(key, r.size.x)
+	if tx == null: return
+	var w := _px407(1.0)
+	for dv in EDGE8: ci.draw_texture_rect(tx, Rect2(r.position + dv * w, r.size), false, MK_DARK)
+	ci.draw_texture_rect(tx, r, false, col)
+
+func _mktext(f: Font, at: Vector2, t: String, fs: int, col: Color, ci: Control = _mk_layer) -> void:   # at = left end, middle of the line
+	var p := Vector2(_sn407(at.x), _sn407(at.y + DIG_MID * fs))
+	var w := _px407(1.0)
+	for dv in EDGE8: ci.draw_string(f, p + dv * w, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, MK_DARK)   # set 407m: the edge of the symbols (the font's own outline was half hidden under the digit)
+	for twice in 2: ci.draw_string(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)   # twice: thin strokes keep their full colour
+
+func _mkchip(r: Rect2, e: Array, ci: Control = _mk_layer, edge := true) -> void:   # e = one entry of _effects (also drawn by the panel, without the edge)
+	var w := _px407(1.0)
+	if edge: ci.draw_colored_polygon(_cutpts299(r.grow(w), _px407(3.0) + w * 0.5), MK_DARK)
+	ci.draw_colored_polygon(_cutpts299(r, _px407(3.0)), Color8(47, 109, 181, 245) if e[2] else Color8(184, 52, 58, 245))
+	var tx := _ic407("n_" + String(e[1]), r.size.x)
+	if tx == null: tx = _ic407(String(e[1]), r.size.x)   # n_h2a.png does not exist
+	if tx != null: ci.draw_texture_rect(tx, r, false, Color(1, 1, 1, 0.97))
+	var mk := _ic407("n_plus", r.size.x) if String(e[5]) == "+" else _ic407("n_minus", r.size.x) if String(e[5]) == "-" else null
+	if mk != null: ci.draw_texture_rect(mk, r, false)
+	if float(e[3]) >= 0.0:   # time left (stun): the used part = dim veil from the top
+		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, roundf(r.size.y * (1.0 - float(e[3])) * _k407) / _k407)), Color(0.06, 0.07, 0.08, 0.62))
+
+func _shield407(sr: Rect2, t: String) -> void:   # characters 1-3 centred on the shield as one group, the 4th goes on to the right (owner round 12)
+	_k407 = _scale407()
+	var box := Rect2(_sn407(sr.position.x), _sn407(sr.position.y), _px407(27.0), _px407(27.0))   # the drawn shield: the number is centred on it
+	_outlined("armor", box, Color("#a9c8ee"), _ic_layer)
+	var w1 := _px407(1.0)
+	var f: Font = TH.font("mono")
+	var adv := f.get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	var w := []
+	for c in t: w.append(SHIELD_DOT / D407 if c == "." else adv)
+	var head := 0.0
+	for i in mini(3, w.size()): head += float(w[i])
+	for pass_ in 3:   # all edges first, then all digits (twice: thin strokes keep their full colour)
+		var x := box.get_center().x - head * 0.5
+		for i in t.length():
+			var p := Vector2(_sn407(x - (adv - float(w[i])) * 0.5), _sn407(box.get_center().y + DIG_MID * 8.0))
+			if pass_ == 0:
+				for dv in EDGE8: _ic_layer.draw_string(f, p + dv * w1, t[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, MK_DARK)
+			else: _ic_layer.draw_string(f, p, t[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
+			x += float(w[i])
 
 func _own_count() -> int:
 	var n := 0
@@ -222,6 +413,13 @@ func _spr(uid: int) -> Sprite3D:
 	if g == null: return null
 	var s: Variant = g.get("spr")
 	return s as Sprite3D if s is Sprite3D else null
+
+func new_match() -> void: # set 403b (B9): unit ids start at 0 in every match → nothing of the last one may stay (max HP, card width, effects)
+	_order.clear()
+	_forder.clear()
+	_cw.clear()
+	_seen.clear()
+	_mx0.clear()
 
 func _sort_units() -> void:
 	_cw.clear()
@@ -265,7 +463,9 @@ func _draw() -> void:
 	_panel_q.clear()
 	for v in view.units.values():
 		_feet_bars(v)
-	if _order.is_empty(): return
+	if _mk_layer != null: _mk_layer.queue_redraw()
+	_con_r = Rect2()
+	if not CARDS407 or _order.is_empty(): return
 	# r35j: one size for every card: fixed width, height = rows the busiest card needs (min 2), cards packed from the left
 	# s287: one width for the whole team = the narrowest card where the busiest card still fits in 2 rows (no "+N");
 	# grows when a card gains values, never shrinks during the fight
@@ -284,6 +484,7 @@ func _draw() -> void:
 	if _pn_layer != null: _pn_layer.queue_redraw()
 
 func _draw_panels() -> void:
+	if not CARDS407: return
 	_cv287 = _pn_layer
 	for pq in _panel_q: _panel(pq[0], pq[1])
 	_det_r = Rect2()
@@ -445,7 +646,7 @@ func _feet_bars(v: Dictionary) -> void:
 	var c: Vector2 = inv * cam.unproject_position(gp)
 	var low: Vector2 = inv * cam.unproject_position(gp + Vector3(0, 0, 0.40))   # front edge of the shadow
 	var x0 := roundf(c.x - BAR_W * 0.5)
-	var y0 := roundf(low.y + 4.0)
+	var y0 := _bar_y(v, low.y)
 	var mx := maxf(1.0, float(v["maxHp"]))
 	var uidb := int(v["uid"])
 	_mx0[uidb] = maxf(float(_mx0.get(uidb, 0.0)), mx)
@@ -470,7 +671,7 @@ func _feet_bars(v: Dictionary) -> void:
 	if aw287 > 0.0 and not ARM299: draw_rect(Rect2(x0 + hw, y0, aw287, HP_H), Color(0.93, 0.93, 0.9, 0.95))   # s299 r35z19: no white part
 	if ARM299 and arm287 > 0.0:   # s299 r35z18: shield symbol + armour number at the bar end
 		var ss := 0.0 if false else 12.0
-		var sr := Rect2(x0 + BAR_W - ss * 0.35, y0 + HP_H * 0.5 - ss * 0.5, ss, ss)
+		var sr := Rect2(x0 + BAR_W - ss * 0.35, y0 - 5.0 / D407, ss, ss)   # set 407n (owner S1): starts under the stat tags (the picture has 4 empty px on top)
 		_arm299.append([sr, R_num(arm287)])
 	if hw > 2.0: draw_rect(Rect2(x0 + 1.0, y0, hw - 2.0, 1.0), Color(1.0, 0.98, 0.85, 0.14))   # sun-lit top edge
 	if cut > 0.001:   # r35l: max HP cut = black part eating the bar from the right
@@ -534,8 +735,8 @@ func _effect_chip(r: Rect2, e: Array, a: float) -> void:   # [key, icon, buff?, 
 func _row1(v: Dictionary) -> Array:   # burn / shock on the unit (numbers)
 	var out := []
 	if float(v.get("armor", 0.0)) > 0.0: out.append(["armor", R_num(float(v["armor"]))])   # s287e: armour number row (35o)
+	if float(v.get("shock", 0.0)) > 0.0: out.append(["shock", R_num(float(v["shock"]))])   # set 407n (owner B1): shock before burn
 	if float(v.get("burn", 0.0)) > 0.0: out.append(["burn", R_num(float(v["burn"]))])
-	if float(v.get("shock", 0.0)) > 0.0: out.append(["shock", R_num(float(v["shock"]))])
 	return out
 
 const BUFF_KEYS := [["hitAmp", "atk", "พลังโจมตีแรงขึ้น %s%%"], ["burnAmp", "burn", "ไฟแรงขึ้น %s%%"], ["shockAmp", "shock", "สายฟ้าแรงขึ้น %s%%"],
@@ -544,21 +745,42 @@ const BUFF_KEYS := [["hitAmp", "atk", "พลังโจมตีแรงข�
 const DEBUFF_KEYS := [["dmgTaken", "vuln", "โดนดาเมจตีแรงขึ้น %s%%", false], ["burnTaken", "burn", "โดนไฟแรงขึ้น %s%%", true],
 	["shockTaken", "shock", "โดนสายฟ้าแรงขึ้น %s%%", true]]
 
+var _tbres: Variant = null
+var _tbamp := {}   # uid -> {stat key: the part a tribe gives}
+func _tribe_part(v: Dictionary, key: String) -> float:   # set 407m (owner): the tribe column shows the tribe's buffs, the creatures only their other ones
+	if not is_same(_tbres, view.result):
+		_tbres = view.result
+		_tbamp = {}
+		var RL: Dictionary = (load("res://scripts/rules.gd") as GDScript).RULES()
+		for e in view.events:
+			if e["k"] != "start": continue
+			for u in e["units"]:   # whoever comes in later gets no tribe buff (battle.gd)
+				var on: Dictionary = e["tribes"][int(u["side"])]
+				var amp := {}
+				for q in [["วายุ", "dmgPct", "hitAmp"], ["สายฟ้า", "shockDmgPct", "shockAmp"]]:
+					var at: int = RL["tribeSteps"].map(func(n): return float(n)).find(float(on.get(q[0], 0.0)))
+					var li: Variant = RL["tribeBonus"].get(q[0], {}).get(q[1])
+					if at >= 0 and li is Array and at < li.size(): amp[q[2]] = float(li[at])
+				_tbamp[int(u["uid"])] = amp
+			break
+	return float(_tbamp.get(int(v["uid"]), {}).get(key, 0.0))
+
 func _effects(v: Dictionary) -> Array:   # buffs + debuffs in arrival order: [key, icon, buff?, ring, tip, plus?]
 	var uid := int(v["uid"])
 	var now: Array = []
 	var sl := _stun_left(v)
 	if sl > 0.0:
 		var tot := maxf(0.001, float(v.get("stunL", 1.0)) / 1000.0)
-		now.append(["stun", "stun", false, clampf(sl / tot, 0.0, 1.0), "มึนงง เหลือ %.1f วิ" % sl, ""])
+		now.append(["stun", "stun", false, clampf(sl / tot, 0.0, 1.0), TH.ui_text("st_stun", {"t": "%.1f" % sl}), ""])
 	var st: Variant = v.get("stat")
 	if st is Dictionary:
 		for bk in BUFF_KEYS:
 			var val := float(st.get(bk[0], 0.0)) if st.get(bk[0]) is float or st.get(bk[0]) is int else 0.0
-			if val > 0.0: now.append([bk[0], bk[1], true, -1.0, String(bk[2]) % R_num(val), "+"])
+			val -= _tribe_part(v, bk[0])
+			if val > 0.001: now.append([bk[0], bk[1], true, -1.0, TH.ui_text("st_%s" % bk[0], {"n": R_num(val)}), "+"])
 		for dk in DEBUFF_KEYS:
 			var val := float(st.get(dk[0], 0.0)) if st.get(dk[0]) is float or st.get(dk[0]) is int else 0.0
-			if val > 0.0: now.append([dk[0], dk[1], false, -1.0, String(dk[2]) % R_num(val), "+"])
+			if val > 0.0: now.append([dk[0], dk[1], false, -1.0, TH.ui_text("st_%s" % dk[0], {"n": R_num(val)}), "+"])
 	var seen: Dictionary = _seen.get(uid, {})
 	var keep := {}
 	for e in now:
@@ -703,20 +925,7 @@ func _draw_icons() -> void:
 		if "6" in ["9", "10"]: fc = fc.darkened(0.3)   # s299 r35z17: dimmer fill
 		if f != null: _ic_layer.draw_texture_rect(f, r, false, Color(fc, a))
 	if ARM299:   # s299 r35z18: HP-bar shields, number drawn over the symbol
-		var mf: Font = TH.font("mono")
-		var af := 0 if false else 8
-		var fo := icon_tex("armor")
-		for e in _arm299:
-			var sr: Rect2 = e[0]
-			if fo != null:
-				for dv in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(-0.7, -0.7), Vector2(0.7, -0.7), Vector2(-0.7, 0.7), Vector2(0.7, 0.7)]:
-					_ic_layer.draw_texture_rect(fo, Rect2(sr.position + dv, sr.size), false, Color(0.02, 0.03, 0.04, 1))
-				_ic_layer.draw_texture_rect(fo, sr, false, Color("#a9c8ee"))
-			var t := String(e[1])
-			var tw := mf.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, af).x
-			var bp := Vector2(sr.get_center().x - tw * 0.5, sr.get_center().y + float(af) * 0.36)
-			_ic_layer.draw_string_outline(mf, bp, t, HORIZONTAL_ALIGNMENT_LEFT, -1, af, 2, Color(0.02, 0.03, 0.04, 1))
-			_ic_layer.draw_string(mf, bp, t, HORIZONTAL_ALIGNMENT_LEFT, -1, af, Color(1, 1, 1))
+		for e in _arm299: _shield407(e[0], String(e[1]))
 	_draw_tip()
 
 func _draw_tip() -> void:   # r35l: hover (PC) or a tapped chip (touch, 2.5 s)
@@ -792,6 +1001,9 @@ func _input(ev: InputEvent) -> void:
 	var mb := ev as InputEventMouseButton
 	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT: return
 	var p := get_global_transform_with_canvas().affine_inverse() * mb.position
+	if block.has_point(p): return   # set 407: the open detail panel takes its own taps
+	for r in keep_out:   # set 407m: the tribe columns too
+		if (r as Rect2).has_point(p): return
 	if picked >= 0 and _pgbtn.has_point(p):   # s299 r35z: page flip
 		_pg299 = (_pg299 + 1) % maxi(1, _pgn299)
 		get_viewport().set_input_as_handled()
@@ -884,6 +1096,7 @@ func _sync_outline() -> void:
 			o.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 			o.shaded = false
 			o.double_sided = true
+			o.material_override = ST.unit_mat(sil) # set 406: no shadow on the picked unit's line
 			o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			o.set_meta("d", d)
 			o.set_meta("src", s.texture)
@@ -935,7 +1148,7 @@ func _l4_col(kd: String) -> String:   # armour number uses the armour-per-hit hu
 
 # s347 r8j SAMPLE: top of the bottom team cards (_layout4), canvas px like slot_rect — battle_view's near tap zones end here (owner B1)
 func cards_top() -> float:
-	return get_global_rect().position.y + size.y - L4_PB - (L4_SH * 2.0 + L4_G)
+	return get_global_rect().position.y + size.y - (L4_PB + L4_SH * 2.0 + L4_G if CARDS407 else 0.0)
 
 func _layout4() -> void:
 	var bw := L4_SW * 3.0 + L4_G * 2.0

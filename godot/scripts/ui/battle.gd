@@ -46,6 +46,42 @@ var live: Control # live.gd: details of the tapped unit
 var btn_next: Button
 var btn_again: Button
 var rune_text := ["", ""]
+var rune_names := [[], []]
+var rune_plate: RunePlate = null # set 403b (B4, owner A1): the names, under the tapped count button
+var _rune_side := -1
+
+# the small silver plate (tip_plate.gd) · a tap anywhere else closes it, and still does what it does there
+class RunePlate extends "res://scripts/ui/tip_plate.gd":
+	var keep: Array = [] # the two count buttons: they switch the plate themselves
+	func _input(e: InputEvent) -> void:
+		if visible and e is InputEventMouseButton and e.pressed and not keep.any(func(b: Button) -> bool: return b.is_visible_in_tree() and b.get_global_rect().has_point(e.global_position)):
+			visible = false
+	# names only (the button above already says what they are): one row = the one-line message plate, more = even rows
+	func names(list: Array) -> void:
+		var rows: Array = []
+		for nm in list: # as many names on a row as fit in ROW_W
+			var longer: String = str(nm) if rows.is_empty() else str(rows[-1]) + " · " + str(nm)
+			if not rows.is_empty() and F_BODY.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, FS).x <= ROW_W:
+				rows[-1] = longer
+			else:
+				rows.append(str(nm))
+		_key = ""
+		fill(null, rows[0], rows.slice(1))
+		if rows.size() == 1:
+			return
+		var w := 0.0
+		for i in rows.size():
+			var l := _labels[i]
+			l.add_theme_font_override("font", F_BODY)
+			l.add_theme_font_size_override("font_size", FS)
+			l.add_theme_color_override("font_color", INK)
+			l.size = l.get_minimum_size()
+			l.position = Vector2(PAD, PAD * 0.8 + ROW_H * (i + 0.5) - l.size.y / 2.0)
+			w = maxf(w, l.size.x)
+		size = Vector2(PAD * 2.0 + w, PAD * 1.6 + ROW_H * rows.size())
+	const FS := 11
+	const ROW_W := 250.0
+	const ROW_H := 36.0 * PX
 var _msg_token := 0
 var _live_at := 0
 var last_runes: Array = []
@@ -167,11 +203,17 @@ func setup(a: Control) -> void:
 	result_box = _build_result()
 	add_child(result_box)
 	result_box.visible = false
+	rune_plate = RunePlate.new() # last child: its _input runs before the team cards take the tap
+	rune_plate.name = "RunePlate"
+	rune_plate.keep = [rn_l, rn_r]
+	rune_plate.visible = false
+	add_child(rune_plate)
 
 # set 205 arena move: p = 0 in place … 1 gone (top up, dock down, past the screen edge)
 func slide(p: float) -> void:
 	ARENA.slide(top_hold, -p * (top_hold.size.y + 16.0))
 	ARENA.slide(tray_hold, p * (tray_hold.size.y + 16.0))
+	_away = p
 
 
 var _team: Control = null # battle_team.gd: bars + badges under every unit, team panels, picked-unit details
@@ -187,6 +229,94 @@ func _process(_d: float) -> void:
 	if view.team_board != _team: # s347 r8j B1: the near tap zones end at the team cards
 		view.team_board = _team
 		view.place_cells()
+	_follow_pick()
+	_place_cols()
+
+# ---------- set 407: the tapped unit's details = the shop's panel (detail_panel.gd, fight mode): own right, foe left ----------
+var fight_info := {} # {"team": your entries at the start (perm), "boss": {"boss", "k"} | null} (app._show_battle)
+var slot_foods := {} # "side:row:lane" -> [[food id, name]]
+var _first := {}     # uids that stood there at the start (a summoned one wears nothing)
+var _fp: Control = null
+
+# ---------- set 407m (owner A2 B1): the shop's tribe column, own side left, foe right (tribe_col.gd) ----------
+var _cols := []            # [own, foe]
+var tribe_n := [{}, {}] # [own, foe]: creatures of each tribe, foods in (app.show_result_of)
+var _col_y := 136.0        # = the shop's column (read before the arena moves)
+var _away := 0.0           # 0 in place … 1 past the screen edge (slide)
+
+func _tribe_cols() -> void:   # a new match
+	if _cols.is_empty():
+		for i in 2:
+			var c: Button = load("res://scripts/ui/tribe_col.gd").new()
+			c.setup(app.prep, i == 1)
+			c.pick_tribe.connect(func(t: String) -> void: app.popups.open_fight_tribe(t, c.counts, c.steps))
+			add_child(c)
+			move_child(c, live.get_index()) # over the field, under the result card
+			_cols.append(c)
+	var on: Array = [{}, {}]
+	for e in view.events:
+		if e["k"] == "start":
+			on = e["tribes"]
+			break
+	for i in 2:
+		_cols[i].fill(tribe_n[i], on[i])
+	_place_cols()
+
+func _place_cols() -> void:   # the panel stands on a part of the column of its side: that column is off as long as it is open
+	var fp := _panel()
+	var side := -1
+	if fp.visible and _team != null and view.units.has(_team.picked): side = int(view.units[_team.picked]["side"])
+	var out: Array = []
+	for i in _cols.size():
+		var c: Button = _cols[i]
+		c.visible = c._list.get_child_count() > 0 and side != 1 - i
+		c.global_position = Vector2((get_viewport_rect().size.x - c.size.x + _away * 40.0) if i == 1 else -_away * 40.0, _col_y)
+		if c.visible: out.append(c.area())
+	if _team != null: _team.keep_out = out
+
+func remember_panel() -> void:
+	if app.prep.is_visible_in_tree() and app.prep.tribe_btn != null: _col_y = app.prep.tribe_btn.global_position.y
+	_panel().remember()
+
+func _panel() -> Control:
+	if _fp == null:
+		_fp = load("res://scripts/ui/detail_panel.gd").new()
+		_fp.fight = true
+		_fp.setup(app.prep)
+		_fp.name = "FightPanel"
+		add_child(_fp)
+		move_child(_fp, live.get_index()) # over the marks, under the result card
+	return _fp
+
+func _boss_of(v: Dictionary) -> Variant: # {"boss", "k"} when this unit is the round's boss (the unit itself carries no mark)
+	var b: Variant = fight_info.get("boss")
+	return b if b is Dictionary and int(v["side"]) == 1 and b.get("boss") is Dictionary and str(b["boss"].get("id")) == str(v["id"]) else null
+
+func _follow_pick() -> void:
+	var fp := _panel()
+	var uid: int = _team.picked
+	if uid >= 0 and (result_box.visible or not view.units.has(uid)):
+		_team.picked = -1
+		uid = -1
+	if uid < 0:
+		if view.picked != null:
+			view.set_picked(null) # else the next tap on the same unit would only clear this
+		if fp.visible:
+			fp.close()
+	elif not fp.visible or fp.uid() != uid:
+		var v: Dictionary = view.units[uid]
+		var at := "%d:%d:%d" % [v["side"], v["row"], v["lane"]]
+		var own: bool = int(v["side"]) == 0 and _first.has(uid)
+		var perm := {}
+		for e in (fight_info.get("team") if own and fight_info.get("team") is Array else []):
+			if e is Dictionary and int(e.get("row", -1)) == int(v["row"]) and int(e.get("lane", -1)) == int(v["lane"]) and e.get("perm") is Dictionary:
+				perm = e["perm"]
+		fp.show_unit(v, view.cm[v["id"]], slot_foods.get(at, []) if own else [], perm, _boss_of(v), _team)
+	if uid >= 0 and (view.picked == null or int(view.picked) != uid):
+		view.set_picked(uid) # a tap on the body beside its slot: the ring goes to the unit of the panel
+	var r: Rect2 = fp.get_global_rect() if fp.visible else Rect2()
+	_team.block = r
+	_team.set_hole(r if fp.modulate.a > 0.0 else Rect2())
 
 func _cycle_speed() -> void:
 	var i := SPEEDS.find(int(app.speed))
@@ -385,7 +515,10 @@ func _build_result() -> Control:
 # res = simulate() result with events · charmap = characters (+ the boss card) · runes = [your compact list, enemy compact list]
 func start(res: Dictionary, charmap: Dictionary, title_text: String, runes: Array, as_replay: bool) -> void:
 	result_box.visible = false
+	rune_plate.visible = false
 	unpick()
+	if _team != null:
+		_team.new_match()
 	last_runes = runes
 	replay_tag.visible = as_replay
 	title.text = title_text
@@ -394,6 +527,10 @@ func start(res: Dictionary, charmap: Dictionary, title_text: String, runes: Arra
 	clock.text = TH.ui_text("t_sec", {"t": "0.0"})
 	view.speed = float(app.speed)
 	view.load_result(res, charmap)
+	_first = {}
+	for k in view.units:
+		_first[int(k)] = true
+	_tribe_cols()
 	_place_runes(runes)
 	set_speed_ui(app.speed)
 	view.play()
@@ -464,6 +601,8 @@ func _finished() -> void:
 
 # d = {title, win (0 you · 1 enemy · 2 draw), sub, chips: null | {hearts, wins, gold ("" = hidden)}, msgs: [text], next_line, next_text}
 func show_result(d: Dictionary) -> void:
+	unpick() # set 407: the panel closes, taps on the result card no longer reach the board
+	rune_plate.visible = false
 	res_title.text = str(d["title"])
 	res_title.add_theme_color_override("font_color", TH.c("bad" if int(d["win"]) == 1 else "ok"))
 	res_title.add_theme_font_size_override("font_size", 34 if d.get("chips") != null else 24)
@@ -571,25 +710,27 @@ class Bar extends Control:
 # ---------- rune strips ----------
 func _place_runes(runes: Array) -> void:
 	slot_runes = {}
+	slot_foods = {}
 	for i in 2:
 		var d: Dictionary = runes[i] if i < runes.size() and runes[i] is Dictionary else {"team": [], "slot": {}}
 		var team: Array = d["team"]
 		rune_text[i] = TH.ui_text("b_runes_full", {"who": TH.ui_text("b_who_foe" if i == 1 else "b_who_you"), "list": " · ".join(PackedStringArray(team))}) if not team.is_empty() else ""
+		rune_names[i] = team
 		var b: Button = rn_r if i == 1 else rn_l
 		b.visible = not team.is_empty()
 		_rune_btn_text(b, TH.ui_text("b_runes", {"who": TH.ui_text("b_who_foe" if i == 1 else "b_who_you"), "n": str(team.size())}))
+		slot_foods.merge(d.get("ids", {}))
 		for key in d["slot"]:
-			slot_runes[key] = d["slot"][key]
-			var cell: Variant = view.cells.get(key)
-			if cell == null:
-				continue
-			var names: Array = d["slot"][key]
-			var mk := TH.label("◆" + (str(names.size()) if names.size() > 1 else ""), 12, "r-epic", "body_b")
-			mk.name = "RuneMark"
-			mk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			mk.set_anchors_preset(Control.PRESET_TOP_LEFT)
-			cell.add_child(mk)
+			slot_runes[key] = d["slot"][key]   # set 407 (owner): no violet mark on the field; the food button of the panel shows them
 
 func _say_runes(i: int) -> void:
-	if rune_text[i] != "":
-		app.say_info(rune_text[i])
+	if rune_plate.visible and _rune_side == i:
+		rune_plate.visible = false
+		return
+	if rune_names[i].is_empty():
+		return
+	_rune_side = i
+	rune_plate.names(rune_names[i])
+	var r: Rect2 = ([rn_l, rn_r][i] as Button).get_global_rect()
+	rune_plate.place(Vector2(r.position.x if i == 0 else r.end.x - rune_plate.size.x, r.end.y + 4.0))
+	rune_plate.visible = true

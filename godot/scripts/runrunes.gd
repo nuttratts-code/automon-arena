@@ -298,6 +298,9 @@ static func rn_unit_of(st: Variant, id: Variant, partner: bool = false) -> Varia
 	for u in st["bench"]:
 		if u is Dictionary and R.js_seq(u.get("uid"), v):
 			return u
+	var xs: Variant = st.get("xs") # set 403b (B3): a unit on the overflow slot keeps its runes (change both: src/core has no such slot yet)
+	if xs is Dictionary and R.js_seq(xs.get("uid"), v):
+		return xs
 	return null
 
 static func rn_slot_of(st: Variant, id: Variant, partner: bool = false) -> Variant:

@@ -314,13 +314,18 @@ func _input(e: InputEvent) -> void:
 	if not (e is InputEventKey) or not e.pressed or e.echo:
 		return
 	var k: int = (e as InputEventKey).physical_keycode # the key's place: works with the Thai keyboard layout too
+	if get_viewport().gui_is_dragging(): # set 403b (B6, owner A1): something is held → Esc calls the drag off, no other key does anything
+		get_viewport().set_input_as_handled()
+		if k == KEY_ESCAPE:
+			app.prep.cancel_drag()
+		return
 	if k == KEY_ESCAPE:
 		if _esc():
 			get_viewport().set_input_as_handled()
 		return
 	if not [KEY_R, KEY_F, KEY_SPACE].has(k) or visible or not _shop_up():
 		return
-	if app.popups.is_open() or app.name_scr.visible or app.get_node_or_null("Credits") != null or app.world.blocker.visible:
+	if app.popups.is_open() or app.offer.visible or app.name_scr.visible or app.get_node_or_null("Credits") != null or app.world.blocker.visible:
 		return
 	get_viewport().set_input_as_handled() # Space never reaches a focused card cell (slot_cell taps on Space)
 	var b: Button = {KEY_R: app.prep.btn_reroll, KEY_F: app.prep.btn_lock, KEY_SPACE: app.prep.btn_fight}[k]

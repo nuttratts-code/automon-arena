@@ -16,6 +16,7 @@ var drop_ok := false
 var held := false # 339zzl (owner A1 B1): its card / unit is in the hand → this place is empty (cards: shop_card3d.gd hides the picture)
 var owned := false # set 207 P9: shop card of a kind you already own
 const DROP := Color("#5fd6ff")
+const METAL := Color(0.52, 0.54, 0.58) # 339zzm: becomes 2 stars
 const GLASS := 0.94 # = prep.gd GLASS (set 212 near-solid)
 var stage_slot: Array = [] # set 206: [side, row, lane] = a board cell on the 3D arena (no box; states light the tile's rune rim)
 var stage: Node3D = null
@@ -37,16 +38,20 @@ func look(filled: bool, _shop: bool = false, locked: bool = false, _cant: bool =
 		return
 	# set 207 P0: arena cells draw no 2D frame — every state lights the tile's rune rim only
 	var line := TH.c("line") if filled else TH.c("arena-line")
-	if locked or mergeable:
+	# 339zzm (owner B1): while a unit is held the line round the creature says "can merge", its tile keeps the plain ring · over it =
+	# the ring in the same metal (grey = 2 stars, gold = 3)
+	var drag: bool = prep != null and prep.get("_drag_from") is Dictionary
+	var lit: bool = locked or (mergeable and not drag)
+	if lit:
 		line = TH.c("gold")
 	if hi > 0:
 		line = TH.c("accent")
 	if picked:
 		line = TH.c("sel")
 	if drop_ok:
-		line = TH.c("gold") if mergeable else DROP # 339zzg: light blue of the arena rings, gold = this drop merges
+		line = (TH.c("gold") if not drag or int(prep.get("_ml_lv")) >= 2 else METAL) if mergeable else DROP # 339zzg: light blue of the arena rings, metal = this drop merges
 	if stage != null:
-		stage.tint(int(stage_slot[0]), int(stage_slot[1]), int(stage_slot[2]), line if locked or mergeable or hi > 0 or picked or drop_ok else null)
+		stage.tint(int(stage_slot[0]), int(stage_slot[1]), int(stage_slot[2]), line if lit or hi > 0 or picked or drop_ok else null)
 	add_theme_stylebox_override("panel", TH.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 10, 0, 3, 2))
 
 func _gui_input(e: InputEvent) -> void:

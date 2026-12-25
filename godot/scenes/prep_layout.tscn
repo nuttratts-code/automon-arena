@@ -1,52 +1,41 @@
 [gd_scene format=3 uid="uid://7e66re0tc0k"]
 
-[ext_resource type="Theme" path="res://data/ui_shop/shop_theme.tres" id="1_theme"]
-[ext_resource type="Script" path="res://scripts/ui/nine_frame.gd" id="2_nine"]
-[ext_resource type="Script" path="res://scripts/ui/fight_swords.gd" id="3_swords"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/plate.png" id="4_plate"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/btn_reroll.png" id="5_reroll"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/btn_lock.png" id="6_lock"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/fight_btn.png" id="9_fight"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/coin.png" id="10_coin"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/icon_reroll.png" id="11_ireroll"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/icon_lock_open.png" id="12_ilock"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/icon_trophy_s336t.png" id="13_trophy"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/icon_heart_s336t.png" id="14_heart"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_shop_fill.png" id="20_spf"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_shop_border.png" id="21_spb"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_fill.png" id="22_sof"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/plate_d1_odds_border.png" id="23_sob"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/m338_reroll_fill.png" id="24_rrf"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s339zu_reroll_border.png" id="25_rrb"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s339zu_lock_fill.png" id="26_lkf"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s339zu_lock_border.png" id="27_lkb"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/coin_s336t.png" id="28_coin2"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/icon_reroll_s336t.png" id="29_irr2"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/icon_lock_open_s336t.png" id="30_ilk2"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/m338_tray_fill.png" id="40_trf"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/m338_tray_border.png" id="41_trb"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/m338_info_fill.png" id="42_inf"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/tribe_strip_fill.png" id="44_odf"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/tribe_strip_border.png" id="45_odb"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/m338_info_border.png" id="43_inb"]
-[ext_resource type="Script" path="res://scripts/ui/editor_preview.gd" id="90_edprev"]
-[ext_resource type="Script" path="res://scripts/ui/round_box.gd" id="339_rbox"]
-[ext_resource type="Script" path="res://scripts/ui/tip_plate.gd" id="339_tip"]
-[ext_resource type="Script" path="res://scripts/ui/bench_hand.gd" id="339_hand"]
-[ext_resource type="Shader" path="res://data/ui_shop/s339p/liquid_fill.gdshader" id="339_liq"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s339o/e4_fade.png" id="339_e4"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s339o/bottom_band.png" id="339_band"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s347/rune.png" id="347_rune"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s347/enemy.png" id="347_enemy"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s347/legend.png" id="347_legend"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s347/gear.png" id="347_gear"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s347/replay.png" id="347_replay"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s347/gear_plate_fill.png" id="347_gpf"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s347/gear_plate_border.png" id="347_gpb"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s339zm_panel.png" id="339zm_panel"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s339zm_odds.png" id="339zm_odds"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s339zm_strip.png" id="339zm_strip"]
-[ext_resource type="Texture2D" path="res://data/ui_shop/s339zm_band.png" id="339zm_band"]
+[ext_resource type="Theme" uid="uid://cma658q72lrjy" path="res://data/ui_shop/shop_theme.tres" id="1_theme"]
+[ext_resource type="Script" uid="uid://dsv7ryi5xr3r2" path="res://scripts/ui/nine_frame.gd" id="2_nine"]
+[ext_resource type="Script" uid="uid://dmvctd1pnio53" path="res://scripts/ui/fight_swords.gd" id="3_swords"]
+[ext_resource type="Texture2D" uid="uid://n1swoanwgkvr" path="res://data/ui_shop/fight_btn.png" id="9_fight"]
+[ext_resource type="Texture2D" uid="uid://dgwqe5x03jeq2" path="res://data/ui_shop/icon_trophy_s336t.png" id="13_trophy"]
+[ext_resource type="Texture2D" uid="uid://bjexxvuvdbymh" path="res://data/ui_shop/icon_heart_s336t.png" id="14_heart"]
+[ext_resource type="Texture2D" uid="uid://dadi6vt85ouon" path="res://data/ui_shop/plate_d1_shop_fill.png" id="20_spf"]
+[ext_resource type="Texture2D" uid="uid://clwpkm44ej6ow" path="res://data/ui_shop/plate_d1_odds_fill.png" id="22_sof"]
+[ext_resource type="Texture2D" uid="uid://c64hqx58iy2j6" path="res://data/ui_shop/m338_reroll_fill.png" id="24_rrf"]
+[ext_resource type="Texture2D" uid="uid://bpwbmsa46t5f" path="res://data/ui_shop/s339zu_reroll_border.png" id="25_rrb"]
+[ext_resource type="Texture2D" uid="uid://d378224vtlrkp" path="res://data/ui_shop/s339zu_lock_fill.png" id="26_lkf"]
+[ext_resource type="Texture2D" uid="uid://backim61bmrm6" path="res://data/ui_shop/s339zu_lock_border.png" id="27_lkb"]
+[ext_resource type="Texture2D" uid="uid://0wua6s5i3021" path="res://data/ui_shop/coin_s336t.png" id="28_coin2"]
+[ext_resource type="Texture2D" uid="uid://bbaxa570w1bgl" path="res://data/ui_shop/icon_reroll_s336t.png" id="29_irr2"]
+[ext_resource type="Texture2D" uid="uid://d27fn5bprqekx" path="res://data/ui_shop/icon_lock_open_s336t.png" id="30_ilk2"]
+[ext_resource type="Texture2D" uid="uid://lbfik5gnhyet" path="res://data/ui_shop/m338_tray_fill.png" id="40_trf"]
+[ext_resource type="Texture2D" uid="uid://byq6kjq2fldmw" path="res://data/ui_shop/m338_tray_border.png" id="41_trb"]
+[ext_resource type="Texture2D" uid="uid://ca633hpasf07g" path="res://data/ui_shop/m338_info_fill.png" id="42_inf"]
+[ext_resource type="Texture2D" uid="uid://wwmkwca3obaa" path="res://data/ui_shop/m338_info_border.png" id="43_inb"]
+[ext_resource type="Texture2D" uid="uid://dljcbaq066fl2" path="res://data/ui_shop/tribe_strip_fill.png" id="44_odf"]
+[ext_resource type="Script" uid="uid://b3v2ws74steub" path="res://scripts/ui/editor_preview.gd" id="90_edprev"]
+[ext_resource type="Texture2D" uid="uid://l4toqpnckdd3" path="res://data/ui_shop/s339zm_odds.png" id="339zm_odds"]
+[ext_resource type="Texture2D" uid="uid://c143yr4t0hsns" path="res://data/ui_shop/s339zm_panel.png" id="339zm_panel"]
+[ext_resource type="Texture2D" uid="uid://d4gnxvronlnos" path="res://data/ui_shop/s339zm_strip.png" id="339zm_strip"]
+[ext_resource type="Texture2D" uid="uid://itq1ulesrshu" path="res://data/ui_shop/s339o/bottom_band.png" id="339_band"]
+[ext_resource type="Script" uid="uid://okyjua3huqpb" path="res://scripts/ui/bench_hand.gd" id="339_hand"]
+[ext_resource type="Shader" uid="uid://x1i0uesmoqn4" path="res://data/ui_shop/s339p/liquid_fill.gdshader" id="339_liq"]
+[ext_resource type="Script" uid="uid://bpuxe1uemfnh0" path="res://scripts/ui/round_box.gd" id="339_rbox"]
+[ext_resource type="Script" uid="uid://dtx5u3s5lunn" path="res://scripts/ui/tip_plate.gd" id="339_tip"]
+[ext_resource type="Texture2D" uid="uid://cphnr1sjkrih4" path="res://data/ui_shop/s347/enemy.png" id="347_enemy"]
+[ext_resource type="Texture2D" uid="uid://b624qkkqjqp1q" path="res://data/ui_shop/s347/gear.png" id="347_gear"]
+[ext_resource type="Texture2D" uid="uid://c4pb554fxyh8" path="res://data/ui_shop/s347/gear_plate_border.png" id="347_gpb"]
+[ext_resource type="Texture2D" uid="uid://cdugv66hccuud" path="res://data/ui_shop/s347/gear_plate_fill.png" id="347_gpf"]
+[ext_resource type="Texture2D" uid="uid://dqmujgwwim6c6" path="res://data/ui_shop/s347/legend.png" id="347_legend"]
+[ext_resource type="Texture2D" uid="uid://w1dftgu0htnw" path="res://data/ui_shop/s347/replay.png" id="347_replay"]
+[ext_resource type="Texture2D" uid="uid://cvqucu5f70vj7" path="res://data/ui_shop/s347/rune.png" id="347_rune"]
 
 [sub_resource type="ShaderMaterial" id="Mat339_wins"]
 shader = ExtResource("339_liq")
@@ -62,6 +51,14 @@ shader_parameter/glow_h = 0.035
 shader_parameter/pad = 0.03
 shader_parameter/outline_col = Color(0.024, 0.031, 0.039, 1)
 shader_parameter/outline_w = 0.012
+shader_parameter/grains = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/cell = 3.0
+shader_parameter/px_rect = Vector4(0, 0, 79.4, 68.4)
+shader_parameter/grain_white = 0.74
+shader_parameter/two_y = 0.0
+shader_parameter/two_side = 0.0
+shader_parameter/two_diff = Vector3(0, 0, 0)
+shader_parameter/slosh = 0.0
 
 [sub_resource type="ShaderMaterial" id="Mat339_lives"]
 shader = ExtResource("339_liq")
@@ -77,8 +74,16 @@ shader_parameter/glow_h = 0.035
 shader_parameter/pad = 0.03
 shader_parameter/outline_col = Color(0.024, 0.031, 0.039, 1)
 shader_parameter/outline_w = 0.012
+shader_parameter/grains = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/cell = 3.0
+shader_parameter/px_rect = Vector4(0, 0, 79.4, 68.4)
+shader_parameter/grain_white = 0.74
+shader_parameter/two_y = 0.0
+shader_parameter/two_side = 0.0
+shader_parameter/two_diff = Vector3(0, 0, 0)
+shader_parameter/slosh = 0.0
 
-[node name="Layout" type="Control"]
+[node name="Layout" type="Control" unique_id=218518963]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -88,7 +93,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("1_theme")
 
-[node name="Top" type="Control" parent="."]
+[node name="Top" type="Control" parent="." unique_id=1514231200]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -99,7 +104,7 @@ offset_bottom = 81.0
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="OddsClip" type="Control" parent="Top"]
+[node name="OddsClip" type="Control" parent="Top" unique_id=88293616]
 clip_contents = true
 layout_mode = 1
 anchors_preset = 10
@@ -110,7 +115,7 @@ grow_horizontal = 2
 mouse_filter = 2
 metadata/note = "set 339: cuts the odds tag top that would show through the shop plate"
 
-[node name="OddsTagFill" type="Control" parent="Top/OddsClip"]
+[node name="OddsTagFill" type="Control" parent="Top/OddsClip" unique_id=1207355102]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 5
@@ -130,9 +135,8 @@ grow_left = 4.07
 grow_top = 8.0
 grow_right = -12.24
 grow_bottom = -9.3
-tint = Color(1, 1, 1, 1)
 
-[node name="OddsTag" type="Control" parent="Top/OddsClip"]
+[node name="OddsTag" type="Control" parent="Top/OddsClip" unique_id=1004120958]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 5
@@ -152,9 +156,9 @@ grow_left = 4.07
 grow_top = 8.0
 grow_right = -12.24
 grow_bottom = -9.3
-tint = Color(1, 1, 1, 1)
 
-[node name="ShopPlateFill" type="Control" parent="Top"]
+[node name="ShopPlateFill" type="Control" parent="Top" unique_id=852000306]
+visible = false
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 5
@@ -166,7 +170,6 @@ offset_right = 370.21
 offset_bottom = 99.0
 grow_horizontal = 2
 mouse_filter = 2
-visible = false
 script = ExtResource("2_nine")
 texture = ExtResource("20_spf")
 margin_px = 94.0
@@ -175,9 +178,9 @@ grow_left = 9.08
 grow_top = 5.2
 grow_right = 2.87
 grow_bottom = 5.0
-tint = Color(1, 1, 1, 1)
 
-[node name="ShopPlate" type="Control" parent="Top"]
+[node name="ShopPlate" type="Control" parent="Top" unique_id=1397769141]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -186,6 +189,8 @@ offset_left = -364.29
 offset_top = 3.0
 offset_right = 370.21
 offset_bottom = 99.0
+grow_horizontal = 2
+mouse_filter = 2
 script = ExtResource("2_nine")
 texture = ExtResource("339zm_panel")
 mode = 2
@@ -193,13 +198,9 @@ grow_left = 26.42
 grow_top = 22.76
 grow_right = 20.43
 grow_bottom = 22.56
-tint = Color(1, 1, 1, 1)
-texture_filter = 4
-grow_horizontal = 2
-mouse_filter = 2
 metadata/note = "set 339zn (plan 8x-b): baked shop panel C1 (body + gold line + shadow SHP) as one picture, WHOLE; grow = plate edge on the old border's edge + shadow pad (8x-a). ShopPlateFill is hidden."
 
-[node name="Gut" type="ColorRect" parent="Top"]
+[node name="Gut" type="ColorRect" parent="Top" unique_id=1893499344]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -208,10 +209,11 @@ offset_left = -155.99
 offset_top = 8.94
 offset_right = -154.99
 offset_bottom = 92.33
+grow_horizontal = 2
 mouse_filter = 2
 color = Color(0.788, 0.643, 0.361, 0.5)
 
-[node name="ChipGold" type="HBoxContainer" parent="Top"]
+[node name="ChipGold" type="HBoxContainer" parent="Top" unique_id=216108296]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -220,10 +222,10 @@ offset_left = -356.59
 offset_top = 0.05
 offset_right = -170.39
 offset_bottom = 26.05
+grow_horizontal = 2
 theme_override_constants/separation = 4
-mouse_filter = 1
 
-[node name="Icon" type="TextureRect" parent="Top/ChipGold"]
+[node name="Icon" type="TextureRect" parent="Top/ChipGold" unique_id=1919349797]
 custom_minimum_size = Vector2(16, 14)
 layout_mode = 2
 size_flags_vertical = 4
@@ -232,7 +234,7 @@ texture = ExtResource("28_coin2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Shadow" type="TextureRect" parent="Top/ChipGold/Icon"]
+[node name="Shadow" type="TextureRect" parent="Top/ChipGold/Icon" unique_id=48409157]
 self_modulate = Color(0, 0.02, 0.06, 0.85)
 show_behind_parent = true
 layout_mode = 1
@@ -248,25 +250,23 @@ texture = ExtResource("28_coin2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Value" type="Label" parent="Top/ChipGold"]
+[node name="Value" type="Label" parent="Top/ChipGold" unique_id=1688188719]
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"ShopGold"
 text = "0"
 vertical_alignment = 1
 
-[node name="Gap" type="Control" parent="Top/ChipGold"]
+[node name="Gap" type="Control" parent="Top/ChipGold" unique_id=307982638]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="NextGold" type="Label" parent="Top/ChipGold"]
+[node name="NextGold" type="Label" parent="Top/ChipGold" unique_id=112183354]
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"ShopNext"
 vertical_alignment = 1
 
-[node name="Reroll" type="Button" parent="Top"]
+[node name="Reroll" type="Button" parent="Top" unique_id=1811699435]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -275,9 +275,10 @@ offset_left = -364.29
 offset_top = 24.35
 offset_right = -162.48
 offset_bottom = 62.75
+grow_horizontal = 2
 focus_mode = 0
 
-[node name="FrameFill" type="Control" parent="Top/Reroll"]
+[node name="FrameFill" type="Control" parent="Top/Reroll" unique_id=1392052591]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
@@ -293,24 +294,25 @@ corner_scale = 0.222222
 open_seams = true
 hover_gain = 1.12
 
-[node name="Frame" type="Control" parent="Top/Reroll"]
+[node name="Frame" type="Control" parent="Top/Reroll" unique_id=146012681]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("2_nine")
-texture = ExtResource("25_rrb")
-hover_gain = 1.12
-texture_filter = 4
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("25_rrb")
 margin_px = 40.0
 corner_scale = 0.222222
 open_seams = true
+hover_gain = 1.12
 
-[node name="Row" type="HBoxContainer" parent="Top/Reroll"]
+[node name="Row" type="HBoxContainer" parent="Top/Reroll" unique_id=1050847936]
 layout_mode = 1
+anchors_preset = -1
 anchor_right = 0.62
 anchor_bottom = 1.0
 offset_left = 9.2
@@ -318,17 +320,17 @@ offset_right = -2.8
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Name" type="Label" parent="Top/Reroll/Row"]
+[node name="Name" type="Label" parent="Top/Reroll/Row" unique_id=896687712]
 layout_mode = 2
 theme_type_variation = &"RerollName"
 text = "สุ่มใหม่"
 vertical_alignment = 1
 
-[node name="Gap" type="Control" parent="Top/Reroll/Row"]
+[node name="Gap" type="Control" parent="Top/Reroll/Row" unique_id=853699675]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Coin" type="TextureRect" parent="Top/Reroll/Row"]
+[node name="Coin" type="TextureRect" parent="Top/Reroll/Row" unique_id=196411863]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
@@ -337,7 +339,7 @@ texture = ExtResource("28_coin2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Shadow" type="TextureRect" parent="Top/Reroll/Row/Coin"]
+[node name="Shadow" type="TextureRect" parent="Top/Reroll/Row/Coin" unique_id=98021138]
 self_modulate = Color(0, 0.02, 0.06, 0.85)
 show_behind_parent = true
 layout_mode = 1
@@ -353,13 +355,13 @@ texture = ExtResource("28_coin2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="RerollCost" type="Label" parent="Top/Reroll/Row"]
+[node name="RerollCost" type="Label" parent="Top/Reroll/Row" unique_id=835688317]
 layout_mode = 2
 theme_type_variation = &"RerollCost"
 text = "1"
 vertical_alignment = 1
 
-[node name="RerollIcon" type="TextureRect" parent="Top/Reroll"]
+[node name="RerollIcon" type="TextureRect" parent="Top/Reroll" unique_id=831137610]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -374,7 +376,7 @@ texture = ExtResource("29_irr2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Shadow" type="TextureRect" parent="Top/Reroll/RerollIcon"]
+[node name="Shadow" type="TextureRect" parent="Top/Reroll/RerollIcon" unique_id=897586592]
 self_modulate = Color(0, 0.02, 0.06, 0.85)
 show_behind_parent = true
 layout_mode = 1
@@ -390,7 +392,7 @@ texture = ExtResource("29_irr2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Lock" type="Button" parent="Top"]
+[node name="Lock" type="Button" parent="Top" unique_id=2046583737]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -399,9 +401,10 @@ offset_left = -364.29
 offset_top = 65.46
 offset_right = -162.48
 offset_bottom = 94.56
+grow_horizontal = 2
 focus_mode = 0
 
-[node name="FrameFill" type="Control" parent="Top/Lock"]
+[node name="FrameFill" type="Control" parent="Top/Lock" unique_id=983611806]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
@@ -417,24 +420,25 @@ corner_scale = 0.222222
 open_seams = true
 hover_gain = 1.12
 
-[node name="Frame" type="Control" parent="Top/Lock"]
+[node name="Frame" type="Control" parent="Top/Lock" unique_id=1416048677]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("2_nine")
-texture = ExtResource("27_lkb")
-hover_gain = 1.12
-texture_filter = 4
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("2_nine")
+texture = ExtResource("27_lkb")
 margin_px = 40.0
 corner_scale = 0.222222
 open_seams = true
+hover_gain = 1.12
 
-[node name="LockText" type="Label" parent="Top/Lock"]
+[node name="LockText" type="Label" parent="Top/Lock" unique_id=831903299]
 layout_mode = 1
+anchors_preset = -1
 anchor_right = 0.62
 anchor_bottom = 1.0
 offset_left = 9.2
@@ -443,7 +447,7 @@ theme_type_variation = &"LockName"
 text = "ล็อก"
 vertical_alignment = 1
 
-[node name="LockIcon" type="TextureRect" parent="Top/Lock"]
+[node name="LockIcon" type="TextureRect" parent="Top/Lock" unique_id=1268515711]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -458,7 +462,7 @@ texture = ExtResource("30_ilk2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Shadow" type="TextureRect" parent="Top/Lock/LockIcon"]
+[node name="Shadow" type="TextureRect" parent="Top/Lock/LockIcon" unique_id=705574465]
 self_modulate = Color(0, 0.02, 0.06, 0.85)
 show_behind_parent = true
 layout_mode = 1
@@ -474,7 +478,7 @@ texture = ExtResource("30_ilk2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Dock" type="PanelContainer" parent="Top"]
+[node name="Dock" type="PanelContainer" parent="Top" unique_id=1859821820]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -483,19 +487,20 @@ offset_left = -153.79
 offset_top = 3.0
 offset_right = 370.21
 offset_bottom = 99.0
+grow_horizontal = 2
 
-[node name="Shop" type="HBoxContainer" parent="Top/Dock"]
+[node name="Shop" type="HBoxContainer" parent="Top/Dock" unique_id=44732299]
 layout_mode = 2
 theme_override_constants/separation = -4
 alignment = 1
 
-[node name="SellHint" type="PanelContainer" parent="Top/Dock"]
+[node name="SellHint" type="PanelContainer" parent="Top/Dock" unique_id=3076871]
 visible = false
 layout_mode = 2
 mouse_filter = 2
 metadata/sty = "sell_hint"
 
-[node name="SellText" type="Label" parent="Top/Dock/SellHint"]
+[node name="SellText" type="Label" parent="Top/Dock/SellHint" unique_id=460920173]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
@@ -503,7 +508,7 @@ vertical_alignment = 1
 metadata/ink = "bad"
 metadata/font = "display"
 
-[node name="ShopOdds" type="Button" parent="Top"]
+[node name="ShopOdds" type="Button" parent="Top" unique_id=1337379206]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -512,34 +517,37 @@ offset_left = -360.22
 offset_top = 94.01
 offset_right = -171.38
 offset_bottom = 126.01
+grow_horizontal = 2
 focus_mode = 0
 flat = true
 
-[node name="OddsRow" type="HBoxContainer" parent="Top/ShopOdds"]
+[node name="OddsRow" type="HBoxContainer" parent="Top/ShopOdds" unique_id=221022787]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -3.16
+offset_right = -3.16
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/separation = 3
 alignment = 1
-offset_left = -3.16
-offset_right = -3.16
 
-[node name="OddsLv" type="Label" parent="Top/ShopOdds/OddsRow"]
+[node name="OddsLv" type="Label" parent="Top/ShopOdds/OddsRow" unique_id=237208178]
 layout_mode = 2
 theme_type_variation = &"OddsLv"
 text = "Lv.1"
 vertical_alignment = 1
 
-[node name="OddsDiv" type="ColorRect" parent="Top/ShopOdds/OddsRow"]
+[node name="OddsDiv" type="ColorRect" parent="Top/ShopOdds/OddsRow" unique_id=1522860332]
 custom_minimum_size = Vector2(1, 9)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 color = Color(0.788, 0.643, 0.361, 0.5)
 
-[node name="HudButtons" type="HBoxContainer" parent="Top"]
+[node name="HudButtons" type="HBoxContainer" parent="Top" unique_id=1951077900]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -552,38 +560,39 @@ grow_horizontal = 0
 theme_override_constants/separation = 8
 alignment = 2
 
-[node name="HiBar" type="Button" parent="Top/HudButtons"]
+[node name="HiBar" type="Button" parent="Top/HudButtons" unique_id=766652253]
 visible = false
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 metadata/sty = "glass_btn"
 
-[node name="RuneBtn" type="Button" parent="Top/HudButtons"]
+[node name="RuneBtn" type="Button" parent="Top/HudButtons" unique_id=1551078321]
 visible = false
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 icon = ExtResource("347_rune")
 
-[node name="ReplayBtn" type="Button" parent="Top/HudButtons"]
+[node name="ReplayBtn" type="Button" parent="Top/HudButtons" unique_id=907670654]
 visible = false
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 
-[node name="DiffBtn" type="Button" parent="Top/HudButtons"]
+[node name="DiffBtn" type="Button" parent="Top/HudButtons" unique_id=312772473]
 visible = false
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 icon = ExtResource("347_enemy")
 
-[node name="LegendBtn" type="Button" parent="Top/HudButtons"]
+[node name="LegendBtn" type="Button" parent="Top/HudButtons" unique_id=1606271677]
 visible = false
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 text = "?"
 icon = ExtResource("347_legend")
 
-[node name="GearBtn" type="Button" parent="Top"]
+[node name="GearBtn" type="Button" parent="Top" unique_id=1737102246]
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.75
 anchor_right = 0.75
 offset_left = 179.99
@@ -592,7 +601,7 @@ offset_right = 209.09
 offset_bottom = 26.9
 focus_mode = 0
 
-[node name="FrameFill" type="Control" parent="Top/GearBtn"]
+[node name="FrameFill" type="Control" parent="Top/GearBtn" unique_id=270001987]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
@@ -608,7 +617,7 @@ margin_px = 40.0
 corner_scale = 0.222222
 hover_gain = 1.12
 
-[node name="Frame" type="Control" parent="Top/GearBtn"]
+[node name="Frame" type="Control" parent="Top/GearBtn" unique_id=1189023875]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
@@ -624,7 +633,7 @@ margin_px = 40.0
 corner_scale = 0.222222
 hover_gain = 1.12
 
-[node name="GearShadow" type="TextureRect" parent="Top/GearBtn"]
+[node name="GearShadow" type="TextureRect" parent="Top/GearBtn" unique_id=819504410]
 self_modulate = Color(0, 0.02, 0.06, 0.85)
 texture_filter = 4
 layout_mode = 0
@@ -637,7 +646,7 @@ texture = ExtResource("347_gear")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GearIcon" type="TextureRect" parent="Top/GearBtn"]
+[node name="GearIcon" type="TextureRect" parent="Top/GearBtn" unique_id=1536384714]
 texture_filter = 4
 layout_mode = 0
 offset_left = 5.55
@@ -649,15 +658,15 @@ texture = ExtResource("347_gear")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SideRune" type="Button" parent="Top"]
+[node name="SideRune" type="Button" parent="Top" unique_id=516586700]
 layout_mode = 1
 offset_left = -3.76
-offset_top = -2.20
+offset_top = -2.2
 offset_right = 25.34
-offset_bottom = 26.90
+offset_bottom = 26.9
 focus_mode = 0
 
-[node name="FrameFill" type="Control" parent="Top/SideRune"]
+[node name="FrameFill" type="Control" parent="Top/SideRune" unique_id=1346507563]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
@@ -673,7 +682,7 @@ margin_px = 40.0
 corner_scale = 0.222222
 hover_gain = 1.12
 
-[node name="Frame" type="Control" parent="Top/SideRune"]
+[node name="Frame" type="Control" parent="Top/SideRune" unique_id=2056606922]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
@@ -689,7 +698,7 @@ margin_px = 40.0
 corner_scale = 0.222222
 hover_gain = 1.12
 
-[node name="IconShadow" type="TextureRect" parent="Top/SideRune"]
+[node name="IconShadow" type="TextureRect" parent="Top/SideRune" unique_id=215269489]
 self_modulate = Color(0, 0.02, 0.06, 0.85)
 texture_filter = 4
 layout_mode = 0
@@ -702,7 +711,7 @@ texture = ExtResource("347_rune")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Icon" type="TextureRect" parent="Top/SideRune"]
+[node name="Icon" type="TextureRect" parent="Top/SideRune" unique_id=1077770811]
 texture_filter = 4
 layout_mode = 0
 offset_left = 5.55
@@ -714,7 +723,7 @@ texture = ExtResource("347_rune")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SideBoss" type="Button" parent="Top"]
+[node name="SideBoss" type="Button" parent="Top" unique_id=299489822]
 layout_mode = 1
 offset_left = -3.76
 offset_top = 36.35
@@ -722,7 +731,7 @@ offset_right = 25.34
 offset_bottom = 65.45
 focus_mode = 0
 
-[node name="FrameFill" type="Control" parent="Top/SideBoss"]
+[node name="FrameFill" type="Control" parent="Top/SideBoss" unique_id=583862814]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
@@ -738,7 +747,7 @@ margin_px = 40.0
 corner_scale = 0.222222
 hover_gain = 1.12
 
-[node name="Frame" type="Control" parent="Top/SideBoss"]
+[node name="Frame" type="Control" parent="Top/SideBoss" unique_id=764319286]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
@@ -754,7 +763,7 @@ margin_px = 40.0
 corner_scale = 0.222222
 hover_gain = 1.12
 
-[node name="IconShadow" type="TextureRect" parent="Top/SideBoss"]
+[node name="IconShadow" type="TextureRect" parent="Top/SideBoss" unique_id=968834875]
 self_modulate = Color(0, 0.02, 0.06, 0.85)
 texture_filter = 4
 layout_mode = 0
@@ -767,7 +776,7 @@ texture = ExtResource("347_enemy")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Icon" type="TextureRect" parent="Top/SideBoss"]
+[node name="Icon" type="TextureRect" parent="Top/SideBoss" unique_id=129640959]
 texture_filter = 4
 layout_mode = 0
 offset_left = 5.55
@@ -779,15 +788,15 @@ texture = ExtResource("347_enemy")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SideReplay" type="Button" parent="Top"]
+[node name="SideReplay" type="Button" parent="Top" unique_id=4397690]
 layout_mode = 1
 offset_left = -3.76
-offset_top = 74.90
+offset_top = 74.9
 offset_right = 25.34
-offset_bottom = 104.00
+offset_bottom = 104.0
 focus_mode = 0
 
-[node name="FrameFill" type="Control" parent="Top/SideReplay"]
+[node name="FrameFill" type="Control" parent="Top/SideReplay" unique_id=1206712734]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
@@ -803,7 +812,7 @@ margin_px = 40.0
 corner_scale = 0.222222
 hover_gain = 1.12
 
-[node name="Frame" type="Control" parent="Top/SideReplay"]
+[node name="Frame" type="Control" parent="Top/SideReplay" unique_id=1766666579]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
@@ -819,7 +828,7 @@ margin_px = 40.0
 corner_scale = 0.222222
 hover_gain = 1.12
 
-[node name="IconShadow" type="TextureRect" parent="Top/SideReplay"]
+[node name="IconShadow" type="TextureRect" parent="Top/SideReplay" unique_id=897128174]
 self_modulate = Color(0, 0.02, 0.06, 0.85)
 texture_filter = 4
 layout_mode = 0
@@ -832,7 +841,7 @@ texture = ExtResource("347_replay")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Icon" type="TextureRect" parent="Top/SideReplay"]
+[node name="Icon" type="TextureRect" parent="Top/SideReplay" unique_id=792628201]
 texture_filter = 4
 layout_mode = 0
 offset_left = 5.55
@@ -844,7 +853,7 @@ texture = ExtResource("347_replay")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="MsgBar" type="PanelContainer" parent="Top"]
+[node name="MsgBar" type="PanelContainer" parent="Top" unique_id=596517914]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 1
 anchors_preset = 10
@@ -853,14 +862,14 @@ offset_top = 124.0
 offset_bottom = 148.0
 grow_horizontal = 2
 
-[node name="Msg" type="Label" parent="Top/MsgBar"]
+[node name="Msg" type="Label" parent="Top/MsgBar" unique_id=1212767276]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 clip_text = true
 text_overrun_behavior = 3
 metadata/ink = "ink"
 
-[node name="Field" type="Control" parent="."]
+[node name="Field" type="Control" parent="." unique_id=2049981457]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -873,7 +882,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Board" type="Control" parent="Field"]
+[node name="Board" type="Control" parent="Field" unique_id=1748995469]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -882,7 +891,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ColBack" type="Label" parent="Field/Board"]
+[node name="ColBack" type="Label" parent="Field/Board" unique_id=1565286099]
 visible = false
 layout_mode = 0
 theme_override_font_sizes/font_size = 13
@@ -892,7 +901,7 @@ metadata/ink = "ink"
 metadata/font = "body_b"
 metadata/sty = "floor_label"
 
-[node name="ColMid" type="Label" parent="Field/Board"]
+[node name="ColMid" type="Label" parent="Field/Board" unique_id=539438854]
 visible = false
 layout_mode = 0
 theme_override_font_sizes/font_size = 13
@@ -902,7 +911,7 @@ metadata/ink = "ink"
 metadata/font = "body_b"
 metadata/sty = "floor_label"
 
-[node name="ColFront" type="Label" parent="Field/Board"]
+[node name="ColFront" type="Label" parent="Field/Board" unique_id=400939554]
 visible = false
 layout_mode = 0
 theme_override_font_sizes/font_size = 13
@@ -912,7 +921,7 @@ metadata/ink = "ink"
 metadata/font = "body_b"
 metadata/sty = "floor_label"
 
-[node name="TribeRow" type="Button" parent="Field"]
+[node name="TribeRow" type="Button" parent="Field" unique_id=512118357]
 layout_mode = 0
 offset_left = -5.4
 offset_top = 87.7
@@ -921,25 +930,24 @@ offset_bottom = 263.7
 focus_mode = 0
 flat = true
 
-[node name="StripFill" type="Control" parent="Field/TribeRow"]
+[node name="StripFill" type="Control" parent="Field/TribeRow" unique_id=68022717]
+visible = false
 texture_filter = 4
-layout_mode = 0
+anchors_preset = 0
 offset_left = -6.4
 offset_right = 13.0
 offset_bottom = 30.0
 mouse_filter = 2
-visible = false
 script = ExtResource("2_nine")
 texture = ExtResource("44_odf")
 margin_px = 29.0
 corner_scale = 0.22069
-tint = Color(1, 1, 1, 1)
 metadata/off_ok = true
 metadata/note = "set 339j: 64-px cut of the Lv frame picture (32 left + 32 right) — the full 1128-px picture squeezed into this narrow strip used a tiny mipmap in the middle column and lost the gold line"
 
-[node name="Strip" type="Control" parent="Field/TribeRow"]
+[node name="Strip" type="Control" parent="Field/TribeRow" unique_id=508422835]
 texture_filter = 4
-layout_mode = 0
+anchors_preset = 0
 offset_left = -6.4
 offset_right = 13.0
 offset_bottom = 30.0
@@ -952,17 +960,16 @@ grow_left = 16.0
 grow_top = 16.0
 grow_right = 16.0
 grow_bottom = 16.0
-tint = Color(1, 1, 1, 1)
 metadata/off_ok = true
 metadata/note = "set 339zn (plan 8x-d): baked L1 strip s339zm_strip (gold line, dim lifted EVEN .8, shadow SH msg baked, pad 16 UI = grow) at 4.5 px/UI, 9-slice: margin 114 px = pad 72 + cut 35 + line, corner_scale 1/4.5. StripFill is hidden."
 
-[node name="TribeChips" type="GridContainer" parent="Field/TribeRow"]
+[node name="TribeChips" type="GridContainer" parent="Field/TribeRow" unique_id=267163525]
 layout_mode = 0
 offset_top = 7.0
 mouse_filter = 2
 theme_override_constants/v_separation = 7
 
-[node name="Tray" type="Control" parent="."]
+[node name="Tray" type="Control" parent="." unique_id=1961827437]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -976,7 +983,7 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="BenchTrayFill" type="Control" parent="Tray"]
+[node name="BenchTrayFill" type="Control" parent="Tray" unique_id=1767171409]
 visible = false
 texture_filter = 4
 layout_mode = 1
@@ -998,7 +1005,7 @@ grow_top = 10.0
 grow_right = 10.18
 grow_bottom = 10.11
 
-[node name="BenchTray" type="Control" parent="Tray"]
+[node name="BenchTray" type="Control" parent="Tray" unique_id=743361177]
 visible = false
 texture_filter = 4
 layout_mode = 1
@@ -1020,7 +1027,7 @@ grow_top = 10.0
 grow_right = 10.18
 grow_bottom = 10.11
 
-[node name="Bench" type="HBoxContainer" parent="Tray"]
+[node name="Bench" type="HBoxContainer" parent="Tray" unique_id=1106929247]
 visible = false
 layout_mode = 1
 anchors_preset = 5
@@ -1030,9 +1037,10 @@ offset_left = -152.5
 offset_top = 64.09
 offset_right = 178.7
 offset_bottom = 130.09
+grow_horizontal = 2
 theme_override_constants/separation = 4
 
-[node name="Info" type="MarginContainer" parent="Tray"]
+[node name="Info" type="MarginContainer" parent="Tray" unique_id=638089087]
 visible = false
 layout_mode = 0
 offset_left = 3.7
@@ -1042,7 +1050,7 @@ offset_bottom = 133.25
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="FrameFill" type="Control" parent="Tray/Info"]
+[node name="FrameFill" type="Control" parent="Tray/Info" unique_id=1074969779]
 texture_filter = 4
 layout_mode = 2
 mouse_filter = 2
@@ -1055,7 +1063,7 @@ grow_top = 6.65
 grow_right = 6.0
 grow_bottom = 7.35
 
-[node name="Frame" type="Control" parent="Tray/Info"]
+[node name="Frame" type="Control" parent="Tray/Info" unique_id=738523752]
 texture_filter = 4
 layout_mode = 2
 mouse_filter = 2
@@ -1068,40 +1076,40 @@ grow_top = 6.65
 grow_right = 6.0
 grow_bottom = 7.35
 
-[node name="Row" type="HBoxContainer" parent="Tray/Info"]
+[node name="Row" type="HBoxContainer" parent="Tray/Info" unique_id=1221321832]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="HudTitle" type="Label" parent="Tray/Info/Row"]
+[node name="HudTitle" type="Label" parent="Tray/Info/Row" unique_id=973176579]
 layout_mode = 2
 theme_type_variation = &"HudBig"
 text = "รอบ 1"
 vertical_alignment = 1
 
-[node name="Gap1" type="Control" parent="Tray/Info/Row"]
+[node name="Gap1" type="Control" parent="Tray/Info/Row" unique_id=1800491243]
 custom_minimum_size = Vector2(5.1, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Div" type="ColorRect" parent="Tray/Info/Row"]
+[node name="Div" type="ColorRect" parent="Tray/Info/Row" unique_id=494312264]
 custom_minimum_size = Vector2(1, 21)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 color = Color(0.788, 0.643, 0.361, 0.6)
 
-[node name="Gap2" type="Control" parent="Tray/Info/Row"]
+[node name="Gap2" type="Control" parent="Tray/Info/Row" unique_id=1378047426]
 custom_minimum_size = Vector2(4.5, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="ChipWins" type="HBoxContainer" parent="Tray/Info/Row"]
+[node name="ChipWins" type="HBoxContainer" parent="Tray/Info/Row" unique_id=1842811176]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Icon" type="TextureRect" parent="Tray/Info/Row/ChipWins"]
+[node name="Icon" type="TextureRect" parent="Tray/Info/Row/ChipWins" unique_id=312282816]
 custom_minimum_size = Vector2(19, 17)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1110,23 +1118,23 @@ texture = ExtResource("13_trophy")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Value" type="Label" parent="Tray/Info/Row/ChipWins"]
+[node name="Value" type="Label" parent="Tray/Info/Row/ChipWins" unique_id=1555703587]
 layout_mode = 2
 theme_type_variation = &"HudWins"
 text = "0/10"
 vertical_alignment = 1
 
-[node name="Gap3" type="Control" parent="Tray/Info/Row"]
+[node name="Gap3" type="Control" parent="Tray/Info/Row" unique_id=1741539406]
 custom_minimum_size = Vector2(9.1, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="ChipHearts" type="HBoxContainer" parent="Tray/Info/Row"]
+[node name="ChipHearts" type="HBoxContainer" parent="Tray/Info/Row" unique_id=220793657]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Icon" type="TextureRect" parent="Tray/Info/Row/ChipHearts"]
+[node name="Icon" type="TextureRect" parent="Tray/Info/Row/ChipHearts" unique_id=708226089]
 custom_minimum_size = Vector2(19, 17)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1135,18 +1143,18 @@ texture = ExtResource("14_heart")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Value" type="Label" parent="Tray/Info/Row/ChipHearts"]
+[node name="Value" type="Label" parent="Tray/Info/Row/ChipHearts" unique_id=744220629]
 layout_mode = 2
 theme_type_variation = &"HudHearts"
 text = "5"
 vertical_alignment = 1
 
-[node name="Gap4" type="Control" parent="Tray/Info/Row"]
+[node name="Gap4" type="Control" parent="Tray/Info/Row" unique_id=1610377701]
 custom_minimum_size = Vector2(2, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="BottomBand" type="TextureRect" parent="Tray"]
+[node name="BottomBand" type="TextureRect" parent="Tray" unique_id=172042653]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -1162,7 +1170,7 @@ mouse_filter = 2
 texture = ExtResource("339_band")
 expand_mode = 1
 
-[node name="BenchHand" type="Control" parent="Tray"]
+[node name="BenchHand" type="Control" parent="Tray" unique_id=8821633]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1176,35 +1184,22 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("339_hand")
 
-[node name="BenchCount" type="Label" parent="Tray/BenchHand"]
+[node name="BenchCount" type="Label" parent="Tray/BenchHand" unique_id=853279882]
 layout_mode = 0
-offset_right = 90.0
-offset_bottom = 17.0
-mouse_filter = 2
+offset_left = 382.0
+offset_top = 459.0
+offset_right = 472.0
+offset_bottom = 480.0
 theme_override_colors/font_color = Color(0.9254902, 0.93333334, 0.9411765, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.039215688, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 12
-text = "ม้านั่ง 0/5"
+text = "ม้านั่ง 0/6"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="E4Fade" type="TextureRect" parent="Tray"]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -16.0
-offset_top = -63.0
-offset_right = 219.0
-offset_bottom = 12.0
-grow_vertical = 0
-mouse_filter = 2
-texture = ExtResource("339_e4")
-expand_mode = 1
-
-[node name="Fight" type="Button" parent="Tray"]
+[node name="Fight" type="Button" parent="Tray" unique_id=1154857733]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -1217,11 +1212,15 @@ grow_horizontal = 0
 focus_mode = 0
 theme_type_variation = &"FightButton"
 
-[node name="Frame" type="Control" parent="Tray/Fight"]
+[node name="Frame" type="Control" parent="Tray/Fight" unique_id=902533316]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("2_nine")
 texture = ExtResource("9_fight")
 mode = 1
@@ -1234,15 +1233,16 @@ shadow_color = Color(0, 0, 0, 0.35)
 shadow_offset = Vector2(0, 5)
 shadow_grow = 2.0
 
-[node name="Swords" type="Control" parent="Tray/Fight"]
-layout_mode = 0
+[node name="Swords" type="Control" parent="Tray/Fight" unique_id=1346969998]
+anchors_preset = 0
 offset_left = 38.22
 offset_top = 16.52
 offset_right = 67.98
 offset_bottom = 46.28
+mouse_filter = 2
 script = ExtResource("3_swords")
 
-[node name="FightTitle" type="Label" parent="Tray/Fight"]
+[node name="FightTitle" type="Label" parent="Tray/Fight" unique_id=127313766]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1250,116 +1250,110 @@ anchor_bottom = 1.0
 offset_left = 76.78
 offset_top = -1.5
 offset_bottom = -1.5
+grow_horizontal = 2
+grow_vertical = 2
 theme_type_variation = &"FightTitle"
 text = "เริ่มสู้"
 vertical_alignment = 1
 
-[node name="RoundBox" type="Control" parent="Tray"]
+[node name="RoundBox" type="Control" parent="Tray" unique_id=1114599920]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = -16.0
-offset_top = -48.0
+offset_top = -37.0
 offset_right = 144.0
-offset_bottom = 0.0
+offset_bottom = 11.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("339_rbox")
+num_nudge_y = null
+fizz_every = null
+fizz_every_point = null
+fizz_fast = 2.4
+fizz_apart = null
+grain = null
 
-[node name="Q1Band" type="Control" parent="Tray/RoundBox"]
-texture_filter = 4
+[node name="RoundLabel" type="Label" parent="Tray/RoundBox" unique_id=2086762295]
 layout_mode = 0
-offset_right = 160.0
-offset_bottom = 61.4
-mouse_filter = 2
-script = ExtResource("2_nine")
-texture = ExtResource("339zm_band")
-mode = 1
-end_frac = 0.2434
-tint = Color(1, 1, 1, 1)
-metadata/note = "set 339zn (plan 8x-c, Q1): soft dark band under round / trophy / heart, no outline. round_box.gd places it: screen left edge -> heart rect end + band_fade (fades to 0 at the tightest first bench card's painted edge), divider height + band_pad over/under. Baked s339zm_band (THREE, right end = the fade)."
-
-[node name="RoundLabel" type="Label" parent="Tray/RoundBox"]
-layout_mode = 0
-offset_left = 15.0
-offset_top = 3.0
-offset_right = 66.0
-offset_bottom = 26.0
+offset_left = 18.0
+offset_top = -0.7
+offset_right = 46.0
+offset_bottom = 17.3
 theme_type_variation = &"HudBig"
+theme_override_colors/font_color = Color(0.8039216, 0.8235294, 0.84705883, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.039215688, 1)
 theme_override_constants/outline_size = 1
-theme_override_colors/font_color = Color(0.8039216, 0.8235294, 0.84705883, 1)
 theme_override_font_sizes/font_size = 10
 text = "รอบ"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RoundNum" type="Label" parent="Tray/RoundBox"]
+[node name="RoundNum" type="Label" parent="Tray/RoundBox" unique_id=1440728808]
 layout_mode = 0
-offset_left = 9.0
-offset_top = 14.0
-offset_right = 70.0
-offset_bottom = 53.0
+offset_left = 18.0
+offset_top = 11.55
+offset_right = 46.0
+offset_bottom = 50.55
 theme_type_variation = &"HudBig"
+theme_override_colors/font_color = Color(0.9411765, 0.9490196, 0.95686275, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.039215688, 1)
 theme_override_constants/outline_size = 1
-theme_override_colors/font_color = Color(0.9411765, 0.9490196, 0.95686275, 1)
 theme_override_font_sizes/font_size = 23
 text = "12"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Div1" type="ColorRect" parent="Tray/RoundBox"]
+[node name="Div1" type="ColorRect" parent="Tray/RoundBox" unique_id=827243595]
 layout_mode = 0
-offset_left = 63.3
-offset_top = 6.6
-offset_right = 64.3
-offset_bottom = 42.8
+offset_left = 50.0
+offset_top = 5.95
+offset_right = 51.0
+offset_bottom = 42.05
 mouse_filter = 2
 color = Color(0.023529412, 0.03137255, 0.039215688, 1)
 
-[node name="Wins" type="TextureRect" parent="Tray/RoundBox"]
+[node name="Wins" type="TextureRect" parent="Tray/RoundBox" unique_id=626712248]
 texture_filter = 4
 material = SubResource("Mat339_wins")
 layout_mode = 0
-offset_left = 71.26
-offset_top = 10.62
-offset_right = 108.71
-offset_bottom = 42.38
+offset_left = 55.905163
+offset_top = 8.521276
+offset_right = 92.39972
+offset_bottom = 39.47872
 mouse_filter = 2
 texture = ExtResource("13_trophy")
 expand_mode = 1
 
-[node name="Div2" type="ColorRect" parent="Tray/RoundBox"]
+[node name="Div2" type="ColorRect" parent="Tray/RoundBox" unique_id=1288635871]
 layout_mode = 0
-offset_left = 112.2
-offset_top = 6.6
-offset_right = 113.2
-offset_bottom = 42.8
+offset_left = 97.30488
+offset_top = 5.95
+offset_right = 98.30488
+offset_bottom = 42.05
 mouse_filter = 2
 color = Color(0.023529412, 0.03137255, 0.039215688, 1)
 
-[node name="Lives" type="TextureRect" parent="Tray/RoundBox"]
+[node name="Lives" type="TextureRect" parent="Tray/RoundBox" unique_id=106813542]
 texture_filter = 4
 material = SubResource("Mat339_lives")
 layout_mode = 0
-offset_left = 122.34
-offset_top = 11.0
-offset_right = 155.83
-offset_bottom = 42.0
+offset_left = 106.227554
+offset_top = 8.521276
+offset_right = 142.1382
+offset_bottom = 39.47872
 mouse_filter = 2
 texture = ExtResource("14_heart")
 expand_mode = 1
 
-[node name="Tip" type="Control" parent="Tray/RoundBox"]
+[node name="Tip" type="Control" parent="Tray/RoundBox" unique_id=121125352]
 visible = false
-layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("339_tip")
 
-[node name="EditorPreview" type="Node" parent="."]
+[node name="EditorPreview" type="Node" parent="." unique_id=1007710616]
 script = ExtResource("90_edprev")

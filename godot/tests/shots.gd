@@ -15,6 +15,8 @@ var tag := ""
 var app: Control
 
 func _initialize() -> void:
+	if OS.get_name() == "Windows": # set 404: really off the screen; Godot pulls --position back until 1/3 of the window shows
+		DisplayServer.window_set_position(Vector2i(6000, 200))
 	var args := OS.get_cmdline_user_args()
 	var i := args.find("--out")
 	if i >= 0 and i + 1 < args.size():

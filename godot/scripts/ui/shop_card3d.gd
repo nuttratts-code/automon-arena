@@ -37,6 +37,10 @@ func stop(cell: Control) -> void:
 func fade_in(cell: Control, secs: float) -> void:
 	_in[cell] = [0.0, secs]
 
+func merge_line(cell: Control, k: float, lv: int) -> void: # 339zzm
+	if _on.has(cell) and is_instance_valid(_on[cell]):
+		_on[cell].merge_line(k, lv)
+
 func bench_wait(on: bool) -> void:
 	_wait = 1.0 if on else 0.0
 
@@ -275,6 +279,7 @@ func _release(cell: Control) -> void:
 	if cn != null:
 		cn.modulate.a = 1.0
 	c3.set_live(false)
+	c3.merge_line(0.0, 1)
 	c3.force_point = Vector2(-1, -1)
 	cell.remove_child(c3)
 	_pool.append(c3)

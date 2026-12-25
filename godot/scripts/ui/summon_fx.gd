@@ -9,6 +9,7 @@ extends Node3D
 static var style := 1
 const NAMES := ["", "1 light pillar", "2 orb burst", "3 ring rise"]
 const DUR := [0.0, 0.9, 1.0, 1.0]
+const TB := 0.3 # style 2: the orb bursts (board_star_fx.BURST_T)
 
 const SH_SPRITE := """shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
@@ -90,8 +91,9 @@ var beam: MeshInstance3D
 var disc: MeshInstance3D
 var orb: MeshInstance3D
 var sparks: Array = [] # [node, dir]
+var swap := Callable() # 339zzm-2 (owner B1): style 2 onto a unit that stands there: called once at the burst, gives the new form's sprite (null = the unit is gone)
 
-static func play(parent: Node3D, s: Sprite3D, at_feet: Vector3, c: Color, use_style := -1) -> void: # s342s: use_style 3 = summon · 2 = merge (owner)
+static func play(parent: Node3D, s: Sprite3D, at_feet: Vector3, c: Color, use_style := -1, at_burst := Callable()) -> void: # s342s: use_style 3 = summon · 2 = merge (owner)
 	if s == null or not is_instance_valid(s):
 		return
 	# s342s: a replay first ends any summon still running on this sprite (it would keep calling _p on a freed flash,
@@ -108,6 +110,9 @@ static func play(parent: Node3D, s: Sprite3D, at_feet: Vector3, c: Color, use_st
 	fx.feet = at_feet
 	fx.col = c
 	fx.st = use_style if use_style > 0 else style
+	if at_burst.is_valid(): # the old form is not touched: it stands until the burst
+		fx.swap = at_burst
+		fx.spr = null
 	parent.add_child(fx)
 
 func _mat(code: String) -> ShaderMaterial:
@@ -130,16 +135,33 @@ func _end() -> void: # put the sprite back as it was and remove this summon
 	_live.erase(self)
 	set_process(false)
 	if is_instance_valid(spr):
-		spr.visible = true
+		_see(true)
 		spr.position = home
 	if is_instance_valid(flash):
 		flash.queue_free()
 	flash = null
 	queue_free()
 
+func _see(on: bool) -> void: # 339zzm-2: a light that still runs when the fight begins must not show the prep unit there
+	var g: Variant = get_parent().get("shown") if get_parent() != null else null
+	spr.visible = on and (g == null or str(g) == "prep")
+
+func _burst() -> void: # 339zzm-2: the old form goes, the new one stands there in the light
+	var s: Variant = swap.call()
+	swap = Callable()
+	if s is Sprite3D and is_instance_valid(s):
+		spr = s
+		home = spr.position
+		_flash_on()
+
 func _ready() -> void:
 	_live.append(self)
-	tall = spr.pixel_size * float(spr.texture.get_height()) if spr.texture != null else 2.0
+	if spr != null:
+		tall = spr.pixel_size * float(spr.texture.get_height()) if spr.texture != null else 2.0
+		_flash_on()
+	_lights()
+
+func _flash_on() -> void:
 	flash = Sprite3D.new() # additive copy of the creature over it (white → its colours)
 	flash.set_meta("summon_flash", true)
 	flash.texture = spr.texture
@@ -156,6 +178,8 @@ func _ready() -> void:
 	flash.material_override = fm
 	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	spr.add_child(flash)
+
+func _lights() -> void:
 	var fq := 0.0
 	match st:
 		1:
@@ -170,7 +194,8 @@ func _ready() -> void:
 				var sp := _quad(SH_DOT, Vector2(0.28, 0.28))
 				var a := TAU * float(i) / 10.0 + 0.3 * sin(float(i) * 2.1)
 				sparks.append([sp, Vector3(cos(a), 0.55 + 0.35 * absf(sin(float(i) * 1.7)), sin(a) * 0.6)])
-			spr.visible = false
+			if spr != null:
+				spr.visible = false
 		3:
 			disc = _quad(SH_DISC, Vector2(2.6, 2.6))
 			spr.position = home - Vector3(0, tall, 0)
@@ -181,7 +206,9 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	t += dt
-	if not is_instance_valid(spr):
+	if swap.is_valid() and t >= TB:
+		_burst()
+	if not swap.is_valid() and not is_instance_valid(spr):
 		queue_free()
 		return
 	_tick(t)
@@ -213,7 +240,7 @@ func _tick(x: float) -> void:
 			spr.visible = x >= 0.1
 			_p(flash, "amt", 1.4 * (1.0 - smoothstep(0.15, 0.8, x)) if x >= 0.1 else 0.0)
 		2: # orb drops 0–0.3 from above (ease-in), burst at 0.3: ring out + sparks + white creature, back to colour by 0.95
-			var tb := 0.3
+			var tb := TB
 			if x < tb:
 				var k := x / tb
 				orb.visible = true
@@ -226,7 +253,8 @@ func _tick(x: float) -> void:
 				orb.scale = Vector3.ONE * (1.2 + 2.0 * k2)
 				_p(orb, "amt", 1.8 * maxf(0.0, 1.0 - k2))
 			var y := maxf(0.0, x - tb)
-			spr.visible = x >= tb
+			if is_instance_valid(spr):
+				_see(x >= tb)
 			_p(disc, "amt", 1.4 * (1.0 - smoothstep(0.0, 0.5, y)) if x >= tb else 0.0)
 			_p(disc, "r0", 0.15 + 0.8 * (1.0 - pow(1.0 - minf(y / 0.4, 1.0), 2.0)))
 			_p(disc, "fill", 0.15)

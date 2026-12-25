@@ -29,11 +29,17 @@ func _init(a: Control, p: Control) -> void:
 	pop = p
 	pop.closed.connect(func() -> void:
 		kind = ""
+		fight_now = null
 		arg = null)
 
 static func _n(x: Variant) -> String:
 	var f := float(x)
 	return str(int(f)) if f == floorf(f) else str(f)
+
+var fight_now: Variant = null # set 407m: [counts, steps] of the side whose tribe was tapped in the fight, null = the shop's board
+func open_fight_tribe(t: String, counts: Dictionary, steps: Dictionary) -> void:
+	fight_now = [counts, steps]
+	open("tribe", t)
 
 func open(k: String, a: Variant = null) -> void:
 	kind = k
@@ -350,7 +356,8 @@ func _tribe_ico(t: String, px: float = 20.0, tight: bool = false) -> Control:
 	return s
 
 func _tribe_now(st: Dictionary) -> Array:
-	var counts := T.count_tribes(SH.team_entries(st), app.cm)
+	if fight_now != null: return fight_now
+	var counts: Dictionary = app.board_tribes(st)   # set 407n: = the shop's tribe column
 	return [counts, T.tribe_steps(counts)]
 
 func _tribes(st: Dictionary) -> Array:
@@ -431,8 +438,8 @@ func _tribe(st: Dictionary, t: String, extra: Array) -> Array:
 		grid.add_child(lbl)
 		for i in tsteps.size():
 			grid.add_child(TH.label(_n(v[i]) if i < v.size() else "", 13, "gold" if float(tsteps[i]) == step else "ink", "body_b" if float(tsteps[i]) == step else "body"))
-	extra.append(_btn(TH.ui_text("back"), func() -> void: open("tribes"), "PopBack"))
-	extra.append(_btn(TH.ui_text("highlight"), func() -> void:
+	if fight_now == null: extra.append(_btn(TH.ui_text("back"), func() -> void: open("tribes"), "PopBack")) # set 407m: a fight has no list and no board to mark
+	if fight_now == null: extra.append(_btn(TH.ui_text("highlight"), func() -> void:
 		close()
 		app.set_highlight(t), "PopHighlight"))
 	return [Pop.head(TH.ui_text("tribe_name", {"t": tribe_name(t)}), TH.ui_text("g_on_board", {"n": _n(counts.get(t, 0))}), _tribe_ico(t, 32)), grid]

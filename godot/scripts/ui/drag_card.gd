@@ -150,6 +150,36 @@ func _build_mon(id: String) -> void:
 	_fx = SFX.make()
 	add_child(_fx)
 
+const ML := preload("res://scripts/ui/merge_line.gd")
+const ML_PX := 4.0 # room round the picture box for the line
+var _ln: ColorRect
+func merge_line(k: float, lv: int) -> void: # 339zzm: the held one is lit too, as a card and as a creature
+	if c3 != null:
+		c3.merge_line(k, lv)
+	if _pic == null or _pic.texture == null:
+		return
+	if _ln == null:
+		_ln = ColorRect.new()
+		_ln.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ln.position = -Vector2(ML_PX, ML_PX)
+		_ln.size = _pic.size + Vector2(ML_PX, ML_PX) * 2.0
+		var m := ShaderMaterial.new()
+		m.shader = load("res://scripts/ui/merge_line_2d.gdshader")
+		m.set_shader_parameter("tex", _pic.texture)
+		m.set_shader_parameter("box", _pic.size)
+		m.set_shader_parameter("mg", ML_PX)
+		m.set_shader_parameter("flip", _pic.flip_h)
+		var im := _pic.texture.get_image()
+		if im != null:
+			if im.is_compressed():
+				im.decompress()
+			var r := im.get_used_rect()
+			var s := Vector2(im.get_size())
+			m.set_shader_parameter("body", Vector4(r.position.x / s.x, r.position.y / s.y, r.size.x / s.x, r.size.y / s.y))
+		_ln.material = m
+		_pic.add_child(_ln)
+	ML.dress(_ln.material, k, lv)
+
 func _in_zone() -> bool:
 	for z in _zones:
 		var zc := z as Control
