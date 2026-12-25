@@ -428,6 +428,9 @@ SF-6 dies in the first moment of a fight, so it was not measured in one: worked 
 Trap: `_rects` in y/pos407y.gd repeats the OLD sums, so its "OFF … marks" lines for a1 are false; the ROW lines read what was drawn.
 Run: y/one.sh <name> all <from> <to> (4 windows of 12 creatures = ~50 s) · y/one.sh <name> pic HL-3:3. A new fight needs `app.start_new_run` first.
 Pictures: s407y-1-HL-3-foe.jpg · s407y-2-HL-3-own.jpg · s407y-3-WN-2-foe.jpg · s407y-4-SF-5-foe.jpg.
+**Owner's first answers:** A and B were read as "the creatures move" (they do not, only numbers / tags) · then "the upper row still overlaps, can it be fixed?" = B → B1 built in the trial copy. C + D not answered: C taken as C1 (leave).
+**B1 in the trial copy** (`_rows407y`, switch `b1_407y`): a creature whose widest tag row is wider than the distance to the next cell gets 3 tags per row. Two teams (form 1 small, form 3 big), 7 tags each: "real" 8 px overlap → 0 · 999,999: 34 px → 3 px · lowest numbers unchanged (2 rows). Lower line at "real": only its middle/narrow cells checked by eye, stays 2 rows. Price: 7 tags = 3 rows, ~20 px more of the body covered (small form 1: up to the chin). Rows may change during a fight when a value grows wide. Pictures: s407y-5-B1-small.jpg · s407y-6-B1-big.jpg. Run: y/one.sh <name> row small|big.
+**D cause found (code + count):** battle_view.gd `_place_cells` writes the boss's name (label "BossTag") on every cell of the boss except the first = left from the old card screen (step 7c). Round 5: 6 cells = 5 names, round 10: 2 cells = 1 name, as in the picture. Fix (needs the owner's yes) = do not make the labels.
 **Next:** owner's answers on A1 and B / C / D of round 27 → A1 OK = put the 2 lines into s339zzf/g (patch p24).
 
 ## Round 7 order (owner after round 6)

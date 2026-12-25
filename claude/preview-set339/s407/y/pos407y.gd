@@ -31,6 +31,7 @@ func _initialize() -> void:
 	await _wait(0.3)
 	if A[1] == "all": await _all(A[2], A[3])
 	elif A[1] == "ext": _ext()
+	elif A[1] == "row": await _row(A[2])
 	elif A[1] == "pic": await _pic(A[2])
 	elif A[1] == "boss": await _bosses()
 	else: await _layout(A[1])
@@ -326,3 +327,28 @@ func _ext() -> void:   # how far the own pixels reach behind the sprite's origin
 				m = minf(m, float(fw - q.end.x if s.flip_h else q.position.x))
 			var ox := -fw * 0.5 if s.centered else 0.0
 			print("EXT,%s,%d,%.5f" % [id, lv, -(ox + m + s.offset.x) * s.pixel_size * s.scale.x - s.position.x])
+
+func _row(k: String) -> void:   # B1: upper row beside each other, before / after; "small" = form 1, "big" = the tallest / widest form 3
+	var r3 := _rank(3)
+	var tall := _pick(r3, 2, true, 6, [])
+	var wide := _pick(r3, 1, true, 6, tall)
+	var front := ["WY-1", "PT-1", "HL-1"]
+	var mk := func(b: Array, bl: float) -> Array:
+		var o := []
+		for c in 3:
+			o.append({"id": b[c], "level": bl, "row": float(c), "lane": 0.0})
+			o.append({"id": front[c], "level": 1.0, "row": float(c), "lane": 1.0})
+		return o
+	app.start_new_run(4244)
+	if k == "small": await _start(mk.call(["PL-1", "WN-1", "SF-1"], 1.0), 12.0, mk.call(["PL-1", "WN-1", "SF-1"], 1.0))
+	else: await _start(mk.call(tall, 3.0), 12.0, mk.call(wide, 3.0))
+	for c in ["min", "real", "over"]:
+		_values(c)
+		for on in [false, true]:
+			tm.b1_407y = on
+			await _wait(0.4)
+			_check("%s/%s/%s" % [k, c, "b1" if on else "old"])
+			var n := []
+			for u in tm._chip_rows: n.append(tm._rows407y(view.units[u], tm._chip_rows[u][1]).size())
+			print("ROWS ", k, " ", c, " ", on, " ", n)
+			await _shot("row_%s_%s_%s" % [k, c, "b1" if on else "old"])

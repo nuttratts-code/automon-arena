@@ -1,6 +1,43 @@
 --- D:/GitHub/automon-scratch/s339zzf/g/scripts/ui/battle_team.gd	2026-12-25 16:30:13.089985900 +0700
-+++ D:/GitHub/automon-scratch/s407y/g/scripts/ui/battle_team.gd	2026-12-25 18:41:21.853268400 +0700
-@@ -324,6 +324,8 @@
++++ D:/GitHub/automon-scratch/s407y/g/scripts/ui/battle_team.gd	2026-12-25 18:55:47.266079400 +0700
+@@ -183,7 +183,7 @@
+ 		var r: Rect2 = br
+ 		var y := r.position.y - SC.CHIP_H - 1.5
+ 		_tagtop[uid] = r.position.y if (row[1] as Array).is_empty() else y
+-		for part in SC.chip_rows(row[1]):   # set 407: 4 per row, the first row at the bar, 5+ above it
++		for part in _rows407y(v, row[1]):   # set 407: 4 per row, the first row at the bar, 5+ above it · 407y B1: 3 per row when 4 would reach the next cell's
+ 			var w := 0.0
+ 			for c in part: w += (c as Control).size.x + 1.0
+ 			var x := r.get_center().x - (w - 1.0) * 0.5
+@@ -202,6 +202,27 @@
+ 	var st: Variant = v.get("stat")
+ 	return float(st.get("cd", 0.0)) / 1000.0 if st is Dictionary else 0.0
+ 
++var b1_407y := true   # trial switch
++func _rows407y(v: Dictionary, chips: Array) -> Array:   # bottom row first
++	var rows: Array = SC.chip_rows(chips)
++	if not b1_407y or stage == null or chips.size() < 4: return rows
++	var ST3D: Script = stage.get_script()
++	var inv := get_global_transform_with_canvas().affine_inverse()
++	var xs := []
++	for r in 3: xs.append((inv * (stage.on_screen(ST3D.slot_pos(int(v["side"]), r, int(v["lane"]))) as Vector2)).x)
++	var room: float = minf(absf(xs[0] - xs[1]), absf(xs[1] - xs[2])) - 1.0   # from one cell to the next, less the gap between two tags
++	var wide := 0.0
++	for part in rows:
++		var w := -1.0
++		for c in part: w += (c as Control).size.x + 1.0
++		wide = maxf(wide, w)
++	if wide <= room: return rows
++	rows = []
++	for i in chips.size():
++		if i % 3 == 0: rows.append([])
++		rows[-1].append(chips[i])
++	return rows
++
+ func _bar_y(v: Dictionary, low: float) -> float:   # top of the HP bar (low = front edge of the shadow) · a boss on several cells stands between the rows: not moved
+ 	var cl: Variant = v.get("cells")
+ 	var back := int(v["lane"]) == 0 and not (cl is Array and (cl as Array).size() > 1)
+@@ -324,6 +345,8 @@
  		if bx == null: continue
  		_marks_of(v, bx, num, ef, red)
  
@@ -9,7 +46,7 @@
  func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float) -> void:
  	var own := int(v["side"]) == 0
  	var line := _px407(24.0)
-@@ -334,6 +336,10 @@
+@@ -334,6 +357,10 @@
  	if int(v["lane"]) == 1: y0 = maxf(red, y0)
  	y0 = _sn407(y0)
  	var x := _sn407(box.position.x if own else box.end.x)   # the creature's back edge: digits inside, symbols outside
