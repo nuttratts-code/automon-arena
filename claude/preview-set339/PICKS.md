@@ -48,7 +48,9 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Upper row | tags + bars 16 px lower | 407n A3 | sample |
 | Tribe column | both sides, closed like the shop · the shop counts like the fight | 407m A2 B1, 407n A1 | sample |
 | Shadows | under the creature, from the feet, follow every moment | 406 A1–C1 | sample |
+| Creature sizes | the owner's hub sizes, rev 5354 (25 Dec), both forms | 407q | sample |
+| Ground under a standing creature | must not cut the picture, all creatures; a creature rising out of the ground keeps the cut | 407q A1 | not built (407r) |
 | Test keys (F2, F6, letters) | stay in the sample for the owner's tests, out before merge / export | 403b | sample |
 
 ## Open, not picked
-Trophy handles (pick E, s339zzn3-3-handle.jpg) · the other English texts (who drafts them) · guide line on the hub size page (407p, ordered).
+Trophy handles (pick E, s339zzn3-3-handle.jpg) · the other English texts (who drafts them).

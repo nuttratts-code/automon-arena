@@ -339,7 +339,7 @@ Owner, instead of picking A1-A4 of round 19 (with a shot of the hub's size page,
 **Next (after the owner's sizes):** the owner presses "ส่งค่าเข้า Godot" → copy unit_shadows.json into the newest sample (the button fills s342h/g, not s339zzf/g) → t407o.gd `m 3 0 48` + `m 1 0 48` again = list of those still touching. A size set here also moves the shop's creatures.
 **ไม่ได้ตรวจ:** a fight with changed sizes (none changed yet) · other window sizes.
 
-## Round 22 result (407q, 25 Dec): the owner's new sizes are IN the sample s339zzf/g · waits for the owner's look + one pick (ground cut)
+## Round 22 result (407q, 25 Dec): the owner's new sizes are IN the sample s339zzf/g · pick answered = A1 → round 23
 **Order:** "ผมปรับขนาดตัวละครใหม่ลองเอาเข้ามาใหม่ หน่อย". Hub rev 5354 (saved 15:56). The button "ส่งค่าเข้า Godot" was NOT pressed (repo unit_shadows.json still 21 Dec) → values made from a copy of hub.json (`HUB_ROOT=<copy> server.mjs --export`) and copied into the sample only; repo file and s342h/g untouched. Backup: `data/unit_shadows.json.bak-s407q`. Pictures: export_pics.py on a copy = no file differs. `s393_check` 96 / 96.
 **Changed:** ร่าง 1: 22 sizes (13 up, 9 down) · ร่าง 3: 43 sizes, all down · feet point of ร่าง 3 Ifrira, Onithunda, Windragon moved up in the picture (= they stand lower).
 **Measured again** (t407o.gd `m`, trial copy, 576 places, 1920x1061 TH; worst place per creature, bar or shield):
@@ -354,6 +354,14 @@ Owner, instead of picking A1-A4 of round 19 (with a shot of the hub's size page,
 **Seen, not changed:** the hub's `SAMPLE` in server.mjs still points at s342h/g, so the owner's button does not reach the newest sample (tools/ code = branch + gate).
 **ไม่ได้ตรวจ:** creatures in an attack step or a skill · other window sizes · bosses · `click.sh` (once before the port).
 Scripts: t407q.gd (= t407o.gd, 16 px only, + a shop shot for names starting with "full"). Pictures: s407q-1-star3 · 2-star1 · 3-shop · 4-star3-a · 5-star3-b (all 48, worst first) · 6-star1-touch · 7-ring.
+
+## Round 23 = the next chat (407r): the ground must not cut a standing creature, NOT started (chat at 204k tokens)
+**Owner's order (pick A1 of round 22):** "แก้ให้ทุกตัว / แก้ในฉากตัวอย่างให้ทุกตัวที่ยืนนิ่ง คงท่าโผล่จากพื้นไว้" = in the sample s339zzf/g only · all creatures, both forms, shop + fight · only while they stand still · a creature coming up out of the ground keeps the cut as today. This is the yes for the edit.
+**Cause (proved in round 22):** `stage3d.gd` puts the feet point on the ground, picture px under it lie below the plaza and fail the depth test. Trial that worked: in `unit_mat()` `m.use_z_clip_scale = true` + `m.z_clip_scale = 0.96` (s407q-7-ring.jpg, right column). The trial was set for ALL sprites all the time and looked at in one fight + one shop shot, so it is not the finished fix.
+**Do:** 1. find what makes a creature rise (set 406 summon light, `_follow()` comment; vfx / battle scripts) → switch the setting off while it rises, on again when it stands. 2. `unit_mat()` is swapped for ShaderMaterials (stage3d.gd ~1082 and ~1102: picked / merge line) and used in battle_team.gd ~1099 → the cut must not come back while those are on. 3. `.bak-s407r` of each file first, patch script beside p19 for the port list.
+**Check:** t407q.gd full3 + all 24 of r3_* (Ifrira 7.4 px under the feet, Onithunda 5.1, Spidlood 4.9, Crabomb 3.6, Cowterry 3.5) · a summon, frame by frame = same as before · flowers / grass in front of the front row still in front · front row still in front of the upper row · cast shadows unchanged · hover / pick / merge in the shop. Then before/after shots + the editor open.
+**Trial copies are gone:** make them again (copy s339zzf/g, ~8 s): `static var BACK_DN` in battle_team.gd, first line of `app.next_foe()` = `if has_meta("foe407"): return get_meta("foe407")`; run.sh of s339zzf; at most 6 Godots at once (8 gave fork errors).
+**If the owner resizes again:** copy hub.json + godot/data/game.json into `<T>/art/hub` + `<T>/godot/data`, `HUB_ROOT=<T> node tools/asset-hub/server.mjs --export`, copy the result to s339zzf/g/data (backup first), t407o.gd `m`.
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
