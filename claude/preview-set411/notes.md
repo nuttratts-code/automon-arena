@@ -89,12 +89,38 @@ Owner: run-back dust thinner and gone fast, the rest of the dust as it was · **
 - **Known:** form 3 hides the target and part of its neighbours for ~0.07 s · HP bar of the attacker stays on its slot (as 411c).
 - **Open:** a lightning BOSS follows its own level number, never looked at · phone / web export, sound.
 
+## Round 5 (411e, 25 Dec) — FIRE, 3 strengths by form, shown (r5-fire-forms.jpg; FF beside ours stays OUTSIDE the repo: s411fx/r5-ff-vs-ours.jpg)
+Owner picks: **A1** fire · **B1** dark scene by form in the tribe's colour · **C1** attacker runs in · **D1** recipe into skill art-look · **E3** Claude finds a clip on the web (the owner's own clip has no fire) ·
+**F1** both FF fires, small and big · **G1** deep red AND darker (FF tints rose without getting dark; our scene is bright day).
+Reference: YouTube TC0mRg0uUIs (Shiva fight, watched in the browser pane, nothing downloaded; two sheets in s411fx/ff2, look only). Fast-forward may be on → times approximate. It is a sword skill, not the Fire / Fira spell.
+| | small fire (2:12.9) | big fire (3:11.9) |
+|---|---|---|
+| before | none | turning ring of fire on the ground, scene turns rose (mean 189 → 176), fire runs along the ground to the target |
+| hit | flame from the feet, full at +0.10 s, about 2 bodies high, white-yellow heart, orange edge | almost the whole screen white-yellow (mean 222) |
+| after | brown smoke at the tips, gone at +0.40 s, scene 18 % darker | wall of fire ~1 s, burnt line on the ground, colours back at +1.2 s |
+Ours (new file `scripts/ui/afx_fire.gd` = drawing only; time, run, dark, limits stay in attack_fx.gd, `kind` = "bolt" / "fire"):
+| | form 1 | form 2 | form 3 |
+|---|---|---|---|
+| before | runs in | + ring of fire, flames on the attacker | + fire on the ground all along its way |
+| hit | small burst, flame 3.0 units | burst, flame 4.5 | big burst, wall of fire 6.6, burnt mark |
+| scene | bright | half dark red | full dark red |
+| all gone | 0.50 s | 0.72 s | 0.95 s (= lightning) |
+- The wall stands in front for ~0.15 s, then BEHIND the creatures (stencil 7), so target and number are readable again from about +0.2 s.
+- Both kinds at once: the scene colour blends blue ↔ red by strength, no jump. Fire leaves the warm screen pass alone.
+- **Lightning untouched, proved:** old and new code in one run, 144 moments, every quad / colour / place compared = 0 different (files/same411.gd). Pixel compare is useless here: the background moves by itself.
+- Real fight: x1 8 / 6 / 7 strikes as form 1 / 2 / 3, x2 10 / 8 / 8, x4 26 / 0 / 0, x8 none; nobody away from home, no colour or night left; battle.gd = same file as s339zzf. Frame time x1 alone, 1920x1061, owner's PC: median 10.6 → 11.1 ms, p95 13.2 → 13.9.
+- **Known, bigger than lightning:** fire creatures on BOTH sides → dark 8.4 of 22.5 s (38 %), longest 1.4 s; worst case six fire creatures at form 3: 11.4 of 22.9 s (50 %), longest 2.3 s (lightning worst case was 34 %, 0.9 s). Not changed, told to the owner.
+- Page fx411: starts with the fire team (PL-1 form 1, PL-5 form 2, PL-7 form 3); new key 6 = fire / lightning. Back-up of 411d: s411fx/bak-411d. Build steps: s411fx/patch_411e.py (first version; the files in files/ are the newest).
+- **Claude's own calls (ask if the owner asks):** all numbers above, embers, smoke, ring size, burnt mark. **Not checked:** phone / web export, phone sizes, sound, a fire BOSS.
+- Creatures count by MAIN tribe (PL-2 = fire, although lightning is its second tribe).
+
 ## Next
+0a. **Fire = shown, waits for the owner's OK or fixes.** After OK: next kind = steel / wind / spirit / fiend, the owner picks; add `afx_<kind>.gd` + one line in battle_view.gd AFX_KIND + the branches marked `fire` in attack_fx.gd `_draw`. The recipe is now in skill art-look §4 step 5.
 0. **Lightning = OK (owner 25 Dec, round 411d): CLOSED.** Next = the owner picks the next kind (A fire / steel / wind / spirit / fiend, one at a time) in the paste-message; nothing built yet.
    **Recipe that worked (for the next kind):** ① cut the reference clip picture by picture, hit = 0, list what is on screen per moment + mean brightness (files/means.py) ② table of gaps, reference against ours ③ owner picks ④ build in attack_fx.gd from seed + time only,
    3 strengths by form (tables LAST / SIZE / DARK), light centre on the MIDDLE of the body, run-back dust thin ⑤ shots of forms 1-3 at the same moments (files/t411.gd, 3 runs side by side; sheet files/lv.py) + x3 zoom ⑥ real fight: x1 alone for frame time, x2 x4 x8 side by side (files/live411.gd), and once with six of the kind at form 3 (arg all3; its team list is in the script).
-   Hook to widen: battle_view.gd `_fx_ahead` lets only the tribe "สายฟ้า" through. In the sample fight 5 of 6 foes are fire (PL), so fire shows there at once.
-   **Skill question for the owner:** write this recipe into skill art-look §4 step 5, or not (paste-message D).
+   Hook: battle_view.gd AFX_KIND = main tribe → kind (411e: lightning + fire). In the sample fight 5 of 6 foes are fire (PL), so fire shows there at once.
+   Written into skill art-look §4 step 5 (owner D1, 411e).
 1. **B1 docs: DONE 25 Dec** (CLAUDE.md "Ideas" row, chatgpt.md marked retired, gemini.md, workflow.md, instructions.md V7.2, skills rule-change + ui-patterns). Kept as history: ui-patterns.md H9 + shipped pieces,
    security.md:14. **Waiting job:** hub button "ร่างด้วย GPT" (tools/asset-hub: app.js, server.mjs, sketch_prep.py, README, tests) = code → own branch + gate; security.md:18 and the note in chatgpt.md change with it.
 1b. **F6 bird (25 Dec), cause found, not fixed:** in the GAME's shop F6 is an old test key (prep.gd:1631, set 342zj: puts PL-7 on board + bench). The editor reopened on fx411 runs the right page. Proposed, no yes yet:

@@ -1,10 +1,11 @@
---- ../s339zzf/g/scripts/ui/battle_view.gd	2026-12-25 20:04:48.886614500 +0700
-+++ g/scripts/ui/battle_view.gd	2026-12-25 22:24:39.663165400 +0700
-@@ -32,6 +32,11 @@
+--- a/scripts/ui/battle_view.gd
++++ b/scripts/ui/battle_view.gd
+@@ -32,6 +32,12 @@
  var picked: Variant = null
  var log: Array = [] # every ticker line so far: {t, text, ids: [uid]}
  
 +const AFX := preload("res://scripts/ui/attack_fx.gd") # set 411 sample
++const AFX_KIND := {"สายฟ้า": "bolt", "เพลิงเผา": "fire"} # main tribe → attack effect
 +var afx: Node3D = null
 +const NUM := preload("res://scripts/ui/dmg_num.gd") # set 411b sample: damage numbers on the hit creature
 +var nums: Control = null
@@ -12,7 +13,7 @@
  var stage: Node3D = null # set 206: app.stage (the 3D arena) — null in bare tests
  var _skill_tok := {}
  
-@@ -49,6 +54,11 @@
+@@ -49,6 +55,11 @@
  	events = res["events"]
  	idx = 0
  	clock = 0.0
@@ -24,7 +25,7 @@
  	is_ended = false
  	playing = false
  	fast = false
-@@ -414,6 +424,8 @@
+@@ -414,6 +425,8 @@
  				v["hp"] = float(v["hp"]) - (amount - ab)
  				if not fast:
  					_float(v, "-" + fmt(amount), WHY_CLASS.get(e.get("why"), "n-hit"))
@@ -33,7 +34,7 @@
  				_say(TH.ui_text("t_dmg", {"to": _nm(e["to"]), "why": TH.ui_dyn("why_" + str(e.get("why", ""))), "n": fmt(amount)}) + (TH.ui_text("t_absorb", {"n": fmt(ab)}) if ab > 0.0 else ""), e)
  				_paint(v)
  		"chainAbsorb":
-@@ -542,6 +554,8 @@
+@@ -542,6 +555,8 @@
  			dir = d.normalized() * 14.0
  	var tw := card.create_tween()
  	var ms := 0.26 / maxf(speed, 0.5)
@@ -42,7 +43,7 @@
  	if stage != null:
  		stage.lunge("battle", a["uid"], t["uid"] if t != null else null, ms)
  	tw.tween_property(card, "position", dir, ms * 0.4)
-@@ -566,12 +580,65 @@
+@@ -566,12 +581,66 @@
  	if not playing or result == null:
  		return
  	clock += ms
@@ -82,8 +83,9 @@
 +		if e["k"] != "set" or e.get("target") == null:
 +			continue
 +		var a: Variant = units.get(int(e["who"]))
-+		if a == null or str(_char_of(a).get("tribe")) != "สายฟ้า":
++		if a == null or not AFX_KIND.has(str(_char_of(a).get("tribe"))):
 +			continue
++		var kind: String = AFX_KIND[str(_char_of(a).get("tribe"))]
 +		# every event of one beat has the same time: look at the whole beat for the others an attack hits
 +		var also := {} # an attack that hits several: the others get the plain strike
 +		var j := _fx_i - 1
@@ -94,10 +96,10 @@
 +				also[int(x["to"])] = true
 +			j += 1
 +		var lv := clampi(int(a["level"]), 1, 3) if speed <= 2.0 else 1 # set 411d: strength = the attacker's form, x4 = form 1 for all
-+		afx.hit("battle", int(e["who"]), int(e["target"]), lv, speed <= 2.0) # the run: x1 x2 only
++		afx.hit("battle", int(e["who"]), int(e["target"]), lv, speed <= 2.0, kind) # the run: x1 x2 only
 +		also.erase(int(e["target"]))
 +		for o in also:
-+			afx.hit("battle", int(e["who"]), o, 1, false)
++			afx.hit("battle", int(e["who"]), o, 1, false, kind)
 +
  func skip() -> void:
 +	if nums != null:

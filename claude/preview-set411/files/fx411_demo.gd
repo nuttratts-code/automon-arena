@@ -1,5 +1,5 @@
 extends Node
-# set 411 SAMPLE page: a lightning team fights; keys 1 2 3 = strike of a form 1 / 2 / 3 creature · 4 = numbers on / off · 5 = play / stop the real fight · S = slow motion
+# set 411 SAMPLE page: a team of one kind fights; keys 1 2 3 = strike of a form 1 / 2 / 3 creature · 4 = numbers on / off · 5 = play / stop the real fight · 6 = fire / lightning team · S = slow motion
 const AFX := preload("res://scripts/ui/attack_fx.gd")
 var app: Control
 var fx: Node3D
@@ -9,8 +9,11 @@ var n := 0
 var auto := 0.0
 var slow := false
 var num_on := true
-var team := ["HL-1", "PT-2", "WY-1", "SF-7", "SF-8", "SF-1"]
-var forms := {"SF-7": 3.0, "SF-8": 2.0} # the rest = form 1
+const BY := {"fire": ["PL-1", "PL-5", "PL-7"], "bolt": ["SF-1", "SF-8", "SF-7"]} # form 1, 2, 3 of each kind
+var kind := "fire" # set 411e
+var busy := false
+var team := ["HL-1", "PT-2", "WY-1", "PL-7", "PL-5", "PL-1"]
+var forms := {"SF-7": 3.0, "SF-8": 2.0, "PL-7": 3.0, "PL-5": 2.0} # the rest = form 1
 var lab: Label
 
 func _t(ids: Array) -> Array:
@@ -38,9 +41,24 @@ func _ready() -> void:
 	_text()
 
 func _text() -> void:
-	lab.text = "ตัวอย่างสายฟ้า · 1 ร่าง 1 · 2 ร่าง 2 · 3 ร่าง 3 · 5 เล่น/หยุดการสู้จริง · 4 ตัวเลขดาเมจ (%s) · S ช้าลง 5 เท่า (%s)" % ["เปิด" if num_on else "ปิด", "เปิด" if slow else "ปิด"]
+	lab.text = "ตัวอย่าง%s · 1 ร่าง 1 · 2 ร่าง 2 · 3 ร่าง 3 · 5 เล่น/หยุดการสู้จริง · 4 ตัวเลขดาเมจ (%s) · 6 สลับไฟ/สายฟ้า · S ช้าลง 5 เท่า (%s)" % ["เพลิงเผา" if kind == "fire" else "สายฟ้า", "เปิด" if num_on else "ปิด", "เปิด" if slow else "ปิด"]
+
+func swap() -> void: # the other kind: a new fight with its team
+	if busy: return
+	busy = true
+	if is_instance_valid(fx):
+		fx.clear()
+		fx.queue_free()
+	fx = null
+	kind = "bolt" if kind == "fire" else "fire"
+	team = ["HL-1", "PT-2", "WY-1", BY[kind][2], BY[kind][1], BY[kind][0]]
+	_text()
+	await fight()
+	busy = false
 
 func fight() -> void:
+	uid = {}
+	foes = []
 	app.zoom_s = 0.0
 	app.start_new_run(4244)
 	var own := _t(team)
@@ -74,11 +92,12 @@ func fight() -> void:
 
 func strike(lv: int) -> void:
 	if fx == null: return
-	fx.hit("battle", uid.get(["SF-1", "SF-8", "SF-7"][lv - 1]), foes[n % foes.size()], lv)
+	fx.hit("battle", uid.get(BY[kind][lv - 1]), foes[n % foes.size()], lv, true, kind)
 	n += 1
 	if num_on:
 		var to: Variant = foes[(n - 1) % foes.size()]
 		await get_tree().create_timer(AFX.LEAD).timeout
+		if fx == null: return
 		app.battle.view.afx = fx
 		app.battle.view._num(to, [12.0, 24.0, 38.0][lv - 1], "hit") # sample value, no damage is dealt here
 
@@ -88,7 +107,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_1: strike(1)
 		KEY_2: strike(2)
 		KEY_3: strike(3)
-		KEY_5: app.battle.view.playing = not app.battle.view.playing
+		KEY_5: if fx != null: app.battle.view.playing = not app.battle.view.playing
+		KEY_6: swap()
 		KEY_4:
 			num_on = not num_on
 			_text()

@@ -1,7 +1,11 @@
-# set 411: strike shots at chosen moments. args: <out> <1|2|3 form> <far|near> [ms,ms,…]
+# set 411: strike shots at chosen moments. args: <out> <1|2|3 form> <far|near> [ms,ms,…] [bolt|fire]
 extends SceneTree
 const AFX := preload("res://scripts/ui/attack_fx.gd")
 var app: Control
+func _kind() -> String:
+	var a := OS.get_cmdline_user_args()
+	return a[4] if a.size() > 4 else "bolt"
+func _own() -> Array: return ["PL-7", "PL-5", "PL-1"] if _kind() == "fire" else ["SF-7", "SF-8", "SF-1"]
 func _wait(s: float) -> void: await create_timer(s).timeout
 func _t(ids: Array) -> Array:
 	var o := []
@@ -25,8 +29,8 @@ func _initialize() -> void:
 	app.start_new_run(4244)
 	for n in 6: app.P["board"][n / 2][n % 2] = null
 	var n := 0
-	for e in _t(["HL-1", "PT-2", "WY-1", "SF-7", "SF-8", "SF-1"]):
-		app.P["board"][int(e["row"])][int(e["lane"])] = {"uid": 500.0 + n, "id": e["id"], "level": {"SF-7": 3.0, "SF-8": 2.0}.get(e["id"], 1.0), "perm": {}, "paid": 3.0}
+	for e in _t(["HL-1", "PT-2", "WY-1"] + _own()):
+		app.P["board"][int(e["row"])][int(e["lane"])] = {"uid": 500.0 + n, "id": e["id"], "level": {"SF-7": 3.0, "SF-8": 2.0, "PL-7": 3.0, "PL-5": 2.0}.get(e["id"], 1.0), "perm": {}, "paid": 3.0}
 		n += 1
 	app.P["uid"] = 510.0
 	app.P["round"] = 12.0
@@ -57,7 +61,7 @@ func _initialize() -> void:
 	var from: Variant = null
 	var to: Variant = null
 	for u in view.units.values():
-		if int(u["side"]) == 0 and u["id"] == ["SF-1", "SF-8", "SF-7"][int(A[1]) - 1]: from = u["uid"]
+		if int(u["side"]) == 0 and u["id"] == _own()[3 - int(A[1])]: from = u["uid"]
 		if int(u["side"]) == 1 and int(u["row"]) == 0 and int(u["lane"]) == (0 if A[2] == "far" else 1): to = u["uid"]
 	print("INFO from ", from, " to ", to)
 	var fx: Node3D = AFX.new()
@@ -67,7 +71,7 @@ func _initialize() -> void:
 	Engine.time_scale = 0.0
 	view.afx = fx
 	await _snap("%s/%s_%s_before.png" % [A[0], A[1], A[2]])
-	fx.hit("battle", from, to, int(A[1]))
+	fx.hit("battle", from, to, int(A[1]), true, _kind())
 	var last := -int(AFX.LEAD * 1000.0)
 	for ms in A[3].split(","):
 		fx.seek((int(ms) - last) / 1000.0)

@@ -1,5 +1,6 @@
 extends Node3D
-# Set 411 SAMPLE: attack effects of the fight, first family = lightning, all drawn by code (owner 411c: B1, no pictures).
+# Set 411 SAMPLE: attack effects of the fight, all drawn by code (owner 411c: B1, no pictures). Families: "bolt" = lightning (drawn here,
+# closed, owner OK 411d) · "fire" = afx_fire.gd (411e). Time, run, dark scene, limits = shared, in this file.
 # Shown only: reads nothing from the rules, changes no result. battle_view.gd calls hit() LEAD s BEFORE the attack's event, so the
 # strike lands on the picture where the number appears.
 # lv = the attacker's form (set 411d, owner): EVERY attack of a form has that form's strength, plain or skill.
@@ -10,6 +11,7 @@ extends Node3D
 # Timing (s, 0 = the hit) measured picture by picture on the look reference (claude/preview-set411/notes.md, G1-G7).
 # Everything is built from a seed + the time, so the same moment always gives the same picture (shots, replays).
 
+const FIRE := preload("res://scripts/ui/afx_fire.gd")
 const STENCIL := 7          # stage3d.gd: creatures mark their pixels with it, the dark layer and ground lights leave them out
 const PITCH := 8.5
 const LEAD := 0.36          # s between the start and the hit
@@ -30,6 +32,7 @@ const SH_LIGHT := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, blend_premul_alpha, fog_disabled, shadows_disabled;
 %s
+uniform vec3 night_dust = vec3(0.62, 0.70, 0.92);
 uniform int kind = 0; // 0 bolt (UV.x across) · 1 round light · 2 square · 3 filled disc · 4 dust · 5 ray
 varying flat vec4 tint;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -69,7 +72,7 @@ void fragment() {
 		float n = vn(q) * 0.6 + vn(q * 2.3 + 7.0) * 0.3 + vn(q * 5.1) * 0.1;
 		float body = 1.0 - smoothstep(0.0, 1.0, length(p + (vec2(vn(q * 0.8 + 3.0), vn(q * 0.8 + 11.0)) - 0.5) * 0.9));
 		float a = smoothstep(0.12 + tint.g * 0.35, 0.62 + tint.g * 0.35, body * (0.15 + 1.35 * n)) * tint.a;
-		ALBEDO = mix(vec3(0.52, 0.52, 0.60), vec3(0.98, 0.95, 0.92), n) * mix(vec3(1.0), vec3(0.62, 0.70, 0.92), tint.b) * a; ALPHA = a;
+		ALBEDO = mix(vec3(0.52, 0.52, 0.60), vec3(0.98, 0.95, 0.92), n) * mix(vec3(1.0), night_dust, tint.b) * a; ALPHA = a;
 	}
 	if (kind == 2) { ALBEDO = tint.rgb * tint.a; ALPHA = tint.a; }
 }
@@ -113,6 +116,7 @@ func _ready() -> void:
 		_mats[k] = _mat(k, false, 121 if k != 1 else 120)
 	for k in [1, 3, 4]:
 		_mats["g%d" % k] = _mat(k, true, 112)
+	FIRE.mats(self)
 	_night = _screen(SH_NIGHT, 110)
 	_flash = _screen(SH_FLASH, 118)
 	_ground = MeshInstance3D.new()
@@ -165,7 +169,7 @@ static func body(s: Sprite3D) -> Rect2:
 	var y0 := s.texture.get_height() / 2.0 - float(u.end.y)
 	return Rect2(Vector2(x0, y0) * s.pixel_size, Vector2(u.size) * s.pixel_size)
 
-func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = true) -> void:
+func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = true, kind: String = "bolt") -> void:
 	var v: Variant = stage.unit(group, to_id)
 	if v == null:
 		return
@@ -178,7 +182,7 @@ func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = t
 	count[lv - 1] += 1
 	var s: Sprite3D = v["spr"]
 	var b := body(s)
-	live.append({"g": group, "from": from_id, "to": to_id, "lv": lv, "big": lv >= 2, "t": 0.0, "seed": _n * 7919 + 17, "px": s.pixel_size,
+	live.append({"kind": kind, "g": group, "from": from_id, "to": to_id, "lv": lv, "big": lv >= 2, "t": 0.0, "seed": _n * 7919 + 17, "px": s.pixel_size,
 		"feet": (v["shadow"] as Node3D).position, "tall": b.size.y, "mid": b.get_center(), "wide": b.size.x, "off": s.offset, "run": null})
 	if run:
 		live[-1]["run"] = _plan_run(group, from_id, v, b)
@@ -377,26 +381,41 @@ func _draw() -> void:
 	var dark := 0.0
 	var flash := 0.0
 	var flash_at := Vector2(0.5, 0.5)
-	var tint := {} # unit → [white 0..1, blue 0..1, night 0..1]
+	var flash_col := Color(0.40, 0.72, 1.0)
+	var red := 0.0 # dark of the fire strikes, dark of the lightning strikes
+	var blue := 0.0
+	var tint := {} # unit → [white 0..1, glow 0..1, night 0..1, 1 = lit by fire]
 	for f in live:
 		var v: Variant = stage.unit(f["g"], f["to"])
 		if v == null:
 			continue
 		var big: bool = f["big"]
 		var h := float(f["t"]) - LEAD
+		var fire: bool = f["kind"] == "fire"
 		if f["run"] != null:
 			_dust(f, h)
 		if big:
-			dark = maxf(dark, _dark_at(h, f["lv"]))
-			_charge(f, h)
+			var dk := _dark_at(h, f["lv"])
+			dark = maxf(dark, dk)
+			if fire:
+				red = maxf(red, dk)
+				FIRE.charge(self, f, h)
+				FIRE.ring(self, f, h)
+			else:
+				blue = maxf(blue, dk)
+				_charge(f, h)
 			var fl: float = _flash_at(h) * SIZE[f["lv"] - 1]
 			if fl > flash:
 				flash = fl
+				flash_col = FIRE.FLASH if fire else Color(0.40, 0.72, 1.0)
 				var p: Vector2 = stage.on_screen(v["home"])
 				flash_at = p / get_viewport().get_visible_rect().size
 		if h < 0.0:
 			continue
-		_strike(f, v, h, f["lv"])
+		if fire:
+			FIRE.strike(self, f, v, h)
+		else:
+			_strike(f, v, h, f["lv"])
 		_light_up(f, v, h, big, tint)
 	if dark > 0.002:
 		var g: Dictionary = stage.groups.get(stage.shown, {})
@@ -407,21 +426,26 @@ func _draw() -> void:
 				part[f["to"]] = true
 		for id in g:
 			var key := [stage.shown, id]
-			var t: Array = tint.get(key, [0.0, 0.0, 0.0])
+			var t: Array = tint.get(key, [0.0, 0.0, 0.0, 0.0])
 			t[2] = dark * (0.35 if part.has(id) else 1.0)
 			tint[key] = t
 	_night.visible = dark > 0.002
-	var nc := Color.WHITE.lerp(NIGHT, dark)
+	var mix_ := 0.0 if red <= 0.0 else (1.0 if blue <= 0.0 else red / (red + blue)) # both kinds at once: the colours blend, no jump
+	_night_unit = NIGHT_UNIT if mix_ == 0.0 else NIGHT_UNIT.lerp(FIRE.NIGHT_UNIT, mix_)
+	var nd := Vector3(0.62, 0.70, 0.92) if mix_ == 0.0 else Vector3(0.62, 0.70, 0.92).lerp(Vector3(0.92, 0.55, 0.50), mix_)
+	(_mats["g4"] as ShaderMaterial).set_shader_parameter("night_dust", nd)
+	var nc := Color.WHITE.lerp(NIGHT if mix_ == 0.0 else NIGHT.lerp(FIRE.NIGHT, mix_), dark)
 	(_night.material_override as ShaderMaterial).set_shader_parameter("col", Vector3(nc.r, nc.g, nc.b))
-	_cool(dark)
+	_cool(blue) # fire keeps the warm screen pass
 	_flash.visible = flash > 0.002
-	(_flash.material_override as ShaderMaterial).set_shader_parameter("col", Vector4(0.40, 0.72, 1.0, flash))
+	(_flash.material_override as ShaderMaterial).set_shader_parameter("col", Vector4(flash_col.r, flash_col.g, flash_col.b, flash))
 	(_flash.material_override as ShaderMaterial).set_shader_parameter("at", flash_at)
-	_put(_ground, ["g1", "g3", "g4"])
-	_put(_air, [1, 5, 0, 2])
+	_put(_ground, ["u4", "g1", "u1", "u2", "g3", "g4", "u3", "u0"])
+	_put(_air, [1, "f1", 5, 0, 2, "f0", "f5"])
 	_paint(tint)
 
 # the screen pass warms every pixel (white turns cream): cooler while it is night, back to its own value after
+var _night_unit := NIGHT_UNIT
 var _warm: Variant = null
 func _cool(k: float) -> void:
 	var post: Variant = stage.get_parent().get("post") if stage != null and stage.get_parent() != null else null
@@ -612,12 +636,14 @@ func _light_up(f: Dictionary, v: Dictionary, h: float, big: bool, tint: Dictiona
 	var home: Vector3 = v["home"]
 	for id in g:
 		var u: Dictionary = g[id]
-		var t: Array = tint.get([f["g"], id], [0.0, 0.0, 0.0])
+		var t: Array = tint.get([f["g"], id], [0.0, 0.0, 0.0, 0.0])
+		var was := float(t[0]) + float(t[1])
 		if id == f["to"]:
 			t[0] = maxf(t[0], 1.0 - smoothstep(0.05, 0.13 if big else 0.08, h))
 		elif big:
 			var d := (u["home"] as Vector3).distance_to(home)
 			t[1] = maxf(t[1], SIZE[f["lv"] - 1] * exp(-h * 6.0) * clampf(1.0 - d / 9.0, 0.0, 1.0))
+		if float(t[0]) + float(t[1]) > was: t[3] = 1.0 if f["kind"] == "fire" else 0.0
 		tint[[f["g"], id]] = t
 
 func _paint(tint: Dictionary) -> void:
@@ -632,7 +658,7 @@ func _paint(tint: Dictionary) -> void:
 		if not tinted.has(k) and not (v["spr"] as Sprite3D).modulate.is_equal_approx(lit):
 			continue # someone else colours it right now (tribe highlight, skill flash)
 		tinted[k] = true
-		var c := (lit * Color.WHITE.lerp(NIGHT_UNIT, float(t[2]))).lerp(Color(0.72, 1.25, 1.55), float(t[1]) * 0.8).lerp(Color(3.6, 4.2, 4.6), float(t[0]))
+		var c := (lit * Color.WHITE.lerp(_night_unit, float(t[2]))).lerp(FIRE.NEAR if t[3] > 0.5 else Color(0.72, 1.25, 1.55), float(t[1]) * 0.8).lerp(FIRE.HIT if t[3] > 0.5 else Color(3.6, 4.2, 4.6), float(t[0]))
 		(v["spr"] as Sprite3D).modulate = Color(c.r, c.g, c.b, 1.0)
 	for k in tinted.keys():
 		var t: Array = tint.get(k, [0.0, 0.0, 0.0])
@@ -654,6 +680,7 @@ func _put(node: MeshInstance3D, order: Array) -> void:
 			im.surface_set_color(q[4])
 			for i in [0, 1, 2, 0, 2, 3]:
 				im.surface_set_color(q[4])
+				if q.size() > 5: im.surface_set_uv2(q[5])
 				im.surface_set_uv([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)][i])
 				im.surface_add_vertex(q[i])
 		im.surface_end()
