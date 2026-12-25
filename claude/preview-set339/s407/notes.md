@@ -355,13 +355,24 @@ Owner, instead of picking A1-A4 of round 19 (with a shot of the hub's size page,
 **ไม่ได้ตรวจ:** creatures in an attack step or a skill · other window sizes · bosses · `click.sh` (once before the port).
 Scripts: t407q.gd (= t407o.gd, 16 px only, + a shop shot for names starting with "full"). Pictures: s407q-1-star3 · 2-star1 · 3-shop · 4-star3-a · 5-star3-b (all 48, worst first) · 6-star1-touch · 7-ring.
 
-## Round 23 = the next chat (407r): the ground must not cut a standing creature, NOT started (chat at 204k tokens)
+## Round 23 (407r, 25 Dec): the ground must not cut a standing creature = DONE in the sample, result below
 **Owner's order (pick A1 of round 22):** "แก้ให้ทุกตัว / แก้ในฉากตัวอย่างให้ทุกตัวที่ยืนนิ่ง คงท่าโผล่จากพื้นไว้" = in the sample s339zzf/g only · all creatures, both forms, shop + fight · only while they stand still · a creature coming up out of the ground keeps the cut as today. This is the yes for the edit.
 **Cause (proved in round 22):** `stage3d.gd` puts the feet point on the ground, picture px under it lie below the plaza and fail the depth test. Trial that worked: in `unit_mat()` `m.use_z_clip_scale = true` + `m.z_clip_scale = 0.96` (s407q-7-ring.jpg, right column). The trial was set for ALL sprites all the time and looked at in one fight + one shop shot, so it is not the finished fix.
 **Do:** 1. find what makes a creature rise (set 406 summon light, `_follow()` comment; vfx / battle scripts) → switch the setting off while it rises, on again when it stands. 2. `unit_mat()` is swapped for ShaderMaterials (stage3d.gd ~1082 and ~1102: picked / merge line) and used in battle_team.gd ~1099 → the cut must not come back while those are on. 3. `.bak-s407r` of each file first, patch script beside p19 for the port list.
 **Check:** t407q.gd full3 + all 24 of r3_* (Ifrira 7.4 px under the feet, Onithunda 5.1, Spidlood 4.9, Crabomb 3.6, Cowterry 3.5) · a summon, frame by frame = same as before · flowers / grass in front of the front row still in front · front row still in front of the upper row · cast shadows unchanged · hover / pick / merge in the shop. Then before/after shots + the editor open.
 **Trial copies are gone:** make them again (copy s339zzf/g, ~8 s): `static var BACK_DN` in battle_team.gd, first line of `app.next_foe()` = `if has_meta("foe407"): return get_meta("foe407")`; run.sh of s339zzf; at most 6 Godots at once (8 gave fork errors).
 **If the owner resizes again:** copy hub.json + godot/data/game.json into `<T>/art/hub` + `<T>/godot/data`, `HUB_ROOT=<T> node tools/asset-hub/server.mjs --export`, copy the result to s339zzf/g/data (backup first), t407o.gd `m`.
+
+## Round 23 result (407r, 25 Dec): built in the sample s339zzf/g · owner's look = open
+**How:** every creature is drawn 5 % nearer to the camera (`NEAR := 0.95` in stage3d.gd, engine z_clip_scale / Z_CLIP_SCALE): same place and size on the screen, only the depth changes. ONE share for all, so who stands in front of whom stays (a share per creature was tried and dropped: up to 1.2 world units apart, a lunging one could land behind its neighbour).
+**The only place a creature comes up out of the ground** = summon_fx.gd style 3 (shop). There it is off until it stands (0.6 s), then comes on within 0.1 s. A creature summoned inside a fight just stands there (no rise).
+**Also carried along:** white line of the picked one (shop + fight), merge line, white flash copy, orb + sparks of the merge light (they were hidden by the nearer creature in the first try; now as before, and still cut by the ground). Style 1 (light pillar) is not used by the game and was not adapted.
+**Patch:** p20/p20.py (after p19a-d; backups `*.bak-s407r`; 5 files: stage3d.gd, battle_team.gd, summon_fx.gd, unit_outline.gdshader, merge_line_3d.gdshader) = goes on the port list.
+**Checked** (t407r.gd, 1920x1061 TH, the same frozen picture off / on): all 48 creatures x form 1 + 3 x shop + fight, both sides, 576 places: 141 changed, only in the lowest 29 % of the picture, 1 px outside a creature's box · worst need 0.9534 (Ifrira form 3) = NEAR is enough for all 96 pictures · rise: 0 px changed up to 0.58 s (Ifrira, Spidlood, Guarilla) · merge light, white line, merge line: nothing changed above the ground line · sample booted once after the patch, no script error.
+**Seen:** the lower half of the HP bar is see-through, so feet that are no longer cut show a little through it (Ifrira's ring most). The dark red strip under Ifrira's ring is in the owner's own picture. Not changed.
+**ไม่ได้ตรวจ:** bosses · other window sizes (the shop camera's height was read only at 1920x1061) · a creature in an attack step · mouse hover / drag by hand · `click.sh` (once before the port).
+**When the owner resizes in the hub:** run t407r.gd `l` on a trial copy; FAIL = lower NEAR.
+Scripts: t407r.gd (modes l, s, b, u, p in its head). Pictures: s407r-1-before-after · 2-rise · 3-shop. Trial copy + shots: automon-scratch/s407r (1.5 GB, Claude's own, can go when the round is OK).
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
