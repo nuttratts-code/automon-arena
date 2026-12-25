@@ -1,5 +1,5 @@
---- a/scripts/ui/battle_view.gd
-+++ b/scripts/ui/battle_view.gd
+--- ../s339zzf/g/scripts/ui/battle_view.gd	2026-12-25 20:04:48.886614500 +0700
++++ g/scripts/ui/battle_view.gd	2026-12-25 22:24:39.663165400 +0700
 @@ -32,6 +32,11 @@
  var picked: Variant = null
  var log: Array = [] # every ticker line so far: {t, text, ids: [uid]}
@@ -42,7 +42,7 @@
  	if stage != null:
  		stage.lunge("battle", a["uid"], t["uid"] if t != null else null, ms)
  	tw.tween_property(card, "position", dir, ms * 0.4)
-@@ -566,12 +580,67 @@
+@@ -566,12 +580,65 @@
  	if not playing or result == null:
  		return
  	clock += ms
@@ -84,22 +84,20 @@
 +		var a: Variant = units.get(int(e["who"]))
 +		if a == null or str(_char_of(a).get("tribe")) != "สายฟ้า":
 +			continue
-+		# every event of one beat has the same time and the skill may stand before or after the attack: look at the whole beat
-+		var skill := false
++		# every event of one beat has the same time: look at the whole beat for the others an attack hits
 +		var also := {} # an attack that hits several: the others get the plain strike
 +		var j := _fx_i - 1
 +		while j > 0 and float(events[j - 1]["t"]) >= float(e["t"]) - 1.0: j -= 1
 +		while j < events.size() and float(events[j]["t"]) <= float(e["t"]) + 1.0:
 +			var x: Dictionary = events[j]
-+			if x["k"] == "proc" and x.get("si") != null and str(x.get("when")) in ["set", "hit", "kill"] and int(x["who"]) == int(e["who"]):
-+				skill = true
-+			elif x["k"] == "dmg" and str(x.get("why")) == "hit" and x.get("from") != null and int(x["from"]) == int(e["who"]):
++			if x["k"] == "dmg" and str(x.get("why")) == "hit" and x.get("from") != null and int(x["from"]) == int(e["who"]):
 +				also[int(x["to"])] = true
 +			j += 1
-+		afx.hit("battle", int(e["who"]), int(e["target"]), skill and speed <= 2.0, speed <= 2.0) # the run: x1 x2 only
++		var lv := clampi(int(a["level"]), 1, 3) if speed <= 2.0 else 1 # set 411d: strength = the attacker's form, x4 = form 1 for all
++		afx.hit("battle", int(e["who"]), int(e["target"]), lv, speed <= 2.0) # the run: x1 x2 only
 +		also.erase(int(e["target"]))
 +		for o in also:
-+			afx.hit("battle", int(e["who"]), o, false, false)
++			afx.hit("battle", int(e["who"]), o, 1, false)
 +
  func skip() -> void:
 +	if nums != null:

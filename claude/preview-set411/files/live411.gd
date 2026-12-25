@@ -4,6 +4,9 @@ func _initialize() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var A := OS.get_cmdline_user_args()
 	var d: Node = load("res://scenes/fx411.tscn").instantiate()
+	if A.size() > 2: # worst case: six lightning creatures, all form 3
+		d.team = ["SF-1", "SF-2", "SF-3", "SF-5", "SF-7", "SF-8"]
+		d.forms = {"SF-1": 3.0, "SF-2": 3.0, "SF-3": 3.0, "SF-5": 3.0, "SF-7": 3.0, "SF-8": 3.0}
 	root.add_child(d)
 	var g := 0
 	while d.fx == null and g < 3000:
@@ -13,27 +16,36 @@ func _initialize() -> void:
 	var most := 0
 	var want := 0
 	for e in view.events:
-		if e["k"] == "set" and e.get("target") != null and str(view.cm[view.units[int(e["who"])]["id"]].get("tribe")) == "สายฟ้า": want += 1
+		if e["k"] == "set" and e.get("target") != null and view.units.has(int(e["who"])) and str(view.cm[view.units[int(e["who"])]["id"]].get("tribe")) == "สายฟ้า": want += 1
 	d.app.set_speed(int(A[1]), false)
 	view.playing = true
 	var idle := []
 	var busy := []
 	var shot := 0
+	var dark_ms := 0.0
+	var run_ms := 0.0
+	var longest := 0.0
+	var now := 0.0
 	var t0 := Time.get_ticks_msec()
 	while view.playing and not view.is_ended and Time.get_ticks_msec() - t0 < 25000:
 		var a := Time.get_ticks_usec()
 		await process_frame
 		var ms := (Time.get_ticks_usec() - a) / 1000.0
 		if view.nums != null: most = maxi(most, view.nums.live.size())
+		var nt: bool = view.afx != null and view.afx._night.visible
+		run_ms += ms
+		dark_ms += ms if nt else 0.0
+		now = now + ms if nt else 0.0
+		longest = maxf(longest, now)
 		var on: bool = view.afx != null and not view.afx.live.is_empty()
 		(busy if on else idle).append(ms)
 		if on and shot < 3 and float(view.afx.live[0]["t"]) > 0.385:
 			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png("%s/live_x%s_%d.png" % [A[0], A[1], shot])
+			root.get_texture().get_image().save_png("%s/live_x%s%s_%d.png" % [A[0], A[1], "_all3" if A.size() > 2 else "", shot])
 			shot += 1
 	idle.sort()
 	busy.sort()
-	print("INFO x", A[1], " lightning attacks ", want, " shown small/big ", view.afx.count if view.afx != null else null)
+	print("INFO x", A[1], " lightning attacks ", want, " shown as form 1/2/3 ", view.afx.count if view.afx != null else null)
 	if idle.size() > 10 and busy.size() > 10:
 		print("INFO frame ms idle median ", idle[idle.size() / 2], " p95 ", idle[int(idle.size() * 0.95)], " | busy median ", busy[busy.size() / 2], " p95 ", busy[int(busy.size() * 0.95)], " n ", idle.size(), "/", busy.size())
 	for i in 90: await process_frame
@@ -41,6 +53,7 @@ func _initialize() -> void:
 	for v in d.app.stage.groups["battle"].values():
 		if v.get("down") != true and not (v["spr"] as Sprite3D).position.is_equal_approx(v["home"]): stray += 1
 	print("INFO away from home after the fight ", stray, " | still coloured ", view.afx.tinted.size() if view.afx != null else -1, " | ended ", view.is_ended, " | night on ", view.afx._night.visible if view.afx != null else null, " | warm ", d.app.post.material.get_shader_parameter("warm"))
+	print("INFO real ms ", int(run_ms), " dark ", int(dark_ms), " longest dark ", int(longest), " | fight ms ", int(view.result["timeMs"]), " clock ", int(view.clock))
 	print("INFO most numbers at once ", most)
 	print("DONE")
 	quit()

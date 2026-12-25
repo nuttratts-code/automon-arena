@@ -70,8 +70,27 @@ Owner picks: **A1** all 7 gaps, the attacker runs in · **B1** both sizes by cod
 - **Not checked:** phone / web export, phone sizes, sound, two big hits at the same moment by eye, F5 pressed inside the owner's open editor (it must reload project.godot first).
 - **Claude's own calls (ask if the owner asks):** plain attacks run too, night strength, disc strength, dust amount.
 
+## Round 4 (411d, 25 Dec) — 3 strengths by form, light centre on the body, thin run-back dust, shown (r4-lightning-forms.jpg)
+Owner: run-back dust thinner and gone fast, the rest of the dust as it was · **A1** bolts meet on the MIDDLE of the body (was above the head) · **B1** the 411c look = form 3, forms 1-2 below it ·
+**C (own words)** "every attack of that form, do not split the big move" → replaces round 1 C1 (plain small / skill big): strength = the attacker's stars (1 / 2 / 3), plain or skill.
+| | form 1 | form 2 | form 3 |
+|---|---|---|---|
+| sky bolts | 1 short, starts just above the target | 2 + a thick one | 4 + a thick one |
+| dark scene | none | half, day again at +0.40 | full, day again at +0.56 |
+| squares / rays | 14 / 10 | 44 / 16 | 84 / 26 |
+| all gone after the hit | 0.50 s | 0.72 s | 0.95 s |
+- Kept limits: x4 = form 1 for all, no run · x8 up none · at most 2 of form 2-3 at once, the next is drawn as form 1 · the other targets of a multi-hit get form 1.
+- Run-back dust: 26 → 11 puffs, life 0.24-0.40 → 0.09-0.16 s, alpha 0.80 → 0.42, size x0.62. Run-in dust unchanged.
+- **Owner's question "does a long skill pause the cooldown?" = no:** the whole fight is computed before it plays, effects are drawn on top. Checked: 23.0 s of fight played in 22.3 s real time at x1. One creature attacks every 5.5-8 s in the sample fight,
+  a form 3 strike lasts 1.3 s in all, so it never runs into its own next one.
+- Checked: x1 and x2 = 13 / 2 / 2 strikes as form 1 / 2 / 3, x4 = 17 / 0 / 0, x8 none; nobody away from home, no colour or night left; battle.gd = same file as s339zzf. Dark scene 3.4 of 22.3 s, longest 0.90 s.
+  Worst case (six lightning creatures, all form 3, x1, first 23.6 s of a 72 s fight): dark 7.7 of 22.4 s (34 %), longest 0.91 s. Frame time 1920x1061, owner's PC, median / p95: mixed team 9.0 / 13.1 ms, worst case 8.4 / 11.6 ms.
+- Page fx411 keys: 1 2 3 = form 1 2 3 · 4 numbers · 5 real fight · S slow. Team: SF-1 form 1, SF-8 form 2, SF-7 form 3. Back-up of 411c: s411fx/bak-411c.
+- **Known:** form 3 hides the target and part of its neighbours for ~0.07 s · HP bar of the attacker stays on its slot (as 411c).
+- **Open:** a lightning BOSS follows its own level number, never looked at · phone / web export, sound.
+
 ## Next
-0. **Owner looks at 411c** → fixes, or OK → item 3. Items 1b and 2 below are DONE in 411c (kept as the measured reference).
+0. **Owner looks at 411d** → fixes, or OK → item 3. Items 1b and 2 below are DONE in 411c (kept as the measured reference).
 1. **B1 docs: DONE 25 Dec** (CLAUDE.md "Ideas" row, chatgpt.md marked retired, gemini.md, workflow.md, instructions.md V7.2, skills rule-change + ui-patterns). Kept as history: ui-patterns.md H9 + shipped pieces,
    security.md:14. **Waiting job:** hub button "ร่างด้วย GPT" (tools/asset-hub: app.js, server.mjs, sketch_prep.py, README, tests) = code → own branch + gate; security.md:18 and the note in chatgpt.md change with it.
 1b. **F6 bird (25 Dec), cause found, not fixed:** in the GAME's shop F6 is an old test key (prep.gd:1631, set 342zj: puts PL-7 on board + bench). The editor reopened on fx411 runs the right page. Proposed, no yes yet:

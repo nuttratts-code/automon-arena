@@ -2,18 +2,22 @@ extends Node3D
 # Set 411 SAMPLE: attack effects of the fight, first family = lightning, all drawn by code (owner 411c: B1, no pictures).
 # Shown only: reads nothing from the rules, changes no result. battle_view.gd calls hit() LEAD s BEFORE the attack's event, so the
 # strike lands on the picture where the number appears.
-# big = a skill fired with the attack: the attacker runs in (dust), the scene turns to blue night, the hit lights the screen once,
-# bolts from the sky that bend round the body, a star of rays at the chest + a white cloud at the feet, a filled disc on the ground,
-# square sparks over the whole body. small = a plain attack: the run, one short bolt, a small star (owner C1).
+# lv = the attacker's form (set 411d, owner): EVERY attack of a form has that form's strength, plain or skill.
+# 1 = light: one short bolt, a small star, the scene stays bright. 2 = half of 3: half dark, 2 bolts. 3 = the full one below.
+# 3: the attacker runs in (dust), the scene turns to blue night, the hit lights the screen once,
+# bolts from the sky that bend round the body, a star of rays on the middle of the body + a white cloud at the feet, a filled disc on the ground,
+# square sparks over the whole body.
 # Timing (s, 0 = the hit) measured picture by picture on the look reference (claude/preview-set411/notes.md, G1-G7).
 # Everything is built from a seed + the time, so the same moment always gives the same picture (shots, replays).
 
 const STENCIL := 7          # stage3d.gd: creatures mark their pixels with it, the dark layer and ground lights leave them out
 const PITCH := 8.5
 const LEAD := 0.36          # s between the start and the hit
-const LAST := 0.95          # s after the hit until everything is gone
+const LAST := [0.50, 0.72, 0.95] # s after the hit until everything is gone, per form
+const SIZE := [0.0, 0.64, 1.0]   # reach of light, rays, disc (form 1 has its own small drawing)
+const DARK := [0.0, 0.5, 1.0]    # how much of the night, per form
 const STEP := 0.034         # a bolt keeps one shape this long
-const MAX_BIG := 2          # more big ones at once turn small (screen stays readable)
+const MAX_BIG := 2          # more form 2-3 strikes at once are drawn as form 1 (screen stays readable)
 const NIGHT := Color(0.10, 0.20, 0.50) # the scene is multiplied by this at full dark
 const NIGHT_UNIT := Color(0.60, 0.68, 0.90) # creatures that are not part of the strike, at full dark
 const PRE := 0.86           # how dark it is at the hit (1 = NIGHT)
@@ -97,7 +101,7 @@ var rate := 1.0             # the fight's speed (view.speed)
 var live: Array = []        # running strikes
 var tinted := {}            # unit id → true while its colour is ours
 var _n := 0
-var count := [0, 0]         # strikes shown: small, big
+var count := [0, 0, 0]      # strikes shown as form 1, 2, 3
 var _mats := {}
 var _night: MeshInstance3D
 var _flash: MeshInstance3D
@@ -161,20 +165,20 @@ static func body(s: Sprite3D) -> Rect2:
 	var y0 := s.texture.get_height() / 2.0 - float(u.end.y)
 	return Rect2(Vector2(x0, y0) * s.pixel_size, Vector2(u.size) * s.pixel_size)
 
-func hit(group: String, from_id: Variant, to_id: Variant, big: bool, run: bool = true) -> void:
+func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = true) -> void:
 	var v: Variant = stage.unit(group, to_id)
 	if v == null:
 		return
-	if big:
+	if lv >= 2:
 		var n := 0
 		for f in live:
 			if f["big"]: n += 1
-		big = n < MAX_BIG
+		if n >= MAX_BIG: lv = 1
 	_n += 1
-	count[1 if big else 0] += 1
+	count[lv - 1] += 1
 	var s: Sprite3D = v["spr"]
 	var b := body(s)
-	live.append({"g": group, "from": from_id, "to": to_id, "big": big, "t": 0.0, "seed": _n * 7919 + 17, "px": s.pixel_size,
+	live.append({"g": group, "from": from_id, "to": to_id, "lv": lv, "big": lv >= 2, "t": 0.0, "seed": _n * 7919 + 17, "px": s.pixel_size,
 		"feet": (v["shadow"] as Node3D).position, "tall": b.size.y, "mid": b.get_center(), "wide": b.size.x, "off": s.offset, "run": null})
 	if run:
 		live[-1]["run"] = _plan_run(group, from_id, v, b)
@@ -230,7 +234,7 @@ func _step(dt: float) -> void:
 	var keep := []
 	for f in live:
 		f["t"] = float(f["t"]) + dt
-		if float(f["t"]) - LEAD < (LAST if f["big"] else 0.45):
+		if float(f["t"]) - LEAD < LAST[f["lv"] - 1]:
 			keep.append(f)
 		else:
 			_end(f)
@@ -347,11 +351,13 @@ func _dust(f: Dictionary, h: float) -> void:
 	for leg in 2:
 		var t0: float = (GO if leg == 0 else BACK)[0]
 		var dur: float = (GO if leg == 0 else BACK)[1] - t0
-		for i in 26:
-			var q := clampf((float(i) + rng.randf_range(-0.6, 0.6)) / 26.0, 0.0, 1.0)
-			var burst := i < 6 # the push-off is the thickest
-			var life := rng.randf_range(0.24, 0.40)
-			var grow := rng.randf_range(0.34, 0.74) * (1.35 if burst else 1.0)
+		var back := leg == 1
+		var many := 11 if back else 26
+		for i in many:
+			var q := clampf((float(i) + rng.randf_range(-0.6, 0.6)) / float(many), 0.0, 1.0)
+			var burst := i < (2 if back else 6) # the push-off is the thickest
+			var life := rng.randf_range(0.09, 0.16) if back else rng.randf_range(0.24, 0.40)
+			var grow := rng.randf_range(0.34, 0.74) * (1.35 if burst else 1.0) * (0.62 if back else 1.0)
 			var jz := rng.randf_range(-0.22, 0.22)
 			var sd := rng.randf()
 			var a := h - (t0 + dur * (1.0 - sqrt(1.0 - q * 0.96)))
@@ -364,7 +370,7 @@ func _dust(f: Dictionary, h: float) -> void:
 			var m := p + _up() * (ry * 0.62 + 0.12 * k)
 			var x := Vector3.RIGHT * rx
 			var y := _up() * ry
-			_quad("g4", m - x + y, m + x + y, m + x - y, m - x - y, Color(sd, k, _dark_at(h) if f["big"] else 0.0, 0.80 * (1.0 - smoothstep(0.55, 1.0, k))))
+			_quad("g4", m - x + y, m + x + y, m + x - y, m - x - y, Color(sd, k, _dark_at(h, f["lv"]), (0.42 if back else 0.80) * (1.0 - smoothstep(0.55, 1.0, k))))
 
 func _draw() -> void:
 	_q = {}
@@ -381,16 +387,16 @@ func _draw() -> void:
 		if f["run"] != null:
 			_dust(f, h)
 		if big:
-			dark = maxf(dark, _dark_at(h))
+			dark = maxf(dark, _dark_at(h, f["lv"]))
 			_charge(f, h)
-			var fl := _flash_at(h)
+			var fl: float = _flash_at(h) * SIZE[f["lv"] - 1]
 			if fl > flash:
 				flash = fl
 				var p: Vector2 = stage.on_screen(v["home"])
 				flash_at = p / get_viewport().get_visible_rect().size
 		if h < 0.0:
 			continue
-		_strike(f, v, h, big)
+		_strike(f, v, h, f["lv"])
 		_light_up(f, v, h, big, tint)
 	if dark > 0.002:
 		var g: Dictionary = stage.groups.get(stage.shown, {})
@@ -435,7 +441,9 @@ func _cool(k: float) -> void:
 func _exit_tree() -> void:
 	if stage != null and is_instance_valid(stage): _cool(0.0)
 
-static func _dark_at(h: float) -> float: # night falls while the attacker runs, darkest 0.3 s after the hit, day again at 0.55
+static func _dark_at(h: float, lv: int) -> float: # night falls while the attacker runs, darkest 0.3 s after the hit, day again at 0.55
+	if lv < 3:
+		return DARK[lv - 1] * _dark_at(h * 1.4 if h > 0.0 else h, 3) # form 2: half as dark, day again at 0.40
 	if h < 0.0:
 		return PRE * smoothstep(-LEAD, -0.12, h)
 	if h < 0.30:
@@ -457,7 +465,7 @@ func _charge(f: Dictionary, h: float) -> void: # small arcs on the attacker befo
 	var s: Sprite3D = a["spr"]
 	var b := body(s)
 	var at: Vector3 = s.position + _to_cam() * 0.4
-	for i in 4:
+	for i in (4 if f["lv"] == 3 else 2):
 		_curl(rng, at, b.get_center(), b.size * 0.56, 0.09, k)
 	_disc(1, at + Vector3.RIGHT * b.get_center().x + _up() * b.get_center().y, b.size.y * 0.8 * k, Color(COL.r, COL.g, COL.b, 0.25 * k))
 
@@ -474,30 +482,33 @@ func _curl(rng: RandomNumberGenerator, at: Vector3, mid: Vector2, r: Vector2, w:
 		ws.append(w * (1.0 - absf(q * 2.0 - 1.0) * 0.6))
 	_ribbon(at, pts, ws, Color(COL.r, COL.g, COL.b, al))
 
-func _strike(f: Dictionary, v: Dictionary, h: float, big: bool) -> void:
+func _strike(f: Dictionary, v: Dictionary, h: float, lv: int) -> void:
+	var big := lv >= 2
+	var z: float = SIZE[lv - 1]
 	var tall: float = f["tall"]
 	var feet: Vector3 = f["feet"]
 	var at: Vector3 = v["home"] + _to_cam() * 0.5 # the sprite's middle; everything on the body is measured from here
 	var mid: Vector2 = f["mid"]
 	var low := Vector2(mid.x, mid.y - tall * 0.5) # under the body
-	var star := Vector2(mid.x, maxf(low.y + (2.25 if big else 1.0), mid.y + tall * 0.22)) # first light centre: chest / head, clear of the cloud
+	var star := mid # the bolts meet on the middle of the body (411d A1; before: above the head), from there the light runs to the ground
+	var top := maxf(2.25 * z, tall * 0.72) # how high the sparks fly
 	var rng := RandomNumberGenerator.new()
 	var step := int(h / STEP)
 	var blue := func(al: float) -> Color: return Color(COL.r, COL.g, COL.b, clampf(al, 0.0, 1.0))
 	var pt := func(p: Vector2) -> Vector3: return at + Vector3.RIGHT * p.x + _up() * p.y
 	if big:
-		_strike_big(f, at, star, low, h, step, rng, blue, pt)
+		_strike_big(f, at, star, low, h, step, rng, blue, pt, z)
 		# ground: light + filled disc, 4 bodies wide 0.13 s after the hit, then gone
-		_flat("g1", feet + Vector3(0, 0.05, 0), 4.2, blue.call(0.60 * exp(-h * 3.0)))
+		_flat("g1", feet + Vector3(0, 0.05, 0), 4.2 * z, blue.call(0.60 * exp(-h * (3.0 if lv == 3 else 5.0))))
 		if h > 0.035 and h < 0.19:
 			var q := (h - 0.035) / 0.155
-			_flat("g3", feet + Vector3(0, 0.06, 0), lerpf(1.1, 4.3, pow(q, 0.8)), Color(0.45, 0.85, 1.0, 0.36 * (1.0 - smoothstep(0.55, 1.0, q))))
+			_flat("g3", feet + Vector3(0, 0.06, 0), lerpf(1.1, 4.3 * z, pow(q, 0.8)), Color(0.45, 0.85, 1.0, 0.36 * (1.0 - smoothstep(0.55, 1.0, q))))
 	else:
 		var end := 0.12
 		if h < end:
 			var q := h / end
 			rng.seed = int(f["seed"]) + step * 131
-			_bolt(rng, at, [star + Vector2(rng.randf_range(-0.7, 0.7), 2.6), star, low + Vector2(0, 0.05)], 0.30 * (1.0 - q * 0.6), 1.0, 1, 0.0 if q < 0.6 else 0.3, true, 2)
+			_bolt(rng, at, [star + Vector2(rng.randf_range(-0.7, 0.7), 3.4), star, low + Vector2(0, 0.05)], 0.30 * (1.0 - q * 0.6), 1.0, 1, 0.0 if q < 0.6 else 0.3, true, 2)
 			rng.seed = int(f["seed"]) + 77
 			for i in 10:
 				var an := rng.randf_range(0.0, TAU)
@@ -512,9 +523,9 @@ func _strike(f: Dictionary, v: Dictionary, h: float, big: bool) -> void:
 	# square sparks: the same squares as the creatures' own pixels, over the whole body and above its head
 	rng.seed = int(f["seed"]) + 41
 	var px: float = f["px"]
-	var reach := Vector2(maxf(float(f["wide"]) * 0.5, 0.7) + 0.9, (star.y - low.y) * 0.5 + 1.1) if big else Vector2(float(f["wide"]) * 0.5 + 0.2, tall * 0.5 + 0.2)
+	var reach := Vector2(maxf(float(f["wide"]) * 0.5, 0.7) + 0.9 * z, top * 0.5 + 1.1 * z) if big else Vector2(float(f["wide"]) * 0.5 + 0.2, tall * 0.5 + 0.2)
 	var heart := Vector2(mid.x, low.y + (reach.y * 1.0 if big else tall * 0.5))
-	for i in (84 if big else 14):
+	for i in [14, 44, 84][lv - 1]:
 		var an := rng.randf_range(0.0, TAU)
 		var rr := pow(rng.randf(), 0.6)
 		var born := rng.randf_range(0.05, 0.15) if big else rng.randf_range(0.0, 0.06)
@@ -534,65 +545,67 @@ func _strike(f: Dictionary, v: Dictionary, h: float, big: bool) -> void:
 		_disc(2, pt.call(p), sz * 0.5 * (1.0 if q < 0.7 else 0.7), Color(sc.r, sc.g, sc.b, al))
 	# arcs that crawl over the body afterwards
 	var arc_from := 0.12 if big else 0.08
-	var arc_to := 0.85 if big else 0.34
+	var arc_to: float = [0.34, 0.60, 0.85][lv - 1]
 	if h > arc_from and h < arc_to:
 		var k := 1.0 - (h - arc_from) / (arc_to - arc_from)
 		rng.seed = int(f["seed"]) + 500 + int(h / 0.055)
-		for i in (int(ceil(5.0 * k)) if big else 2):
+		for i in (int(ceil((5.0 if lv == 3 else 3.0) * k)) if big else 2):
 			_curl(rng, at, mid, Vector2(float(f["wide"]), tall) * 0.52, 0.11 if big else 0.08, 0.55 + 0.45 * k)
 	# the body shakes by whole picture pixels
 	var s: Sprite3D = v["spr"]
 	var sh := 0
 	if h < (0.24 if big else 0.10):
-		sh = (2 if big else 1) * (1 if int(h / 0.035) % 2 == 0 else -1)
+		sh = (2 if lv == 3 else 1) * (1 if int(h / 0.035) % 2 == 0 else -1)
 	s.offset = f["off"] + Vector2(sh, 0)
 
-func _strike_big(f: Dictionary, at: Vector3, star: Vector2, low: Vector2, h: float, step: int, rng: RandomNumberGenerator, blue: Callable, pt: Callable) -> void:
+func _strike_big(f: Dictionary, at: Vector3, star: Vector2, low: Vector2, h: float, step: int, rng: RandomNumberGenerator, blue: Callable, pt: Callable, z: float) -> void:
+	var full := z > 0.9
 	# wide blue air light behind everything, from the star
-	_disc(1, pt.call(star), 4.6, blue.call(0.20 * exp(-h * 14.0)))
+	_disc(1, pt.call(star), 4.6 * z, blue.call(0.20 * exp(-h * 14.0)))
 	# second light centre: the white cloud at the feet, wide and low, gone after 3 pictures
 	var cl := 1.0 - smoothstep(0.045, 0.12, h)
 	if cl > 0.0:
 		rng.seed = int(f["seed"]) + 210
 		for i in 6:
 			var x: float = [0.0, -1.0, 1.0, -0.5, 0.55, 0.0][i]
-			var r: float = [1.75, 1.05, 1.05, 1.2, 1.2, 1.1][i] * rng.randf_range(0.9, 1.1) * (0.80 + 0.20 * cl)
-			_disc(1, pt.call(low + Vector2(x * 1.25, 0.30 + (0.45 if i > 2 else 0.0))), r, blue.call(cl), 0.72)
+			var r: float = [1.75, 1.05, 1.05, 1.2, 1.2, 1.1][i] * rng.randf_range(0.9, 1.1) * (0.80 + 0.20 * cl) * z
+			_disc(1, pt.call(low + Vector2(x * 1.25 * z, 0.30 + (0.45 * z if i > 2 else 0.0))), r, blue.call(cl), 0.72)
 	# bolts
 	if step < 2: # first pictures: 4 from the sky into the star, from there round the body to the ground on both sides
 		rng.seed = int(f["seed"]) + step * 131
-		for i in 4:
-			var x: float = [-4.6, -2.3, 0.3, 3.2][i] + rng.randf_range(-0.5, 0.5)
-			_bolt(rng, at, [Vector2(star.x + x, 10.5), star + Vector2(x * 0.42, rng.randf_range(1.6, 2.6)), star], (0.32 if i != 2 else 0.44) * (1.0 - 0.35 * step), 1.0, 1, 0.0, false, 3, 0.17)
-		for i in 4:
+		for i in (4 if full else 2):
+			var x: float = ([-4.6, -2.3, 0.3, 3.2] if full else [-2.0, 1.1])[i] + rng.randf_range(-0.5, 0.5)
+			_bolt(rng, at, [Vector2(star.x + x, 10.5), star + Vector2(x * 0.42, rng.randf_range(1.6, 2.6)), star], (0.32 if i != 2 else 0.44) * (1.0 if full else 0.8) * (1.0 - 0.35 * step), 1.0, 1, 0.0, false, 3, 0.17)
+		for i in (4 if full else 2):
 			var sd := -1.0 if i % 2 == 0 else 1.0
-			var out := rng.randf_range(2.3, 2.9) if i < 2 else rng.randf_range(1.2, 1.7)
+			var out := rng.randf_range(2.3, 2.9) * z if i < 2 else rng.randf_range(1.2, 1.7)
 			_bolt(rng, at, [star, star + Vector2(sd * out * 0.72, -0.35), Vector2(low.x + sd * out * 1.08, low.y + 0.75), Vector2(low.x + sd * out * 0.98, low.y - 0.10)], (0.24 if i < 2 else 0.14) * (1.0 - 0.4 * step), 1.0, 0, 0.0, false, 2, 0.20)
 	if h >= 0.028 and h < 0.135: # then one thick bolt, a new shape every picture
 		var q := (h - 0.028) / 0.107
 		rng.seed = int(f["seed"]) + 40 + step * 131
-		var w := 0.74 * (1.0 - q * 0.62)
+		var w := 0.74 * (1.0 if full else 0.62) * (1.0 - q * 0.62)
 		_bolt(rng, at, [Vector2(star.x + rng.randf_range(0.2, 1.3), 10.5), star + Vector2(rng.randf_range(0.3, 1.0), 3.0), star, low + Vector2(rng.randf_range(-0.15, 0.15), 0.1)], w, 1.0, 1, 0.0, false, 2, 0.17)
 	# star: thin cyan rays, longest to the sides, a white heart
 	var ray_end := 0.16
 	if h < ray_end:
 		rng.seed = int(f["seed"]) + 77
 		var q := h / ray_end
-		for i in 26:
+		for i in (26 if full else 16):
 			var an := rng.randf_range(-0.62, 0.62) + (PI if i % 2 == 0 else 0.0) if i < 18 else rng.randf_range(0.0, TAU)
-			var ln := rng.randf_range(1.8, 4.7) if i < 18 else rng.randf_range(1.2, 3.0)
+			var ln := (rng.randf_range(1.8, 4.7) if i < 18 else rng.randf_range(1.2, 3.0)) * z
 			var life := rng.randf_range(0.40, 1.0)
 			if q < life:
 				_spike(at, star, Vector2.from_angle(an), 0.0, ln * (0.80 + 0.35 * q), rng.randf_range(0.10, 0.19) * (1.0 - q / life * 0.75), 1.0)
-		_disc(1, pt.call(star), 1.15 * (1.0 - 0.6 * q), blue.call(1.0 - q * q))
+		_disc(1, pt.call(star), 1.15 * z * (1.0 - 0.6 * q), blue.call(1.0 - q * q))
 	# what stays at the feet: a crown of white-blue spikes that sinks away
-	if h > 0.05 and h < 0.46:
-		var k := 1.0 - (h - 0.05) / 0.41
+	var gone := 0.46 if full else 0.34
+	if h > 0.05 and h < gone:
+		var k := 1.0 - (h - 0.05) / (gone - 0.05)
 		rng.seed = int(f["seed"]) + 300 + int(h / 0.067)
-		_disc(1, pt.call(low + Vector2(0, 0.25)), 0.85 * (0.6 + 0.4 * k), blue.call(k * 1.5), 0.75)
+		_disc(1, pt.call(low + Vector2(0, 0.25)), 0.85 * z * (0.6 + 0.4 * k), blue.call(k * 1.5), 0.75)
 		for i in 13:
 			var an := lerpf(0.10, PI - 0.10, (float(i) + rng.randf()) / 13.0)
-			_spike(at, low + Vector2(0, 0.08), Vector2.from_angle(an), 0.0, rng.randf_range(0.8, 1.85) * (0.45 + 0.55 * k), 0.30 * (0.35 + 0.65 * k), minf(1.0, k * 1.6))
+			_spike(at, low + Vector2(0, 0.08), Vector2.from_angle(an), 0.0, rng.randf_range(0.8, 1.85) * z * (0.45 + 0.55 * k), 0.30 * (0.35 + 0.65 * k), minf(1.0, k * 1.6))
 
 func _light_up(f: Dictionary, v: Dictionary, h: float, big: bool, tint: Dictionary) -> void:
 	var g: Dictionary = stage.groups.get(f["g"], {})
@@ -604,7 +617,7 @@ func _light_up(f: Dictionary, v: Dictionary, h: float, big: bool, tint: Dictiona
 			t[0] = maxf(t[0], 1.0 - smoothstep(0.05, 0.13 if big else 0.08, h))
 		elif big:
 			var d := (u["home"] as Vector3).distance_to(home)
-			t[1] = maxf(t[1], exp(-h * 6.0) * clampf(1.0 - d / 9.0, 0.0, 1.0))
+			t[1] = maxf(t[1], SIZE[f["lv"] - 1] * exp(-h * 6.0) * clampf(1.0 - d / 9.0, 0.0, 1.0))
 		tint[[f["g"], id]] = t
 
 func _paint(tint: Dictionary) -> void:

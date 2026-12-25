@@ -1,4 +1,4 @@
-# set 411: strike shots at chosen moments. args: <out> <big|small> <far|near> [ms,ms,…]
+# set 411: strike shots at chosen moments. args: <out> <1|2|3 form> <far|near> [ms,ms,…]
 extends SceneTree
 const AFX := preload("res://scripts/ui/attack_fx.gd")
 var app: Control
@@ -26,7 +26,7 @@ func _initialize() -> void:
 	for n in 6: app.P["board"][n / 2][n % 2] = null
 	var n := 0
 	for e in _t(["HL-1", "PT-2", "WY-1", "SF-7", "SF-8", "SF-1"]):
-		app.P["board"][int(e["row"])][int(e["lane"])] = {"uid": 500.0 + n, "id": e["id"], "level": 1.0, "perm": {}, "paid": 3.0}
+		app.P["board"][int(e["row"])][int(e["lane"])] = {"uid": 500.0 + n, "id": e["id"], "level": {"SF-7": 3.0, "SF-8": 2.0}.get(e["id"], 1.0), "perm": {}, "paid": 3.0}
 		n += 1
 	app.P["uid"] = 510.0
 	app.P["round"] = 12.0
@@ -57,7 +57,7 @@ func _initialize() -> void:
 	var from: Variant = null
 	var to: Variant = null
 	for u in view.units.values():
-		if int(u["side"]) == 0 and u["id"] == ("SF-8" if A[1] == "big" else "SF-1"): from = u["uid"]
+		if int(u["side"]) == 0 and u["id"] == ["SF-1", "SF-8", "SF-7"][int(A[1]) - 1]: from = u["uid"]
 		if int(u["side"]) == 1 and int(u["row"]) == 0 and int(u["lane"]) == (0 if A[2] == "far" else 1): to = u["uid"]
 	print("INFO from ", from, " to ", to)
 	var fx: Node3D = AFX.new()
@@ -67,13 +67,13 @@ func _initialize() -> void:
 	Engine.time_scale = 0.0
 	view.afx = fx
 	await _snap("%s/%s_%s_before.png" % [A[0], A[1], A[2]])
-	fx.hit("battle", from, to, A[1] == "big")
+	fx.hit("battle", from, to, int(A[1]))
 	var last := -int(AFX.LEAD * 1000.0)
 	for ms in A[3].split(","):
 		fx.seek((int(ms) - last) / 1000.0)
 		if int(ms) >= 0:
 			if view.nums == null:
-				view._num(to, 38.0 if A[1] == "big" else 12.0, "hit")
+				view._num(to, [12.0, 24.0, 38.0][int(A[1]) - 1], "hit")
 				view.nums.hold = true
 				view.nums.seek(int(ms) / 1000.0)
 			else:
