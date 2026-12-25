@@ -1,4 +1,4 @@
-# Weekly review — 21 – 25 Dec 2026 (set 409) · DRAFT, owner picks A–F
+# Weekly review — 21 – 25 Dec 2026 (set 409) · DECIDED 25 Dec: A1 (experiment) · B1 · C1 · D1 · E1 · F1 — applied set 409
 
 Window = since set 397 (21 Dec 13:33) to 25 Dec 13:00, 4 days. Numbers: git on origin/main + PC chat transcripts, estimates. "Not shown" ≠ proven. Rounds 1–3 in one chat.
 

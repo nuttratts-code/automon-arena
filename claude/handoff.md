@@ -1,10 +1,9 @@
-# Automon Arena handoff (English · updated 24 Dec 2026 set 407o · instructions V7.0)
+# Automon Arena handoff (English · updated 25 Dec 2026 set 409 · instructions V7.1)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 409 · weekly review 21–25 Dec (rounds 1–3) · files/areas: docs only (CLAUDE.md, claude/, .claude/skills).
+- **Set 409 (25 Dec, PC · COMPLETE WITH NOTES · docs + .claude only, values same):** weekly review 21–25 Dec → archive/reviews/review-2026-12-25-weekly.md. Hub task now checks every 5 min (stopped hub came back in 33 s; after a PC start = not yet seen). Read **claude/preview-set339/PICKS.md** before offering a screen choice. Sample backed up: claude/sample-339zz fe2b4458. Set 406 → archive.
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test. Cubes (V) = OK, kept. 408d: P as real 2D pixels, front + side + back (the hub still = the 3/4 view), shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Files: automon-scratch/hl6-3d (px2d = the 2D ones; keep).
-- **Set 406 (24 Dec, PC · COMPLETE WITH NOTES · sample only):** creature shadows never on a creature, start at the feet, follow attack step / idle / summon; HL-1 HP bar back under it → **claude/preview-set339/s406/notes.md** (p18.py after p17; port = 5 files). Values, hub same. **Owner todo:** play it. ไม่ได้ตรวจ: web export (stencil), phone, frame cost.
 - **Set 403b left (full line: archive, bottom):** B2 B8 before any export · B10 B11 B13–B27 → claude/review-2026-12-23-sample-code.md. Its dead-code list names `_sym299` / `_area299` = the owner's picked look, do NOT delete (s407 notes).
 - **Do not re-propose (owner 21 Dec):** form-1 icons (that look is no longer used) · idle FX rounds (set 396 B1) · new boss stills (all six have one in the hub, ★ B1 B5; the owner uses the hub ones, fixes later; none has an idle).
 - **Set 368/368b/368c (16 Dec, PC · OPEN · docs + .claude only · values same):** CCGS review → claude/review-2026-12-16-ccgs.md. **2d PARKED** (owner: hub first) — vertical slice via rule-change. Full line: archive (bottom).
@@ -26,14 +25,14 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 
 ## Pending bundle ("งานรอรวม")
 - **Character information page (owner 23 Dec, set 339zzb: noted for later, do not start):** one new page, each creature's forms + details; form 3 stays hidden until unlocked, same unlock record as the detail panel (app.gd `forms_file`, built 339zzc). New page = rule-change + ui-preview first.
-- **Hallmark follow-ups (set 369b):** Fight cyan glow edge (#6fe0ff) still in built samples (s342h/g, r38port) → drop at the next shop sample round (ui-patterns DO 39) · hub/Balance Room audit fixes when those files are open (list in the review file header) (close-out 31 Dec countdown fixed set 368c).
+- **Hallmark follow-ups (set 369b):** Fight cyan glow edge (#6fe0ff) still in built samples (s342h/g, r38port) → drop at the next shop sample round (ui-patterns DO 39) · hub/Balance Room audit fixes when those files are open.
 - **UX/UI U1–U15 (set 353 play-test, owner 14 Dec: noted):** claude/preview-set353/findings.md (home, untracked); 353e done → owner picks → ui-preview.
 - **Ids on Godot screens (set 353d C1):** unit_card.gd:54 header · live.gd:103 detail title · run_end.gd:231 end_unit · run_end.gd:289 history still show ids → fix with the screen rounds / after the r38port merge (r38port rewrote run_end.gd).
 - **Set 362 StyleBox trial (owner 15 Dec, not started):** Fancy StyleBoxes (MIT) in an outside sample, one card frame vs painted plate. Full line: archive (bottom).
 - **Mid-January 2027 (set 344 E2):** if plan-godot-migration step 8 (3D scene) is not done → warn the owner; itch.io Draft 21 Jan 2027 (set 345 A1), MVP1.5 target 31 Jan 2027.
 
 ## Doc versions
-combat-rules V7.7 · tribe-rules V2.3 · shop-merge-rules V12.12 · build-plan V1.65 · instructions V7.0 · ops-rules v1.4 · pending V1.5 · workflow V1.30 (publish V1.35 · measure V1.33 · botteams V1.30 · balance-import V1.39 · setup V1.33 · relay V1.13 · ui V1.13 · ui-patterns V2.15 · security V1.11 · gdscript V1.12 · art-look-ref V1.3 · asset-3d-ref V1.1 · char-idle-ref V1.0 · replies V1.1 · art-style V4.3 · data-format V1.23) · backlog V2.4 · reviews V2.3 · budget-notes V1.2 · measure-log V1.7 · characters.csv 28 Nov (set 285 IDs)
+combat-rules V7.7 · tribe-rules V2.3 · shop-merge-rules V12.12 · build-plan V1.65 · instructions V7.1 · ops-rules v1.4 · pending V1.5 · workflow V1.30 (publish V1.35 · measure V1.33 · botteams V1.30 · balance-import V1.39 · setup V1.33 · relay V1.13 · ui V1.13 · ui-patterns V2.15 · security V1.11 · gdscript V1.12 · art-look-ref V1.3 · asset-3d-ref V1.1 · char-idle-ref V1.0 · replies V1.1 · art-style V4.3 · data-format V1.23) · backlog V2.4 · reviews V2.4 · budget-notes V1.2 · measure-log V1.7 · characters.csv 28 Nov (set 285 IDs)
 
 ## Links (update existing, never create new · game/balance room/check = main account, 2nd account = Editor · runlog viewer = 2nd account only)
 - game https://claude.ai/artifact/2HnrsoguqeWpBAj7BjxqDL · balance room https://claude.ai/artifact/6hWvgNcKtQmSmvWg4xrgdq (db: config/main ui/main ideas skillPicks results/latest simTeams) · check https://claude.ai/artifact/WTPqFrsDWwoifmdX3ZCJSC · runlog viewer (set 110, the 2nd account's private page — only that account opens or republishes it; ARUN1 paste only, no db) https://claude.ai/artifact/4tUV1rUXepLJVCciniqUvq

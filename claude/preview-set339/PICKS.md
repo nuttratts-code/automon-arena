@@ -1,0 +1,54 @@
+# PICKS — what the owner already chose for the game screens (set 409 C1, 25 Dec 2026)
+
+Read this BEFORE offering a choice about a game screen; a part listed here is not asked again (only when the owner brings it up).
+Add or change a line at every close-out of a sample round. A new pick replaces the old line. ≤ 5 KB, details stay in the round's notes.md.
+State: **picture** = shown only · **sample** = built in the newest sample (folder = the Relay) · **game** = in godot/ on main. Nothing here is in the game yet.
+Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missing here = look in the notes first, then ask.
+
+## All pages
+| Part | Pick | Round | State |
+|---|---|---|---|
+| Frame | gold = something to press inside, silver = nothing · 2 cut corners (top left + bottom right) | 339ze, r38p | sample |
+| Fight button | no glow | 339zzf B1 | sample |
+| Words | อาหาร, not รูน (windows: when each one is done) | 339zw W1, 339zzd C1 | sample (offer, fight) |
+| English | Reroll · Next round · Round · Bench · Extra · Steel Blaze Thunder Wind Spirit Demon | 339zs A1, 339zt G1–J1 | sample |
+| Form 3 | ★ and ★★ = form 1, ★★★ = form 3 · dark shape + light edge until unlocked, kept across runs | 339zzb B2 C1 D1 | sample |
+| 12 windows | PARKED, do not ask | 339zzd | — |
+
+## Shop page (OK 24 Dec, small details rest)
+| Part | Pick | Round | State |
+|---|---|---|---|
+| Odds strip | same gap by the real number width, plate as wide as its content | 339y O2 + A | sample |
+| Shield icon | A | 339y | sample |
+| Reroll + Lock | light lines parallel, not joined · panel's line on both | 339zu A2 B1 | sample |
+| Food offer | gold cards | 339zw R2 | sample |
+| Sell box | stays in the middle, the creature in front of it | 339zx A2 | sample |
+| Bench | 6 slots | 339zzd E1 | sample |
+| Bench drop | anywhere on a bench with room = add, goes in where it points · merge only when complete and let go on that card | 339zze A1 B1, 339zzm | sample |
+| Bench look | one soft dark shadow, words when empty, no blue slots | 339zzi A1 B3 | sample |
+| Rings on cards | none (tap, merge, drag, tribe) · floor ring only where the drop is taken | 339zzj, 339zzk | sample |
+| Floor words | หลัง / กลาง / หน้า off | 339zzj A1 | sample |
+| Held card | leaves its place empty · let go = slide or fly back | 339zzl A1–C1 | sample |
+| Merge | line behind the stars · old form stands until the light bursts | 339zzm-2 A1–C1 | sample |
+| Round / trophy / heart | no numbers right of trophy + heart, round number stays | 339zzn B1 | sample |
+| Bubbles | square grains 3 px, never touching, rare at rest · two-colour line sways | 339zzn-2, zzn-3 | sample |
+
+## Battle page (played and passed 24 Dec)
+| Part | Pick | Round | State |
+|---|---|---|---|
+| Bottom team cards / bands | none, do not propose again | 407d | sample |
+| Detail panel | the shop's panel with two pages, on the opposite side, upper part 18 px up | 407h, 407j V1 | sample |
+| Worse values | red by good / bad, not by the sign | 407i B1 | sample |
+| Food | button bottom left, list in the skill box, scrolls · foes have no button | 407i | sample |
+| Fallen | dark + still, empty bar, "ล้มแล้ว" | 407i C1, 407m | sample |
+| Burn / shock | symbol outside the creature's box, digits inside · shock first (field + panel) | 407f, 407n B1 | sample |
+| Buff chips | above burn / shock, one line · a tribe's buff is never a chip | 407m D1 | sample |
+| Outline | one width for all marks | 407g E1 | sample |
+| Shield number | first 3 characters centred, the 4th to the right · stands under the stat tags | 407h, 407n S1 | sample |
+| Upper row | tags + bars 16 px lower | 407n A3 | sample |
+| Tribe column | both sides, closed like the shop · the shop counts like the fight | 407m A2 B1, 407n A1 | sample |
+| Shadows | under the creature, from the feet, follow every moment | 406 A1–C1 | sample |
+| Test keys (F2, F6, letters) | stay in the sample for the owner's tests, out before merge / export | 403b | sample |
+
+## Open, not picked
+Trophy handles (pick E, s339zzn3-3-handle.jpg) · the other English texts (who drafts them) · guide line on the hub size page (407p, ordered).

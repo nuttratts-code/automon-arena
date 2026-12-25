@@ -1,6 +1,6 @@
 ---
 name: char-idle
-description: Character still → idle (ภาพนิ่งตัวละคร / ท่ายืน / idle / วิดีโอ / เฟรม / ตาเรือง / ใส่ในฉาก): PIXEL via PixelLab stills; idle = hub button "โคลนภาพ ★ เป็น 8 เฟรม" + the owner draws (set 356d; PixelLab idles only on order). Also effect pass, .pxo, arena pixel check, new-creature still batches via the PixelLab Pro API (ภาพนิ่ง PixelLab / เจน 25 แบบ / เรฟสไตล์ / ชุดสี).
+description: Character still → idle (ภาพนิ่งตัวละคร / ท่ายืน / idle / วิดีโอ / เฟรม / ตาเรือง / ใส่ในฉาก / ภาพนิ่ง PixelLab / เจน 25 แบบ / เรฟสไตล์ / ชุดสี): PIXEL stills via PixelLab; idle = hub button "โคลนภาพ ★ เป็น 8 เฟรม" + the owner draws (PixelLab idles only on order). Also effect pass, .pxo, arena pixel check, new-creature still batches.
 ---
 # Character still → idle (set 221 · route B video added set 222 · effect pass + arena check set 223, 14 Nov 2026)
 
@@ -22,6 +22,7 @@ description: Character still → idle (ภาพนิ่งตัวละค�
 
 > Set 240 route B hub buttons (check+veo, frames+shadow) → `claude/workflow/char-idle-ref.md` "Route B hub flow" (set 340 F).
 
+Pixel drawing tips for the owner's own frames → `claude/pixel-art-tips.md` (set 309).
 Scripts here (Python 3 + numpy + Pillow; run with `python -I`): current = `pixellab_still.py` · `pixellab_f3.py` (Still batch below) · `sprite_audit.py` (Notes → Pixel QA); the idle API script is `tools/asset-hub/pixellab_idle.py`. Fallback-route + effect-pass scripts (snap, video_idle, colour_lock, part_copy, pxo_frames, outline_fill, eye_recolour, idle_variants, painted_idle, fx_*, scenematch, arena_shot) → `claude/workflow/char-idle-ref.md` "Script list" (set 340 F).
 
 ## Route P — painted creature (RETIRED by art-style V2.5)

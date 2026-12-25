@@ -1,6 +1,6 @@
 ---
 name: weekly-review
-description: Weekly review / workflow audit (รีวิวสัปดาห์ / รีวิวโฟล / ตรวจกฎ / กฎถูกข้ามไหม / สกิลไหนไม่ถูกใช้ / ใช้โทเคนเปลือง): week's corrections + waste, rule compliance, skill/doc usage, token cost → claude/review-…md → A/B per change → edit only after the owner picks.
+description: Weekly review / workflow audit (รีวิวสัปดาห์ / รีวิวโฟล / ทำ weekly / ตรวจกฎ / กฎถูกข้ามไหม / สกิลไหนไม่ถูกใช้ / ใช้โทเคนเปลือง): corrections + waste, rule compliance, skill/doc usage, token cost → claude/review-…md → A/B per change → edit only after the owner picks.
 ---
 # Weekly review (D1 + workflow audit)
 
@@ -109,6 +109,7 @@ Evidence = git + Relay archives only (say "not shown ≠ unused"). Steps:
 ## 8. Round 3 (always after round 2, owner set 249) — token cost vs result (set 220; owner: "จุดไหนใช้เปลืองและไม่คุ้มกับงานที่ออกมาที่สุด")
 Claude cannot see token counts → rank by file bytes + counts, label them estimates. Table columns: where · size/count · what came out (landed on main? decided? parked?) · verdict. Check each time:
 - **Fixed load per chat** (median first call from `chat_sizes.py`, set 344 A2): CLAUDE.md bytes · Relay hook output · all skill descriptions · handoff.md.
+- **Chats got bigger → compare the same kind of work first** (chats that run the Godot sample vs the rest, both periods), then blame a rule or tool; set 409: the sample chats always took ~150k, there were just more of them. Stopping a chat right at 200k saves nothing: opening + closing one costs ~2.0M tokens read.
 - **Subagent work:** anything that starts subagents (each re-reads CLAUDE.md + sources). The brainstorm skill was deleted for this (set 220 A, owner order) — ideas are answered in the chat now.
 - **Loops:** sample/look rounds per set (rounds, chats, screenshots read as images) vs what reached main.
 - **Rewrites:** files regenerated often (instructions.md → only at the weekly review, set 220 D1).
