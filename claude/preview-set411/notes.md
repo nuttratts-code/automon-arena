@@ -90,7 +90,11 @@ Owner: run-back dust thinner and gone fast, the rest of the dust as it was · **
 - **Open:** a lightning BOSS follows its own level number, never looked at · phone / web export, sound.
 
 ## Next
-0. **Owner looks at 411d** → fixes, or OK → item 3. Items 1b and 2 below are DONE in 411c (kept as the measured reference).
+0. **Lightning = OK (owner 25 Dec, round 411d): CLOSED.** Next = the owner picks the next kind (A fire / steel / wind / spirit / fiend, one at a time) in the paste-message; nothing built yet.
+   **Recipe that worked (for the next kind):** ① cut the reference clip picture by picture, hit = 0, list what is on screen per moment + mean brightness (files/means.py) ② table of gaps, reference against ours ③ owner picks ④ build in attack_fx.gd from seed + time only,
+   3 strengths by form (tables LAST / SIZE / DARK), light centre on the MIDDLE of the body, run-back dust thin ⑤ shots of forms 1-3 at the same moments (files/t411.gd, 3 runs side by side; sheet files/lv.py) + x3 zoom ⑥ real fight: x1 alone for frame time, x2 x4 x8 side by side (files/live411.gd), and once with six of the kind at form 3 (arg all3; its team list is in the script).
+   Hook to widen: battle_view.gd `_fx_ahead` lets only the tribe "สายฟ้า" through. In the sample fight 5 of 6 foes are fire (PL), so fire shows there at once.
+   **Skill question for the owner:** write this recipe into skill art-look §4 step 5, or not (paste-message D).
 1. **B1 docs: DONE 25 Dec** (CLAUDE.md "Ideas" row, chatgpt.md marked retired, gemini.md, workflow.md, instructions.md V7.2, skills rule-change + ui-patterns). Kept as history: ui-patterns.md H9 + shipped pieces,
    security.md:14. **Waiting job:** hub button "ร่างด้วย GPT" (tools/asset-hub: app.js, server.mjs, sketch_prep.py, README, tests) = code → own branch + gate; security.md:18 and the note in chatgpt.md change with it.
 1b. **F6 bird (25 Dec), cause found, not fixed:** in the GAME's shop F6 is an old test key (prep.gd:1631, set 342zj: puts PL-7 on board + bench). The editor reopened on fx411 runs the right page. Proposed, no yes yet:
