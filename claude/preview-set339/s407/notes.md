@@ -417,7 +417,18 @@ Owner's picks: **A1** the shield line leaves the state list (replaces 407v B3) �
 **Clean:** nothing on the tribe column, no shield number or bar hit, no marks on their own tags.
 **ไม่ได้ตรวจ:** other window sizes · EN · attack steps · the detail panel with these teams · all 48 at the edge.
 Pictures: s407x-0-zoom.jpg (A + B) · s407x-1-big.jpg · s407x-2-small-boss.jpg.
-**Next (A1 sample):** trial first, sample file only after the owner's OK: all 48 x form 1 + 3 at both outer front cells (left edge too, own side) → list who leaves the window · then before / after picture of A1 for HL-3 and the worst others, min and real numbers, zoom x2.
+**Next (A1 sample) = DONE, round 28:** trial first, sample file only after the owner's OK: all 48 x form 1 + 3 at both outer front cells (left edge too, own side) → list who leaves the window · then before / after picture of A1 for HL-3 and the worst others, min and real numbers, zoom x2.
+
+## Round 28 result (407y, 25 Dec): A1 shown from a TRIAL copy · sample file NOT changed · owner's OK = open
+**Trial copy:** D:/GitHub/automon-scratch/s407y/g (copy of s339zzf/g; the only change = y/a1-trial.diff, 2 lines of A1 in `_marks_of` + a trial switch and a record, both to be left out of the sample).
+**A1:** the block needs 23 px outside the body's back edge (20 px symbol + gap + dark edge). x is limited so that these 23 px stay inside the window; the whole block (chips, numbers, symbols) moves together.
+**All 48 x form 1 + 3, outer front cell, both sides, min / real numbers (y/rows.csv, 1920x1061 TH):** 3 leave the window, all form 3, the same on both sides and at every number: **HL-3 18 px · WN-2 12 px · SF-5 7 px**. Form 1: nobody. Next closest = PT-1 form 3 with 1 px left. With A1: nobody leaves, exactly these 3 change.
+SF-6 dies in the first moment of a fight, so it was not measured in one: worked out from its picture (same sum gives the other 94 cases within 0.1 px) → about 20 px left at form 3, stays inside.
+**ไม่ได้ตรวจ:** other window sizes · EN · during attack steps · bosses.
+Trap: `_rects` in y/pos407y.gd repeats the OLD sums, so its "OFF … marks" lines for a1 are false; the ROW lines read what was drawn.
+Run: y/one.sh <name> all <from> <to> (4 windows of 12 creatures = ~50 s) · y/one.sh <name> pic HL-3:3. A new fight needs `app.start_new_run` first.
+Pictures: s407y-1-HL-3-foe.jpg · s407y-2-HL-3-own.jpg · s407y-3-WN-2-foe.jpg · s407y-4-SF-5-foe.jpg.
+**Next:** owner's answers on A1 and B / C / D of round 27 → A1 OK = put the 2 lines into s339zzf/g (patch p24).
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).

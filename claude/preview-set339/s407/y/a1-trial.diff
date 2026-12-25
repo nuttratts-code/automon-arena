@@ -1,0 +1,22 @@
+--- D:/GitHub/automon-scratch/s339zzf/g/scripts/ui/battle_team.gd	2026-12-25 16:30:13.089985900 +0700
++++ D:/GitHub/automon-scratch/s407y/g/scripts/ui/battle_team.gd	2026-12-25 18:41:21.853268400 +0700
+@@ -324,6 +324,8 @@
+ 		if bx == null: continue
+ 		_marks_of(v, bx, num, ef, red)
+ 
++var a1_407y := true   # trial switch
++var rec407y := {}      # trial only: what was drawn
+ func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float) -> void:
+ 	var own := int(v["side"]) == 0
+ 	var line := _px407(24.0)
+@@ -334,6 +336,10 @@
+ 	if int(v["lane"]) == 1: y0 = maxf(red, y0)
+ 	y0 = _sn407(y0)
+ 	var x := _sn407(box.position.x if own else box.end.x)   # the creature's back edge: digits inside, symbols outside
++	if a1_407y:   # set 407y A1: the block (23 px outside that edge, with the dark edge) never leaves the window: moved inwards as a whole
++		var win: Rect2 = get_global_transform_with_canvas().affine_inverse() * get_viewport().get_visible_rect()
++		x = _sn407(maxf(x, win.position.x + _px407(23.0)) if own else minf(x, win.end.x - _px407(23.0)))
++	rec407y[int(v["uid"])] = [x, y0, end - box.position.y, num.size(), ef.size()]
+ 	var f: Font = TH.font("mono")
+ 	for i in num.size():
+ 		var kd := String(num[i][0])
