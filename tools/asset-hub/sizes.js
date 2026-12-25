@@ -5,8 +5,9 @@
 // on its own; kept in settings.sizeRows, view only (no tribe, size or export value reads it).
 'use strict';
 
-const SZ_COLS = 8, SZ_COL = 236;      // strip units = screen px of the 1920x1061 battle view, so k here = k in Godot
+const SZ_COLS = 8, SZ_COL = 236;      // strip units = screen px of the 1920x1061 battle view, at the board centre, so k here = k in Godot
 const SZ_STEP = 0.1, SZ_MIN = 0.25, SZ_MAX = 8;
+const SZ_BAR = 140, SZ_BAR_COL = '#ff4fd8'; // guide (owner set 407p): a head over it touches the upper row's HP + cooldown bar in the fight. 157 screen px there / 1.118 (the front row stands nearer the camera than the board centre k is made for)
 const szCache = new Map();            // round id + facing -> { v, w, h, r, top } (v = whole first frame, as shown)
 
 function sizeViewSeg() {
@@ -140,6 +141,8 @@ function renderSizes(m) {
     g.imageSmoothingEnabled = false;
     ps.forEach((p, i) => { if (!p) return; g.globalAlpha = st.drag === i ? 0.3 : 1; g.drawImage(p.s.v, Math.round(p.x - p.sd.feet[0] * p.s.w * p.k), Math.round(st.up - p.sd.feet[1] * p.s.h * p.k), Math.round(p.s.w * p.k), Math.round(p.s.h * p.k)); });
     g.globalAlpha = 1;
+    const y = st.up - SZ_BAR, lw = big ? 3 : 5; // over the creatures; its lower edge = the bar's lower edge, the thickness only grows upwards
+    g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, y - lw - 2, W, lw + 2); g.fillStyle = SZ_BAR_COL; g.fillRect(0, y - lw, W, lw);
   }
   function grew(st) { // a creature outgrew its strip: make room only after the pointer has left it (buttons never move under a press)
     if (!st.up) return;
