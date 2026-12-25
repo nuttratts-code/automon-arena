@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 407w · shield text on the HP line (sample s339zzf/g only) · files/areas: claude/preview-set339/, sample detail_panel.gd
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - **Set 409 (25 Dec · COMPLETE WITH NOTES · archive, bottom):** hub task checks every 5 min. Read **claude/preview-set339/PICKS.md** before offering a screen choice.
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test. Cubes (V) = OK, kept. 408d: P as real 2D pixels, front + side + back (the hub still = the 3/4 view), shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Files: automon-scratch/hl6-3d (px2d = the 2D ones; keep).
