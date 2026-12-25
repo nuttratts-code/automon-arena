@@ -391,6 +391,13 @@ Owner's picks: **A1** "กันดาเมจได้ {n}" / "Blocks {n} dama
 **Seen:** shield + 4 buffs + shock + burn = 7 lines, so burn is below the edge until the list is scrolled (it was the 6th and visible before).
 **ไม่ได้ตรวจ:** bosses · the line while the number falls in a running fight · other window sizes · `click.sh` · design critique and tell count (one line added in the list's own style).
 
+## Round 26 order (407w, 25 Dec): NOT STARTED (chat was at 192k tokens)
+Owner after 407v, word for word (on a crop of the panel's HP line, s407w-owner.png = "HP 861/861 … shield 70"): "เอาไปใว้บรรทัดเดียวกับเลือด แทนที่เดิมไปเลยได้มั้ยนะ".
+Claude's reading (not confirmed): the words of 407v's new line go up on the HP line, in the place of the shield + "70"; the line on top of the state list goes away again (so burn is back in the first 6 lines).
+**Measured on s407v-0-shield.jpg (1920x1061):** HP bar 251 px wide. "HP 861/861" 105 + shield 24 + "กันดาเมจได้ 70" 112 = 241 → fits with ~10 px left. A 4-digit HP or shield does not fit in Thai. "Blocks 70 damage" 151 → English is ~29 px too wide even here.
+**Ask first:** 1. is the reading right (line in the list goes away)? 2. what when it does not fit: shorter words (e.g. "กัน 70" / "Blocks 70") everywhere = Claude's advice, one look for every unit · or smaller text · or HP and cooldown lines of other widths (moves the cooldown bar).
+**Do:** detail_panel.gd `_draw_vitals()` (shield part) + take the "armor" line out of `_rows()`; new patch p23 after p22; shots p19/g407.gd th 4,1,11 + en 4,11 and one unit with 4-digit HP + shield; PICKS.md line "Detail panel" (407v A1 B3) changes with it.
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
