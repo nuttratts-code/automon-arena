@@ -320,7 +320,7 @@ Traps: SF-6 blows itself up at the start of a fight (no bar) → its picture is 
 Pictures: s407p-1-star1.jpg (12) · s407p-2-full1.jpg, s407p-2-full3.jpg (whole field, 16 over 10) · s407p-3-star3-a.jpg, s407p-4-star3-b.jpg (all 48, worst first) · s407p-5-zoom.jpg (x3). Script: t407o.gd (needs a copy with `static var BACK_DN` and `next_foe` reading the meta "foe407").
 **ไม่ได้ตรวจ:** creatures in an attack step or a skill · other window sizes · bosses in the front row.
 
-## Round 20 = the next chat (407p): guide line on the hub page "ปรับขนาด", NOT started (chat at 211k tokens)
+## Round 20 (407p order): guide line on the hub page "ปรับขนาด" · DONE in round 21 (its 157 px = 140 px on the hub)
 Owner, instead of picking A1-A4 of round 19 (with a shot of the hub's size page, ทุกตัว, ภาพใหญ่, row เหล็กกล้า ร่าง 3): "ไปเขียนเส้นขอบล่างของตัวด้านบนไว้ที่หน้านี้หน่อย เดะผมไปปรับบน Hub เพิ่มเอา".
 **Reading:** on every strip of the size page one line at the height where the upper row's things end in the fight; the owner then makes the creatures smaller by hand until their heads stay under it. So the bars stay at 16 px (A1 for the sample), the sizes change = the owner's own work, Claude changes no size.
 **Numbers (measured, 1920x1061; strip units of sizes.js are the same px, `SZ_COL` comment):** feet line of the front row y 858 (median of all 48, 856-860) · lower edge of the upper row's HP + cooldown bar with its edge y 701 → line = **157 px above the ground line** · lower edge of the shield number y 705 → 153 px.
@@ -328,6 +328,16 @@ Owner, instead of picking A1-A4 of round 19 (with a shot of the hub's size page,
 **Unsure = ask before the edit:** line at the bar (157) or at the shield (153) · on ร่าง 1 rows too, or only ร่าง 3 · in front of the creatures or behind them · also in the view "ดูในสนาม 6 ตัว" and in ภาพเล็ก · how it looks (colour, a short label) · the outer column of the front row has no bar over it, so a creature that stands only there could stay tall.
 **Watch:** the hub at 127.0.0.1:5177 runs from the home folder, the owner's live hub.json is changed and not committed: test on a test copy (README "Testing on a test copy"), never reload or open their tab, tell them to press F5 when it is in. Code = branch + gate before main. A size set here also moves the shop's creatures (same `scale` / `scale3`).
 **After the owner's sizes:** "ส่งค่าเข้า Godot" → copy unit_shadows.json into the sample → t407o.gd `m 3 0 48` again (list of those still touching). Trial copy with the two test switches: C:/Users/nuttr/AppData/Local/Temp/claude/s/426313207873/scratchpad/g (else make it new, see round 19).
+
+## Round 21 result (407p, 25 Dec): guide line on the hub size page, IN MAIN · the owner resizes next
+**Round 20's number was wrong for the hub:** 157 px is right on the fight's screen, but the hub's k is made for the BOARD CENTRE (`stage3d.gd wpp()`), and the front row stands nearer the camera → the fight draws it **1.118 x larger** than the strip (612 measured places of t407o, 1.1175-1.1200). 157 / 1.118 = **140 strip px**. Proof: a line at 140 with all idle frames gives the fight's own list at 1 star (11 of 11 that touch the bar); at 157 it named only 2.
+**Owner's picks:** A1 line at 140 (after seeing 157 / 140 / the fight side by side: s407p-6-line.png) · B1 one line only, no tick per creature for the idle frames · from the order: both forms, in front of the creatures, "ทุกตัว" big + small view, not in the 6-slot view · upper row's bars stay 16 px.
+**Built:** sizes.js `SZ_BAR` 140, pink #ff4fd8 with a dark upper edge, lower edge of the pink = the limit; README "Guide line"; e2e_sizes.py +2 checks.
+**Claude's own calls (`ask`):** pink colour · no label on the line · thickness 3 px (big) / 5 px (small view).
+**Over the line today (still):** 10 of 48 ร่าง 1 (Snaitle, Ifrira, Onithunda, Windragon, Craler, Lunabear, Ultistaga, Shamonba, Vulturiest, Mantimmor) · 46 of 48 ร่าง 3 (all but Bhameleon, Spidlood).
+**The page shows the first idle frame; these heads rise more while idling (hub px):** ร่าง 1: Pufferbomb 10, Jellight / Xpirit / Lunabear / Anglerer / Wholy / Bhameleon 8, Axoloty 6, Shamonba 4, Mantimmor 3 · ร่าง 3: Pufferbomb / Swaerow / Wholy / Jellight 8, Anglerer 7, Volcanmole / Metehawk / Foxlash / Onithunda / Pangofan / Wildsel / Windtoise / Log-Log / Lunabear / Bhameleon / Mantimmor / Vulturiest / Barvier / Ottsmith / Spidlood 4, Shieldoat 3.
+**Next (after the owner's sizes):** the owner presses "ส่งค่าเข้า Godot" → copy unit_shadows.json into the newest sample (the button fills s342h/g, not s339zzf/g) → t407o.gd `m 3 0 48` + `m 1 0 48` again = list of those still touching. A size set here also moves the shop's creatures.
+**ไม่ได้ตรวจ:** a fight with changed sizes (none changed yet) · other window sizes.
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
