@@ -443,7 +443,7 @@ Pictures: s407y-1-HL-3-foe.jpg · s407y-2-HL-3-own.jpg · s407y-3-WN-2-foe.jpg �
 **Claude's own calls (ask):** the whole block moves to exactly the window edge, no margin · B1 compares with the cell distance (replaced by point 1).
 **Do:** questions → trial copy s407y/g → y/one.sh (row small|big; add a team with gaps between the creatures) → before / after x2 → owner's OK → s339zzf/g, patch p24.
 
-## Round 29 result (407z, 25 Dec): built in the TRIAL copy s407y/g · sample s339zzf/g NOT changed · owner's OK = open
+## Round 29 result (407z, 25 Dec): owner OK · IN the sample s339zzf/g as p24
 **Owner's answers (buttons):** A1 the fight shows only the HP bar, no HP number (as now) · B1 the fight's detail panel keeps the cooldown · C1 both creatures switch · D1 A1 of round 28 (numbers inside the window) goes into the sample · E1 the floating boss names go. "3 แถว" = 3 tags per row (owner's paste).
 **Built (z/p24-trial.diff, battle_team.gd + battle_view.gd):**
 - No cooldown tag on creatures in the fight, both sides (`_place_chips`). Replaces the owner's r8l pick for the fight only; shop unchanged. At most 6 tags = 2 rows.
@@ -452,7 +452,9 @@ Pictures: s407y-1-HL-3-foe.jpg · s407y-2-HL-3-own.jpg · s407y-3-WN-2-foe.jpg �
 **Measured (1920x1061 TH, every tag against every tag, small + big teams, both sides; old → new):** highest numbers seen so far on neighbours in the upper row: 8 px overlap → 0, 3+3 tags · lower row at the same numbers: no overlap, stays 4+2 · middle column empty: stays 4+2 · low numbers: 4+1 · high beside low: no overlap, stays 4+2 · all 999,999: 34 px → 3 px still left. Real fight 25 s at normal speed: no cooldown tag, no row change, no bar moved (that team only had 1-2 tags in one row, so a switch DURING a fight was not seen). Panel still has the cooldown, shop tags still have it, bosses round 5 + 10: 0 name labels. 0 script errors.
 **ไม่ได้ตรวจ:** other window sizes · EN · a switch while numbers grow in a running fight · bosses of rounds 15 + 20.
 Pictures: s407z-1-overlap-small.jpg · s407z-2-overlap-big.jpg · s407z-3-gap.jpg · s407z-4-front.jpg · s407z-5-bossname.jpg (its "before" is an older shot with low numbers). Run: z/onez.sh <name> z small|smallgap|big|biggap · z/onez.sh <name> play (~30-50 s, can run side by side).
-**Next (after the owner's OK):** into s339zzf/g as patch p24 = the trial diff WITHOUT the trial parts (`cd_407z` + its insert line + `_cd_now` if unused, `tight_407z`, `a1_407y`, `rec407y`); keep .bak-s407z copies; then the short check once.
+**Owner: OK, all of it into the sample (25 Dec) = DONE.** s339zzf/g has it as patch **p24** (z/p24.diff, no trial switches; old files = .bak-s407z). Short check on the sample, once: 0 script errors · tags per row = the trial in all cases · no cooldown tag in the fight, shop + detail panel still show it · HL-3, WN-2, SF-5 form 3 inside the window · 0 boss name labels.
+Trap found by that check: `_cd_now` in battle_team.gd is also called by detail_panel.gd:434 (cooldown line), so it must stay; the first port removed it.
+**Next:** nothing left of round 29. Port to the game only on the owner's order.
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
