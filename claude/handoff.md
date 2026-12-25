@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 411b · lightning: Gemini pictures vs code + damage numbers (sample) · GPT cancelled in the rule docs · files/areas: automon-scratch/s411fx, claude/preview-set411, CLAUDE.md, claude/workflow, skills naming GPT
 - **Set 411 (25 Dec, PC · OPEN · sample only · values same):** attack VFX like FF Re (owner A1 B1 C1 D3). Round 1 = lightning by code, small + big, shown: automon-scratch/s411fx/g, scene fx411. **Owner: GPT cancelled, only Gemini left** (no ChatGPT/Codex call; docs naming it not changed yet, ask). **Next:** claude/preview-set411/notes.md "Next" 2 = Gemini pictures, then both versions side by side.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - **Set 409 (25 Dec · COMPLETE WITH NOTES · archive, bottom):** hub task checks every 5 min. Read **claude/preview-set339/PICKS.md** before offering a screen choice.
