@@ -44,6 +44,9 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Burn / shock | symbol outside the creature's box, digits inside · shock first (field + panel) | 407f, 407n B1 | sample |
 | Buff chips | above burn / shock, one line · a tribe's buff is never a chip | 407m D1 | sample |
 | Outline | one width for all marks | 407g E1 | sample |
+| Stat tags on a creature in the fight | no cooldown tag (shop + fight detail panel keep it), HP = bar only · 4 per row; only where two creatures' tags really overlap both go to 3 per row | 407z A1 B1 C1 | sample |
+| Burn / shock block at the window edge | moved inwards as a whole until it fits | 407y A1, 407z D1 | sample |
+| Boss name on the ground | none | 407z E1 | sample |
 | Shield number | first 3 characters centred, the 4th to the right · stands under the stat tags | 407h, 407n S1 | sample |
 | Upper row | tags + bars 16 px lower | 407n A3 | sample |
 | Tribe column | both sides, closed like the shop · the shop counts like the fight | 407m A2 B1, 407n A1 | sample |
