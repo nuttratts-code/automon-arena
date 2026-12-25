@@ -1,0 +1,73 @@
+--- a/scripts/ui/battle_view.gd
++++ b/scripts/ui/battle_view.gd
+@@ -32,6 +32,9 @@
+ var picked: Variant = null
+ var log: Array = [] # every ticker line so far: {t, text, ids: [uid]}
+ 
++const AFX := preload("res://scripts/ui/attack_fx.gd") # set 411 sample
++var afx: Node3D = null
++var _fx_i := 0 # next event the attack effects look at (a little ahead of idx)
+ var stage: Node3D = null # set 206: app.stage (the 3D arena) — null in bare tests
+ var _skill_tok := {}
+ 
+@@ -49,6 +52,9 @@
+ 	events = res["events"]
+ 	idx = 0
+ 	clock = 0.0
++	_fx_i = 0
++	if afx != null and is_instance_valid(afx):
++		afx.clear()
+ 	is_ended = false
+ 	playing = false
+ 	fast = false
+@@ -566,12 +572,50 @@
+ 	if not playing or result == null:
+ 		return
+ 	clock += ms
++	_fx_ahead()
+ 	while idx < events.size() and float(events[idx]["t"]) <= clock:
+ 		apply(events[idx])
+ 		idx += 1
+ 	time_changed.emit(minf(clock, float(result["timeMs"])))
+ 
++# set 411 sample: the strike starts LEAD s (real time) before its event, so it lands when the number appears
++func _fx_ahead() -> void:
++	if fast or stage == null or speed >= 8.0: # x8 / x16: no attack effects
++		return
++	if afx == null or not is_instance_valid(afx):
++		afx = AFX.new()
++		afx.stage = stage
++		stage.add_child(afx)
++	afx.rate = speed
++	while _fx_i < events.size() and float(events[_fx_i]["t"]) <= clock + AFX.LEAD * 1000.0:
++		var e: Dictionary = events[_fx_i]
++		_fx_i += 1
++		if e["k"] != "set" or e.get("target") == null:
++			continue
++		var a: Variant = units.get(int(e["who"]))
++		if a == null or str(_char_of(a).get("tribe")) != "สายฟ้า":
++			continue
++		# every event of one beat has the same time and the skill may stand before or after the attack: look at the whole beat
++		var skill := false
++		var also := {} # an attack that hits several: the others get the plain strike
++		var j := _fx_i - 1
++		while j > 0 and float(events[j - 1]["t"]) >= float(e["t"]) - 1.0: j -= 1
++		while j < events.size() and float(events[j]["t"]) <= float(e["t"]) + 1.0:
++			var x: Dictionary = events[j]
++			if x["k"] == "proc" and x.get("si") != null and str(x.get("when")) in ["set", "hit", "kill"] and int(x["who"]) == int(e["who"]):
++				skill = true
++			elif x["k"] == "dmg" and str(x.get("why")) == "hit" and x.get("from") != null and int(x["from"]) == int(e["who"]):
++				also[int(x["to"])] = true
++			j += 1
++		afx.hit("battle", int(e["who"]), int(e["target"]), skill and speed <= 2.0)
++		also.erase(int(e["target"]))
++		for o in also:
++			afx.hit("battle", int(e["who"]), o, false)
++
+ func skip() -> void:
++	if afx != null and is_instance_valid(afx):
++		afx.clear()
++	_fx_i = events.size()
+ 	if result == null or is_ended:
+ 		return
+ 	pause()
