@@ -339,6 +339,22 @@ Owner, instead of picking A1-A4 of round 19 (with a shot of the hub's size page,
 **Next (after the owner's sizes):** the owner presses "ส่งค่าเข้า Godot" → copy unit_shadows.json into the newest sample (the button fills s342h/g, not s339zzf/g) → t407o.gd `m 3 0 48` + `m 1 0 48` again = list of those still touching. A size set here also moves the shop's creatures.
 **ไม่ได้ตรวจ:** a fight with changed sizes (none changed yet) · other window sizes.
 
+## Round 22 result (407q, 25 Dec): the owner's new sizes are IN the sample s339zzf/g · waits for the owner's look + one pick (ground cut)
+**Order:** "ผมปรับขนาดตัวละครใหม่ลองเอาเข้ามาใหม่ หน่อย". Hub rev 5354 (saved 15:56). The button "ส่งค่าเข้า Godot" was NOT pressed (repo unit_shadows.json still 21 Dec) → values made from a copy of hub.json (`HUB_ROOT=<copy> server.mjs --export`) and copied into the sample only; repo file and s342h/g untouched. Backup: `data/unit_shadows.json.bak-s407q`. Pictures: export_pics.py on a copy = no file differs. `s393_check` 96 / 96.
+**Changed:** ร่าง 1: 22 sizes (13 up, 9 down) · ร่าง 3: 43 sizes, all down · feet point of ร่าง 3 Ifrira, Onithunda, Windragon moved up in the picture (= they stand lower).
+**Measured again** (t407o.gd `m`, trial copy, 576 places, 1920x1061 TH; worst place per creature, bar or shield):
+| | touching before → now | by more than 18 px |
+|---|---|---|
+| 1 star | 12 → 11 of 48 | 4 → 1 (Mantimmor 19) |
+| 3 stars | 48 → 48 of 48 | 44 → 41 · worst 97 → 71 |
+- 1 star now: Mantimmor 19, Ifrira 18, Onithunda 16, Ultistaga 16, Lunabear 15, Windragon 12, Pufferbomb 10, Shamonba 7, Axoloty 6, Crowash 3 (new, it grew), Vulturiest 0.2. Free now: Craler, Log-Log.
+- 3 stars now, worst first: Swaerow 71 (wing tip), Crabomb 49, Owleaper 47, Snaitle 45, Jellight 43, Wholy 42, Windtoise 41, Xpirit 40, Foxlash 40, Ultistaga 39. Ifrira 97 → 19, Onithunda 96 → 33, Windragon 89 → 26.
+**Found: the ground cuts what lies under the feet point.** Ifrira ร่าง 3: 7.4 picture px lie under the new feet point → the front half of its fire ring is cut off flat, shop + fight (s407q-7-ring.jpg). Proof: same values with `use_z_clip_scale` / `z_clip_scale` 0.96 in `stage3d.gd unit_mat()` (drawn nearer the camera, same place on the screen) = whole ring. Next most px under the feet: Onithunda 5.1, Spidlood 4.9, Crabomb 3.6, Cowterry 3.5.
+**Asked (not built):** A1 = fix it in the sample for all creatures · A2 = leave. **Watch for A1:** a summoned creature comes up OUT of the ground (set 406) = it needs that cut → only for creatures standing still; flowers in front of the front row must stay in front; the cast shadow uses its own shader.
+**Seen, not changed:** the hub's `SAMPLE` in server.mjs still points at s342h/g, so the owner's button does not reach the newest sample (tools/ code = branch + gate).
+**ไม่ได้ตรวจ:** creatures in an attack step or a skill · other window sizes · bosses · `click.sh` (once before the port).
+Scripts: t407q.gd (= t407o.gd, 16 px only, + a shop shot for names starting with "full"). Pictures: s407q-1-star3 · 2-star1 · 3-shop · 4-star3-a · 5-star3-b (all 48, worst first) · 6-star1-touch · 7-ring.
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
