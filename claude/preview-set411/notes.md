@@ -51,7 +51,27 @@ owner's FF Re clip as light reference. E replaces "never its pictures" of A1 for
   creature for one picture more than code does.
 - **Not checked:** phone / web export, sound; the paint version INSIDE the real fight was only counted, its live shots fell after the strikes (seen by eye only in the fixed-moment shots).
 
+## Round 3 (411c, 25 Dec) — all 7 gaps built, code only, shown to the owner (r3-lightning-code.jpg; the FF side-by-side sheets stay OUTSIDE the repo: s411fx/r3-ff-vs-ours-1/2.jpg)
+Owner picks: **A1** all 7 gaps, the attacker runs in · **B1** both sizes by code, no Gemini pictures · **C1** numbers only when an attack lands · **D1** F5 = fx411, F6 bird key off (this sample only).
+| # | Now (big hit) |
+|---|---|
+| G1 | attacker runs -0.33 → -0.18 s, stops beside the target, small push at the hit, runs back +0.17 → +0.33; dust both ways. Plain attacks run too (x1 x2); x4 up = the old short step |
+| G2 | mean brightness 73 → 113 at the hit (+55 %; FF 71 → 105, +48 %), lowest 60 at +0.30 (FF 59), one pulse per big hit |
+| G3 | scene multiplied to blue night while the attacker runs, back to day at +0.56; other creatures dimmed less, attacker + target least; the screen pass turns from warm to cool for that time, own value back after |
+| G4 | star of 26 thin rays above the body + white cloud at the feet |
+| G5 | 4 jagged sky bolts into the star + 4 round the body to the ground, then one thick bolt, new shape every picture |
+| G6 | 84 squares, 1-5 picture px, over the body and above it, from +0.05 |
+| G7 | filled see-through disc, gone at +0.19 |
+- LEAD 0.20 → 0.36 s (fight time). Paint code + key 4 removed; cut pictures moved to s411fx/gemini/cut. Page keys: 1 big · 2 small · 3 real fight · 4 numbers · S slow.
+- Numbers: only why = "hit"; burn / shock / storm, and also counter / reflect / downSkill, show none.
+- Checked: real fight x1 and x2 = 3 big + 7 small, x4 = 0 + 10, x8 = none; after each fight nobody is away from home, no colour, night or cool grade left on; most numbers at once x1 8 (was 11), x4 11 (was 18); battle.gd = same file as s339zzf.
+  Frame time x1 (1920x1061, owner's PC): median 9.20 → 9.79 ms, p95 12.9 → 14.7. x2 / x4 / x8 were run side by side with other runs: their frame times mean nothing.
+- **Known:** the HP bar and stat chips stay on the attacker's slot while it runs · neighbours of the target are covered for ~0.05 s · each big hit turns the whole scene dark for ~0.9 s.
+- **Not checked:** phone / web export, phone sizes, sound, two big hits at the same moment by eye, F5 pressed inside the owner's open editor (it must reload project.godot first).
+- **Claude's own calls (ask if the owner asks):** plain attacks run too, night strength, disc strength, dust amount.
+
 ## Next
+0. **Owner looks at 411c** → fixes, or OK → item 3. Items 1b and 2 below are DONE in 411c (kept as the measured reference).
 1. **B1 docs: DONE 25 Dec** (CLAUDE.md "Ideas" row, chatgpt.md marked retired, gemini.md, workflow.md, instructions.md V7.2, skills rule-change + ui-patterns). Kept as history: ui-patterns.md H9 + shipped pieces,
    security.md:14. **Waiting job:** hub button "ร่างด้วย GPT" (tools/asset-hub: app.js, server.mjs, sketch_prep.py, README, tests) = code → own branch + gate; security.md:18 and the note in chatgpt.md change with it.
 1b. **F6 bird (25 Dec), cause found, not fixed:** in the GAME's shop F6 is an old test key (prep.gd:1631, set 342zj: puts PL-7 on board + bench). The editor reopened on fx411 runs the right page. Proposed, no yes yet:

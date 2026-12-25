@@ -24,15 +24,25 @@
  	is_ended = false
  	playing = false
  	fast = false
-@@ -414,6 +424,7 @@
+@@ -414,6 +424,8 @@
  				v["hp"] = float(v["hp"]) - (amount - ab)
  				if not fast:
  					_float(v, "-" + fmt(amount), WHY_CLASS.get(e.get("why"), "n-hit"))
-+					_num(int(e["to"]), amount, str(e.get("why", "")))
++					if str(e.get("why", "")) == "hit": # set 411c (owner C1): numbers only when an attack lands, no burn / shock / storm ticks
++						_num(int(e["to"]), amount, "hit")
  				_say(TH.ui_text("t_dmg", {"to": _nm(e["to"]), "why": TH.ui_dyn("why_" + str(e.get("why", ""))), "n": fmt(amount)}) + (TH.ui_text("t_absorb", {"n": fmt(ab)}) if ab > 0.0 else ""), e)
  				_paint(v)
  		"chainAbsorb":
-@@ -566,12 +577,67 @@
+@@ -542,6 +554,8 @@
+ 			dir = d.normalized() * 14.0
+ 	var tw := card.create_tween()
+ 	var ms := 0.26 / maxf(speed, 0.5)
++	if afx != null and is_instance_valid(afx) and afx.running(int(a["uid"])): # set 411c: it is already standing at the target
++		return
+ 	if stage != null:
+ 		stage.lunge("battle", a["uid"], t["uid"] if t != null else null, ms)
+ 	tw.tween_property(card, "position", dir, ms * 0.4)
+@@ -566,12 +580,67 @@
  	if not playing or result == null:
  		return
  	clock += ms
@@ -86,10 +96,10 @@
 +			elif x["k"] == "dmg" and str(x.get("why")) == "hit" and x.get("from") != null and int(x["from"]) == int(e["who"]):
 +				also[int(x["to"])] = true
 +			j += 1
-+		afx.hit("battle", int(e["who"]), int(e["target"]), skill and speed <= 2.0)
++		afx.hit("battle", int(e["who"]), int(e["target"]), skill and speed <= 2.0, speed <= 2.0) # the run: x1 x2 only
 +		also.erase(int(e["target"]))
 +		for o in also:
-+			afx.hit("battle", int(e["who"]), o, false)
++			afx.hit("battle", int(e["who"]), o, false, false)
 +
  func skip() -> void:
 +	if nums != null:

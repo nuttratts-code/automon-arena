@@ -10,7 +10,6 @@ func _initialize() -> void:
 		await process_frame
 		g += 1
 	var view: Node = d.app.battle.view
-	load("res://scripts/ui/attack_fx.gd").look = A[2] if A.size() > 2 else "code"
 	var most := 0
 	var want := 0
 	for e in view.events:
@@ -28,7 +27,7 @@ func _initialize() -> void:
 		if view.nums != null: most = maxi(most, view.nums.live.size())
 		var on: bool = view.afx != null and not view.afx.live.is_empty()
 		(busy if on else idle).append(ms)
-		if on and shot < 3 and float(view.afx.live[0]["t"]) > 0.24:
+		if on and shot < 3 and float(view.afx.live[0]["t"]) > 0.385:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("%s/live_x%s_%d.png" % [A[0], A[1], shot])
 			shot += 1
@@ -37,6 +36,11 @@ func _initialize() -> void:
 	print("INFO x", A[1], " lightning attacks ", want, " shown small/big ", view.afx.count if view.afx != null else null)
 	if idle.size() > 10 and busy.size() > 10:
 		print("INFO frame ms idle median ", idle[idle.size() / 2], " p95 ", idle[int(idle.size() * 0.95)], " | busy median ", busy[busy.size() / 2], " p95 ", busy[int(busy.size() * 0.95)], " n ", idle.size(), "/", busy.size())
+	for i in 90: await process_frame
+	var stray := 0
+	for v in d.app.stage.groups["battle"].values():
+		if v.get("down") != true and not (v["spr"] as Sprite3D).position.is_equal_approx(v["home"]): stray += 1
+	print("INFO away from home after the fight ", stray, " | still coloured ", view.afx.tinted.size() if view.afx != null else -1, " | ended ", view.is_ended, " | night on ", view.afx._night.visible if view.afx != null else null, " | warm ", d.app.post.material.get_shader_parameter("warm"))
 	print("INFO most numbers at once ", most)
 	print("DONE")
 	quit()

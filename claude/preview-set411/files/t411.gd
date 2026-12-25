@@ -65,7 +65,6 @@ func _initialize() -> void:
 	fx.hold = true
 	app.stage.add_child(fx)
 	Engine.time_scale = 0.0
-	AFX.look = A[4] if A.size() > 4 else "code"
 	view.afx = fx
 	await _snap("%s/%s_%s_before.png" % [A[0], A[1], A[2]])
 	fx.hit("battle", from, to, A[1] == "big")
