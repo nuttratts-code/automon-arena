@@ -391,12 +391,19 @@ Owner's picks: **A1** "กันดาเมจได้ {n}" / "Blocks {n} dama
 **Seen:** shield + 4 buffs + shock + burn = 7 lines, so burn is below the edge until the list is scrolled (it was the 6th and visible before).
 **ไม่ได้ตรวจ:** bosses · the line while the number falls in a running fight · other window sizes · `click.sh` · design critique and tell count (one line added in the list's own style).
 
-## Round 26 order (407w, 25 Dec): NOT STARTED (chat was at 192k tokens)
+## Round 26 order (407w, 25 Dec): DONE, result below
 Owner after 407v, word for word (on a crop of the panel's HP line, s407w-owner.png = "HP 861/861 … shield 70"): "เอาไปใว้บรรทัดเดียวกับเลือด แทนที่เดิมไปเลยได้มั้ยนะ".
 Claude's reading (not confirmed): the words of 407v's new line go up on the HP line, in the place of the shield + "70"; the line on top of the state list goes away again (so burn is back in the first 6 lines).
 **Measured on s407v-0-shield.jpg (1920x1061):** HP bar 251 px wide. "HP 861/861" 105 + shield 24 + "กันดาเมจได้ 70" 112 = 241 → fits with ~10 px left. A 4-digit HP or shield does not fit in Thai. "Blocks 70 damage" 151 → English is ~29 px too wide even here.
 **Ask first:** 1. is the reading right (line in the list goes away)? 2. what when it does not fit: shorter words (e.g. "กัน 70" / "Blocks 70") everywhere = Claude's advice, one look for every unit · or smaller text · or HP and cooldown lines of other widths (moves the cooldown bar).
 **Do:** detail_panel.gd `_draw_vitals()` (shield part) + take the "armor" line out of `_rows()`; new patch p23 after p22; shots p19/g407.gd th 4,1,11 + en 4,11 and one unit with 4-digit HP + shield; PICKS.md line "Detail panel" (407v A1 B3) changes with it.
+
+## Round 26 result (407w, 25 Dec): shield words on the HP line · built in the sample s339zzf/g · owner's look = open
+Owner's picks: **A1** the shield line leaves the state list (replaces 407v B3) · **B3** full words, HP part wider, cooldown part narrower (Claude had advised short words).
+**How:** patch p23/p23.py (after p22; detail_panel.gd, backup `*.bak-s407w`) = goes on the port list. Shield symbol + "กันดาเมจได้ {n}" / "Blocks {n} damage" ends at the HP bar's right end, number blue, words white (as in 407v). Claude's own call, told to the owner: cooldown part = 180 px, HP part = the rest (322), were 251 each; the SAME for every unit, shield or not, so the bars never jump when a shield comes or goes. Too long anyway → HP in short form (4.6K), as before.
+**Checked** (p23/g407w.gd = g407.gd with 4888 HP + shield 888 on unit 8; 1920x1061, real mouse events): TH 4 / 1 / 8 / 11 / 5, EN 4 / 8 / 11 · no script error. EN with a 4-digit HP and a 3-digit shield still fits. Unit 4: all 6 states visible again, no scroll bar. Picture: s407w-0-hpline.jpg (p23/sheet407w.py).
+**Seen:** a unit with only a shield shows "ไม่มีสถานะ" in the list (told before the pick).
+**ไม่ได้ตรวจ:** bosses · the number falling in a running fight · other window sizes · `click.sh` · design critique and tell count.
 
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
