@@ -440,8 +440,8 @@ func _draw() -> void:
 	_flash.visible = flash > 0.002
 	(_flash.material_override as ShaderMaterial).set_shader_parameter("col", Vector4(flash_col.r, flash_col.g, flash_col.b, flash))
 	(_flash.material_override as ShaderMaterial).set_shader_parameter("at", flash_at)
-	_put(_ground, ["u4", "g1", "u1", "u2", "g3", "g4", "u3", "u0"])
-	_put(_air, [1, "f1", 5, 0, 2, "f0", "f5"])
+	_put(_ground, ["u4", "g1", "u1", "u2", "g3", "g4", "u3", "u0", "tu"])
+	_put(_air, [1, "f1", 5, 0, 2, "f0", "f5", "tf"])
 	_paint(tint)
 
 # the screen pass warms every pixel (white turns cream): cooler while it is night, back to its own value after
@@ -674,6 +674,9 @@ func _put(node: MeshInstance3D, order: Array) -> void:
 	im.clear_surfaces()
 	for key in order:
 		if not _q.has(key):
+			continue
+		if key is String and key.begins_with("t"): # 411f: tongues of fire
+			FIRE.strips(im, _mats[key], _q[key])
 			continue
 		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _mats[key])
 		for q in _q[key]:

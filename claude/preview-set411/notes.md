@@ -114,8 +114,22 @@ Ours (new file `scripts/ui/afx_fire.gd` = drawing only; time, run, dark, limits 
 - **Claude's own calls (ask if the owner asks):** all numbers above, embers, smoke, ring size, burnt mark. **Not checked:** phone / web export, phone sizes, sound, a fire BOSS.
 - Creatures count by MAIN tribe (PL-2 = fire, although lightning is its second tribe).
 
+## Round 6 (411f, 25 Dec) — FIRE form 3 redrawn like the lightning (r6-fire-form3.jpg = 411e above, 411f below; with the reference: s411fx/r6-ff-vs-ours.jpg, stays OUTSIDE the repo)
+Owner picks: **A1** thin pointed tongues, new shape fast · **B1** scene as dark as before · form 3 first, forms 1 + 2 only after the owner's OK. Kept: timing, deep red scene, run, ring, burnt mark, embers, smoke, wall behind the creatures after 0.15 s.
+How (afx_fire.gd, all `lv == 3` branches; forms 1 + 2 still run the 411e code):
+- `_tongue` = one bent ribbon (13 pieces, belly low, pointed top; `cut` = the foot lets go and gets pointed too). `_burn` = one burning place: a tongue lives 0.10-0.17 s, then a new one with another shape; long ones carry 1-3 loose licks.
+- `_wall3` (3 layers: 15 high dark ones behind, 14, 15 low bright ones in front) · `_burst3` (38 tongues out of the middle of the body) · trail = 6 per place · runner 9 · feet 20.
+- Shader SH_T: colour falls from yellow to red along the tongue, long threads (noise stretched along it), torn upper part. attack_fx.gd: only `_put` got the keys "tu" / "tf" (strips).
+- Tried on the way: thin even ribbons = looks like GRASS; wide burst tongues with stripes = looks like LEAVES; loose licks with a flat foot; dotted edges. All four fixed, zoom = s411fx/m4/zz.jpg.
+**Checked:** lightning old against new, 144 moments, 0 different. No shader / script error in the last runs.
+**NOT checked:** frame time in a real fight (stopped before the run; about 100 tongues per strike are built in GDScript, so measure before the OK: live411.gd x1 alone, 411e = 10.6 → 11.1 ms, p95 13.9; x1 all3 = worst case) · x2 x4 x8 · phone / web.
+**Claude's own calls (ask):** number, width and life of the tongues; the hit is less white than 411e.
+Tools: s411fx/shot3.sh <folder> (form 3, two runs at once, ~20 s) → z3.jpg + zz.jpg; r6_sheets.py = both sheets. Back-up of 411e: s411fx/bak-411e.
+
 ## Next
-0a. **Fire = NOT OK yet (owner 25 Dec, first look at 411e): "same drawing method as lightning? why does it look like lumps".** Next = 411f, fix the lumps; the way = the owner's pick in the paste-message.
+00. **411g: study the owner's own clip FIRST (order of 25 Dec, "take this one and study it more", sent while 411f was being checked).** File: D:/GitHub/automon-scratch/s411fx/ff3/owner-fire-clip.mp4 (1330x746, 30 pictures/s, 13.6 s; look only, never into the repo or the game). NOT opened yet: what is in it is unknown.
+   Do: cut it picture by picture (hit = 0; files/means.py), list what is on screen per moment, table clip | 411f | gap, then ask the owner which gaps to close. The owner has NOT said OK or not OK to 411f form 3 yet; forms 1 + 2 wait for that OK. Then the frame time above.
+0a. (done in 411f, way A1) **Fire = NOT OK yet (owner 25 Dec, first look at 411e): "same drawing method as lightning? why does it look like lumps".** Next = 411f, fix the lumps; the way = the owner's pick in the paste-message.
    Cause, read from the code + the x3 zooms (s411fx/k5/z.jpg), NOT proved by a test yet:
    (1) other method than lightning: lightning = thin ribbons with a sharp white core, a new jagged shape every 0.034 s; fire = a few wide quads (1.7-3.0 units) whose shape comes from noise in the shader
    (2) that noise (`vn`, value noise) is smooth and round by nature, its strongest part has cells of about 0.4 unit = blobs

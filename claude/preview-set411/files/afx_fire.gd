@@ -3,6 +3,7 @@ extends RefCounted
 # Look measured on the look reference (claude/preview-set411/notes.md "Round 5"), all by code, everything from seed + time.
 # form 1 = one flame from the feet, about 2 bodies high, brown smoke at the tips
 # form 2 = a higher flame + a turning ring of fire on the ground
+# Set 411f: form 3 is drawn like the lightning: many thin pointed tongues (ribbons), each lives 0.10-0.17 s, then a new shape takes its place.
 # form 3 = fire runs along the ground to the target, a burst on the middle of the body, a high wall of fire, a burnt mark on the ground
 
 const NIGHT := Color(0.50, 0.135, 0.15)      # the scene is multiplied by this at full dark: deep red (owner G1)
@@ -94,12 +95,53 @@ void fragment() {
 }
 """
 
+# 411f tongues: UV = (side * half width, half width), UV2 = (way along * half width, half width) → no skew where the ribbon gets thin
+const SH_T := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, blend_premul_alpha, fog_disabled, shadows_disabled;
+%s
+varying flat vec4 tint; // seed · heat · foot let go 0..1 · strength
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void vertex() { tint = COLOR; }
+void fragment() {
+	float x = UV.x / max(UV.y, 0.0001);
+	float v = clamp(UV2.x / max(UV2.y, 0.0001), 0.0, 1.0);
+	float sd = tint.r * 61.0;
+	float t1 = vn(vec2(x * 3.4 + sd, v * 2.2 + sd * 0.3)) - 0.5;  // long threads along the tongue, never round
+	float t2 = vn(vec2(x * 8.5 + sd * 1.7, v * 3.6 + sd)) - 0.5;
+	float torn = (t1 * 1.5 + t2 * 0.6) * smoothstep(0.10, 0.75, v); // the upper part splits into points
+	float d = abs(x) / 0.66;
+	float e = 1.0 - d + torn;
+	float hot = tint.g * (1.06 - 0.95 * v) + (e - 0.62) * 0.80 + t1 * 0.46 + t2 * 0.22;
+	vec3 c = mix(vec3(0.55, 0.035, 0.015), vec3(0.98, 0.22, 0.02), smoothstep(-0.10, 0.24, hot));
+	c = mix(c, vec3(1.0, 0.56, 0.06), smoothstep(0.26, 0.52, hot));
+	c = mix(c, vec3(1.0, 0.86, 0.32), smoothstep(0.54, 0.84, hot));
+	c = mix(c, vec3(1.0, 0.98, 0.80), smoothstep(0.92, 1.16, hot) * (1.0 - 0.6 * v));
+	float v0 = tint.b * 0.45;
+	float foot = smoothstep(0.0, mix(0.10, 0.34, tint.b), (v - v0) / (1.0 - v0) + e * 0.05 * (1.0 - tint.b)); // a tongue in the air has no flat foot
+	float a = smoothstep(0.0, max(0.16, fwidth(e) * 1.6), e) * (1.0 - smoothstep(0.90, 1.0, abs(x))) * mix(0.96, 0.80, v) * foot;
+	float glow = exp(-d * d * 1.5) * (1.0 - smoothstep(0.75, 1.0, abs(x))) * (1.0 - v) * 0.16;
+	ALBEDO = (c * a * 1.08 + vec3(1.0, 0.36, 0.05) * glow * (1.0 - a)) * tint.a;
+	ALPHA = clamp(a * tint.a, 0.0, 1.0);
+}
+"""
+
 # "f" = in front of everything, "u" = under the creatures (they stay readable in front of the wall of fire)
 static func mats(fx: Node3D) -> void:
 	var front := {"f0": 121, "f1": 119, "f3": 119, "f5": 122}
 	var under := {"u4": 111, "u1": 112, "u2": 113, "u3": 114, "u0": 116, "u5": 116}
 	for k in front: fx._mats[k] = _mat(int(k[1]), false, front[k])
 	for k in under: fx._mats[k] = _mat(int(k[1]), true, under[k])
+	for k in ["tu", "tf"]:
+		var m := ShaderMaterial.new()
+		m.shader = Shader.new()
+		m.shader.code = SH_T % ("stencil_mode read, compare_not_equal, 7;" if k == "tu" else "")
+		m.render_priority = 116 if k == "tu" else 121
+		fx._mats[k] = m
 
 static var _sh := {} # one shader for all materials with the same stencil line
 static func _mat(kind: int, below: bool, prio: int) -> ShaderMaterial:
@@ -137,6 +179,72 @@ static func _ground(fx: Node3D, key: String, at: Vector3, r: float, tone: Color)
 	var z := Vector3.BACK * r
 	_q(fx, key, at - x - z, at + x - z, at + x + z, at - x + z, tone, Vector2(r, r) * 2.0)
 
+# one tongue: a bent ribbon, pointed at the top. o = foot, dir = way it grows, l = length, w = half width, bend = sideways at the tip,
+# wave = the S in it, ph = where the S is, cut 0..1 = the foot lets go of the ground and gets pointed too
+const SEG := 13
+static func _tongue(fx: Node3D, key: String, at: Vector3, o: Vector2, dir: Vector2, l: float, w: float, bend: float, wave: float, ph: float, cut: float, sd: float, heat: float, al: float) -> void:
+	if al <= 0.01 or l <= 0.05: return
+	var side := Vector2(-dir.y, dir.x)
+	var up: Vector3 = fx._up()
+	var pts := PackedVector2Array()
+	for i in SEG + 1:
+		var u := lerpf(cut * 0.62, 1.0, float(i) / SEG)
+		pts.append(o + dir * l * u + side * (bend * u * u + wave * sin(u * 7.0 - ph) * u))
+	var out := []
+	for i in SEG + 1:
+		var q := float(i) / SEG
+		var n := (pts[mini(SEG, i + 1)] - pts[maxi(0, i - 1)]).normalized().orthogonal()
+		var hw := maxf(w * pow(1.0 - q, 0.85) * lerpf(0.78 + 0.34 * smoothstep(0.0, 0.25, q), 1.25 * smoothstep(-0.02, 0.40, q), cut), 0.004) # a belly low down, then a point
+		var a := pts[i] - n * hw
+		var b := pts[i] + n * hw
+		out.append([at + Vector3.RIGHT * a.x + up * a.y, at + Vector3.RIGHT * b.x + up * b.y, hw, lerpf(cut * 0.45, 1.0, q)])
+	if not fx._q.has(key): fx._q[key] = []
+	fx._q[key].append([out, Color(sd, clampf(heat, 0.0, 1.0), cut, clampf(al, 0.0, 1.0))])
+
+# all tongues of one layer in one strip (called by attack_fx.gd _put)
+static func strips(im: ImmediateMesh, mat: Material, list: Array) -> void:
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, mat)
+	for t in list:
+		var out: Array = t[0]
+		im.surface_set_color(t[1])
+		for i in out.size():
+			var p: Array = out[i]
+			var hw: float = p[2]
+			im.surface_set_uv2(Vector2(float(p[3]) * hw, hw))
+			im.surface_set_uv(Vector2(-hw, hw))
+			im.surface_add_vertex(p[0])
+			if i == 0: im.surface_add_vertex(p[0]) # twice = jump from the tongue before
+			im.surface_set_uv(Vector2(hw, hw))
+			im.surface_add_vertex(p[1])
+			if i == out.size() - 1: im.surface_add_vertex(p[1])
+	im.surface_end()
+
+# a place where fire burns: one tongue after the other, every one with its own shape. t = seconds since it caught fire
+static func _burn(fx: Node3D, key: String, at: Vector3, foot: Vector2, l: float, w: float, lean: float, sd: int, t: float, heat: float, al: float) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = sd * 7919 + 13
+	var per := r.randf_range(0.10, 0.17)
+	var x := t / per + r.randf()
+	var c := floori(x)
+	var q := x - c
+	r.seed = sd * 7919 + c * 104729 + 31
+	var ll := l * r.randf_range(0.74, 1.10) * (0.70 + 0.30 * sqrt(q))
+	var ww := w * r.randf_range(0.75, 1.25) * (1.0 - 0.45 * q)
+	var bend := (lean + r.randf_range(-0.14, 0.14)) * ll
+	var wave := r.randf_range(0.05, 0.10) * ll * (1.0 if r.randf() < 0.5 else -1.0)
+	var ph := r.randf() * TAU + q * 2.4 # the S climbs
+	var o := foot + Vector2(r.randf_range(-0.5, 0.5) * w * 2.0, 0.0)
+	var cut := smoothstep(0.45, 1.0, q)
+	var a := al * smoothstep(0.0, 0.12, q) * (1.0 - smoothstep(0.80, 1.0, q))
+	var s := r.randf()
+	_tongue(fx, key, at, o, Vector2(0, 1), ll, ww, bend, wave, ph, cut, s, heat, a)
+	for n in (0 if l < 0.9 else (1 if l < 2.0 else 3)): # licks that leave the tongue on its way up
+		var u := r.randf_range(0.18, 0.62)
+		var sg := 1.0 if r.randf() < 0.5 else -1.0
+		var p := o + Vector2(-(bend * u * u) + sg * ww * 0.45 * (1.0 - u), ll * u)
+		var pl := minf(ll * r.randf_range(0.20, 0.36), 1.7)
+		_tongue(fx, key, at, p, Vector2(sg * r.randf_range(0.10, 0.34), 1.0).normalized(), pl, minf(ww * 0.55, pl * 0.20), -sg * r.randf_range(-0.05, 0.22) * pl, 0.07 * pl, ph + n, maxf(cut, 0.85), r.randf(), heat * (0.90 - 0.5 * u), a)
+
 static func _glow(al: float) -> Color: return Color(GLOW.r, GLOW.g, GLOW.b, clampf(al, 0.0, 1.0))
 
 # ---------- before the hit ----------
@@ -152,7 +260,11 @@ static func charge(fx: Node3D, f: Dictionary, h: float) -> void:
 		var at: Vector3 = s.position + (fx._to_cam() as Vector3) * 0.4
 		var low: Vector3 = at + Vector3.RIGHT * b.get_center().x + fx._up() * b.position.y
 		rng.seed = int(f["seed"]) + 900
-		for i in (3 if lv == 3 else 2):
+		if lv == 3:
+			for i in 9:
+				var x: float = lerpf(-0.48, 0.48, (i + rng.randf()) / 9.0) * b.size.x
+				_burn(fx, "tu", low, Vector2(x, 0.0), b.size.y * rng.randf_range(1.2, 2.1) * (0.4 + 0.6 * k), rng.randf_range(0.28, 0.42), 0.0, int(f["seed"]) + 900 + i, h + 0.5, 0.95, k)
+		for i in (0 if lv == 3 else 2):
 			var x: float = rng.randf_range(-0.32, 0.32) * b.size.x
 			_flame(fx, "u0", low + Vector3.RIGHT * x, b.size.x * rng.randf_range(0.8, 1.1), b.size.y * rng.randf_range(1.25, 1.7) * (0.4 + 0.6 * k), _tone(rng.randf(), 0.2, h + 0.4, k))
 		_round(fx, "u1", low + fx._up() * b.size.y * 0.5, b.size.y * 1.1, _glow(0.45 * k))
@@ -175,7 +287,10 @@ static func charge(fx: Node3D, f: Dictionary, h: float) -> void:
 			if t < 0.0 or t > life: continue
 			var g := smoothstep(0.0, 0.07, t)
 			var p: Vector3 = (r["feet"] as Vector3) + way * q + Vector3(0, 0.02, jz)
-			_flame(fx, "f0", p, w, hi * (0.35 + 0.65 * g), _tone(sd, t / life, t + 0.2, 1.0))
+			var go := 1.0 - smoothstep(0.55, 1.0, t / life)
+			for j in 6: # low and dense, a high one here and there
+				var jx := (float(j) - 2.5 + (sd - 0.5)) * 0.13
+				_burn(fx, "tf", p, Vector2(jx, 0.0), hi * [1.30, 0.80, 1.05, 0.70, 0.95, 0.55][j] * (0.35 + 0.65 * g) * (0.35 + 0.65 * go), (0.27 + 0.09 * w) * [1.0, 0.9, 0.9, 0.8, 0.9, 0.7][j] * (0.5 + 0.5 * go), 0.12, int(f["seed"]) + 3000 + i * 10 + j, t, [0.55, 0.95, 0.70, 0.95, 0.60, 1.0][j] - 0.25 * t / life, g * (1.0 - smoothstep(0.8, 1.0, t / life)))
 			_ground(fx, "u1", p + Vector3(0, 0.03, 0), 1.0, _glow(0.30 * g * (1.0 - t / life)))
 
 # ring of fire under the target: form 2 and 3, starts while the attacker runs
@@ -209,10 +324,12 @@ static func strike(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 	var bl: float = [0.12, 0.17, 0.22][lv - 1]
 	if h < bl:
 		var q := h / bl
-		_round(fx, "f5", pt.call(mid + Vector2(0, tall * [0.05, 0.22, 0.45][lv - 1])), [1.15, 2.2, 3.9][lv - 1] * (0.62 + 0.38 * sqrt(q)), _tone(0.61, q, h * 1.6, 1.0), 0.92)
-		_round(fx, "f1", pt.call(mid), [1.0, 1.8, 3.0][lv - 1], _glow(1.0 - smoothstep(0.15, 0.75, q)))
+		if lv == 3: _burst3(fx, f, at, mid + Vector2(0, tall * 0.1), h, q)
+		else: _round(fx, "f5", pt.call(mid + Vector2(0, tall * [0.05, 0.22, 0.45][lv - 1])), [1.15, 2.2, 3.9][lv - 1] * (0.62 + 0.38 * sqrt(q)), _tone(0.61, q, h * 1.6, 1.0), 0.92)
+		_round(fx, "f1", pt.call(mid), [1.0, 1.8, 2.3][lv - 1], _glow((1.0 if lv < 3 else 0.85) * (1.0 - smoothstep(0.15, 0.75 if lv < 3 else 0.55, q))))
 	# the main flame climbs from the feet: in front of everything at the hit, then behind the creatures
-	if h < main_life:
+	if lv == 3: _wall3(fx, f, at, low, h, main_life)
+	elif h < main_life:
 		var up := 0.45 + 0.55 * smoothstep(0.0, [0.10, 0.10, 0.12][lv - 1], h)
 		var front := 1.0 - smoothstep(0.10, 0.20, h) if lv > 1 else 1.0 - smoothstep(0.12, 0.24, h)
 		rng.seed = int(f["seed"]) + 60
@@ -228,7 +345,17 @@ static func strike(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 	# small flames that stay on the body and round the feet
 	var stay := last - 0.06
 	rng.seed = int(f["seed"]) + 500
-	for i in [4, 6, 9][lv - 1]:
+	if lv == 3:
+		for i in 20:
+			var side := lerpf(-1.0, 1.0, (float(i) + rng.randf()) / 20.0)
+			var x := side * (wide * 0.5 + 0.75)
+			var end := stay * rng.randf_range(0.70, 1.0)
+			var hh := (0.45 + 0.75 * pow(rng.randf(), 1.8)) * (0.7 + 0.6 * absf(side))
+			var ww := rng.randf_range(0.18, 0.30)
+			if h < 0.04 or h > end: continue
+			var k := h / end
+			_burn(fx, "tf", at, Vector2(low.x + x, low.y - 0.10 + 0.10 * absf(sin(float(i) * 2.4))), hh * (1.0 - 0.5 * k), ww, 0.0, int(f["seed"]) + 5000 + i, h, 0.95 - 0.35 * k, 1.0 - smoothstep(0.85, 1.0, k))
+	for i in [4, 6, 0][lv - 1]:
 		var q := (float(i) + rng.randf()) / float([4, 6, 9][lv - 1])
 		var side := lerpf(-1.0, 1.0, q)
 		var x := signf(side) * pow(absf(side), 0.7) * (wide * 0.5 + 0.9 * (z - 0.45))
@@ -278,3 +405,46 @@ static func strike(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 	if h < (0.24 if lv > 1 else 0.10):
 		sh = (2 if lv == 3 else 1) * (1 if int(h / 0.035) % 2 == 0 else -1)
 	(v["spr"] as Sprite3D).offset = f["off"] + Vector2(sh, 0)
+
+# form 3, the hit: tongues shoot out of the middle of the body to all sides, longer upwards, their feet let go at once
+static func _burst3(fx: Node3D, f: Dictionary, at: Vector3, mid: Vector2, h: float, q: float) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = int(f["seed"]) + 77
+	for i in 38:
+		var an := -0.10 + (PI + 0.2) * (float(i) + r.randf_range(-0.4, 1.4)) / 38.0
+		var dir := Vector2(cos(an), sin(an))
+		var far := r.randf_range(1.5, 3.5) * (0.80 + 0.45 * maxf(dir.y, 0.0))
+		var late := r.randf_range(0.0, 0.22)
+		var w := r.randf_range(0.20, 0.44)
+		var bend := r.randf_range(-0.12, 0.12)
+		var sd := r.randf()
+		var ph := r.randf() * TAU
+		var k := clampf((q - late) / (1.0 - late), 0.0, 1.0)
+		if q < late * 0.5: continue
+		var go := 1.0 - pow(1.0 - k, 2.4)
+		var r0 := far * 0.45 * go
+		var l := far * (0.30 + 0.70 * go) - r0
+		_tongue(fx, "tf", at, mid + dir * r0, dir, l, w * (1.0 - 0.5 * k), bend * l, 0.07 * l, ph + k * 2.0, 0.30 + 0.70 * k, sd, 1.05 - 0.62 * k, 1.0 - smoothstep(0.35, 0.80, k))
+
+# form 3, the wall of fire: three layers, dark red and high at the back, bright and low in front; the outline is made of points only
+static func _wall3(fx: Node3D, f: Dictionary, at: Vector3, low: Vector2, h: float, life: float) -> void:
+	if h >= life: return
+	var up := 0.40 + 0.60 * smoothstep(0.0, 0.12, h)
+	var die := smoothstep(0.50, 1.0, h / life)
+	var front := 1.0 - smoothstep(0.10, 0.20, h)
+	var r := RandomNumberGenerator.new()
+	for lay in 3:
+		r.seed = int(f["seed"]) + 60 + lay
+		var n: int = [15, 14, 15][lay]
+		for i in n:
+			var x := lerpf(-1.0, 1.0, (float(i) + r.randf_range(0.1, 0.9)) / float(n))
+			var peak := pow(maxf(0.0, 1.0 - absf(x)), 0.75) # highest in the middle
+			var l: float = HIGH[2] * [1.0, 0.74, 0.42][lay] * (0.14 + 0.98 * peak) * r.randf_range(0.80, 1.08)
+			var w: float = [0.66, 0.50, 0.32][lay] * (0.55 + 0.55 * peak)
+			var gone := r.randf() # they go out one after the other
+			var on := 1.0 - smoothstep(gone * 0.7, gone * 0.7 + 0.3, die)
+			var foot := Vector2(low.x + x * [1.9, 2.2, 2.35][lay], low.y - 0.06 - 0.04 * lay)
+			var heat: float = [0.62, 0.82, 0.98][lay] - 0.34 * die
+			var sd := int(f["seed"]) + 7000 + lay * 100 + i
+			_burn(fx, "tu", at, foot, l * up * (1.0 - 0.35 * die), w, -x * 0.10, sd, h, heat, on)
+			if front > 0.0: _burn(fx, "tf", at, foot, l * up, w, -x * 0.10, sd, h, heat, on * front)
