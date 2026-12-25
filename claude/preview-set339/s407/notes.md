@@ -383,6 +383,14 @@ Owner's picks: **A1** page 1 = HP + cooldown bars + burn / shock / buffs, page 2
 **Seen:** more than 6 states = the list scrolls and shock / burn stand last (407m D1: buffs first), so they are below the edge then.
 **ไม่ได้ตรวจ:** bosses · scrolling the 7+ list by hand · other window sizes · `click.sh` (once before the port) · design critique and tell count (parts only changed pages, nothing new drawn).
 
+## Round 25 (407v, 25 Dec): the shield gets its own line in the state list · built in the sample s339zzf/g · owner's look = open
+Owner, word for word (on a crop of the shield + "70" at the HP bar's end): "เพิ่มคำอธบายจุดนี้หน่อย ให้มันเป็นแบบเผากับช็อตอะ".
+Owner's picks: **A1** "กันดาเมจได้ {n}" / "Blocks {n} damage" · **B3** the shield on top, the rest as before (buffs, shock, burn). Question C (keep the number at the HP bar?) was skipped → left as it was, not a pick.
+**How:** patch p22/p22.py (after p21; detail_panel.gd + ui_th.json + ui_en.json, backups `*.bak-s407v`) = goes on the port list. New text key `st_armoron`. Symbol, size, line step = the burn / shock lines; blue = the shield's blue at the HP bar. A unit with only a shield shows this line instead of "ไม่มีสถานะ".
+**Checked** (p19/g407.gd, 1920x1061, real mouse events): TH 4 / 1 / 7 / 8 / 11, EN 4 / 1 / 11 · no script error. Picture: s407v-0-shield.jpg (p22/sheet407v.py).
+**Seen:** shield + 4 buffs + shock + burn = 7 lines, so burn is below the edge until the list is scrolled (it was the 6th and visible before).
+**ไม่ได้ตรวจ:** bosses · the line while the number falls in a running fight · other window sizes · `click.sh` · design critique and tell count (one line added in the list's own style).
+
 ## Round 7 order (owner after round 6)
 Order: "ขยับหน่อย ให้ไฟอยุ่นอกกรอบตัว แต่เลขอยุ่ในกรอบทั้งหมด" → this replaces "symbol + first digit outside" (round 5).
 Reading: the symbol (flame, bolt) stands wholly outside the box's back edge, ALL digits inside, the number starts at the edge · foes mirrored: number ends at the back edge, symbol outside · the rest of round 6 stays: chips one line under them, outer edge = the flame's own edge (so they move with it), M2 mirror, bars on the foot line.
