@@ -1,8 +1,9 @@
-# Automon Arena handoff (English · updated 25 Dec 2026 set 409 · instructions V7.1)
+# Automon Arena handoff (English · updated 25 Dec 2026 set 410 · instructions V7.1)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- **Set 409 (25 Dec, PC · COMPLETE WITH NOTES · docs + .claude only, values same):** weekly review 21–25 Dec → archive/reviews/review-2026-12-25-weekly.md. Hub task now checks every 5 min (stopped hub came back in 33 s; after a PC start = not yet seen). Read **claude/preview-set339/PICKS.md** before offering a screen choice. Sample backed up: claude/sample-339zz fe2b4458. Set 406 → archive.
+- **Set 410 (25 Dec, PC · OPEN · nothing edited yet, values same):** CLAUDE.md + skills checked against 2 claude.dev articles. Owner picked "A แล้วร่าง B". **Next:** claude/plan-set410.md from A1.
+- **Set 409 (25 Dec, PC · COMPLETE WITH NOTES · docs + .claude only):** weekly review → archive/reviews/review-2026-12-25-weekly.md. Hub task checks every 5 min (after a PC start = not yet seen). Read **claude/preview-set339/PICKS.md** before offering a screen choice. Sample backup: claude/sample-339zz fe2b4458.
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test. Cubes (V) = OK, kept. 408d: P as real 2D pixels, front + side + back (the hub still = the 3/4 view), shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Files: automon-scratch/hl6-3d (px2d = the 2D ones; keep).
 - **Set 403b left (full line: archive, bottom):** B2 B8 before any export · B10 B11 B13–B27 → claude/review-2026-12-23-sample-code.md. Its dead-code list names `_sym299` / `_area299` = the owner's picked look, do NOT delete (s407 notes).
 - **Do not re-propose (owner 21 Dec):** form-1 icons (that look is no longer used) · idle FX rounds (set 396 B1) · new boss stills (all six have one in the hub, ★ B1 B5; the owner uses the hub ones, fixes later; none has an idle).
