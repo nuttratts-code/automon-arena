@@ -136,7 +136,16 @@ How (afx_fire.gd): new shader SH_M, 1 quad per layer, shape made in the shader. 
 **NOT checked:** frame time at x2 x4 x8 · phone / web · 411g at x2 x4 x8.
 **Claude's own calls (ask):** pool instead of the ring · target hidden 0.05-0.4 s after the hit, as in the clip (number, HP bar and tags stay on top).
 
+## Round 8 (411h, 26 Dec) — FIRE form 3: still pictures of 3 looks at +130 ms, shown, owner's pick open (r8-fire-looks-full.jpg, r8-fire-looks-x3.jpg)
+**Owner on 411g (26 Dec): "the fire looks like a liquid, not like fire".** C1: the target stays visible in all 3 looks. This replaces the clip's "target hidden" call of 411g.
+What made it liquid (read from SH_M + the x3 zoom): closed outline of one even rim round a flat white inside, noise from round cells, a pool with wavy edges on the ground, glowing burnt mark u4. All 3 looks drop these: separate pointed tongues, yellow low → red tips, no white, no pool, no u4, light on the ground about 1/4.
+How: afx_look3.gd (new) + hooks (patch_411h.py from s411fx/bak-411g). `LOOK.look` 0 = 411g (default; same moment 411g against look 0: mean difference 0.48 of 255 round the target), 1 = tongues in the shader, soft strands · 2 = the same tongues on the creature's own pixel size, 4 flat colours · 3 = 2 Gemini pictures (gemini-nano-banana-3, text only, no game picture sent; files/gemini-411h-*.jpg; cut pieces s411fx/gem411h).
+Shots: `bash look.sh <out> 0,1,2,3` then `python sheet411h.py <out>`.
+**NOT checked:** movement, frame time, other creature sizes, other moments: still pictures only. Look 3 has 1 picture per flame, moving it needs more pictures (flipbook) or bending in the shader. Provenance line for the Gemini pictures only if look 3 is picked.
+**To fix in the picked look:** bottom edge of the flames is still a bit straight (1, 3) · low flames cover the attacker's feet.
+
 ## Next
+000. **411i: the owner picks look 1 / 2 / 3 (or a mix) → animate only that one** (rise, burn, tear off, runner's way), same timing as 411g, 1 quad per layer, then perf411.gd. Forms 1 + 2 after form 3 is OK.
 00. **411h: fire form 3 = NOT OK (owner 25 Dec, on 411g: "ไม่สวยเลย" = not pretty at all, no reason given).** Third fire look shown (411e lumps · 411f never judged · 411g). Forms 1 + 2 keep waiting. Lightning stays closed.
    Claude's own guess from the pictures, NOT confirmed by the owner, ask first: (1) the clip's target is a huge boss, ours is a small creature: a mass that is mostly white becomes an empty white box, the detail sits only in a thin rim (2) the creature vanishes for about 0.35 s, so there is nothing to look at (3) smooth HD fire beside square pixel art (4) our scene is brighter, white stands out less (5) the runner's way reads as a tube.
    Way = the owner's pick in the paste-message. Do NOT build a 4th full animation first: show still pictures of the peak moment (+0.13 s, same shot, x1 and x3 zoom) for each look, the owner picks, then animate that one.

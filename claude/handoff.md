@@ -2,8 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 411h · fire form 3, still pictures of 3 looks (sample only) · files: automon-scratch/s411fx, claude/preview-set411
-- **Set 411 (25 Dec, PC · OPEN · sample only · values same):** attack VFX like FF Re. **Lightning = OK, do not touch.** 411g: fire form 3 after the owner's clip = **NOT OK ("not pretty at all")**; smooth again (p95 15.8 ms). Sample automon-scratch/s411fx/g, scene fx411. **Next:** 411h = still pictures of 3 looks first, owner picks, then animate → claude/preview-set411/notes.md "Next" 00.
+- **Set 411 (26 Dec, PC · OPEN · sample only · values same):** attack VFX like FF Re. **Lightning = OK, do not touch.** Fire form 3: 411g NOT OK ("looks like a liquid"); 411h = still pictures of 3 looks shown, owner's pick open. Sample automon-scratch/s411fx/g. **Next:** 411i = animate the picked look only → claude/preview-set411/notes.md "Next" 000.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test. Cubes (V) = OK, kept. 408d: P as real 2D pixels, front + side + back (the hub still = the 3/4 view), shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Files: automon-scratch/hl6-3d (px2d = the 2D ones; keep).
