@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 411v · colour numbers + tiny flashes for shock / burn · files/areas: automon-scratch/s411fx/g (sample), claude/preview-set411/
 - **Set 411 (26 Dec, PC · OPEN · sample only · values same):** attack VFX. 411u COMPLETE WITH NOTES, owner OK: no fire on the runner, fire forms 1 + 2 = form 3 smaller, blue ground mark for lightning 3. **Next:** ask the choice C1 / C2 / C3 → claude/preview-set411/notes.md Round 21 + "Next".
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).

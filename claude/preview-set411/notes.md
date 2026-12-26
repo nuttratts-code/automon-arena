@@ -295,6 +295,25 @@ Owner's answers: A2 · B1 · C1 · D1 (see the 411u order in "Next") · **E2 = t
 **NOT checked:** forms 1 + 2 on the smallest / biggest creature, on a boss, from the right · web export · phone.
 Files: patch_411u.py (on bak-411t) · `bash chku.sh f1 f2 f3 b3` (cases in g/out/chk411u.gd) · frames webpair/f2 (411t = webpair/f) · gweb has the same 4 scripts.
 
+## 411v ORDER (owner 26 Dec, after 411u) — what every fight event looks like
+Owner's words: big fire / lightning = the moment the status is PUT ON the enemy; its damage comes later at another beat. Shock works together with a plain hit: two numbers in two colours + a tiny lightning flash (reuse what exists). Fire works on its own: a tiny flame flash at the beat it hurts, red number. Also wanted: plain hit, several hits, shield, buffs (more burn, more shock …) = one shape, only the colour changes.
+**Answers (buttons):** A1 the plain hit that comes with a big strike keeps its WHITE number (every fire / lightning creature has attack > 0); putting the status on has no number · B1 the big strike plays ONLY when that attack really puts burn / shock on, whatever the attacker's tribe; else the plain hit · C all four extras: heal (green, with a number) · down / revive · reflect · cooldown + cleanse / steal · D1 build first: numbers + tiny flashes; plain hit, shield, buffs = next round.
+**Changes an earlier pick:** 411c C1 "numbers only when an attack lands" → shock (yellow) and burn (red) numbers are back, smaller than the hit's.
+| Event (log k / why) | Picture | Number | per fight* |
+|---|---|---|---|
+| dmg hit | plain hit, one shape, colour by attacker (next round); several hits = one after another | white | 148 |
+| set that logs burn / shock on its target | big fire / lightning forms 1-3 (locked) | - | 17 / 16 |
+| dmg shock (same beat as the hit, ignores shield) | tiny lightning | yellow | 39 |
+| dmg burn (every 1 s, shield takes it first) | tiny flame | red | 49 |
+| armor · buff armorHitUp | buff shape, shield colour | ask | 38 · 16 |
+| buff burnHitUp / shockHitUp · atkUp · hpUp · healHitUp · multiUp | buff shape, own colour | ask | 2 / 2 · 11 · 10 · 6 · 1 |
+| heal | buff shape, green | green | 16 |
+| down · revive | own picture | - | 9 · 1 |
+| dmg reflect | plain hit, other colour | ask | 10 |
+| cdPct / cdSlowPct · cleanse · steal | buff shape, own colour | - | 3 / 1 · 4 · 2 |
+*200 random fights, all form 2, mean 93 s: a count of events, not a balance measurement. Up to 34 damage events in one beat.
+Read as "more burn put on per hit" (burnHitUp): the owner wrote "เพิ่มไฟติดตัว" twice; told, not answered.
+
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
    **Answers (owner, buttons):** A2 the flames ON the runner go, the line of fire on the ground along its way stays · B1 forms 1 + 2 = the look of form 3 at smaller sizes (1 smallest, 2 middle, 3 as now); the spinning fire ring of form 2 goes · C1 burnt mark: form 1 none, form 2 a small one that fades fast, form 3 as now · D1 lightning form 3 gets the same kind of mark: burnt dark ground, cracks glowing blue that die down, same time as the fire's mark. Lightning forms 1 + 2: no mark (not ordered).
