@@ -2,8 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 411 (411zc) · beams + honeycomb shield + new slash into the sample · files/areas: automon-scratch/s411fx, claude/preview-set411, skill art-look
-- **Set 411 (26 Dec, PC · OPEN · sample only · values same):** fight VFX. Fire + lightning, flashes, shake = OK (do not touch). 411zb: big strikes run at x4 (in the sample); owner picked S1 (beams + honeycomb shield) + the new slash, not built. **Next (411zc):** build them → claude/preview-set411/notes.md "411zc ORDERED".
+- **Set 411 (26 Dec, PC · OPEN · sample only · values same):** fight VFX. Fire + lightning, flashes, shake, run = OK (do not touch). 411zc: beams (buffs, heal), honeycomb shield, blade of light are in the sample (key B, 9, 0), shown. **Next:** owner's OK → cooldown / cleanse / steal / reflect, down / revive → claude/preview-set411/notes.md "Round 31".
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test. Cubes (V) = OK, kept. 408d: P as real 2D pixels, front + side + back (the hub still = the 3/4 view), shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Files: automon-scratch/hl6-3d (px2d = the 2D ones; keep).
@@ -34,7 +33,7 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - **Mid-January 2027 (set 344 E2):** if plan-godot-migration step 8 (3D scene) is not done → warn the owner; itch.io Draft 21 Jan 2027 (set 345 A1), MVP1.5 target 31 Jan 2027.
 
 ## Doc versions
-combat-rules V7.7 · tribe-rules V2.3 · shop-merge-rules V12.12 · build-plan V1.65 · instructions V7.1 · ops-rules v1.4 · pending V1.5 · workflow V1.30 (publish V1.35 · measure V1.33 · botteams V1.30 · balance-import V1.39 · setup V1.33 · relay V1.13 · ui V1.13 · ui-patterns V2.15 · security V1.12 · gdscript V1.12 · art-look-ref V1.3 · asset-3d-ref V1.1 · char-idle-ref V1.0 · replies V1.1 · art-style V4.3 · data-format V1.23) · backlog V2.4 · reviews V2.4 · budget-notes V1.2 · measure-log V1.7 · characters.csv 28 Nov (set 285 IDs)
+combat-rules V7.7 · tribe-rules V2.3 · shop-merge-rules V12.12 · build-plan V1.65 · instructions V7.1 · ops-rules v1.4 · pending V1.5 · workflow V1.30 (publish V1.35 · measure V1.33 · botteams V1.30 · balance-import V1.39 · setup V1.33 · relay V1.13 · ui V1.13 · ui-patterns V2.15 · security V1.12 · gdscript V1.12 · art-look-ref V1.4 · asset-3d-ref V1.1 · char-idle-ref V1.0 · replies V1.1 · art-style V4.3 · data-format V1.23) · backlog V2.4 · reviews V2.4 · budget-notes V1.2 · measure-log V1.7 · characters.csv 28 Nov (set 285 IDs)
 
 ## Links (update existing, never create new · game/balance room/check = main account, 2nd account = Editor · runlog viewer = 2nd account only)
 - game https://claude.ai/artifact/2HnrsoguqeWpBAj7BjxqDL · balance room https://claude.ai/artifact/6hWvgNcKtQmSmvWg4xrgdq (db: config/main ui/main ideas skillPicks results/latest simTeams) · check https://claude.ai/artifact/WTPqFrsDWwoifmdX3ZCJSC · runlog viewer (set 110, the 2nd account's private page — only that account opens or republishes it; ARUN1 paste only, no db) https://claude.ai/artifact/4tUV1rUXepLJVCciniqUvq
