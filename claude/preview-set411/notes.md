@@ -526,6 +526,18 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 - **Claude's own calls in r36, not named by the owner:** 1.5 s long (0.75 real s at least) · body bright at 0.24-0.42 s · squares of light that rise · the text "ฟื้น" of before stays.
 **Proposed next (owner named it):** A1 prepare the fire's shaders when the fight opens, so that the first fire does not jerk.
 
+## Round 37 (411zk, 27 Dec) — REVIEW only: what does not fit in the set (r37-review.jpg, numbers = the points below; r37-fire-why.jpg), nothing changed
+**Owner:** asked what does not fit; then "จดไว้ก่อนและ งานไฟด้วย ทำไมยังรุ้สึกไม่เข้าพวก" = write it down, the FIRE too. No fix ordered yet. Seen on stills + code, NOT in motion.
+1. **Cooldown magenta** (afx_buf.gd TAG / HUE "cool"): reads as flat neon, one tone; its HUE step 0.02 is the smallest of the coloured buffs (others 0.04-0.09). Proposed: same pink, brighter core, runs to violet at the end.
+2. **Cyan ring under a creature** = the OLD "uses its skill" marker (battle_view.gd `_cell_style` -> stage.tint, set 206), not an effect of this set. Nearly the colour of the shield's ring, so an enemy seems to get a shield; clean edge beside torn rings. Proposed: a paler neutral colour, or out.
+3. Number colour is not the picture's colour: shock = cyan picture, yellow number; burn = orange picture, red number (near the attack buff's red). Owner's own order (411v); Claude: leave.
+4. Cleanse white sinks into the pale ground and white creatures. OK by the owner in r35; Claude: leave.
+5. Reflect looks the same as a plain hit. OK by the owner in r35; Claude: leave.
+6. **FIRE (form 3 measured, forms 1 + 2 by eye):** drawn in another style than the rest. Same sheet, same scale: brightness step from pixel to pixel inside the fire 13.0, inside the lightning 3.5; white core 1 % against 35 %. So: many thin photo-like strands (look 8 = noise + strands) where all others are a few big smooth shapes of light; an opaque body without a bright centre or a soft halo; a flat row of flames at the bottom; blurred dark smoke that no other effect has.
+   - **F1 (proposed):** same size, timing, squares, ground mark; strands out, few big pointed tongues with 3-4 clear tones, white-hot centre at the body, soft halo, uneven foot, smoke much thinner. **F2:** fire made of the buff's ribbons of light. **F3:** flames in the creatures' own pixels, like the fire drawn on HL creatures.
+   - **Clash to tell again before building:** strands + smoke were the owner's own pick (411o) and the fire is on the "do not touch" list; the owner opened the topic on 27 Dec. Stills old | F1 first, no change of the sample's fire before a pick.
+**Open:** the owner has not said which of 1-6 to fix. The feathers (411zj) stay ordered.
+
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
    **Answers (owner, buttons):** A2 the flames ON the runner go, the line of fire on the ground along its way stays · B1 forms 1 + 2 = the look of form 3 at smaller sizes (1 smallest, 2 middle, 3 as now); the spinning fire ring of form 2 goes · C1 burnt mark: form 1 none, form 2 a small one that fades fast, form 3 as now · D1 lightning form 3 gets the same kind of mark: burnt dark ground, cracks glowing blue that die down, same time as the fire's mark. Lightning forms 1 + 2: no mark (not ordered).
