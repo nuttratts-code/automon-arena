@@ -58,7 +58,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Attack VFX: fire, 3 strengths | strands + smoke + low flames in front; forms 1 + 2 = form 3 smaller; no fire on the runner; line of fire on the ground only form 3; burnt mark: none / small / full | 411u | s411fx/g |
 | When big fire / lightning plays | only when that attack puts burn / shock on, any tribe; its plain-hit number stays white | 411v A1 B1 | s411fx/g |
 | Damage numbers | hit white, shock yellow, burn red; putting a status on = no number | 411v OK | s411fx/g |
-| Creature hurt | jerks back from the other team and home again, every damage the same; none when the shield takes it all | 411w B2 C1 D3 | s411fx/g, OK open |
+| Creature hurt | every damage jerks the same, none when the shield takes it all; the movement = like FF (to measure, 411x) | 411w B2 D3, 411x | s411fx/g has the old movement |
 
 ## Open, not picked
 Trophy handles (pick E, s339zzn3-3-handle.jpg) · the other English texts (who drafts them).
