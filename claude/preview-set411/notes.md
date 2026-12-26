@@ -492,6 +492,17 @@ Sample only (s411fx/g), rules + values same. `python patch_411zf.py` = bak-411ze
 3. Reflect: find the reflect event first, then the plain hit's picture + number on the attacker (attack_fx.gd plain(), afx_hit.gd), nobody runs.
 Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive · prepare the fire's shaders.
 
+## Round 35 (411zg, 26 Dec) — buff look 3 only; cooldown magenta, cleanse white; reflect = the plain hit on the attacker (r35-colours-reflect.jpg), shown, waits for the owner's OK
+**Order:** paste-message = OWNER'S PICK of Round 34, all three points. Sample only (s411fx/g), rules + values same.
+`python patch_411zg.py` = bak-411zf (5 scripts) + bak-411zf-demo.gd -> g + out/chk411zg.gd (run it again after a change in the patch; do not run patch_411zf.py). `python mk_live411zg.py` = live / perf / keys411zg.gd (then live needs the "noshot" + "in the log" lines again). Also: zg.sh, zgsheet.py.
+- **Buffs:** looks 1 + 2, `buff_look`, key J out. Look 3 at 0.22 / 0.50 / 0.80 s looks the same as before (by eye, side by side; no pixel compare: idles move). warm() draws the bands too.
+- **Cooldown** = event `cdPct` (PT-3, PT-7) -> "cool" #ff5fd2 · **cleanse** = event `cleanse` (PT-5; also the boss's own cleanse when burn / shock is on it; a new boss bar = none) -> "clean" white, deep = cool grey. **No number on both (Claude's call: nobody ordered one; a white number would read as damage). Told the owner.**
+- **Reflect** = `dmg` with why "reflect" (HL-8 reflectOf; the boss rules thorns / reflect use the same event, so they get it too): `_fx_ahead` collects them per beat -> `plain(..., run false, back true)`; blade, squares, number lie where the attacker STANDS (it is at its target), several hits = several blades + a number that climbs. The reflecting one does not move, its own run is not cancelled.
+- **Demo keys:** H = all 7 colours at once · R = a hit that comes back · B now also cooldown + cleanse · J gone.
+**Checked:** real fight HL-8 PT-7 PT-5 PT-3 HL-1 HL-2 at x1 x2 x4: log 13 cooldown / 8 cleanse / 2 reflect; x2 x4 all of them shown (x1 with shots: 13 / 8 / 2 too), reflect with number, attacker 2.6 from home at that moment; nothing left over, all home, no script error · boss block · keys H R B 9. **Frame time (median ms, alone, the owner's editor open; nothing = 12.7 / 11.9):** 12 buffs 16.7 · 12 cooldown 17.0 · 12 buff + cleanse 19.7.
+**NOT checked:** the owner's eye in motion · a reflect that kills the attacker · phone · web export. The reflect stills use sample creatures (not HL-8).
+**Next:** owner's OK (or a number on cooldown / cleanse) -> A1 down / revive (proposed: ask looks first) -> prepare the fire's shaders.
+
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
    **Answers (owner, buttons):** A2 the flames ON the runner go, the line of fire on the ground along its way stays · B1 forms 1 + 2 = the look of form 3 at smaller sizes (1 smallest, 2 middle, 3 as now); the spinning fire ring of form 2 goes · C1 burnt mark: form 1 none, form 2 a small one that fades fast, form 3 as now · D1 lightning form 3 gets the same kind of mark: burnt dark ground, cracks glowing blue that die down, same time as the fire's mark. Lightning forms 1 + 2: no mark (not ordered).
