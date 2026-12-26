@@ -54,8 +54,8 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Creature sizes | the owner's hub sizes, rev 5354 (25 Dec), both forms | 407q | sample |
 | Ground under a standing creature | must not cut the picture, all creatures; a creature rising out of the ground keeps the cut | 407q A1 | not built (407r) |
 | Test keys (F2, F6, letters) | stay in the sample for the owner's tests, out before merge / export | 403b | sample |
-| Attack VFX: lightning, 3 strengths | as in the sample, do not touch | 411d | s411fx/g |
-| Attack VFX: fire form 3 | strands + smoke, burnt mark that fades, low flames in front of the target (about a third) | 411p | s411fx/g |
+| Attack VFX: lightning, 3 strengths | as in the sample, do not touch; form 3 leaves cracks glowing blue on burnt ground | 411u | s411fx/g |
+| Attack VFX: fire, 3 strengths | strands + smoke + low flames in front; forms 1 + 2 = form 3 smaller; no fire on the runner; line of fire on the ground only form 3; burnt mark: none / small / full | 411u | s411fx/g |
 
 ## Open, not picked
 Trophy handles (pick E, s339zzn3-3-handle.jpg) · the other English texts (who drafts them).
