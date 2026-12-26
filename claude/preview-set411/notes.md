@@ -167,7 +167,20 @@ All six side by side: s411fx/j4/r10-all6-x2.jpg, OUTSIDE the repo (look 4 = Vefe
 **NOT checked:** movement, frame time (about 170 see-through cards), other creature sizes, forms 1 + 2, web export.
 **To fix if picked:** loose red scrap at the bird's wing · flame over the attacker's chest and feet · way flames a bit alike.
 
+## Round 11 (411k, 26 Dec) — FIRE form 3: look 5A with the lightning's way of working, 4 stills (r11-fire-4beats.jpg, r11-fire-4beats-x3.jpg)
+Owner picks: **A1** skin 5A · **B1** beats + jumping shape only, the look stays 5 · **C1** stills of 4 moments first · **D1** the 3 flaws of 411j fixed in the same round.
+Sample only = look 7 (own file files/afx_look7.gd; hooks by patch_411k.py in afx_look3.gd + afx_fire.gd; look 5's shader and wisp.png reused). Back-up before = s411fx/bak-411j. LOOK.look is still 0 by default, so F5 in the sample shows 411g, not this.
+- 0 s: 13 jets out of the MIDDLE of the body + 5 short ones over it (two steps) · from 0.034: near-white column up out of the body · 0.10-0.20 s: whole width burns · after 0.20: lower, redder, gaps · gone by 0.92.
+- One shape per 0.034 s, after 0.24 s per 0.067 s (as the lightning's spikes at the feet). Sizes are read at the middle of the step, else the shape creeps inside it.
+- Core: only cards of full heat turn near-white (first try too wide = looks like POPCORN). Square sparks back to full size.
+- D1: the way and the attacker-side flames lie UNDER the creatures (its chest and feet are free) · way: many small + a few tall flames, uneven gaps, burns out from the far end · red scrap at the wing gone · the 411g mass on the runner replaced by 4 flames.
+**Checked:** shape at 104 = 130 ms, other at 140 (hash of all cards) · lightning old against new 144 moments, 0 different, attack_fx.gd same file · looks 1 / 5 / 6 differ from r10 only by the moving background (same amount for all three).
+**NOT checked:** movement (stills only) · frame time: 182-198 cards on the target (411j about 170 in all) + the way, so perf411.gd before any OK · other creature sizes, attack from the right side · forms 1 + 2 · web export.
+**Seen, left as it is:** small red tip between the back bird's legs at +0.40.
+Tools: s411fx/beat.sh <out> <ms,ms> [look] (~15 s) → sheet411k.py <out>.
+
 ## Next
+000000. **411k shown (26 Dec), owner's answer open.** OK → make look 7 move in the sample (LOOK.look 7 as default there, F5 demo), then perf411.gd; too slow → fewer cards first. Not OK → ask which of the 4 moments, change only that one. Forms 1 + 2 only after form 3 is OK. Item 00000 below = answered (A1 B1 C1 D1).
 00000. **411k: owner on r10 (26 Dec): "เอาตามสายฟ้า สายฟ้าเราทำงานยังไง" = take it after the lightning + how does our lightning work.** No edit made, the chat was over 200k. Claude reads it as: skin 5A (the lightning is smooth, only its sparks are squares) + the lightning's way of working. NOT confirmed → ask first (questions below), then edit.
    How the lightning works (attack_fx.gd, explained to the owner): attacker runs in -0.33 s · scene to night, full at form 3 · 0 s: 4 thin ribbons from the sky into the MIDDLE of the body, then round it to the ground · 0.03-0.13 s: 1 thick bolt · one shape is held 0.034 s, then a NEW one (jumps, never slides) · white core + coloured halo · star of rays, disc on the ground, square sparks in the creature's pixel size · body shakes by whole pixels · small arcs + spikes at the feet, all gone at 0.95 s.
    Fire look 5 against it: same = timing, run, dark scene, seed + time. Missing = a clear beat (strike → peak → leftovers), a start point on the body, new shape per 0.034 s, bright core, square sparks at full size (411j halved them).

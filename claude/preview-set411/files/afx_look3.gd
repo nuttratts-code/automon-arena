@@ -1,6 +1,9 @@
 # set 411h SAMPLE: three looks for the strongest moment of fire form 3 (still pictures; the owner picks one, then it gets animated).
 # look 0 = 411g as it was · 1 = torn yellow-orange flames · 2 = pixel fire · 3 = painted pictures (Gemini)
 # Flames = a set of pointed tongues worked out in the shader (1 quad per layer), so no round lumps and no flat white inside.
+const V4 := preload("res://scripts/ui/afx_look4.gd") # 411i sample
+const V5 := preload("res://scripts/ui/afx_look5.gd") # 411j sample
+const V7 := preload("res://scripts/ui/afx_look7.gd") # 411k sample
 static var look := 0
 static var tex := {} # "big", "s0".."s5" for look 3
 
@@ -108,6 +111,8 @@ void fragment() {
 const BELOW := "stencil_mode read, compare_not_equal, 7;"
 
 static func mats(fx: Node3D) -> void:
+	V5.mats(fx)
+	V7.mats(fx)
 	for l in [1, 2]:
 		for k in ["xu", "xf"]:
 			var m := ShaderMaterial.new()
@@ -127,7 +132,7 @@ static func mats(fx: Node3D) -> void:
 
 static func order(under: bool) -> Array:
 	var o := []
-	for n in ["1", "2", "big", "s0", "s1", "s2", "s3", "s4", "s5"]: o.append(("xu" if under else "xf") + n)
+	for n in ["1", "2", "5", "6", "7", "big", "s0", "s1", "s2", "s3", "s4", "s5"]: o.append(("xu" if under else "xf") + n)
 	return o
 
 # foot = middle of the bottom edge
@@ -143,6 +148,15 @@ static func fire(fx: Node3D, f: Dictionary, foot: Vector3, hw: float, h: float) 
 	var tall: float = f["tall"]
 	var sd := float(int(f["seed"]) % 89) / 89.0
 	var t := clampf((h + 0.1) * 0.5, 0.0, 1.0)
+	if look == 4:
+		V4.fire(fx, f, foot, hw)
+		return
+	if look == 7:
+		V7.fire(fx, f, foot, hw, h)
+		return
+	if look > 4:
+		V5.fire(fx, f, look, foot, hw, h)
+		return
 	for k in ["xu2", "xf2"]: fx._mats[k].set_shader_parameter("px_w", f["px"])
 	if look < 3:
 		_quad(fx, "xu%d" % look, foot - fx._up() * 0.05, hw * 2.3, tall * 3.05, Color(sd, t, 0.0, 1.0))
@@ -158,6 +172,15 @@ static func fire(fx: Node3D, f: Dictionary, foot: Vector3, hw: float, h: float) 
 static func way(fx: Node3D, f: Dictionary, foot: Vector3, along: Vector3, h: float) -> void:
 	var sd := float(int(f["seed"]) % 97) / 97.0
 	var al := 1.0 - smoothstep(0.25, 0.40, h)
+	if look == 4:
+		V4.way(fx, f, foot, along)
+		return
+	if look == 7:
+		V7.way(fx, f, foot, along, h)
+		return
+	if look > 4:
+		V5.way(fx, f, look, foot, along, h, al)
+		return
 	if look < 3:
 		_quad(fx, "xf%d" % look, foot + along * 0.5, along.length(), 0.85, Color(sd, clampf((h + 0.4) * 0.5, 0.0, 1.0), 1.0, al))
 		return

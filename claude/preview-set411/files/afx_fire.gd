@@ -6,6 +6,7 @@ extends RefCounted
 # form 3 (set 411g, after the owner's clip) = one white mass of fire with a thin yellow edge torn into small points, about 2 bodies wide and high:
 #   red spots on the ground → a pool of fire → the mass climbs over the body → it tears into shreds from the top down → the pool breaks into embers → burnt mark
 
+const LOOK := preload("res://scripts/ui/afx_look3.gd") # 411h sample
 const NIGHT := Color(0.50, 0.135, 0.15)      # the scene is multiplied by this at full dark: deep red (owner G1)
 const NIGHT_UNIT := Color(0.98, 0.74, 0.68)  # creatures that are not part of the strike, at full dark
 const FLASH := Color(1.0, 0.66, 0.30)
@@ -210,6 +211,7 @@ void fragment() {
 
 # "f" = in front of everything, "u" = under the creatures (they stay readable in front of the wall of fire)
 static func mats(fx: Node3D) -> void:
+	LOOK.mats(fx)
 	var front := {"f0": 121, "f1": 119, "f3": 119, "f5": 122}
 	var under := {"u4": 111, "u1": 112, "u2": 113, "u3": 114, "u0": 116, "u5": 116}
 	for k in front: fx._mats[k] = _mat(int(k[1]), false, front[k])
@@ -328,7 +330,8 @@ static func charge(fx: Node3D, f: Dictionary, h: float) -> void:
 		var at: Vector3 = s.position + (fx._to_cam() as Vector3) * 0.4
 		var low: Vector3 = at + Vector3.RIGHT * b.get_center().x + fx._up() * b.position.y
 		rng.seed = int(f["seed"]) + 900
-		if lv == 3:
+		if lv == 3 and LOOK.look == 7: LOOK.V7.runner(fx, f, low, b.size, h, k) # 411k
+		elif lv == 3:
 			_mass(fx, "u6", low, b.size.x * 0.52, b.size.y * 1.55, 0.27, h + 0.5, 0.26 + 0.72 * smoothstep(0.0, 0.10, h), k, false)
 		for i in (0 if lv == 3 else 2):
 			var x: float = rng.randf_range(-0.32, 0.32) * b.size.x
@@ -342,14 +345,16 @@ static func charge(fx: Node3D, f: Dictionary, h: float) -> void:
 		if h < 0.40:
 			var foot0: Vector3 = (r["feet"] as Vector3) - fx._up() * 0.15
 			var up: Vector3 = fx._up() * 1.9
-			_q(fx, "f8", foot0 + up, foot0 + way + up, foot0 + way, foot0, Color(float(int(f["seed"]) % 97) / 97.0, clampf((h + 0.40) / 1.28, 0.0, 1.0), 0.0, 1.0), Vector2(way.length(), 1.9))
+			if LOOK.look > 0: LOOK.way(fx, f, foot0, way, h)
+			else: _q(fx, "f8", foot0 + up, foot0 + way + up, foot0 + way, foot0, Color(float(int(f["seed"]) % 97) / 97.0, clampf((h + 0.40) / 1.28, 0.0, 1.0), 0.0, 1.0), Vector2(way.length(), 1.9))
 			for i in 4:
 				var q := (float(i) + 0.5) / 4.0
 				var t := h + 0.31 - 0.24 * q
-				if t > 0.0: _ground(fx, "u1", (r["feet"] as Vector3) + way * q + Vector3(0, 0.05, 0), 1.5, _glow(0.34 * smoothstep(0.0, 0.07, t) * (1.0 - smoothstep(0.10, 0.44, t))))
+				if t > 0.0: _ground(fx, "u1", (r["feet"] as Vector3) + way * q + Vector3(0, 0.05, 0), 1.5, _glow((0.34 if LOOK.look < 5 else 0.12) * smoothstep(0.0, 0.07, t) * (1.0 - smoothstep(0.10, 0.44, t))))
 
 # ring of fire under the target: form 2 and 3, starts while the attacker runs
 static func ring(fx: Node3D, f: Dictionary, h: float) -> void:
+	if f["lv"] == 3 and LOOK.look > 0: return # 411h: no pool
 	if f["lv"] == 3: # 411g: no ring, the ground itself catches fire: spots, a full pool, then it breaks up again
 		var full := lerpf(0.16, 0.42, smoothstep(-0.24, -0.06, h)) + 0.58 * smoothstep(-0.06, 0.05, h)
 		full *= 1.0 - 0.45 * smoothstep(0.26, 0.48, h) - 0.40 * smoothstep(0.44, 0.88, h)
@@ -381,9 +386,9 @@ static func strike(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 	var fade := exp(-h * [7.0, 4.5, 3.2][lv - 1]) * (1.0 - smoothstep(last * 0.7, last, h))
 	if lv == 3: # 411g: the light stays as long as the mass does
 		fade = smoothstep(-0.02, 0.08, h) * (1.0 - smoothstep(0.26, 0.82, h))
-		_ground(fx, "u1", feet + Vector3(0, 0.05, 0), 6.4, Color(1.0, 0.27, 0.05, 0.80 * fade))
-	_ground(fx, "u1", feet + Vector3(0, 0.05, 0), [1.7, 3.0, 4.0][lv - 1], _glow(0.75 * fade))
-	_round(fx, "u1", pt.call(mid + Vector2(0, tall * 0.4)), [1.5, 2.9, 5.2][lv - 1], _glow(0.42 * fade))
+		_ground(fx, "u1", feet + Vector3(0, 0.05, 0), 6.4, Color(1.0, 0.27, 0.05, (0.80 if LOOK.look == 0 else (0.20 if LOOK.look < 5 else 0.06)) * fade))
+	_ground(fx, "u1", feet + Vector3(0, 0.05, 0), [1.7, 3.0, 4.0][lv - 1], _glow((0.75 if lv < 3 or LOOK.look == 0 else (0.10 if LOOK.look < 5 else 0.05)) * fade))
+	_round(fx, "u1", pt.call(mid + Vector2(0, tall * 0.4)), [1.5, 2.9, 5.2][lv - 1], _glow((0.42 if lv < 3 or LOOK.look == 0 else (0.20 if LOOK.look < 5 else 0.05)) * fade))
 	# burst on the middle of the body
 	var bl: float = [0.12, 0.17, 0.22][lv - 1]
 	if h < bl and lv < 3:
@@ -434,7 +439,7 @@ static func strike(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 		var k := t / life
 		_round(fx, "u3", pt.call(Vector2(low.x + x * (1.0 + 0.3 * k), low.y + y0 + 1.3 * t)), r * (0.7 + 0.6 * k), _tone(sd, k, t, 0.62 * smoothstep(0.0, 0.2, k) * (1.0 - smoothstep(0.55, 1.0, k))))
 	# burnt mark, form 3 only
-	if lv == 3 and h > 0.05:
+	if lv == 3 and h > 0.05 and LOOK.look == 0:
 		_ground(fx, "u4", feet + Vector3(0, 0.04, 0), 2.5, Color(0.23, h / last, 0.0, smoothstep(0.05, 0.16, h) * (1.0 - smoothstep(last - 0.24, last - 0.02, h))))
 	# embers: the same squares as the creatures' own pixels, carried up by the heat
 	rng.seed = int(f["seed"]) + 41
@@ -446,7 +451,7 @@ static func strike(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 		var push := Vector2(rng.randf_range(-1.0, 1.0) * 2.6 * z, rng.randf_range(1.6, 4.6) * (0.5 + 0.5 * z))
 		var wob := rng.randf_range(0.0, TAU)
 		var hot := rng.randf()
-		var sz := px * float([1, 1, 2, 2, 2, 3, 3, 4][rng.randi_range(0, 7)]) * (1.0 if lv > 1 else 0.8)
+		var sz := px * float([1, 1, 2, 2, 2, 3, 3, 4][rng.randi_range(0, 7)]) * (1.0 if lv > 1 else 0.8) * (0.55 if lv == 3 and LOOK.look > 4 and LOOK.look < 7 else 1.0)
 		var t := h - born
 		if t < 0.0 or t > life: continue
 		var q := t / life
@@ -468,6 +473,9 @@ static func _mass3(fx: Node3D, f: Dictionary, at: Vector3, low: Vector2, h: floa
 	var hi := maxf(float(f["tall"]) * 2.0, 2.4)
 	var sd := float(int(f["seed"]) % 89) / 89.0
 	var foot: Vector3 = at + Vector3.RIGHT * low.x + fx._up() * (low.y - 0.05)
+	if LOOK.look > 0:
+		LOOK.fire(fx, f, foot, hw, h)
+		return
 	var grow := lerpf(0.30, 1.0, smoothstep(0.0, 0.11, h))
 	var die := smoothstep(0.20, 0.58, h)
 	for key in ["u6", "f6"]: _mass(fx, key, foot, hw, hi, sd, h + 0.1, die, grow)
