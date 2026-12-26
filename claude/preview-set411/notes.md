@@ -448,6 +448,16 @@ Sample only (s411fx/g), rules + values same. `python patch_411zc.py` = bak-411zb
 **NOT checked:** the owner's eye in motion · web export (gweb is older) · phone.
 **Next:** owner's OK → cooldown / cleanse / steal (which colours?) · reflect (= the blade in another colour) · down / revive · prepare the fire's shaders.
 
+## Round 32 (411zd, 26 Dec) — shield = 3 shields of light that rise and go round the body; buffs + heal = 3 ribbons of light that spiral up round it (r32-orbit-shield-spiral.jpg), shown, waits for the owner's eye
+**Order (owner):** "โล่ ลองเปลี่ยนเป็น มีโล่ลอยขึ้นมาแล้วหมุนรอบตัว · บัฟมันแบนไป ให้รู้สึกเหมือนแสงหมุนรอบตัว". **Answers:** A1 three shields · B1 light-blue see-through · C1 spiral ribbons · D1 1.0 s at x1, at least 0.55 real s at x2 x4. Replaces the honeycomb shell + upright beams of Round 31 (backup bak-411zc + bak-411zc-demo.gd). The owner said nothing about the blade of light: ask.
+Sample only (s411fx/g), rules + values same. `python patch_411zd.py` = bak-411zc/afx_buf.gd -> g; only afx_buf.gd changed (all other ui files byte-same).
+- **Why it was flat:** one quad facing the camera. Now shader kind 0 / 8 = a tube round the body worked out per pixel (angle = asin(x / R), height + TILT * R * cos): one quad for the back half (stencil: hidden by creatures) + one for the front half. Kind 3 = one shield, its width = |cos| of its angle, three of them placed by _shields(), kind 8 = the light trailing behind them. Squares go round too.
+- card() sends only changed values (12 shields = 72 quads; the blade uses card() too).
+**Checked:** real fights x1 x2 x4: shield / buff / heal events = picture + number 30 / 30, 10 / 10, 22 / 22 (x4 after the last change), at most 2 on one creature, plain hits 15 / 15, nobody away, no script error · keys B 9 0 · two at once, running creature, boss block. Real time on screen 1.03 s x1, 0.56 s x2 x4.
+**Frame time (alone, median ms, PC slower today: nothing = 16.6):** 12 shields 22.4 · 12 spirals 20.7 · both 24.2, so about +6 / +4 / +8 (Round 31: +2 / +2 / +4). Phone NOT measured; if too slow: drop the trail (kind 8) first.
+**NOT checked:** the owner's eye in motion · web export · phone.
+**Next:** owner's OK (shield, spiral, blade of light) -> cooldown / cleanse / steal (which colours?) · reflect · down / revive · prepare the fire's shaders.
+
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
    **Answers (owner, buttons):** A2 the flames ON the runner go, the line of fire on the ground along its way stays · B1 forms 1 + 2 = the look of form 3 at smaller sizes (1 smallest, 2 middle, 3 as now); the spinning fire ring of form 2 goes · C1 burnt mark: form 1 none, form 2 a small one that fades fast, form 3 as now · D1 lightning form 3 gets the same kind of mark: burnt dark ground, cracks glowing blue that die down, same time as the fire's mark. Lightning forms 1 + 2: no mark (not ordered).
