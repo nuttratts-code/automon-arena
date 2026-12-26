@@ -34,7 +34,7 @@ const EXT = {
   mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
   glb: 'model/gltf-binary', pxo: 'application/octet-stream', txt: 'text/plain; charset=utf-8',
 };
-const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js', '/cards.js': 'cards.js', '/sizes.js': 'sizes.js' };
+const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js', '/cards.js': 'cards.js', '/sizes.js': 'sizes.js', '/vfx.js': 'vfx.js' };
 const CARD_DIR = path.join(HERE, 'card'); // set 342: shop card pieces (copies of r38port godot/data/ui_shop + ui_icons), read-only
 const CARD_PIC = /^[a-z0-9_-]{1,40}\.png$/;
 // still batch picker (owner A2, set 260): batches stay OUTSIDE the repo (style.png = outside sprite, security.md part 2);
@@ -602,6 +602,24 @@ function savePicks(body) {
 }
 function readJsonLine(l) { try { return JSON.parse(l); } catch { return null; } }
 
+// ---------- effects tab (set 411zh) ----------
+// recorded fight effects: art/hub/files/_vfx/<id>/{plain,arena}.json + pictures (tools/asset-hub/vfx/rec.sh). A folder that is not whole is left out.
+export function vfxList(dir = path.join(FILES, '_vfx')) {
+  const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, text = (v) => typeof v === 'string' && v.length > 0 && v.length <= 40;
+  const out = [];
+  for (const id of fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => /^[a-z0-9_]{1,40}$/.test(n)) : []) {
+    const e = { id, bg: {} };
+    for (const bg of ['plain', 'arena']) {
+      let j = null;
+      try { j = JSON.parse(fs.readFileSync(path.join(dir, id, bg + '.json'), 'utf8')); } catch { /* not recorded */ }
+      if (!j || !text(j.group) || !text(j.name) || !int(j.order, 0, 999) || !int(j.n, 2, 600) || !int(j.hit, 0, j.n - 1) || !int(j.w, 1, 4096) || !int(j.h, 1, 4096)) break;
+      Object.assign(e, { group: j.group, name: j.name, order: j.order }); e.bg[bg] = { n: j.n, hit: j.hit, w: j.w, h: j.h };
+    }
+    if (e.bg.plain && e.bg.arena) out.push(e);
+  }
+  return out.sort((a, b) => a.order - b.order);
+}
+
 // ---------- server ----------
 async function handle(req, res) {
   const u = new URL(req.url, 'http://127.0.0.1');
@@ -616,6 +634,7 @@ async function handle(req, res) {
   }
   if (req.method === 'GET' && u.pathname.startsWith('/card/')) { const n = u.pathname.slice(6); return CARD_PIC.test(n) ? sendFile(req, res, path.join(CARD_DIR, n)) : send(res, 400, { error: 'bad path' }); }
   if (req.method === 'GET' && u.pathname === '/api/hub') return send(res, 200, readHub());
+  if (req.method === 'GET' && u.pathname === '/api/vfx') return send(res, 200, { items: vfxList() });
   if (req.method === 'GET' && u.pathname === '/api/library') return send(res, 200, libraryList());
   if (req.method === 'GET' && u.pathname === '/api/job') return send(res, 200, job || {});
   if (req.method === 'GET' && u.pathname === '/api/game') return send(res, 200, gameInfo());

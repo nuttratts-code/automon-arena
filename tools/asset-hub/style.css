@@ -807,3 +807,40 @@ dialog.pxed-dlg, dialog.pxed-dlg #dlgBody, .pxed-side { scrollbar-gutter: stable
 .szwall.small .szname { font-size: 12px; padding: 0 3px; min-height: 24px; gap: 4px; }
 .szwall.small .szctl { grid-template-columns: 25px 34px 25px; } .szwall.small .szctl .szb { min-height: 26px; font-size: 16px; } .szwall.small .szn { font-size: 13px; }
 .szwall.small .szwarn { font-size: 11px; padding: 1px 4px; min-height: 22px; max-width: 12%; overflow: hidden; white-space: nowrap; }
+
+/* effects tab (set 411zh) */
+.vfx { display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 22px; }
+.vfxlist h3 { margin: 0 0 4px; font-size: 14px; color: var(--dim); font-weight: 400; }
+.vfxlist section { margin-bottom: 14px; }
+.vfxnames { display: flex; flex-wrap: wrap; gap: 4px; }
+.vfxnames button { padding: 4px 9px; background: transparent; }
+.vfxnames button.on { background: #3b4351; border-color: #8f98a8; }
+.vfxtop { display: flex; gap: 8px 18px; flex-wrap: wrap; margin-bottom: 10px; }
+.vfxseg { display: inline-flex; }
+.vfxseg button { border-radius: 0; margin-left: -1px; font-weight: 400; }
+.vfxseg button:first-child { border-radius: var(--r) 0 0 var(--r); }
+.vfxseg button:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.vfxseg button.on, .vfxnames button.on { font-weight: 400; }
+.vfxstage { height: clamp(260px, calc(100vh - 262px), 1000px); background: #14171c; display: grid; place-items: center; overflow: hidden; }
+.vfxstage canvas { display: block; image-rendering: pixelated; }
+.vfxbar { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
+.vfxtrack { position: relative; flex: 1; min-width: 0; }
+.vfxtrack input { width: 100%; margin: 0; height: 32px; accent-color: var(--ink); display: block; }
+.vfxmark { position: absolute; left: calc(8px + (100% - 16px) * var(--at, 0)); top: 1px; width: 2px; height: 30px; margin-left: -1px; background: var(--warn); pointer-events: none; }
+.vfxtime { width: 178px; flex: none; font-variant-numeric: tabular-nums; }
+.vfxctl { display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.vfxplay { width: 74px; }
+.vfxsheet { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.vfxsheet[hidden] { display: none; }
+.vfxstill { padding: 0; border-radius: 0; overflow: hidden; text-align: left; }
+.vfxstill canvas { display: block; width: 100%; height: auto; }
+.vfxstill span { display: block; padding: 4px 8px; font-size: 13px; }
+@media (max-width: 760px) {
+  .vfx { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .vfxlist section { margin-bottom: 8px; }
+  .vfxstage { height: 72vw; }
+  .vfxbar { flex-wrap: wrap; gap: 0 14px; }
+  .vfxtrack { flex-basis: 100%; }
+  .vfxseg button { padding: 6px 9px; }
+  .vfxsheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
