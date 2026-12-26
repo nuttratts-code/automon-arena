@@ -244,8 +244,24 @@ Owner's answers: **A1** about a third of the body · **B1** the target only · *
 **Checked:** lightning 144 moments, fire forms 1 + 2 96 moments, 0 different · same411p.gd: 37 080 older cards 0 different, only new ones added in front · life411o.gd as before · demo page keys, no script / shader error · near + far target (`bash mid.sh <out> [near|far]` = zoom without / with).
 **NOT checked:** x2 x4 x8 · fire + lightning mixed · attack from the right side · very small / very big creatures · web export · phone.
 
+## Round 17 (411q, 26 Dec) — FIRE form 3: the checks (r17-fire-checks.jpg), 3 faults found, NOTHING of the fire changed, owner's yes open
+Owner's answers: **A1** PC only · **B1** the old fire (look 7, key 8) goes out.
+- **B1 done:** patch_411q.py: afx_look7.gd moved to s411fx/old-look7, its mesh keeper (class Keep, node name still "Look7") now lives in afx_look8.gd word for word; key 8 and its text line are gone from fx411_demo.gd. Afterwards: lightning 144 moments, fire forms 1 + 2 96 moments, 0 different · 37 080 cards of look 8 0 different. Back-up = bak-411p.
+- **x2 x4 x8** (real fights to the end): x2 = forms 1/2/3 · x4 = form 1 for all · x8 = no effects (both = the limits kept since 411d). Nobody away from home, no night / colour left. Also mixed team x2 x4, six fire creatures x2, and speed x1 → x2 / x4 / x8 / pause / skip in the middle of a strike (spd411q.gd): everything ends.
+- **From the right** (chk411q.gd, same teams mirrored): target covered 23-41 % while it burns, from the left 22-32 %; the picture after the strike = the one before, 0 px, in all 17 cases.
+- **Sizes** (share of the body covered 0.3-0.68 s): smallest PT-3 23-32 %, lowest PT-7 17-23 %, widest HL-1 30-34 %, tallest PL-5 form 3 45-49 %, boss B5 42-49 %.
+- **Fire + lightning:** same target, two targets, against each other, 0.3 s apart: all drawn, all end.
+- **Frame time**, six fire creatures at form 3, x2, run alone: median 9.6 ms without / 12.0 with a strike, p95 13.2 / 16.9. (The other fights ran side by side: their times mean nothing.)
+- **Fault 1, boss sparks far too big:** sparks are 1-4 picture pixels of the target (`px` = pixel_size, afx_fire.gd). A boss has no picture in the sample, so it is the 16x16 placeholder block: px 0.1875 against 0.029-0.048 for creatures, sparks up to 31 % of the body height. Lightning (attack_fx.gd line 555) and fire forms 1 + 2 read the same number: same cause, not looked at.
+- **Fault 2, neighbours covered** (up to 29 % of a neighbour, PL-1 beside SF-7 form 3): the side flames (FRONT, +-0.98) and side strands (0.55-1.08) hang on `_half()` = 0.98 x body width, up to 1.7, so beside a wide target they reach the next creature 0.6-0.8 away: 1 flame + 3-4 strands lie over it. Older than 411p (its own flames: 0 cards). Narrow targets (PT-2): 0.
+- **Fault 3, strike on an empty spot:** a target that is running itself when it is hit; the strike is drawn at its home. 0-5 of 12-25 strikes per fight by the event times (+-0.33 s, x1; an upper bound). Shared with the lightning since 411c.
+- **Seen:** the meta "foe407" in fx411_demo.gd and the older tests is read by nothing in this sample: the enemy is always the bot team. chk411q.gd sets its own.
+**NOT checked:** web export · phone · bosses with a real picture.
+Tools: `bash chk.sh <case> …` (up to 4 at once, ~55 s; cases = CASES in g/out/chk411q.gd) · g/out/why411q.gd (causes) · g/out/spd411q.gd · g/out/live411q.gd = live411.gd with a 40 s limit.
+
 ## Next
-0000000000000000. **411q ORDERED (owner 26 Dec), nothing started (chat at 184k tokens):** "ผ่านแล้ว เก็บแบบนี้ แล้วเช็กที่เหลือ เช่น ความเร็ว x2 x4 x8 และตีจากฝั่งขวา" = 411p is OK, keep it as it is; now do the NOT checked list of Round 16. Checks only: a fault found = report cause + plan, wait for the yes.
+00000000000000000. **411q shown, open:** which faults to fix. Proposed: **1** cap the spark pixel at 0.05 for form-3 fire only (creatures stay the same) / leave it until bosses have pictures · **2** side flames and strands that would reach a neighbour go to the list BEHIND the creatures ("xu8") / narrower fire / leave · **3** leave (recommended: any fix changes the lightning's run too) / a target about to be hit does not run. No fix before the owner's yes.
+0000000000000000. (done = Round 17) **411q ORDERED (owner 26 Dec), nothing started (chat at 184k tokens):** "ผ่านแล้ว เก็บแบบนี้ แล้วเช็กที่เหลือ เช่น ความเร็ว x2 x4 x8 และตีจากฝั่งขวา" = 411p is OK, keep it as it is; now do the NOT checked list of Round 16. Checks only: a fault found = report cause + plan, wait for the yes.
    List: x2 x4 x8 (real fight played to the end; live411.gd takes the speed as 2nd argument) · attack from the right side (runner, way, `guest` side of the flames, mark) · fire + lightning mixed · very small / very big creature (share of the body that is covered) · frame time (turn_p.sh only knows x1 strikes). Web export + phone: only if the owner picks it.
    Tools: mid.sh / t411p.gd choose a left attacker + a right target only (`from` side 0, `to` side 1): needs a side argument. Ask also: may look 7 (key 8, "old" side) go?
 000000000000000. (done: 411p OK, owner 26 Dec)
