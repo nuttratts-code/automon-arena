@@ -2,7 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 411zh · hub tab "เอฟเฟกต์" (plays the approved VFX; owner order 26 Dec) · files: tools/asset-hub, automon-scratch/vfxhub (own copy, s411fx not touched)
+- **Set 411zh (26 Dec, PC · code on main, hub only · values same):** hub tab "เอฟเฟกต์" plays the 18 approved effects on 2 grounds (A4 B1 C3 D2). Gate PASS, hub suites ✓ (set355 ✓ on a second run), review ✓, UI: design skill ✓ · shots 1600 1100 390 ✓ · critique by eye ✓. **Next:** when 411zg is OK, record its new colours + reflect → tools/asset-hub/README.md "Effects tab".
 - **Set 411 (26 Dec, PC · OPEN · sample only · values same):** fight VFX, all looks up to 411zg OK (do not touch). 411zi = revive picture (light + feathers; falling stays the dark body), shown (r36-revive.jpg). **Next (411zj, ordered):** fewer feathers, none over a creature, the light stays: ask how many first → claude/preview-set411/notes.md "Round 36", 411zj. Then prepare the fire's shaders.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
