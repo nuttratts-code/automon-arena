@@ -156,7 +156,19 @@ Checked: mean brightness 78.1 with look 4 against 78.1-78.5 with looks 1-3; far 
 **Owner on the r9 sheets (26 Dec): "มันเป็นก้อน" = it is lumps.** Which look was not said. Claude reads it as look 4, NOT confirmed. Same word as on 411e (item 0a). No look picked.
 Seen in the x3 picture of look 4, cause NOT proved by a test: (1) about 24 round-masked particles lie on top of each other, the gaps between flames fill up and leave one red mass (2) every small flame is one round clump with a pattern inside, no pointed tongue (3) the tips are the same red all over, little light-dark step inside the mass.
 
+## Round 10 (411j, 26 Dec) — FIRE form 3: look 5 = the way of the owner's tutorial clip, as a still in 2 skins (r10-fire-5ab-full.jpg, r10-fire-5ab-x3.jpg)
+**Owner (26 Dec):** "lumps" = ALL of looks 1-4, none kept. A1 both skins · B1 picture made in the clip's web tool · C1 less ground light, look 5 only.
+Clip: Le Lu, "Godot 3D VFX - Fire Dynamic" (youtube Y1ZBzIiP-v4). Its recipe: 1 wispy black-white picture → 50 cards that rise, turn at random, start small and grow, 1.2 s each → colour by age (yellow, orange, red, grey smoke) → 35 blinking sparks → flickering orange light. Its Drive pictures only say "free" = not used.
+Ours: own code, files/afx_look5.gd. 5 = fine strands (5A) · 6 = same fire on the creature's pixel size, 5 flat colours + smoke (5B). 49 cards behind the creatures, 25 in front, about 100 small ones on the way; every card from seed + time, so seek() works. Old cards are eaten away along the strands (no round mask edge), cards are taller than wide, unequal flames with gaps.
+Picture: Effect Texture Maker (mebiusbox), Explosion2, CameraPan .2 Density .12 Emission .6 Bloom .2 Color 0 time 1.1; its page says generated textures are CC0. files/etm-explosion2.png (sha256 42530ee9...) → files/wisp.png (strands evened out by script). PROVENANCE line only if look 5 is picked.
+Hooks in g: V5 lines in afx_look3.gd, `LOOK.look < 5` light values + half-size embers in afx_fire.gd, wisp.png load in out/t411h.gd. Back-up before = s411fx/bak-411i. Looks 1-3 unchanged (same mean brightness as r9).
+Found: in looks 1-4 the ground under the fire is as bright as the fire (brightness 178 of 255); look 5 = 96. The fire stands out more, so 5 against 1-4 is not the fire alone.
+All six side by side: s411fx/j4/r10-all6-x2.jpg, OUTSIDE the repo (look 4 = Vefects inside).
+**NOT checked:** movement, frame time (about 170 see-through cards), other creature sizes, forms 1 + 2, web export.
+**To fix if picked:** loose red scrap at the bird's wing · flame over the attacker's chest and feet · way flames a bit alike.
+
 ## Next
+00000. **411k: the owner looks at 5A / 5B (r10).** OK → animate only the picked skin (rise, burn, tear off, way), same timing as 411g, then perf411.gd; too slow → fewer cards first. Not OK → ask what is wrong before any edit. Items 0000 and 000 below are answered / replaced by this.
 0000. **411j: first ask which look is lumpy (only 4, or 1-3 too); no edit before the answer.** Ways: B1 only look 4 → drop it, pick from 1 / 2 / 3 · B2 keep look 4, fewer and taller particles, open gaps, pointed tips: one more still · B3 all of them → a new still with long thin separate tongues in our own code, no filled body. Still pictures only, no animation before a pick. After the pick: item 000. Look 4 picked → first the owner decides: repo Private, or the files kept outside it and copied in at build time.
 000. **After that the owner picks look 1 / 2 / 3 / 4 (or a mix) → animate only that one** (rise, burn, tear off, runner's way), same timing as 411g, 1 quad per layer, then perf411.gd. Forms 1 + 2 after form 3 is OK.
 00. **411h: fire form 3 = NOT OK (owner 25 Dec, on 411g: "ไม่สวยเลย" = not pretty at all, no reason given).** Third fire look shown (411e lumps · 411f never judged · 411g). Forms 1 + 2 keep waiting. Lightning stays closed.
