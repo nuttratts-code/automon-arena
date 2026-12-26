@@ -195,8 +195,26 @@ Sample only (afx_look3.gd, afx_look5.gd, afx_look7.gd; afx_fire.gd + attack_fx.g
 **Checked:** lightning 144 moments, fire forms 1 + 2 96 moments, 0 different (same411.gd, same411g.gd).
 **NOT checked:** x2 x4 x8 · fire + lightning mixed · attack from the right side · other creature sizes · web export · phone.
 
+## Round 13 (411m, 26 Dec) — FIRE form 3 keeps its shapes, same picture, measured again; shown, two answers open
+Only afx_look7.gd changed (patch_411m.py + 2 lines after it; back-up = s411fx/bak-411l). attack_fx.gd, afx_fire.gd, afx_look3.gd, afx_look5.gd byte for byte as before.
+- **Measured apart first (411l, one fire, mean per frame, cost411m.gd):** sending to the screen (`_put`) 0.57 ms > building the cards 0.44 ms; the rest of `_draw` ~0.5. So sending was fixed first; the same change also saves the building.
+- **Now:** each strike part (runner, way, fire) has an own mesh under fx/"Look7", built only when its step changes. Other frames: fade = one number per mesh (`instance uniform fade`), the runner's mesh is moved. Meshes not drawn in the newest picture hide themselves and are used again. seek() backwards works.
+- **Same picture (same411m.gd, 411l beside 411m in one run):** all cards of every 1/60 s step the same (one fire 6322, two fires 11609, 0 different); 32 moments x one / two fires: 1-2 colour values of 3 million off by 1 of 255 in 7 of 64 pictures (the moving runner, rounding), else 0. Lightning 144 moments, fire forms 1 + 2 96 moments: 0 different.
+- **Found on the way:** sparks / front flames (both 121) and dust / ground light (both 112) share a number, so the engine picks their order by itself, before 411m too. A few pixels can swap between runs; the test gives them own numbers to compare. Not changed (attack_fx.gd is shared with the lightning).
+- **Frame time.** perf411.gd (whole fights) swings up to 25 % for the SAME file, so 0.5 ms cannot be read from it, the Round 12 table included. New way: turn411m.gd = strikes take turns in ONE run, order turns too (`bash turn.sh one|two`; `turn_g.sh` = with 411g). Difference per frame, ms (+- = 2 standard errors):
+  | | one fire | two fires at once |
+  |---|---|---|
+  | 411m minus 411l | -0.5 +- 0.3 (two runs) | -1.6 +- 0.8 |
+  | 411l minus 411g | +1.2 +- 0.7 | +1.8 +- 0.4 |
+  | 411m minus 411g | +0.6 +- 0.7 | +0.6 +- 0.4 |
+  | 411m with ALL cards of r11, minus 411l | -0.6 +- 0.5, -0.8 +- 0.7 | -1.8 +- 0.9 |
+  | `_draw` mean 411l → 411m → 411m all cards | 1.95 → 1.30 → 1.36 | 3.87 → 2.39 → 2.54 |
+- All cards cost ~0.1 ms more in `_draw` than now, nothing readable in the frame time. File ready, NOT put in: s411fx/m1/look7.full. Picture of both: r13-fire-now-vs-full.jpg (A = now, B = all).
+**NOT checked:** x2 x4 x8 · fire + lightning mixed · attack from the right side · other creature sizes · web export (instance uniforms there too) · phone.
+
 ## Next
-00000000. **411m ORDERED (owner 26 Dec, button): "จำรูปไฟไว้ใช้ซ้ำ - ไม่สร้างไฟใหม่ทุกเฟรม ภาพเหมือนเดิม แล้ววัดใหม่" = keep a built shape while it stands still, same picture, measure again.** Nothing started (411l chat was at 182k tokens). Clear, no question left. The owner has NOT said yet whether the movement itself is OK.
+000000000. **411m shown, two things open:** (a) all cards back in (B on r13)? yes → copy s411fx/m1/look7.full over g/scripts/ui/afx_look7.gd, look through it with move.sh · (b) the owner's OK on the movement (F5; the line for it in the 411m order was left empty). After both: the NOT checked list of Round 13, then ask about forms 1 + 2.
+00000000. (DONE = Round 13, kept for the record) **411m ORDERED (owner 26 Dec, button): "จำรูปไฟไว้ใช้ซ้ำ - ไม่สร้างไฟใหม่ทุกเฟรม ภาพเหมือนเดิม แล้ววัดใหม่" = keep a built shape while it stands still, same picture, measure again.** Nothing started (411l chat was at 182k tokens). Clear, no question left. The owner has NOT said yet whether the movement itself is OK.
    Seen in the code (not measured apart): every frame costs twice, ① afx_look7.gd builds and sorts all cards (fire, way, runner) ② attack_fx.gd `_put` (line 673) sends every quad again, 6 points each, into an ImmediateMesh that is cleared each frame. First measure ① and ② apart, then fix the bigger one first.
    Way for ①: keep the finished quads per strike and step (`_step(h)`; before the hit floor((h+1)/STEP)) in the strike's own dictionary `f`, so they go away with it. Traps: `guest` in fire() changes at h = 0.24 (also a step border) · `fade` 0.62-0.92 changes every frame, so keep the quads WITHOUT it and put the alpha on after · the runner moves every frame, so keep its cards relative to `low` · check that `foot` does not shake with the body.
    Way for ②: an own mesh node for look 7 in afx_look7.gd, rebuilt only on a new step. attack_fx.gd `_put` is shared with the lightning = do not change it. Two fires share one material, so fade cannot simply be a material value.
