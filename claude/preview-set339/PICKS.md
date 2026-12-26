@@ -58,9 +58,10 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Attack VFX: fire, 3 strengths | strands + smoke + low flames in front; form 1 = low fire round the feet, form 2 = one narrow pillar, form 3 = the full fire; no fire on the runner; line of fire on the ground only form 3; burnt mark: none / small / full | 411za M1 (shapes 411z) | s411fx/g |
 | When big fire / lightning plays | only when that attack puts burn / shock on, any tribe; its plain-hit number stays white | 411v A1 B1 | s411fx/g |
 | Damage numbers | hit white, shock yellow, burn red; putting a status on = no number | 411v OK | s411fx/g |
-| Plain hit | attacker runs to the target at x1 x2 x4; white slash with a BLACK edge for everybody; several hits = one slash after another + one white number that climbs to the sum (built, look not OK'd yet) | 411za K1 R2 T2 | s411fx/g |
+| Plain hit | attacker runs to the target at x1 x2 x4; white slash with a BLACK edge for everybody; several hits = one slash after another + one white number that climbs to the sum (built; look NOT OK 411zb: does not fit fire / lightning, new slash proposed r30) | 411za K1 R2 T2 | s411fx/g |
 | Dark scene of big strikes at x4 | stays | 411za N2 | s411fx/g |
-| Shield / buffs / heal | one picture, colour = the tag under the creature, all with a number; shape open (V1 rings / V2 shell, first look at the reference) | 411za Q1 U2 | stills only |
+| Shield / buffs / heal | shield = its own shape, buffs + heal = one shape, colour = the tag under the creature, all with a number; look open (S1 beams + honeycomb / S2 needles + plate, r30) | 411za Q1 U2, 411zb D3 | stills only |
+| Big strikes at x4 | the attacker runs too | 411zb C2 | s411fx/g |
 | Creature hurt | every damage shakes the same (big strikes too), none when the shield takes it all; the movement = FF: left-right, dies out, 0.5 s at x1 | 411w B2 D3, 411x A1 B1, OK (411y D1) | s411fx/g |
 | Shock / burn flash | 0.5 / 0.8 s at x1, at least 0.35 / 0.5 s real at x2 x4; burn has square sparks | 411y A1 B1 C1, 411z, OK (411za M1) | s411fx/g |
 | Fire forms 1 / 2 / 3 | 1 = low at the feet, 2 = narrow pillar, 3 = wide mass (as before); real forms at x4 too | 411z I1 J2, OK (411za M1) | s411fx/g |

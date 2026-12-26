@@ -394,7 +394,7 @@ Sample only (s411fx/g), rules + values same. patch_411za.py on bak-411z (attack_
 - Seen: the digits have no "+" yet: draw one, else an orange +8 burn looks like red burn damage.
 **Next:** owner's OK on Round 28 + pick V1 / V2 → build (events: 411v ORDER table) · ask then: hpUp colour, cooldown / cleanse / steal colour, reflect = the slash in another colour, number or not.
 
-**411zb ORDERED (owner 26 Dec, right after r29), nothing started (chat at 259k tokens):** "ไปดูของ FF มาก่อน" = look at how FF Re shows shield + buffs BEFORE a look is picked. V1 / V2 are not picked and not refused. The owner said nothing yet about Round 28 (plain hit) or about the big strikes running at x4: ask both.
+(done = Round 30) **411zb ORDERED (owner 26 Dec, right after r29), nothing started (chat at 259k tokens):** "ไปดูของ FF มาก่อน" = look at how FF Re shows shield + buffs BEFORE a look is picked. V1 / V2 are not picked and not refused. The owner said nothing yet about Round 28 (plain hit) or about the big strikes running at x4: ask both.
 - **Ask first:** where to look: demo files (tables + effect names, timing) · the owner's own clips (s411fx/ff, ff2, ff3; not known if any shows a shield / buff) · a web clip watched in the pane (no download) · a new recording by the owner.
 - **Way:** art-look §4 step 5 recipe ①②: picture by picture (cast = 0): shape, colour, how long, what stays on the creature afterwards, number or word, one look for all buffs or one each, shield apart from buffs, heal. Tools: s411fx/ffx/an (table readers), skill hd-2d-ref. Then a table FF against V1 / V2 → 2 new stills (r30) → the owner's pick.
 - **Limits:** method + timing only; no FF picture in the repo, the game or a prompt; comparison sheets stay in s411fx.
@@ -407,6 +407,25 @@ Sample only (s411fx/g), rules + values same. patch_411za.py on bak-411z (attack_
 - **Way:** cp g/scripts/ui to bak-411x + fx411_demo.gd → patch_411y.py → chk411x.gd (small + boss) + keys411x.gd + live411w.gd x2 x4 side by side (~40 s) → one sheet old / new at the same moments (r25).
 - **Measuring FF again:** scripts in s411fx/ffx (trk.py = follow a body part, fit.py = fit a swing, an/ = demo table readers; the reader tools live in the skill hd-2d-ref). Useful tables: DT_BtlHitEffectData, DT_BtlUnitShakeData, DT_BtlGeneralData.
 - **After it:** plain hit, then shield + buffs, as ordered above.
+
+## Round 30 (411zb, 26 Dec) — how FF Re does shield / buffs / heal, 2 new stills S1 / S2 (r30-shield-buff.jpg, beside V1 / V2: r30-old-new.jpg), plain hit proposal (r30-hit-proposal.jpg); NOT in the sample, owner's pick open
+**Answers (buttons):** A1 demo files first · B plain hit NOT OK: "มันดูไม่ค่อยเข้ากับเอฟเฟคไฟสายฟ้าเลย" · C2 big strikes run at x4 too (changes the 411d rule) · D3 the shield has its own shape in both stills, buffs + heal share one (changes the 411v "one shape for all" for the shield only).
+**The reference, read from the demo files** (which spell uses which effect: sound + effect names of its sequence; layers, colours over life: the effect files). Files give no seconds, only shares of the life:
+| | Layers | Colour over its life | Stays afterwards |
+|---|---|---|---|
+| Protect / Shell (shield) | sphere of hexagons + lines that run round it + flash + glow | white, then blue (Shell: purple), then deeper, gone | no lasting effect found |
+| Bravery / Faith (buff) | light drawn in, column up + light spreading out, squares, spikes, glare, light | white, then orange (Faith: pink to blue) | no lasting effect found |
+| Cure (heal) | ring on the ground, column, small twinkles, light | pale cyan, green, blue-green | none |
+| Slash hit | bright blade that gets longer + thinner, a DARK copy of it, squares | white, orange, red | none |
+| Normal hit | glow, thin spikes, squares | white, light blue, blue | none |
+- One buff shape, other colour: Bravery and Faith have the same layers. Protect and Shell too. The shield is another shape than the buffs. Only BAD states have looping effects in the status table (+ last battle).
+- Seen in a web clip (YouTube UoRVrrNJ8Y8 at 5:42, watched only): columns of light from the feet on several members; a heal = cyan-green column + GREEN number without a plus. No Protect / Bravery cast seen in motion.
+- Against ours: V1 rings = no such shape there, black edge = nowhere in it; V2 = right idea for the shield (sphere), but one flat colour without inner structure.
+**Stills (g/out/fx_zb.gd + buf411zb.gd, `bash zb.sh <dir> l_small <A|B> <ms,..> [hit]`):** S1 (look A) = thin upright beams + honeycomb shell · S2 (look B) = needles + small stars + a shield-shaped plate on the enemy's side. Both: torn ring on the ground, squares in the creature's pixel size, white then colour then deeper, no black edge, 0.65 s. Claude's advice: S1 (clear at small size, body stays free, nearest to the reference).
+**Plain hit, cause:** the slash is one flat white with a hard smooth black edge (sticker look); fire / lightning = light of several tones, torn edges, thin lines, no edge line. Proposal: blade of light torn at the tail, soft dark copy behind it in place of the black edge (else white is lost on the light ground), thin spikes at the hit point. Run, 0.12 s steps, climbing number stay. Takes back K1's black edge = needs the owner's yes.
+**In the sample (C2):** battle_view.gd line 650 only: run = true at x4 (backup bak-411za). Real fights: x4 three teams + x2: nobody away from home, no colour left, no script error; x4 mixed alone median 10 ms, p95 19. Fire, lightning, tick, hit, number files byte-same.
+**NOT checked:** S1 / S2 in motion, their frame time, phone size, boss · 12 at once is the test case, not a normal fight.
+**Next:** pick S1 / S2 + yes / no on the slash → build both into the sample. Ask then: number with "+"? (digits have none; the reference shows none) · hpUp, cooldown, cleanse, steal colours · reflect. Tools: s411fx/ffx/an lut411zb.py (colours), lay411zb.py (layers), dep.pkl (which file uses which), map411zb.txt (spell → effect).
 
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
