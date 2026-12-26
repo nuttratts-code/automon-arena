@@ -376,6 +376,24 @@ Sample only (s411fx/g), rules + values same. patch_411z.py on bak-411y; changed:
 - Claude's advice: K2 at about 70 % size: it fits running into the target (H2) and reads on white creatures; K1 covers less but is weak on them.
 **Next:** owner's picks (M: Round 26 OK? · N: dark scene at x4 · K1 / K2) → build the plain hit: afx_hit.gd, drawn from battle_view.gd "dmg" why = hit (not when a big strike of the attacker lands there); the run = _plan_run() / GO / BACK of the big strikes. Up to ~150 hits per fight, so ask first: run at x4 too, or the short step there (the big strikes do not run at x4) · then shield + buffs (one picture, colour changes; ask: colour per buff, numbers or not; table = 411v ORDER).
 
+## Round 28 (411za, 26 Dec) — plain hit in the sample: run + white slash with a black edge + climbing number (r28-plain-hit.jpg), shown, owner's OK open
+**Answers (buttons):** M1 fire forms 1 + 2 and the longer flashes OK, locked · N2 the dark scene at x4 stays ("form 3 is hard to reach") · R2 plain hit runs at x4 too · K = K1 slash, WITH a black edge · T2 several hits = one number that climbs (opens the number lock for white multi-hits only; till now every hit had its own number, 4 at most).
+Sample only (s411fx/g), rules + values same. patch_411za.py on bak-411z (attack_fx.gd, battle_view.gd, dmg_num.gd, fx411_demo.gd) + new afx_hit.gd (written by hand, not in the patch). All sizes proposed.
+- **When:** an attack that puts no burn / shock on = plain; else the big strike as before. Runs to the main target only; others hit by it get the slash only. x8 none.
+- **Several hits:** a slash every 0.12 s (x4: 0.06 real s), other direction each time, at most 5 however many hits; the attacker stays there, then goes home. The number climbs in the same steps to the true sum (100 hits checked).
+- **Several attackers on one target:** each has its own spot beside it, slashes 0.07 s apart. White flash of the body once per attack.
+- **Keys:** 9 = plain hit · 0 = 2 / 5 / 100 hits in turn.
+**Checked:** real fights x1 x2 x4: plain hits expected = shown (10 / 10, 5 / 5; mixed team 9 / 9), climbing numbers 4 / 4, 5 / 5, nobody away, no colour left, no script error · x4 alone median 10 ms, p95 17 · boss, small, white target, from the right · afx_fire / look3 / look8 / tick files byte-same.
+**Open, told the owner:** at x4 the plain hit runs but the big strikes do not (411d rule).
+**NOT checked:** web export · phone · by the owner's eye in motion.
+
+## Round 29 (411za, 26 Dec) — shield + buffs, stills of two looks (r29-buff-looks.jpg), NOT in the sample, owner's pick open
+**Answers:** P1 two looks first · Q1 colour = the tag under the creature (TAG_COL3 in battle_team.gd, stronger: armhit blue, heal green, atk red, burn orange, shock yellow, multi purple) · U2 everything has a number.
+- V1 = coloured rings with a black edge rising round the body (back half behind it) · V2 = a glass shell round the body. About 0.65 s. Code: g/out/fx_buf.gd + g/out/buf411za.gd (stills only).
+- Claude's advice: V1 for buffs + heal (body stays free, black edge fits the slash); V2 for the shield only is a way to mix, but the order says one picture.
+- Seen: the digits have no "+" yet: draw one, else an orange +8 burn looks like red burn damage.
+**Next:** owner's OK on Round 28 + pick V1 / V2 → build (events: 411v ORDER table) · ask then: hpUp colour, cooldown / cleanse / steal colour, reflect = the slash in another colour, number or not.
+
 **411y ORDERED = done, Round 25 (owner 26 Dec, right after r24):** "เพิ่มช็อต กับเผาหน่อย มันเร็วไปมองไม่ทันเลย" = the tiny flashes when shock / burn hurts (411v, keys 7 + 8) go by too fast to see: more of them / longer. This opens the 411v lock for these two flashes only; big fire, big lightning and the numbers stay. The owner did NOT say whether the 411x shake is OK: ask that too.
 - **Now (g/scripts/ui/afx_tick.gd, 60 lines):** LAST bolt 0.28 s, fire 0.46 s of fight time, so half of that at x2, a quarter at x4. Really bright for less: the bolt is drawn while h < 0.18, its glow is gone at 0.16; the burn glow falls from 0.16 to 0.42.
 - **Ask first:** (a) how long at x1, proposed: shock 0.28 → 0.50 s (the length of the new shake), burn 0.46 → 0.80 s (burn hurts every 1 s, so a short rest stays) · (b) only longer (proposed), or bigger / brighter too ("เพิ่ม" can mean both) · (c) at x2 x4: shorter with the speed as now, or a least time on screen in real seconds (proposed; else x4 stays invisible) and which speed the owner was watching · (d) 411x shake OK? Is it also too fast? Claude's own calls in it to confirm: first swing away from the enemy, boss block moves only 1 px, x2 x4 = shorter but not faster swings.
