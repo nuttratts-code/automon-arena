@@ -314,7 +314,7 @@ Owner's words: big fire / lightning = the moment the status is PUT ON the enemy;
 *200 random fights, all form 2, mean 93 s: a count of events, not a balance measurement. Up to 34 damage events in one beat.
 Read as "more burn put on per hit" (burnHitUp): the owner wrote "เพิ่มไฟติดตัว" twice; told, not answered.
 
-## Round 22 (411v, 26 Dec) — numbers in 3 colours + tiny flashes when shock / burn hurts + big strike only when the status is put on (r22-ticks.jpg), shown, owner's OK open
+## Round 22 (411v, 26 Dec) — numbers in 3 colours + tiny flashes when shock / burn hurts + big strike only when the status is put on (r22-ticks.jpg), **OK (owner 26 Dec)**
 Sample only (s411fx/g), rules + values same. Files: patch_411v.py on bak-411u, `bash ap_v.sh` = back to 411u + patch. New: afx_tick.gd; changed: attack_fx.gd (tick(), list `ticks`), afx_look8.gd (Keep knows the ticks), dmg_num.gd, battle_view.gd, fx411_demo.gd (keys 7 = shock hurts, 8 = burn hurts).
 - **Numbers:** hit white, shock yellow, burn red (255 92 70), all 3-px dots (2 px was too small to read; the big strike's hit stays 4 px). Rows: hit from the middle up, shock / burn the row under it; that row taken = next free row on top (one row lower is hidden by the stat tags). At most 4 per creature.
 - **Several shocks in one beat = one yellow number, their sum** (Claude's call, tell the owner). Reflect, counter, storm, skill damage: still no number.
@@ -329,6 +329,16 @@ Sample only (s411fx/g), rules + values same. Files: patch_411v.py on bak-411u, `
 - **Traps:** two owners of `offset`: a strike keeps the rest value in f["off"] and writes it back in _end(), so a second jerk must not take a moved offset as its rest value · a running attacker is moved by `position` (_place), stage.lunge() too: do not touch `position` · several damages in one beat = one jerk · a creature that goes down in that beat · the end of the fight: offset back to rest, check it like "away from home".
 - Fits together with the plain hit below: same moment, same function (attack_fx.gd tick() is called from battle_view.gd "dmg").
 **Next after the jerk:** plain hit (one shape, colour by attacker; several hits one after another) · then the buff shape (shield, more burn, more shock, attack, HP, heal green + number, cooldown, cleanse / steal) · reflect · down / revive. Table = 411v ORDER. Ask first: colour per buff, numbers on shield / buffs or not.
+
+## Round 23 (411w, 26 Dec) — a creature jerks back when it loses life (r23-jerk.jpg), shown, owner's OK open
+**Answers (owner, buttons):** A1 411v = OK · B2 every damage jerks the same (hit, shock, burn, reflect, skill, storm …) · C1 pushed back and home again · D3 no jerk when the shield takes all of it.
+Sample only (s411fx/g), rules + values same. files/patch_411w.py on bak-411v, `bash ap_w.sh` = back to 411v + patch. Changed: attack_fx.gd (jerk(), list `jerks`, _rest() = the one rest offset, also used by the strikes), battle_view.gd "dmg" (amount - absorbed > 0), fx411_demo.gd (key 9 = plain hit; 7 and 8 jerk too).
+- **Jerk:** 0.22 s, peak from 0.03 to 0.06 s, 0.17 world units rounded to whole picture pixels = 4-6 px, boss block 1 px, away from the other team (left team to the left). Shadow, bars and numbers stay. All (ค่าเสนอ).
+- One jerk per beat; hurt again later = starts anew. x8 up none. A fallen creature goes home at once.
+- **A big strike's own target keeps its locked shake, no jerk on top** (0.30 s around the strike). So a form 1 strike (+-1 px, 0.10 s) moves its target LESS than a plain hit; told the owner, changing it needs their yes (locked look).
+**Checked:** real fights to the end, team of form 3 fire + lightning: x2 155 jerks, 41 left to the strike's shake, 13 already down, 0 without a reason · x4 154 / 40 / 13 / 0 · x8 none, as planned · nobody moved without a reason, offsets left at the end 0, away from home 0 · full shield: 11 of 12 jerk, the shielded one does not · traps: strike started during a jerk, jerk in a strike's tail, hurt again half way, fallen, clear() = all back to 0 · keys 7 8 9 · afx_fire.gd + afx_look8.gd same checksum as 411v, no drawing line of the lightning changed.
+**NOT checked:** full shield inside a real fight (no such event in these fights, fixed case only) · web export (gweb still 411u) · phone · how it feels in motion (the owner's eye) · strikes against 411v pixel by pixel (code compared instead).
+**Next:** owner's OK or size / speed → plain hit (one shape, colour by attacker; several hits one after another, each with its own jerk?) → shield + buffs. Ask first: colour per buff, numbers on shield / buffs or not. Table = 411v ORDER.
 
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
