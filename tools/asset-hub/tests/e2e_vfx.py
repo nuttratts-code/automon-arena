@@ -57,6 +57,11 @@ with sync_playwright() as p:
         for i, name in (("fire3", "strike"), ("buff_atk", "small")):
             pg.locator(f".vfxnames button[data-id={i}]").click(); ready(); pg.evaluate("vfx.on=false;vfx.pos=vfxTake().hit+12;vfxPaint()"); pg.wait_for_timeout(200); pg.screenshot(path=f"{OUT}/{name}_{w}.png", full_page=w < 700)
         check(f"no sideways scroll at {w}", pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), pg.evaluate("document.documentElement.scrollWidth"))
+    # one picture missing: the message stays, a press on the name loads again
+    seen = len(errs); pg.route("**/_vfx/fire2/arena_010.webp", lambda r: r.fulfill(status=404)); pg.locator(".vfxnames button[data-id=fire2]").click(); pg.wait_for_timeout(1500)
+    check("missing picture: the message stays", "โหลดภาพไม่ครบ" in pg.locator(".vfxtime").inner_text(), pg.locator(".vfxtime").inner_text()); 
+    pg.locator(".vfxseg button[data-v=sheet]").click(); pg.locator(".vfxnames button[data-id=fire2]").click(); pg.wait_for_timeout(1500); check("missing picture: the stills view says so too", "โหลดภาพไม่ครบ" in pg.locator(".vfxsheet").inner_text(), pg.locator(".vfxsheet").inner_text()); pg.locator(".vfxseg button[data-v=play]").click(); pg.unroute("**/_vfx/fire2/arena_010.webp"); del errs[seen:]
+    pg.locator(".vfxnames button[data-id=fire2]").click(); ready(); check("pressed again: loads", st()["on"] and st()["id"] == "fire2")
     check("hub data untouched", get("/api/hub")["rev"] == rev); check("no page errors", not errs, errs[:3])
     b.close()
 print(f"SUMMARY {sum(res)}/{len(res)}"); sys.exit(0 if all(res) else 1)

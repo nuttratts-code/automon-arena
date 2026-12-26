@@ -155,7 +155,7 @@ Plays the fight effects the owner has OK'd, view only (nothing goes into hub.jso
 - **Menu:** list by group · ground พื้นเข้ม (only the creatures of the effect) / สนามจริง (as in a fight) · เล่น / เรียงภาพ (12 stills from start to end, a press opens the player there) · เริ่มใหม่ ◀ เล่น-หยุด ▶ · speed 1, 1/2, 1/4, 1/10 · เล่นวน · time slider with a mark at the hit. Keys: space, arrows, Home. Not wanted by the owner: compare side by side, zoom.
 - **Pictures:** `art/hub/files/_vfx/<id>/{plain,arena}_NNN.webp` + `{plain,arena}.json` {group, name, order, n, hit, w, h}; 60 a second at fight speed x1; git-ignored, only on the owner's PC, can be recorded again at any time.
 - **Record / add an effect:** `vfx/rec.gd` table `LIST` (id, group, name, what to call, number) → copy the sample whose effects are OK to `D:/GitHub/automon-scratch/vfxhub/g` (now = set 411zf state, s411fx/bak-411zf; never record from a folder another chat is editing) → `bash tools/asset-hub/vfx/rec.sh plain D:/GitHub/automon-scratch/vfxhub/out id1,id2` and the same with `arena` (up to 4 runs at once, about 75-100 s for 9 effects) → look at the pictures → copy the folders to `art/hub/files/_vfx/`. No server restart: reload the page.
-- Test: `python tests/e2e_vfx.py <outdir> [base]` (30 checks; the test copy needs `art/hub/files/_vfx`).
+- Test: `python tests/e2e_vfx.py <outdir> [base]` (33 checks; the test copy needs `art/hub/files/_vfx`).
 
 ## Shadow numbers (E1)
 `feet` = picture point on the slot (fraction, y down) + `size` = that picture in px; the game shifts the sprite only when its texture has the same size (main still shows the old placeholder tiles, so feet wait for the real art at the r38 port). `oval` dx/dy/w/h in tile units (game default 0.8 × 0.45), `a` strength.

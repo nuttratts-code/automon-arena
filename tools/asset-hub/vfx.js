@@ -33,8 +33,9 @@ async function vfxLoad() { // all pictures of one effect on one ground; the olde
     }));
   } catch {
     if (my !== vfx.job) return;
+    vfx.job++; // the other loaders stop, so the message below stays
     for (const p of got) p?.close();
-    vfx.key = ''; vfx.note = 'โหลดภาพไม่ครบ กดเอฟเฟกต์นี้อีกครั้ง'; vfxText(); return;
+    vfx.key = ''; vfx.note = 'โหลดภาพไม่ครบ กดเอฟเฟกต์นี้อีกครั้ง'; vfxPaint(); return;
   }
   if (my !== vfx.job) { for (const p of got) p?.close(); return; }
   vfx.set = got; vfx.note = ''; vfxPaint();
