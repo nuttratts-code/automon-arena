@@ -60,7 +60,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Damage numbers | hit white, shock yellow, burn red; putting a status on = no number | 411v OK | s411fx/g |
 | Plain hit | attacker runs to the target at x1 x2 x4; blade of light with a torn tail + soft dark copy, NO black edge (r30-hit-proposal.jpg), for everybody; several hits = one after another + one white number that climbs to the sum | 411za R2 T2, look 411zb (picked, not built yet) | still |
 | Dark scene of big strikes at x4 | stays | 411za N2 | s411fx/g |
-| Shield / buffs / heal | S1: buffs + heal = thin upright beams, shield = honeycomb shell (r30-shield-buff.jpg); colour = the tag under the creature, all with a number | 411za Q1 U2, 411zb D3 + S1 (picked, not built yet) | still |
+| Shield / buffs / heal | shield = 3 curved shields with thickness that go round the body; buffs = burst + pointed flames round the legs, no dome (max HP / stronger heal too, green); heal = light flows in, a ring climbs from feet to head; colour = the tag under the creature, all with a number, 1.0 s (r33-shield-flames-heals.jpg) | 411ze A1 B1 D1, OK 26 Dec (replaces 411zb beams + honeycomb, 411zd spiral) | s411fx/g |
 | Big strikes at x4 | the attacker runs too | 411zb C2 | s411fx/g |
 | Creature hurt | every damage shakes the same (big strikes too), none when the shield takes it all; the movement = FF: left-right, dies out, 0.5 s at x1 | 411w B2 D3, 411x A1 B1, OK (411y D1) | s411fx/g |
 | Shock / burn flash | 0.5 / 0.8 s at x1, at least 0.35 / 0.5 s real at x2 x4; burn has square sparks | 411y A1 B1 C1, 411z, OK (411za M1) | s411fx/g |
