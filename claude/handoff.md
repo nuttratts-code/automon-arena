@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 411zi · revive picture in the VFX sample (owner order 26 Dec) · files: automon-scratch/s411fx only, claude/preview-set411
 - 🔒 set 411zh · hub tab "เอฟเฟกต์" (plays the approved VFX; owner order 26 Dec) · files: tools/asset-hub, automon-scratch/vfxhub (own copy, s411fx not touched)
 - **Set 411 (26 Dec, PC · OPEN · sample only · values same):** fight VFX, all looks up to 411zg OK (do not touch). **Next (411zi, ordered):** down + revive: ask the look first, then the sample → claude/preview-set411/notes.md "Round 35", 411zi. Then the fire's shaders.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
