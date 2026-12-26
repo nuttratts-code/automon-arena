@@ -314,6 +314,17 @@ Owner's words: big fire / lightning = the moment the status is PUT ON the enemy;
 *200 random fights, all form 2, mean 93 s: a count of events, not a balance measurement. Up to 34 damage events in one beat.
 Read as "more burn put on per hit" (burnHitUp): the owner wrote "เพิ่มไฟติดตัว" twice; told, not answered.
 
+## Round 22 (411v, 26 Dec) — numbers in 3 colours + tiny flashes when shock / burn hurts + big strike only when the status is put on (r22-ticks.jpg), shown, owner's OK open
+Sample only (s411fx/g), rules + values same. Files: patch_411v.py on bak-411u, `bash ap_v.sh` = back to 411u + patch. New: afx_tick.gd; changed: attack_fx.gd (tick(), list `ticks`), afx_look8.gd (Keep knows the ticks), dmg_num.gd, battle_view.gd, fx411_demo.gd (keys 7 = shock hurts, 8 = burn hurts).
+- **Numbers:** hit white, shock yellow, burn red (255 92 70), all 3-px dots (2 px was too small to read; the big strike's hit stays 4 px). Rows: hit from the middle up, shock / burn the row under it; that row taken = next free row on top (one row lower is hidden by the stat tags). At most 4 per creature.
+- **Several shocks in one beat = one yellow number, their sum** (Claude's call, tell the owner). Reflect, counter, storm, skill damage: still no number.
+- **Shock flash** 0.28 s: one short bolt over the body, one arc, 7 squares, light blue tint. **Burn flash** 0.46 s: 3 low flames + 5 strands at the feet, warm tint. No night, no run, no shake, no ground mark. Left out while a big strike of the same kind is on that creature. x8 up none. All sizes / times (ค่าเสนอ).
+- **B1:** big strike only when the same beat logs burn / shock from the attacker on that target, any tribe; the rest = the old short step until the plain hit is built. 200 random fights: big strikes 27 → 16 per fight.
+**Checked:** real fights x2 + x4 to the end: strikes expected 26 / 50 = shown 26 / 50 · nobody away, no colour left, no script / shader error · after the flashes 0 px left · big fire 3 + lightning 3 against 411u on pixels with the same background: differs less than the same code against itself (the background is random per start).
+**Seen:** most numbers at once 11-13 at x2, 19-21 at x4 (team of six form 3 fire / lightning; it was 11 at x4 in 411c).
+**NOT checked:** boss, web export (gweb still has 411u), phone, frame time (runs were side by side), shock flash inside a real fight by eye (fixed-moment shots only).
+**Next (411w):** plain hit (one shape, colour by attacker; several hits one after another) · then the buff shape (shield, more burn, more shock, attack, HP, heal green + number, cooldown, cleanse / steal) · reflect · down / revive. Table = 411v ORDER. Ask first: colour per buff, numbers on shield / buffs or not.
+
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
    **Answers (owner, buttons):** A2 the flames ON the runner go, the line of fire on the ground along its way stays · B1 forms 1 + 2 = the look of form 3 at smaller sizes (1 smallest, 2 middle, 3 as now); the spinning fire ring of form 2 goes · C1 burnt mark: form 1 none, form 2 a small one that fades fast, form 3 as now · D1 lightning form 3 gets the same kind of mark: burnt dark ground, cracks glowing blue that die down, same time as the fire's mark. Lightning forms 1 + 2: no mark (not ordered).
