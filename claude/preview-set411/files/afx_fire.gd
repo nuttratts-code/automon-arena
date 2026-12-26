@@ -330,7 +330,8 @@ static func charge(fx: Node3D, f: Dictionary, h: float) -> void:
 		var at: Vector3 = s.position + (fx._to_cam() as Vector3) * 0.4
 		var low: Vector3 = at + Vector3.RIGHT * b.get_center().x + fx._up() * b.position.y
 		rng.seed = int(f["seed"]) + 900
-		if lv == 3 and LOOK.look == 7: LOOK.V7.runner(fx, f, low, b.size, h, k) # 411k
+		if lv == 3 and LOOK.look == 8: LOOK.V8.runner(fx, f, low, b.size, h, k) # 411n
+		elif lv == 3 and LOOK.look == 7: LOOK.V7.runner(fx, f, low, b.size, h, k) # 411k
 		elif lv == 3:
 			_mass(fx, "u6", low, b.size.x * 0.52, b.size.y * 1.55, 0.27, h + 0.5, 0.26 + 0.72 * smoothstep(0.0, 0.10, h), k, false)
 		for i in (0 if lv == 3 else 2):

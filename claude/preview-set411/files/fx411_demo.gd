@@ -1,5 +1,5 @@
 extends Node
-# set 411 SAMPLE page: a team of one kind fights; keys 1 2 3 = strike of a form 1 / 2 / 3 creature · 4 = numbers on / off · 5 = play / stop the real fight · 6 = fire / lightning team · S = slow motion
+# set 411 SAMPLE page: a team of one kind fights; keys 1 2 3 = strike of a form 1 / 2 / 3 creature · 4 = numbers on / off · 5 = play / stop the real fight · 6 = fire / lightning team · S = slow motion · 7 = next detail of fire form 3 · 8 = fire form 3 before / now (411n)
 const AFX := preload("res://scripts/ui/attack_fx.gd")
 var app: Control
 var fx: Node3D
@@ -15,6 +15,8 @@ var busy := false
 var team := ["HL-1", "PT-2", "WY-1", "PL-7", "PL-5", "PL-1"]
 var forms := {"SF-7": 3.0, "SF-8": 2.0, "PL-7": 3.0, "PL-5": 2.0} # the rest = form 1
 var lab: Label
+const LOOK := AFX.FIRE.LOOK
+const DETAIL := ["ก เส้นไฟอย่างเดียว", "ข + ปลายไฟฉีก", "ค + แกนกลางสว่าง", "ง + สะเก็ดไฟเพิ่ม", "จ + ควัน", "ฉ ครบทุกอย่าง"]
 
 func _t(ids: Array) -> Array:
 	var o := []
@@ -42,6 +44,7 @@ func _ready() -> void:
 
 func _text() -> void:
 	lab.text = "ตัวอย่าง%s · 1 ร่าง 1 · 2 ร่าง 2 · 3 ร่าง 3 · 5 เล่น/หยุดการสู้จริง · 4 ตัวเลขดาเมจ (%s) · 6 สลับไฟ/สายฟ้า · S ช้าลง 5 เท่า (%s)" % ["เพลิงเผา" if kind == "fire" else "สายฟ้า", "เปิด" if num_on else "ปิด", "เปิด" if slow else "ปิด"]
+	if kind == "fire": lab.text += "\nไฟร่าง 3: %s · 7 ดีเทลแบบถัดไป · 8 สลับไฟเดิม/ไฟใหม่" % (DETAIL[LOOK.V8.detail] if LOOK.look == 8 else "ไฟเดิม (รอบก่อน)")
 
 func swap() -> void: # the other kind: a new fight with its team
 	if busy: return
@@ -109,6 +112,15 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_3: strike(3)
 		KEY_5: if fx != null: app.battle.view.playing = not app.battle.view.playing
 		KEY_6: swap()
+		KEY_7, KEY_8:
+			if kind != "fire" or fx == null: return
+			fx.clear()
+			if e.physical_keycode == KEY_8: LOOK.look = 7 if LOOK.look == 8 else 8
+			elif LOOK.look == 8: LOOK.V8.detail = (LOOK.V8.detail + 1) % DETAIL.size()
+			LOOK.look = LOOK.look if e.physical_keycode == KEY_8 else 8
+			auto = 0.0
+			_text()
+			strike(3)
 		KEY_4:
 			num_on = not num_on
 			_text()

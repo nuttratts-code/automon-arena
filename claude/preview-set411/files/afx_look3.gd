@@ -4,7 +4,8 @@
 const V4 := preload("res://scripts/ui/afx_look4.gd") # 411i sample
 const V5 := preload("res://scripts/ui/afx_look5.gd") # 411j sample
 const V7 := preload("res://scripts/ui/afx_look7.gd") # 411k sample
-static var look := 7 # 411l: 7 = the fire that plays, 0 = 411g
+const V8 := preload("res://scripts/ui/afx_look8.gd") # 411n sample
+static var look := 8 # 411n: 8 = the fire that plays, 7 = 411m, 0 = 411g
 static var tex := {} # "big", "s0".."s5" for look 3
 
 const SH := """
@@ -113,6 +114,7 @@ const BELOW := "stencil_mode read, compare_not_equal, 7;"
 static func mats(fx: Node3D) -> void:
 	V5.mats(fx)
 	V7.mats(fx)
+	V8.mats(fx)
 	for l in [1, 2]:
 		for k in ["xu", "xf"]:
 			var m := ShaderMaterial.new()
@@ -151,6 +153,9 @@ static func fire(fx: Node3D, f: Dictionary, foot: Vector3, hw: float, h: float) 
 	if look == 4:
 		V4.fire(fx, f, foot, hw)
 		return
+	if look == 8:
+		V8.fire(fx, f, foot, hw, h)
+		return
 	if look == 7:
 		V7.fire(fx, f, foot, hw, h)
 		return
@@ -174,6 +179,9 @@ static func way(fx: Node3D, f: Dictionary, foot: Vector3, along: Vector3, h: flo
 	var al := 1.0 - smoothstep(0.25, 0.40, h)
 	if look == 4:
 		V4.way(fx, f, foot, along)
+		return
+	if look == 8:
+		V8.way(fx, f, foot, along, h)
 		return
 	if look == 7:
 		V7.way(fx, f, foot, along, h)
