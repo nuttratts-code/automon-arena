@@ -179,8 +179,25 @@ Sample only = look 7 (own file files/afx_look7.gd; hooks by patch_411k.py in afx
 **Seen, left as it is:** small red tip between the back bird's legs at +0.40.
 Tools: s411fx/beat.sh <out> <ms,ms> [look] (~15 s) → sheet411k.py <out>.
 
+## Round 12 (411l, 26 Dec) — FIRE form 3 MOVES in the sample (r12-fire-moving.jpg), shown, owner's OK open
+Sample only (afx_look3.gd, afx_look5.gd, afx_look7.gd; afx_fire.gd + attack_fx.gd not changed). Back-up before = s411fx/bak-411k. Patches: patch_411l.py, then patch_411l2.py.
+- `look` is 7 by default, so F5 plays it. The picture lies in g/art/fx411/wisp.png and is loaded once in afx_look5.gd mats() (needed by looks 5-7) for demo, perf411.gd and shots. Image.load_from_file = editor / PC run only; a web export needs a normal import.
+- Red tip between the back bird's legs at +0.40: gone (the middle flames end lower once only leftovers burn).
+- Looked through -0.36 … +0.95 s at 28 moments (move.sh, two runs side by side): run in, way burns out from the far end, attacker runs home, side flames come to the front at 0.24, all gone by 0.95. Nothing cut off or popping seen in the stills; judged as stills, not as film.
+- **Frame time, 1366x768, x1, one run at a time (ms; median / p95; `_draw` median = rebuilding the shapes):**
+  | | 411g (old) | 411l all cards | 411l fewer cards (now) |
+  |---|---|---|---|
+  | one form-3 fire, normal team | 12.0-12.1 / 17.3-17.7 | 12.8-12.9 / 16.9-17.8 | 12.5 / 17.0 |
+  | six form-3 creatures, one fire | 8.6 / 12.0 | 10.0 / 13.7 | 9.6 / 12.7 |
+  | six form-3 creatures, two fires at once | 8.9 / 10.4 | 11.2 / 15.2 | 10.2 / 13.6 |
+  | `_draw`, one fire (normal team) | 1.1-1.5 | 2.2-2.4 | 2.0 |
+- Cards cut by about a third (34 ms: 347 → 237; peak 182 → 130; leftovers 92 → 69), same flames; the peak column is a little thinner than on r11. **Still slower than 411g: +0.5 ms with one fire, +1.3 ms with two at once.** Cause seen in `_draw`: the shapes are built again every frame although one shape stands still for 0.034-0.067 s.
+**Checked:** lightning 144 moments, fire forms 1 + 2 96 moments, 0 different (same411.gd, same411g.gd).
+**NOT checked:** x2 x4 x8 · fire + lightning mixed · attack from the right side · other creature sizes · web export · phone.
+
 ## Next
-000000. **411k = PASSED (owner 26 Dec on r11: "ผ่าน ทำให้ขยับเลย"). 411l ordered, nothing started (411k chat was at 194k tokens).** The order, clear, no question left: make look 7 move in the SAMPLE, then measure how smooth it is. NOT forms 1 + 2. Lightning, the real game and values stay untouched.
+0000000. **411l shown, two things open:** (a) the owner's OK on the movement (F5) · (b) frame time, asked: build a shape once and keep it while it stands still (same picture, not built or measured yet; with that the full card count of r11 may fit again) / fewer cards still / leave it. No edit before the answer. After the OK: the NOT checked list of Round 12, then ask about forms 1 + 2.
+000000. (DONE in 411l, kept for the record) **411k = PASSED (owner 26 Dec on r11: "ผ่าน ทำให้ขยับเลย"). 411l ordered, nothing started (411k chat was at 194k tokens).** The order, clear, no question left: make look 7 move in the SAMPLE, then measure how smooth it is. NOT forms 1 + 2. Lightning, the real game and values stay untouched.
    Steps: ① `static var look := 0` → 7 in s411fx/g/scripts/ui/afx_look3.gd (the harnesses t411h / t411k set it back to 0 only at their own end) ② V5.tex (wisp.png) is loaded ONLY by out/t411h.gd + t411k.gd: the demo and perf411.gd need it too, or the fire has no picture → copy files/wisp.png into g and load it in one place (afx_look7.gd mats) ③ look 7 already runs from seed + time, so F5 (fx411.tscn) plays it; look through -0.36 … +0.95 s in steps (beat.sh, two runs side by side), mainly the run, 0.17-0.33 (attacker runs home, side flames go from behind to in front at 0.24) and the end 0.62-0.92
    ④ same411.gd = lightning still 0 different ⑤ out/perf411.gd alone, x1, then all3 (six fire at form 3); before: 411e p95 13.9 ms, 411g p95 15.8. Slower → fewer cards first, then ask ⑥ open the Godot editor on s411fx/g for the owner (none open → open; F5 = the demo).
    Small spot the owner was told about, no answer: red tip between the back bird's legs at +0.40.

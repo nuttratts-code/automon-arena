@@ -4,7 +4,7 @@
 const V4 := preload("res://scripts/ui/afx_look4.gd") # 411i sample
 const V5 := preload("res://scripts/ui/afx_look5.gd") # 411j sample
 const V7 := preload("res://scripts/ui/afx_look7.gd") # 411k sample
-static var look := 0
+static var look := 7 # 411l: 7 = the fire that plays, 0 = 411g
 static var tex := {} # "big", "s0".."s5" for look 3
 
 const SH := """

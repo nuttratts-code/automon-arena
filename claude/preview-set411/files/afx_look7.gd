@@ -56,8 +56,8 @@ static func _lay(fx: Node3D, key: String, cards: Array, al := 1.0) -> void:
 		fx._q[key].append([p - x + y, p + x + y, p + x - y, p - x - y, k, Vector2(c[2], c[3])])
 
 # across · height · width · lean · cards. Unequal on purpose
-static var BACK := [[-0.92, 1.35, 0.46, -0.20, 9], [-0.46, 2.05, 0.56, -0.18, 11], [0.04, 2.60, 0.66, 0.06, 14], [0.50, 2.35, 0.60, 0.20, 12], [0.96, 1.55, 0.50, 0.22, 9]]
-static var FRONT := [[-0.88, 0.62, 0.34, -0.08, 7, 0.00], [-0.50, 0.30, 0.24, 0.04, 5, -0.14], [0.50, 0.34, 0.26, -0.04, 5, -0.16], [0.92, 0.70, 0.36, 0.10, 8, -0.02]]
+static var BACK := [[-0.92, 1.35, 0.46, -0.20, 7], [-0.46, 2.05, 0.56, -0.18, 8], [0.04, 2.60, 0.66, 0.06, 10], [0.50, 2.35, 0.60, 0.20, 9], [0.96, 1.55, 0.50, 0.22, 7]]
+static var FRONT := [[-0.88, 0.62, 0.34, -0.08, 6, 0.00], [-0.50, 0.30, 0.24, 0.04, 4, -0.14], [0.50, 0.34, 0.26, -0.04, 4, -0.16], [0.92, 0.70, 0.36, 0.10, 6, -0.02]]
 
 static func fire(fx: Node3D, f: Dictionary, foot: Vector3, hw: float, h: float) -> void:
 	var up: Vector3 = fx._up()
@@ -76,14 +76,14 @@ static func fire(fx: Node3D, f: Dictionary, foot: Vector3, hw: float, h: float) 
 	# beat 1, the hit: fire shoots out of the middle of the body to all sides, one shape for each of the first two steps
 	if h < STEP * 2.0:
 		var far := 1.0 if step == 0 else 1.35
-		for i in 13:
-			var an := lerpf(-0.30, PI + 0.30, (float(i) + r.randf_range(0.15, 0.85)) / 13.0)
+		for i in 11:
+			var an := lerpf(-0.30, PI + 0.30, (float(i) + r.randf_range(0.15, 0.85)) / 11.0)
 			var d := Vector2.from_angle(an)
 			var ln := hw * r.randf_range(0.75, 1.45) * far * (1.0 + 0.55 * maxf(d.y, 0.0))
-			_jet(back, r, star + (Vector3.RIGHT * d.x + up * d.y) * 0.10, d, up, ln, hw * r.randf_range(0.34, 0.48), r.randf_range(-0.25, 0.25), 7, 1.0, 0.80)
+			_jet(back, r, star + (Vector3.RIGHT * d.x + up * d.y) * 0.10, d, up, ln, hw * r.randf_range(0.34, 0.48), r.randf_range(-0.25, 0.25), 5, 1.0, 0.80)
 		for i in 5: # over the body: short, so the creature is still seen
 			var d := Vector2.from_angle(lerpf(-0.5, PI + 0.5, (float(i) + r.randf()) / 5.0))
-			_jet(front, r, star, d, up, tall * 0.34, hw * 0.24, 0.0, 4, 1.0, 0.62)
+			_jet(front, r, star, d, up, tall * 0.34, hw * 0.24, 0.0, 3, 1.0, 0.62)
 	# beat 2, the peak: a white-hot column out of the body first (0.07 s), then the whole width burns (0.10-0.20 s)
 	var wide_k := smoothstep(0.02, 0.115, h)
 	var rest := smoothstep(0.20, 0.42, h) # beat 3: 0 = peak, 1 = only what is left
@@ -91,14 +91,14 @@ static func fire(fx: Node3D, f: Dictionary, foot: Vector3, hw: float, h: float) 
 	if h >= STEP:
 		var col := (1.0 - smoothstep(0.125, 0.20, h))
 		if col > 0.05:
-			_jet(back, r, foot + up * 0.1, Vector2(r.randf_range(-0.10, 0.10), 1.0).normalized(), up, tall * r.randf_range(2.9, 3.3) * (0.75 + 0.25 * col), hw * lerpf(0.46, 0.74, wide_k), r.randf_range(-0.3, 0.3), 18, 1.0, 0.74)
+			_jet(back, r, foot + up * 0.1, Vector2(r.randf_range(-0.10, 0.10), 1.0).normalized(), up, tall * r.randf_range(2.9, 3.3) * (0.75 + 0.25 * col), hw * lerpf(0.46, 0.74, wide_k), r.randf_range(-0.3, 0.3), 13, 1.0, 0.74)
 		for a in BACK:
-			var k: float = lerpf(0.30, 1.0, wide_k) * lerpf(1.0, 0.60, rest) * (1.0 - 0.7 * out) * r.randf_range(0.78, 1.18)
+			var k: float = lerpf(0.30, 1.0, wide_k) * lerpf(1.0, 0.60 - 0.18 * (1.0 - smoothstep(0.1, 0.6, absf(a[0]))), rest) * (1.0 - 0.7 * out) * r.randf_range(0.78, 1.18) # 411l: what is left stays below the feet of the creature behind
 			if rest > 0.5 and r.randf() < 0.18: k *= 0.45 # gaps between the last flames
 			_jet(back, r, foot + Vector3.RIGHT * hw * (a[0] + r.randf_range(-0.07, 0.07)) + up * -0.10, Vector2(a[3] * 0.4 + r.randf_range(-0.07, 0.07), 1.0).normalized(), up, tall * a[1] * k, hw * a[2] * lerpf(1.0, 0.62, rest), r.randf_range(-0.30, 0.30) * k, a[4], lerpf(0.93, 0.80, rest), lerpf(0.76, 0.86, rest))
 		for a in FRONT:
 			var k: float = lerpf(0.4, 1.0, wide_k) * lerpf(1.0, 1.25, rest) * (1.0 - 0.7 * out) * r.randf_range(0.80, 1.20)
-			_jet(back if guest * a[0] > 0.0 else front, r, foot + Vector3.RIGHT * hw * (a[0] * lerpf(1.0, 0.80, rest) + r.randf_range(-0.05, 0.05)) + up * (a[5] * 0.6 - 0.06), Vector2(r.randf_range(-0.12, 0.12), 1.0).normalized(), up, tall * a[1] * k, hw * a[2] * lerpf(1.0, 0.60, rest), r.randf_range(-0.12, 0.12), a[4] + int(3.0 * rest), lerpf(0.88, 0.78, rest), 0.86)
+			_jet(back if guest * a[0] > 0.0 else front, r, foot + Vector3.RIGHT * hw * (a[0] * lerpf(1.0, 0.80, rest) + r.randf_range(-0.05, 0.05)) + up * (a[5] * 0.6 - 0.06), Vector2(r.randf_range(-0.12, 0.12), 1.0).normalized(), up, tall * a[1] * k, hw * a[2] * lerpf(1.0, 0.60, rest), r.randf_range(-0.12, 0.12), a[4] + int(2.0 * rest), lerpf(0.88, 0.78, rest), 0.86)
 	_lay(fx, "xu7", back, fade)
 	_lay(fx, "xf7", front, fade)
 
@@ -112,7 +112,7 @@ static func way(fx: Node3D, f: Dictionary, foot: Vector3, along: Vector3, h: flo
 	while x < 0.97:
 		var big := pow(fix.randf(), 1.7) # many small ones, a few tall ones
 		var q := x
-		x += fix.randf_range(0.014, 0.034) + 0.022 * big + (0.045 if fix.randf() < 0.14 else 0.0)
+		x += fix.randf_range(0.022, 0.046) + 0.022 * big + (0.045 if fix.randf() < 0.14 else 0.0)
 		var lean := fix.randf_range(-0.42, 0.18)
 		var deep := fix.randf_range(-0.10, 0.10)
 		var t := h + 0.31 - 0.20 * q
@@ -120,7 +120,7 @@ static func way(fx: Node3D, f: Dictionary, foot: Vector3, along: Vector3, h: flo
 		var k := smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.24 + 0.10 * q, 0.42 + 0.16 * q, t)) * lerpf(0.55, 1.0, q)
 		if k < 0.08: continue
 		var hi := (0.26 + 0.95 * big) * k * r.randf_range(0.75, 1.25)
-		_jet(cards, r, foot + along * q + fx._up() * deep, Vector2(lean + r.randf_range(-0.12, 0.12), 1.0).normalized(), fx._up(), hi, (0.20 + 0.24 * big) * (0.6 + 0.4 * k), r.randf_range(-0.14, 0.14), 4 + int(3.0 * big), 0.92, 0.84)
+		_jet(cards, r, foot + along * q + fx._up() * deep, Vector2(lean + r.randf_range(-0.12, 0.12), 1.0).normalized(), fx._up(), hi, (0.20 + 0.24 * big) * (0.6 + 0.4 * k), r.randf_range(-0.14, 0.14), 3 + int(3.0 * big), 0.92, 0.84)
 	_lay(fx, "xu7", cards)
 
 # the runner itself: a few flames behind its body, no filled mass
@@ -128,5 +128,5 @@ static func runner(fx: Node3D, f: Dictionary, low: Vector3, size: Vector2, h: fl
 	var r := _rng(f, 1700 + int(floor((h + 1.0) / STEP)) * 131)
 	var cards := []
 	for i in 4:
-		_jet(cards, r, low + Vector3.RIGHT * size.x * lerpf(-0.42, 0.42, (float(i) + r.randf()) / 4.0) + fx._up() * size.y * 0.15, Vector2(r.randf_range(-0.35, 0.05), 1.0).normalized(), fx._up(), size.y * r.randf_range(0.7, 1.15), size.x * 0.30, r.randf_range(-0.2, 0.2), 6, 0.95, 0.80)
+		_jet(cards, r, low + Vector3.RIGHT * size.x * lerpf(-0.42, 0.42, (float(i) + r.randf()) / 4.0) + fx._up() * size.y * 0.15, Vector2(r.randf_range(-0.35, 0.05), 1.0).normalized(), fx._up(), size.y * r.randf_range(0.7, 1.15), size.x * 0.30, r.randf_range(-0.2, 0.2), 5, 0.95, 0.80)
 	_lay(fx, "xu7", cards, k)

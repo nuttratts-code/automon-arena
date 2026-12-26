@@ -55,6 +55,11 @@ void fragment() {
 """
 
 static func mats(fx: Node3D) -> void:
+	if tex == null: # 411l: one place for the demo, perf411.gd and the shots
+		var im := Image.load_from_file(ProjectSettings.globalize_path("res://art/fx411/wisp.png"))
+		im.convert(Image.FORMAT_L8)
+		im.generate_mipmaps()
+		tex = ImageTexture.create_from_image(im)
 	for l in [5, 6]:
 		for k in ["xu", "xf"]:
 			var m := ShaderMaterial.new()
