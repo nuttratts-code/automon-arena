@@ -56,6 +56,8 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Test keys (F2, F6, letters) | stay in the sample for the owner's tests, out before merge / export | 403b | sample |
 | Attack VFX: lightning, 3 strengths | as in the sample, do not touch; form 3 leaves cracks glowing blue on burnt ground | 411u | s411fx/g |
 | Attack VFX: fire, 3 strengths | strands + smoke + low flames in front; forms 1 + 2 = form 3 smaller; no fire on the runner; line of fire on the ground only form 3; burnt mark: none / small / full | 411u | s411fx/g |
+| When big fire / lightning plays | only when that attack puts burn / shock on, any tribe; its plain-hit number stays white | 411v A1 B1 | s411fx/g |
+| Damage numbers | hit white, shock yellow, burn red; putting a status on = no number | 411v | s411fx/g, OK open |
 
 ## Open, not picked
 Trophy handles (pick E, s339zzn3-3-handle.jpg) · the other English texts (who drafts them).
