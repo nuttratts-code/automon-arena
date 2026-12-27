@@ -661,7 +661,14 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **NOT checked:** motion by eye · x2 · web · phone · `runs = true`.
 **Next:** the owner's F5 -> OK or fixes (values above).
 
-## ORDER for 411zt (owner 27 Dec, after F5 of Round 45; nothing started, chat at 258k tokens; sample fx411 only)
+## Round 46 (411zt, 27 Dec) — fire form 2 toned down a little (owner A1), fire form 3 without the floating sparks (r46-fire2-fire3.jpg: old above new), IN the fx411 sample, shown, waits for the owner's F5
+- **Done:** `python patch_411zt.py` in automon-scratch/s411fx (copy: files/patch_411zt.py) = bak-411zs (+ bak-411zs-demo.gd) -> g. Changed: afx_swirl.gd, attack_fx.gd.
+- **Form 2:** `BALL` 0.75 -> 0.62, `BURST` 0.78 -> 0.65, `TAIL` 5.6 -> 4.0, dark 0.5 -> 0.3 for fire only (`FIRE_2` 0.6 in attack_fx.gd, `_dark_of()`; `DARK` itself is unchanged). **Form 3:** `_float()` and its call are gone; nothing takes its place.
+- **Checked (stills old against new, zs.sh cases f2 r2 o2 f3 t_cross b2 two12; b2 = new case, lightning form 2):** form 3 ball + burst cards the same (0 of 6 different, cost411zs.gd) · lightning form 2 brightness the same at 6 moments · nothing left over, no script / shader error. First picture: form 2 5.8-7.5 ms, form 3 7.8-9.3 ms, measured while 3 other Godot runs were on (limit 10), so not comparable with Round 45.
+**NOT checked:** motion by eye · a real fight at x1-x4 · web · phone.
+**Next:** the owner's F5 -> OK or fixes on form 2 + 3; form 1 and the lean have had no word from the owner yet (not an OK).
+
+## ORDER for 411zt (DONE = Round 46; owner 27 Dec, after F5 of Round 45; sample fx411 only)
 - **Owner's words:** "2 มันดูเด่นไปนิดเนิฟหน่อย ส่วน 3 ไม่เอาเพคเซลที่ลอบตามหลัง"
 - **Fire form 2** (shooting star) stands out a little too much: tone it down a bit. Nothing said on form 1 or the lean (not an OK).
 - **Fire form 3:** the pixels that float along go = `_float()` in afx_swirl.gd (called in `draw()`, part "way9"), the sparks from the leaning creature to the target. This replaces D1 of 411zs for the sparks. Claude's reading: the ball and its burst into pixels at the hit stay, form 1 + 2 keep their sparks.
