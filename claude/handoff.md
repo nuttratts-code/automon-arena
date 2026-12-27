@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 411zzm · all picked VFX of set 411 into the main sample s339zzf/g (sample only, s411fx/g is read, not changed) · files/areas: automon-scratch/s339zzf/g, claude/preview-set411/notes.md, PICKS.md (home PC only)
 - 🔒 set 411zzl · hub effect clips recorded again + tools/asset-hub/vfx/rec.gd fix (branch claude/vfx-rec-411zzl) · files/areas: tools/asset-hub, art/hub/files/_vfx (home PC only)
 - **Set 411 (27 Dec, PC · OPEN · sample only · values same · no publish):** 411zzk = COMPLETE, OK by the owner: numbers, thinner lightning 2, 3 scratches, hurts out, teal heal buff in fx411 (r64-built.jpg). **Next (ordered):** 411zzl = record the 17 hub clips with numbers again, fire_tick + bolt_tick out → claude/preview-set411/notes.md "ORDER for 411zzl".
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
