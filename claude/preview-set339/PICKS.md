@@ -55,13 +55,13 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Ground under a standing creature | must not cut the picture, all creatures; a creature rising out of the ground keeps the cut | 407q A1 | not built (407r) |
 | Test keys (F2, F6, letters) | stay in the sample for the owner's tests, out before merge / export | 403b | sample |
 | Attack VFX: lightning, 3 strengths | as in the sample, do not touch; form 3 leaves cracks glowing blue on burnt ground | 411u | s411fx/g |
-| Attack VFX: fire, 3 strengths | strands + smoke + low flames in front; form 1 = low fire round the feet, form 2 = one narrow pillar, form 3 = the full fire; no fire on the runner; line of fire on the ground only form 3; burnt mark: none / small / full | 411za M1 (shapes 411z) | s411fx/g |
+| Attack VFX: fire, 3 strengths | form 1 = small ball (45 %) thrown in an arc, small burst, no dark scene; form 2 = one shooting star (75 %) at a slant from the sky, long tail; form 3 = look 8 (ribbons close into a ball round the target, burst into pixels, OK 411zq), sparks float over from the attacker | 411zs B2 C1 D1 (forms 1 + 2 built, wait for the owner's F5) | s411fx/g |
 | When big fire / lightning plays | only when that attack puts burn / shock on, any tribe; its plain-hit number stays white | 411v A1 B1 | s411fx/g |
 | Damage numbers | hit white, shock yellow, burn red; putting a status on = no number | 411v OK | s411fx/g |
-| Plain hit | attacker runs to the target at x1 x2 x4; blade of light with a torn tail + soft dark copy, NO black edge (r30-hit-proposal.jpg), for everybody; several hits = one after another + one white number that climbs to the sum | 411za R2 T2, look 411zb (picked, not built yet) | still |
+| Plain hit | attacker leans forward a little (411zs A; no run "for now"); blade of light with a torn tail + soft dark copy, NO black edge (r30-hit-proposal.jpg), for everybody; several hits = one after another + one white number that climbs to the sum | 411za R2 T2, look 411zb (picked, not built yet) | still |
 | Dark scene of big strikes at x4 | stays | 411za N2 | s411fx/g |
 | Shield / buffs / heal | shield = 3 curved shields with thickness that go round the body; buffs = burst + pointed flames round the legs, no dome (max HP / stronger heal too, green); heal = light flows in, a ring climbs from feet to head; colour = the tag under the creature, all with a number, 1.0 s (r33-shield-flames-heals.jpg) | 411ze A1 B1 D1, OK 26 Dec (replaces 411zb beams + honeycomb, 411zd spiral) | s411fx/g |
-| Big strikes at x4 | the attacker runs too | 411zb C2 | s411fx/g |
+| Who runs in a fight | nobody, "for now": plain hits, fire, lightning, all forms and speeds = a small lean forward and back (run kept in the code: `runs` in attack_fx.gd) | 411zs A (replaces 411zb C2) | s411fx/g |
 | Creature hurt | every damage shakes the same (big strikes too), none when the shield takes it all; the movement = FF: left-right, dies out, 0.5 s at x1 | 411w B2 D3, 411x A1 B1, OK (411y D1) | s411fx/g |
 | Shock / burn flash | 0.5 / 0.8 s at x1, at least 0.35 / 0.5 s real at x2 x4; burn has square sparks | 411y A1 B1 C1, 411z, OK (411za M1) | s411fx/g |
 | Fire forms 1 / 2 / 3 | 1 = low at the feet, 2 = narrow pillar, 3 = wide mass (as before); real forms at x4 too | 411z I1 J2, OK (411za M1) | s411fx/g |
