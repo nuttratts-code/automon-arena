@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 411zw · buff squares rise from a ring round the feet (fx411 sample only) · files/areas: automon-scratch/s411fx, claude/preview-set411
 - **Set 411 (27 Dec, PC · OPEN · sample only · no gate / publish · values same):** fight VFX. All fire forms, the lean, the feathers, cooldown pink + skill ring = OK. 411zv (buff burst round the body) = NOT OK. **Next (411zw, ORDERED):** squares rise from a ring on the ground round the feet, as in the owner's video → claude/preview-set411/notes.md "ORDER for 411zw" (ask A-D first). After it: hub "Effects tab" recorded again (ask).
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
