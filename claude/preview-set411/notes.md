@@ -661,12 +661,21 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **NOT checked:** motion by eye · x2 · web · phone · `runs = true`.
 **Next:** the owner's F5 -> OK or fixes (values above).
 
+## Round 47 (411zu, 27 Dec) — points 1 + 2 of Round 37: cooldown pink, ring "uses its skill" (r47-cooldown-ring.jpg: old | new), IN the fx411 sample, shown, waits for the owner's eye
+**Answers (owner):** fire form 1 + the lean OK (B1) · 4 revive feathers OK (C1) · fix points 1 + 2 · web faults: "not used any more" = not ordered. Right for the wisp picture: only looks 3-8 of afx_look*.gd read it, the fire on screen (afx_swirl.gd) has no picture. The Thai boxes on the web (rotate hint) stay a point for the port, not checked again.
+- **Done:** `python patch_411zu.py` in automon-scratch/s411fx (copy: files/patch_411zu.py) = bak-411zt (+ bak-411zt-demo.gd) -> g. Changed: afx_buf.gd (`COOL`), battle_view.gd (`SKILL_RING`).
+- **Cooldown:** owner asked if violet clashes with "more hits" (#b99cff): yes, it did. So the end is a dark wine pink, the pink is softer and its middle whiter. The tag table (`TAG`), shape, timing: same.
+- **Ring:** cyan -> pale grey #8f97a3. Ivory was tried and left: the own team has an ivory ring under it all the time. On the own side the grey ring is hard to tell from that one. A picked creature keeps its own colour.
+- **Checked:** stills (g/out/chk411zu.gd, `zu` + `ring`), nothing left over; a real fight at x4 to the end, no script error. Frame times of that run not usable (3 runs at once, empty shader cache).
+**NOT checked:** motion by eye · web · phone.
+**Next:** the owner's OK, then the hub "Effects tab" is recorded again (still the 411zf state: old fire, old colours, no revive) → tools/asset-hub/README.md "Effects tab"; needs the owner's yes.
+
 ## Round 46 (411zt, 27 Dec) — fire form 2 toned down a little (owner A1), fire form 3 without the floating sparks (r46-fire2-fire3.jpg: old above new), IN the fx411 sample, shown, OK by the owner 27 Dec after F5 (forms 2 + 3)
 - **Done:** `python patch_411zt.py` in automon-scratch/s411fx (copy: files/patch_411zt.py) = bak-411zs (+ bak-411zs-demo.gd) -> g. Changed: afx_swirl.gd, attack_fx.gd.
 - **Form 2:** `BALL` 0.75 -> 0.62, `BURST` 0.78 -> 0.65, `TAIL` 5.6 -> 4.0, dark 0.5 -> 0.3 for fire only (`FIRE_2` 0.6 in attack_fx.gd, `_dark_of()`; `DARK` itself is unchanged). **Form 3:** `_float()` and its call are gone; nothing takes its place.
 - **Checked (stills old against new, zs.sh cases f2 r2 o2 f3 t_cross b2 two12; b2 = new case, lightning form 2):** form 3 ball + burst cards the same (0 of 6 different, cost411zs.gd) · lightning form 2 brightness the same at 6 moments · nothing left over, no script / shader error. First picture: form 2 5.8-7.5 ms, form 3 7.8-9.3 ms, measured while 3 other Godot runs were on (limit 10), so not comparable with Round 45.
 **NOT checked:** motion by eye · a real fight at x1-x4 · web · phone.
-**Next:** forms 2 + 3 are OK; form 1 and the lean have had no word from the owner yet (not an OK).
+**Next:** forms 2 + 3 OK; form 1 + the lean OK too (Round 47).
 
 ## ORDER for 411zt (DONE = Round 46; owner 27 Dec, after F5 of Round 45; sample fx411 only)
 - **Owner's words:** "2 มันดูเด่นไปนิดเนิฟหน่อย ส่วน 3 ไม่เอาเพคเซลที่ลอบตามหลัง"
