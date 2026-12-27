@@ -661,6 +661,13 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **NOT checked:** motion by eye · x2 · web · phone · `runs = true`.
 **Next:** the owner's F5 -> OK or fixes (values above).
 
+## ORDER for 411zt (owner 27 Dec, after F5 of Round 45; nothing started, chat at 258k tokens; sample fx411 only)
+- **Owner's words:** "2 มันดูเด่นไปนิดเนิฟหน่อย ส่วน 3 ไม่เอาเพคเซลที่ลอบตามหลัง"
+- **Fire form 2** (shooting star) stands out a little too much: tone it down a bit. Nothing said on form 1 or the lean (not an OK).
+- **Fire form 3:** the pixels that float along go = `_float()` in afx_swirl.gd (called in `draw()`, part "way9"), the sparks from the leaning creature to the target. This replaces D1 of 411zs for the sparks. Claude's reading: the ball and its burst into pixels at the hit stay, form 1 + 2 keep their sparks.
+- **Ask first (one round):** what to tone down on form 2, he did not say. Proposed A1 all a little: ball 75 -> 62 % (`BALL`), tail 5.6 -> 4.0 (`TAIL`), burst 78 -> 65 % (`BURST`), dark 0.5 -> 0.3 (fire only: `DARK` in attack_fx.gd is shared with lightning form 2) · A2 only tail + dark, ball size stays · A3 only ball + burst smaller. It must still read as bigger than form 1 (45 %, burst 50 %).
+- **Way:** back-up g/scripts/ui -> bak-411zs + demo · change · stills with zs.sh (f2, r2, o2, f3, t_cross) old beside new · cost411zs.gd calls `_float`, adjust it if the function goes · PICKS.md fire line · F5 (an old game window must be stopped with F8 first).
+
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
    **Answers (owner, buttons):** A2 the flames ON the runner go, the line of fire on the ground along its way stays · B1 forms 1 + 2 = the look of form 3 at smaller sizes (1 smallest, 2 middle, 3 as now); the spinning fire ring of form 2 goes · C1 burnt mark: form 1 none, form 2 a small one that fades fast, form 3 as now · D1 lightning form 3 gets the same kind of mark: burnt dark ground, cracks glowing blue that die down, same time as the fire's mark. Lightning forms 1 + 2: no mark (not ordered).
