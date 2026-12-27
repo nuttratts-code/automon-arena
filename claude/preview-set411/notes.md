@@ -638,6 +638,17 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **NOT checked:** motion by eye · web · phone.
 **Next:** owner's F5 + sizes -> form 1 + 2 in fx411 (then also ask / show how strong burst, sparks and dark scene are per form).
 
+## ORDER for 411zs (owner 27 Dec, after Round 44; nothing started, chat at 175k tokens; sample fx411 only, all questions answered)
+- **Owner's words:** "การแปะช้อต หรือเผา ให้โยกไปด้านหน้านิดนึงเหมือนเพื่อให้รู้ว่าตัวนี้ใช้สกิลอยู่ ส่วนไฟ 1 ทำเป็นบอลไฟลูกเล็กๆ ใส่ศัตรู แล้วระเบิด ส่วน 2 เอาเป็นเหมือนดาวตก รียูสจากของเดิม"
+- **A (own words): "ยกเลิกการวิ่งไปตีละ ใช้โยกทั้งหมดไปก่อน"** = NO creature runs to its target any more: plain hits, fire and lightning, forms 1-3, all speeds: a small lean forward and back. Replaces 25 Dec A1 / C1 (runs in) and H2 (plain hit runs). "ไปก่อน" = for now -> switch the run off in one place, keep its code.
+- **B2** fire form 1 = small ball (about 45 % of form 3) thrown in an ARC from the leaning creature, pixel sparks behind it, small burst, scene not darkened.
+- **C1** fire form 2 = ONE big shooting star (about 75 %) falling at a slant from the sky on the user's side, long fire tail, hits, bursts, scene a little darker. B and C must read as different: low short arc from the creature | from the sky with a tail.
+- **D1** fire form 3 = look 8 as it is; without the run the sparks float from the leaning creature to the target, then the ribbons close into the ball.
+- **Re-use:** the look 8 ball (afx_swirl.gd `_make`, size = `ball`) is one kept mesh, V8._part() already takes a position (`at`) -> move the node, build once. Not tried yet; measure again.
+- **Where:** battle_view.gd:675 + 682 (afx.hit, 5th argument = run) and :583 (`afx.running`), attack_fx.gd `hit()` / `plain()` / `_plan_run()`, `f["run"]` is also what the way sparks and the bow of look 8 read; afx_fire.gd `strike()` / `charge()` / `ring()` for forms 1 + 2. Dust and the runners' spots beside the target go with the run. Check: slashes of a plain hit still sit on the target, reflect unchanged.
+- **Claude's values to show, not decided by the owner:** lean distance and time, arc height, tail length, burst size, darkness of form 2.
+**Next (411zs):** 1. back-up g/scripts/ui -> bak-411zr + demo · 2. run off, lean on, D1 · 3. form 1, then form 2 · 4. short check: stills of forms 1-3 + a plain hit from both sides, small + boss, two at once, real fight x1 x4, cost of the first picture (now ~6-7 ms per form 3 fire, keep every form under 10) · 5. sheet + F5 for the owner.
+
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
    **Answers (owner, buttons):** A2 the flames ON the runner go, the line of fire on the ground along its way stays · B1 forms 1 + 2 = the look of form 3 at smaller sizes (1 smallest, 2 middle, 3 as now); the spinning fire ring of form 2 goes · C1 burnt mark: form 1 none, form 2 a small one that fades fast, form 3 as now · D1 lightning form 3 gets the same kind of mark: burnt dark ground, cracks glowing blue that die down, same time as the fire's mark. Lightning forms 1 + 2: no mark (not ordered).
