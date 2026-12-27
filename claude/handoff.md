@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 411zo · fire form 3 looks 6 + 7 (sample only) · files/areas: automon-scratch/s411fx, claude/preview-set411
 - **Set 411zh (26 Dec, on main, hub only):** hub tab "เอฟเฟกต์" plays the 18 approved effects. **Next:** record the colours of 411zg + reflect → tools/asset-hub/README.md "Effects tab".
 - **Set 411 (27 Dec, PC · OPEN · sample only · values same):** fight VFX. 411zn: fire form 3 look 5 = F2's pointed cone, ribbons with depth, only pixel sparks on the runner's way, in fx411 (starts on 5, key V = 0-5), owner: "still looks odd". **Next (411zo, ORDERED):** research other ways to make fire that fits our VFX, then options, no code first → claude/preview-set411/notes.md "Round 40", "Owner's answer". Open: OK on the 4 revive feathers; points 1 + 2 of "Round 37".
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
