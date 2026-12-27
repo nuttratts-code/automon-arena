@@ -674,6 +674,14 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **Parts to use again:** afx_bolt.gd `_line` (three layers), `_zig`, `_cut`, `burst1`, `burst2` · `_at` / `cage` turn = a circle with front and back · fire's thrown ball for way + time (afx_fire.gd charge, afx_swirl.gd `_path`) · `z*` / `y*` layers for in front / behind.
 **Way:** bak-411zza (g/scripts/ui + demo) first, patch_411zzb.py, `bash zza.sh <out> <look> <violet> <ms,..> v1 v2 v3 vs1 vo1 vr1 ...`, zza_sheet.py. Same checks as Round 53.
 
+## Round 62 (411zzi, 27 Dec) — what tells a gain from a hit when damage is digits only: X1 / X2 / X3 shown (r62-gain-or-hit.jpg), wait for the pick, nothing built
+- **Owner's words (asked: does damage get symbol + down mark?):** damage is clear by itself, it can only be a hit, so it needs no mark; can anything else tell a buff from a hit? This drops "EVERY number keeps a sign" (Round 59) for DAMAGE, by his own reason; confirm with the pick.
+- **Idea of all three:** a symbol before the number = got something, bare digits = got hit. Symbols = the 12x12 icons of the stat tags (px12s_*.png) with a common dark edge, digits as in the game.
+- **X1** everything on the body, no mark · **X2 (Claude's advice)** hits on the body, gains over the head · **X3** = X2 + a new solid up arrow (`UP`), only for buffs of a stat; heal + armor without it.
+- **Known weak spots, told to the owner:** X1 + X2: heal 8 and "heals stronger" 6 have the same picture (armor and armorHitUp too), only the effect differs; X3 solves it · X2 + X3: over the head of a front creature the number covers part of the HP bar of the creature behind it.
+- **Skipped by the owner (no answer, not a yes):** mark on heal / armor, place of the number, build L1 + K3 + hurts out now or later. Not asked yet: revive number, hub clips, rec.gd.
+- **Where:** files/zzi_marks.py <out.jpg> (PIL; needs zzf_sym.py and the picture o/2200/n2/before.png in the 411zzf chat's scratchpad 292885710980). s411fx/g unchanged. NOT checked: motion, several numbers at once, right team, boss.
+
 ## Round 61 (411zzh, 27 Dec) — W1 + W2 REFUSED; token-stop hook on main; no picture, nothing built in the sample
 - **Owner on r60-ways.jpg:** "ไม่ผ่านซักอัน" (none passes). Asked why (buttons), his words: **"ไม่เอาป้าย เน้น ตัวเลข สัญลัก และ ตัวชี้ว่า เพิ่มหรือลด พอ"** = no plates / tags; only number + symbol + a mark that says up or down. Refused so far: small "+" on the icon, bigger "+", T1 T2, U3, V1 V2, W1 W2.
 - **Not answered (the same button round):** damage without a sign (clash with "every number keeps a sign") · revive number · which hub clips · rec.gd fix. Ask again only after the number look is settled; rec.gd is its own yes / no.
