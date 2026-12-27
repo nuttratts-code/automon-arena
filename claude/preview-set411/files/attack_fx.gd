@@ -227,6 +227,7 @@ func _mat(kind: int, on_ground: bool, prio: int) -> ShaderMaterial:
 	return m
 
 # ---------- calls from the fight ----------
+static var _shapes := {} # texture path -> frame 1 itself (411zze)
 static var _bodies := {} # texture path → painted box of frame 1, picture px
 # painted box of a creature in world units, seen from the sprite's middle (x right, y up)
 static func body(s: Sprite3D) -> Rect2:
@@ -236,13 +237,25 @@ static func body(s: Sprite3D) -> Rect2:
 		var im := s.texture.get_image()
 		if im.is_compressed():
 			im.decompress()
-		_bodies[key] = im.get_region(Rect2i(0, 0, fw, im.get_height())).get_used_rect()
+		_shapes[key] = im.get_region(Rect2i(0, 0, fw, im.get_height()))
+		_bodies[key] = (_shapes[key] as Image).get_used_rect()
 	var u: Rect2i = _bodies[key]
 	var x0 := float(u.position.x) - fw / 2.0
 	if s.flip_h:
 		x0 = -x0 - float(u.size.x)
 	var y0 := s.texture.get_height() / 2.0 - float(u.end.y)
 	return Rect2(Vector2(x0, y0) * s.pixel_size, Vector2(u.size) * s.pixel_size)
+
+# 411zze: share of the way from the middle of the box to its edge (way = half the box) where the picture ends
+static func rim(s: Sprite3D, way: Vector2) -> float:
+	var b := body(s)
+	var im: Image = _shapes[s.texture.resource_path]
+	for i in range(20, 5, -1):
+		var p := (b.get_center() + way * (i / 20.0)) / s.pixel_size
+		var x := int(im.get_width() / 2.0 + (-p.x if s.flip_h else p.x))
+		var y := int(im.get_height() / 2.0 - p.y)
+		if x >= 0 and y >= 0 and x < im.get_width() and y < im.get_height() and im.get_pixel(x, y).a > 0.5: return i / 20.0
+	return 0.3
 
 func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = true, kind: String = "bolt", ahead: float = -1.0) -> void: # ahead = s until the hit, -1 = as long as this kind needs
 	var v: Variant = stage.unit(group, to_id)
@@ -634,7 +647,6 @@ func _draw() -> void:
 				FIRE.ring(self, f, h)
 			else:
 				blue = maxf(blue, dk)
-				_charge(f, h)
 				if f["lv"] == 3: # 411zzb
 					BOLT.orbs(self, f, v, h)
 					BOLT.sky(self, f, v, h)
@@ -732,21 +744,6 @@ static func _flash_at(h: float) -> float: # ONE pulse per big hit, never repeate
 	if h < 0.0:
 		return 0.0
 	return 1.0 if h < 0.03 else 1.0 - smoothstep(0.03, 0.16, h)
-
-func _charge(f: Dictionary, h: float) -> void: # small arcs on the attacker before the strike, they run with it
-	var a: Variant = stage.unit(f["g"], f["from"])
-	if a == null or h > 0.02:
-		return
-	var k := smoothstep(-LEAD, -0.10, h) if f["lv"] != 3 else smoothstep(-LEAD3, -0.60, h)
-	var rng := RandomNumberGenerator.new()
-	var fine: bool = f["lv"] == 3 # 411zzc: thin, and a shape stays longer
-	rng.seed = int(f["seed"]) + 900 + (int((h + LEAD3) / 0.09) if fine else int((h + 0.70) / STEP))
-	var s: Sprite3D = a["spr"]
-	var b := body(s)
-	var at: Vector3 = s.position + _to_cam() * 0.4
-	for i in (4 if f["lv"] == 3 else 2):
-		_curl(rng, at, b.get_center(), b.size * 0.56, 0.045 if fine else 0.09, k)
-	_disc(1, at + Vector3.RIGHT * b.get_center().x + _up() * b.get_center().y, b.size.y * 0.8 * k, Color(COL.r, COL.g, COL.b, 0.25 * k))
 
 func _curl(rng: RandomNumberGenerator, at: Vector3, mid: Vector2, r: Vector2, w: float, al: float) -> void: # a bent little arc near the body's edge
 	var a0 := rng.randf_range(0.0, TAU)

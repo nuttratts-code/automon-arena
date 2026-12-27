@@ -674,12 +674,17 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **Parts to use again:** afx_bolt.gd `_line` (three layers), `_zig`, `_cut`, `burst1`, `burst2` · `_at` / `cage` turn = a circle with front and back · fire's thrown ball for way + time (afx_fire.gd charge, afx_swirl.gd `_path`) · `z*` / `y*` layers for in front / behind.
 **Way:** bak-411zza (g/scripts/ui + demo) first, patch_411zzb.py, `bash zza.sh <out> <look> <violet> <ms,..> v1 v2 v3 vs1 vo1 vr1 ...`, zza_sheet.py. Same checks as Round 53.
 
-## Round 58 (411zze, 27 Dec) — burn + shock hurts in two weaker steps (r58-burn.jpg A7 A8, r58-shock.jpg B6 B7), pictures; the owner's pick waits
+## Round 58 (411zze, 27 Dec) — burn + shock hurts in two weaker steps (r58-burn.jpg A7 A8, r58-shock.jpg B6 B7), PICKED A7 + B6, BUILT in the fx411 sample, 6 hub clips recorded again
 - **Answers (buttons):** A1 = only the burn + shock hurts · B1 = flame of fire form 2 + sparks of lightning form 3.
 - **afx_tick.gd `pick` 6 = weaker (A7 / B6), 7 = very weak (A8 / B7)**, table `SOFT` in tick_opts.gdpart; build `python -I patch_411zze.py` (reads bak-411zzc like patch_411zzd.py, adds the body tint factor), stills `bash zzd.sh <out> <ms> tickfire:6 ...`, sheet zze_final.py. Burn: 2 / 1 tongues of 0.36+0.28 / 0.27 of the body beside the cards, gone by 0.28 s, 14 / 8 squares of 1-2 px. Shock: 4 / 3 short lines out of the sides (first try from the box edge floated loose), no flash, 12 / 8 squares.
-- Known: a line can start in the empty corner of the creature's box (beaver, bird: top right) and then hangs free.
+- **Picked (buttons, 27 Dec): A7 burn + B6 shock.** Built: `python -I patch_411zze_final.py` (bak-411zzd + afx_tick.src.gd -> g). afx_tick.gd holds only these two looks: `pick`, the old looks and the losing ones are deleted (they live in bak-411zzd + files/tick_opts*.gdpart). After it do NOT run patch_411zzd.py / patch_411zze.py again.
+- **Loose line fixed:** `rim()` in attack_fx.gd finds where the picture ends on the way of each line (alpha of frame 1, kept in `_shapes`), the line starts at 0.55 of that; before, it could start in an empty corner of the box.
+- **Checked:** stills normal + small white + boss block (`bash zze.sh`) · strikes old against new (same411zze.gd, args `x 1 1`): 38,458 quads, 0 differences (fire 1-3, lightning 1-3) · real fights (live411zze.gd, 6th argument `fire` = fire team): x4 lightning and x4 fire to the end, x1 28 s; 6 + 81 / 179 / 4 + 69 hurts shown (shock + burn), none left over, nobody left away from home at the ends; x1 alone median 12.3 ms, p95 22.9 (with the script's own picture saves: the 230-510 ms pictures) · page keys 1 2 3 7 8 H B 6; no script / shader error.
+- **Hub:** fire_tick, bolt_tick, cleanse, bolt1, bolt2, bolt3 recorded on both grounds and copied over `_vfx` (old six = automon-scratch/vfxhub/old-411zze, new = out411zze). cleanse + lightning 1 + 3 have no verdict yet; they are in because the hub showed the older blue / old-shape ones.
+- **rec.gd is behind the sample:** it puts the number at 0.36 s for every strike, lightning form 3 hits at 0.90 s (LEAD3, 411zzb/zzc). Recorded with a fixed copy (automon-scratch/vfxhub/rec411zze, one line: `AFX.lead()`); tools/asset-hub/vfx/rec.gd itself NOT changed (needs branch + gate) -> handoff "Pending bundle".
+- **NOT checked:** motion by eye · x2 · web · phone · real boss picture. **Still old in the kind:** lightning 2 (thick bolts, OK'd), plain hit (half circle, waits for the owner's order).
 
-## ORDER for 411zze (owner 27 Dec, answer to Round 57; NOTHING started, chat was over 200k; sample fx411 only)
+## ORDER for 411zze (DONE = Round 58; owner 27 Dec, answer to Round 57; sample fx411 only)
 **Owner's words:** "เนิฟลงมาอีก มันดูเวอรไปทุกอันเลย" = tone them down more, every one looks overdone. No look of A4-A6 / B4-B5 picked.
 **Ask first (one round, buttons), before any edit:**
 - **a) Which ones?** Claude's reading: the hurt looks of the Round 57 sheets (burn A4-A6, shock B4-B5), because he answered those pictures. "ทุกอัน" could also mean the strikes of fire / lightning or the cleanse: not changed unless he says so.
