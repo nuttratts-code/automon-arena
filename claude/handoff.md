@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 411zzn · prepare the effects while the game loads (sample only) · files/areas: D:/GitHub/automon-scratch/s339zzf/g (home PC only)
 - 🔒 set 411zzl · hub effect clips recorded again + tools/asset-hub/vfx/rec.gd fix (branch claude/vfx-rec-411zzl) · files/areas: tools/asset-hub, art/hub/files/_vfx (home PC only)
 - **Set 411 (28 Dec, PC · OPEN · 411zzm COMPLETE WITH NOTES · sample only · values same · no publish):** all picked VFX are in the MAIN sample s339zzf/g (Round 65; build there, s411fx/g = store). **Owner todo:** F5 there. **Next (ordered):** 411zzn = prepare the effects while the game loads (first fight freezes ~3 s) → claude/preview-set411/notes.md "ORDER for 411zzn" · 411zzl = 17 hub clips again (🔒 below).
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
