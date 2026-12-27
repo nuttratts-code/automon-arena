@@ -3,8 +3,7 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
 - 🔒 set 411zzn · prepare the effects while the game loads (sample only) · files/areas: D:/GitHub/automon-scratch/s339zzf/g (home PC only)
-- 🔒 set 411zzl · hub effect clips recorded again + tools/asset-hub/vfx/rec.gd fix (branch claude/vfx-rec-411zzl) · files/areas: tools/asset-hub, art/hub/files/_vfx (home PC only)
-- **Set 411 (28 Dec, PC · OPEN · 411zzm COMPLETE WITH NOTES · sample only · values same · no publish):** all picked VFX are in the MAIN sample s339zzf/g (Round 65; build there, s411fx/g = store). **Owner todo:** F5 there. **Next (ordered):** 411zzn = prepare the effects while the game loads (first fight freezes ~3 s) → claude/preview-set411/notes.md "ORDER for 411zzn" · 411zzl = 17 hub clips again (🔒 below).
+- **Set 411 (28 Dec, PC · OPEN · 411zzm COMPLETE WITH NOTES · sample only · values same · no publish):** all picked VFX are in the MAIN sample s339zzf/g (Round 65; build there, s411fx/g = store). **Owner todo:** F5 there. **Next (ordered):** 411zzn = prepare the effects while the game loads (first fight freezes ~3 s) → claude/preview-set411/notes.md "ORDER for 411zzn". 411zzl COMPLETE WITH NOTES (Round 66): 18 hub clips in, recorder → main 24a09cd4, GATE: PASS (351/351 · 344/344), CI running.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test. Cubes (V) = OK, kept. 408d: P as real 2D pixels, front + side + back (the hub still = the 3/4 view), shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Files: automon-scratch/hl6-3d (px2d = the 2D ones; keep).
@@ -32,7 +31,7 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - **UX/UI U1–U15 (set 353 play-test, owner 14 Dec: noted):** claude/preview-set353/findings.md (home, untracked); 353e done → owner picks → ui-preview.
 - **Ids on Godot screens (set 353d C1):** unit_card.gd:54 header · live.gd:103 detail title · run_end.gd:231 end_unit · run_end.gd:289 history still show ids → fix with the screen rounds / after the r38port merge (r38port rewrote run_end.gd).
 - **Set 362 StyleBox trial (15 Dec, not started):** full line: archive (bottom).
-- **Hub clip recorder (411zze, 411zzk):** tools/asset-hub/vfx/rec.gd puts the hit of lightning form 3 at 0.36 s, it is 0.90 s → one line with `AFX.lead()`; also take the two "tick" entries + fx.tick out (gone from the sample); branch + gate.
+- **Hub test e2e_hide (411zzl):** "team: frames play" compares only 2 pictures 700 ms apart; cloned idles are nearly the same picture, so it fails by chance (43/44) → take ~10 pictures, pass when any differs; branch + gate.
 - **Mid-January 2027 (set 344 E2):** if plan-godot-migration step 8 (3D scene) is not done → warn the owner; itch.io Draft 21 Jan 2027 (set 345 A1), MVP1.5 target 31 Jan 2027.
 
 ## Doc versions

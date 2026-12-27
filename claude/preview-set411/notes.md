@@ -674,7 +674,7 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **Parts to use again:** afx_bolt.gd `_line` (three layers), `_zig`, `_cut`, `burst1`, `burst2` · `_at` / `cage` turn = a circle with front and back · fire's thrown ball for way + time (afx_fire.gd charge, afx_swirl.gd `_path`) · `z*` / `y*` layers for in front / behind.
 **Way:** bak-411zza (g/scripts/ui + demo) first, patch_411zzb.py, `bash zza.sh <out> <look> <violet> <ms,..> v1 v2 v3 vs1 vo1 vr1 ...`, zza_sheet.py. Same checks as Round 53.
 
-## ORDER for 411zzl (owner 27 Dec, answer to Round 64; nothing started, chat at 255k tokens; hub clips only, the game is not touched)
+## ORDER for 411zzl (owner 27 Dec, answer to Round 64; DONE 28 Dec = Round 66; hub clips only, the game is not touched)
 - **Owner's words:** "ผ่าน อัดคลิป Hub: อัดคลิปที่มีเลขใหม่ทั้งหมด เอาคลิปเจ็บไฟ/ช็อตออก ไม่แตะเกมจริง" = Round 64 is OK (r64-built.jpg, with the numbers on the body and the wider rows).
 - **Record again (17, all with a number), both grounds:** fire1 fire2 fire3 bolt1 bolt2 bolt3 hit1 hit5 shield heal revive buff_armor buff_atk buff_burn buff_hp buff_multi buff_shock. **Leave (no number, look unchanged):** buff_cool cleanse skill_ring. **Out:** fire_tick bolt_tick.
 - **Way:** tools/asset-hub/README.md, the effects part (lines 154-158) · copy the scripts of s411fx/g (scripts/ui + fx411_demo.gd) to automon-scratch/vfxhub/g, afx_tick.gd out there too · recorder = vfxhub/rec411zze (rec.gd with `AFX.lead()` + rec.sh); its LIST still has the two "tick" lines and calls fx.tick, which no longer exists: take both out · first MOVE the old clips of art/hub/files/_vfx to vfxhub/old-411zzl (never delete), then copy the new ones in · look at one picture per clip, open the hub page in the app's pane.
@@ -690,6 +690,14 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 - **Done when:** time.gd with a NEW user:// folder: worst picture of the first fight about the same as without VFX (~0.5 s) · sig.gd old against new still 0 different moments · tests ui 39/39, project 4/4 · fight.gd 0 script errors. Tools: s339zzf/port411/ (run.sh, sig.gd, cmp.py, time.gd, fight.gd); each run < 1 min, 3-4 side by side, timing runs alone.
 - **Do not run port_411zzm.py again** after this change: it would write over it.
 - **Claude's own calls in Round 65, tell the owner:** keys V + C gone from the test page · two guards for the tests.
+
+## Round 66 (411zzl, 28 Dec) — 18 hub clips recorded again from the 411zzk look, burn / shock hurts out, recorder fixed on main
+- **Answers (buttons):** A1 add the heal-buff clip · B1 recorder fix on main in the same round.
+- **Hub now (21 clips, both grounds):** new = the 17 with a number + buff_heal ("ฮีลแรงขึ้น", group บัฟ, before คูลดาวน์). Same pictures as before = buff_cool, cleanse, skill_ring; only their `order` in the json was moved (19, 10, 20), else the menu mixed them up. Lightning form 3: hit mark at picture 54 = 0.90 s.
+- **Kept, not deleted:** old 19 clips (fire_tick + bolt_tick too) = automon-scratch/vfxhub/old-411zzl/clips · old json of the 3 = kept-json · old scripts of vfxhub/g = g-scripts + afx_tick.gd.
+- **Tool:** claude/vfx-rec-411zzl → main 24a09cd4: `AFX.lead()`, "tick" entries + fx.tick out, buff_heal in, e2e_vfx count 21, README. GATE: PASS (tests 351/351, ui_smoke 344/344). review ✓ · ripple ✓ · regression test: not checked (the recorder needs Godot + the sample; the json was read instead).
+- **Hub suites (22 + check_unit) on test copies:** all pass but e2e_hide 43/44, "frames play": the page does play (14 pictures over 4 s: 3 different ones), the test compares only two pictures of nearly equal cloned frames; page code is the same as main. Handoff "Pending bundle". e2e_sizes failed 1 of 52 with three groups at once, 52/52 alone.
+- **Looked at:** one picture per clip on both grounds, the live hub page (menu + ฮีลแรงขึ้น). **NOT checked:** motion by eye. Claude's own calls: the name ฮีลแรงขึ้น is the owner's wording, its number 8 and its place in the menu are not asked.
 
 ## Round 65 (411zzm, 28 Dec) — ALL picked VFX are now in the MAIN sample s339zzf/g (r65-main-sample.jpg = real fights there), shown, waits for the owner's F5
 - **Owner's words:** "เอาทั้งหมดขึ้นงานตัวอย่างได้มั้ย VFX ที่พึ่งทำไป". Answers (buttons): A1 only what is used (old fires + Vefects stay behind) · B1 the test page comes along.
