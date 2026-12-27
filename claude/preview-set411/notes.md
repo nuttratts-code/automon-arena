@@ -681,6 +681,16 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 - **Ask first (one open point):** the hub has no clip of the heal buff (healHitUp); it has its own colour now. Add buff_heal? (advice yes)
 - **Tool code:** tools/asset-hub/vfx/rec.gd on main still has the 0.36 s fault + the tick entries: branch + setup + gate (handoff "Pending bundle"), its own yes from the owner.
 
+## ORDER for 411zzn (owner 28 Dec, answer to Round 65; nothing started, chat at 313k tokens; main sample s339zzf/g only)
+- **Owner's words:** "แก้เลย ย้ายการเตรียมเอฟเฟกต์ไปทำตอนโหลดเกมในตัวอย่างหลัก ไม่แตะหน้าตา VFX" = prepare the effects while the game loads, look of the VFX untouched. Told to the owner: loading gets longer instead.
+- **Measured (28 Dec, 1920x1061, x1, alone, port411/time.gd):** first fight ever (new user:// folder) picture 2 = 3,124 ms, without VFX (s407y/g) 482 ms · first fight of a later start 403 ms, without 102 ms · second fight 84-93 ms, without 55-63 ms.
+- **Likely cause (from the code + these numbers, NOT proven):** attack_fx.gd is made in battle_view.gd `_fx_ahead()` at the first picture of a fight; its `_ready` builds all materials and calls BUF.warm (with REV.warm), FIRE.SWIRL.warm, BOLT.warm = the shaders are translated then. Prove it first: time each of the four, new user:// folder.
+- **Way (not tried):** make one attack_fx.gd on the 3D stage at the start of app.gd (`_ready` / `boot()` ~line 209) and let it draw its warm() pictures there; look first whether shaders stay ready when that node goes (Shader objects freed = translated again?): if not, keep the node and hand it to the fight (`view.afx`), or keep the materials static. Dmg_num.gd too if it costs.
+- **Ask first only if needed:** what is on the screen during the ~3 s (the sample has no loading screen; plain wait before the first page = proposed).
+- **Done when:** time.gd with a NEW user:// folder: worst picture of the first fight about the same as without VFX (~0.5 s) · sig.gd old against new still 0 different moments · tests ui 39/39, project 4/4 · fight.gd 0 script errors. Tools: s339zzf/port411/ (run.sh, sig.gd, cmp.py, time.gd, fight.gd); each run < 1 min, 3-4 side by side, timing runs alone.
+- **Do not run port_411zzm.py again** after this change: it would write over it.
+- **Claude's own calls in Round 65, tell the owner:** keys V + C gone from the test page · two guards for the tests.
+
 ## Round 65 (411zzm, 28 Dec) — ALL picked VFX are now in the MAIN sample s339zzf/g (r65-main-sample.jpg = real fights there), shown, waits for the owner's F5
 - **Owner's words:** "เอาทั้งหมดขึ้นงานตัวอย่างได้มั้ย VFX ที่พึ่งทำไป". Answers (buttons): A1 only what is used (old fires + Vefects stay behind) · B1 the test page comes along.
 - **Work place from now on = s339zzf/g** (shop + fight + VFX together). s411fx/g = untouched store of the old looks and of the old check scripts (out/), do not build there any more.
