@@ -1,6 +1,6 @@
 ---
 name: close-out
-description: Close-out block (HARD RULE 1; ปิดงาน / เสร็จแล้ว / ขึ้นแล้ว / จบชุด): after a code merge to main (docs-only commits do not count), when the owner says done/live, after ~15 turns, or when the hook shows the chat ≥ 200k tokens. Skill check, handoff update + push, Thai close-out message with the paste-prompt for the next chat.
+description: 'Close-out block (HARD RULE 1; ปิดงาน / เสร็จแล้ว / ขึ้นแล้ว / จบชุด): after a code merge to main (docs-only commits do not count), when the owner says done/live, after ~15 turns, or when the hook shows the chat ≥ 200k tokens. Skill check, handoff update + push, Thai close-out message with the paste-prompt for the next chat.'
 ---
 # Close-out (HARD RULE 1, moved here from CLAUDE.md in set 150)
 

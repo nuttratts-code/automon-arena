@@ -1,6 +1,6 @@
 ---
 name: chat-start
-description: Start of every chat (เริ่มแชท / ทำต่อ / อ่าน handoff): fetch, read the Relay, check the บาลานซ์ line, push the 🔒 lock line, bring the PC home folder up to date with main, open the WIP branch or a fresh branch, propose the next set. Use at the first turn of EVERY chat in this repo, even for a question.
+description: 'Start of every chat (เริ่มแชท / ทำต่อ / อ่าน handoff): fetch, read the Relay, check the บาลานซ์ line, push the 🔒 lock line, bring the PC home folder up to date with main, open the WIP branch or a fresh branch, propose the next set. Use at the first turn of EVERY chat in this repo, even for a question.'
 ---
 # Chat start (set 158 — skill from CLAUDE.md "Git workflow" + relay.md)
 

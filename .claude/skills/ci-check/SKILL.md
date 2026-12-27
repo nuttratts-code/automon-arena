@@ -1,6 +1,6 @@
 ---
 name: ci-check
-description: CI result on the owner's Windows PC (เช็ค CI / CI เขียวไหม / ผลเทสต์บน GitHub): `gh` CLI first (installed + signed in 24 Nov), built-in browser on the GitHub Actions list only if gh fails; report the run for a commit, read a failed log. Used by chat-start, daily-brief, merge-code, publish-pages, godot-release.
+description: 'CI result on the owner''s Windows PC (เช็ค CI / CI เขียวไหม / ผลเทสต์บน GitHub): `gh` CLI first (installed + signed in 24 Nov), built-in browser on the GitHub Actions list only if gh fails; report the run for a commit, read a failed log. Used by chat-start, daily-brief, merge-code, publish-pages, godot-release.'
 ---
 # CI check (set 207 browser way · set 291: gh first — owner installed + signed in gh 24 Nov)
 

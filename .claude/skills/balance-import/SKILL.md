@@ -1,6 +1,6 @@
 ---
 name: balance-import
-description: Import game values from the Balance Room (นำค่าเข้าเกม / AMCFG1 / ค่าจากห้องบาลานซ์ / ปรับค่า): AMCFG1 → cfgdiff → owner picks per cell → apply → tests → gate → publish → cells to set back. Use for ANY task touching game values (HARD RULE 6). Dormant while the web game is frozen unless values change.
+description: 'Import game values from the Balance Room (นำค่าเข้าเกม / AMCFG1 / ค่าจากห้องบาลานซ์ / ปรับค่า): AMCFG1 → cfgdiff → owner picks per cell → apply → tests → gate → publish → cells to set back. Use for ANY task touching game values (HARD RULE 6). Dormant while the web game is frozen unless values change.'
 ---
 # Balance import runbook (set 157 — skill from the close-out skill check)
 

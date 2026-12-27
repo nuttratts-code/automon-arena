@@ -1,6 +1,6 @@
 ---
 name: char-idle
-description: Character still → idle (ภาพนิ่งตัวละคร / ท่ายืน / idle / วิดีโอ / เฟรม / ตาเรือง / ใส่ในฉาก / ภาพนิ่ง PixelLab / เจน 25 แบบ / เรฟสไตล์ / ชุดสี): PIXEL stills via PixelLab; idle = hub button "โคลนภาพ ★ เป็น 8 เฟรม" + the owner draws (PixelLab idles only on order). Also effect pass, .pxo, arena pixel check, new-creature still batches.
+description: 'Character still → idle (ภาพนิ่งตัวละคร / ท่ายืน / idle / วิดีโอ / เฟรม / ตาเรือง / ใส่ในฉาก / ภาพนิ่ง PixelLab / เจน 25 แบบ / เรฟสไตล์ / ชุดสี): PIXEL stills via PixelLab; idle = hub button "โคลนภาพ ★ เป็น 8 เฟรม" + the owner draws (PixelLab idles only on order). Also effect pass, .pxo, arena pixel check, new-creature still batches.'
 ---
 # Character still → idle (set 221 · route B video added set 222 · effect pass + arena check set 223, 14 Nov 2026)
 

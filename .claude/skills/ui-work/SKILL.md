@@ -1,6 +1,6 @@
 ---
 name: ui-work
-description: Any change the owner SEES (หน้า / แท็บ / ปุ่ม / ตาราง / จัดหน้า / เมนู / popup / Balance Room / check / runlog / Godot screens), even when it feels like data work: questions up front → design skill → build → desktop + phone shots → critique → gate.
+description: 'Any change the owner SEES (หน้า / แท็บ / ปุ่ม / ตาราง / จัดหน้า / เมนู / popup / Balance Room / check / runlog / Godot screens), even when it feels like data work: questions up front → design skill → build → desktop + phone shots → critique → gate.'
 ---
 # UI work (set 158 — skill from claude/workflow/ui.md; sets 138/138b/144/146 skipped the rule)
 

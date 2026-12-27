@@ -1,6 +1,6 @@
 ---
 name: scratch-cleanup
-description: Disk cleanup on the owner's PC (เคลียร์ไฟล์ / ไฟล์บวม / พื้นที่เต็ม / ลบของเก่า / Temp ใหญ่): measure what grew, sort keep vs delete, owner OK on one list, delete by explicit full paths, git gc, fix doc paths. Use when the owner says files grew, the disk is full, or asks to clear old work.
+description: 'Disk cleanup on the owner''s PC (เคลียร์ไฟล์ / ไฟล์บวม / พื้นที่เต็ม / ลบของเก่า / Temp ใหญ่): measure what grew, sort keep vs delete, owner OK on one list, delete by explicit full paths, git gc, fix doc paths. Use when the owner says files grew, the disk is full, or asks to clear old work.'
 ---
 # Scratch cleanup (set 238, 16 Nov 2026 — done twice; owner A1)
 

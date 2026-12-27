@@ -1,6 +1,6 @@
 ---
 name: merge-code
-description: Code branch → main (รวมเข้า main / merge / ส่งโค้ด / เทสต์ผ่านแล้ว): setup until unit tests pass, gate ONCE, merge with the ripple line, push, CI check, Relay line, then close-out. Use whenever a set changed anything outside docs (src/, godot/, tools/) and is ready.
+description: 'Code branch → main (รวมเข้า main / merge / ส่งโค้ด / เทสต์ผ่านแล้ว): setup until unit tests pass, gate ONCE, merge with the ripple line, push, CI check, Relay line, then close-out. Use whenever a set changed anything outside docs (src/, godot/, tools/) and is ready.'
 ---
 # Merge code to main (set 158 — skill from HARD RULE 3 + setup.md + relay.md)
 

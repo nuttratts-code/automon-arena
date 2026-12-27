@@ -1,6 +1,6 @@
 ---
 name: weekly-review
-description: Weekly review / workflow audit (รีวิวสัปดาห์ / รีวิวโฟล / ทำ weekly / ตรวจกฎ / กฎถูกข้ามไหม / สกิลไหนไม่ถูกใช้ / ใช้โทเคนเปลือง): corrections + waste, rule compliance, skill/doc usage, token cost → claude/review-…md → A/B per change → edit only after the owner picks.
+description: 'Weekly review / workflow audit (รีวิวสัปดาห์ / รีวิวโฟล / ทำ weekly / ตรวจกฎ / กฎถูกข้ามไหม / สกิลไหนไม่ถูกใช้ / ใช้โทเคนเปลือง): corrections + waste, rule compliance, skill/doc usage, token cost → claude/review-…md → A/B per change → edit only after the owner picks.'
 ---
 # Weekly review (D1 + workflow audit)
 

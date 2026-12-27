@@ -1,6 +1,6 @@
 ---
 name: find-cause
-description: Cause before any fix (เทสต์ไม่ผ่าน / บั๊ก / พัง / error / gate FAIL / CI แดง / หน้าเพี้ยน): reproduce with the smallest command, narrow down, state the cause with evidence, then fix and re-run the same command. Use whenever a test, setup, gate, CI, ui_smoke or page fails, or the owner reports a bug.
+description: 'Cause before any fix (เทสต์ไม่ผ่าน / บั๊ก / พัง / error / gate FAIL / CI แดง / หน้าเพี้ยน): reproduce with the smallest command, narrow down, state the cause with evidence, then fix and re-run the same command. Use whenever a test, setup, gate, CI, ui_smoke or page fails, or the owner reports a bug.'
 ---
 # Find the cause (set 163 B1 — borrowed from Superpowers systematic-debugging)
 

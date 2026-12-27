@@ -1,6 +1,6 @@
 ---
 name: ui-preview
-description: Screen design samples before real code (ภาพตัวอย่าง / ทำตัวอย่างให้ดู / ยังไม่แก้โค้ดจริง / ลองจัดหน้า / แก้หน้าจอ): the owner changes the layout round by round, Claude shows each round, real code once at ทำจริง via ui-work. Also every UI fix to a screen already in Godot. Screens only; arena look samples → art-look.
+description: 'Screen design samples before real code (ภาพตัวอย่าง / ทำตัวอย่างให้ดู / ยังไม่แก้โค้ดจริง / ลองจัดหน้า / แก้หน้าจอ): the owner changes the layout round by round, Claude shows each round, real code once at ทำจริง via ui-work. Also every UI fix to a screen already in Godot. Screens only; arena look samples → art-look.'
 ---
 # ui-preview (set 208)
 

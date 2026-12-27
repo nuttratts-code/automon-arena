@@ -1,6 +1,6 @@
 ---
 name: godot-release
-description: Godot release for itch.io (ออกตัวเกม / อัป itch.io / export / ทำไฟล์เกม): latest main + green CI, parity + security checks, web export, WEB CHECK, clean file list, zip for the owner. Only on the owner's order. Web artifacts use publish-pages.
+description: 'Godot release for itch.io (ออกตัวเกม / อัป itch.io / export / ทำไฟล์เกม): latest main + green CI, parity + security checks, web export, WEB CHECK, clean file list, zip for the owner. Only on the owner''s order. Web artifacts use publish-pages.'
 ---
 # godot-release (set 209 — thin runbook; the build commands live ONLY in publish.md §10, do not copy them here)
 

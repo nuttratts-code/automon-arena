@@ -1,6 +1,6 @@
 ---
 name: daily-brief
-description: Daily brief (สรุปประจำวัน / วันนี้มีอะไรรอ / งานค้าง / รอตัดสินใจ): first chat of each day — hook prints "🌅 DAILY" once a day → run after the Relay, before chat-start step 6. Lists what waits for the owner's decision, what the owner must do, what Claude can do next, deadlines. Read-only.
+description: 'Daily brief (สรุปประจำวัน / วันนี้มีอะไรรอ / งานค้าง / รอตัดสินใจ): first chat of each day — hook prints "🌅 DAILY" once a day → run after the Relay, before chat-start step 6. Lists what waits for the owner''s decision, what the owner must do, what Claude can do next, deadlines. Read-only.'
 ---
 # Daily brief (set 250, owner: "เรียกในแชทแรกของทุกวัน แจ้งว่ามีอะไรรอตัดสินใจหรือรอทำอยู่")
 

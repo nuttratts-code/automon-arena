@@ -1,6 +1,6 @@
 ---
 name: port-parity
-description: JS ↔ Godot parity (parity / พอร์ต / ผลไม่ตรงกัน / golden): JS core is the reference — rebuild golden fixtures from JS and replay them in Godot until every log matches. Use when a set edits a src/core file with a "change both" comment, game.json values, or godot/scripts game logic.
+description: 'JS ↔ Godot parity (parity / พอร์ต / ผลไม่ตรงกัน / golden): JS core is the reference — rebuild golden fixtures from JS and replay them in Godot until every log matches. Use when a set edits a src/core file with a "change both" comment, game.json values, or godot/scripts game logic.'
 ---
 # port-parity (set 209 — runbook from plan-godot-migration §2/§3; the CI job `godot` runs the same commands)
 

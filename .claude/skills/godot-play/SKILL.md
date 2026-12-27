@@ -1,6 +1,6 @@
 ---
 name: godot-play
-description: Claude plays the GODOT game through the Godot MCP Toolkit (เล่นจำลอง Godot / หาบัคหน้าจอ Godot / playtest Godot) from the owner's open editor: clicks through a run, screenshots, reads the log. Owner's PC only. Drags need computer-use (MCP cannot drag). Fixes go through find-cause + merge-code.
+description: 'Claude plays the GODOT game through the Godot MCP Toolkit (เล่นจำลอง Godot / หาบัคหน้าจอ Godot / playtest Godot) from the owner''s open editor: clicks through a run, screenshots, reads the log. Owner''s PC only. Drags need computer-use (MCP cannot drag). Fixes go through find-cause + merge-code.'
 ---
 # godot-play (set 209 · first live run set 353b: 6 matches on s342h/g — steps 0–5 corrected from it)
 

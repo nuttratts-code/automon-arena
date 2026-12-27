@@ -1,6 +1,6 @@
 ---
 name: rule-change
-description: Change a game rule, design or doc decision (เปลี่ยนกฎ / แก้กฎ / ดีไซน์ / ไอเดียใหม่ / ระบบใหม่): conflict check, 2–3 options + a recommended one, then edit only that section of the Thai doc, bump its version, handle (ค่าเสนอ) and the Doc versions line. Numbers go through balance-import.
+description: 'Change a game rule, design or doc decision (เปลี่ยนกฎ / แก้กฎ / ดีไซน์ / ไอเดียใหม่ / ระบบใหม่): conflict check, 2–3 options + a recommended one, then edit only that section of the Thai doc, bump its version, handle (ค่าเสนอ) and the Doc versions line. Numbers go through balance-import.'
 ---
 # Rule / design change (set 158 — skill from CLAUDE.md Decisions + Docs)
 

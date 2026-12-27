@@ -1,6 +1,6 @@
 ---
 name: publish-pages
-description: Publish the web game / Balance Room / check / runlog pages (เผยแพร่ / ขึ้นเว็บ / อัปหน้า) to their existing links: writer check, latest main, gate, CI, Artifact publish, Relay update, or the paste-message. Dormant for the game page (frozen set 189); still used for the Balance Room.
+description: 'Publish the web game / Balance Room / check / runlog pages (เผยแพร่ / ขึ้นเว็บ / อัปหน้า) to their existing links: writer check, latest main, gate, CI, Artifact publish, Relay update, or the paste-message. Dormant for the game page (frozen set 189); still used for the Balance Room.'
 ---
 # Publish runbook (set 157 — skill from the close-out skill check)
 

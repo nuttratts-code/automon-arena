@@ -1,6 +1,6 @@
 ---
 name: sim-play
-description: Playwright bot plays the WEB game page on a sideways phone (จำลองการเล่น / ตรวจหน้าเกม / หาบัค UI): whole runs, every popup, screenshots, page errors, off-screen buttons, clipped text. Dormant: web game frozen since set 189 — the Godot build uses godot-play.
+description: 'Playwright bot plays the WEB game page on a sideways phone (จำลองการเล่น / ตรวจหน้าเกม / หาบัค UI): whole runs, every popup, screenshots, page errors, off-screen buttons, clipped text. Dormant: web game frozen since set 189 — the Godot build uses godot-play.'
 ---
 # Simulated phone playthrough (set 179)
 
