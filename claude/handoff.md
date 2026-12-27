@@ -1,10 +1,9 @@
-# Automon Arena handoff (English · updated 26 Dec 2026 set 411 · instructions V7.1)
+# Automon Arena handoff (English · updated 28 Dec 2026 set 411 · instructions V7.1)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 411zzm · all picked VFX of set 411 into the main sample s339zzf/g (sample only, s411fx/g is read, not changed) · files/areas: automon-scratch/s339zzf/g, claude/preview-set411/notes.md, PICKS.md (home PC only)
 - 🔒 set 411zzl · hub effect clips recorded again + tools/asset-hub/vfx/rec.gd fix (branch claude/vfx-rec-411zzl) · files/areas: tools/asset-hub, art/hub/files/_vfx (home PC only)
-- **Set 411 (27 Dec, PC · OPEN · sample only · values same · no publish):** 411zzk = COMPLETE, OK by the owner: numbers, thinner lightning 2, 3 scratches, hurts out, teal heal buff in fx411 (r64-built.jpg). **Next (ordered):** 411zzl = record the 17 hub clips with numbers again, fire_tick + bolt_tick out → claude/preview-set411/notes.md "ORDER for 411zzl".
+- **Set 411 (28 Dec, PC · OPEN · sample only · values same · no publish):** 411zzm = all picked VFX are IN the main sample s339zzf/g (r65-main-sample.jpg, Round 65; build there from now on, s411fx/g = store of old looks). **Owner todo:** F5 there. Open: first fight ever freezes ~3 s (shaders), fix needs a yes. **Next (ordered, 🔒 above if running):** 411zzl = 17 hub clips again → claude/preview-set411/notes.md "ORDER for 411zzl".
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test. Cubes (V) = OK, kept. 408d: P as real 2D pixels, front + side + back (the hub still = the 3/4 view), shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Files: automon-scratch/hl6-3d (px2d = the 2D ones; keep).
