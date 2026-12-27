@@ -283,6 +283,16 @@ static func speed(rate: float) -> float: # how fast a picture runs through its f
 	return minf(1.0, LAST / (LEAST * maxf(rate, 0.01)))
 static func left(f: Dictionary) -> float:
 	return 1.0 - smoothstep(0.0, CUT, float(f["t"]) - float(f["cut"])) if f.has("cut") else 1.0
+# 411zz: how far right of a creature's middle its feet point is (= the middle of its slot, the light on the ground, the HP bar), for things drawn
+# 0.5 nearer to the camera: without the second part they slide outwards, the more the further the creature stands from the middle of the screen
+static func axis(fx: Node3D, v: Dictionary) -> float:
+	var x: float = (v["shadow"] as Node3D).position.x - (v["home"] as Vector3).x
+	var cam: Camera3D = fx.get_viewport().get_camera_3d() if fx.is_inside_tree() else null
+	if cam == null: return x
+	var to: Vector3 = cam.global_position - fx.to_global(v["home"] as Vector3)
+	var deep_ := to.dot(cam.global_transform.basis.z)
+	return x if deep_ < 2.0 else x + (to.x - x) * 0.5 / deep_
+
 static func stands(v: Dictionary) -> Vector3: # where the creature is right now (it may be running)
 	return (v["spr"] as Sprite3D).position
 
@@ -320,31 +330,32 @@ static func draw(fx: Node3D) -> void:
 		var here := stands(v)
 		var go: Vector3 = here - (v["home"] as Vector3)
 		var at: Vector3 = here + fx._to_cam() * 0.5
-		var foot: Vector3 = at + Vector3.RIGHT * b.get_center().x + fx._up() * b.position.y
+		var foot: Vector3 = at + Vector3.RIGHT * axis(fx, v) + fx._up() * b.position.y # 411zz: before: the middle of the picture, tail and all
+		var skin: Vector3 = at + Vector3.RIGHT * b.get_center().x + fx._up() * (b.position.y + tall * 0.6) # the light ON the creature covers its picture
 		var o := {"col": color(f["kind"]), "deep": deep(f["kind"]), "h": f["t"], "seed": f["seed"], "way": f["way"], "body": Vector2(rx, tall), "fade": left(f)}
 		var ground: Vector3 = (v["shadow"] as Node3D).position + Vector3(go.x, 0.04, go.z)
 		if f["kind"] == "shield":
-			card(fx, 1, true, 112, Vector2(rx, rx) * 3.3, ground, o, true)
+			card(fx, 1, true, 112, Vector2(rx, rx) * 2.75, ground, o, true) # 411zz: ring = 1.10 x rx, as the shields
 			_shields(fx, f, foot, o)
 			_squares(fx, f, foot, o)
 			continue
 		var h: float = f["t"]
 		var sink := rx * TILT * 1.1 + 0.12
 		if f["kind"] == "heal":
-			card(fx, 2, true, 112, Vector2(rx, rx) * 3.4, ground, o.merged({"turn": 2.0}), true)
+			card(fx, 2, true, 112, Vector2(rx, rx) * 2.25, ground, o.merged({"turn": 2.0}), true)
 			var ring := Vector2(rx * 2.1, tall * 1.30 + sink)
 			if h > 0.28:
 				for near in [0.0, 1.0]:
 					card(fx, 5, near < 0.5, 113 if near < 0.5 else 122, ring, foot + fx._up() * (ring.y * 0.5 - sink), o.merged({"front": near, "sink": sink, "turn": 2.0}))
-				card(fx, 9, false, 121, Vector2(rx * 2.2, tall * 1.2), foot + fx._up() * tall * 0.6, o.merged({"on": true}))
+				card(fx, 9, false, 121, Vector2(rx * 2.2, tall * 1.2), skin, o.merged({"on": true}))
 			_motes(fx, f, foot, o, true)
 			continue
-		card(fx, 2, true, 112, Vector2(rx, rx) * 3.7, ground, o, true)
+		card(fx, 2, true, 112, Vector2(rx, rx) * 3.3, ground, o, true) # 411zz: as wide as the bands
 		var far_down := rx * 0.60 + 0.25 # the bands slope
 		var orbit := Vector2(rx * 3.1, tall * 1.25 + far_down + rx * 0.5)
 		for near in [0.0, 1.0]:
 			card(fx, 10, near < 0.5, 114 if near < 0.5 else 123, orbit, foot + fx._up() * (orbit.y * 0.5 - far_down), o.merged({"front": near, "sink": far_down}))
-		card(fx, 9, false, 121, Vector2(rx * 2.2, tall * 1.2), foot + fx._up() * tall * 0.6, o.merged({"on": true, "turn": 1.0}))
+		card(fx, 9, false, 121, Vector2(rx * 2.2, tall * 1.2), skin, o.merged({"on": true, "turn": 1.0}))
 		if h < RISE_END: # 411zw
 			_rise(fx, false, 114, foot, o, minf(float(f["px"]), 0.05))
 			_rise(fx, true, 123, foot, o, minf(float(f["px"]), 0.05))

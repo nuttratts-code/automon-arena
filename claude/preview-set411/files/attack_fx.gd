@@ -205,7 +205,7 @@ func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = t
 	var s: Sprite3D = v["spr"]
 	var b := body(s)
 	live.append({"kind": kind, "g": group, "from": from_id, "to": to_id, "lv": lv, "big": lv >= 2, "t": 0.0, "seed": _n * 7919 + 17, "px": s.pixel_size,
-		"feet": (v["shadow"] as Node3D).position, "tall": b.size.y, "mid": b.get_center(), "wide": b.size.x, "off": _rest(s), "run": null, "src": _source(group, from_id, v)})
+		"feet": (v["shadow"] as Node3D).position, "tall": b.size.y, "mid": Vector2(BUF.axis(self, v), b.get_center().y), "own": b.get_center(), "wide": b.size.x, "off": _rest(s), "run": null, "src": _source(group, from_id, v)})
 	if run:
 		for f in hits: # 411za: a big strike of the same creature takes over its way
 			if f["from"] == from_id and f["g"] == group: f["run"] = null
@@ -253,7 +253,7 @@ func tick(group: String, id: Variant, kind: String) -> void:
 	_n += 1
 	var b := body(v["spr"])
 	ticks.append({"kind": kind, "g": group, "to": id, "t": 0.0, "seed": _n * 7919 + 17, "px": (v["spr"] as Sprite3D).pixel_size, "feet": (v["shadow"] as Node3D).position, "tall": b.size.y, "mid": b.get_center(), "wide": b.size.x,
-		"foot": v["home"] + _to_cam() * 0.5 + Vector3.RIGHT * b.get_center().x + _up() * (b.position.y - 0.05)})
+		"foot": v["home"] + _to_cam() * 0.5 + Vector3.RIGHT * BUF.axis(self, v) + _up() * (b.position.y - 0.05)})
 
 func buf(group: String, id: Variant, kind: String) -> void: # 411zc: kind = "shield" or a key of BUF.TAG
 	BUF.add(self, group, id, kind)
@@ -759,7 +759,7 @@ func _strike(f: Dictionary, v: Dictionary, h: float, lv: int) -> void:
 		var k := 1.0 - (h - arc_from) / (arc_to - arc_from)
 		rng.seed = int(f["seed"]) + 500 + int(h / 0.055)
 		for i in (int(ceil((5.0 if lv == 3 else 3.0) * k)) if big else 2):
-			_curl(rng, at, mid, Vector2(float(f["wide"]), tall) * 0.52, 0.11 if big else 0.08, 0.55 + 0.45 * k)
+			_curl(rng, at, f.get("own", mid), Vector2(float(f["wide"]), tall) * 0.52, 0.11 if big else 0.08, 0.55 + 0.45 * k)
 	(v["spr"] as Sprite3D).offset = f["off"] # 411x: the shake is jerk(), the same for every damage
 
 func _strike_big(f: Dictionary, at: Vector3, star: Vector2, low: Vector2, h: float, step: int, rng: RandomNumberGenerator, blue: Callable, pt: Callable, z: float) -> void:
