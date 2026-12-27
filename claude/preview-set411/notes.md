@@ -638,7 +638,7 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **NOT checked:** motion by eye · web · phone.
 **Next:** owner's F5 + sizes -> form 1 + 2 in fx411 (then also ask / show how strong burst, sparks and dark scene are per form).
 
-## ORDER for 411zs (owner 27 Dec, after Round 44; nothing started, chat at 175k tokens; sample fx411 only, all questions answered)
+## ORDER for 411zs (DONE = Round 45; owner 27 Dec, after Round 44; chat at 175k tokens; sample fx411 only, all questions answered)
 - **Owner's words:** "การแปะช้อต หรือเผา ให้โยกไปด้านหน้านิดนึงเหมือนเพื่อให้รู้ว่าตัวนี้ใช้สกิลอยู่ ส่วนไฟ 1 ทำเป็นบอลไฟลูกเล็กๆ ใส่ศัตรู แล้วระเบิด ส่วน 2 เอาเป็นเหมือนดาวตก รียูสจากของเดิม"
 - **A (own words): "ยกเลิกการวิ่งไปตีละ ใช้โยกทั้งหมดไปก่อน"** = NO creature runs to its target any more: plain hits, fire and lightning, forms 1-3, all speeds: a small lean forward and back. Replaces 25 Dec A1 / C1 (runs in) and H2 (plain hit runs). "ไปก่อน" = for now -> switch the run off in one place, keep its code.
 - **B2** fire form 1 = small ball (about 45 % of form 3) thrown in an ARC from the leaning creature, pixel sparks behind it, small burst, scene not darkened.
@@ -648,6 +648,18 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 - **Where:** battle_view.gd:675 + 682 (afx.hit, 5th argument = run) and :583 (`afx.running`), attack_fx.gd `hit()` / `plain()` / `_plan_run()`, `f["run"]` is also what the way sparks and the bow of look 8 read; afx_fire.gd `strike()` / `charge()` / `ring()` for forms 1 + 2. Dust and the runners' spots beside the target go with the run. Check: slashes of a plain hit still sit on the target, reflect unchanged.
 - **Claude's values to show, not decided by the owner:** lean distance and time, arc height, tail length, burst size, darkness of form 2.
 **Next (411zs):** 1. back-up g/scripts/ui -> bak-411zr + demo · 2. run off, lean on, D1 · 3. form 1, then form 2 · 4. short check: stills of forms 1-3 + a plain hit from both sides, small + boss, two at once, real fight x1 x4, cost of the first picture (now ~6-7 ms per form 3 fire, keep every form under 10) · 5. sheet + F5 for the owner.
+
+## Round 45 (411zs, 27 Dec) — nobody runs (lean); fire form 1 = thrown ball, form 2 = shooting star, form 3 = look 8 with floating sparks (r45-no-run-fire12.jpg), IN the fx411 sample, shown, waits for the owner's F5
+- **Done:** `python patch_411zs.py` in automon-scratch/s411fx (copy: files/patch_411zs.py) = bak-411zr + bak-411zr-demo.gd -> g. Changed: attack_fx.gd, afx_hit.gd, afx_fire.gd, afx_swirl.gd, fx411_demo.gd (nothing pressed = forms 1, 2, 3 in turn).
+- **Run off in one place:** `static var runs := false` in attack_fx.gd; true = the run as it was, all its code is kept (not run again to check). A plan without a run has the key "lean"; no dust, no spots beside the target.
+- **The ball:** one mesh per strike, built at the target, the node is moved along the way (`_small`, `_path`, `_trail`); bit 4 in the mesh = closed from the start. Shooting-star tail = card kind 60. Form 3: `_float` = sparks from the leaning creature.
+- **Checked (stills, zs.sh + chk411zs.gd):** forms 1-3, plain hit from both sides, from the right on a small target, boss block, 1 + 2 at once, form 3 from both sides at once, lightning form 3: nothing left over, no script / shader error. Form 3 ball cards = same as 411zr (0 of 6 different).
+- **Cost of the first picture (cost411zs.gd):** form 1 3.1 ms · form 2 4.8-5.0 · form 3 6.8-6.9 (limit 10).
+- **Real fights (live411zs.gd):** x4 to the end, x1 30 s: farthest from home 0.46 = nobody runs. Pictures before the hit: x1 16+, x4 middle 5-8 (cache filled: least 3; empty cache: 1). Slowest picture while a fire is alive ~40 ms at x4 (two shooting stars landing), 54 ms at most in the x1 fight.
+- **A 445-479 ms picture at x4 = the fight ENDING (result comes up), measured twice (ended true, no strike alive). Not the fire, not touched.** Also 40-69 ms pictures in the first 5 s of the x4 fight with no strike alive: cause not looked for.
+- **Claude's own values (ask):** lean 0.45 (as far as the fight's own short step), a little back first, always sideways whatever row the target is in · ball leaves 0.24 s before the hit, arc height 20 % of the way (0.7-1.7) · star from 5.2 to the side / 7.4 up, 0.30 s, tail 5.6 · burst 50 % / 78 % / 100 % · form 2 dark = half (as before) and its small burnt mark stays · several hits = one lean + a small push per slash · other targets of one attack also get a thrown ball.
+**NOT checked:** motion by eye · x2 · web · phone · `runs = true`.
+**Next:** the owner's F5 -> OK or fixes (values above).
 
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
