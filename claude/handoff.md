@@ -2,7 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- **Set 411 (27 Dec, PC · OPEN · sample only · values same · no publish):** 411zzg: signs V1 + V2 refused, other games looked at, W1 / W2 shown (r60-ways.jpg). PICKED, not built: L1 (lightning 2 thinner), K3 (plain hit = 3 scratches), burn / shock hurt effect out. **Next:** ① pick W1 / W2 ② token-stop hook (owner: yes) on a branch + gate ③ build all in fx411, real fight, hub clips → claude/preview-set411/notes.md Round 60 + 59.
+- **Set 411 (27 Dec, PC · OPEN · sample only · values same · no publish):** 411zzh: W1 + W2 refused; owner: no plates, only number + symbol + up / down mark. Token-stop hook: claude/token-stop-411zzh → main 61150661 · GATE: PASS (351/351 · 344/344 x2) · ripple ✓ · security ✓ · review skill ไม่ได้ตรวจ (hand test) · CI not yet checked (green → remove worktree automon-scratch/hook411). **Next:** ① new number picture ② build L1, K3, hurts out in fx411 ③ ask rec.gd, hub clips → claude/preview-set411/notes.md Round 61 + 59.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test. Cubes (V) = OK, kept. 408d: P as real 2D pixels, front + side + back (the hub still = the 3/4 view), shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Files: automon-scratch/hl6-3d (px2d = the 2D ones; keep).
@@ -30,8 +30,7 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - **UX/UI U1–U15 (set 353 play-test, owner 14 Dec: noted):** claude/preview-set353/findings.md (home, untracked); 353e done → owner picks → ui-preview.
 - **Ids on Godot screens (set 353d C1):** unit_card.gd:54 header · live.gd:103 detail title · run_end.gd:231 end_unit · run_end.gd:289 history still show ids → fix with the screen rounds / after the r38port merge (r38port rewrote run_end.gd).
 - **Set 362 StyleBox trial (15 Dec, not started):** full line: archive (bottom).
-- **Hub clip recorder (411zze):** tools/asset-hub/vfx/rec.gd puts the hit of lightning form 3 at 0.36 s, it is 0.90 s → one line with `AFX.lead()` (fixed copy: automon-scratch/vfxhub/rec411zze/rec.gd); branch + gate, with the next tools/ change.
-- **Token stop misses button answers (411zzf reached 324k):** prompt-rules.sh runs on typed messages only. Owner YES 27 Dec, not started: same warning after each AskUserQuestion (settings.json + hook, branch + gate; way: set 411 notes Round 60).
+- **Hub clip recorder (411zze):** tools/asset-hub/vfx/rec.gd puts the hit of lightning form 3 at 0.36 s, it is 0.90 s → one line with `AFX.lead()`; branch + gate.
 - **Mid-January 2027 (set 344 E2):** if plan-godot-migration step 8 (3D scene) is not done → warn the owner; itch.io Draft 21 Jan 2027 (set 345 A1), MVP1.5 target 31 Jan 2027.
 
 ## Doc versions
