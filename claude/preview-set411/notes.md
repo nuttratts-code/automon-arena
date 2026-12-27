@@ -661,7 +661,20 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **NOT checked:** motion by eye · x2 · web · phone · `runs = true`.
 **Next:** the owner's F5 -> OK or fixes (values above).
 
-## Round 53 (411zza, 27 Dec) — lightning yellow, forms 1 + 2 with their own shapes (r53-yellow-bolt.jpg: A1 / A2 per form; r53-night.jpg: dark scene blue / violet), IN the fx411 sample, shown, waits for the owner's picks
+## ORDER for 411zzb (owner 27 Dec, after Round 53; NOTHING started, chat at 282k tokens; sample fx411 only)
+**Owner's words (with 2 pictures):** "1 เอาบอลลอยประมาณ รูป 1 / 2 สลับเป็น ฟ้าผ่าแทน / 3 เอาเป็นมี ลูกแก้ว 3 ลูก รียูสจาก 1 วนรอบตัว เข้าหาตรงกลาง แล้วมี ฟ้าผ่าลงมาอีกที แล้วระเบิด"
+**Pictures** (still pictures from the web, the second one with a watermark: look at them, never in the repo or the game): automon-scratch/s411fx/ref-411zzb/1-ball-trail.webp = a dark, hollow ball with a glowing edge, small bright arcs that crawl on it, and a thin broken lightning trail behind it that waves and gets smaller · 2-three-orbs.webp = three glass balls with a bright spark and arcs inside, tied to each other by lightning (one thick bolt, thin ones, broken ones).
+**As Claude reads it:** form 1 = such a ball flies from the attacker into the target (the zigzag shot of Round 53 goes) · form 2 = a strike from the sky (the cage goes) · form 3 = 3 of form 1's balls circle the target, close in on its middle, then a bolt from the sky, then the burst. This REPLACES "form 3 keeps its shape" (B1 of 411zza).
+**Ask first, one round:**
+- a) Colours, still open from Round 53: yellow A1 (violet rim, proposed) / A2 · dark scene violet (proposed) / blue. The pictures are blue: the balls yellow too (proposed)?
+- b) Form 2: ONE bolt from the sky with arcs that run off over the ground (proposed, furthest from form 3) or the old look (2 bolts, then a thick one: bak-411zz `_strike_big`).
+- c) Form 3: lightning between the three balls as in picture 2 while they circle (proposed yes) · its bolt: one thick one (proposed) or the 4 of today.
+- d) Form 3 time: an effect starts only 0.36 s before the hit (LEAD in attack_fx.gd, `_fx_ahead()` in battle_view.gd). Circle + close in + bolt in 0.36 s is very fast. Either all of it before the hit (short turn, about half a round) or a longer start for form 3 only (about 0.7 s; look at what else reads LEAD, at x4 and at an attacker's next strike first).
+- e) Ball: straight or in a small arc like the fire ball (fire form 1 flies in an arc: straight proposed, so they differ) · size about 45 % of the creature as the fire ball.
+**Parts to use again:** afx_bolt.gd `_line` (three layers), `_zig`, `_cut`, `burst1`, `burst2` · `_at` / `cage` turn = a circle with front and back · fire's thrown ball for way + time (afx_fire.gd charge, afx_swirl.gd `_path`) · `z*` / `y*` layers for in front / behind.
+**Way:** bak-411zza (g/scripts/ui + demo) first, patch_411zzb.py, `bash zza.sh <out> <look> <violet> <ms,..> v1 v2 v3 vs1 vo1 vr1 ...`, zza_sheet.py. Same checks as Round 53.
+
+## Round 53 (411zza, 27 Dec) — lightning yellow, forms 1 + 2 with their own shapes (r53-yellow-bolt.jpg: A1 / A2 per form; r53-night.jpg: dark scene blue / violet), IN the fx411 sample, shown; forms 1-3 get other shapes = ORDER 411zzb, colours still open
 **Owner's words:** "แก้ สายฟ้า ให้ตรงสี สีเหลือง และออกแบบ 1 2 ใหม่หน่อย ให้ดูแล้วต่างกันเหมือน ไฟ". **Answers:** A = show both yellows · B1 every part (forms 1-3, shock tick, ground mark; shape of form 3 stays) · C (dark scene) SKIPPED = not picked, stays blue · D1 each form from its own direction. This opens the 411u "do not touch" lock on the lightning for these points.
 - **Cause of the blue:** fixed colours in attack_fx.gd (COL, RAY, NIGHT, squares, flash, body tint) + the "cold" mark in afx_look8.gd; art-style.md says yellow + electric violet, the shock tag / number / buff were yellow already.
 - **Done:** `python patch_411zza.py` in s411fx (bak-411zz + bak-411zz-demo.gd + afx_bolt.src.gd -> g; copies in files/). Colours in one table `LOOKS` in attack_fx.gd: 0 = old blue, 1 = A1 yellow + soft violet rim, 2 = A2 yellow only; `look`, `violet_night` = switches. Demo page starts with the lightning; V = other yellow, N = dark scene.
