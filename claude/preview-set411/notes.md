@@ -557,7 +557,13 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 - Look 0 (old fire) still freezes ~0.6 s at its very first strike on an empty cache; not touched, note for the port.
 **NOT checked:** motion by eye (stills only) · smallest / widest target · right side looks 2 + 3 · x4 · web export · phone.
 **Claude's view:** 1 is the closest to the order and hides least; 3 is the biggest but goes over the creature in the row behind; 2 hides the target for ~0.15 s; 4 reads as a shield ring in the first moment.
-**Next:** owner's pick -> forms 1 + 2 in the same look (smaller), then the NOT checked list.
+**Owner's answer (27 Dec, ORDER for the next chat, nothing built yet):** sent the F2 picture of Round 38 (r38-fire-looks.jpg, column F2, 240 ms) and wrote "เอาแบบรูปนี้หน่อยที่หมุนแหลมขึ้นไป และไฟมันดูแบนอะ ทำให้มีมิติหน่อย" = the shape of that picture: few broad ribbons that wind up and close to a POINT above the head; and the fire looks flat, give it depth.
+- **Why looks 1-4 differ from it (read in the code):** looks 1 + 3 are cylinders (radius almost the same up to the top, shrinks <= 28 %), ribbons 0.12-0.16 half widths thin; F2 is a cone: s411fx/fire_zl.gdshaderinc `LOOKN == 2`: R = hw * 1.28 * (1 - 0.96 v)^0.80, height 3 bodies, half width 0.235 hw, 7 ribbons, tails run out thin.
+- **Why it looks flat (Claude's reading, not tested):** one yellow tone across the ribbon, near and far half differ by only 0.10 in heat, no dark side, no change of width when a ribbon turns away.
+- **Ideas for depth (proposed):** far half clearly darker, deep red-orange and thinner · ribbon shaded as a round body: bright on the upper edge, dark red on the lower one · thinner and brighter where it turns at the side · near ribbon throws a dark edge on what lies behind it · warm light from inside on the target.
+- **Ask first:** is this one new look beside 1-4, or does it replace look 1 / all of them · does the point still close tight on the body before the burst (A1 stays?) or burst from the cone as it is · depth on the ribbons only, or on the square pixels + the line behind the runner too.
+**Next:** answers -> the cone look in afx_swirl.gd path() + at() (both!) + ribbon shading in fragment(), sheet old F2 | new at the same moments; after the pick forms 1 + 2, then the NOT checked list.
+**Claude's own calls (ask):** keys V / C · scene starts on look 1 · with nothing pressed only form 3 strikes · no smoke · all sizes, number of squares, strength of the flash.
 
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
