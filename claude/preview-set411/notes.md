@@ -661,7 +661,18 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **NOT checked:** motion by eye · x2 · web · phone · `runs = true`.
 **Next:** the owner's F5 -> OK or fixes (values above).
 
-## ORDER for 411zv (owner 27 Dec, after Round 47; nothing started, chat at 233k tokens; sample fx411 only)
+## Round 48 (411zv, 27 Dec) — first burst of the buff squares comes from round the body, half before it, half behind it (r48-buff-burst.jpg: old | C1 | C2), IN the fx411 sample, shown, waits for the owner's F5 + pick C1 / C2
+**Answers (owner):** A1 only the buffs that burst (attack, burn, shock, more hits, max HP, cooldown, cleanse); heal + shield stay · B1 Round 47 pink + grey ring = OK · C "show both": C1 = depth by size + hidden by the body, colours as before; C2 = C1 + the squares behind are half as bright.
+- **The cause noted in the ORDER was only a small part:** `_motes()` draws 18 squares; the 200-280 squares people see are shader `kind == 4` in afx_buf.gd (the burst card, up to 0.25 s), one flat ring from 0.36 of the height, all before the creature. Both are changed.
+- **Done:** `python patch_411zv.py` in automon-scratch/s411fx (copy: files/patch_411zv.py) = bak-411zu (+ bak-411zu-demo.gd) -> g. Changed: afx_buf.gd, attack_fx.gd (material "g2" = squares hidden by creatures), fx411_demo.gd (key D = C1 / C2, plays the buffs).
+- **Card:** squares lie on a shell round the body box, fly out to 1.5 x, two quads (front 123, behind 114 with the stencil rule); near ones up to 45 % bigger, far ones smaller. `BUF.dim` 0 = C1 (now), 1 = C2. After the pick: drop `dim`, key D and the other branch.
+- **Number (counted by a model of the shader, zv/count.py, not on screen):** at most about 277 before, about 265 now, but half lie behind the body, so fewer are seen over it. Old squares grew in number over time, new ones are all there from the start.
+- **Checked:** same411zv.gd = shield, heal and the later squares of the buff the same in all 2000 moments each · stills of small, wide and boss (the boss is the placeholder block) · F5 page + key D, no script / shader error · frame time, one run each, old -> new: 12 buffs 20.3 -> 18.4 ms, 24 at once (buff + cleanse on all 12) 25.2 -> 29.7 ms, nothing 16-18 ms (the owner's own game window was open).
+- **Left as it was:** the white flash in the middle of the body (light, not squares). **Trap:** the ivory rings under the own team fade in real time, so stills can differ there (seen in "before.png" too).
+**NOT checked:** motion by eye · a real fight at x1-x4 · web · phone.
+**Next:** the owner's pick C1 / C2, then the hub "Effects tab" is recorded again (ask).
+
+## ORDER for 411zv (DONE = Round 48; owner 27 Dec, after Round 47; nothing started, chat at 233k tokens; sample fx411 only)
 - **Owner's words:** "ปรับทุกบัฟหน่อย ตอนระเปิดเม็ดจังหวะแรกอะ ปรับให้ระเบิดจากรอบๆ ตัวหน่อย ให้ดูมีมิติเหมือนเม็ด อยุ่รอบตัว"
 - **Claude's reading (say it again, then ask):** every buff; only the FIRST burst of squares; they should burst out from all round the body, with depth (some before it, some behind it), not from one point.
 - **Why it looks flat now:** afx_buf.gd `_motes()`, branch `first` (i < 18, born 0.03 s): the squares start near the middle of the body (0.3 x its half width, 0.45 of its height) and fly apart in the flat screen plane, all drawn before the creature (`fx._disc(2, ..)`), none behind, same size range everywhere.
