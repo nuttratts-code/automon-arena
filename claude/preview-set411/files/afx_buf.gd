@@ -227,7 +227,7 @@ void fragment() {
 
 # 411zw (owner's video): the first squares of a buff. They start in a ring on the ground round the feet, shoot up and a little outwards like a wall round the creature, slow down, float, get smaller and go.
 # One mesh with RISE_N squares, every square finds its own way in vertex(); front > 0.5 = the half of the ring before the creature, else the half behind it (hidden by the creatures).
-const RISE_N := 260      # squares of one half in the mesh, a big creature uses all of them
+const RISE_N := 130      # squares of one half in the mesh, a big creature uses all of them
 const RISE_END := 0.74   # s: the last square is gone
 const RISE := """
 shader_type spatial;
@@ -255,9 +255,9 @@ void vertex() {
 	float cz = cos(th) * (front > 0.5 ? 1.0 : -1.0);
 	float e = 1.0 - pow(1.0 - clamp(q, 0.0, 1.0), 3.0); // fast, then it hangs
 	float high = mix(0.08, 1.22, n3) * (cz > 0.0 ? 1.0 - 0.62 * cz * cz : 1.0); // those right before the creature stay low
-	float R = body.x * (1.00 + 0.34 * n5) * (1.0 + (0.08 + 0.44 * n4) * e);
+	float R = body.x * (0.92 + 0.20 * n5) * (1.0 + (0.04 + 0.16 * n4) * e); // 411zx: close to the body, at most 1.35 x its half width
 	vec2 at = vec2(sin(th) * R, body.y * (high * e + 0.10 * q * q) - tilt * R * cz);
-	float big = 1.0 + floor(n2 * 2.80) + (cz > 0.35 ? 1.0 : (cz < -0.35 ? -1.0 : 0.0));
+	float big = floor(n2 * 2.80) + (cz > 0.35 ? 1.0 : (cz < -0.35 ? -1.0 : 0.0)); // 411zx: one step smaller
 	big = max(1.0, ceil(big * (1.0 - 0.75 * smoothstep(0.45, 1.0, q)))); // whole pixels
 	if (q < 0.0 || q > 1.0 || i >= many) big = 0.0;
 	VERTEX = vec3(at + (UV - 0.5) * big * px, 0.0);
@@ -410,7 +410,7 @@ static func _rise(fx: Node3D, near: bool, prio: int, foot: Vector3, o: Dictionar
 	var c: Color = o["col"]
 	var d: Color = o["deep"]
 	var set_ := {"col": Vector3(c.r, c.g, c.b), "deep": Vector3(d.r, d.g, d.b), "h": o["h"], "seed": float(int(o["seed"]) % 97), "body": b, "px": px,
-		"many": clampf(150.0 * sqrt(b.x * b.y / 1.28), 70.0, RISE_N), "fade": o["fade"]}
+		"many": clampf(75.0 * sqrt(b.x * b.y / 1.28), 36.0, RISE_N), "fade": o["fade"]}
 	for k in set_: (it[1] as ShaderMaterial).set_shader_parameter(k, set_[k])
 
 # squares of light in the size of the creature's own pixels. buff = go round with the light (the first ones: _rise) · heal = come in to the body
