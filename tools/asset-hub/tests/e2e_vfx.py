@@ -19,7 +19,7 @@ with sync_playwright() as p:
         raise SystemExit("FAIL pictures did not load: " + pg.evaluate("vfx.note"))
     ready(); st = lambda: pg.evaluate("({pos:vfxFrame(),on:vfx.on,n:vfxTake().n,hit:vfxTake().hit,id:vfx.id,bg:vfx.bg})")
     pic = lambda: pg.evaluate("vfx.ui.canvas.toDataURL().length + ':' + vfx.ui.canvas.toDataURL().slice(5000,5200)")
-    check("every recorded effect has a button", len(items) >= 18 and pg.locator(".vfxnames button").count() == len(items), len(items))
+    check("every recorded effect has a button", len(items) >= 22 and pg.locator(".vfxnames button").count() == len(items), len(items))
     a = st(); pg.wait_for_timeout(400); c = st(); check("plays by itself", a["on"] and c["pos"] != a["pos"], (a, c))
     place = lambda: pg.evaluate("[...document.querySelectorAll('.vfxctl button, .vfxtop button, .vfxbar input')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round).join()}).join('|')")
     home = place()
