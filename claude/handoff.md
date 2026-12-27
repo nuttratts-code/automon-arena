@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 411zza · lightning VFX yellow + new forms 1 and 2 (sample fx411 only) · files/areas: automon-scratch/s411fx/g, claude/preview-set411/
 - **Set 411 (27 Dec, PC · OPEN, rests · 411zz COMPLETE WITH NOTES · sample only · values same · no publish):** fight VFX in the fx411 sample all OK by the owner, last 411zz (ground ring + what floats share one middle + width); hub "Effects tab" = the same state, 22 clips. Not checked: a real fight at x1-x4. **Next:** the owner names the next spot; port only on the order → claude/preview-set411/notes.md Round 52.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
