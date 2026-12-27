@@ -674,7 +674,13 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **Parts to use again:** afx_bolt.gd `_line` (three layers), `_zig`, `_cut`, `burst1`, `burst2` · `_at` / `cage` turn = a circle with front and back · fire's thrown ball for way + time (afx_fire.gd charge, afx_swirl.gd `_path`) · `z*` / `y*` layers for in front / behind.
 **Way:** bak-411zza (g/scripts/ui + demo) first, patch_411zzb.py, `bash zza.sh <out> <look> <violet> <ms,..> v1 v2 v3 vs1 vo1 vr1 ...`, zza_sheet.py. Same checks as Round 53.
 
-## Round 56 (411zzd, 27 Dec) — caster arcs out + cleanse BUILT in the fx411 sample; burn + shock hurts = pictures, owner's pick open (r56-burn.jpg, r56-shock.jpg, r56-cleanse.jpg)
+## Round 57 (411zzd, 27 Dec) — second sheet for burn + shock hurts (r57-burn.jpg A4-A6, r57-shock.jpg B4-B5), pictures only, owner's pick open
+**Owner on Round 56 (none of A1-A3 / B1-B3 picked):** burn: "แล้วทำไมไม่เอาของเดิมจาก ไฟ 123 มาใช้ด้วยอะมันจะได้ไปทิศทางเดียวกันอะ เอาเปลวมาขึ้นแวบนึงกะได้" · shock: "เอาช็อตเส้นเล็กออกจากตัวอะ ยืมตอน ร่าง 3 ตอนระเบิดมาก็ได้ อะแค่ตอนประกายอะ ได้ป่าว".
+- **Read as:** burn = the flames of fire 1 2 3 themselves, one flash · shock = goes OUT of the body as the burst of form 3. "เอา...เส้นเล็กออกจากตัว" can mean "small lines shoot out of the body" or "take the small lines away" -> both shown (B4 with lines, B5 without).
+- **afx_tick.gd `pick` 3 / 4 / 5** (0 = old is still what F5 plays). Burn 3 (A4) = burst of form 1 at 0.62, no streaks, no flash · 4 (A5, Claude's advice) = the flame of form 2's tail (shader part 60) turned up: three tongues from the feet + the squares of fire 1-3 rising (`_tongues`, `_embers`) · 5 (A6) = ribbons of form 3 at half size round the feet (weak: little to see at 0.12-0.20 s). Shock 3 (B4, Claude's advice) = 7 thin lines as `burst3` + 8 rays + grains · 4 (B5) = 13 rays + grains.
+- **Checked:** stills normal + small white + boss block (A5 only); old look and all strikes the same (same411zzd.gd, 39,765 quads, 0 differences); no script / shader error. NOT checked: these looks in a real fight, motion.
+
+## Round 56 (411zzd, 27 Dec) — caster arcs out + cleanse BUILT in the fx411 sample; burn + shock hurts = pictures, none picked, see Round 57 (r56-burn.jpg, r56-shock.jpg, r56-cleanse.jpg)
 - **Done:** `python -I patch_411zzd.py` in s411fx (bak-411zzc + tick_opts.gdpart -> g; copies in files/). Stills `bash zzd.sh <out> <ms,..> <case[:pick]>`, sheets zzd_final.py.
 - **1 Caster:** `_charge()` deleted from attack_fx.gd (it drew for forms 2 + 3 only, arcs + glow). Nothing else on the caster before the hit; the ball of form 1 grows in front of it, as the fire ball does. Lean stays.
 - **4 Cleanse:** `draw()` branch heal + clean; colour (0.72, 0.84, 1.0), deep (0.20, 0.27, 0.44); shader kinds 2 + 5 have a dark edge for `turn` 3 (cleanse only, heal passes 2); every third grain grey-blue. First try without the edge looked cream on the ground.
