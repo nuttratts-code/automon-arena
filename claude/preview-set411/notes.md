@@ -674,7 +674,21 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **Parts to use again:** afx_bolt.gd `_line` (three layers), `_zig`, `_cut`, `burst1`, `burst2` · `_at` / `cage` turn = a circle with front and back · fire's thrown ball for way + time (afx_fire.gd charge, afx_swirl.gd `_path`) · `z*` / `y*` layers for in front / behind.
 **Way:** bak-411zza (g/scripts/ui + demo) first, patch_411zzb.py, `bash zza.sh <out> <look> <violet> <ms,..> v1 v2 v3 vs1 vo1 vr1 ...`, zza_sheet.py. Same checks as Round 53.
 
-## Round 57 (411zzd, 27 Dec) — second sheet for burn + shock hurts (r57-burn.jpg A4-A6, r57-shock.jpg B4-B5), pictures only, owner's pick open
+## ORDER for 411zze (owner 27 Dec, answer to Round 57; NOTHING started, chat was over 200k; sample fx411 only)
+**Owner's words:** "เนิฟลงมาอีก มันดูเวอรไปทุกอันเลย" = tone them down more, every one looks overdone. No look of A4-A6 / B4-B5 picked.
+**Ask first (one round, buttons), before any edit:**
+- **a) Which ones?** Claude's reading: the hurt looks of the Round 57 sheets (burn A4-A6, shock B4-B5), because he answered those pictures. "ทุกอัน" could also mean the strikes of fire / lightning or the cleanse: not changed unless he says so.
+- **b) Which base is toned down?** Advice: A5 (flame of form 2, a flash) + B4 (sparks of form 3, out of the body); he asked for the flames of fire 1 2 3 and for form 3's sparks himself. The others are dropped or toned down too?
+**Way after the answer:** pictures again, old / now / two weaker steps per kind, in one sheet at true game size (x1) beside a x1.15 zoom: the zoomed crops alone make it look bigger than in the fight. Nothing is switched on before he picks.
+**Strength today (tick_opts.gdpart), where to turn it down (values proposed):**
+- Burn A5: 3 tongues, heights 0.50 / 0.58 / 0.70 of the body, half widths 0.30-0.42 of half its width, stands 0.10-0.42 s, 46 squares of 1-4 px, ground light 0.30, body tint 0.55 (`draw`). Weaker = 1-2 tongues up to about 0.25-0.35 of the body, gone by about 0.25 s, 10-15 squares of 1-2 px.
+- Shock B4: 7 lines + 8 rays, reach = half the body + 0.25-0.85, 34 squares of 1-4 px, middle flash 0.85, body tint 0.75. Weaker = 3-4 short lines or rays that start at the body's EDGE (not a star over its middle, which hides the creature), no middle flash, 8-12 squares of 1-2 px.
+- Lengths of 411y (0.50 / 0.80 s, least 0.35 / 0.50 s real) are an owner's pick: a shorter flash inside them is fine, changing the numbers = ask.
+**Build:** edit s411fx/tick_opts.gdpart, `python -I patch_411zzd.py` (reads bak-411zzc, may be run again), stills `bash zzd.sh <out> <ms> tickfire:<pick> tickbolt:<pick>` (4 at once, ~20 s), sheet zzd_final2.py. After the pick: Round 56 "After the pick".
+**Open from this set:** caster without arcs + cleanse in silver white are built, no verdict yet · lightning forms 1 + 3 no verdict · plain hit waits · hub clips after the picks.
+**Claude's own calls, not confirmed by the owner:** cleanse colours + dark edge + every third grain grey-blue · all sizes and counts of the hurt looks.
+
+## Round 57 (411zzd, 27 Dec) — second sheet for burn + shock hurts (r57-burn.jpg A4-A6, r57-shock.jpg B4-B5), pictures only; owner: all overdone = ORDER 411zze
 **Owner on Round 56 (none of A1-A3 / B1-B3 picked):** burn: "แล้วทำไมไม่เอาของเดิมจาก ไฟ 123 มาใช้ด้วยอะมันจะได้ไปทิศทางเดียวกันอะ เอาเปลวมาขึ้นแวบนึงกะได้" · shock: "เอาช็อตเส้นเล็กออกจากตัวอะ ยืมตอน ร่าง 3 ตอนระเบิดมาก็ได้ อะแค่ตอนประกายอะ ได้ป่าว".
 - **Read as:** burn = the flames of fire 1 2 3 themselves, one flash · shock = goes OUT of the body as the burst of form 3. "เอา...เส้นเล็กออกจากตัว" can mean "small lines shoot out of the body" or "take the small lines away" -> both shown (B4 with lines, B5 without).
 - **afx_tick.gd `pick` 3 / 4 / 5** (0 = old is still what F5 plays). Burn 3 (A4) = burst of form 1 at 0.62, no streaks, no flash · 4 (A5, Claude's advice) = the flame of form 2's tail (shader part 60) turned up: three tongues from the feet + the squares of fire 1-3 rising (`_tongues`, `_embers`) · 5 (A6) = ribbons of form 3 at half size round the feet (weak: little to see at 0.12-0.20 s). Shock 3 (B4, Claude's advice) = 7 thin lines as `burst3` + 8 rays + grains · 4 (B5) = 13 rays + grains.
