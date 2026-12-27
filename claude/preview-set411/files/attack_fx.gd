@@ -12,12 +12,17 @@ extends Node3D
 # Everything is built from a seed + the time, so the same moment always gives the same picture (shots, replays).
 
 const FIRE := preload("res://scripts/ui/afx_fire.gd")
+const TICK := preload("res://scripts/ui/afx_tick.gd") # 411v
+const HIT := preload("res://scripts/ui/afx_hit.gd") # 411za
+const BUF := preload("res://scripts/ui/afx_buf.gd") # 411zc
+const REV := preload("res://scripts/ui/afx_rev.gd") # 411zi
 const STENCIL := 7          # stage3d.gd: creatures mark their pixels with it, the dark layer and ground lights leave them out
 const PITCH := 8.5
 const LEAD := 0.36          # s between the start and the hit
 const LAST := [0.50, 0.72, 0.95] # s after the hit until everything is gone, per form
 const SIZE := [0.0, 0.64, 1.0]   # reach of light, rays, disc (form 1 has its own small drawing)
 const DARK := [0.0, 0.5, 1.0]    # how much of the night, per form
+const FIRE_2 := 0.6              # 411zt (owner A1): fire form 2 gets only this much of its half night (= 0.3); lightning form 2 stays 0.5
 const STEP := 0.034         # a bolt keeps one shape this long
 const MAX_BIG := 2          # more form 2-3 strikes at once are drawn as form 1 (screen stays readable)
 const NIGHT := Color(0.10, 0.20, 0.50) # the scene is multiplied by this at full dark
@@ -27,13 +32,17 @@ const COL := Color(0.16, 0.60, 1.0)   # lightning colour (halo)
 const RAY := Color(0.25, 0.85, 1.0)   # rays of the star
 const GO := [-0.33, -0.18]  # the attacker runs in …
 const BACK := [0.17, 0.33]  # … and back home
+static var runs := false    # 411zs (owner A, "for now"): nobody runs to its target, every attacker leans forward a little instead. true = the run as it was
+const LEAN := 0.45          # how far (the fight's own short step is as far)
+const LEAN_CAST := -0.22    # fire, lightning: all the way forward at this moment, the ball leaves
+const LEAN_HIT := -0.01     # plain hit: together with the slash
 
 const SH_LIGHT := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, blend_premul_alpha, fog_disabled, shadows_disabled;
 %s
 uniform vec3 night_dust = vec3(0.62, 0.70, 0.92);
-uniform int kind = 0; // 0 bolt (UV.x across) · 1 round light · 2 square · 3 filled disc · 4 dust · 5 ray
+uniform int kind = 0; // 6 plain colour with a clean edge (411za) · 0 bolt (UV.x across) · 1 round light · 2 square · 3 filled disc · 4 dust · 5 ray
 varying flat vec4 tint;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p) {
@@ -75,6 +84,7 @@ void fragment() {
 		ALBEDO = mix(vec3(0.52, 0.52, 0.60), vec3(0.98, 0.95, 0.92), n) * mix(vec3(1.0), night_dust, tint.b) * a; ALPHA = a;
 	}
 	if (kind == 2) { ALBEDO = tint.rgb * tint.a; ALPHA = tint.a; }
+	if (kind == 6) { float d6 = abs(p.x); float a6 = tint.a * (1.0 - smoothstep(1.0 - min(1.5 * fwidth(p.x), 0.9), 1.0, d6)); ALBEDO = tint.rgb * a6; ALPHA = a6; }
 }
 """
 const SH_NIGHT := """
@@ -102,6 +112,16 @@ var stage: Node3D
 var hold := false           # shots: time moves only by seek()
 var rate := 1.0             # the fight's speed (view.speed)
 var live: Array = []        # running strikes
+var hits: Array = []        # 411za: plain hits (afx_hit.gd)
+var ticks: Array = []       # 411v: tiny flashes of shock / burn damage
+var revs: Array = []        # 411zi: creatures that get up again (afx_rev.gd)
+var bufs: Array = []        # 411zc: shield, buffs, heal (afx_buf.gd)
+var cards := {}             # 411zc: quads of afx_buf.gd, used again every picture
+var jerks: Array = []       # 411w: creatures jerking back because they were hurt
+# 411x, measured (FF Re: amplitude 0.20 m, sin(100 t), dying out evenly to 0; 1 s there, 0.5 s with its x2)
+const JERK := 0.50          # s of fight time (owner A1)
+const JERK_FAR := 0.20      # world units to each side, rounded to whole picture pixels
+const JERK_W := 100.0       # rad per real second = 16 times there and back; never faster at x2 x4 (the screen could not show it)
 var tinted := {}            # unit id → true while its colour is ours
 var _n := 0
 var count := [0, 0, 0]      # strikes shown as form 1, 2, 3
@@ -112,7 +132,7 @@ var _ground: MeshInstance3D
 var _air: MeshInstance3D
 
 func _ready() -> void:
-	for k in 6:
+	for k in 7:
 		_mats[k] = _mat(k, false, 121 if k != 1 else 120)
 	for k in [1, 3, 4]:
 		_mats["g%d" % k] = _mat(k, true, 112)
@@ -126,6 +146,8 @@ func _ready() -> void:
 		m.extra_cull_margin = 16000.0
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
+	BUF.warm(self) # 411zc: needs _air
+	FIRE.SWIRL.warm(self) # 411zm
 
 func _screen(code: String, prio: int) -> MeshInstance3D: # one layer over the whole 3D picture
 	var n := MeshInstance3D.new()
@@ -183,12 +205,110 @@ func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = t
 	var s: Sprite3D = v["spr"]
 	var b := body(s)
 	live.append({"kind": kind, "g": group, "from": from_id, "to": to_id, "lv": lv, "big": lv >= 2, "t": 0.0, "seed": _n * 7919 + 17, "px": s.pixel_size,
-		"feet": (v["shadow"] as Node3D).position, "tall": b.size.y, "mid": b.get_center(), "wide": b.size.x, "off": s.offset, "run": null})
+		"feet": (v["shadow"] as Node3D).position, "tall": b.size.y, "mid": b.get_center(), "wide": b.size.x, "off": _rest(s), "run": null, "src": _source(group, from_id, v)})
 	if run:
+		for f in hits: # 411za: a big strike of the same creature takes over its way
+			if f["from"] == from_id and f["g"] == group: f["run"] = null
 		live[-1]["run"] = _plan_run(group, from_id, v, b)
 
+# 411za: a plain attack. many = target id → how often it is hit; the attacker runs to "main" only, the others just get their slashes
+# back (411zg) = reflect: many = {the attacker: how often}, the slashes go where it stands, the one that reflects does not move
+func plain(group: String, from_id: Variant, main: Variant, many: Dictionary, run: bool = true, back: bool = false) -> void:
+	var most := 1
+	for id in many: most = maxi(most, HIT.shown(int(many[id])))
+	for f in hits:
+		if run and f["from"] == from_id and f["g"] == group: f["run"] = null
+	for id in many:
+		var v: Variant = stage.unit(group, id)
+		if v == null or not is_instance_valid(v["spr"]):
+			continue
+		_n += 1
+		var s: Sprite3D = v["spr"]
+		var b := body(s)
+		var nth := 0 # how many are on their way to the same target right now
+		for f in hits:
+			if f["to"] == id and f["g"] == group and float(f["t"]) < LEAD + float(f["stay"]) + 0.2: nth += 1
+		for f in live:
+			if f["to"] == id and f["g"] == group and f["run"] != null and float(f["t"]) < LEAD + 0.2: nth += 1
+		var g := HIT.gap(rate)
+		var h := {"g": group, "from": from_id, "to": id, "back": back, "t": 0.0, "seed": _n * 7919 + 17, "lv": 1, "px": s.pixel_size, "tall": b.size.y, "wide": b.size.x, "mid": b.get_center(),
+			"n": HIT.shown(int(many[id])), "most": most, "gap": g, "stay": g * (most - 1), "rate": rate, "nth": nth, "late": HIT.LATE * mini(nth, 3) * maxf(1.0, rate / 2.0), "way": -1.0 if int(v["side"]) == 0 else 1.0, "run": null}
+		if run and id == main:
+			h["run"] = _plan_run(group, from_id, v, b, LEAN_HIT)
+			if h["run"] != null and runs:
+				var o: Vector2 = HIT.SPOTS[nth % HIT.SPOTS.size()]
+				h["run"]["to"] += Vector3(float(h["run"]["side"]) * o.x, 0.0, o.y)
+		hits.append(h)
+
+# 411v: the moment shock or burn hurts. Several in one beat = one flash; none where a big strike of the same kind is burning on that creature
+func tick(group: String, id: Variant, kind: String) -> void:
+	var v: Variant = stage.unit(group, id)
+	if v == null or not is_instance_valid(v["spr"]):
+		return
+	for f in ticks:
+		if f["to"] == id and f["g"] == group and f["kind"] == kind and float(f["t"]) < 0.05 and not f.has("cut"): return
+	for f in live:
+		if f["to"] == id and f["g"] == group and f["kind"] == kind and absf(float(f["t"]) - LEAD) < 0.30: return
+	_cut_ticks(group, id, kind) # 411y: hurt again = the older flash gives way, never two full ones
+	_n += 1
+	var b := body(v["spr"])
+	ticks.append({"kind": kind, "g": group, "to": id, "t": 0.0, "seed": _n * 7919 + 17, "px": (v["spr"] as Sprite3D).pixel_size, "feet": (v["shadow"] as Node3D).position, "tall": b.size.y, "mid": b.get_center(), "wide": b.size.x,
+		"foot": v["home"] + _to_cam() * 0.5 + Vector3.RIGHT * b.get_center().x + _up() * (b.position.y - 0.05)})
+
+func buf(group: String, id: Variant, kind: String) -> void: # 411zc: kind = "shield" or a key of BUF.TAG
+	BUF.add(self, group, id, kind)
+
+func revive(group: String, id: Variant, quick: bool = false) -> void: # 411zi: quick = the short one of x8 x16
+	REV.add(self, group, id, quick)
+	REV.light(self)
+
+func _cut_ticks(group: String, id: Variant, kind: String) -> void:
+	for f in ticks:
+		if f["to"] == id and f["g"] == group and f["kind"] == kind and not f.has("cut"): f["cut"] = float(f["t"])
+
+# 411x: hurt = a fast shake left and right that dies out, once per beat, the same for every damage and under the big strikes too (owner B1)
+static func _rest(s: Sprite3D) -> Vector2: # the offset it stands on when nothing moves it
+	if not s.has_meta("off411"): s.set_meta("off411", s.offset)
+	return s.get_meta("off411")
+
+func jerk(group: String, id: Variant, away: float) -> void: # away: -1 = to the left, 1 = to the right
+	var v: Variant = stage.unit(group, id)
+	if v == null or not is_instance_valid(v["spr"]) or v.get("down") == true:
+		return
+	for j in jerks:
+		if j["to"] == id and j["g"] == group:
+			if float(j["t"]) >= 0.05: j["t"] = 0.0
+			return
+	_rest(v["spr"])
+	jerks.append({"g": group, "to": id, "t": 0.0, "w": 0.0, "px": away * maxf(1.0, roundf(JERK_FAR / (v["spr"] as Sprite3D).pixel_size))})
+
+func _jerk_home() -> void:
+	for j in jerks:
+		var v: Variant = stage.unit(j["g"], j["to"])
+		if v != null and is_instance_valid(v["spr"]): (v["spr"] as Sprite3D).offset = _rest(v["spr"])
+
+static func _jerk_at(j: Dictionary) -> float: # -1..1, the first swing goes away from the other team
+	return sin(float(j["w"])) * maxf(0.0, 1.0 - float(j["t"]) / JERK)
+
+func _jerk_draw() -> void: # after _draw(): on top of what a strike did to the same creature
+	for j in jerks:
+		var v: Variant = stage.unit(j["g"], j["to"])
+		if v != null and is_instance_valid(v["spr"]): (v["spr"] as Sprite3D).offset.x += roundf(float(j["px"]) * _jerk_at(j))
+
 # the attacker's way to the target: it stops beside the target's body, a little nearer to the camera
-func _plan_run(group: String, from_id: Variant, v: Dictionary, b: Rect2) -> Variant:
+static func _lean_to(ah: Vector3, th: Vector3) -> Vector3: # forward on the screen, whatever row the target stands in
+	return Vector3(signf(th.x - ah.x) * LEAN, 0.0, clampf((th.z - ah.z) * 0.04, -0.10, 0.10))
+
+# 411zs: where a thrown fire starts: the front of the attacker's body while it leans. null = nobody there
+func _source(group: String, from_id: Variant, v: Dictionary) -> Variant:
+	var a: Variant = stage.unit(group, from_id)
+	if a == null or not is_instance_valid(a["spr"]):
+		return null
+	var ab := body(a["spr"])
+	var d: Vector3 = v["home"] - a["home"]
+	return (a["home"] as Vector3) + _lean_to(a["home"], v["home"]) + _to_cam() * 0.5 + Vector3.RIGHT * (ab.get_center().x + signf(d.x) * ab.size.x * 0.42) + _up() * (ab.get_center().y + ab.size.y * 0.12)
+
+func _plan_run(group: String, from_id: Variant, v: Dictionary, b: Rect2, go: float = LEAN_CAST) -> Variant:
 	var a: Variant = stage.unit(group, from_id)
 	if a == null or a.get("down") == true:
 		return null
@@ -196,6 +316,8 @@ func _plan_run(group: String, from_id: Variant, v: Dictionary, b: Rect2) -> Vari
 	var ah: Vector3 = a["home"]
 	var th: Vector3 = v["home"]
 	var side := signf(ah.x - th.x)
+	if not runs:
+		return {"lean": go, "from": (a["spr"] as Sprite3D).position - ah, "to": _lean_to(ah, th), "side": side, "feet": (a["shadow"] as Node3D).position}
 	var x := th.x + b.get_center().x + side * (b.size.x * 0.5 + ab.size.x * 0.5 + 0.12) - ab.get_center().x
 	var z := (v["shadow"] as Node3D).position.z - (a["shadow"] as Node3D).position.z + 0.35
 	return {"from": (a["spr"] as Sprite3D).position - ah, "to": Vector3(x - ah.x, 0.0, z), "side": side, "feet": (a["shadow"] as Node3D).position}
@@ -203,9 +325,19 @@ func _plan_run(group: String, from_id: Variant, v: Dictionary, b: Rect2) -> Vari
 func running(id: Variant) -> bool: # the fight's own short step is left out while this one runs
 	for f in live:
 		if f["run"] != null and f["from"] == id: return true
+	for f in hits:
+		if f["run"] != null and f["from"] == id: return true
 	return false
 
+static func _lean_off(r: Dictionary, h: float, stay: float = 0.0) -> Vector3: # 411zs: a little back, forward, wait for the hit, home
+	var go: float = r["lean"]
+	var to: Vector3 = r["to"]
+	if h < go:
+		return (r["from"] as Vector3).lerp(to * -0.25, smoothstep(go - 0.14, go - 0.08, h)).lerp(to, smoothstep(go - 0.08, go, h))
+	return to * (1.0 - smoothstep(0.05 + stay, 0.24 + stay, h))
+
 static func _run_off(r: Dictionary, h: float) -> Vector3: # where the attacker is, from its home
+	if r.has("lean"): return _lean_off(r, h)
 	if h < BACK[0]:
 		var q := clampf((h - GO[0]) / (GO[1] - GO[0]), 0.0, 1.0)
 		var o: Vector3 = (r["from"] as Vector3).lerp(r["to"], 1.0 - pow(1.0 - q, 2.0))
@@ -223,31 +355,65 @@ func _place(group: String, id: Variant, o: Vector3) -> void:
 		c.position = (c.get_meta("rest")[0] as Vector3) + Vector3(o.x, 0.0, o.z)
 
 func clear() -> void:
+	_jerk_home()
+	jerks = []
 	for f in live: _end(f)
 	live = []
+	after = []
+	for f in hits:
+		if f["run"] != null: _place(f["g"], f["from"], Vector3.ZERO)
+	hits = []
+	ticks = []
+	bufs = []
+	REV.clear(self)
 	_draw()
 
 func seek(dt: float) -> void: # shots: move the time by hand
 	_step(dt)
 
 func _process(delta: float) -> void:
-	if not hold and (not live.is_empty() or not tinted.is_empty()):
+	if not hold and (not live.is_empty() or not tinted.is_empty() or not after.is_empty() or not ticks.is_empty() or not jerks.is_empty() or not hits.is_empty() or not bufs.is_empty() or not revs.is_empty()):
 		_step(delta * clampf(rate, 0.0, 4.0))
 
+var after := [] # 411o: strikes that have ended and left a mark on the ground (fire forms 2 + 3, lightning form 3: afx_look8.gd MARKS)
 func _step(dt: float) -> void:
 	var keep := []
+	for f in after: f["t"] = float(f["t"]) + dt
+	for f in ticks: f["t"] = float(f["t"]) + dt * TICK.speed(f["kind"], rate)
+	for j in jerks:
+		j["t"] = float(j["t"]) + dt
+		j["w"] = float(j["w"]) + JERK_W * dt / clampf(rate, 1.0, 4.0)
+	_jerk_home()
+	jerks = jerks.filter(func(j: Dictionary) -> bool:
+		var v: Variant = stage.unit(j["g"], j["to"])
+		return float(j["t"]) < JERK and v != null and v.get("down") != true)
+	for f in live: # 411y: a big strike of the same kind lands: the small flash makes room for it
+		if absf(float(f["t"]) - LEAD) < 0.10: _cut_ticks(f["g"], f["to"], f["kind"])
+	ticks = ticks.filter(func(f: Dictionary) -> bool: return float(f["t"]) < TICK.LAST[f["kind"]] and TICK.left(f) > 0.0)
 	for f in live:
 		f["t"] = float(f["t"]) + dt
 		if float(f["t"]) - LEAD < LAST[f["lv"] - 1]:
 			keep.append(f)
 		else:
 			_end(f)
+			after.append(f)
 	live = keep
+	after = after.filter(func(f: Dictionary) -> bool: return FIRE.LOOK.stays(f, float(f["t"]) - LEAD))
 	for f in live: # the newest strike of an attacker moves it
 		if f["run"] != null:
 			var a: Variant = stage.unit(f["g"], f["from"])
 			_place(f["g"], f["from"], Vector3.ZERO if a == null or a.get("down") == true else _run_off(f["run"], float(f["t"]) - LEAD))
+	for f in hits: f["t"] = float(f["t"]) + dt
+	for f in hits:
+		if f["run"] == null: continue
+		var a: Variant = stage.unit(f["g"], f["from"])
+		var over: bool = float(f["t"]) - LEAD >= HIT.life(f) or a == null or a.get("down") == true
+		_place(f["g"], f["from"], Vector3.ZERO if over else HIT.off(self, f, float(f["t"]) - LEAD))
+	hits = hits.filter(func(f: Dictionary) -> bool: return float(f["t"]) - LEAD < HIT.life(f))
+	BUF.step(self, dt)
+	REV.step(self, dt)
 	_draw()
+	_jerk_draw()
 
 func _end(f: Dictionary) -> void:
 	var v: Variant = stage.unit(f["g"], f["to"])
@@ -345,8 +511,9 @@ func _spike(at: Vector3, o: Vector2, dir: Vector2, r0: float, r1: float, w: floa
 	_ribbon(at, [a, m, b], [w * 0.5, w, 0.0], Color(RAY.r, RAY.g, RAY.b, al), 0.0, null, 5)
 
 # puffs left behind on the ground where the attacker started, ran in and ran back
-func _dust(f: Dictionary, h: float) -> void:
+func _dust(f: Dictionary, h: float, stay: float = 0.0) -> void: # stay: how much later it goes home (411za)
 	var r: Dictionary = f["run"]
+	if r.has("lean"): return # 411zs: no way, no dust
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(f["seed"]) + 1300
 	var way: Vector3 = r["to"]
@@ -364,7 +531,7 @@ func _dust(f: Dictionary, h: float) -> void:
 			var grow := rng.randf_range(0.34, 0.74) * (1.35 if burst else 1.0) * (0.62 if back else 1.0)
 			var jz := rng.randf_range(-0.22, 0.22)
 			var sd := rng.randf()
-			var a := h - (t0 + dur * (1.0 - sqrt(1.0 - q * 0.96)))
+			var a := h - stay * leg - (t0 + dur * (1.0 - sqrt(1.0 - q * 0.96)))
 			if a < 0.0 or a > life:
 				continue
 			var k := a / life
@@ -374,10 +541,11 @@ func _dust(f: Dictionary, h: float) -> void:
 			var m := p + _up() * (ry * 0.62 + 0.12 * k)
 			var x := Vector3.RIGHT * rx
 			var y := _up() * ry
-			_quad("g4", m - x + y, m + x + y, m + x - y, m - x - y, Color(sd, k, _dark_at(h, f["lv"]), (0.42 if back else 0.80) * (1.0 - smoothstep(0.55, 1.0, k))))
+			_quad("g4", m - x + y, m + x + y, m + x - y, m - x - y, Color(sd, k, _dark_of(f, h), (0.42 if back else 0.80) * (1.0 - smoothstep(0.55, 1.0, k))))
 
 func _draw() -> void:
 	_q = {}
+	BUF.begin(self)
 	var dark := 0.0
 	var flash := 0.0
 	var flash_at := Vector2(0.5, 0.5)
@@ -395,7 +563,7 @@ func _draw() -> void:
 		if f["run"] != null:
 			_dust(f, h)
 		if big:
-			var dk := _dark_at(h, f["lv"])
+			var dk := _dark_of(f, h)
 			dark = maxf(dark, dk)
 			if fire:
 				red = maxf(red, dk)
@@ -410,13 +578,26 @@ func _draw() -> void:
 				flash_col = FIRE.FLASH if fire else Color(0.40, 0.72, 1.0)
 				var p: Vector2 = stage.on_screen(v["home"])
 				flash_at = p / get_viewport().get_visible_rect().size
+		elif fire: FIRE.charge(self, f, h) # 411zs: the thrown ball of form 1
 		if h < 0.0:
 			continue
 		if fire:
 			FIRE.strike(self, f, v, h)
 		else:
 			_strike(f, v, h, f["lv"])
+			FIRE.LOOK.V8.mark(self, f, h) # 411u: form 3 only (MARKS)
 		_light_up(f, v, h, big, tint)
+	for f in after: FIRE.LOOK.V8.mark(self, f, float(f["t"]) - LEAD)
+	for f in hits:
+		var v: Variant = stage.unit(f["g"], f["to"])
+		if f["run"] != null: _dust(f, float(f["t"]) - LEAD, f["stay"])
+		if v != null and is_instance_valid(v["spr"]): HIT.draw(self, f, v, float(f["t"]) - LEAD, tint)
+	for f in ticks:
+		var v: Variant = stage.unit(f["g"], f["to"])
+		if v != null and is_instance_valid(v["spr"]): TICK.draw(self, f, v, tint)
+	BUF.draw(self)
+	REV.draw(self)
+	BUF.end(self)
 	if dark > 0.002:
 		var g: Dictionary = stage.groups.get(stage.shown, {})
 		var part := {}
@@ -440,9 +621,10 @@ func _draw() -> void:
 	_flash.visible = flash > 0.002
 	(_flash.material_override as ShaderMaterial).set_shader_parameter("col", Vector4(flash_col.r, flash_col.g, flash_col.b, flash))
 	(_flash.material_override as ShaderMaterial).set_shader_parameter("at", flash_at)
-	_put(_ground, ["u4", "g1", "u1", "u2", "g3", "g4", "u3", "u7", "u0", "u6", "tu"])
-	_put(_air, [1, "f1", "f8", 5, 0, "f6", 2, "f0", "f5", "tf"])
+	_put(_ground, ["u4", "g1", "u1", "u2", "g3", "g4", "u3", "u7", "u0", "u6", "tu"] + FIRE.LOOK.order(true))
+	_put(_air, [1, "f1", "f8", 5, 0, "f6", 6, 2, "f0", "f5", "tf"] + FIRE.LOOK.order(false))
 	_paint(tint)
+	REV.light(self) # 411zi: after _paint, both write the body's colour
 
 # the screen pass warms every pixel (white turns cream): cooler while it is night, back to its own value after
 var _night_unit := NIGHT_UNIT
@@ -463,7 +645,10 @@ func _cool(k: float) -> void:
 		_warm = null
 
 func _exit_tree() -> void:
+	if stage != null and is_instance_valid(stage): _jerk_home()
 	if stage != null and is_instance_valid(stage): _cool(0.0)
+
+static func _dark_of(f: Dictionary, h: float) -> float: return _dark_at(h, f["lv"]) * (FIRE_2 if f["kind"] == "fire" and int(f["lv"]) == 2 else 1.0)
 
 static func _dark_at(h: float, lv: int) -> float: # night falls while the attacker runs, darkest 0.3 s after the hit, day again at 0.55
 	if lv < 3:
@@ -575,12 +760,7 @@ func _strike(f: Dictionary, v: Dictionary, h: float, lv: int) -> void:
 		rng.seed = int(f["seed"]) + 500 + int(h / 0.055)
 		for i in (int(ceil((5.0 if lv == 3 else 3.0) * k)) if big else 2):
 			_curl(rng, at, mid, Vector2(float(f["wide"]), tall) * 0.52, 0.11 if big else 0.08, 0.55 + 0.45 * k)
-	# the body shakes by whole picture pixels
-	var s: Sprite3D = v["spr"]
-	var sh := 0
-	if h < (0.24 if big else 0.10):
-		sh = (2 if lv == 3 else 1) * (1 if int(h / 0.035) % 2 == 0 else -1)
-	s.offset = f["off"] + Vector2(sh, 0)
+	(v["spr"] as Sprite3D).offset = f["off"] # 411x: the shake is jerk(), the same for every damage
 
 func _strike_big(f: Dictionary, at: Vector3, star: Vector2, low: Vector2, h: float, step: int, rng: RandomNumberGenerator, blue: Callable, pt: Callable, z: float) -> void:
 	var full := z > 0.9
@@ -640,7 +820,7 @@ func _light_up(f: Dictionary, v: Dictionary, h: float, big: bool, tint: Dictiona
 		var was := float(t[0]) + float(t[1])
 		if id == f["to"]:
 			t[0] = maxf(t[0], 1.0 - smoothstep(0.05, 0.13 if big else 0.08, h))
-			if f["kind"] == "fire" and int(f["lv"]) == 3: t[1] = maxf(t[1], 1.0 - smoothstep(0.38, 0.85, h)) # 411g: gold as long as it burns
+			if f["kind"] == "fire": t[1] = maxf(t[1], [0.5, 0.75, 1.0][f["lv"] - 1] * (1.0 - smoothstep(0.38, 0.85, h * FIRE.LOOK.V8.PACE[f["lv"] - 1]))) # 411g: gold as long as it burns
 		elif big:
 			var d := (u["home"] as Vector3).distance_to(home)
 			t[1] = maxf(t[1], SIZE[f["lv"] - 1] * exp(-h * 6.0) * clampf(1.0 - d / 9.0, 0.0, 1.0))

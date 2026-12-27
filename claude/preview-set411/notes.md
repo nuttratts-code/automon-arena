@@ -661,7 +661,17 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **NOT checked:** motion by eye · x2 · web · phone · `runs = true`.
 **Next:** the owner's F5 -> OK or fixes (values above).
 
-## ORDER for 411zw (owner 27 Dec, after F5 of Round 48; nothing started, chat at 205k tokens; sample fx411 only)
+## Round 49 (411zw, 27 Dec) — the first buff squares rise from a ring on the ground round the feet (r49-buff-rise.jpg: old C1 | new | new, later moments), IN the fx411 sample, shown, waits for the owner's F5
+**Answers (owner):** A1 longer, 0.6-0.7 s · B1 white flash on the body goes, light only on the ground · C1 squares behind the body keep their colour · D1 the later squares + three bands stay. Dome and ice spikes not wanted; heal + shield as before.
+- **Done:** `python patch_411zw.py` in automon-scratch/s411fx (copy: files/) = bak-411zv (+ bak-411zv-demo.gd) -> g. afx_buf.gd: new shader `RISE` + `_rise()`, one mesh of 260 squares, two draws per buff (front 123, behind 114 with the stencil rule), the path of every square is worked out in vertex(). Gone: shader kind 4 (old burst + flash), the first 18 squares of `_motes()`, `dim`, key D, material "g2".
+- **Numbers to turn (all in `RISE`):** squares per half 150 x sqrt(rx x tall / 1.28), 70-260 · start radius 1.00-1.34 x rx, ends 8-52 % wider · height up to 1.22 x the body + 0.10 drift, right before the body at most 38 % of it (the middle stays open) · size 1-3 creature pixels, near +1, far -1, shrinks in whole pixels · last square gone at 0.74 s, clearly thinning from about 0.45 s.
+- **Checked:** same411zw.gd = shield, heal and the later buff squares the same in all 2000 moments each · stills of f1, small, wide, boss (boss = placeholder block) · F5 page + key H, no script / shader error · frame time, one run (the owner's editor open, no old run beside it): nothing 12-12.5 ms, 12 buffs 14.7, 24 at once 17.6 (Round 48 noted 18.4 and 29.7 on a busier PC, so not a clean comparison).
+- **Seen:** neighbours' squares overlap when all 12 get a buff at once; yellow, pink and red look dense at 0.2-0.35 s.
+**NOT checked:** motion by eye · a real fight at x1-x4 · web · phone.
+**Tools:** zw.sh <look> 0 all7 <case ..> (M=ms list) · zw_final.py · g/out/{chk,same,demo}411zw.gd.
+**Next:** the owner's OK or fixes, then the hub "Effects tab" is recorded again (ask).
+
+## ORDER for 411zw (DONE = Round 49; owner 27 Dec, after F5 of Round 48; sample fx411 only)
 - **Owner's words:** "อยากได้ประมาณนี้อะ อันนี้มันยังดูเหมือนออกมาจากตรงกลางอยุ่ดีอะ" + a video. So Round 48 (C1 and C2) = NOT OK: it still looks as if it comes from the middle.
 - **Video (another game, look only, never into the repo or the game):** D:/GitHub/automon-scratch/s411fx/ref-411zw/ref.mp4 (11 s, 30 fps) · burst.jpg = the 12 moments that matter (frames 107-150), read that one picture, not the video.
 - **What the reference does (read from burst.jpg):** 1) the squares start LOW, in a wide ring on the ground round the feet, about 2 bodies wide, never on the body · 2) they shoot UP and a little outwards like a crown / a wall round the creature; the middle stays open, the creature is readable the whole time, a few squares pass before it, others behind · 3) fast at first, then they slow down, float above the head, get smaller and thin out · 4) each square really travels, about 1.4 s in the video (maybe played slower than the game) · 5) no white flash on the body; the light is on the ground.
