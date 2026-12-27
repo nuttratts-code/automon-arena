@@ -12,13 +12,13 @@ const CAP := 170
 const RING := 84 # pictures the ring of a skill stays lit: 1.4 s, battle_view.gd _tag_proc()
 # id, group, name, what it does, its number
 const LIST := [
-	["fire1", "ไฟ", "ร่าง 1", "hit fire 1", 14], ["fire2", "ไฟ", "ร่าง 2", "hit fire 2", 28], ["fire3", "ไฟ", "ร่าง 3", "hit fire 3", 56], ["fire_tick", "ไฟ", "ตอนไฟไหม้", "tick fire burn", 6],
-	["bolt1", "สายฟ้า", "ร่าง 1", "hit bolt 1", 14], ["bolt2", "สายฟ้า", "ร่าง 2", "hit bolt 2", 28], ["bolt3", "สายฟ้า", "ร่าง 3", "hit bolt 3", 56], ["bolt_tick", "สายฟ้า", "ตอนช็อต", "tick bolt shock", 5],
+	["fire1", "ไฟ", "ร่าง 1", "hit fire 1", 14], ["fire2", "ไฟ", "ร่าง 2", "hit fire 2", 28], ["fire3", "ไฟ", "ร่าง 3", "hit fire 3", 56],
+	["bolt1", "สายฟ้า", "ร่าง 1", "hit bolt 1", 14], ["bolt2", "สายฟ้า", "ร่าง 2", "hit bolt 2", 28], ["bolt3", "สายฟ้า", "ร่าง 3", "hit bolt 3", 56],
 	["hit1", "ตีธรรมดา", "ครั้งเดียว", "plain 1", 12], ["hit5", "ตีธรรมดา", "5 ครั้ง", "plain 5", 12],
 	["shield", "โล่และฟื้น", "โล่", "good armor", 8], ["heal", "โล่และฟื้น", "ฟื้น HP", "good heal", 8],
 	["cleanse", "โล่และฟื้น", "ล้างสถานะ", "good cleanse", 0], ["revive", "โล่และฟื้น", "ชุบชีวิต", "revive", 40],
 	["buff_atk", "บัฟ", "พลังโจมตี", "good atkUp", 8], ["buff_burn", "บัฟ", "ไฟต่อฮิต", "good burnHitUp", 8], ["buff_shock", "บัฟ", "ช็อตต่อฮิต", "good shockHitUp", 8],
-	["buff_multi", "บัฟ", "มัลติฮิต", "good multiUp", 1], ["buff_hp", "บัฟ", "HP สูงสุด", "good hpUp", 8], ["buff_armor", "บัฟ", "เกราะต่อฮิต", "good armorHitUp", 8],
+	["buff_multi", "บัฟ", "มัลติฮิต", "good multiUp", 1], ["buff_hp", "บัฟ", "HP สูงสุด", "good hpUp", 8], ["buff_armor", "บัฟ", "เกราะต่อฮิต", "good armorHitUp", 8], ["buff_heal", "บัฟ", "ฮีลแรงขึ้น", "good healHitUp", 8],
 	["buff_cool", "บัฟ", "คูลดาวน์", "good cdPct", 3], ["skill_ring", "สกิล", "วงตอนใช้สกิล", "ring", 0],
 ]
 var app: Control
@@ -108,7 +108,7 @@ func _one(out: String, bg: String, L: Array, view: Node, who: Dictionary, keep: 
 	var w: PackedStringArray = L[3].split(" ")
 	var strike := w[0] in ["hit", "plain"]
 	var from: int = who["0 SF-7" if L[3].contains("bolt") else "0 PL-7" if w[0] == "hit" else "0 PL-1"]
-	var to: int = who["1 HL-3" if strike or w[0] == "tick" else "0 HL-3"]
+	var to: int = who["1 HL-3" if strike else "0 HL-3"]
 	var dir := "%s/%s" % [out, L[0]]
 	DirAccess.make_dir_recursive_absolute(dir)
 	for f in DirAccess.get_files_at(dir):
@@ -141,7 +141,7 @@ func _one(out: String, bg: String, L: Array, view: Node, who: Dictionary, keep: 
 	var vp := root.get_texture().get_image().get_size()
 	mid *= float(vp.x) / float(app.stage.vp.x) # on_screen() = the game's own units
 	var at := Vector2i(clampi(int(mid.x) - box.x / 2, 0, vp.x - box.x), clampi(int(mid.y) - int(box.y * (0.66 if strike else 0.5)), 0, vp.y - box.y))
-	var at_hit: int = ceili(AFX.LEAD * 60.0) if strike else PRE
+	var at_hit: int = ceili((AFX.lead(int(w[2]), w[1]) if w[0] == "hit" else AFX.LEAD) * 60.0) if strike else PRE
 	var still := 0
 	var n := 0
 	if w[0] == "hit": fx.hit("battle", from, to, int(w[2]), true, w[1])
@@ -155,9 +155,6 @@ func _one(out: String, bg: String, L: Array, view: Node, who: Dictionary, keep: 
 					for i in int(w[1]): all.append(float(L[4]))
 					if all.size() > 1: view._climb(to, all)
 					else: view._num(to, all[0], "hit")
-				"tick":
-					fx.tick("battle", to, w[1])
-					view._num(to, float(L[4]), w[2])
 				"good": view._good({"k": w[1] if w[1] in ["armor", "heal", "atkUp", "cdPct", "cleanse"] else "buff", "what": "pct" if w[1] == "cleanse" else w[1], "to": to, "amount": float(L[4]), "pct": float(L[4]), "t": 0.0})
 				"revive": # as fx411_demo.gd rise()
 					me["down"] = false
@@ -165,7 +162,7 @@ func _one(out: String, bg: String, L: Array, view: Node, who: Dictionary, keep: 
 					app.stage.set_down("battle", to, false)
 					view._num(to, float(L[4]), "+revive")
 				"ring": view._tag_proc(view.units[to]) # the fight's time stands still: its flash and its end are moved by hand below
-			if strike or w[0] == "tick": fx.jerk("battle", to, 1.0)
+			if strike: fx.jerk("battle", to, 1.0)
 			fx.seek(0.0)
 			view.nums.seek(0.0)
 		var im: Image = (await _img()).get_region(Rect2i(at, box))
@@ -176,7 +173,7 @@ func _one(out: String, bg: String, L: Array, view: Node, who: Dictionary, keep: 
 		if w[0] == "ring" and me.get("flash") is Tween and me["flash"].is_valid(): me["flash"].custom_step(1.0 / 60.0)
 		if w[0] == "ring" and n == at_hit + RING: view._cell_style(view.units[to]["cell"], true, false)
 		n += 1
-		if n > at_hit and fx.live.is_empty() and fx.after.is_empty() and fx.hits.is_empty() and fx.ticks.is_empty() and fx.bufs.is_empty() and fx.jerks.is_empty() and fx.revs.is_empty() and not app.stage.lit.has(slot) and view.nums.live.is_empty(): still += 1
+		if n > at_hit and fx.live.is_empty() and fx.after.is_empty() and fx.hits.is_empty() and fx.bufs.is_empty() and fx.jerks.is_empty() and fx.revs.is_empty() and not app.stage.lit.has(slot) and view.nums.live.is_empty(): still += 1
 	var j := FileAccess.open("%s/%s.json" % [dir, bg], FileAccess.WRITE)
 	j.store_string(JSON.stringify({"group": L[1], "name": L[2], "order": LIST.find(L), "n": n, "hit": at_hit, "w": box.x, "h": box.y}))
 	j.close()
