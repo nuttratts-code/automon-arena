@@ -674,7 +674,27 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **Parts to use again:** afx_bolt.gd `_line` (three layers), `_zig`, `_cut`, `burst1`, `burst2` · `_at` / `cage` turn = a circle with front and back · fire's thrown ball for way + time (afx_fire.gd charge, afx_swirl.gd `_path`) · `z*` / `y*` layers for in front / behind.
 **Way:** bak-411zza (g/scripts/ui + demo) first, patch_411zzb.py, `bash zza.sh <out> <look> <violet> <ms,..> v1 v2 v3 vs1 vo1 vr1 ...`, zza_sheet.py. Same checks as Round 53.
 
-## ORDER for 411zzd (owner 27 Dec, after Round 55; NOTHING started, chat near 200k tokens; sample fx411 only)
+## Round 56 (411zzd, 27 Dec) — caster arcs out + cleanse BUILT in the fx411 sample; burn + shock hurts = pictures, owner's pick open (r56-burn.jpg, r56-shock.jpg, r56-cleanse.jpg)
+- **Done:** `python -I patch_411zzd.py` in s411fx (bak-411zzc + tick_opts.gdpart -> g; copies in files/). Stills `bash zzd.sh <out> <ms,..> <case[:pick]>`, sheets zzd_final.py.
+- **1 Caster:** `_charge()` deleted from attack_fx.gd (it drew for forms 2 + 3 only, arcs + glow). Nothing else on the caster before the hit; the ball of form 1 grows in front of it, as the fire ball does. Lean stays.
+- **4 Cleanse:** `draw()` branch heal + clean; colour (0.72, 0.84, 1.0), deep (0.20, 0.27, 0.44); shader kinds 2 + 5 have a dark edge for `turn` 3 (cleanse only, heal passes 2); every third grain grey-blue. First try without the edge looked cream on the ground.
+- **2 + 3 Looks, NOT switched on:** afx_tick.gd `pick` = 0 (old, what F5 plays) / 1 / 2 for both kinds. Burn 1 (A2) = `_fire2`: three small flames out of the creature's own pixels, new shape every 0.05 s, from the top down they become grains that float up; 2 (A3) = grains only. Shock 1 (B2) = `_bolt2`: two thin lines (`_rough` + `_thin`), one shape each, bright-dim-bright, break up; 2 (B3) = grains only. A first burn 1 = small burst of fire form 1: dropped by Claude, it read as a second hit.
+- **After the pick:** burn and shock may get different numbers -> split `pick` per kind, delete the losing looks and the old ones, then demo keys 7 + 8, real fights again, PICKS, hub clips.
+- **Checked:** old attack_fx + afx_tick against new in one run (same411zzd.gd): lightning 1-3 from the hit on, fire 1-3 whole, old burn + shock: 39,765 quads, 0 differences; 3,318 caster quads gone. Real fights: x1 22 s (old hurts), x4 to the end (looks 1), no script / shader error, nobody left away from home (x1: one still leaning when measured in the running fight); page keys 1 2 3 7 8 H B 6. Heal: not in the quad test, its shader lines are only reached with `turn` 3; stills look the same. Looks 1 on the boss block seen.
+- **What still has the old look / differs (whole kind gone through on stills):**
+  | part | fire | lightning |
+  |---|---|---|
+  | caster | nothing | nothing (new) |
+  | way | new (1 ball, 2 star, 3 ribbons) | 1 ball new; 2 from the sky; 3 balls new |
+  | hit 1 / 2 / 3 | new | 1 + 3 new (no verdict yet), 2 = OLD thick bolts, big white squares, small bent arc at the end (OK'd) |
+  | status hurts | OLD, pick open | OLD, pick open |
+  | ground mark | forms 2 + 3 scorch | form 3 only; form 2 has none |
+  | pale ring on the ground at the hit | none | forms 2 + 3 (older part) |
+  | number | red | yellow |
+  | hub clips | burn hurt old | all four still BLUE, cleanse clip old |
+**NOT checked:** motion by eye · x2 · web · phone · real boss picture · frame time of the new hurts alone. **Next:** owner picks A + B.
+
+## ORDER for 411zzd (1 + 4 DONE, 2 + 3 pictures shown = Round 56; owner 27 Dec, after Round 55; sample fx411 only)
 **Owner's words:** "ไปแก้ ของที่ค้างหน่อย คุณดูไม่ละเอียดเลยอะ ไฟที่จังหว่ะโดนเผา ยังไม่แก้ จังหว้ะร่าย ของสายฟ้าก็มี ไฟฟ้าค้างอยุ่ แต่ไฟไม่มี จังหว้ะช้อตก็ยังไม่ทำ / และจดงานเพิ่มไว้ก่อน ตีปกติ มันเหมือนครึ่งวงกลดอะรอแก้ / และตอนล้างบัฟ ให้ไปใช้อันเดียวกับ ฮีล แต่เปลี่่ยนสีเอา"
 He gave NO verdict on lightning forms 1 + 3 of Round 55 (still open; do not take it as OK, do not ask the same question again).
 **Answers (buttons, 27 Dec):**

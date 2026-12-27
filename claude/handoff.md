@@ -2,8 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 411 · round 411zzd (sample fx411 only) · files/areas: automon-scratch/s411fx, claude/preview-set411 (docs)
-- **Set 411 (27 Dec, PC · OPEN · sample only · values same · no publish):** 411zzc (lightning 1 + 3 redrawn) shown, no verdict yet. **Next = 411zzd, all questions answered, NOT started:** caster arcs out, burn + shock hurt = pictures to pick, cleanse = heal shape in silver white; plain hit (half circle) noted, waits → claude/preview-set411/notes.md "ORDER for 411zzd".
+- **Set 411 (27 Dec, PC · OPEN · sample only · values same · no publish):** 411zzd: caster arcs out + cleanse = heal shape BUILT in fx411; burn + shock hurts = pictures shown. **Next = the owner picks A1-A3 (r56-burn.jpg) + B1-B3 (r56-shock.jpg)** → build, real fights, then record the hub clips again. Lightning forms 1 + 3: no verdict yet. Plain hit (half circle) waits → claude/preview-set411/notes.md "Round 56".
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test. Cubes (V) = OK, kept. 408d: P as real 2D pixels, front + side + back (the hub still = the 3/4 view), shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Files: automon-scratch/hl6-3d (px2d = the 2D ones; keep).

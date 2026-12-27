@@ -1,0 +1,115 @@
+
+# ---------- 411zzd: the two other looks of each hurt, pictures for the owner's pick. pick 0 = as before ----------
+const BOLT := preload("res://scripts/ui/afx_bolt.gd")
+static var pick := 0
+
+# shock: 1 = two thin lines across the body, ONE shape, they break up into grains · 2 = grains only
+static func _bolt2(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
+	var tall: float = f["tall"]
+	var wide: float = f["wide"]
+	var mid: Vector2 = f["mid"]
+	var up: Vector3 = fx._up()
+	var on := left(f)
+	var o: Vector3 = v["home"] + fx._to_cam() * 0.5 + Vector3.RIGHT * mid.x + up * mid.y
+	var px := minf(float(f["px"]), 0.05)
+	var sp: Array = fx.LOOKS[fx.look]["spark"]
+	var g := RandomNumberGenerator.new()
+	if pick == 1:
+		var side := 1.0 if int(f["seed"]) % 2 == 0 else -1.0
+		for i in 2:
+			var s := side if i == 0 else -side
+			var born := 0.05 * i
+			if h < born or h - born > 0.44: continue
+			g.seed = int(f["seed"]) + 300 + i * 37
+			var a := o + Vector3.RIGHT * s * wide * 0.50 + up * tall * (0.52 if i == 0 else 0.20)
+			var b := o - Vector3.RIGHT * s * wide * (0.42 if i == 0 else 0.50) - up * tall * (0.40 if i == 0 else 0.26)
+			var pts: Array = BOLT._lay(fx, BOLT._rough(g, 0.15, 4), a, b)
+			var t := h - born
+			var w0 := (0.075 if t < 0.05 else (0.038 if t < 0.09 else (0.060 if t < 0.16 else 0.044))) * (1.0 if i == 0 else 0.75) * on # bright, dim, bright, breaks
+			var w := []
+			for k in pts.size(): w.append(w0 * (0.35 + 0.65 * sin(PI * float(k) / (pts.size() - 1))))
+			BOLT._thin(fx, false, pts, w, maxf(0.0, (t - 0.15) / 0.20), g, px)
+	g.seed = int(f["seed"]) + 41
+	var many := 16 if pick == 1 else 44
+	for i in many:
+		var d := Vector2.from_angle((float(i) + g.randf()) / many * TAU)
+		var from := Vector2(d.x * wide * 0.46, d.y * tall * 0.46) * sqrt(g.randf_range(0.15, 1.0))
+		var reach := g.randf_range(0.10, 0.62)
+		var born := g.randf_range(0.0, 0.05 if pick == 1 else 0.09)
+		var life := g.randf_range(0.20, 0.44)
+		var big: int = ([1, 2, 2, 3] if pick == 1 else [2, 2, 3, 3, 4, 4])[g.randi_range(0, 3 if pick == 1 else 5)]
+		var cc := g.randf()
+		var t := h - born
+		if t < 0.0 or t > life: continue
+		var q := t / life
+		var p := from + d * reach * (1.0 - pow(1.0 - q, 3.0)) - Vector2(0.0, 1.3 * t * t)
+		var col: Color = sp[0] if q < 0.08 or (q < 0.4 and cc < 0.25) else (sp[2] if cc > 0.60 else sp[1])
+		BOLT._grain(fx, o + Vector3.RIGHT * p.x + up * p.y, maxi(1, roundi(big * (1.0 - 0.7 * q))), px, col, on)
+	fx._disc(1, o, 0.55, Color(fx.COL.r, fx.COL.g, fx.COL.b, 0.50 * exp(-h * 12.0) * on))
+
+# burn: 1 = three small flames built out of the creature's own pixels, from the top down they break up into grains that float up · 2 = grains only
+const HEAT := [Color(1.0, 0.97, 0.70), Color(1.0, 0.80, 0.16), Color(1.0, 0.50, 0.06), Color(0.90, 0.20, 0.05), Color(0.52, 0.07, 0.04)]
+static func _fire2(fx: Node3D, f: Dictionary, h: float) -> void:
+	var on := left(f)
+	var foot: Vector3 = f["foot"]
+	var up: Vector3 = fx._up()
+	var tall: float = clampf(f["tall"], 0.8, 2.6)
+	var hw: float = clampf(float(f["wide"]) * 0.5, 0.40, 1.3)
+	var px := minf(float(f["px"]), 0.05)
+	var g := RandomNumberGenerator.new()
+	g.seed = int(f["seed"]) + 41
+	if pick == 1:
+		var cell := px * 2.0
+		for a in [[-0.62, 0.40, 0.27, 0.03], [0.62, 0.46, 0.29, 0.05], [0.02, 0.60, 0.36, 0.0]]: # across, height, half width, start
+			var x0 := hw * (float(a[0]) + g.randf_range(-0.08, 0.08))
+			var hi := tall * float(a[1]) * g.randf_range(0.92, 1.08)
+			var w := hw * float(a[2])
+			var ph := g.randf_range(0.0, TAU)
+			var t := h - float(a[3])
+			var grow := smoothstep(-0.02, 0.09, t)
+			var rows := ceili(hi / cell)
+			var cols := ceili(w * 1.25 / cell)
+			for j in rows:
+				for i in range(-cols, cols + 1):
+					var n := g.randf()
+					var go := g.randf_range(-0.35, 0.35)
+					var rise := g.randf_range(0.9, 1.9)
+					var life := g.randf_range(0.18, 0.34)
+					var y := (j + 0.5) / rows
+					var off := 0.20 + (1.0 - y) * 0.24 + n * 0.07 # when this pixel leaves the flame
+					var tt := minf(t, off)
+					var tick := floorf(tt / 0.05) * 0.05 # a new picture every 0.05 s, as pixel art moves
+					var yy := y / maxf(minf(grow, smoothstep(-0.02, 0.09, tt)), 0.05)
+					if t < 0.0 or yy >= 1.0: continue
+					var ww := w * pow(1.0 - yy, 0.75) * (0.72 + 1.5 * yy * (1.0 - yy)) * (1.0 + 0.22 * sin(yy * 9.0 - tick * 26.0 + ph * 2.0))
+					var sway := w * 0.42 * yy * sin(yy * 4.5 - tick * 17.0 + ph)
+					var x := i * cell - sway
+					if absf(x) > ww: continue
+					var deep := absf(x) / maxf(ww, 0.01) * 0.62 + yy * 0.62 + (n - 0.5) * 0.14
+					var c: Color = HEAT[0] if deep < 0.34 else (HEAT[1] if deep < 0.60 else (HEAT[2] if deep < 0.88 else HEAT[3]))
+					var at := Vector2(x0 + i * cell, (j + 0.5) * cell)
+					var m := 2
+					if t > off:
+						var q := (t - off) / life
+						if q > 1.0 or n > 0.62: continue # the others go out
+						at += Vector2(go * (t - off) + 0.04 * sin(ph + n * 20.0 + t * 14.0), rise * (t - off))
+						c = c.lerp(HEAT[2], smoothstep(0.0, 0.35, q)).lerp(HEAT[3], smoothstep(0.35, 0.65, q)).lerp(HEAT[4], smoothstep(0.7, 1.0, q))
+						m = 1 if q > 0.6 else (3 if n < 0.14 else 2)
+					BOLT._grain(fx, foot + Vector3.RIGHT * at.x + up * at.y, m, px, c, on)
+	else:
+		for i in 64:
+			var born := 0.40 * (i + g.randf()) / 64.0
+			var life := g.randf_range(0.24, 0.40)
+			var x := g.randf_range(-1.0, 1.0)
+			var o := Vector2(x * hw * 0.95, tall * g.randf_range(0.02, 0.50) * (1.0 - 0.4 * absf(x)))
+			var rise := g.randf_range(1.0, 2.2)
+			var wob := g.randf_range(0.0, TAU)
+			var big: int = [2, 2, 3, 3, 4, 4][g.randi_range(0, 5)]
+			var hot := g.randf()
+			var t := h - born
+			if t < 0.0 or t > life: continue
+			var q := t / life
+			var p := o + Vector2(0.06 * sin(wob + t * 13.0) - x * hw * 0.35 * q, rise * t)
+			var c: Color = HEAT[clampi(int(q * 4.2 + hot * 1.5), 0, 4)]
+			BOLT._grain(fx, foot + Vector3.RIGHT * p.x + up * p.y, maxi(1, roundi(big * (1.0 - 0.70 * q))), px, c, on)
+	fx._flat("g1", (f["feet"] as Vector3) + Vector3(0, 0.05, 0), 0.9, Color(1.0, 0.42, 0.08, 0.30 * on * smoothstep(0.0, 0.05, h) * (1.0 - smoothstep(0.45, 0.76, h))))
