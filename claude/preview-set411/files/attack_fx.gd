@@ -12,6 +12,7 @@ extends Node3D
 # Everything is built from a seed + the time, so the same moment always gives the same picture (shots, replays).
 
 const FIRE := preload("res://scripts/ui/afx_fire.gd")
+const BOLT := preload("res://scripts/ui/afx_bolt.gd") # 411zza, 411zzb: the lightning forms
 const TICK := preload("res://scripts/ui/afx_tick.gd") # 411v
 const HIT := preload("res://scripts/ui/afx_hit.gd") # 411za
 const BUF := preload("res://scripts/ui/afx_buf.gd") # 411zc
@@ -19,6 +20,7 @@ const REV := preload("res://scripts/ui/afx_rev.gd") # 411zi
 const STENCIL := 7          # stage3d.gd: creatures mark their pixels with it, the dark layer and ground lights leave them out
 const PITCH := 8.5
 const LEAD := 0.36          # s between the start and the hit
+const LEAD3 := 0.90         # 411zzc (owner D1; 411zzb: 0.70): lightning form 3 starts this long before the hit, its balls go round and rest first
 const LAST := [0.50, 0.72, 0.95] # s after the hit until everything is gone, per form
 const SIZE := [0.0, 0.64, 1.0]   # reach of light, rays, disc (form 1 has its own small drawing)
 const DARK := [0.0, 0.5, 1.0]    # how much of the night, per form
@@ -28,8 +30,38 @@ const MAX_BIG := 2          # more form 2-3 strikes at once are drawn as form 1 
 const NIGHT := Color(0.10, 0.20, 0.50) # the scene is multiplied by this at full dark
 const NIGHT_UNIT := Color(0.60, 0.68, 0.90) # creatures that are not part of the strike, at full dark
 const PRE := 0.86           # how dark it is at the hit (1 = NIGHT)
-const COL := Color(0.16, 0.60, 1.0)   # lightning colour (halo)
-const RAY := Color(0.25, 0.85, 1.0)   # rays of the star
+# 411zza: the colours of the lightning. 0 = blue as before (kept to compare), 1 = yellow with a violet edge, 2 = yellow only
+# main = halo, ray = rays of the star, core = the middle of a bolt, edge (a = how much) = the rim of the halo, solid = how much a halo covers what is behind it
+static var look := 1
+static var violet_night := true # 411zzb (owner): the dark scene of the lightning is violet; false = blue as before
+const LOOKS := [
+	{"main": Color(0.16, 0.60, 1.0), "ray": Color(0.25, 0.85, 1.0), "core": Color(0.86, 0.97, 1.0), "rim": Color(0.05, 0.30, 0.90), "edge": Color(0, 0, 0, 0), "solid": 0.35, "disc": Color(0.45, 0.85, 1.0), "spark": [Color(0.95, 1.0, 1.0), Color(0.40, 0.90, 1.0), Color(0.40, 0.90, 1.0)],
+		"flash": Color(0.40, 0.72, 1.0), "near": Color(0.72, 1.25, 1.55), "hit": Color(3.6, 4.2, 4.6), "tick": Color(0.55, 0.94, 1.0), "mark": 1.0},
+	{"main": Color(1.0, 0.80, 0.0), "ray": Color(1.0, 0.82, 0.02), "core": Color(1.0, 1.0, 0.80), "rim": Color(0.36, 0.10, 0.86), "edge": Color(0.36, 0.10, 0.86, 1.0), "solid": 1.0, "disc": Color(1.0, 0.90, 0.30), "spark": [Color(1.0, 1.0, 0.82), Color(1.0, 0.88, 0.10), Color(0.62, 0.34, 1.0)],
+		"flash": Color(1.0, 0.88, 0.42), "near": Color(1.40, 1.30, 0.80), "hit": Color(4.4, 4.2, 3.0), "tick": Color(1.0, 0.90, 0.16), "mark": 2.0},
+	{"main": Color(1.0, 0.82, 0.0), "ray": Color(1.0, 0.84, 0.02), "core": Color(1.0, 1.0, 0.80), "rim": Color(0.90, 0.58, 0.0), "edge": Color(0.90, 0.58, 0.0, 1.0), "solid": 1.0, "disc": Color(1.0, 0.90, 0.30), "spark": [Color(1.0, 1.0, 0.82), Color(1.0, 0.88, 0.10), Color(1.0, 0.88, 0.10)],
+		"flash": Color(1.0, 0.88, 0.42), "near": Color(1.40, 1.30, 0.80), "hit": Color(4.4, 4.2, 3.0), "tick": Color(1.0, 0.90, 0.16), "mark": 3.0},
+]
+static var COL: Color = LOOKS[1]["main"]
+static var RAY: Color = LOOKS[1]["ray"]
+var _worn := -1
+func _wear() -> void: # the materials take the colours of the look
+	if _worn == look: return
+	_worn = look
+	var p: Dictionary = LOOKS[look]
+	COL = p["main"]
+	RAY = p["ray"]
+	BOLT.wear(self)
+	for k in [0, 1, 5, "b1", "b1a", "g3"]:
+		var m: ShaderMaterial = _mats[k]
+		m.set_shader_parameter("core_col", Vector3(p["core"].r, p["core"].g, p["core"].b))
+		m.set_shader_parameter("edge", Vector4(p["edge"].r, p["edge"].g, p["edge"].b, p["edge"].a))
+		m.set_shader_parameter("solid", p["solid"] if k in [0, 5] else (0.6 if k in [1, "b1a"] and look > 0 else 0.35))
+static func lead(lv: int, kind: String) -> float: return LEAD3 if lv == 3 and kind == "bolt" else LEAD
+const NIGHT_V := Color(0.27, 0.14, 0.50)
+const NIGHT_UNIT_V := Color(0.74, 0.64, 0.94)
+static func _night_c() -> Color: return NIGHT_V if violet_night else NIGHT
+static func _night_u() -> Color: return NIGHT_UNIT_V if violet_night else NIGHT_UNIT
 const GO := [-0.33, -0.18]  # the attacker runs in …
 const BACK := [0.17, 0.33]  # … and back home
 static var runs := false    # 411zs (owner A, "for now"): nobody runs to its target, every attacker leans forward a little instead. true = the run as it was
@@ -42,6 +74,9 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, blend_premul_alpha, fog_disabled, shadows_disabled;
 %s
 uniform vec3 night_dust = vec3(0.62, 0.70, 0.92);
+uniform vec3 core_col = vec3(0.86, 0.97, 1.0);
+uniform vec4 edge = vec4(0.0); // 411zza: colour of the halo's rim, a = how much
+uniform float solid = 0.35;
 uniform int kind = 0; // 6 plain colour with a clean edge (411za) · 0 bolt (UV.x across) · 1 round light · 2 square · 3 filled disc · 4 dust · 5 ray
 varying flat vec4 tint;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -74,8 +109,17 @@ void fragment() {
 		halo = (1.0 - smoothstep(0.35, 0.60, d)) * 0.85 + exp(-d * d * 5.0) * 0.3 * (1.0 - smoothstep(0.7, 1.0, d));
 	}
 	core *= tint.a; halo *= tint.a;
-	ALBEDO = tint.rgb * halo * (1.0 - core) + vec3(0.86, 0.97, 1.0) * core;
-	ALPHA = clamp(core + halo * 0.35, 0.0, 1.0);
+	vec3 body = tint.rgb;
+	if (edge.a > 0.5 && (kind == 0 || kind == 5)) { // 411zza: white middle, yellow, then a soft glow in the rim colour
+		float d = abs(p.x); float s = kind == 0 ? 1.0 : 0.85;
+		core = (1.0 - smoothstep(0.17 * s, 0.24 * s, d)) * tint.a;
+		float in_ = 1.0 - smoothstep(0.46 * s, 0.54 * s, d);
+		halo = max(in_, 0.55 * exp(-d * d * 3.2) * (1.0 - smoothstep(0.70, 1.0, d))) * tint.a;
+		body = kind == 5 ? tint.rgb : mix(edge.rgb, tint.rgb, in_); // rays lie close together: a rim in another colour turns grey there
+	} else if (edge.a > 0.5 && kind == 1) core *= 0.45;
+	else if (edge.a > 0.5 && kind == 3) body = mix(tint.rgb, edge.rgb, 0.55);
+	ALBEDO = body * halo * (1.0 - core) + core_col * core;
+	ALPHA = clamp(core + halo * solid, 0.0, 1.0);
 	if (kind == 4) { // tint = seed, age 0..1, night, strength: a puff that is eaten away by noise
 		vec2 q = UV * vec2(3.4, 2.4) + tint.r * 61.0;
 		float n = vn(q) * 0.6 + vn(q * 2.3 + 7.0) * 0.3 + vn(q * 5.1) * 0.1;
@@ -84,6 +128,7 @@ void fragment() {
 		ALBEDO = mix(vec3(0.52, 0.52, 0.60), vec3(0.98, 0.95, 0.92), n) * mix(vec3(1.0), night_dust, tint.b) * a; ALPHA = a;
 	}
 	if (kind == 2) { ALBEDO = tint.rgb * tint.a; ALPHA = tint.a; }
+	if (kind == 7) { float d7 = abs(p.x); float a7 = tint.a * exp(-d7 * d7 * 4.0) * (1.0 - smoothstep(0.72, 1.0, d7)); ALBEDO = tint.rgb * a7; ALPHA = a7; } // 411zza: soft glow
 	if (kind == 6) { float d6 = abs(p.x); float a6 = tint.a * (1.0 - smoothstep(1.0 - min(1.5 * fwidth(p.x), 0.9), 1.0, d6)); ALBEDO = tint.rgb * a6; ALPHA = a6; }
 }
 """
@@ -136,6 +181,13 @@ func _ready() -> void:
 		_mats[k] = _mat(k, false, 121 if k != 1 else 120)
 	for k in [1, 3, 4]:
 		_mats["g%d" % k] = _mat(k, true, 112)
+	_mats["b1"] = _mat(1, true, 112) # 411zza: light of the lightning on the ground (g1 = the burn's)
+	_mats["b1a"] = _mat(1, true, 116)
+	for k in 3: # bolts of forms 1 + 2 in three layers: z = in front, y = behind the creature
+		_mats["z%d" % (k + 1)] = _mat(7 if k == 0 else 6, false, 122 + k)
+		_mats["y%d" % (k + 1)] = _mat(7 if k == 0 else 6, true, 115 + k)
+	BOLT.mats(self)
+	_wear()
 	FIRE.mats(self)
 	_night = _screen(SH_NIGHT, 110)
 	_flash = _screen(SH_FLASH, 118)
@@ -148,6 +200,7 @@ func _ready() -> void:
 		add_child(m)
 	BUF.warm(self) # 411zc: needs _air
 	FIRE.SWIRL.warm(self) # 411zm
+	BOLT.warm(self) # 411zzb
 
 func _screen(code: String, prio: int) -> MeshInstance3D: # one layer over the whole 3D picture
 	var n := MeshInstance3D.new()
@@ -191,10 +244,11 @@ static func body(s: Sprite3D) -> Rect2:
 	var y0 := s.texture.get_height() / 2.0 - float(u.end.y)
 	return Rect2(Vector2(x0, y0) * s.pixel_size, Vector2(u.size) * s.pixel_size)
 
-func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = true, kind: String = "bolt") -> void:
+func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = true, kind: String = "bolt", ahead: float = -1.0) -> void: # ahead = s until the hit, -1 = as long as this kind needs
 	var v: Variant = stage.unit(group, to_id)
 	if v == null:
 		return
+	if ahead < 0.0: ahead = lead(lv, kind)
 	if lv >= 2:
 		var n := 0
 		for f in live:
@@ -204,12 +258,16 @@ func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = t
 	count[lv - 1] += 1
 	var s: Sprite3D = v["spr"]
 	var b := body(s)
-	live.append({"kind": kind, "g": group, "from": from_id, "to": to_id, "lv": lv, "big": lv >= 2, "t": 0.0, "seed": _n * 7919 + 17, "px": s.pixel_size,
+	live.append({"kind": kind, "g": group, "from": from_id, "to": to_id, "lv": lv, "big": lv >= 2, "t": LEAD - ahead, "wait": false, "seed": _n * 7919 + 17, "px": s.pixel_size,
 		"feet": (v["shadow"] as Node3D).position, "tall": b.size.y, "mid": Vector2(BUF.axis(self, v), b.get_center().y), "own": b.get_center(), "wide": b.size.x, "off": _rest(s), "run": null, "src": _source(group, from_id, v)})
-	if run:
-		for f in hits: # 411za: a big strike of the same creature takes over its way
-			if f["from"] == from_id and f["g"] == group: f["run"] = null
-		live[-1]["run"] = _plan_run(group, from_id, v, b)
+	if run and ahead > LEAD + 0.001: live[-1]["wait"] = true # 411zzb: a long start does not move the attacker earlier than any other strike
+	elif run: _set_out(live[-1], v, b)
+
+func _set_out(f: Dictionary, v: Dictionary, b: Rect2) -> void:
+	f["wait"] = false
+	for o in hits: # 411za: a big strike of the same creature takes over its way
+		if o["from"] == f["from"] and o["g"] == f["g"]: o["run"] = null
+	f["run"] = _plan_run(f["g"], f["from"], v, b)
 
 # 411za: a plain attack. many = target id → how often it is hit; the attacker runs to "main" only, the others just get their slashes
 # back (411zg) = reflect: many = {the attacker: how often}, the slashes go where it stands, the one that reflects does not move
@@ -399,6 +457,10 @@ func _step(dt: float) -> void:
 			after.append(f)
 	live = keep
 	after = after.filter(func(f: Dictionary) -> bool: return FIRE.LOOK.stays(f, float(f["t"]) - LEAD))
+	for f in live:
+		if f["wait"] and float(f["t"]) >= 0.0:
+			var v: Variant = stage.unit(f["g"], f["to"])
+			if v != null and is_instance_valid(v["spr"]): _set_out(f, v, body(v["spr"]))
 	for f in live: # the newest strike of an attacker moves it
 		if f["run"] != null:
 			var a: Variant = stage.unit(f["g"], f["from"])
@@ -545,11 +607,12 @@ func _dust(f: Dictionary, h: float, stay: float = 0.0) -> void: # stay: how much
 
 func _draw() -> void:
 	_q = {}
+	_wear()
 	BUF.begin(self)
 	var dark := 0.0
 	var flash := 0.0
 	var flash_at := Vector2(0.5, 0.5)
-	var flash_col := Color(0.40, 0.72, 1.0)
+	var flash_col: Color = LOOKS[look]["flash"]
 	var red := 0.0 # dark of the fire strikes, dark of the lightning strikes
 	var blue := 0.0
 	var tint := {} # unit → [white 0..1, glow 0..1, night 0..1, 1 = lit by fire]
@@ -572,13 +635,17 @@ func _draw() -> void:
 			else:
 				blue = maxf(blue, dk)
 				_charge(f, h)
+				if f["lv"] == 3: # 411zzb
+					BOLT.orbs(self, f, v, h)
+					BOLT.sky(self, f, v, h)
 			var fl: float = _flash_at(h) * SIZE[f["lv"] - 1]
 			if fl > flash:
 				flash = fl
-				flash_col = FIRE.FLASH if fire else Color(0.40, 0.72, 1.0)
+				flash_col = FIRE.FLASH if fire else LOOKS[look]["flash"]
 				var p: Vector2 = stage.on_screen(v["home"])
 				flash_at = p / get_viewport().get_visible_rect().size
 		elif fire: FIRE.charge(self, f, h) # 411zs: the thrown ball of form 1
+		else: BOLT.shot(self, f, v, h) # 411zzb: the ball of form 1
 		if h < 0.0:
 			continue
 		if fire:
@@ -612,17 +679,17 @@ func _draw() -> void:
 			tint[key] = t
 	_night.visible = dark > 0.002
 	var mix_ := 0.0 if red <= 0.0 else (1.0 if blue <= 0.0 else red / (red + blue)) # both kinds at once: the colours blend, no jump
-	_night_unit = NIGHT_UNIT if mix_ == 0.0 else NIGHT_UNIT.lerp(FIRE.NIGHT_UNIT, mix_)
+	_night_unit = _night_u() if mix_ == 0.0 else _night_u().lerp(FIRE.NIGHT_UNIT, mix_)
 	var nd := Vector3(0.62, 0.70, 0.92) if mix_ == 0.0 else Vector3(0.62, 0.70, 0.92).lerp(Vector3(0.92, 0.55, 0.50), mix_)
 	(_mats["g4"] as ShaderMaterial).set_shader_parameter("night_dust", nd)
-	var nc := Color.WHITE.lerp(NIGHT if mix_ == 0.0 else NIGHT.lerp(FIRE.NIGHT, mix_), dark)
+	var nc := Color.WHITE.lerp(_night_c() if mix_ == 0.0 else _night_c().lerp(FIRE.NIGHT, mix_), dark)
 	(_night.material_override as ShaderMaterial).set_shader_parameter("col", Vector3(nc.r, nc.g, nc.b))
 	_cool(blue) # fire keeps the warm screen pass
 	_flash.visible = flash > 0.002
 	(_flash.material_override as ShaderMaterial).set_shader_parameter("col", Vector4(flash_col.r, flash_col.g, flash_col.b, flash))
 	(_flash.material_override as ShaderMaterial).set_shader_parameter("at", flash_at)
-	_put(_ground, ["u4", "g1", "u1", "u2", "g3", "g4", "u3", "u7", "u0", "u6", "tu"] + FIRE.LOOK.order(true))
-	_put(_air, [1, "f1", "f8", 5, 0, "f6", 6, 2, "f0", "f5", "tf"] + FIRE.LOOK.order(false))
+	_put(_ground, ["u4", "g1", "b1", "u1", "u2", "g3", "g4", "u3", "u7", "u0", "u6", "tu", "oa", "b1a", "y1", "y2", "y3"] + FIRE.LOOK.order(true))
+	_put(_air, ["ob", 1, "f1", "f8", 5, 0, "f6", 6, 2, "f0", "f5", "tf", "z1", "z2", "z3"] + FIRE.LOOK.order(false))
 	_paint(tint)
 	REV.light(self) # 411zi: after _paint, both write the body's colour
 
@@ -648,7 +715,9 @@ func _exit_tree() -> void:
 	if stage != null and is_instance_valid(stage): _jerk_home()
 	if stage != null and is_instance_valid(stage): _cool(0.0)
 
-static func _dark_of(f: Dictionary, h: float) -> float: return _dark_at(h, f["lv"]) * (FIRE_2 if f["kind"] == "fire" and int(f["lv"]) == 2 else 1.0)
+static func _dark_of(f: Dictionary, h: float) -> float:
+	if f["kind"] == "bolt" and int(f["lv"]) == 3 and h < 0.0: return PRE * smoothstep(-LEAD3, -0.54, h) # 411zzb: dark while the balls go round
+	return _dark_at(h, f["lv"]) * (FIRE_2 if f["kind"] == "fire" and int(f["lv"]) == 2 else 1.0)
 
 static func _dark_at(h: float, lv: int) -> float: # night falls while the attacker runs, darkest 0.3 s after the hit, day again at 0.55
 	if lv < 3:
@@ -668,14 +737,15 @@ func _charge(f: Dictionary, h: float) -> void: # small arcs on the attacker befo
 	var a: Variant = stage.unit(f["g"], f["from"])
 	if a == null or h > 0.02:
 		return
-	var k := smoothstep(-LEAD, -0.10, h)
+	var k := smoothstep(-LEAD, -0.10, h) if f["lv"] != 3 else smoothstep(-LEAD3, -0.60, h)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = int(f["seed"]) + 900 + int((h + LEAD) / STEP)
+	var fine: bool = f["lv"] == 3 # 411zzc: thin, and a shape stays longer
+	rng.seed = int(f["seed"]) + 900 + (int((h + LEAD3) / 0.09) if fine else int((h + 0.70) / STEP))
 	var s: Sprite3D = a["spr"]
 	var b := body(s)
 	var at: Vector3 = s.position + _to_cam() * 0.4
 	for i in (4 if f["lv"] == 3 else 2):
-		_curl(rng, at, b.get_center(), b.size * 0.56, 0.09, k)
+		_curl(rng, at, b.get_center(), b.size * 0.56, 0.045 if fine else 0.09, k)
 	_disc(1, at + Vector3.RIGHT * b.get_center().x + _up() * b.get_center().y, b.size.y * 0.8 * k, Color(COL.r, COL.g, COL.b, 0.25 * k))
 
 func _curl(rng: RandomNumberGenerator, at: Vector3, mid: Vector2, r: Vector2, w: float, al: float) -> void: # a bent little arc near the body's edge
@@ -708,30 +778,15 @@ func _strike(f: Dictionary, v: Dictionary, h: float, lv: int) -> void:
 	if big:
 		_strike_big(f, at, star, low, h, step, rng, blue, pt, z)
 		# ground: light + filled disc, 4 bodies wide 0.13 s after the hit, then gone
-		_flat("g1", feet + Vector3(0, 0.05, 0), 4.2 * z, blue.call(0.60 * exp(-h * (3.0 if lv == 3 else 5.0))))
+		_flat("b1", feet + Vector3(0, 0.05, 0), 4.2 * z, blue.call(0.32 * exp(-h * 4.0) if lv == 3 else 0.60 * exp(-h * 5.0)))
 		if h > 0.035 and h < 0.19:
 			var q := (h - 0.035) / 0.155
-			_flat("g3", feet + Vector3(0, 0.06, 0), lerpf(1.1, 4.3 * z, pow(q, 0.8)), Color(0.45, 0.85, 1.0, 0.36 * (1.0 - smoothstep(0.55, 1.0, q))))
-	else:
-		var end := 0.12
-		if h < end:
-			var q := h / end
-			rng.seed = int(f["seed"]) + step * 131
-			_bolt(rng, at, [star + Vector2(rng.randf_range(-0.7, 0.7), 3.4), star, low + Vector2(0, 0.05)], 0.30 * (1.0 - q * 0.6), 1.0, 1, 0.0 if q < 0.6 else 0.3, true, 2)
-			rng.seed = int(f["seed"]) + 77
-			for i in 10:
-				var an := rng.randf_range(0.0, TAU)
-				var ln := rng.randf_range(0.8, 1.9)
-				var life := rng.randf_range(0.5, 1.0)
-				if q < life:
-					_spike(at, star, Vector2.from_angle(an), 0.0, ln * (0.8 + 0.3 * q), 0.12 * (1.0 - q / life * 0.7), 1.0)
-		var fl := exp(-h * 22.0)
-		_disc(1, pt.call(star), 0.75 * (0.7 + 0.3 * fl), blue.call(fl * 1.2))
-		_disc(1, pt.call(low + Vector2(0, 0.2)), 0.80 * (0.7 + 0.3 * fl), blue.call(fl * 1.1), 0.6)
-		_flat("g1", feet + Vector3(0, 0.05, 0), 1.4, blue.call(0.55 * exp(-h * 9.0)))
+			_flat("g3", feet + Vector3(0, 0.06, 0), lerpf(1.1, 4.3 * z, pow(q, 0.8)), Color(LOOKS[look]["disc"], 0.36 * (1.0 - smoothstep(0.55, 1.0, q))))
+		if lv == 3: BOLT.burst3(self, f, v, h) # 411zzb
+	else: BOLT.burst1(self, f, at, star, low, h) # 411zza (before: one short bolt from above)
 	# square sparks: the same squares as the creatures' own pixels, over the whole body and above its head
 	rng.seed = int(f["seed"]) + 41
-	var px: float = f["px"]
+	var px: float = f["px"] if lv == 2 else minf(float(f["px"]), 0.05) # 411zzc: a placeholder boss has huge pixels (creatures 0.029-0.048); form 2 stays as it was
 	var reach := Vector2(maxf(float(f["wide"]) * 0.5, 0.7) + 0.9 * z, top * 0.5 + 1.1 * z) if big else Vector2(float(f["wide"]) * 0.5 + 0.2, tall * 0.5 + 0.2)
 	var heart := Vector2(mid.x, low.y + (reach.y * 1.0 if big else tall * 0.5))
 	for i in [14, 44, 84][lv - 1]:
@@ -741,7 +796,7 @@ func _strike(f: Dictionary, v: Dictionary, h: float, lv: int) -> void:
 		var life := rng.randf_range(0.18, 0.50) if big else rng.randf_range(0.14, 0.30)
 		var o := heart + Vector2(cos(an) * reach.x, sin(an) * reach.y) * rr
 		var fly := Vector2(cos(an), sin(an) * 0.7) * rng.randf_range(0.5, 2.6) + Vector2(0, 0.5)
-		var sc := Color(0.95, 1.0, 1.0) if rng.randf() < 0.45 else Color(0.40, 0.90, 1.0)
+		var sc: Color = LOOKS[look]["spark"][0 if rng.randf() < 0.45 else (2 if i % 3 == 0 else 1)]
 		var sz := px * float([1, 1, 2, 2, 2, 3, 3, 4, 5][rng.randi_range(0, 8)]) * (1.0 if big else 0.7)
 		var a := h - born
 		if a < 0.0 or a > life:
@@ -755,51 +810,52 @@ func _strike(f: Dictionary, v: Dictionary, h: float, lv: int) -> void:
 	# arcs that crawl over the body afterwards
 	var arc_from := 0.12 if big else 0.08
 	var arc_to: float = [0.34, 0.60, 0.85][lv - 1]
-	if h > arc_from and h < arc_to:
+	if lv > 1 and h > arc_from and h < arc_to: # 411zzc (owner A1): no lines at all in the burst of form 1
 		var k := 1.0 - (h - arc_from) / (arc_to - arc_from)
-		rng.seed = int(f["seed"]) + 500 + int(h / 0.055)
+		rng.seed = int(f["seed"]) + 500 + int(h / (0.09 if lv == 3 else 0.055))
 		for i in (int(ceil((5.0 if lv == 3 else 3.0) * k)) if big else 2):
-			_curl(rng, at, f.get("own", mid), Vector2(float(f["wide"]), tall) * 0.52, 0.11 if big else 0.08, 0.55 + 0.45 * k)
+			_curl(rng, at, f.get("own", mid), Vector2(float(f["wide"]), tall) * 0.52, 0.045 if lv == 3 else 0.11, 0.55 + 0.45 * k)
 	(v["spr"] as Sprite3D).offset = f["off"] # 411x: the shake is jerk(), the same for every damage
 
 func _strike_big(f: Dictionary, at: Vector3, star: Vector2, low: Vector2, h: float, step: int, rng: RandomNumberGenerator, blue: Callable, pt: Callable, z: float) -> void:
 	var full := z > 0.9
+	var thin := 0.35 if full else 1.0 # 411zzc (owner B1): every line of form 3 is thin
 	# wide blue air light behind everything, from the star
 	_disc(1, pt.call(star), 4.6 * z, blue.call(0.20 * exp(-h * 14.0)))
 	# second light centre: the white cloud at the feet, wide and low, gone after 3 pictures
-	var cl := 1.0 - smoothstep(0.045, 0.12, h)
+	var cl := 1.0 - (smoothstep(0.015, 0.06, h) if full else smoothstep(0.045, 0.12, h)) # form 3: short, its lines must be seen
 	if cl > 0.0:
 		rng.seed = int(f["seed"]) + 210
 		for i in 6:
 			var x: float = [0.0, -1.0, 1.0, -0.5, 0.55, 0.0][i]
-			var r: float = [1.75, 1.05, 1.05, 1.2, 1.2, 1.1][i] * rng.randf_range(0.9, 1.1) * (0.80 + 0.20 * cl) * z
-			_disc(1, pt.call(low + Vector2(x * 1.25 * z, 0.30 + (0.45 * z if i > 2 else 0.0))), r, blue.call(cl), 0.72)
-	# bolts
-	if step < 2: # first pictures: 4 from the sky into the star, from there round the body to the ground on both sides
+			var r: float = [1.75, 1.05, 1.05, 1.2, 1.2, 1.1][i] * rng.randf_range(0.9, 1.1) * (0.80 + 0.20 * cl) * z * (0.6 if full else 1.0)
+			_disc(1, pt.call(low + Vector2(x * 1.25 * z * (0.6 if full else 1.0), 0.30 + (0.45 * z if i > 2 else 0.0))), r, blue.call(cl), 0.72)
+	# bolts of form 2, as before 411zza. 411zzb: those of form 3 come earlier = BOLT.sky()
+	if step < 2 and not full: # first pictures: 4 from the sky into the star, from there round the body to the ground on both sides
 		rng.seed = int(f["seed"]) + step * 131
-		for i in (4 if full else 2):
-			var x: float = ([-4.6, -2.3, 0.3, 3.2] if full else [-2.0, 1.1])[i] + rng.randf_range(-0.5, 0.5)
-			_bolt(rng, at, [Vector2(star.x + x, 10.5), star + Vector2(x * 0.42, rng.randf_range(1.6, 2.6)), star], (0.32 if i != 2 else 0.44) * (1.0 if full else 0.8) * (1.0 - 0.35 * step), 1.0, 1, 0.0, false, 3, 0.17)
+		for i in (0 if full else 2):
+			var x: float = [-2.0, 1.1][i] + rng.randf_range(-0.5, 0.5)
+			_bolt(rng, at, [Vector2(star.x + x, 10.5), star + Vector2(x * 0.42, rng.randf_range(1.6, 2.6)), star], 0.32 * 0.8 * (1.0 - 0.35 * step), 1.0, 1, 0.0, false, 3, 0.17)
 		for i in (4 if full else 2):
 			var sd := -1.0 if i % 2 == 0 else 1.0
 			var out := rng.randf_range(2.3, 2.9) * z if i < 2 else rng.randf_range(1.2, 1.7)
 			_bolt(rng, at, [star, star + Vector2(sd * out * 0.72, -0.35), Vector2(low.x + sd * out * 1.08, low.y + 0.75), Vector2(low.x + sd * out * 0.98, low.y - 0.10)], (0.24 if i < 2 else 0.14) * (1.0 - 0.4 * step), 1.0, 0, 0.0, false, 2, 0.20)
-	if h >= 0.028 and h < 0.135: # then one thick bolt, a new shape every picture
+	if not full and h >= 0.028 and h < 0.135: # then one thick bolt, a new shape every picture
 		var q := (h - 0.028) / 0.107
 		rng.seed = int(f["seed"]) + 40 + step * 131
-		var w := 0.74 * (1.0 if full else 0.62) * (1.0 - q * 0.62)
+		var w := 0.74 * 0.62 * (1.0 - q * 0.62)
 		_bolt(rng, at, [Vector2(star.x + rng.randf_range(0.2, 1.3), 10.5), star + Vector2(rng.randf_range(0.3, 1.0), 3.0), star, low + Vector2(rng.randf_range(-0.15, 0.15), 0.1)], w, 1.0, 1, 0.0, false, 2, 0.17)
 	# star: thin cyan rays, longest to the sides, a white heart
 	var ray_end := 0.16
 	if h < ray_end:
 		rng.seed = int(f["seed"]) + 77
 		var q := h / ray_end
-		for i in (26 if full else 16):
+		for i in (14 if full else 16):
 			var an := rng.randf_range(-0.62, 0.62) + (PI if i % 2 == 0 else 0.0) if i < 18 else rng.randf_range(0.0, TAU)
 			var ln := (rng.randf_range(1.8, 4.7) if i < 18 else rng.randf_range(1.2, 3.0)) * z
 			var life := rng.randf_range(0.40, 1.0)
 			if q < life:
-				_spike(at, star, Vector2.from_angle(an), 0.0, ln * (0.80 + 0.35 * q), rng.randf_range(0.10, 0.19) * (1.0 - q / life * 0.75), 1.0)
+				_spike(at, star, Vector2.from_angle(an), 0.0, ln * (0.80 + 0.35 * q), rng.randf_range(0.10, 0.19) * thin * (1.0 - q / life * 0.75), 1.0)
 		_disc(1, pt.call(star), 1.15 * z * (1.0 - 0.6 * q), blue.call(1.0 - q * q))
 	# what stays at the feet: a crown of white-blue spikes that sinks away
 	var gone := 0.46 if full else 0.34
@@ -807,7 +863,7 @@ func _strike_big(f: Dictionary, at: Vector3, star: Vector2, low: Vector2, h: flo
 		var k := 1.0 - (h - 0.05) / (gone - 0.05)
 		rng.seed = int(f["seed"]) + 300 + int(h / 0.067)
 		_disc(1, pt.call(low + Vector2(0, 0.25)), 0.85 * z * (0.6 + 0.4 * k), blue.call(k * 1.5), 0.75)
-		for i in 13:
+		for i in (0 if full else 13):
 			var an := lerpf(0.10, PI - 0.10, (float(i) + rng.randf()) / 13.0)
 			_spike(at, low + Vector2(0, 0.08), Vector2.from_angle(an), 0.0, rng.randf_range(0.8, 1.85) * z * (0.45 + 0.55 * k), 0.30 * (0.35 + 0.65 * k), minf(1.0, k * 1.6))
 
@@ -839,7 +895,7 @@ func _paint(tint: Dictionary) -> void:
 		if not tinted.has(k) and not (v["spr"] as Sprite3D).modulate.is_equal_approx(lit):
 			continue # someone else colours it right now (tribe highlight, skill flash)
 		tinted[k] = true
-		var c := (lit * Color.WHITE.lerp(_night_unit, float(t[2]))).lerp(FIRE.NEAR if t[3] > 0.5 else Color(0.72, 1.25, 1.55), float(t[1]) * 0.8).lerp(FIRE.HIT if t[3] > 0.5 else Color(3.6, 4.2, 4.6), float(t[0]))
+		var c := (lit * Color.WHITE.lerp(_night_unit, float(t[2]))).lerp(FIRE.NEAR if t[3] > 0.5 else LOOKS[look]["near"], float(t[1]) * 0.8).lerp(FIRE.HIT if t[3] > 0.5 else LOOKS[look]["hit"], float(t[0]))
 		(v["spr"] as Sprite3D).modulate = Color(c.r, c.g, c.b, 1.0)
 	for k in tinted.keys():
 		var t: Array = tint.get(k, [0.0, 0.0, 0.0])
