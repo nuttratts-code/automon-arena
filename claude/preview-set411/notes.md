@@ -674,6 +674,11 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **Parts to use again:** afx_bolt.gd `_line` (three layers), `_zig`, `_cut`, `burst1`, `burst2` · `_at` / `cage` turn = a circle with front and back · fire's thrown ball for way + time (afx_fire.gd charge, afx_swirl.gd `_path`) · `z*` / `y*` layers for in front / behind.
 **Way:** bak-411zza (g/scripts/ui + demo) first, patch_411zzb.py, `bash zza.sh <out> <look> <violet> <ms,..> v1 v2 v3 vs1 vo1 vr1 ...`, zza_sheet.py. Same checks as Round 53.
 
+## Round 58 (411zze, 27 Dec) — burn + shock hurts in two weaker steps (r58-burn.jpg A7 A8, r58-shock.jpg B6 B7), pictures; the owner's pick waits
+- **Answers (buttons):** A1 = only the burn + shock hurts · B1 = flame of fire form 2 + sparks of lightning form 3.
+- **afx_tick.gd `pick` 6 = weaker (A7 / B6), 7 = very weak (A8 / B7)**, table `SOFT` in tick_opts.gdpart; build `python -I patch_411zze.py` (reads bak-411zzc like patch_411zzd.py, adds the body tint factor), stills `bash zzd.sh <out> <ms> tickfire:6 ...`, sheet zze_final.py. Burn: 2 / 1 tongues of 0.36+0.28 / 0.27 of the body beside the cards, gone by 0.28 s, 14 / 8 squares of 1-2 px. Shock: 4 / 3 short lines out of the sides (first try from the box edge floated loose), no flash, 12 / 8 squares.
+- Known: a line can start in the empty corner of the creature's box (beaver, bird: top right) and then hangs free.
+
 ## ORDER for 411zze (owner 27 Dec, answer to Round 57; NOTHING started, chat was over 200k; sample fx411 only)
 **Owner's words:** "เนิฟลงมาอีก มันดูเวอรไปทุกอันเลย" = tone them down more, every one looks overdone. No look of A4-A6 / B4-B5 picked.
 **Ask first (one round, buttons), before any edit:**

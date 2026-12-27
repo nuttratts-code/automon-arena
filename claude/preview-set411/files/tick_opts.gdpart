@@ -6,6 +6,7 @@ static var pick := 0
 
 # shock: 1 = two thin lines across the body, ONE shape, they break up into grains · 2 = grains only
 static func _bolt2(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
+	if pick >= 6: return _bolt_soft(fx, f, v, h, SOFT[pick - 6])
 	var tall: float = f["tall"]
 	var wide: float = f["wide"]
 	var mid: Vector2 = f["mid"]
@@ -92,6 +93,7 @@ static func _bolt2(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 # burn: 1 = three small flames built out of the creature's own pixels, from the top down they break up into grains that float up · 2 = grains only
 const HEAT := [Color(1.0, 0.97, 0.70), Color(1.0, 0.80, 0.16), Color(1.0, 0.50, 0.06), Color(0.90, 0.20, 0.05), Color(0.52, 0.07, 0.04)]
 static func _fire2(fx: Node3D, f: Dictionary, h: float) -> void:
+	if pick >= 6: return _fire_soft(fx, f, h, SOFT[pick - 6])
 	var on := left(f)
 	var foot: Vector3 = f["foot"]
 	var up: Vector3 = fx._up()
@@ -179,11 +181,11 @@ static func _some(fx: Node3D, f: Dictionary, foot: Vector3, hw: float, drop: Arr
 				if (c[1] as Color).r > 19.5: c[2] = Color((c[2] as Color).r * small, (c[2] as Color).g * small, (c[2] as Color).b, (c[2] as Color).a)
 	return out
 
-static func _tongues(f: Dictionary, foot: Vector3, hw: float, tall: float) -> Array:
+static func _tongues(f: Dictionary, foot: Vector3, hw: float, tall: float, list: Array = [[-0.62, 0.50, 0.30, -0.10], [0.62, 0.58, 0.32, 0.12], [0.0, 0.70, 0.42, 0.0]]) -> Array:
 	var g := RandomNumberGenerator.new()
 	g.seed = int(f["seed"]) + 211
 	var out := []
-	for a in [[-0.62, 0.50, 0.30, -0.10], [0.62, 0.58, 0.32, 0.12], [0.0, 0.70, 0.42, 0.0]]: # across, height, half width, lean
+	for a in list: # across, height, half width, lean
 		var w := hw * float(a[2])
 		var d := Vector2(float(a[3]) + g.randf_range(-0.08, 0.08), 1.0).normalized()
 		out.append([foot + Vector3.RIGHT * hw * (float(a[0]) + g.randf_range(-0.08, 0.08)), Color(60, g.randf() * 50.0, 0, 0), Color(d.x, d.y, tall * float(a[1]) * g.randf_range(0.92, 1.08), w), Color(w * 1.1, 0, 0, 0), Color(1, 1, 1, 1)])
@@ -196,4 +198,65 @@ static func _embers(f: Dictionary, foot: Vector3, hw: float, tall: float, px: fl
 	for i in 46:
 		var o := Vector2(g.randf_range(-1.0, 1.0) * hw * 0.95, tall * g.randf_range(0.08, 0.60))
 		SWIRL._square(out, foot, o, Vector2(g.randf_range(-0.7, 0.7), g.randf_range(0.8, 2.4)), px, [1, 2, 2, 3, 3, 4][g.randi_range(0, 5)], 0.08 + 0.38 * (i + g.randf()) / 46.0, g.randf_range(0.22, 0.38), 2.0, -1.2, -9.0, g.randf())
+	return [["xf9", out]]
+
+# ---------- 411zze (owner: all overdone, tone down): 6 = weaker, 7 = very weak. Flame of fire form 2 and thin lines of lightning form 3, small and short ----------
+const SOFT := [
+	{"tongues": [[-0.52, 0.36, 0.26, -0.08], [0.46, 0.28, 0.22, 0.10]], "embers": 14, "light": 0.15, "tint": 0.50, "lines": [0.62, 2.52, -0.35, 3.50], "len": [0.26, 0.46], "w": 0.052, "grains": 12},
+	{"tongues": [[0.44, 0.27, 0.22, 0.06]], "embers": 8, "light": 0.08, "tint": 0.30, "lines": [0.62, 2.52, -0.35], "len": [0.12, 0.26], "w": 0.042, "grains": 8}]
+
+static func _bolt_soft(fx: Node3D, f: Dictionary, v: Dictionary, h: float, S: Dictionary) -> void: # out of the sides of the body, nothing over its middle
+	var half := Vector2(f["wide"], f["tall"]) * 0.5
+	var up: Vector3 = fx._up()
+	var on := left(f)
+	var o: Vector3 = v["home"] + fx._to_cam() * 0.5 + Vector3.RIGHT * (f["mid"] as Vector2).x + up * (f["mid"] as Vector2).y
+	var px := minf(float(f["px"]), 0.05)
+	var sp: Array = fx.LOOKS[fx.look]["spark"]
+	var g := RandomNumberGenerator.new()
+	var turn := float(int(f["seed"]) % 97) / 97.0 * TAU
+	var flip := int(f["seed"]) % 2 == 1
+	for i in (S["lines"] as Array).size(): # to the sides: above and under it the cards hide them
+		g.seed = int(f["seed"]) + 77 + i * 29
+		var an: float = float(S["lines"][i]) + g.randf_range(-0.22, 0.22)
+		if flip: an = PI - an
+		var d := Vector2.from_angle(an)
+		var from := Vector2(d.x * half.x, d.y * half.y) * 0.52
+		var to := Vector2(d.x * half.x, d.y * half.y) * 0.95 + d * g.randf_range(S["len"][0], S["len"][1])
+		var t := h - 0.02 * i
+		if t < 0.0 or t > 0.26: continue
+		var pts: Array = BOLT._lay(fx, fx._path(g, Vector2.ZERO, Vector2.RIGHT, 0.20, 3), o + Vector3.RIGHT * from.x + up * from.y, o + Vector3.RIGHT * to.x + up * to.y)
+		var w := []
+		for k in pts.size(): w.append(float(S["w"]) * (1.25 if t < 0.04 else 1.0) * (1.0 - 0.75 * float(k) / (pts.size() - 1)) * on)
+		BOLT._thin(fx, false, pts, w, maxf(0.0, (t - 0.08) / 0.12), g, px)
+	g.seed = int(f["seed"]) + 41
+	for i in int(S["grains"]):
+		var d := Vector2.from_angle(turn + (float(i) + g.randf()) / int(S["grains"]) * TAU)
+		var from := Vector2(d.x * half.x, d.y * half.y) * g.randf_range(0.60, 0.95)
+		var reach := g.randf_range(0.10, 0.34)
+		var born := g.randf_range(0.02, 0.09)
+		var life := g.randf_range(0.14, 0.26)
+		var big := g.randi_range(1, 2)
+		var cc := g.randf()
+		var t := h - born
+		if t < 0.0 or t > life: continue
+		var p := from + d * reach * (1.0 - exp(-t * 8.0)) - Vector2(0.0, 0.8 * t * t)
+		BOLT._grain(fx, o + Vector3.RIGHT * p.x + up * p.y, big if t < life * 0.6 else 1, px, sp[0] if cc < 0.30 else (sp[2] if cc > 0.72 else sp[1]), on)
+
+static func _fire_soft(fx: Node3D, f: Dictionary, h: float, S: Dictionary) -> void: # up in 0.08 s, gone by 0.28 s, a few squares float on
+	var on := left(f)
+	var foot: Vector3 = f["foot"]
+	var tall: float = clampf(f["tall"], 0.8, 2.6)
+	var hw: float = clampf(float(f["wide"]) * 0.5, 0.40, 1.3)
+	SWIRL._mats(fx)
+	var t := -0.33 + h * 2.75 if h < 0.08 else (-0.11 + (h - 0.08) * 1.1 if h < 0.18 else (h - 0.18) * 0.9)
+	V8._part(fx, f, "fire9", [pick, hw, foot], Vector3.ZERO, (1.0 - smoothstep(0.22, 0.28, h)) * on, t, _tongues.bind(f, foot, hw, tall, S["tongues"]))
+	V8._part(fx, f, "way9", [pick, hw, foot], Vector3.ZERO, (1.0 - smoothstep(0.46, 0.54, h)) * on, h, _few.bind(f, foot, hw, tall, minf(float(f["px"]), 0.05), int(S["embers"])))
+	fx._flat("g1", (f["feet"] as Vector3) + Vector3(0, 0.05, 0), 0.7, Color(1.0, 0.42, 0.08, float(S["light"]) * on * smoothstep(0.0, 0.05, h) * (1.0 - smoothstep(0.20, 0.36, h))))
+
+static func _few(f: Dictionary, foot: Vector3, hw: float, tall: float, px: float, n: int) -> Array:
+	var g := RandomNumberGenerator.new()
+	g.seed = int(f["seed"]) + 41
+	var out := []
+	for i in n:
+		SWIRL._square(out, foot, Vector2(g.randf_range(-1.0, 1.0) * hw * 0.80, tall * g.randf_range(0.08, 0.34)), Vector2(g.randf_range(-0.4, 0.4), g.randf_range(0.7, 1.6)), px, g.randi_range(1, 2), 0.05 + 0.16 * (i + g.randf()) / n, g.randf_range(0.16, 0.28), 2.0, -1.0, -9.0, g.randf())
 	return [["xf9", out]]
