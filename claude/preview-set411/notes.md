@@ -661,14 +661,14 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **NOT checked:** motion by eye · x2 · web · phone · `runs = true`.
 **Next:** the owner's F5 -> OK or fixes (values above).
 
-## Round 50 (411zx, 27 Dec) — the first buff squares: half as many, close to the body, one size smaller (r50-buff-fewer.jpg: old above new, 6 moments), IN the fx411 sample, shown, waits for the owner's F5
+## Round 50 (411zx, 27 Dec) — the first buff squares: half as many, close to the body, one size smaller (r50-buff-fewer.jpg: old above new, 6 moments), IN the fx411 sample, shown, OK by the owner 27 Dec after F5
 **Answers (owner):** A1 about 150 per creature · B1 close to the body · C2 one step smaller (Claude had proposed C1).
 - **Done:** `python patch_411zx.py` in automon-scratch/s411fx (copy: files/) = bak-411zw (+ bak-411zw-demo.gd) -> g; only afx_buf.gd, only 4 numbers of `RISE` / `_rise()`: squares per half 75 x sqrt(rx x tall / 1.28), 36-130 (was 150 x .., 70-260) · start 0.92-1.12 x rx, ends at most 1.35 x rx (was 2.04) · size 0-2 creature pixels, near +1, far -1, never under 1 (was 1-3) · mesh of 130 squares (was 260). Path, time, colours not touched.
 - **Checked:** same411zw.gd = shield, heal and the later buff squares the same, 0 differences · stills f1, small, wide, boss (placeholder block) · F5 page + key H, no script / shader error.
 - **Seen:** neighbours stay apart, except beside a wide creature (wolf, peacock, cannon): there the edges just meet, a few squares touch the next one.
 **NOT checked:** motion by eye · a real fight at x1-x4 · web · phone · frame time (fewer squares, not measured again).
 **Tools:** `M=.. bash zw.sh zx 0 all7 f1 l_small l_wide` (l_boss beside it) · zx_final.py zx (sheet old zw/new above new).
-**Next:** the owner's OK or fixes, then the hub "Effects tab" is recorded again (ask).
+**Next:** hub "Effects tab" recorded again (scope = ask).
 
 ## ORDER for 411zx (DONE = Round 50; owner 27 Dec, after F5 of Round 49; sample fx411 only)
 - **Owner's words:** "เม็ดเยอะไป แน่นนไป และกว้างไป" = too many squares, too dense, too wide. He said nothing against the way they rise, so keep: ring round the feet, fast then floating, open middle, no flash, time about 0.7 s, colours, later squares + bands.
