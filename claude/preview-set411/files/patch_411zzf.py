@@ -11,6 +11,7 @@ def sub(s, a, b, n=1):
 
 # ---- numbers with a symbol
 d = rd("dmg_digits.gd")
+d = sub(d, "\tsuper()", "\tsuper._draw()")
 d = sub(d, "func _draw() -> void:\n", '''# 411zzf: a symbol before the digits. icon = the 12x12 picture of the stat tag, or glyph = a small one in the colour of the number
 const SYM := {
 	"atk": [".....WWW", "....WWWW", "...WWWW.", "W.WWWW..", "WWWWW...", ".WWW....", "WWWWW...", "WW.W...."],
@@ -21,28 +22,46 @@ const SYM := {
 	"hp": [".WW.WW..", "WWWWWWW.", "WWWWWWW.", "WWWWWWW.", ".WWWWW..", "..WWW...", "...W....", "........"],
 	"multi": ["WW....WW", "WWW..WWW", ".WWWWWW.", "..WWWW..", "..WWWW..", ".WWWWWW.", "WWW..WWW", "WW....WW"],
 }
-const PLUS := [".....", ".....", "..W..", "..W..", "WWWWW", "..W..", "..W..", "....."]
+static var arm := 1 # the small plus: how long one arm is
+func _lead() -> int: return arm + (3 if icon != null else 4) if plus else 0
 var icon: Texture2D = null
 var glyph := ""
 var plus := false
 
 func _rebuild() -> void:
 	super()
-	if plus or glyph != "":
+	if glyph != "":
 		var rows := _rows.duplicate()
 		for r in 8:
-			if plus: rows[r] = PLUS[r] + "." + rows[r]
 			if glyph != "": rows[r] = SYM[glyph][r] + "." + rows[r]
 		_rows = rows
-	custom_minimum_size = Vector2((_rows[0].length() + 3 + (11 if icon != null else 0)) * dot, 11 * dot)
+	custom_minimum_size = Vector2((_rows[0].length() + 3 + (11 if icon != null else 0) + _lead()) * dot, 11 * dot)
 	update_minimum_size()
 
 func _draw() -> void:
+	_body()
+	if not plus: return
+	draw_set_transform(Vector2.ZERO)
+	var c := Vector2i(arm + 1, 5) # middle of the plus = the middle row of the digits
+	var y0 := (size.y - 11 * dot) * 0.5
+	for ring in [1, 0]:
+		for y in range(-arm - 1, arm + 2):
+			for x in range(-arm - 1, arm + 2):
+				var on := (x == 0 and absi(y) <= arm) or (y == 0 and absi(x) <= arm)
+				var near := false
+				for q in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+					var a: Vector2i = Vector2i(x, y) + q
+					if (a.x == 0 and absi(a.y) <= arm) or (a.y == 0 and absi(a.x) <= arm): near = true
+				if (ring == 1 and near) or (ring == 0 and on):
+					draw_rect(Rect2(Vector2(c.x + x, c.y + y) * dot + Vector2(0, y0), Vector2(dot, dot)), LINE if ring == 1 else color)
+
+func _body() -> void:
+	draw_set_transform(Vector2(_lead() * dot, 0))
 	if icon != null:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var y := (size.y - 11 * dot) * 0.5
 		draw_texture_rect(icon, Rect2(Vector2(-dot, y - dot), Vector2(13, 13) * dot), false)
-		draw_set_transform(Vector2(11 * dot, 0))
+		draw_set_transform(Vector2((11 + _lead()) * dot, 0))
 ''')
 wr("dmg_digits.gd", d)
 
@@ -134,7 +153,8 @@ k = sub(k, "\tcs = CASES", "\tcs = CASES") if "\tcs = CASES" in k else k
 k = sub(k, "\tvar cs: Array = CASES[A[1]]\n", '''	var cs: Array = CASES[A[1]]
 	var P: PackedStringArray = (A[3] if A.size() > 3 else "0,0,0,0").split(",") # symbol, plus, lines of lightning 2, look of the plain hit
 	load("res://scripts/ui/dmg_num.gd").look = int(P[0])
-	load("res://scripts/ui/dmg_num.gd").plus = P[1] == "1"
+	load("res://scripts/ui/dmg_num.gd").plus = P[1] != "0"
+	load("res://scripts/ui/dmg_digits.gd").arm = maxi(1, int(P[1]))
 	AFX.thin2 = int(P[2])
 	AFX.HIT.look = int(P[3])
 ''')
