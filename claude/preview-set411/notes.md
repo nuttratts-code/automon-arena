@@ -661,14 +661,14 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **NOT checked:** motion by eye · x2 · web · phone · `runs = true`.
 **Next:** the owner's F5 -> OK or fixes (values above).
 
-## Round 52 (411zz, 27 Dec) — the light on the ground and what floats share one middle and one width (r52-one-middle.jpg, r52-fire-bolt.jpg: old above new), IN the fx411 sample + hub "Effects tab" recorded again, waits for the owner's eye
+## Round 52 (411zz, 27 Dec) — the light on the ground and what floats share one middle and one width (r52-one-middle.jpg, r52-fire-bolt.jpg: old above new), IN the fx411 sample + hub "Effects tab" recorded again, OK by the owner 27 Dec
 **Owner's words:** the ring on the ground is in one place, what floats in another, on every effect; they should be equal. **Answers:** A1 middle = the feet point · B1 the ground ring shrinks to the width of what floats · C1 every effect with both parts, fire + lightning too (numbers and plain hit not touched) · D2 record the hub again at once.
 - **Cause (measured):** 1) the ground part stood on the slot (feet point of the hub = HP bar), the floating part on the middle of the picture, tail and all: 34 of the 96 pictures (forms 1 + 3) were off by more than 10 % of half their width, HL-3 most (27 %), and the hub clips use HL-3. 2) What floats is drawn 0.5 nearer to the camera, so it slid outwards the further a creature stands from the middle of the screen.
 - **Done:** `python patch_411zz.py` (copy: files/) = bak-411zx -> g/scripts/ui: new `axis()` in afx_buf.gd (feet point + the camera part), used by buffs, cleanse, shield, heal, revive, fire 1-3, burn tick, lightning 1-3. Ground quads x rx: shield 3.3 -> 2.75, heal 3.4 -> 2.25, buffs 3.7 -> 3.3, revive 3.9 -> 2.75. Light ON the creature and the arcs that crawl over it stay on the picture (`skin`, `own`).
 - **Not changed in width:** the ground marks of fire + lightning (looked at: about as wide as what flies). Heights: only left-right moved.
 - **Checked:** chk411zz.gd in the running sample: largest gap 14.3 px (16.4 with wide creatures) -> 0.0 for all, both sides + placeholder boss · hit1, hit5, skill ring, shock tick: 0 pictures differ from before · small, wide, boss stills · F5 page + key H, no script / shader error · hub: 22 clips on both grounds, copied over `_vfx` (old set = automon-scratch/vfxhub/out411zy, new = out411zz).
 **NOT checked:** motion by eye · a real fight at x1-x4 · web · phone.
-**Next:** the owner's OK or fixes (F5 or the Effects tab).
+**Verdict:** COMPLETE WITH NOTES (the list above was not checked). Claude's own calls, shown and OK'd = kept: heights not moved, fire + lightning marks keep their width, popped numbers stay on the middle of the picture. **Next:** nothing open in this round.
 
 ## Round 51 (411zy, 27 Dec) — hub "Effects tab" recorded again from the 411zx state, in the hub, waits for the owner's eye
 **Answer (owner):** A1 = the 18 old clips again + 4 new (cooldown, cleanse, revive, skill ring). Reflect (= plain hit) and falling (no picture) left out.
