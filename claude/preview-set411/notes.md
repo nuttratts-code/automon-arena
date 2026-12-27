@@ -681,7 +681,7 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 - **Ask first (one open point):** the hub has no clip of the heal buff (healHitUp); it has its own colour now. Add buff_heal? (advice yes)
 - **Tool code:** tools/asset-hub/vfx/rec.gd on main still has the 0.36 s fault + the tick entries: branch + setup + gate (handoff "Pending bundle"), its own yes from the owner.
 
-## Round 66 (411zzn, 28 Dec) — the effects are made ready while the game loads (main sample s339zzf/g), look untouched, waits for the owner's F5
+## Round 67 (411zzn, 28 Dec) — the effects are made ready while the game loads (main sample s339zzf/g), look untouched, waits for the owner's F5
 - **Cause proven (port411/part.gd, new user:// folder, one part per picture):** the first picture that draws each part costs REV 341 · BUF 410 · SWIRL 597 · BOLT 265 ms; same folder later 24 / 27 / 20 / 82 ms. The code of the four warm() itself: 20-35 ms each. **A new attack_fx node costs ~230 ms again even while the old one is still there** (own Shader objects) → the node must be made once and kept.
 - **Second cause found:** some materials were in no warm(): burnt mark xg8, fire light on the ground u1, dark scene, flash → four stops of 190-230 ms about 5 s into the first fight.
 - **Built (3 files, 3 small spots; back-up s339zzf/bak-411zzn-scripts):** attack_fx.gd `prepare()` = draws every material once at strength 0 for two pictures, then clear() · battle_view.gd `_fx_make()` (taken out of `_fx_ahead`) + `fx_prepare()` = makes the node on the stage, the fights use the same one (`view.afx`) · app.gd `boot()` first line calls it. No shader, colour, size or time changed. dmg_num.gd costs nothing (3-5 ms), left alone.
@@ -692,7 +692,7 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 - **Not from this:** 6 script errors inside the passing ui tests (detail_panel.gd:609 `root` of null, from prep.gd:1570); port411/t_ui.txt of 411zzm already has the same 6.
 - **NOT checked:** web, phone, a boss round, a PC whose graphics driver has never seen the game (the driver keeps its own store outside user://, so the very first start there may take longer).
 
-## ORDER for 411zzn (DONE = Round 66; owner 28 Dec, answer to Round 65; main sample s339zzf/g only)
+## ORDER for 411zzn (DONE = Round 67; owner 28 Dec, answer to Round 65; main sample s339zzf/g only)
 - **Owner's words:** "แก้เลย ย้ายการเตรียมเอฟเฟกต์ไปทำตอนโหลดเกมในตัวอย่างหลัก ไม่แตะหน้าตา VFX" = prepare the effects while the game loads, look of the VFX untouched. Told to the owner: loading gets longer instead.
 - **Measured (28 Dec, 1920x1061, x1, alone, port411/time.gd):** first fight ever (new user:// folder) picture 2 = 3,124 ms, without VFX (s407y/g) 482 ms · first fight of a later start 403 ms, without 102 ms · second fight 84-93 ms, without 55-63 ms.
 - **Likely cause (from the code + these numbers, NOT proven):** attack_fx.gd is made in battle_view.gd `_fx_ahead()` at the first picture of a fight; its `_ready` builds all materials and calls BUF.warm (with REV.warm), FIRE.SWIRL.warm, BOLT.warm = the shaders are translated then. Prove it first: time each of the four, new user:// folder.
