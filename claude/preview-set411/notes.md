@@ -661,6 +661,14 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **NOT checked:** motion by eye · x2 · web · phone · `runs = true`.
 **Next:** the owner's F5 -> OK or fixes (values above).
 
+## ORDER for 411zv (owner 27 Dec, after Round 47; nothing started, chat at 233k tokens; sample fx411 only)
+- **Owner's words:** "ปรับทุกบัฟหน่อย ตอนระเปิดเม็ดจังหวะแรกอะ ปรับให้ระเบิดจากรอบๆ ตัวหน่อย ให้ดูมีมิติเหมือนเม็ด อยุ่รอบตัว"
+- **Claude's reading (say it again, then ask):** every buff; only the FIRST burst of squares; they should burst out from all round the body, with depth (some before it, some behind it), not from one point.
+- **Why it looks flat now:** afx_buf.gd `_motes()`, branch `first` (i < 18, born 0.03 s): the squares start near the middle of the body (0.3 x its half width, 0.45 of its height) and fly apart in the flat screen plane, all drawn before the creature (`fx._disc(2, ..)`), none behind, same size range everywhere.
+- **Way (proposal, not tried):** start points on a ring / shell round the body (angle, height from feet to head), fly outwards from there; depth from the angle: near = before the creature, bigger, brighter; far = behind it (a layer under the creature with the stencil rule, or left out where the body covers it as the later squares do), smaller, darker; same number (34), colours, `LAST`. The later squares that go round with the light stay.
+- **Ask in one round:** A shield + heal too? A1 (proposed) only the buffs that burst (attack, burn, shock, more hits, max HP, cooldown, cleanse); heal flows IN and the shield has no burst (`_squares`), both stay · A2 all, shield + heal get the same first burst. B colours of Round 47 (pink, grey ring): the owner has not said OK or not.
+- **Tools:** back-up g/scripts/ui -> bak-411zu + demo · g/out/chk411zu.gd (`zu`, moments 40,80,120,180,350) and chk411zg.gd `all7` · old beside new, x2 zoom · cost: 12 buffs at once (perf411zg.gd). The later step (hub Effects tab recorded again) waits until this is OK.
+
 ## Round 47 (411zu, 27 Dec) — points 1 + 2 of Round 37: cooldown pink, ring "uses its skill" (r47-cooldown-ring.jpg: old | new), IN the fx411 sample, shown, waits for the owner's eye
 **Answers (owner):** fire form 1 + the lean OK (B1) · 4 revive feathers OK (C1) · fix points 1 + 2 · web faults: "not used any more" = not ordered. Right for the wisp picture: only looks 3-8 of afx_look*.gd read it, the fire on screen (afx_swirl.gd) has no picture. The Thai boxes on the web (rotate hint) stay a point for the port, not checked again.
 - **Done:** `python patch_411zu.py` in automon-scratch/s411fx (copy: files/patch_411zu.py) = bak-411zt (+ bak-411zt-demo.gd) -> g. Changed: afx_buf.gd (`COOL`), battle_view.gd (`SKILL_RING`).
