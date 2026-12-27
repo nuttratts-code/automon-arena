@@ -2,7 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- **Set 411 (27 Dec, PC · OPEN · sample only · values same · no publish):** 411zzk: numbers (r63c OK), thinner lightning 2, plain hit = 3 scratches, burn / shock hurt effect out, teal heal-buff flames BUILT in fx411 (r64-built.jpg). **Next:** ① the owner's F5 OK or fixes ② then hub clips again, fire_tick + bolt_tick out → claude/preview-set411/notes.md Round 64.
+- **Set 411 (27 Dec, PC · OPEN · sample only · values same · no publish):** 411zzk = COMPLETE, OK by the owner: numbers, thinner lightning 2, 3 scratches, hurts out, teal heal buff in fx411 (r64-built.jpg). **Next (ordered):** 411zzl = record the 17 hub clips with numbers again, fire_tick + bolt_tick out → claude/preview-set411/notes.md "ORDER for 411zzl".
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test. Cubes (V) = OK, kept. 408d: P as real 2D pixels, front + side + back (the hub still = the 3/4 view), shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Files: automon-scratch/hl6-3d (px2d = the 2D ones; keep).
@@ -30,7 +30,7 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - **UX/UI U1–U15 (set 353 play-test, owner 14 Dec: noted):** claude/preview-set353/findings.md (home, untracked); 353e done → owner picks → ui-preview.
 - **Ids on Godot screens (set 353d C1):** unit_card.gd:54 header · live.gd:103 detail title · run_end.gd:231 end_unit · run_end.gd:289 history still show ids → fix with the screen rounds / after the r38port merge (r38port rewrote run_end.gd).
 - **Set 362 StyleBox trial (15 Dec, not started):** full line: archive (bottom).
-- **Hub clip recorder (411zze):** tools/asset-hub/vfx/rec.gd puts the hit of lightning form 3 at 0.36 s, it is 0.90 s → one line with `AFX.lead()`; branch + gate.
+- **Hub clip recorder (411zze, 411zzk):** tools/asset-hub/vfx/rec.gd puts the hit of lightning form 3 at 0.36 s, it is 0.90 s → one line with `AFX.lead()`; also take the two "tick" entries + fx.tick out (gone from the sample); branch + gate.
 - **Mid-January 2027 (set 344 E2):** if plan-godot-migration step 8 (3D scene) is not done → warn the owner; itch.io Draft 21 Jan 2027 (set 345 A1), MVP1.5 target 31 Jan 2027.
 
 ## Doc versions
