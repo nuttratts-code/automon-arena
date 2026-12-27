@@ -54,7 +54,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Creature sizes | the owner's hub sizes, rev 5354 (25 Dec), both forms | 407q | sample |
 | Ground under a standing creature | must not cut the picture, all creatures; a creature rising out of the ground keeps the cut | 407q A1 | not built (407r) |
 | Test keys (F2, F6, letters) | stay in the sample for the owner's tests, out before merge / export | 403b | sample |
-| Attack VFX: lightning, 3 strengths | OPEN again (owner 27 Dec): yellow in every part (which yellow + dark scene not picked), new shapes for forms 1 2 3 = notes "ORDER for 411zzb" (replaces 411u "do not touch" + blue cracks) | 411zza B1, 411zzb | s411fx/g |
+| Attack VFX: lightning, 3 strengths | colours picked: yellow + soft violet rim, dark scene violet. Shapes ordered, in the sample, wait for the OK: 1 = hollow ball in an arc, 2 = old strike (2 bolts, then a thick one), 3 = 3 tied balls go round 0.7 s, sky strike (1 or 4 bolts open), burst (replaces 411u) | 411zza B1, 411zzb a-e | s411fx/g |
 | Attack VFX: fire, 3 strengths | form 1 = small ball (45 %) thrown in an arc, small burst, no dark scene; form 2 = one shooting star (62 %, burst 65 %) at a slant from the sky, tail 4.0, dark 0.3; form 3 = look 8 (ribbons close into a ball round the target, burst into pixels, OK 411zq), NO sparks from the attacker | 411zs B2 C1, 411zt A1; all three forms OK by the owner 27 Dec | s411fx/g |
 | When big fire / lightning plays | only when that attack puts burn / shock on, any tribe; its plain-hit number stays white | 411v A1 B1 | s411fx/g |
 | Damage numbers | hit white, shock yellow, burn red; putting a status on = no number | 411v OK | s411fx/g |
