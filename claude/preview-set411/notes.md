@@ -565,6 +565,18 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 **Next:** answers -> the cone look in afx_swirl.gd path() + at() (both!) + ribbon shading in fragment(), sheet old F2 | new at the same moments; after the pick forms 1 + 2, then the NOT checked list.
 **Claude's own calls (ask):** keys V / C · scene starts on look 1 · with nothing pressed only form 3 strikes · no smoke · all sizes, number of squares, strength of the flash.
 
+## Round 40 (411zn, 27 Dec) — fire form 3 look 5 = the pointed cone of F2, ribbons with depth, only pixel sparks on the way of the runner (r40-fire-cone.jpg: F2 picture | 7 moments; r40-fire-cone-zoom.jpg = x2), shown, waits for the owner's eye
+**Answers (owner):** A1 a 5th look beside 1-4 · B1 closes tight on the body, then bursts · C "ทางวิ่งเอาริ้วๆ ออก เหลือแค่ประกายเพคเซล และเพิ่มมิติให้ริ้วไฟ" = no ribbons behind the runner, only pixel sparks; depth on the ribbons (squares as before) · D1 as high as F2 (3 bodies).
+- **In the sample:** `python patch_411zn.py` = bak-411zm + bak-411zm-demo.gd -> g (sources in files/). Scene starts on look 5, V steps 0-5. The sparks on the way are for look 5 only, looks 1-4 keep their ribbons there (A1 = 1-4 untouched).
+- **Shape:** cone() in the shader = at() m == 5: change both. 5 ribbons, half width 0.185 hw (F2: 7, 0.235: too dense, hid the target), foot 1.28 hw, closed 0.74 hw, tails run down round the body while it closes, height 3 bodies but at most 6.2 (boss point touched the top edge). Mesh data uses 0.5 for this look: 5.0 there = the way.
+- **Depth:** ribbon lit as a round body from above (dark red lower edge, hot line on the shoulder), far half darker and thinner, thinner where it turns at the side, dark edge on what lies behind a near ribbon, warm light inside the cone behind the creature.
+- **Trap:** 30 pieces per ribbon showed a saw edge inside the broad bent ribbon at x2 zoom -> 96.
+- **Tested (stills):** normal, small, wide target, boss block, attack from the right (normal + wide); looks 1-4 beside their old pictures = same by eye (pixel count useless, the scene itself moves). Real fight x2 14 s: 8 form 3 fires, 2 at once, nothing left. Frame middle 14-15 ms, worst 26-36, look 1 the same.
+- **Correction to Round 39:** the very first form 3 strike on an EMPTY shader cache freezes ~1.2 s in total with any look (old code measured the same: 356 ms a frame, new 373); gone from the second start on. warm() does not cover all of it. Not touched, for the port.
+**NOT checked:** motion by eye · x4 · web export · phone · smallest boss / other bosses.
+**Claude's own calls (ask):** 5 ribbons · 95 sparks on the way · 230 squares · height cap on bosses · scene starts on look 5.
+**Next:** the owner's OK or fixes on look 5 -> pick -> forms 1 + 2 in the same look, then the NOT checked list.
+
 ## Next
 00000000000000000000000. (done = Round 21, E2) **411u ORDERED (owner 26 Dec, after the view page of 411t):** "ไฟตอนที่วิ่งมาเอาออกไป เหลือแค่ไฟบนพื้นพอ และแก้ไฟ 1 ไฟ 2 ให้เป็นลักษณะเดียวกัน / สายฟ้า 3 เพิ่มรอยบนพื้นด้วย". This opens the "do not touch" lock on fire + lightning for exactly these points; everything else of both stays.
    **Answers (owner, buttons):** A2 the flames ON the runner go, the line of fire on the ground along its way stays · B1 forms 1 + 2 = the look of form 3 at smaller sizes (1 smallest, 2 middle, 3 as now); the spinning fire ring of form 2 goes · C1 burnt mark: form 1 none, form 2 a small one that fades fast, form 3 as now · D1 lightning form 3 gets the same kind of mark: burnt dark ground, cracks glowing blue that die down, same time as the fire's mark. Lightning forms 1 + 2: no mark (not ordered).

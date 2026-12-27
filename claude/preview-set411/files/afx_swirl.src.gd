@@ -5,8 +5,9 @@ extends RefCounted
 const V8 := preload("res://scripts/ui/afx_look8.gd")
 const V5 := preload("res://scripts/ui/afx_look5.gd")
 static var pick := 0
-const NAMES := ["ไฟเดิม", "1 เกลียวรัดตัว", "2 บีบเป็นลูกไฟ", "3 เสาไฟหมุน", "4 ห่วงไฟรัดทีละวง"]
-const MANY := [0, 3, 6, 4, 6] # ribbons
+const NAMES := ["ไฟเดิม", "1 เกลียวรัดตัว", "2 บีบเป็นลูกไฟ", "3 เสาไฟหมุน", "4 ห่วงไฟรัดทีละวง", "5 กรวยไฟแหลม"]
+const MANY := [0, 3, 6, 4, 6, 5] # ribbons
+const CONE := 0.5 # look 5 in the mesh data (5.0 there = the way of the runner)
 const SEG := 30
 const END := 0.95
 const PRE := 0.36 # = LEAD
@@ -27,6 +28,7 @@ varying flat float sd;
 varying vec4 g; // along · across (-2.2 .. 2.2) · side (1 = near, -1 = far) · late (s after this spot broke)
 varying vec2 wp;
 varying flat vec2 lim;
+varying vec2 axv; // look 5: the way across the ribbon on the screen
 varying float shut; // 0 wide .. 1 closed on the body
 const float WIDE = 2.2;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -39,6 +41,12 @@ vec3 tones(float h) { // few clear tones: deep orange, orange, yellow, white
 	c = mix(c, vec3(1.0, 0.72, 0.16), smoothstep(0.34, 0.60, h));
 	return mix(c, vec3(1.0, 0.98, 0.86), smoothstep(0.66, 0.90, h));
 }
+vec3 tones5(float h) { // look 5: as above, with a dark side
+	vec3 c = mix(vec3(0.34, 0.02, 0.02), vec3(0.74, 0.09, 0.02), smoothstep(0.02, 0.20, h));
+	c = mix(c, vec3(1.0, 0.36, 0.03), smoothstep(0.18, 0.40, h));
+	c = mix(c, vec3(1.0, 0.70, 0.13), smoothstep(0.42, 0.66, h));
+	return mix(c, vec3(1.0, 0.97, 0.80), smoothstep(0.72, 0.98, h));
+}
 void vertex() {
 	k0 = CUSTOM0; vis_all();
 }
@@ -46,6 +54,16 @@ void vertex() {
 
 # the way of a ribbon. The same sums stand in the shader (PATH) and in at() below, which says where the squares start.
 const PATH := """
+// look 5, F2's cone: wide at the foot, a point 3 bodies up. x, y, side, v (0 foot .. 1 point). = at() m == 5
+vec4 cone(float i, float n, float u, float hw, float tall, float s, float c) {
+	float T = t + 0.36;
+	float top = 1.0 - 0.17 * mod(i, 3.0); // every third ribbon makes the point, the others end lower
+	float hd = clamp((T - i * 0.010) / 0.19, 0.0, 1.0); hd = (1.0 - (1.0 - hd) * (1.0 - hd)) * top;
+	float v = hd - (1.0 - u) * mix(0.72, 1.02, c); // closing: the tails run down round the body
+	float R = hw * mix(1.28, 0.74, c) * pow(max(1.0 - 0.96 * v, 0.0), 0.80);
+	float a = i * 6.2832 / n + s * 6.2832 + v * 6.0 - T * 9.0 - c * 2.2;
+	return vec4(R * sin(a), v * mix(min(tall * 3.0, 6.2), min(tall * 2.75, 5.8), c) - cos(a) * R * 0.22, cos(a), v);
+}
 // out: x, y (from the foot), side, half width
 vec4 path(float m, float i, float n, float u, float hw, float tall, float s, out vec2 axis, out float late, out float close) {
 	float T = t + 0.36;
@@ -54,7 +72,17 @@ vec4 path(float m, float i, float n, float u, float hw, float tall, float s, out
 	float ph = i * 6.2832 / n + s * 6.2832;
 	float x = 0.0; float y = 0.0; float side = 0.0; float w = hw * 0.20;
 	float taper = smoothstep(0.0, 0.40, u) * smoothstep(1.0, 0.84, u);
-	if (m < 1.5) {
+	if (m < 0.75) {
+		c = smoothstep(-0.12, -0.02, t); close = c;
+		vec4 o = cone(i, n, u, hw, tall, s, c);
+		vec4 o2 = cone(i, n, u + 0.015, hw, tall, s, c);
+		vec2 d = o2.xy - o.xy + vec2(0.0, 0.00001);
+		d = normalize(d); axis = vec2(-d.y, d.x);
+		x = o.x; y = o.y; side = o.z;
+		float turn = 1.0 - abs(side); // seen from its edge at the side of the cone
+		w = hw * 0.185 * smoothstep(0.0, mix(0.45, 0.16, c), u) * smoothstep(1.0, 0.66, u) * smoothstep(-0.02, mix(0.14, 0.05, c), o.w) * (1.0 - 0.42 * turn * turn) * (side < 0.0 ? 1.0 + 0.34 * side : 1.0) * (1.0 - 0.22 * c) * smoothstep(0.0, 0.05, T);
+		late = t - max(o.w, 0.0) * 0.06;
+	} else if (m < 1.5) {
 		float hd = clamp((T - mod(i, 3.0) * 0.022) / 0.20, 0.0, 1.0) * 1.10;
 		float v = hd - (1.0 - u) * 0.85;
 		float R = hw * mix(1.30, 0.62, c) * (1.0 - 0.28 * v);
@@ -91,8 +119,8 @@ vec4 path(float m, float i, float n, float u, float hw, float tall, float s, out
 	}
 	float b = 1.0 - exp(-max(late, 0.0) * 15.0);
 	x *= 1.0 + 0.85 * b;
-	y += (y - tall * 0.5) * (m > 2.5 ? 0.0 : 0.6 * b);
-	return vec4(x, y, side, w * (0.78 + 0.22 * side));
+	y += (y - tall * 0.5) * ((m > 2.5 || m < 0.75) ? 0.0 : 0.6 * b);
+	return vec4(x, y, side, w * (m < 0.75 ? 1.0 : 0.78 + 0.22 * side));
 }
 """
 
@@ -102,14 +130,14 @@ void vertex() {
 	vec3 R = vec3(1.0, 0.0, 0.0);
 	vec3 p = VERTEX;
 	vec2 c2 = UV * 2.0 - 1.0; c2.y = -c2.y;
-	g = vec4(0.0); shut = 0.0; lim = vec2(-9.0, 9.0); px = 0.04; sd = 0.0; wp = vec2(0.0);
+	g = vec4(0.0); shut = 0.0; lim = vec2(-9.0, 9.0); px = 0.04; sd = 0.0; wp = vec2(0.0); axv = vec2(0.0, 1.0);
 	if (k0.x < 4.5) { // ribbon: look · which · from · to | half width · body · seed · how many | room left · right · pixel
 		float u = mix(k0.z, k0.w, UV.x);
 		vec2 ax; float late; float cl;
 		vec4 o = path(k0.x, k0.y, CUSTOM1.w, u, CUSTOM1.x, CUSTOM1.y, CUSTOM1.z, ax, late, cl);
 		vec2 q = o.xy + ax * c2.y * WIDE * o.w;
 		p += R * q.x + up_v * q.y;
-		g = vec4(u, c2.y * WIDE, o.z, late); shut = cl; wp = q;
+		g = vec4(u, c2.y * WIDE, o.z, late); shut = cl; wp = q; axv = ax;
 		lim = CUSTOM2.xy; px = CUSTOM2.z; sd = CUSTOM1.z;
 	} else if (k0.x < 5.5) { // the way of the runner: 5 · which · from · to | along x y z · seed | - · - · pixel
 		float u = mix(k0.z, k0.w, UV.x);
@@ -145,13 +173,43 @@ void vertex() {
 	} else { // 12 = the flash · 13 = the ball | x · y · radius
 		float r = CUSTOM1.z * 2.0;
 		p += R * (CUSTOM1.x + c2.x * r) + up_v * (CUSTOM1.y + c2.y * r);
+		if (k0.x > 13.5) p += up_v * c2.y * (CUSTOM1.w - CUSTOM1.z) * 2.0; // 14 = the light inside the cone: half height in w
 		g = vec4(c2 * 2.0, 0.0, 0.0); sd = k0.y;
 	}
 	VERTEX = p;
 }
 void fragment() {
 	vec3 c = vec3(0.0); float al = 0.0;
-	if (k0.x < 5.5) {
+	if (k0.x < 0.75) { // look 5: the ribbon as a round body, lit from above
+		bool near = g.z >= 0.0 && wp.x > lim.x && wp.x < lim.y;
+		if (near != FRONT) discard;
+		float n = vn(vec2(g.x * 9.0 + k0.y * 5.0 - t * 5.0, g.y * 1.6 + sd * 9.0));
+		float n2 = vn(vec2(g.x * 5.0 + k0.y * 3.0 - t * 6.0, g.y * 4.5 + sd * 5.0)); // fibres along the ribbon
+		float tail = 1.0 - smoothstep(0.10, 0.60, g.x);
+		float F = 1.0 - abs(g.y);
+		float e = F + (n - 0.5) * (0.30 + 0.70 * tail);
+		float body = smoothstep(0.0, 0.16, e) * step(abs(g.y), 1.12);
+		float a = clamp(g.y, -1.0, 1.0);
+		vec2 ax = normalize(axv);
+		float up = dot(ax * a, vec2(-0.30, 0.95)); // -1 lower edge .. 1 upper edge
+		float lit = up * 0.52 + sqrt(1.0 - a * a) * 0.40;
+		float back = smoothstep(0.30, -0.55, g.z);
+		float heat = 0.20 + lit * 0.70 + (n2 - 0.5) * 0.34 + (g.x - 0.55) * 0.22 - back * 0.30 + (1.0 - abs(g.z)) * 0.07 + shut * 0.08 + 0.35 * smoothstep(-0.04, 0.0, g.w);
+		float ridge = exp(-pow((up - 0.42) / 0.20, 2.0)) * smoothstep(0.25, 0.70, g.x) * (1.0 - back); // the hot line on its shoulder
+		heat += ridge * 0.16;
+		float out_ = max(abs(g.y) - 0.90, 0.0);
+		float soft = max(exp(-out_ * out_ * 5.0) - exp(-(WIDE - 0.90) * (WIDE - 0.90) * 5.0), 0.0) * (1.0 - body) * smoothstep(0.05, 0.35, g.x) * smoothstep(1.0, 0.85, g.x);
+		float under = smoothstep(0.10, -0.55, dot(ax * sign(g.y), vec2(0.0, 1.0)));
+		float dark = soft * under * (FRONT ? 0.50 : 0.0); // it darkens what lies behind its lower edge
+		float halo = soft * (1.0 - under * (FRONT ? 1.0 : 0.3)) * (0.42 - 0.22 * back);
+		if (g.w > 0.0) {
+			float gone = g.w / 0.12;
+			body *= step(gone, hash(floor(wp / (px * 3.0)) + sd));
+			halo *= max(1.0 - gone, 0.0); dark *= max(1.0 - gone * 3.0, 0.0);
+		}
+		c = tones5(heat) * body * (1.0 - 0.18 * back) * (1.0 + 0.45 * smoothstep(0.75, 1.0, heat)) + vec3(1.0, 0.34, 0.06) * halo + vec3(0.20, 0.01, 0.0) * dark;
+		al = body * 0.98 + halo * 0.25 + dark;
+	} else if (k0.x < 5.5) {
 		bool near = g.z >= 0.0 && wp.x > lim.x && wp.x < lim.y;
 		if (near != FRONT) discard;
 		float n = vn(vec2(g.x * 8.0 + k0.y * 5.0 - t * 5.0, g.y * 1.7 + sd * 9.0));
@@ -195,6 +253,10 @@ void fragment() {
 		float core = exp(-r2 * 7.0) * k; float ha = max(exp(-r2 * 1.5) - 0.0025, 0.0) * k;
 		c = vec3(1.0, 0.96, 0.82) * core * 1.5 + vec3(1.0, 0.45, 0.10) * ha * 0.70;
 		al = clamp(core + ha * 0.20, 0.0, 1.0);
+	} else if (k0.x > 13.5) { // look 5: warm light inside the cone, behind the creature
+		float k = smoothstep(-0.30, -0.10, t) * (1.0 - smoothstep(0.0, 0.10, t)) * (0.75 + 0.45 * smoothstep(-0.12, 0.0, t));
+		float ha = max(exp(-dot(g.xy, g.xy) * 1.5) - 0.0025, 0.0) * smoothstep(2.0, 1.6, abs(g.x)) * smoothstep(2.0, 1.6, abs(g.y)) * k;
+		c = vec3(1.0, 0.36, 0.07) * ha * 0.62 + vec3(1.0, 0.80, 0.42) * ha * ha * 0.45; al = ha * 0.22;
 	} else { // the ball the ribbons are pressed into
 		float r = length(g.xy); float an = atan(g.y, g.x);
 		float big = smoothstep(-0.27, -0.09, t) * mix(1.0, 0.62, smoothstep(-0.07, 0.0, t));
@@ -258,6 +320,13 @@ static func _way(fx: Node3D, f: Dictionary, r: Dictionary) -> Array:
 	s.seed = int(f["seed"]) + 505
 	var sd := s.randf()
 	var px := minf(float(f["px"]), 0.05)
+	if pick == 5: # owner 411zn: no ribbons on the way, only pixel sparks
+		var sp := []
+		for i in 95:
+			var q := (i + s.randf()) / 95.0
+			var up_ := s.randf() < 0.30 # some float up with the heat, most hop and fall
+			_square(sp, foot + to * q, Vector2(s.randf_range(-0.12, 0.12), s.randf_range(0.02, 0.42)), Vector2(s.randf_range(-0.8, 0.8), s.randf_range(0.6, 2.6)), px, [1, 1, 1, 2, 2, 3][s.randi_range(0, 5)], -0.31 + 0.22 * q + s.randf_range(0.0, 0.06), s.randf_range(0.26, 0.62), 3.2, -0.8 if up_ else 7.0, s.randf_range(-0.05, 0.03), s.randf())
+		return [["xu9", sp]]
 	var out := []
 	for i in 3:
 		for k in 40:
@@ -288,6 +357,11 @@ static func at(m: int, i: int, n: int, u: float, hw: float, tall: float, s: floa
 		var ra := hw * 0.64
 		var a := (1.0 if j % 2 == 0 else -1.0) * ((i % 2) * PI + u * 3.9 + PRE * 11.0) + j
 		return [ra * sin(a), tall * (0.17 + 0.35 * j) - cos(a) * ra * 0.24 + 0.14 * ra * sin(a) * (j - 1.0), cos(a), u]
+	if m == 5: # = cone() at t = 0, closed
+		var v := 1.0 - 0.17 * (i % 3) - (1.0 - u) * 1.02
+		var ra := hw * 0.74 * pow(maxf(1.0 - 0.96 * v, 0.0), 0.80)
+		var a := ph + v * 6.0 - PRE * 9.0 - 2.2
+		return [ra * sin(a), v * minf(tall * 2.75, 5.8) - cos(a) * ra * 0.22, cos(a), v]
 	return [0.0, tall * 0.52, 0.0, u]
 
 static func _make(fx: Node3D, f: Dictionary, foot: Vector3, hw: float) -> Array:
@@ -304,22 +378,24 @@ static func _make(fx: Node3D, f: Dictionary, foot: Vector3, hw: float) -> Array:
 	var m := pick
 	var many: int = MANY[m]
 	var rib := []
+	var seg := 96 if m == 5 else SEG # broad bent ribbons show a saw edge inside with 30
 	for i in many:
-		for k in SEG:
-			rib.append([foot, Color(m, i, float(k) / SEG, float(k + 1) / SEG), Color(hw, tall, sd, many), Color(lo, hi, px, 0), Color(1, 1, 1, 1)])
+		for k in seg:
+			rib.append([foot, Color(m if m != 5 else CONE, i, float(k) / seg, float(k + 1) / seg), Color(hw, tall, sd, many), Color(lo, hi, px, 0), Color(1, 1, 1, 1)])
 	var front := rib.duplicate()
+	if m == 5: rib.push_front([foot, Color(14, sd, 0, 0), Color(0, tall * 0.95, hw * 1.05, tall * 1.45), Color(0, 0, 0, 0), Color(1, 1, 1, 1)])
 	var heart := Vector2(0, tall * 0.52)
 	if m == 2: front.append([foot, Color(13, sd, 0, 0), Color(heart.x, heart.y, tall * 0.56, 0), Color(0, 0, 0, 0), Color(1, 1, 1, 1)])
 	# streaks: the first moment of the burst
-	for i in [0, 9, 14, 6, 10][m]:
+	for i in [0, 9, 14, 6, 10, 11][m]:
 		var a := s.randf_range(-0.25, PI + 0.25) if m != 4 else (0.0 if i % 2 == 0 else PI) + s.randf_range(-0.20, 0.35) * (1.0 if i % 2 == 0 else -1.0)
-		if m == 1 or m == 2: a = -0.3 + (PI + 0.6) * (i + s.randf_range(0.2, 0.8)) / [0, 9, 14][m]
+		if m == 1 or m == 2 or m == 5: a = -0.3 + (PI + 0.6) * (i + s.randf_range(0.2, 0.8)) / [0, 9, 14, 1, 1, 11][m]
 		var d := Vector2(cos(a), sin(a))
 		var o := heart if m != 4 else Vector2(0, tall * (0.17 + 0.35 * (i % 3)))
 		if m == 3: o = Vector2(0, tall * 0.25)
 		front.append([foot, Color(11, s.randf() * 50.0, 0.0, s.randf_range(0.11, 0.19)), Color(o.x + d.x * hw * 0.45, o.y + d.y * tall * 0.30, s.randf_range(0.55, 1.15), s.randf_range(0.045, 0.085)), Color(d.x, d.y, s.randf_range(9.0, 17.0), 0), Color(1, 1, 1, 1)])
 	# the squares
-	for i in [0, 170, 190, 230, 170][m]:
+	for i in [0, 170, 190, 230, 170, 230][m]:
 		var n: int = [1, 1, 2, 2, 2, 2, 3, 3, 4][s.randi_range(0, 8)]
 		var p := at(m, s.randi_range(0, many - 1), many, s.randf_range(0.10, 0.97), hw, tall, sd)
 		var o := Vector2(p[0], p[1])
@@ -344,9 +420,14 @@ static func _make(fx: Node3D, f: Dictionary, foot: Vector3, hw: float) -> Array:
 				drag = 3.0
 				weight = 9.0
 				life = s.randf_range(0.40, 0.75)
+			5: # the whole cone flies apart, low squares fast and wide, the point throws its own up
+				if float(p[3]) < 0.0: o.y = tall * s.randf_range(0.02, 0.5)
+				born = maxf(float(p[3]), 0.0) * 0.06 + s.randf_range(0.0, 0.04)
+				v = (o - Vector2(0, tall * lerpf(0.35, 1.5, clampf(p[3], 0.0, 1.0)))).normalized().rotated(s.randf_range(-0.6, 0.6)) * speed + Vector2(signf(p[0]) * 0.8, 1.2)
+				if s.randf() < 0.20: weight = -1.2
 			4: # each ring flies apart to its own sides
 				v = Vector2(signf(p[0]) * speed * 1.5 * (0.35 + 0.65 * absf(p[0]) / (hw * 0.64)), s.randf_range(-0.3, 1.5) - 0.5 * float(p[2]))
 				weight = 6.5
 		_square(front, foot, o, v, px, n, born, life, drag, weight, s.randf_range(-0.30, 0.16), s.randf())
-	front.append([foot, Color(12, 0, 0, 0), Color(heart.x, heart.y if m != 3 else tall * 0.35, [0.0, 1.10, 1.25, 0.95, 1.0][m] * hw, 0), Color(0, 0, 0, 0), Color(1, 1, 1, 1)])
+	front.append([foot, Color(12, 0, 0, 0), Color(heart.x, heart.y if m != 3 else tall * 0.35, [0.0, 1.10, 1.25, 0.95, 1.0, 1.15][m] * hw, 0), Color(0, 0, 0, 0), Color(1, 1, 1, 1)])
 	return [["xu9", rib], ["xf9", front]]
