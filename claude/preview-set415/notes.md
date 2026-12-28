@@ -96,3 +96,14 @@
 **Not checked:** phone, dark backgrounds, motion, English.
 **Rebuild:** `python -I mocklog5.py <automon-scratch/s415r2> <s339zzf/g> <out> 28718` · field: s339zzf/run.sh res://numtest.gd <copy> th 1920x1061 <tag> <out>.
 **Next:** he picks K1 / K2 / E5 and says whether the seven damage sorts get a number.
+
+## Order for the next chat = 415f (owner, 28 Dec, after round 5)
+**His words:** "มุมจัดแต่ปลายจางแบบเดิม" (จัด = ตัด) = the cut corners of K1, but the ends fade out the way E5 does. Not started: the chat was at 216k tokens.
+**Clear, nothing to ask:** one look, K3. Everything else of 415e stays: 3 rows, no burn tags, a burn row only when one falls, two numbers small, nfmt, colours, arrow, place.
+**The catch:** a fade that reaches nothing at the end hides a 14 px corner (K2 shows the half-way case). So let the fade follow the cut: its line runs slanted at the top left and bottom right (parallel to the cut, bigger than 14 px, try 24 to 30), straight at the other two corners, and it still ends at nothing like E5 (PAD 56 px, full at the picture). Look at it at real size on the sky before showing: the slant must be seen, the blue must stay (K2 lost it), no hard edge.
+**How:** mocklog5.py `bar()` style 3: a = sm(distance from the slanted line / 56), `pad` = PAD as style 0, number zone MID 208.
+**Show:** K3 beside E5 and K1 (sheet()), K3 full screen at x1, speed strip with 28718. No clip, no build.
+**Claude's own calls:** number zone 208 px, cut 14 px, flame + plain number for a burn fall = shown, he said nothing against them (ask only if he brings it up).
+**Not answered by him:** a flying number for the seven damage sorts without one (execute, link, skill, storm, counter, armorBreak, downSkill). Do not ask again on its own; it stays as it is until he brings it up.
+**Test copy** automon-scratch/s415r5/g (417 MB, sample as of 28 Dec + nfmt + numtest.gd) is not needed for 415f; may be deleted with his OK (scratch-cleanup).
+**Verdict of 415e:** COMPLETE WITH NOTES (not checked: phone, dark backgrounds, motion, English); the set stays OPEN.

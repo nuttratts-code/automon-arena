@@ -3,7 +3,7 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
 - 🔒 set 414e · new Thai texts wired into the screens of the main sample · files: automon-scratch/s339zzf/g scripts-ui + data/ui_th.json (sample only)
-- **Set 415 (28 Dec, OPEN · pictures only):** fight log 415e shown: cut corners K1 / K2 beside E5, burn tags out, number test 1 to 90M passed. **Next:** he picks the ends + number for 7 damage sorts; no clip, no build before he orders it → claude/preview-set415/notes.md (end).
+- **Set 415 (28 Dec, OPEN · pictures only):** fight log: 415e shown, number test 1 to 90M passed. **Next:** 415f = cut corners + ends that fade like E5, nothing to ask, no clip → claude/preview-set415/notes.md (end).
 - **Set 414d (28 Dec, PC · OPEN · sample only · values same):** new Thai texts: data files of s339zzf/g DONE (176 screen texts, credits, text_th.json), screens not wired. **Next, nothing to ask:** claude/plan-set414.md "Where 414d stopped" → 1.4, then the menu picture (1.6) before the buttons.
 - **Set 411 / 339zzp (28 Dec, PC · 411zzp + 339zzp OK by the owner, COMPLETE WITH NOTES · sample only · values same):** main sample s339zzf/g; field + bench tags = the total (port list: claude/preview-set339/s339zzp/notes.md; the copy s411zzq/g may lack it). **Next** = ORDER 339zzo · or a page of plan-set413 Part A.
 - **411zzq (28 Dec, OPEN · sample only · values same):** new plain hit (big white slash + burst, 3 sizes, number 0.1 s later) BUILT in s339zzf/g, waits for the owner's F5. **Next:** his OK or fixes, then hub clips hit1 + hit5 → claude/preview-set411/order-411zzq.md "Round 77".
@@ -19,7 +19,6 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - **บาลานซ์: เสร็จแล้ว** (HARD RULE 4 reads this line; set to "กำลังปรับ" while the user is tuning → no import, no measure)
 - Parked: set 368 2d (CCGS vertical slice, archive bottom) · sets 325 (→ 339) · 238+239 · 216/217 · hub tablet 305/308 → archive/relay/relay-2026-12-07-s342.md + relay-2026-12-10-s343.md (bottom).
 - Open decisions (details: claude/reviews.md + archive/handoff-trim-2026-11-10.md): game-log parked items (feeling tap, build label) · rune names → set 346 step 1 (food names, owner in the Balance Room) · legend rune idea "merge to Lv3 → +1 copy" (set 137, needs design options).
-- Older relay entries → claude/archive/relay/ (newest = relay-2026-12-10-s343.md).
 - Publish (current): **game v132 (ca5dd84) · balance room v202 (f92e521) · check v98 (414d4a4) · runlog viewer v2**. config/main.rev +1 per 💾; Claude writes must bump rev + savedAt or the page won't load them. Always `Artifact read` the Links URL first; publish directly if writer, else "publish pending" + paste-message (workflow/relay.md).
 - User-side todo: game v132: play 1–2 runs → Log → copy last 60 runs → Balance Room ดูผล → ผู้เล่นจริง → นับ · set 185: first enemy team should vary.
 
@@ -34,8 +33,7 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - **Hallmark follow-ups (set 369b):** Fight cyan glow edge (#6fe0ff) still in built samples (s342h/g, r38port) → drop at the next shop sample round (ui-patterns DO 39) · hub/Balance Room audit fixes when those files are open.
 - **UX/UI U1–U15 (set 353 play-test, owner 14 Dec: noted):** claude/preview-set353/findings.md (home, untracked); 353e done → owner picks → ui-preview.
 - **Ids on Godot screens (set 353d C1):** unit_card.gd:54 header · live.gd:103 detail title · run_end.gd:231 end_unit · run_end.gd:289 history still show ids → fix with the screen rounds / after the r38port merge (r38port rewrote run_end.gd).
-- **Set 362 StyleBox trial (not started):** archive (bottom).
-- **Hub test e2e_hide (411zzl):** fails by chance, fix: archive (bottom).
+- Set 362 StyleBox trial (not started) · hub test e2e_hide fails by chance (411zzl): archive (bottom).
 
 ## Doc versions
 combat-rules V7.7 · tribe-rules V2.3 · shop-merge-rules V12.12 · build-plan V1.66 · instructions V7.3 · ops-rules v1.4 · pending V1.5 · workflow V1.30 (publish V1.35 · measure V1.33 · botteams V1.30 · balance-import V1.39 · setup V1.33 · relay V1.13 · ui V1.13 · ui-patterns V2.16 · security V1.12 · gdscript V1.12 · art-look-ref V1.4 · asset-3d-ref V1.1 · char-idle-ref V1.0 · replies V1.1 · art-style V4.3 · data-format V1.23) · backlog V2.4 · reviews V2.4 · budget-notes V1.2 · measure-log V1.7 · characters.csv 28 Nov (set 285 IDs)
