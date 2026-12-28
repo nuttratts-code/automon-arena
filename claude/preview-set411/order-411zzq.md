@@ -1,4 +1,4 @@
-# ORDER 411zzq — plain hit redesign (owner 28 Dec; all questions answered, STILLS SHOWN 28 Dec, nothing picked yet; next = the same looks MOVING, see "Round 72")
+# ORDER 411zzq — plain hit redesign (owner 28 Dec; all questions answered, STILLS SHOWN 28 Dec, nothing picked yet; MOVING videos shown, see "Round 76"; next = his picks H I J)
 **Owner's words:** "ออกแบบการตีธรรมดาใหม่หน่อย พอไปดูในฉากจริงแล้วแทบมองไม่เห็นเลย"
 
 ## Answers (buttons, 28 Dec)
@@ -32,6 +32,13 @@
 **Where:** copy D:/GitHub/automon-scratch/s411zzq/g (made from the scripts BEFORE 339zzp; bak-start = untouched) · files/zzq_patch.py <s411zzq> writes afx_buf.gd (shader kinds 14 slash, 15 scratches, 16 burst) + afx_hit.gd (`LOOK`, `RED`, `STEP`, `_new()`). In the copy LOOK is 0 = today's look when it is started by hand.
 **Run (one creature = 25-35 s, 3 at once is fine):** `P=D:/GitHub/automon-scratch/s411zzq/g GD=zzq_looks.gd LIMIT=55 bash files/zzq_look.sh D:/GitHub/automon-scratch/s411zzq/w c2 1 20 look 12 1 0,1,2,3 0,1,2 PL-7 0` · white PT-1 = `c1 1 20 look 7 1 0,1,2,3 1 PT-1 0` · dark PL-6 = `c3 1 20 look2 12 1 0,1,2,3 1 PL-6 1` · looks `scan` = list of who is hit when · then zzq_final.py <w> <out> (sheets), zzq_strip.py (check strip).
 **Trap:** places and texts of nodes arrive one picture late: after changing the look wait two pictures (`still()`), else sizes are those of the look before.
+
+## Round 76 (28 Dec): the 6 looks + today MOVING, shown as 3 videos
+**Answers:** "whatever is easy, fast, cheap, I only want to see it move" = video files, no page · all 3 creatures · close + whole scene.
+**Videos (home folder claude/preview-set411/, NOT in git, 19-28 MB):** r76-hit-near.mp4 (7 looks side by side, red, white, dark creature, 23 s) · r76-hit-sizes.mp4 (3 sizes x 3 shapes, white look, red creature, 8 s) · r76-hit-scene.mp4 (whole scene, one look after the other, 37 s). Each: real speed 3 times, then 4 times slower.
+**Real:** every 1/60 s picture from -0.09 to +0.41 s of one hit in a real fight at x1, every look drawn on the same picture. Number 0.1 s later (B1) in the new looks only.
+**Make again:** zzq_look.sh with `GD=zzq_motion.gd LIMIT=280` (same arguments as Round 72, tags m1 m2 m3; last argument 1 = save the whole scene too; 3 at once 155 s) then `python zzq_video.py <w> <out> near|sizes|scene` (3 at once 108 s; scene encoded again with crf 24).
+**Still not checked:** x2 x4, several attackers, boss, phone size, frame time, reflect.
 
 ## After the pick
 1. Build into s339zzf/g (339zzp is in since 28 Dec): patch only afx_buf.gd, afx_hit.gd, the size step + the later number (B1); never copy the whole scripts folder of the copy over it.
