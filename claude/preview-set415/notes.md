@@ -129,3 +129,14 @@
 
 ## Hub clips hit1 + hit5 (415g): recorded from the main sample, in the hub, old ones = automon-scratch/vfxhub/old-415g (g/hub-hit.jpg)
 rec.gd (branch claude/hub-clips-415g): slash size from the number, number 0.10 s later, the old fire switch is out. hit1 = 12 of HL-3's life = middle size, hit5 = 60 = big.
+
+## Round 8 = 415h (28 Dec): falls only, no numbers · built in s339zzf/g · 5 entrances shown, waits for his pick
+**Owner's words:** at speed the log still cannot be followed → a row only when somebody falls, who did it and who fell, no damage number, more punch when a row comes in.
+**Answers (buttons):** A2 only the arrow (no cause picture) · B = wants to see several entrances · C1 same height, shorter (504 to 368 px) · D1 a fall by the storm gets a row with only the one who falls.
+**Built:** scripts/ui/fight_log.gd rewritten (copy: h/fight_log.gd); battle.gd + battle_view.gd not touched. Backup s339zzf/bak-415h-scripts. A row is no longer one baked picture but parts (band, two pictures, arrow, white shape) moved in whole screen px, no scaling. Port list = still the 3 files of 415g.
+**Entrances (`how`):** 1 the striker rams · 2 both halves clash · 3 drops from the edge · 4 the fallen first, then who did it · 5 a white line that opens · 0 the old fade. All: white blow, the one who falls shakes and turns grey, 0.35 to 0.45 s. Clip: automon-scratch/s339zzf/k4-entrances.mp4 (h/clip.py from the frames of h/k4clip.gd).
+**SAMPLE ONLY, goes with the pick:** keys 1 to 5 in the fight = that entrance (`_unhandled_key_input`), then only the picked branch of `_draw_row` stays.
+**Claude's own calls (told):** several falls at once = one row after another, 0.25 s apart, none dropped (before: 0.055 s, at most 3) · a burn fall keeps the flame.
+**Checked (h/k4test.gd, own count of the events):** x2, x4, x8, x16 (1366x768), rounds 6 9 12 14: 39 falls, 39 rows, same striker, fallen and order · the log itself at most 12 ms in one frame, 21 to 25 ms once per window size · keys 1 to 5.
+**Not checked:** x1 to the end of a fight · boss · a real storm fall in a fight (its row was made by hand) · UI tests · bigger screens · phone.
+**Seen, not looked into:** one frame of about 140 ms in a fight at x4 / x8 that is not the log.

@@ -2,8 +2,8 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 415h · fight log: falls only, no numbers, stronger entrance · files: automon-scratch/s339zzf/g scripts/ui/fight_log.gd (sample), claude/preview-set415
-- **Set 415g (28 Dec, PC · OPEN · COMPLETE WITH NOTES · values same):** fight log K3 BUILT in s339zzf/g, waits for his F5. Hub clips hit1 + hit5 new, recorder on main (GATE: PASS, 351/351 · ui_smoke 344/344; CI not yet checked). **Next:** his OK on the log + food plates of the fight = icon only, B1 / B2 → claude/preview-set415/notes.md "Round 7".
+- 🔒 **Set 415h (28 Dec, PC · OPEN · COMPLETE WITH NOTES · sample only · values same):** fight log = falls only, arrow only, no numbers, BUILT in s339zzf/g; 5 entrances shown (keys 1 to 5 in the fight, clip k4-entrances.mp4). **Next:** his pick of the entrance → take the keys + the other four out → claude/preview-set415/notes.md "Round 8".
+- **Set 415g (28 Dec, PC · OPEN):** hub clips hit1 + hit5 new, recorder on main (GATE: PASS, CI green 76905592). **Next:** food plates of the fight = icon only, B1 / B2 → claude/preview-set415/notes.md "Round 7".
 - **Set 414g (28 Dec, PC · Part 1 OK by the owner, COMPLETE WITH NOTES · sample only · values same):** new Thai texts, pause menu, match result card, fight clock = OK in s339zzf/g; backup claude/sample-339zz 4f1943eb (guard not run). **Next (owner's pick): the FIGHT page** → claude/plan-set413.md Part A row A2: first his OK on what is built, then what is left. English (339zzo) waits until all Thai is finished.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
