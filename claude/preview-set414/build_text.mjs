@@ -51,9 +51,9 @@ for (const r of uiRows) { const k = r.key.slice(3); if (ph(cur[k]) !== ph(r.tpl)
 for (const [k, t] of Object.entries(EXTRA)) if (cur[k] !== t) { ui = put(ui, k, t); changed++; }
 ui = drop(ui); en = drop(en);
 const add = (raw, o) => { const d = JSON.parse(raw), more = Object.entries(o).filter(([k]) => !(k in d)); return more.length ? raw.replace(/\s*\}\s*$/, () => ',\n' + more.map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n') : raw; };
-ui = add(ui, { t_cd: '{t}', g_foe_boss_cards: row['gd/foe/boss_cards'].tpl, m_start_error: row['gd/start_error'].tpl, g_slot_unit: '{n} เลเวล {l} {s}' });
+ui = add(ui, { t_cd: '{t}', g_foe_boss_cards: row['gd/foe/boss_cards'].tpl, m_start_error: row['gd/start_error'].tpl, g_slot_unit: '{n} เลเวล {l} {s}', lv_full: 'เลเวล {n}', fm_given: '{f} จัดให้ {u}' });
 if (row['gd/popups/slot'].tpl !== '{0} เลเวล {1} {2}') die('gd/popups/slot');
-en = add(en, { t_cd: '{t}', g_foe_boss_cards: 'Food choices', m_start_error: 'Cannot start the fight: the team data is wrong', g_slot_unit: '{n} Lv{l} {s}' });
+en = add(en, { t_cd: '{t}', g_foe_boss_cards: 'Food choices', m_start_error: 'Cannot start the fight: the team data is wrong', g_slot_unit: '{n} Lv{l} {s}', lv_full: 'Lv{n}', fm_given: '{f} given to {u}' });
 const now = JSON.parse(ui); JSON.parse(en);
 for (const r of uiRows) if (now[r.key.slice(3)] !== r.tpl) die('ui_th ' + r.key);
 for (const k in EXTRA) if (now[k] !== EXTRA[k]) die('extra ' + k);
