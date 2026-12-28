@@ -227,3 +227,12 @@ Told him, no answer yet: B6's feet in the hub belong to the old picture (he move
 - Pictures: k/n-1-puts.jpg, k/n-2-hp.jpg, k/n-3-falls.jpg (k/n_sheet.py).
 - **Claude's own calls, he has not said yes:** jump twice the size, all times · two marks grow apart · the bar stays until the cream is gone · falls at x8 x16 too · fire and shock numbers already on the body stay as they are.
 - **Next:** his OK (or fixes = 415o) -> close the fight page: PICKS, plan-set413 A2, backup (skill close-out 0c) -> ask the next page: A1 food offer · A2 name + continue · A3 credits · A4 run end. English (339zzo) waits.
+
+## 415o (28 Dec): the burn / shock jump grows outwards, BUILT in s339zzf/g, waits for the owner's OK
+- **Owner, 28 Dec:** cream HP trail = OK, fall moment = OK (415n C1 D1 closed). Burn / shock jump: "the damage number covers part of it on the foe's side" → picked A1 (grow outwards, BOTH sides). Not picked: foe side only, jump in front of the damage number. Next page = "ขอดูก่อน" (he looks first; ask only after his OK on the picture).
+- **Cause (measured, k/o_over.gd, real fight round 12):** the jump's digits (twice the size) grew towards the body, where the damage number floats, and that number is drawn in front. x1, three parts of the fight: covered in 61 of 388 jump pictures on our side, 47 of 297 on the foe's = 16 % both.
+- `python -I k/o_build.py <game root>` (on top of 415n; backup s339zzf/bak-415o-scripts). battle_team.gd `_marks_of`: the inner end of the jumping digits stays where the normal mark ends; still kept inside the window. Sizes, times, colours, layers = 415n.
+- **After, same moments:** ours 10 of 388, foe 0 of 297. What is left on our side = one moment (28.0 s): a new strike lands during the jump and its small burn number floats left, over the last digit. (Covered = more than 5 % of the digits' box.)
+- **Checks:** n_film.gd x1 (13.5 to 18.5 s), x4, x16: 0 fails. Tests: ui 40/40, team 3/3, stage = the known single FAIL (golden stage, js_pow rounding). test_battle was still running when this was written (it loads only scripts/battle.gd, no file of this round). Not run: a real mouse, EN, bosses, 1366x768, the widest totals at the window's edge.
+- Picture: k/o-1-outwards.jpg (top = before, bottom = after). `bash k/o_run.sh <tag> <speed> 0 0 <from ms> <to ms>` measures again; tags reused = faster start.
+- **Next:** his OK (or fixes = 415p) -> close the fight page as written under 415n "Next" -> he picks the page.
