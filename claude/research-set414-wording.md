@@ -49,7 +49,7 @@ Clash found: `name_note` says play data is sent to the maker, `g_log_hint` says 
 
 Examples shown to the owner: "เมื่อล้ม → ตัวเอง ได้พลังโจมตี +5 ถาวร" = "เมื่อล้ม ได้พลังโจมตี +5 ถาวร" · "เมื่อโดนตี → ผู้ตี ติดไฟ 2" = "เมื่อโดนตี ทำให้ผู้ตีติดไฟ 2" · "หลังแต่ละแมตช์ → ได้เงิน +2" = "ได้ 2 ทองหลังจบแต่ละรอบ" · "ชนะติดกัน → ทั้งทีม ดาเมจตีที่ทำ +3% ต่อแมตช์ (สูงสุด 30%)" = "ทั้งทีมตีแรงขึ้น 3% ทุกครั้งที่ชนะติดกัน สูงสุด 30%" · "เริ่ม run ใหม่ / ยอมแพ้ run นี้" = "เริ่มเกมใหม่ / ยอมแพ้" · "ต่อไป: จัดทีมรอบถัดไป" = cut.
 
-## 5. ORDER 414b — the table (not started)
+## 5. ORDER 414b — the table (group 1 sent 28 Dec → claude/preview-set414/notes.md)
 Rows = every player text, grouped by screen. Columns: screen · key · now · new · why (changed / cut / kept). Sources in D:/GitHub/automon-scratch/s339zzf/g :
 1. `data/ui_th.json` (444 keys; 337 are named in the code, others are built in code such as `tl_*` on the tribe page, or unused: check before cutting).
 2. `data/labels.json` `skills` (92 sentences) + the word tables they are built from (WHEN_SHORT, TO_SHORT, DO_SHORT, PERM_TH …) + GLOSSARY (22).
