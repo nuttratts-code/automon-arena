@@ -38,6 +38,8 @@ Order + guideline: claude/research-set414-wording.md §4, §5. Owner answers 28 
 - Claude's own calls to be OK'd: "ทีมศัตรู" for คู่แข่ง · r_next_* cut · "ค่าตอนจบ" for the สเตตัส tab · names โทสะ / ม่านลม / สายฟ้าสะท้อน / ฟื้นเป็นจังหวะ dropped from boss lines · LINE example cut.
 
 ## Order for the next chat
+- **28 Dec 12:09, the owner answered group 3 in the chat with "ผ่านๆ"** (most likely = all 180 rows pass), but the page has 0 of 180 answers and the chat was over 200k tokens, so it was not asked back and NOT recorded. The paste-message says "ผ่านทั้ง 180 แถว": the owner sending that line = his OK → back up answers.json, record the 180 rows as OK (POST /answers with st ok, text = shown = trigger + body, as for groups 1 + 2), then start group 4. He changed the line → follow what he wrote.
+- Group 4 = start, menus, glossary, legend, log, credits, save + load messages: new file `menu_rows.mjs` with the helpers of shop_rows.mjs, sections on top.
 - Read `answers.json`: a group 3 row without an answer is NOT an OK → ask. Edits → apply the wording, rebuild, then group 4 on the same page. No game edit before his OK.
 
 ## Group 1 (sent 28 Dec): 128 rows
