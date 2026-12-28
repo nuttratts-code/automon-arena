@@ -73,6 +73,7 @@ textarea{width:100%;font:400 17px/1.6 Plex,sans-serif;color:var(--ink);backgroun
  <span id="count"></span>
  <select id="jump" aria-label="ไปที่กลุ่ม"></select>
  <button id="only" aria-pressed="false">ดูเฉพาะที่ยังไม่ตอบ</button>
+ <button id="all"></button>
 </div>
 <main>
  <p class="lead">บรรทัดจางคือข้อความในเกมตอนนี้ บรรทัดสว่างคือข้อความที่เสนอ กด OK หรือกดแก้แล้วพิมพ์แบบที่ต้องการ คำตอบบันทึกให้เอง</p>
@@ -125,18 +126,25 @@ function drawRow(r) {
   a.append(o, e); d.append(a);
   return d;
 }
+async function okAll(id, rows) { if (await save(Object.fromEntries(rows.map(r => [r.key, { st: 'ok', text: full(r), shown: full(r) }])))) { undo[id] = rows.map(r => r.key); draw(); } }
+async function takeBack(id) { // a row edited after the press keeps its edit
+  const ks = undo[id].filter(k => ans[k] && ans[k].st === 'ok'); if (!ks.length || await save(Object.fromEntries(ks.map(k => [k, null])))) { delete undo[id]; draw(); }
+}
 function draw() {
   const all = data.sections.flatMap(s => s.rows), left = r => !['ok', 'edit'].includes(state(r));
-  $('count').textContent = `ตอบแล้ว ${all.filter(r => !left(r)).length} จาก ${all.length}`;
+  const open = all.filter(left), oa = $('all');
+  $('count').textContent = open.length ? `ยังไม่ตอบ ${open.length} จาก ${all.length} แถว` : `ตอบครบ ${all.length} แถว`;
+  if (undo.all) { oa.textContent = `ยกเลิก OK ${undo.all.length} แถว`; oa.disabled = false; oa.onclick = () => takeBack('all'); }
+  else { oa.textContent = open.length ? `OK ทุกแถวที่เหลือ (${open.length})` : 'ตอบครบแล้ว'; oa.disabled = !open.length; oa.onclick = () => okAll('all', open); }
   const y = scrollY, box = el('div'); let shown = 0;
   for (const s of data.sections) {
     const rows = s.rows.filter(r => !only || left(r) || editing === r.key); if (!rows.length) continue; shown += rows.length;
     const q = el('section'); q.id = s.id;
     const h = el('div', 'sh'), t = el('div'); t.append(el('h2', '', s.title)); if (s.intro) t.append(el('p', '', s.intro));
     const rest = s.rows.filter(left), b = el('button');
-    if (undo[s.id]) { b.textContent = `ยกเลิก OK ${undo[s.id].length} แถว`; b.onclick = async () => { if (await save(Object.fromEntries(undo[s.id].map(k => [k, null])))) { delete undo[s.id]; draw(); } }; }
+    if (undo[s.id]) { b.textContent = `ยกเลิก OK ${undo[s.id].length} แถว`; b.onclick = () => takeBack(s.id); }
     else { b.textContent = rest.length ? `OK ที่เหลือ ${rest.length} แถว` : 'ตอบครบแล้ว'; b.disabled = !rest.length;
-      b.onclick = async () => { if (await save(Object.fromEntries(rest.map(r => [r.key, { st: 'ok', text: full(r), shown: full(r) }])))) { undo[s.id] = rest.map(r => r.key); draw(); } }; }
+      b.onclick = () => okAll(s.id, rest); }
     h.append(t, b); q.append(h, ...rows.map(drawRow)); box.append(q);
   }
   $('list').replaceChildren(box); $('none').classList.toggle('hide', shown > 0); scrollTo(0, y);
@@ -147,7 +155,7 @@ function draw() {
   for (const s of data.sections) { const o = el('option', '', `${s.title} (${s.rows.length})`); o.value = s.id; $('jump').append(o); }
   $('jump').onchange = () => { const x = $($('jump').value); if (x) x.scrollIntoView(); };
   $('only').onclick = () => { only = !only; $('only').setAttribute('aria-pressed', only); $('only').textContent = only ? 'ดูทั้งหมด' : 'ดูเฉพาะที่ยังไม่ตอบ'; $('only').style.minWidth = '176px'; draw(); };
-  $('only').style.minWidth = '176px';
+  $('only').style.minWidth = '176px'; $('all').style.minWidth = '208px';
   addEventListener('beforeunload', e => { if (editing || pending) e.preventDefault(); });
   draw();
 })();

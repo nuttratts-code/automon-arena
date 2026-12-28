@@ -236,3 +236,5 @@ export const shopSections = [
   { id: 'tribewin', title: 'หน้าต่างเผ่า', intro: '', rows: tribes },
   { id: 'shop-rest', title: 'ร้านค้า: ข้อความที่คนเล่นไม่เห็น', intro: '', rows: rest },
 ];
+
+export { u, g, KEEP, CH, CUT, file, TH }; // used by fight_rows.mjs
