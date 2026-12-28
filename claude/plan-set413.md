@@ -42,7 +42,7 @@ Why: with "every page first" + "backup per page" the newest game stays outside t
 
 ## Part C — the port (starts when Part A is all OK; the sample is frozen from here)
 - [ ] **C0** Last backup. New branch `claude/port-413` from main. Check: dry merge count + live = backup.
-- [ ] **C1 Same rules in both cores** (review item 2, B16): src/core shop.js + rules.js + runlog.js + runrunes.js + save.js get bench 6, overflow slot `xs`, merge result goes to the board, drop on the bench = insert (`in`), the new messages.
+- [ ] **C1 Same rules in both cores** (review item 2, B16): src/core shop.js + rules.js + runlog.js + runrunes.js + save.js get bench 6, overflow slot `xs`, merge result goes to the board, drop on the bench = insert (`in`), the new messages. Messages as key + values with the new Thai texts: plan-set414 Part 2.
   - `shop.bench` is a game value → HARD RULE 6 first (fresh AMCFG1 → cfgdiff → owner picks) → Balance Room published → cells to set back.
   - Old web page: the overflow slot must not swallow a creature there. Proposed: a rule switch that is off for the web page (it is frozen). Check: ui_smoke.
   - Thai rule doc S: "in the sample" → "in the game", version up. Golden files rebuilt with Node 22.
@@ -58,7 +58,7 @@ Security for C: outside assets need a source + licence row in PROVENANCE / credi
 - [ ] **D1 Safe saves:** write to a temp file → rename · keep one backup · move a refused save aside instead of deleting it. Check: a test that breaks save.json on purpose.
 - [ ] **D2 Freeze + loading:** one simulation with detail instead of two, spread over frames during the camera move (a thread does not help, the web build is single-threaded) · loading screen (A9). Check: measure again the same way as set 412 (Fight press PC 202–757 ms, web 385 ms; web start ~9 s blocked).
 - [ ] **D3 Sound:** music, battle, buttons, volume; about 15 sounds first. NEW scope, no audio code exists. Every file: source + licence + owner OK (HARD RULE 9 ②). Web playback has no AudioEffects.
-- [ ] **D4 Full English:** 219 of 444 texts missing + Thai text inside shop.gd, runrunes.gd, save.gd, validate.gd. Core returns message key + values, the screen translates → both cores + golden files. B26 is part of it.
+- [ ] **D4 Full English:** 219 of 444 texts missing + Thai text inside shop.gd, runrunes.gd, save.gd, validate.gd. Core returns message key + values, the screen translates → both cores + golden files. **The key + values part moves to C1 (owner 28 Dec, plan-set414 2.1); D4 = the English only.** B26 is part of it.
 - [ ] **D5 Web-only bugs:** "turn the phone" notice shows boxes (cause not proven) · quit button on the web (B15, if not done in C3).
 - [ ] **D6** skill godot-release → zip → the owner uploads.
 Not in the owner's list, can ride along: lighter shop screen (review item 5).

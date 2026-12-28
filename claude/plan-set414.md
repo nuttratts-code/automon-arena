@@ -1,6 +1,6 @@
 # Plan set 414 — the new Thai texts into the game (28 Dec 2026)
 
-V1.0 · **WAITS for the owner's OK · no game file touched.** Input: claude/preview-set414/rows.json (592 rows, all OK by the owner; `tpl` = new text with its places, `src` = where the old one stands) + claude/preview-set414/notes.md (port notes of every group).
+V1.0 · **approved by the owner 28 Dec ("OK เริ่มส่วนที่ 1 … ส่งภาพเมนูให้เลือกก่อนทำปุ่ม ยังไม่แตะเกมจริง", incl. 2.1 = messages in C1) · Part 1 not started (the chat was at 169k tokens): start at 1.1, one yes covers 1.1 to 1.9 except the menu pick in 1.6.** Input: claude/preview-set414/rows.json (592 rows, all OK by the owner; `tpl` = new text with its places, `src` = where the old one stands) + claude/preview-set414/notes.md (port notes of every group).
 
 ## Owner answers (28 Dec, buttons)
 - **A3** split in two: Part 1 = every text a screen file holds, in the main sample now · Part 2 = messages of the shop and the food, when the game is ported.
@@ -16,7 +16,7 @@ V1.0 · **WAITS for the owner's OK · no game file touched.** Input: claude/prev
 - The English file has its own line for 112 of the changed texts: they stay as they are. Skills, foods and boss rules without English stay Thai with English on, as today.
 - The owner's Godot editor is open on this sample now.
 
-## Part 1 — in the main sample (starts after the owner's OK)
+## Part 1 — in the main sample (approved)
 - [ ] **1.1 Guard.** No 🔒 line on the sample (411zzq changes hit effects, 415 is pictures only: no file in common). Copy every file touched below to `D:/GitHub/automon-scratch/backup-2026-12-28-s414/` (not `.bak` files). Check: the copies are identical.
 - [ ] **1.2 New file `data/text_th.json`** (skills, foods, boss rules, glossary), written by a small script `build_text.mjs` in the set414 folder from newtext.mjs / fight_rows.mjs / menu_rows.mjs + the game's own data. Skill rows keep trigger and sentence apart, so the panel no longer looks for "→". Check: every text equals its OK'd row · 48 skills at all 3 levels, 53 foods, 26 rules, 15 glossary rows · an unknown trigger / effect / rule stops the script.
 - [ ] **1.3 `data/ui_th.json`:** write the 176 texts + take out `name_note` and the 3 `r_next_*` lines (and the spots that show them). New keys: `t_cd` = number only for the cooldown in the creature panel (detail_panel.gd:434; every other `t_sec` = time, "วินาที") · `gd/foe/boss_cards` "อาหารให้เลือก" for the boss round in the enemy window. Same two keys in ui_en.json. Unused texts (`dead/…`, 71 keys) and switched-off panels (`off/…`) are NOT touched here. Check: same places as before in every text, script compares.
@@ -31,7 +31,7 @@ V1.0 · **WAITS for the owner's OK · no game file touched.** Input: claude/prev
 **What the owner will still see in old words until Part 2:** messages of the shop and the food ("เงินไม่พอ …", "ม้านั่งเต็ม …"): on the message plate in the shop and in the match result box (battle.gd:620).
 
 ## Part 2 — with the port (inside plan-set413, no own branch)
-- [ ] **2.1 Messages as key + values, moved from D4 to C1 (proposal):** C1 already changes the same core files and rebuilds the golden files. Doing it there = the messages and the golden files are redone once, not twice. shop.js / runrunes.js + shop.gd / runrunes.gd return key + values; the Godot screen turns them into the 58 new texts; the old web page gets a small table with its present wording (frozen page, looks the same). D4 then = writing English only. Check: JS unit tests, golden suites, ui_smoke.
+- [ ] **2.1 Messages as key + values, moved from D4 to C1 (owner OK 28 Dec):** C1 already changes the same core files and rebuilds the golden files. Doing it there = the messages and the golden files are redone once, not twice. shop.js / runrunes.js + shop.gd / runrunes.gd return key + values; the Godot screen turns them into the 58 new texts; the old web page gets a small table with its present wording (frozen page, looks the same). D4 then = writing English only. Check: JS unit tests, golden suites, ui_smoke.
 - [ ] **2.2 The word swap goes:** show_msg stops looking for Thai beginnings (it reads the key), `TH.food()` is removed. Check: a save and a Log from before still open (not measured yet whether an old save keeps message texts).
 - [ ] **2.3 text_th.json from the repo:** newtext.mjs + the boss / glossary tables become one file src/game/gametext.js (+ `CORE` in build.mjs, HARD RULE 2); exportdata.mjs writes data/text_th.json; a unit test compares, like labels.json. labels.js and stage.js keep their texts for the Balance Room.
 - [ ] **2.4 Words for what is not in use yet:** every trigger, target and effect of WHEN_TH / TO_TH / DO_TH and the other 37 boss rules + phase effects. New wording = a short table for the owner's OK first.
