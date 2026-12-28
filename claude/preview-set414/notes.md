@@ -40,7 +40,7 @@ Order + guideline: claude/research-set414-wording.md §4, §5. Owner answers 28 
 ## Answers of 28 Dec, fourth chat (copy: answers-2026-12-28d.json)
 - Group 3: the owner sent "กลุ่มหน้าสู้: ผ่านทั้ง 180 แถวตามที่เสนอ" = all 180 rows OK as proposed. Recorded: 474 rows = groups 1 + 2 + 3 all OK. Backup before: answers-before-ok180.json (live folder).
 
-## Group 4 = start, menus, settings, save messages, legend, glossary, play history (Log), credits (sent 28 Dec, 118 rows, NO answer yet)
+## Group 4 = start, menus, settings, save messages, legend, glossary, play history (Log), credits (118 rows, ALL OK 28 Dec)
 - Built by `menu_rows.mjs` (keys `ui/…`, `gd/…`, `gloss/<n>`, `credits/…`, `word/…`, `dead/menu`, `off/menu`). Groups 1 to 3 unchanged by the rebuild. The build prints every ui_th.json key without a row: now none of 444.
 - Checked: no arrow, dot, colon, dash, = or old word left in a new text · every number difference is wording only (glossary examples and rules, start error, legal line cut short on the page).
 - **The legend and the glossary cannot be opened in the sample:** LegendBtn is `visible = false` in prep_layout.tscn, and the glossary button lives in unit_card.gd (switched off). Told the owner; where a button should stand is his call.
@@ -49,10 +49,19 @@ Order + guideline: claude/research-set414-wording.md §4, §5. Owner answers 28 
 - Port notes: glossary = term as a bold head, no ": " (popups.gd `_gloss`); labels.js GLOSSARY is also read by the web page and test_ui.gd counts its rows · `log_all` hints no longer name the Balance Room, the codes stay the same · credits texts stand in credits.json and as fallback in credits.gd · `rs_info_open` = `rs_info_closed` · `s347_set_calm` has no effect in the game yet · `rename` also stands on the run end page.
 - Seen, not changed: the credits name PixelLab and ChatGPT only; Gemini pictures and Hunyuan3D models are missing (check at the release, security.md part 2).
 
+## Answers of 28 Dec, group 4 (copy: answers-2026-12-28e.json)
+- The owner, in the chat: "ผ่านทั้ง 118 แถว บันทึก OK ทุกแถวตามที่เสนอ แล้วเริ่มวางแผนแก้ในเกม ยังไม่แก้เกม". Recorded: 592 of 592 rows OK, no edits. Backup before: answers-before-ok118.json (live folder).
+
 ## Order for the next chat
-- Read `answers.json`: a group 4 row without an answer is NOT an OK → ask. Edits → apply the wording in menu_rows.mjs, rebuild, show the changed rows.
-- All 592 rows OK → the table is finished: next = the port plan ("Left before the game is edited" below + the port notes of each group). No game edit before his order.
-- The page: `preview_start` `text-table`; port 5414 is taken while an older chat's server runs, then the app gives another port (same answers file).
+- The owner ordered: start the PLAN for changing the texts in the game, **no game edit yet**. The chat that got the order was over 200k tokens, so nothing of the plan is written.
+- Write `claude/plan-set414.md` (steps: file · change · how to check), show it in Thai, wait for his OK. Input: `rows.json` (each row: `tpl` = new text with its places, `src` = where the old one stands) + the port notes of groups 2, 3, 4 + "Left before the game is edited" below.
+- **Ask first, with buttons:** where the texts go in.
+  - A1 the sample first (s339zzf/g: ui_th.json, labels, the .gd texts), he sees the real screens, then it goes along with the port of plan-set413 Part C.
+  - A2 only in the port, together with plan-set413 D4 (the core returns message key + values, the screen translates), so shop / food messages are touched once.
+  - Claude's lean, not asked yet: both parts split = ui_th.json, tribe / stat names, skill + food + boss texts, credits in the sample now (screen texts, no core file) · the messages of shop.gd / runrunes.gd in the port with D4 (they mirror src/core and the golden files).
+- Conflicts to say in that round: plan-set413 keeps the sample as the place for looks until Part A is OK · 339zzo (English texts) should start from the NEW Thai texts, so it comes after this · other chats edit the same sample (411zzq, 415): check the 🔒 lines before any edit.
+- Open for the owner: which button opens the legend and the glossary (both cannot be opened now) · longer labels need sample shots (list in the port notes).
+- The page: `preview_start` `text-table`; port 5414 may be taken by an older chat, then the app gives another port (same answers file).
 
 ## Group 1 (sent 28 Dec): 128 rows
 16 words used everywhere · 48 skill sentences · 53 foods · 11 food effects no food uses now.
