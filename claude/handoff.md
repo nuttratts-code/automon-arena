@@ -2,8 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 415j · fight page: food icons (B2), foe food in the details (C1, pictures), two spots to look at (D2) · files/areas: sample s339zzf/g, claude/preview-set415
-- **Set 415i (28 Dec, PC · OPEN · COMPLETE WITH NOTES · sample only, no gate · values same):** fight log done in s339zzf/g: falls only, arrow only, the striker rams (owner's pick). Hub clips of 415g on main, CI green (76905592). **Next:** food plates of the fight = icon only, ask B1 / B2 → claude/preview-set415/notes.md "Round 9" + "Round 7".
+- **Set 415j (28 Dec, PC · OPEN · COMPLETE WITH NOTES · sample only, no gate · values same):** food signs of the fight = icon alone, built in s339zzf/g; food button in the foe's details = pictures OK; two old look spots OK. **Next:** build that button (fight both sides + shop), check the fight log at a boss + storm, then close the fight page → claude/preview-set415/notes.md "Order for 415k".
 - **Set 414g (28 Dec, PC · Part 1 OK by the owner, COMPLETE WITH NOTES · sample only · values same):** new Thai texts, pause menu, match result card, fight clock = OK in s339zzf/g; backup claude/sample-339zz 4f1943eb (guard not run). **Next (owner's pick): the FIGHT page** → claude/plan-set413.md Part A row A2: first his OK on what is built, then what is left. English (339zzo) waits until all Thai is finished.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
@@ -26,7 +25,6 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - Cross-account (set 345b): the 2nd account is an invited Editor of game / Balance Room / check (publish + db read both sides; AMCFG1 paste only if a db read fails). Runlog viewer = 2nd account only. Mirror by hand: plugin frontend-design, connectors off (set 306).
 
 ## Pending bundle ("งานรอรวม")
-- **Foe food in the details (owner 28 Dec: noted, do not start; rides with the fight page, set 407 / ORDER 339zzo):** when the owner opens the details, something must tell them the foe's food can be seen. Case + code spot: archive (bottom). Ask first: which details (creature panel or match details), what the sign looks like. ui-preview first.
 - **Character information page (owner 23 Dec, set 339zzb: noted for later, do not start):** one new page, each creature's forms + details; form 3 stays hidden until unlocked, same unlock record as the detail panel (app.gd `forms_file`, built 339zzc). New page = rule-change + ui-preview first.
 - **Hallmark follow-ups (set 369b):** Fight cyan glow edge (#6fe0ff) still in built samples (s342h/g, r38port) → drop at the next shop sample round (ui-patterns DO 39) · hub/Balance Room audit fixes when those files are open.
 - **UX/UI U1–U15 (set 353 play-test, owner 14 Dec: noted):** claude/preview-set353/findings.md (home, untracked); 353e done → owner picks → ui-preview.

@@ -27,7 +27,7 @@ One page at a time (owner 22 Dec). Order after the current one = the owner's pic
 | # | Page | State | Left |
 |---|---|---|---|
 | A1 | Shop | OK 24 Dec, small details rest | pick E trophy handles · English texts · ×3 zoom of clock, credits, message plates (339zzo) |
-| A2 | Fight | **NEXT (owner 28 Dec)**, played and passed 24 Dec; 411zzo + 411zzp OK 28 Dec | **OK 28 Dec (F5, buttons): 411zzq plain hit · 407r ground · 407t/u panel opens on the states · 407w shield on the HP line.** Built 28 Dec (415g): fight log → 415i: falls only, arrow only, the striker rams = picked 28 Dec · hub clips hit1 + hit5 recorded again. Food icons alone (B2) built 28 Dec (415j). **Next:** OK of the C1 pictures (food button in the foe's details) → build; OK of two old spots (preview-set415/notes.md "Round 10") |
+| A2 | Fight | **NEXT (owner 28 Dec)**, played and passed 24 Dec; 411zzo + 411zzp OK 28 Dec | **OK 28 Dec (F5, buttons): 411zzq plain hit · 407r ground · 407t/u panel opens on the states · 407w shield on the HP line.** Built 28 Dec (415g): fight log → 415i: falls only, arrow only, the striker rams = picked 28 Dec · hub clips hit1 + hit5 recorded again. Food icons alone (B2) built 28 Dec (415j). Two old look spots OK. **Next:** food button in the details, both sides + shop (pictures OK), log at a boss + storm, then close the page (preview-set415/notes.md "Order for 415k") |
 | A3 | Food offer | built (gold cards) | owner look |
 | A4 | Windows, 12 of them (shop, runes, rune, tribes, tribe, diff, replays, mx, legend, gloss, log, runcode) | **PARKED by the owner, do not ask** | he reopens them himself; the port cannot start before that |
 | A5 | Name + continue | not looked at | own round |
