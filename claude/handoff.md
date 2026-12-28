@@ -1,10 +1,8 @@
-# Automon Arena handoff (English · updated 28 Dec 2026 set 412 · instructions V7.1)
+# Automon Arena handoff (English · updated 28 Dec 2026 set 414b · instructions V7.1)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 414b · old-new text table, group 1 skills + food · files/areas: reads automon-scratch/s339zzf/g only · writes automon-scratch/set414 + claude/preview-set414 (no game edit)
-- **Set 414b (28 Dec, PC · OPEN · docs + local page only · values same):** old → new text table, answers A1 B1 C1 D1. Group 1 (words, skills, food: 128 rows) is on the page, **waits for the owner's OK / fixes** → claude/preview-set414/notes.md (page `text-table`, answers in automon-scratch/set414/answers.json). **Next:** read the answers, then group 2. No game edit before the owner's OK.
-- **Set 413 COMPLETE:** **claude/plan-set413.md V1.0**: port only when EVERY page is OK; no target dates.
+- **Set 414b (28 Dec, PC · OPEN · docs only · values same):** old → new text table. Group 1: 13 of 128 rows OK, **115 have no answer (not an OK)**. **Next:** ask about the 115, then group 2 = shop → claude/preview-set414/notes.md "Order for the next chat". No game edit before the owner's OK.
 - **Set 411 (28 Dec, PC · OPEN · 411zzp OK by the owner · 339zzp BUILT in the sample, waits for the owner's F5 · sample only · values same):** main sample s339zzf/g. 339zzp = field + bench tags show the total; notes + port list: claude/preview-set339/s339zzp/notes.md (a sample copied before 28 Dec afternoon lacks it: prep.gd, detail_panel.gd, drag_card.gd). **Next** = ORDER 339zzo · a page of plan-set413 Part A · ORDER 414b.
 - **411zzq (28 Dec, OPEN · sample copy s411zzq/g only · values same):** plain hit: 6 looks shown as stills (r72-r75), nothing picked. **Next:** the owner wants them MOVING → claude/preview-set411/order-411zzq.md "Round 72", then he picks H I J, then build into s339zzf/g.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
@@ -35,7 +33,7 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - **UX/UI U1–U15 (set 353 play-test, owner 14 Dec: noted):** claude/preview-set353/findings.md (home, untracked); 353e done → owner picks → ui-preview.
 - **Ids on Godot screens (set 353d C1):** unit_card.gd:54 header · live.gd:103 detail title · run_end.gd:231 end_unit · run_end.gd:289 history still show ids → fix with the screen rounds / after the r38port merge (r38port rewrote run_end.gd).
 - **Set 362 StyleBox trial (not started):** archive (bottom).
-- **Hub test e2e_hide (411zzl):** "team: frames play" compares only 2 pictures 700 ms apart; cloned idles are nearly the same picture, so it fails by chance (43/44) → take ~10 pictures, pass when any differs; branch + gate.
+- **Hub test e2e_hide (411zzl):** fails by chance, fix: archive (bottom).
 
 ## Doc versions
 combat-rules V7.7 · tribe-rules V2.3 · shop-merge-rules V12.12 · build-plan V1.66 · instructions V7.3 · ops-rules v1.4 · pending V1.5 · workflow V1.30 (publish V1.35 · measure V1.33 · botteams V1.30 · balance-import V1.39 · setup V1.33 · relay V1.13 · ui V1.13 · ui-patterns V2.16 · security V1.12 · gdscript V1.12 · art-look-ref V1.4 · asset-3d-ref V1.1 · char-idle-ref V1.0 · replies V1.1 · art-style V4.3 · data-format V1.23) · backlog V2.4 · reviews V2.4 · budget-notes V1.2 · measure-log V1.7 · characters.csv 28 Nov (set 285 IDs)
