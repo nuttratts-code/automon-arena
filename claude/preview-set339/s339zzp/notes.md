@@ -1,4 +1,20 @@
-# 339zzp: field tags in the shop = the total (28 Dec). ALL QUESTIONS ANSWERED, NOTHING CHANGED IN THE SAMPLE YET
+# 339zzp: field tags in the shop = the total (28 Dec). BUILT IN THE SAMPLE 28 Dec, waits for the owner's F5
+Main sample: D:/GitHub/automon-scratch/s339zzf/g. Scripts before the edit: D:/GitHub/automon-scratch/s339zzf/bak-339zzp-scripts. Picture: result.jpg (before / after).
+
+## Built (port list: 3 files in scripts/ui, no picture, no text)
+- **prep.gd** `vals_added(c, level, perm, rb)` = the one sum (permanent + runes, cd in ms) · `vals_now(…)` = `card_vals` + that · `_tag_vals(it)` = the numbers of one field / overflow unit · `_new_vals(list)`, called in `_stage_units()` when the sprites are kept: makes only the tag rows again whose numbers changed (row meta "vals"), same place in the list, a hidden row stays hidden · `_unit_chip_row` and the bench `cn.fill` use them.
+- **detail_panel.gd** `_stats()` takes its added part from `prep.vals_added` (own copy of the sum removed). The fight's `now` line is as before.
+- **drag_card.gd** card form of a field / overflow unit = `vals_now` without runes (= the bench card it becomes).
+- **Merge onto a field unit:** until the light bursts the old form keeps the numbers it had (`_tag_last`), then the new total comes with the new form (seen in a run: 0.89 s).
+- Not touched: shop cards for sale, the picture card in the details panel (C1), the fight, any value.
+
+## Checked (all "same", 0 script errors)
+- zzp_tags.gd shop part: 6 field + 2 bench units with permanent bonuses, rune on, rune off. Fight part: 1,729 looks, 0 kinds of difference. One line of the fight part was a fault of the check, there before the edit too: PL-4 is called in the fight and was compared with the unit that stood there first; the script now compares the same creature only.
+- zzp_more.gd (new; parts `merge` and `rest`, about 13 s each): merge with a rune on, sprites kept when only numbers change, overflow slot, dragged card from field / bench / overflow, 8 tags in two rows.
+- Time: a redraw after a unit's bonus changed = 16 to 24 ms, 4 to 6 ms of it the rune sum (once per team change). The time before the edit was not measured.
+- Not checked: a real drag with the mouse (the card was made by script), other window sizes, the English screen (tags hold digits only).
+
+# Order as it was before the build
 Main sample: D:/GitHub/automon-scratch/s339zzf/g. The chat stopped before the edit because it was at 191k tokens (HARD RULE 1).
 
 ## Owner's answers (buttons, 28 Dec; picture = choices.jpg)

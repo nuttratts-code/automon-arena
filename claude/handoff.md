@@ -4,10 +4,9 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
 - 🔒 set 414b · old-new text table, group 1 skills + food · files/areas: reads automon-scratch/s339zzf/g only · writes automon-scratch/set414 + claude/preview-set414 (no game edit)
 - 🔒 set 411zzq · plain hit stills (3 shapes x 2 colours) · files/areas: COPY automon-scratch/s411zzq/g (never s339zzf/g) + claude/preview-set411
-- 🔒 set 339zzp · field + bench tags = the total · files/areas: sample automon-scratch/s339zzf/g scripts/ui (prep.gd, detail_panel.gd, drag_card.gd) + claude/preview-set339/s339zzp
 - **Set 414 (28 Dec, PC · OPEN · research COMPLETE WITH NOTES · docs only · values same):** all game texts read like real games → **claude/research-set414-wording.md** (counts + guideline §4). **Next = ORDER 414b** (same file §5): old → new table of every text, no game edit before the owner's OK.
 - **Set 413 COMPLETE:** **claude/plan-set413.md V1.0**: port only when EVERY page is OK; no target dates.
-- **Set 411 (28 Dec, PC · OPEN · 411zzp OK by the owner · 339zzp READY, not built · sample only · values same):** main sample s339zzf/g. **Next = 339zzp: claude/preview-set339/s339zzp/notes.md** (field + bench tags = the total; all answered, no more questions; fight page checked, no fault). Then ORDER 339zzo.
+- **Set 411 (28 Dec, PC · OPEN · 411zzp OK by the owner · 339zzp BUILT in the sample, waits for the owner's F5 · sample only · values same):** main sample s339zzf/g. 339zzp = field + bench tags show the total; notes + port list: claude/preview-set339/s339zzp/notes.md (a sample copied before 28 Dec afternoon lacks it: prep.gd, detail_panel.gd, drag_card.gd). **Next** = ORDER 339zzo · a page of plan-set413 Part A · ORDER 414b.
 - **411zzq (28 Dec, OPEN):** plain hit redesign, answered, not built → **claude/preview-set411/order-411zzq.md**. Build after 339zzp.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).

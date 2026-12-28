@@ -148,7 +148,7 @@ func _initialize() -> void:
 			if int(v["side"]) == 0 and not first.has(uid):
 				first[uid] = true
 				var u: Variant = app.P["board"][int(v["row"])][int(v["lane"])]
-				if u != null:
+				if u != null and u["id"] == v["id"]: # a creature called in the fight (PL-4) can stand where another one fell
 					var sp := _panel_total(pr.dpanel, _ctx(u, {"at": "board", "row": float(v["row"]), "lane": float(v["lane"])}))
 					sp.erase("cd")
 					sp.erase("hp")
