@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 414b · old-new text table, group 1 skills + food · files/areas: reads automon-scratch/s339zzf/g only · writes automon-scratch/set414 + claude/preview-set414 (no game edit)
 - 🔒 set 411zzq · plain hit stills (3 shapes x 2 colours) · files/areas: COPY automon-scratch/s411zzq/g (never s339zzf/g) + claude/preview-set411
 - 🔒 set 339zzp · field + bench tags = the total · files/areas: sample automon-scratch/s339zzf/g scripts/ui (prep.gd, detail_panel.gd, drag_card.gd) + claude/preview-set339/s339zzp
 - **Set 414 (28 Dec, PC · OPEN · research COMPLETE WITH NOTES · docs only · values same):** all game texts read like real games → **claude/research-set414-wording.md** (counts + guideline §4). **Next = ORDER 414b** (same file §5): old → new table of every text, no game edit before the owner's OK.
