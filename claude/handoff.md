@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 414b · text table group 3 (docs + local page only) · files/areas: claude/preview-set414, automon-scratch/set414
 - **Set 414b (28 Dec, PC · OPEN · docs only · values same):** old → new text table. Group 1 all OK (สนาม, not บอร์ด). Group 2 = shop, 165 rows: the owner said checked, **0 answers stored = not an OK**. **Next:** his A1/A2/A3 → claude/preview-set414/notes.md "Order for the next chat", then group 3. No game edit before his OK.
 - **Set 411 / 339zzp (28 Dec, PC · 411zzp + 339zzp OK by the owner, COMPLETE WITH NOTES · sample only · values same):** main sample s339zzf/g; field + bench tags = the total (port list: claude/preview-set339/s339zzp/notes.md; the copy s411zzq/g may lack it). **Next** = ORDER 339zzo · or a page of plan-set413 Part A.
 - **411zzq (28 Dec, OPEN · sample copy s411zzq/g only · values same):** plain hit: 6 looks shown as stills (r72-r75) and MOVING (r76, 3 videos, PC only), nothing picked. **Next:** the owner picks H I J → claude/preview-set411/order-411zzq.md "Round 76" + "After the pick" (build into s339zzf/g).
