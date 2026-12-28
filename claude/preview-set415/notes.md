@@ -50,4 +50,17 @@
 **Checked in this fight:** all 85 hit + shock events go from one side to the other, none inside a side; a hit on the own side would need its own drawing.
 **Not checked:** motion, phone size, other fights, bosses, early rounds (the 40 line).
 **Rebuild:** shots as in round 1 → `python -I mocklog2.py <shots> <s339zzf/g> <out>` (needs mocklog.py beside it; shot times are T1 / T4 in the file; shots of this round: automon-scratch/s415r2).
-**Next:** his OK or fixes + 3 or 4 rows. Build into s339zzf/g only when he says so.
+**Next:** round 3 below (he called this one stiff).
+
+## Round 3 = 415c (28 Dec): E1-E2.jpg (side by side), E1.jpg, E2.jpg · still pictures only
+**His words:** "มันยังดูแข็งๆ ไปหน่อย", look at other games for how they make this part smooth.
+**Research (one pass):** Overwatch 1.7 before / after picture (pcgamesn.com, kill feed update): no box round the row, two small tiles with a side-coloured rim + an arrow · TFT lists = dark translucent bands that fade out (ui-patterns.md, 4K crops) · Godot forum checklist: ease-out in, ease-in out, small TRANS_BACK · Roblox kill feed threads: old rows slide when a new one comes. No auto-battler with such a log was found.
+**Why round 2 is stiff:** six near-opaque steel boxes, every row equally strong, pictures cut hard by the frame. Gemini (gemini-4-neon-high, 27,542 tokens): the same three + picks E1.
+**Answers (buttons):** E4 = show E1 and E2 side by side · F1 = burn leaves the stack: small tags (flame + sum) on one line, ours left, foe right, no picture of who burns · G2 = still pictures first, motion after the look is picked.
+**Rows:** 3 attack rows (Claude's call, told him; he did not answer the 3 or 4 question). Newest on top, older ones 88 % and 72 %. Ends at y 260: the flying number of x4 is free now.
+**E1** = band fades out at both ends, picture melts at the bottom, no frame. Weak spot: the blue end hardly shows on the blue sky. **E2** = tiles with side-coloured rims, no band; the sides read best, still small boxes.
+**Clash told to him:** E1 / E2 have no silver frame = an exception to 339ze "nothing to press = silver".
+**Motion proposal, not approved, not shown (Gemini's numbers):** in 150 ms ease-out (fade + 12 px from the striker's side, number 1.08 to 1) · push 170 ms ease-out · out 200 ms ease-in · several at once 55 ms apart.
+**Not checked:** x2 to x8, dark backgrounds, motion, phone, 3-digit numbers, x8 in this look.
+**Rebuild:** `python -I mocklog3.py <automon-scratch/s415r2> <s339zzf/g> <out>` (needs mocklog.py + mocklog2.py beside it).
+**Next:** he picks E1 / E2 / a mix → fix the still, then a short motion clip (G2). Build into s339zzf/g only when he says so.
