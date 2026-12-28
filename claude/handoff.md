@@ -2,7 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- **Set 415 (28 Dec, OPEN · pictures only):** fight log round 3 shown (E1 soft band / E2 tiles, burn = small tags). **Next:** he picks E1, E2 or a mix, then a motion clip → claude/preview-set415/notes.md (end).
+- **Set 415 (28 Dec, OPEN · pictures only):** fight log: owner took the mix E5 (soft band + stronger side colours). **Next:** 415d = still + speed strip, no clip, nothing to ask → claude/preview-set415/notes.md (end).
 - **Set 414c (28 Dec, PC · OPEN · docs only · values same):** all 592 new Thai texts OK (414b); plan written, answers A3 (screen texts in the sample now, shop / food messages with the port) + B1 (pause menu buttons). **Next:** the owner's OK on claude/plan-set414.md → step 1.1; no game edit before it.
 - **Set 411 / 339zzp (28 Dec, PC · 411zzp + 339zzp OK by the owner, COMPLETE WITH NOTES · sample only · values same):** main sample s339zzf/g; field + bench tags = the total (port list: claude/preview-set339/s339zzp/notes.md; the copy s411zzq/g may lack it). **Next** = ORDER 339zzo · or a page of plan-set413 Part A.
 - **411zzq (28 Dec, OPEN · sample only · values same):** new plain hit (big white slash + burst, 3 sizes, number 0.1 s later) BUILT in s339zzf/g, waits for the owner's F5. **Next:** his OK or fixes, then hub clips hit1 + hit5 → claude/preview-set411/order-411zzq.md "Round 77".

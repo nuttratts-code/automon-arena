@@ -64,3 +64,10 @@
 **Not checked:** x2 to x8, dark backgrounds, motion, phone, 3-digit numbers, x8 in this look.
 **Rebuild:** `python -I mocklog3.py <automon-scratch/s415r2> <s339zzf/g> <out>` (needs mocklog.py + mocklog2.py beside it).
 **Next:** he picks E1 / E2 / a mix → fix the still, then a short motion clip (G2). Build into s339zzf/g only when he says so.
+
+## Order for the next chat = 415d (owner, 28 Dec, after round 3)
+**His words:** "เอาแบบผสม ทำภาพนิ่งแถบจางที่แสงสีฝั่งเข้มขึ้น พร้อมเทียบความเร็ว ยังไม่ทำคลิป"
+**Clear, nothing to ask:** E5 = E1 (band fades out at both ends, no frame, burn tags, 3 rows, older rows fainter) + a stronger side colour behind each creature. Still pictures + the speed strip. NO clip. Not started: the chat was at 192k tokens.
+**How:** mocklog3.py `band()`: the side colour is `t = .50` and sits where the band already fades, so blue is lost on the blue sky → raise t and keep the band dense behind the picture (later fade: smaller `end`), check blue on the sky at real size. Do the burn tags the same way. Speed strip x1 / x2 to x4 / x8 up, as in mocklog2.py: shots x1/s14673.png and x4/s15504.png in automon-scratch/s415r2, `rows(15504, big)` / `rows(15504, kill)`; `big` and `kill` stand after `def feed2(` in mocklog2.py, so mocklog3.py must define them itself.
+**Look at while drawing:** the flying 88 at x4 stays free · fallen creature readable · a 3-digit number fits.
+**After that:** his OK → motion clip (numbers above) only when he orders it. Build into s339zzf/g only when he says so.
