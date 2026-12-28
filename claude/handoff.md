@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 415j · fight page: food icons (B2), foe food in the details (C1, pictures), two spots to look at (D2) · files/areas: sample s339zzf/g, claude/preview-set415
 - **Set 415i (28 Dec, PC · OPEN · COMPLETE WITH NOTES · sample only, no gate · values same):** fight log done in s339zzf/g: falls only, arrow only, the striker rams (owner's pick). Hub clips of 415g on main, CI green (76905592). **Next:** food plates of the fight = icon only, ask B1 / B2 → claude/preview-set415/notes.md "Round 9" + "Round 7".
 - **Set 414g (28 Dec, PC · Part 1 OK by the owner, COMPLETE WITH NOTES · sample only · values same):** new Thai texts, pause menu, match result card, fight clock = OK in s339zzf/g; backup claude/sample-339zz 4f1943eb (guard not run). **Next (owner's pick): the FIGHT page** → claude/plan-set413.md Part A row A2: first his OK on what is built, then what is left. English (339zzo) waits until all Thai is finished.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
