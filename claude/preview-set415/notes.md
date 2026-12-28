@@ -146,3 +146,11 @@ rec.gd (branch claude/hub-clips-415g): slash size from the number, number 0.10 s
 **Checked:** x1 to the end (round 14), x4 (round 9, 1366x768), x8 (round 12): 32 falls, 32 rows, same striker, fallen and order · frames of the entrance, burn, storm row (made by hand) looked at.
 **Not checked:** boss · a real storm fall in a fight · UI tests · bigger screens · phone · the 140 ms frame in a fight that is not the log (seen in every run, cause unknown).
 **Claude's own calls, told him, he did not object:** 0.25 s between several falls · burn fall = the flame. **Next on the fight page:** food plates = icon only, B1 / B2 (Round 7).
+
+## Round 10 = 415j (28 Dec): B2 BUILT in s339zzf/g · C1 = pictures, waits for his OK · D2 = two old spots shown, wait for his OK
+**Picks (buttons, 28 Dec):** B2 food icon alone · C1 food button in the foe's details (replaces 407t D1 "foes have no button") · D2 show the two open spots before the page is closed.
+**B2 built:** `python -I j/b2_build.py <game root>` (battle.gd only: `_rune_btn` = the cloche alone, `_rune_btn_text` out; backup s339zzf/bak-415j-scripts). Same distance to both window edges, press = the team's list as before (j/b2-built.jpg). ui_th / ui_en `b_runes` is no longer read: goes with the port. Port list = the 3 files of 415g (battle.gd is one of them).
+**C1 pictures (j/c1-foe-food.jpg, j/foefood.gd):** the panel's own button + list, fed by the test script; app.gd / battle.gd NOT changed. List = foods worn by the creature + foods whose scope holds it (runes.gd `_in_scope`: row, lane, tribe, team), for both sides. For the build: battle.gd `_panel` gives foods to side 0 only (`if own else []`); app.gd `_rn_battle` `ids` holds worn foods only; tribe foods need the unit's extra tribes.
+**Open for C1:** the shop panel too (worn foods only today) · foods that weaken the other side (X10, X11): in whose details.
+**D2 pictures, from the main sample:** j/d2-caster.jpg (411zzd A2: nothing on the caster, fire form 2 + lightning form 3) · j/d2-cooldown-ring.jpg (411zu A1 A2).
+**Checked:** 1920x1061 Thai, stills, press opens the list, no script error from the game. **Not checked:** a real mouse click on the icon · other sizes · tests/click403.gd (reads rn_l / rn_r) · foods over the list's room in C1 · fight log at a boss and at a real storm fall (before the page is closed).

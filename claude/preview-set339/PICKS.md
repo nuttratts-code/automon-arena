@@ -42,10 +42,11 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 |---|---|---|---|
 | Bottom team cards / bands | none, do not propose again | 407d | sample |
 | Fight clock | no plate, same text size, dark edge like the pause icon (T2) | 414e, 414f T2 | sample (414g) |
+| Food of each side, upper corners | the cloche icon alone: no plate, no words, no number; press = the list | 415j B2 | sample (s339zzf/g) |
 | Fight log (who made whom fall) | **falls only, no numbers, the same at every speed (owner 28 Dec, replaces the numbers + small hits of K3)** · ours always left + blue, foe always right + red, only an arrow to the one who falls (grey) · burn = a flame in the striker's place · storm = only the one who falls · same height, shorter · K3 band and ends stay · middle of the upper edge, 3 rows, pushed out by new rows, all fade 3 s after the last · entrance = the striker rams, the one who falls flashes white, shakes, turns grey (picked 28 Dec, 1 of 5; the others are out) | 415h A2 C1 D1, 415i entrance 1 | sample (s339zzf/g) |
 | Detail panel | the shop's panel with two pages, on the opposite side, upper part 18 px up · page 1 = HP bar (wider) with the shield in words on its line + cooldown bar (narrower), then buffs / shock / burn, in this order (none = "ไม่มีสถานะ"), page 2 = star tabs + skill · corner button = arrow alone | 407h, 407j V1, 407t A1 B1 C2, 407v A1, 407w A1 B3; OK 28 Dec | sample |
 | Worse values | red by good / bad, not by the sign | 407i B1 | sample |
-| Food | button bottom left on both pages, list in the skill box, scrolls · foes have no button | 407i, 407t D1 | sample |
+| Food | button bottom left on both pages, list in the skill box, scrolls · foes get the same button (415j C1, pictures shown, not built; replaces 407t D1) | 407i, 407t D1, 415j C1 | sample |
 | Fallen | dark + still, empty bar, "ล้มแล้ว" | 407i C1, 407m | sample |
 | Burn / shock | symbol outside the creature's box, digits inside · shock first (field + panel) | 407f, 407n B1 | sample |
 | Buff chips | above burn / shock, one line · a tribe's buff is never a chip | 407m D1 | sample |
