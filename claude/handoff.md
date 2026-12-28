@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 415k · fight page: food button in the details (fight + shop), boss + storm check of the fight log · files/areas: automon-scratch/s339zzf/g (sample), claude/preview-set415
 - **Set 415j (28 Dec, PC · OPEN · COMPLETE WITH NOTES · sample only, no gate · values same):** food signs of the fight = icon alone, built in s339zzf/g; food button in the foe's details = pictures OK; two old look spots OK. **Next:** build that button (fight both sides + shop), check the fight log at a boss + storm, then close the fight page → claude/preview-set415/notes.md "Order for 415k".
 - **Set 414g (28 Dec, PC · Part 1 OK by the owner, COMPLETE WITH NOTES · sample only · values same):** new Thai texts, pause menu, match result card, fight clock = OK in s339zzf/g; backup claude/sample-339zz 4f1943eb (guard not run). **Next (owner's pick): the FIGHT page** → claude/plan-set413.md Part A row A2: first his OK on what is built, then what is left. English (339zzo) waits until all Thai is finished.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
