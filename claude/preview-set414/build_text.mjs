@@ -32,23 +32,33 @@ for (const r of all) { out.foods[r.id] = N.foodNew(r); same('food/' + r.id, out.
 for (const eff of [...Object.keys(N.SPECIAL), ...Object.keys(N.STAT)]) if (!used.has(eff)) { out.foodFx[eff] = N.foodNew(S.customDefault('C0', eff)); same('fx/' + eff, out.foodFx[eff]); }
 // boss rules (with places) and glossary
 for (const r of of('boss/')) out.rules[r.key.slice(5)] = r.tpl;
-for (const r of of('gloss/')) if (r.kind !== 'ตัด') out.glossary.push([r.tpl, r.body]);
+for (const r of of('gloss/')) if (r.kind !== 'ตัด') out.glossary.push([r.trig || die('no term ' + r.key), r.body]);
 for (const [k, want, got] of [['skills', of('skill/').length, n.skills], ['foods', 53, Object.keys(out.foods).length], ['foodFx', of('fx/').length, Object.keys(out.foodFx).length],
   ['rules', 26, Object.keys(out.rules).length], ['glossary', 15, out.glossary.length]]) if (want !== got) die(`${k}: ${got}, want ${want}`);
 
-// ui_th.json: line by line, so the file keeps its shape. The 4 cuts wait for the scripts that show them (step 1.4).
+// ui_th.json: line by line, so the file keeps its shape. EXTRA (414e) = keys without a row of their own whose words an OK'd row fixes: gd/mx/fin (values at the end) and
+// ui/rs_info_open (menu_rows port note: closed = open). CUT = the rows the owner OK'd as "ตัด"; the scripts no longer name them.
+const EXTRA = { sec: 'วินาที', ls_burn_hit: 'ไฟต่อฮิต', ls_shock_hit: 'ช็อตต่อฮิต', ls_armor_hit: 'เกราะต่อฮิต', ls_heal_hit: 'ฟื้น HP ต่อฮิต', rs_info_closed: row['ui/rs_info_open'].tpl };
+if (row['gd/mx/fin'].body !== `พลังโจมตี 24, คูลดาวน์ 2.50 ${EXTRA.sec}, มัลติฮิต 2, ${EXTRA.ls_burn_hit} 3`) die('gd/mx/fin');
+const CUT = of('ui/').filter(r => r.kind === 'ตัด').map(r => r.key.slice(3));
+const drop = raw => CUT.reduce((s, k) => s.replace(new RegExp(`^"${k}": "(?:[^"\\\\]|\\\\.)*",?\\r?\\n`, 'm'), ''), raw);
 const ph = t => (t.match(/\{\w*\}/g) || []).sort().join();
 let ui = read(G + 'ui_th.json'), en = read(G + 'ui_en.json'), changed = 0;
 const cur = JSON.parse(ui);
 const put = (raw, key, text) => { const re = new RegExp(`^("${key}": )"(?:[^"\\\\]|\\\\.)*"`, 'm'); if (!re.test(raw)) die('no line ' + key); return raw.replace(re, (_, a) => a + JSON.stringify(text)); };
 const uiRows = of('ui/').filter(r => r.kind === 'เปลี่ยน');
 for (const r of uiRows) { const k = r.key.slice(3); if (ph(cur[k]) !== ph(r.tpl)) die('places ' + k); if (cur[k] !== r.tpl) { ui = put(ui, k, r.tpl); changed++; } }
+for (const [k, t] of Object.entries(EXTRA)) if (cur[k] !== t) { ui = put(ui, k, t); changed++; }
+ui = drop(ui); en = drop(en);
 const add = (raw, o) => { const d = JSON.parse(raw), more = Object.entries(o).filter(([k]) => !(k in d)); return more.length ? raw.replace(/\s*\}\s*$/, () => ',\n' + more.map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n') : raw; };
-ui = add(ui, { t_cd: '{t}', g_foe_boss_cards: row['gd/foe/boss_cards'].tpl });
-en = add(en, { t_cd: '{t}', g_foe_boss_cards: 'Food choices' });
+ui = add(ui, { t_cd: '{t}', g_foe_boss_cards: row['gd/foe/boss_cards'].tpl, m_start_error: row['gd/start_error'].tpl, g_slot_unit: '{n} เลเวล {l} {s}' });
+if (row['gd/popups/slot'].tpl !== '{0} เลเวล {1} {2}') die('gd/popups/slot');
+en = add(en, { t_cd: '{t}', g_foe_boss_cards: 'Food choices', m_start_error: 'Cannot start the fight: the team data is wrong', g_slot_unit: '{n} Lv{l} {s}' });
 const now = JSON.parse(ui); JSON.parse(en);
 for (const r of uiRows) if (now[r.key.slice(3)] !== r.tpl) die('ui_th ' + r.key);
-for (const k in cur) if (!uiRows.some(r => r.key === 'ui/' + k) && now[k] !== cur[k]) die('touched ' + k);
+for (const k in EXTRA) if (now[k] !== EXTRA[k]) die('extra ' + k);
+for (const k of CUT) if (k in now || k in JSON.parse(en)) die('not cut ' + k);
+for (const k in cur) if (!uiRows.some(r => r.key === 'ui/' + k) && !(k in EXTRA) && !CUT.includes(k) && now[k] !== cur[k]) die('touched ' + k);
 
 // credits.json
 const cr = JSON.parse(read(G + 'credits.json')), id = { third: 'godot_thirdparty', ai: 'ai_art' }, crRows = of('credits/').filter(r => r.kind === 'เปลี่ยน');
