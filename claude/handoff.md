@@ -3,7 +3,6 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
 - 🔒 set 414f · owner answers P2 / clock / L1 / B1 in the main sample · files/areas: automon-scratch/s339zzf/g scripts/ui (app, battle, match_pop, popups, sys_menu), scripts/matchcalc.gd, data/ui_*.json, tests/test_ui.gd (sample only, values same)
-- 🔒 set 414f · pause menu P2, fight clock, L1, B1 · sample s339zzf/g only (sys_menu, battle, popups, match_pop, matchcalc, tests)
 - **Set 415 (28 Dec, OPEN · pictures only):** fight log: look PICKED = K3 (415f: cut corners + ends that fade like E5). **Next:** nothing until he orders the clip or the build into s339zzf/g (with nfmt) → claude/preview-set415/notes.md (end).
 - **Set 414e (28 Dec, PC · OPEN · sample only · values same):** new Thai texts show on every screen of s339zzf/g, tests 47/47. **Next (414f), nothing to ask:** claude/plan-set414.md "Where 414e stopped" → his 4 answers (P2 menu, clock without plate, L1, B1), then sheet + F5.
 - **Set 411 / 339zzp (28 Dec, PC · 411zzp + 339zzp OK by the owner, COMPLETE WITH NOTES · sample only · values same):** main sample s339zzf/g; field + bench tags = the total (port list: claude/preview-set339/s339zzp/notes.md; the copy s411zzq/g may lack it). **Next** = ORDER 339zzo · or a page of plan-set413 Part A.
