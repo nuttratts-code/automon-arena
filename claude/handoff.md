@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 415p · missing skill effects (A1 B1 C1 D1 picked) · files/areas: sample s339zzf/g scripts/ui/{battle_view,attack_fx}.gd, claude/preview-set415
 - **Set 415p (28 Dec, PC · OPEN · cause found, NOTHING built · sample only · values same):** 415n + 415o all OK. Fight page NOT closed: skills that act on a creature the attack did not hit (Swaerow, Metehawk, Crowash: back row / lane) and skills "when hit / when it falls" (Fhock, Hedguard, Pufferbomb: back to the attacker) show no effect at all. **Next:** ask his picks A B C, build in s339zzf/g, check EVERY skill → claude/preview-set415/notes.md "415p".
 - **Set 414g (28 Dec, PC · Part 1 OK by the owner, COMPLETE WITH NOTES · sample only · values same):** new Thai texts, pause menu, match result card, fight clock = OK in s339zzf/g; backup claude/sample-339zz 4f1943eb (guard not run). **Next (owner's pick): the FIGHT page** → claude/plan-set413.md Part A row A2: first his OK on what is built, then what is left. English (339zzo) waits until all Thai is finished.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
