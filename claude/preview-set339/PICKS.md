@@ -13,6 +13,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Words | อาหาร, not รูน (windows: when each one is done) | 339zw W1, 339zzd C1 | sample (offer, fight) |
 | English | Reroll · Next round · Round · Bench · Extra · Steel Blaze Thunder Wind Spirit Demon | 339zs A1, 339zt G1–J1 | sample |
 | Form 3 | ★ and ★★ = form 1, ★★★ = form 3 · dark shape + light edge until unlocked, kept across runs | 339zzb B2 C1 D1 | sample |
+| Pause menu | one row "สัญลักษณ์ในเกม" after "ตั้งค่า"; that page and the glossary lead to each other, closing goes back to the menu | 414e P2 | sample |
 | 12 windows | PARKED, do not ask | 339zzd | — |
 
 ## Shop page (OK 24 Dec, small details rest)
@@ -38,6 +39,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Part | Pick | Round | State |
 |---|---|---|---|
 | Bottom team cards / bands | none, do not propose again | 407d | sample |
+| Fight clock | no plate, same text size, dark edge like the pause icon (T2) | 414e, 414f T2 | no plate = sample, edge = picture |
 | Fight log (who hits whom) | middle of the upper edge · ours always left + blue, foe always right + red, arrow to the one who is hit · burn = a row only when it makes one fall, no tags · two numbers in a row stay small · in full up to 9999, then 15K / 90M · strong side colours; ends: cut corners that fade out like E5 = K3 (claude/preview-set415/K3.jpg, picked 28 Dec; not built, no clip yet) | 415 A1, 415b A1 B3 C1, 415c E5, 415e B1 D1 | picture |
 | Detail panel | the shop's panel with two pages, on the opposite side, upper part 18 px up · page 1 = HP bar (wider) with the shield in words on its line + cooldown bar (narrower), then buffs / shock / burn, in this order (none = "ไม่มีสถานะ"), page 2 = star tabs + skill · corner button = arrow alone | 407h, 407j V1, 407t A1 B1 C2, 407v A1, 407w A1 B3 | sample |
 | Worse values | red by good / bad, not by the sign | 407i B1 | sample |
