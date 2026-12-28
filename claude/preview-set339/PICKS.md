@@ -38,7 +38,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Part | Pick | Round | State |
 |---|---|---|---|
 | Bottom team cards / bands | none, do not propose again | 407d | sample |
-| Fight log (who hits whom) | A1 = live rows: picture, number, picture; fewer rows when it runs faster · moved from the top left to the middle · our side red, foe blue (place + colours still being asked) | 415 A1 | picture |
+| Fight log (who hits whom) | A1 = live rows, fewer when it runs faster · middle of the upper edge · ours always left + blue, foe always right + red (the screen's colours), arrow to the one who is hit · picture shown, his OK open | 415 A1, 415b A1 B3 C1 | picture |
 | Detail panel | the shop's panel with two pages, on the opposite side, upper part 18 px up · page 1 = HP bar (wider) with the shield in words on its line + cooldown bar (narrower), then buffs / shock / burn, in this order (none = "ไม่มีสถานะ"), page 2 = star tabs + skill · corner button = arrow alone | 407h, 407j V1, 407t A1 B1 C2, 407v A1, 407w A1 B3 | sample |
 | Worse values | red by good / bad, not by the sign | 407i B1 | sample |
 | Food | button bottom left on both pages, list in the skill box, scrolls · foes have no button | 407i, 407t D1 | sample |
