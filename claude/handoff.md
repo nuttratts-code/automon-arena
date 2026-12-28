@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 414b · text table group 2 (shop) · files/areas: claude/preview-set414, automon-scratch/set414 (docs only)
 - **Set 414b (28 Dec, PC · OPEN · docs only · values same):** old → new text table. Group 1: 13 of 128 rows OK, **115 have no answer (not an OK)**. **Next:** ask about the 115, then group 2 = shop → claude/preview-set414/notes.md "Order for the next chat". No game edit before the owner's OK.
 - **Set 411 / 339zzp (28 Dec, PC · 411zzp + 339zzp OK by the owner, COMPLETE WITH NOTES · sample only · values same):** main sample s339zzf/g; field + bench tags = the total (port list: claude/preview-set339/s339zzp/notes.md; the copy s411zzq/g may lack it). **Next** = ORDER 339zzo · or a page of plan-set413 Part A.
 - **411zzq (28 Dec, OPEN · sample copy s411zzq/g only · values same):** plain hit: 6 looks shown as stills (r72-r75), nothing picked. **Next:** the owner wants them MOVING → claude/preview-set411/order-411zzq.md "Round 72", then he picks H I J, then build into s339zzf/g.
