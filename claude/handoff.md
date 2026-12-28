@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 414g · dark edge round the fight clock (T2) · files/areas: automon-scratch/s339zzf/g scripts/ui/battle.gd (sample only)
 - **Set 415 (28 Dec, OPEN · pictures only):** fight log: look PICKED = K3 (415f: cut corners + ends that fade like E5). **Next:** nothing until he orders the clip or the build into s339zzf/g (with nfmt) → claude/preview-set415/notes.md (end).
 - **Set 414f (28 Dec, PC · OPEN · sample only · values same):** his 4 answers (menu row, clock without plate, 4 texts, match details bug) are in s339zzf/g, tests pass. **Next (414g), nothing to ask:** T2 picked = dark edge round the fight clock, not built → claude/plan-set414.md "Where 414f stopped"; then his F5 on the new Thai texts.
 - **Set 411 / 339zzp (28 Dec, PC · 411zzp + 339zzp OK by the owner, COMPLETE WITH NOTES · sample only · values same):** main sample s339zzf/g; field + bench tags = the total (port list: claude/preview-set339/s339zzp/notes.md; the copy s411zzq/g may lack it). **Next** = ORDER 339zzo · or a page of plan-set413 Part A.
