@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 339zzp · field + bench tags = the total · files/areas: sample automon-scratch/s339zzf/g scripts/ui (prep.gd, detail_panel.gd, drag_card.gd) + claude/preview-set339/s339zzp
 - **Set 414 (28 Dec, PC · OPEN · research COMPLETE WITH NOTES · docs only · values same):** all game texts read like real games → **claude/research-set414-wording.md** (counts + guideline §4). **Next = ORDER 414b** (same file §5): old → new table of every text, no game edit before the owner's OK.
 - **Set 413 COMPLETE:** **claude/plan-set413.md V1.0**: port only when EVERY page is OK; no target dates.
 - **Set 411 (28 Dec, PC · OPEN · 411zzp OK by the owner · 339zzp READY, not built · sample only · values same):** main sample s339zzf/g. **Next = 339zzp: claude/preview-set339/s339zzp/notes.md** (field + bench tags = the total; all answered, no more questions; fight page checked, no fault). Then ORDER 339zzo.
