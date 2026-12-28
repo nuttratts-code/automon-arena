@@ -3,11 +3,10 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
 - 🔒 set 414b · old-new text table, group 1 skills + food · files/areas: reads automon-scratch/s339zzf/g only · writes automon-scratch/set414 + claude/preview-set414 (no game edit)
-- 🔒 set 411zzq · plain hit stills (3 shapes x 2 colours) · files/areas: COPY automon-scratch/s411zzq/g (never s339zzf/g) + claude/preview-set411
 - **Set 414b (28 Dec, PC · OPEN · docs + local page only · values same):** old → new text table, answers A1 B1 C1 D1. Group 1 (words, skills, food: 128 rows) is on the page, **waits for the owner's OK / fixes** → claude/preview-set414/notes.md (page `text-table`, answers in automon-scratch/set414/answers.json). **Next:** read the answers, then group 2. No game edit before the owner's OK.
 - **Set 413 COMPLETE:** **claude/plan-set413.md V1.0**: port only when EVERY page is OK; no target dates.
 - **Set 411 (28 Dec, PC · OPEN · 411zzp OK by the owner · 339zzp BUILT in the sample, waits for the owner's F5 · sample only · values same):** main sample s339zzf/g. 339zzp = field + bench tags show the total; notes + port list: claude/preview-set339/s339zzp/notes.md (a sample copied before 28 Dec afternoon lacks it: prep.gd, detail_panel.gd, drag_card.gd). **Next** = ORDER 339zzo · a page of plan-set413 Part A · ORDER 414b.
-- **411zzq (28 Dec, OPEN):** plain hit redesign, answered, not built → **claude/preview-set411/order-411zzq.md**. Build after 339zzp.
+- **411zzq (28 Dec, OPEN · sample copy s411zzq/g only · values same):** plain hit: 6 looks shown as stills (r72-r75), nothing picked. **Next:** the owner wants them MOVING → claude/preview-set411/order-411zzq.md "Round 72", then he picks H I J, then build into s339zzf/g.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test, 408d shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Keep automon-scratch/hl6-3d. Full line: archive (bottom).
