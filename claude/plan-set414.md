@@ -16,7 +16,10 @@ V1.0 · **approved by the owner 28 Dec ("OK เริ่มส่วนที่
 - The English file has its own line for 112 of the changed texts: they stay as they are. Skills, foods and boss rules without English stay Thai with English on, as today.
 - The owner's Godot editor is open on this sample now.
 
-## Where 414g stopped (28 Dec, read this first)
+## Part 1 DONE (28 Dec): "OK ทั้งหมด" after his F5
+Backup claude/sample-339zz 4f1943eb. Kept by his OK: gap text → pause = pause → play · glossary opened from a creature only closes. Still to ask, with the English texts: Claude's English words of `lv_full`, `fm_given`, `m_start_error`, `g_slot_unit`, "Food choices". Part 2 comes with the port (plan-set413 C1).
+
+## Where 414g stopped (28 Dec, done)
 ORDER 414g is built: battle.gd, two lines after `PB.text_look(clock, R8_INK)` (outline color + size 4), nothing else touched. Shots TH + EN (8.5 / 48.8 / 148.8) look like the T2 picture; ui 40/40, the same 6 old script-error lines (detail_panel.gd:609). Sheet: automon-scratch/s339zzf/s414g_sheet.png · backup: automon-scratch/backup-2026-12-28-s414g/.
 **Next:** his F5 on all new Thai texts → fixes → OK → PICKS.md, notes, backup to claude/sample-339zz (1.9). Ask with it: the "Claude's own calls" line below.
 **After his OK (owner's words, 28 Dec):** English texts (339zzo) wait until all Thai is finished, done in one go then; next = a page of plan-set413 Part A (ask which).
@@ -58,7 +61,7 @@ Then 1.8 (only what these four change), 1.9: contact sheet of all changed pages 
 - [x] **1.6 Pause menu buttons (B1).** The menu was "good, leave" (plan-set413 A8), so a picture comes FIRST: P1 two buttons "สัญลักษณ์ในเกม" + "คำศัพท์" · P2 one button that opens the symbols page, with a way on to the glossary. Fresh shot of the newest sample as the base (skill ui-preview). His pick → sys_menu.gd `_build_pause` + app.gd `_on_menu`; closing the page returns to the pause menu. Only texts change on the two pages, not their look (the windows are parked, plan-set413 A4). Check: both open and close from shop and fight, by mouse and Esc.
 - [x] **1.7 Tests:** test_ui.gd lines that name an old text or count the glossary (:785) follow the new file. Run `TESTS_ONLY=ui,project,credits` once at the end through godot-run.sh. Check: no new failure against a run made before 1.2 (4 other tests already fail, set 412).
 - [x] **1.8 One shot set, changed cases only:** PT-8 at Lv 1 / 2 / 3 (longest skill) · boss panel with the most rules · food window + offer with the longest food · creature status with burn, shock, "โดนดาเมจเพิ่ม … ไม่สนเกราะ" · match result: tabs, best unit, heals · enemy window on a normal and a boss round · message plate with 1 and 3 lines · sell plate · settings with the language note · Log · run end · symbols, glossary, credits. A text that does not fit = report with the crop and 2 ways out; never shorten an OK'd text alone.
-- [ ] **1.9 Hand over:** contact sheet + Godot editor open on the sample → the owner presses F5 → fixes → his OK → PICKS.md + notes. Backup to claude/sample-339zz with the next finished page (plan-set413 rule).
+- [x] **1.9 Hand over:** contact sheet + Godot editor open on the sample → the owner presses F5 → fixes → his OK → PICKS.md + notes. Backup to claude/sample-339zz with the next finished page (plan-set413 rule).
 - After Part 1: 339zzo (English texts) starts from the new Thai.
 
 **What the owner will still see in old words until Part 2:** messages of the shop and the food ("เงินไม่พอ …", "ม้านั่งเต็ม …"): on the message plate in the shop and in the match result box (battle.gd:620).

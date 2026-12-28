@@ -13,6 +13,8 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Words | อาหาร, not รูน (windows: when each one is done) | 339zw W1, 339zzd C1 | sample (offer, fight) |
 | English | Reroll · Next round · Round · Bench · Extra · Steel Blaze Thunder Wind Spirit Demon | 339zs A1, 339zt G1–J1 | sample |
 | Form 3 | ★ and ★★ = form 1, ★★★ = form 3 · dark shape + light edge until unlocked, kept across runs | 339zzb B2 C1 D1 | sample |
+| Thai texts of all pages | the 592 rows of set 414, OK after F5 (28 Dec) · English waits until all Thai is finished, then in one go | 414g | sample |
+| Pause menu + match result card | final OK, page closed (28 Dec) | 414g B1 | sample |
 | Pause menu | one row "สัญลักษณ์ในเกม" after "ตั้งค่า"; that page and the glossary lead to each other, closing goes back to the menu | 414e P2 | sample |
 | 12 windows | PARKED, do not ask | 339zzd | — |
 
@@ -56,7 +58,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Tribe column | both sides, closed like the shop · the shop counts like the fight | 407m A2 B1, 407n A1 | sample |
 | Shadows | under the creature, from the feet, follow every moment | 406 A1–C1 | sample |
 | Creature sizes | the owner's hub sizes, rev 5354 (25 Dec), both forms | 407q | sample |
-| Ground under a standing creature | must not cut the picture, all creatures; a creature rising out of the ground keeps the cut | 407q A1 | not built (407r) |
+| Ground under a standing creature | must not cut the picture, all creatures; a creature rising out of the ground keeps the cut | 407q A1 | sample (407r), his OK open |
 | Test keys (F2, F6, letters) | stay in the sample for the owner's tests, out before merge / export | 403b | sample |
 | Attack VFX: lightning, 3 strengths | colours OK: yellow + soft violet rim, dark scene violet. Form 2 = 2 bolts from the sky, then a thick one, all its LINES x0.70 (411zzf L1, built 411zzk). Forms 1 + 3 OK (27 Dec): form 1 = ball with a tail of pixel grains, burst = pixel grains only, no lines; form 3 = 3 balls, rest as one ball, ONE thin sky bolt with twigs, all lines thin, starts 0.9 s before the hit (r55-form1.jpg, r55-form3.jpg) | 411zza B1, 411zzb a b, OK of form 2 27 Dec, 411zzc A1 B1 C1 D1 | sample (s339zzf/g) |
 | Attack VFX: fire, 3 strengths | form 1 = small ball (45 %) thrown in an arc, small burst, no dark scene; form 2 = one shooting star (62 %, burst 65 %) at a slant from the sky, tail 4.0, dark 0.3; form 3 = look 8 (ribbons close into a ball round the target, burst into pixels, OK 411zq), NO sparks from the attacker | 411zs B2 C1, 411zt A1; all three forms OK by the owner 27 Dec | sample (s339zzf/g) |

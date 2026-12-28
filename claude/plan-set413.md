@@ -11,6 +11,8 @@ Replaces step 8x-h / 9 of plan-set339 (branch) and step 8/9 of plan-set325 once 
 - **Skipped, not decided:** 411zzo (damage numbers) + 339zzo (list of what is left) before or after the port. Both are page work, so "every page first" puts them before it; which one is first = ask.
 - **28 Dec, second round:** G1 = both dates cancelled in the docs · H1 = Part B yes · I1 = 411zzo first, then 339zzo.
 
+- **28 Dec, 414g:** English (339zzo) waits until all Thai is finished (owner) · backup 4f1943eb pushed between pages on his order; the Part B guard (merge main + tests) was NOT run on it, it comes with the finished fight page.
+
 ## Facts (measured 28 Dec: origin/main c90a1e7e, claude/sample-339zz da4fcb1e)
 - The sample branch already contains claude/r38-port-325 (sets 325 + 339), common base with main = 72797b07 (8 Dec). So the port = ONE git merge, not a copy piece by piece.
 - Dry merge (git merge-tree, nothing written): 9 conflicts = 3 old notes (s339l, s339m, s339o) · godot/data/unit_shadows.json · godot/export_presets.cfg · godot/scripts/shop.gd · tools/asset-hub/{README.md, export_pics.py, server.mjs}. They grow with every hub export and hub change on main.
@@ -25,13 +27,13 @@ One page at a time (owner 22 Dec). Order after the current one = the owner's pic
 | # | Page | State | Left |
 |---|---|---|---|
 | A1 | Shop | OK 24 Dec, small details rest | pick E trophy handles · English texts · ×3 zoom of clock, credits, message plates (339zzo) |
-| A2 | Fight | played and passed 24 Dec, still open in set 407 | 411zzo damage numbers (built, his OK open) · 411zzp burn / shock put on = number at the marks · foe food shown from the details · OK on 407r + t/u + w · 407r ground cut not built · 339zzo list |
+| A2 | Fight | **NEXT (owner 28 Dec)**, played and passed 24 Dec; 411zzo + 411zzp OK 28 Dec | his OK on what is built: 411zzq plain hit (then hub clips hit1 + hit5) · 407r ground no longer cuts a standing creature · 407t/u panel opens on the states · 407w shield on the HP line. Then: foe food shown from the details · fight log K3 into the sample (set 415, his order) |
 | A3 | Food offer | built (gold cards) | owner look |
 | A4 | Windows, 12 of them (shop, runes, rune, tribes, tribe, diff, replays, mx, legend, gloss, log, runcode) | **PARKED by the owner, do not ask** | he reopens them himself; the port cannot start before that |
 | A5 | Name + continue | not looked at | own round |
 | A6 | Credits | not looked at | a card shows through · light theme text (B13) |
 | A7 | Run end | not looked at | light theme text on dark plates (B13) |
-| A8 | Pause menu, match result card | "good, leave" (339zzf) | needs his final OK only |
+| A8 | Pause menu, match result card | **OK, closed (owner 28 Dec, 414g B1)** | nothing |
 | A9 | NEW: loading screen + sound volume | nothing exists | comes from the F answers; look = ui-preview first, after "To ask" |
 Phone sizes stay skipped (set 339). **Check:** every row has an OK line in PICKS.md.
 
