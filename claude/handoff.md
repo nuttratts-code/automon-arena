@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 414b · text table group 4 (menus) · files/areas: claude/preview-set414, automon-scratch/set414 (docs only)
 - **Set 415 (28 Dec, OPEN · pictures only):** fight log: owner took A1, in the middle, ours RED, foe BLUE. **Next:** ask Q1-Q3, new picture → claude/preview-set415/notes.md (end).
 - **Set 414b (28 Dec, PC · OPEN · docs only · values same):** old → new text table. Groups 1 + 2 all OK (294 rows). Group 3 = fight, 180 rows: the owner said "ผ่านๆ", 0 stored, his paste-message confirms. **Next:** record it → claude/preview-set414/notes.md "Order for the next chat", then group 4 (menus). No game edit before his OK.
 - **Set 411 / 339zzp (28 Dec, PC · 411zzp + 339zzp OK by the owner, COMPLETE WITH NOTES · sample only · values same):** main sample s339zzf/g; field + bench tags = the total (port list: claude/preview-set339/s339zzp/notes.md; the copy s411zzq/g may lack it). **Next** = ORDER 339zzo · or a page of plan-set413 Part A.
