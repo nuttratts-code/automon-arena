@@ -1,4 +1,4 @@
-# ORDER 411zzq — plain hit redesign (owner 28 Dec; all questions answered, STILLS SHOWN 28 Dec, nothing picked yet; MOVING videos shown, see "Round 76"; next = his picks H I J)
+# ORDER 411zzq — plain hit redesign (owner 28 Dec; all questions answered, STILLS SHOWN 28 Dec, PICKED + BUILT into s339zzf/g 28 Dec, see "Round 77"; next = his F5)
 **Owner's words:** "ออกแบบการตีธรรมดาใหม่หน่อย พอไปดูในฉากจริงแล้วแทบมองไม่เห็นเลย"
 
 ## Answers (buttons, 28 Dec)
@@ -40,7 +40,17 @@
 **Make again:** zzq_look.sh with `GD=zzq_motion.gd LIMIT=280` (same arguments as Round 72, tags m1 m2 m3; last argument 1 = save the whole scene too; 3 at once 155 s) then `python zzq_video.py <w> <out> near|sizes|scene` (3 at once 108 s; scene encoded again with crf 24).
 **Still not checked:** x2 x4, several attackers, boss, phone size, frame time, reflect.
 
-## After the pick
+## Round 77 (28 Dec): picked and BUILT
+**Picks (buttons):** H1 big slash + burst · I1 white + soft dark shade · J3 sizes further apart -> K1 **0.7 / 1 / 1.4** (r77-hit-sizes.mp4 PC only, r77-hit-heavy.jpg; K2 0.6 / 1 / 1.6 passed over) · L1 build into the main sample now.
+**Built:** files/zzq_build.py -> 5 files of s339zzf/g/scripts/ui: afx_buf.gd (shader kinds 14 + 16) · afx_hit.gd (`_slash`, LAST 0.35, SCALE, BITS) · attack_fx.gd (`plain(…, steps)`) · battle_view.gd (`_hit_steps`, LATER 0.10) · dmg_num.gd (`pop(…, wait)`). Untouched scripts: s339zzf/bak-411zzq-scripts. **Port list = the same 5 files.** Shader kind 6 (old scratches) is not used by anything now, left in.
+**Claude's own calls, tell / ask him:** several hits of one attack = every slash has the size of the climbing number (the sum) · the number of a REFLECT is 0.1 s later too (same picture) · an attack that also puts burn / shock keeps its number at once.
+**Checked (real fights, x1 x2 x4 + boss B5 at x2, 70 hits in the copy + 14 in s339zzf/g):** size of the slash = step of the number in every hit, 0 script errors · several hits, several attackers, both sides · slash = the picked one (before the number comes, the pictures are the same) · frame time old / new with 30 slashes at once: median 13.3-13.5 / 13.3-13.8 ms (RX 580).
+**The videos r76 + r77 show the number for ONE picture at the moment of the hit in the new looks: a fault of the recording, not in the build.**
+**Seen:** on a boss a 1.4 slash is wider than its body (several hits cross each other). Boss had the placeholder shape in the check.
+**Not checked:** phone size, a real reflect in a fight, his F5. **Left:** hub clips hit1 + hit5 still show the old scratches (tools/ = branch + gate, after his OK).
+**In the copy s411zzq/g** the same build stands now; the looks for stills are kept in s411zzq/stills-looks (put back before zzq_looks / zzq_motion / zzq_sizes; there `SCALE` must be `static var`).
+
+## After the pick (done, see Round 77)
 1. Build into s339zzf/g (339zzp is in since 28 Dec): patch only afx_buf.gd, afx_hit.gd, the size step + the later number (B1); never copy the whole scripts folder of the copy over it.
 2. PICKS "Plain hit" line, hub clips hit1 + hit5 again, x1 x2 x4, several hits, both sides, boss, frame time.
 
