@@ -169,4 +169,15 @@ Tools: j/foefood.gd (run with `PROJ=D:/GitHub/automon-scratch/s339zzf/g bash D:/
 **Fight log:** k_log.gd at x16: B1 to B6 (33 falls) + two fights past 180 s (4 falls): same striker, fallen and order.
 **A storm fall cannot happen:** the sandstorm was replaced by overtime in set 98 (combat-rules, line "ช่วงต่อเวลา"): more damage, less healing, no damage of its own; battle.gd has no `_hurt` with "storm". A row with only the one who falls (415h D1) stays for a creature that kills itself.
 **Found, NOT changed (owner decides):** B5 and B6 are plain colour blocks on the field and so in the log (stage3d.gd `shape_tex`: no picture for the id); B1 to B4 show older pictures. The hub has a starred still for all six (B1 also an idle) · the violet ◆ number beside a creature in the shop counts worn foods only (`runes_on`), so it can differ from the button.
-**Pictures:** k/k-food.jpg, k/k-log-boss.jpg, k/k-corner-click.jpg. **Next:** F5 OK → close the fight page (point 4 of the order above).
+**Pictures:** k/k-food.jpg, k/k-log-boss.jpg, k/k-corner-click.jpg. **Owner 28 Dec: F5 OK** (food button, log at bosses) and "put the boss pictures in first".
+
+## Order for 415l (owner, 28 Dec, nothing started: the chat was over 200k): do it without asking again
+1. **Boss pictures from the hub, all six,** into s339zzf/g, then shots for him to check. ★ now: B1 still 2cac7231 + idle frames df36666b · B2 3ed086ae · B3 99abe027 · B4 e9ac88c7 · B5 8a18b190 · B6 2af0e2e2 (art/hub/files/<ID>/; read hub.json again, he may have changed a ★). Generate nothing.
+   - **Cause (read in the code, not run):** tools/asset-hub/export_pics.py `ID_RE` = `^[A-Z]{2}-\d{1,2}$` skips B1 to B6, so data/units, data/units_stage and units_stage.json have no boss; stage3d.gd `set_units` then falls back to `TH.art("unit", id)` (B1 to B4, older pictures) or `shape_tex` (B5 B6, a block).
+   - In the sample first: run the export with the boss ids into the sample's data folder from a COPY of the script; tools/ on main = branch + gate, later with the port.
+   - Every hub setting counts (facing, size, feet + shadow, name, frame order). Shadow export: only B1 and B6 have an entry, B2 to B5 have none (default used): tell him, do not guess. Hub names: B1 = "Stolem", the others still the old Thai names. The two flat keys in data/unit_shadows.json of the sample may be older than the hub.
+   - Look at: size of a boss on the field (`big`, several cells), fallen look, boss card in the shop + detail panel, corner / tribe column, fight log (`_pic_image` takes the shop picture first, the field picture after), B1 idle, last-round dummy boss (no picture of its own).
+   - Check: k/k_log.gd (B1:1,B2:2 · B3:3,B4:2 · B5:3,B6:4, x16, three at once, ~28 s) and k/k_boss.gd; run with k/run_l.sh.
+2. His OK on the boss pictures → **close the fight page:** PICKS.md, plan-set413 A2 = OK, backup to claude/sample-339zz (skill close-out 0c).
+3. Then ask which page is next: A1 food offer · A2 name + continue · A3 credits · A4 run end. English (339zzo) waits until all Thai is finished.
+Open, told him, no answer: the violet ◆ number in the shop counts worn foods only.
