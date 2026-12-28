@@ -20,10 +20,9 @@ static func nf(v: float) -> String:
 
 static func _unit_name(u: Dictionary, cm: Dictionary) -> String:
 	var c: Variant = cm.get(u["id"])
-	var rows: Array = TH.labels()["tables"]["ROW_TH"]
 	var nm := str(c["name"]) if c is Dictionary else str(u.get("name", u["id"]))
-	var lv := (" Lv%d" % int(u["level"])) if c is Dictionary and c.has("rarity") and R.js_or0(u.get("level")) > 0.0 else ""
-	return "%s%d · %s%s" % [str(rows[clampi(int(u["row"]), 0, rows.size() - 1)]), int(u["lane"]) + 1, nm, lv]
+	var lv := (" " + TH.ui_text("lv_full", {"n": str(int(u["level"]))})) if c is Dictionary and c.has("rarity") and R.js_or0(u.get("level")) > 0.0 else ""
+	return "%s%s %s%s" % [TH.ui_text(["fm_front", "col_mid", "col_back"][clampi(int(u["row"]), 0, 2)]), TH.ui_text(["g_lane_top", "g_lane_bot"][clampi(int(u["lane"]), 0, 1)]), nm, lv]
 
 static func _src_name(w: String) -> String:
 	return TH.ui_text("mx_src_skill") if w == "skill" else TH.ui_dyn("why_" + w)
@@ -88,11 +87,11 @@ static func _fin_line(x: Dictionary) -> String:
 	if not (f is Dictionary):
 		return ""
 	var cd := maxf(float(R.js_or0(R.RULES().get("minCooldownMs"))), roundf(float(f["cdMs"]) * float(f["cdMult"])))
-	var out := ["%s %s" % [TH.ui_text("ls_atk"), nf(float(f["atk"]))], "%s %.2f %s" % [TH.ui_text("cd"), cd / 1000.0, TH.ui_text("sec")], "%s ×%s" % [TH.ui_text("ls_multi"), nf(float(f["multi"]))]]
+	var out := ["%s %s" % [TH.ui_text("ls_atk"), nf(float(f["atk"]))], "%s %.2f %s" % [TH.ui_text("cd"), cd / 1000.0, TH.ui_text("sec")], "%s %s" % [TH.ui_text("ls_multi"), nf(float(f["multi"]))]]
 	for pr in [["burnHit", "ls_burn_hit"], ["shockHit", "ls_shock_hit"], ["armorHit", "ls_armor_hit"], ["healHit", "ls_heal_hit"]]:
 		if float(R.js_or0(f.get(pr[0]))) > 0.0:
 			out.append("%s %s" % [TH.ui_text(pr[1]), nf(float(f[pr[0]]))])
-	return " · ".join(PackedStringArray(out))
+	return ", ".join(PackedStringArray(out))
 
 # res = the simulate() result on screen · log = battle_view.log · state = {tab, who, log_open} (kept by popups.gd)
 # on_change.call(key, value) re-opens the popup with the new state
@@ -174,7 +173,7 @@ static func build(res: Dictionary, cm: Dictionary, log: Array, state: Dictionary
 						parts.append(TH.ui_text("mx_shock_u", {"n": nf(p["shockU"])}))
 					if p["burnU"] > 0.0:
 						parts.append(TH.ui_text("mx_burn_u", {"n": nf(p["burnU"])}))
-					units.add_child(_row(c, u, nf(p["out_t"]), " · ".join(PackedStringArray(parts)), p["out_t"] / m["max"]["out"], _src_parts(p["out"], p["out_t"])))
+					units.add_child(_row(c, u, nf(p["out_t"]), ", ".join(PackedStringArray(parts)), p["out_t"] / m["max"]["out"], _src_parts(p["out"], p["out_t"])))
 				1:
 					var note := TH.ui_text("mx_in_note", {"a": nf(float(p["in_from"].size())), "n": nf(p["in_n"])}) if p["in_n"] > 0.0 else TH.ui_text("mx_in_none")
 					units.add_child(_row(c, u, nf(p["in_t"]), note, p["in_t"] / m["max"]["in"], _src_parts(p["in"], p["in_t"])))
@@ -190,7 +189,7 @@ static func build(res: Dictionary, cm: Dictionary, log: Array, state: Dictionary
 					var segs := []
 					if tot > 0.0:
 						segs = [[p["heal"] / tot, TH.c("n-heal")], [p["armor"] / tot, TH.c("n-armor")]]
-					units.add_child(_row(c, u, nf(tot), " · ".join(PackedStringArray(parts2)), tot / m["max"]["fx"], segs))
+					units.add_child(_row(c, u, nf(tot), ", ".join(PackedStringArray(parts2)), tot / m["max"]["fx"], segs))
 				_:
 					var x: Dictionary = fin.get(int(u["uid"]), {})
 					var fd: Variant = x.get("fin")

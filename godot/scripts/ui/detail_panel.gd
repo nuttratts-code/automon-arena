@@ -309,7 +309,7 @@ func _rows(m: String) -> void:   # [{"y", "lines": [[y, x, font, colour, text]],
 			var pic := 32.0 * maxf(1.0, roundf(px_s / D407)) / px_s   # 32 art px on whole screen px
 			for f in _foods:
 				var tx := pic + _u(12.0)
-				var ls := _wrap(str(TH.labels().get("runeDesc", {}).get(f[0], "")), w - tx - _u(14.0 if bar else 0.0))
+				var ls := _wrap(TH.food_text(str(f[0])), w - tx - _u(14.0 if bar else 0.0))
 				_rowsd.append({"y": y, "pic": pic, "x": tx, "food": f, "lines": ls})
 				y += _u(22.0) * (1 + ls.size()) + _u(7.0)
 			_total = y - _u(7.0)
@@ -431,7 +431,7 @@ func _draw_vitals(m: Transform2D) -> void:   # HP + shield · cooldown, side by 
 		_bar(_ov, Rect2(b.position + by, b.size), [])
 		return
 	_tx(_ov, m, f, b.position.x, cy, TH.ui_text("cd"), 8, SUB8)
-	_tx(_ov, m, f, b.end.x, cy, TH.ui_text("t_sec", {"t": "%.2f" % _bt._cd_now(v)}), 8, TXT8, true)
+	_tx(_ov, m, f, b.end.x, cy, TH.ui_text("t_cd", {"t": "%.2f" % _bt._cd_now(v)}), 8, TXT8, true)
 	_bar(_ov, Rect2(b.position + by, b.size), [[maxf(0.0, _bt._cd_frac(v)), Color8(79, 127, 196) if int(v["side"]) == 0 else Color8(192, 86, 79)]])
 
 func _arrow(r: Rect2, right: bool) -> void:   # triangle 9 x 14 px
@@ -712,17 +712,15 @@ func _lb(t: String, fs: int, col: Color, bold := false) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
-func _skill_bb(txt: String) -> String:   # skill text white; trigger accent, numbers gold
-	var s := txt.replace("[", "(").replace("]", ")")
+func _skill_bb(txt: String, trig := "") -> String:   # skill text white; trigger accent, numbers gold
+	var body := txt.replace("[", "(").replace("]", ")")
 	var acc := TH.c("accent").to_html(false)
 	var gold := TH.c("gold").to_html(false)
-	var parts := s.split("→", true, 1)
-	var body := parts[parts.size() - 1]
 	var re := RegEx.new()
 	re.compile("(?<!Lv)(?<![\\d–\\-.])(\\d+(\\.\\d+)?%?)")
 	body = re.sub(body, "[color=#%s][b]$1[/b][/color]" % gold, true)
-	if parts.size() > 1:
-		return "[color=#%s][b]%s→[/b][/color]%s" % [acc, parts[0], body]
+	if trig != "":
+		return "[color=#%s][b]%s[/b][/color] %s" % [acc, trig, body]
 	return body
 
 func _hg() -> Texture2D:
@@ -1007,18 +1005,15 @@ func _stats(ctx: Dictionary, vl: int) -> Dictionary:
 	var rules: Dictionary = R.RULES()
 	var u0 := {"id": c["id"], "level": float(vl), "row": 0.0, "lane": 0.0, "perm": {}}
 	var base := T.unit_of(c, u0, rules, app.cm)
-	var u1 := u0.duplicate()
-	u1["perm"] = ctx.get("perm", {})
-	var withp := T.unit_of(c, u1, rules, app.cm)
 	var rb: Variant = ctx.get("rb") if vl == int(ctx["level"]) else null   # web: rune numbers only at the unit's own level
+	var add: Dictionary = prep.vals_added(c, vl, ctx.get("perm", {}), rb)   # 339zzp: the same sum as the tags on the field and the bench cards
 	var fv: Variant = ctx.get("v")
 	var now: Variant = fv["stat"] if fv is Dictionary and vl == int(ctx["level"]) else null
 	var out2 := {}
 	for k in ORDER8:
 		var key: String = KEY8[k]
-		var d := float(withp[key]) - float(base[key])
-		if rb is Dictionary: d += float(rb.get("cd" if k == "cd" else key, 0.0))
-		if now is Dictionary: d = snappedf((float(fv["maxHp"]) if k == "hp" else float(now.get("cd" if k == "cd" else key, withp[key]))) - float(base[key]), 1.0 if k == "cd" else 0.1)   # set 407
+		var d := float(add[k])
+		if now is Dictionary: d = snappedf((float(fv["maxHp"]) if k == "hp" else float(now.get("cd" if k == "cd" else key, float(base[key]) + d))) - float(base[key]), 1.0 if k == "cd" else 0.1)   # set 407
 		var b := ""
 		if k == "cd": b = _n(float(base["cdMs"]) / 1000.0)
 		elif k == "multi": b = ("×" + _n(v["multi"])) if float(v["multi"]) > 1.0 or d != 0.0 else ""
@@ -1263,7 +1258,7 @@ func _skill_node(c: Dictionary, vl: int) -> Control:   # skill text of the viewe
 	var IW: float = _g["IW"]
 	var sk_top: float = _g["sk_top"]
 	var sk_bot: float = _g["sk_bot"]
-	var groups: Variant = TH.labels().get("skills", {}).get(str(c["id"]))
+	var groups: Variant = TH.texts()["skills"].get(str(c["id"]))
 	var rt: RichTextLabel = null
 	var bss: Variant = _g.get("boss")   # s347 r5c A1: a boss shows its rules (3 phases + weak/resist) instead of skills
 	if bss != null or (groups is Array and groups.size() > 0):
@@ -1282,8 +1277,8 @@ func _skill_node(c: Dictionary, vl: int) -> Control:   # skill text of the viewe
 		var bb := PackedStringArray()
 		for g in (groups if bss == null else []):
 			if g.get("lv") == null or (g["lv"] is Array and g["lv"].has(float(vl))):
-				var txts: Array = g["text"]
-				bb.append(_skill_bb(str(txts[clampi(vl - 1, 0, txts.size() - 1)])))
+				var txts: Array = g["body"]
+				bb.append(_skill_bb(str(txts[clampi(vl - 1, 0, txts.size() - 1)]), str(g["trig"])))
 		rt.text = "\n".join(bb) if bss == null else _boss_bb(bss)
 		rt.size = Vector2(IW - 10.0, 0)
 		rt.position = Vector2(13, sk_top + 3.0 + float(_g.get("trow", 0.0)))   # r4r cont.: one tribe line down
@@ -1531,6 +1526,12 @@ func _unit(u: Variant, en: bool) -> String:
 
 func _rule_txt(r: Dictionary, en: bool) -> String:   # = labels.js bossRuleText, code cut, EN placeholder when en
 	var id: Variant = r.get("id")
+	var own: Variant = TH.texts()["rules"].get(str(id))   # set 414e: the owner's sentence with its places; below = rules without one yet
+	if own is String and not en:
+		var at := {}
+		for k in ["v", "v2", "v3"]:
+			if r.get(k) != null: at[k] = _n(r[k])
+		return (own as String).format(at)
 	var q: Variant = _rule_row(id)
 	var e: Array = BOSS_RULE_EN.get(str(id), [])
 	if q == null:
@@ -1594,7 +1595,7 @@ func _boss_bb(bss: Dictionary) -> String:   # A1: [whole fight: weak / resist (+
 			if en:
 				whole.append(("Weak to %s: takes +%s%%" if id == "tribeWeak" else "Resists %s: takes −%s%%") % [tn, _n(r["v"])])
 			else:
-				whole.append(("แพ้ทางเผ่า%s: โดนตีแรงขึ้น %s%%" if id == "tribeWeak" else "ต้านเผ่า%s: โดนตีเบาลง %s%%") % [tn, _n(r["v"])])
+				whole.append(("เผ่า%sตีบอสแรงขึ้น %s%%" if id == "tribeWeak" else "เผ่า%sตีบอสเบาลง %s%%") % [tn, _n(r["v"])])
 		else:
 			whole.append(_rule_txt(r, en))
 	if whole.size() > 0:
@@ -1603,7 +1604,7 @@ func _boss_bb(bss: Dictionary) -> String:   # A1: [whole fight: weak / resist (+
 			lines.append(_skill_bb("• " + t))
 	for p in b.get("phases", []):
 		var at := R.js_i32(p.get("at"))
-		var t0 := ("Start" if en else "เริ่ม") if at == 0 else (("After %d bars break" % at) if en else ("แตก %d แถบ" % at))
+		var t0 := ("Start" if en else "ตั้งแต่เริ่มสู้") if at == 0 else (("After %d bars break" % at) if en else ("เมื่อ HP หมด %d แถบ" % at))
 		var ls := PackedStringArray()
 		for r in p.get("rules", []) + p.get("fx", []):
 			ls.append(_rule_txt(r, en))

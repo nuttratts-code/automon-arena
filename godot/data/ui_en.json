@@ -3,7 +3,6 @@
 "b_who_you": "Team",
 "b_who_foe": "Enemy",
 "b_runes_full": "{who} food: {list}",
-"r_next_offer": "Next: pick 1 of {n} food",
 "n_offer": "Pick food →",
 "s347_menu_tip": "Menu",
 "s347_pause": "Paused",
@@ -194,7 +193,6 @@
 "name_ph": "Your name",
 "name_go": "Play",
 "name_err": "Type a name first (up to 20 letters)",
-"name_note": "The game keeps a log of your play (buying, selling, team, results) with this name for the game maker to tune the game. This device remembers the name.",
 "rs_title": "Your saved run",
 "rs_go": "Continue",
 "rs_info_open": "Round {r} · Wins {w}/{t} · Hearts {h} · Gold {g} · Shop Lv {l}",
@@ -223,5 +221,11 @@
 "st_dmgTaken": "Takes {n}% more attack damage",
 "st_burnTaken": "Takes {n}% more burn damage",
 "st_shockTaken": "Takes {n}% more shock damage",
-"cd": "Cooldown"
+"cd": "Cooldown",
+"t_cd": "{t}",
+"g_foe_boss_cards": "Food choices",
+"m_start_error": "Cannot start the fight: the team data is wrong",
+"g_slot_unit": "{n} Lv{l} {s}",
+"lv_full": "Lv{n}",
+"fm_given": "{f} given to {u}"
 }

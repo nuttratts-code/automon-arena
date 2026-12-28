@@ -305,7 +305,7 @@ func _set_out(f: Dictionary, v: Dictionary, b: Rect2) -> void:
 
 # 411za: a plain attack. many = target id → how often it is hit; the attacker runs to "main" only, the others just get their slashes
 # back (411zg) = reflect: many = {the attacker: how often}, the slashes go where it stands, the one that reflects does not move
-func plain(group: String, from_id: Variant, main: Variant, many: Dictionary, run: bool = true, back: bool = false) -> void:
+func plain(group: String, from_id: Variant, main: Variant, many: Dictionary, run: bool = true, back: bool = false, steps: Dictionary = {}) -> void: # steps (411zzq) = target -> 0 small, 1 middle, 2 big
 	var most := 1
 	for id in many: most = maxi(most, HIT.shown(int(many[id])))
 	for f in hits:
@@ -324,7 +324,7 @@ func plain(group: String, from_id: Variant, main: Variant, many: Dictionary, run
 			if f["to"] == id and f["g"] == group and f["run"] != null and float(f["t"]) < LEAD + 0.2: nth += 1
 		var g := HIT.gap(rate)
 		var h := {"g": group, "from": from_id, "to": id, "back": back, "t": 0.0, "seed": _n * 7919 + 17, "lv": 1, "px": s.pixel_size, "tall": b.size.y, "wide": b.size.x, "mid": b.get_center(),
-			"n": HIT.shown(int(many[id])), "most": most, "gap": g, "stay": g * (most - 1), "rate": rate, "nth": nth, "late": HIT.LATE * mini(nth, 3) * maxf(1.0, rate / 2.0), "way": -1.0 if int(v["side"]) == 0 else 1.0, "run": null}
+			"n": HIT.shown(int(many[id])), "most": most, "gap": g, "stay": g * (most - 1), "rate": rate, "nth": nth, "late": HIT.LATE * mini(nth, 3) * maxf(1.0, rate / 2.0), "way": -1.0 if int(v["side"]) == 0 else 1.0, "run": null, "step": int(steps.get(id, 1))}
 		if run and id == main:
 			h["run"] = _plan_run(group, from_id, v, b, LEAN_HIT)
 			if h["run"] != null and runs:

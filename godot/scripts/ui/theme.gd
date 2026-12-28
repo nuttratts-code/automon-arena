@@ -26,6 +26,7 @@ static var _fonts := {}
 static var _ui := {}
 static var lang := "" # s342z: "" / th = Thai · en = English (ui_en.json over ui_th.json)
 static var _labels := {}
+static var _texts := {}
 static var _tex := {}
 
 # 339zzg (owner C1): the player reads "food", never "rune". Game texts (labels.json, scripts/runrunes.gd, scripts/shop.gd) keep
@@ -116,6 +117,17 @@ static func labels() -> Dictionary:
 		var d: Variant = _json("res://data/labels.json", true)
 		_labels = d if d is Dictionary else {"tables": {}, "runeDesc": {}}
 	return _labels
+
+# set 414e: the owner's Thai texts (skills, foods, boss rules, glossary), written by claude/preview-set414/build_text.mjs.
+# labels.json keeps the old wording for the Balance Room and is only the fallback for an id the file does not know.
+static func texts() -> Dictionary:
+	if _texts.is_empty():
+		var d: Variant = _json("res://data/text_th.json")
+		_texts = d if d is Dictionary else {"skills": {}, "foods": {}, "rules": {}, "glossary": []}
+	return _texts
+
+static func food_text(id: String) -> String:
+	return str(texts()["foods"].get(id, labels().get("runeDesc", {}).get(id, "")))
 
 # art(group, key) → texture from data/art.json (CC0 tiles, Dungeon Crawl Stone Soup), null when missing
 static func art(group: String, key: String) -> Texture2D:

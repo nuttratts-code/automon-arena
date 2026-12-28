@@ -50,7 +50,7 @@ extends Control
 @export var fizz_apart := 3.0      # at rest heart and trophy never start a grain within this many s of each other
 @export var grain := 0.0467        # one grain, icon heights: 3 screen px at 1920, always whole px
 
-const TXT := {"th": {"round": "รอบ", "wins": "ชนะ", "lives": "ชีวิต", "lost": "แพ้หนึ่งรอบ เสีย 1 ดวง", "back": "หมดครั้งแรก ได้คืน 1 ดวง"},
+const TXT := {"th": {"round": "รอบ", "wins": "ชนะ", "lives": "หัวใจ", "lost": "แพ้แต่ละรอบเสีย 1 ดวง", "back": "หมดครั้งแรกได้คืน 1 ดวง"},
 	"en": {"round": "Round", "wins": "Wins", "lives": "Lives", "lost": "A lost round costs 1 life", "back": "First time at 0: get 1 back"}}
 const T_HEART := preload("res://data/ui_shop/s339zs_heart.png")
 const T_TROPHY := preload("res://data/ui_shop/s339zs_trophy.png")

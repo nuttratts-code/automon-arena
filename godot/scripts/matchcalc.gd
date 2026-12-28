@@ -71,7 +71,7 @@ static func model(r: Dictionary) -> Dictionary:
 		if from != null and to != null and per.has(from) and side.get(from) != side.get(to):
 			var a: Dictionary = per[from]
 			if k == "dmg" and e.get("why") == "hit":
-				if e.get("sub") == true:
+				if e.has("sub"): # set 414f B1: the battle writes 1 only on an extra hit (int == bool stopped the whole count)
 					a["subs"] += 1.0
 				else:
 					a["hits"] += 1.0

@@ -190,6 +190,56 @@ void fragment() {
 		}
 		c = ramp(clamp(heat, 0.0, 1.0)) * v + col * g * 0.5; a = v * 0.95; c += deep * 0.16 * dk * (1.0 - a); a = a + dk * (1.0 - a);
 	}
+	else if (kind == 14 || kind == 16) { // 411zzq: the plain hit. 14 = one big slash, 16 = the burst at the hit point; white, a pale second tone, a SOFT dark shade behind
+		vec3 edge = vec3(0.66, 0.76, 1.0);
+		vec3 dusk = vec3(0.07, 0.06, 0.16);
+		float white = 0.0; float cover = 0.0; float shade = 0.0;
+		if (kind == 16) { // light thrown out of the hit point: spikes of unequal length that let go of the middle, a hot core at the start
+			float r = length(p); float an = atan(p.y, p.x) + turn;
+			float go = 1.0 - pow(1.0 - clamp(h / 0.07, 0.0, 1.0), 3.0);
+			float n = sink; // how many spikes
+			float cell = floor(an / 6.2831853 * n + 0.5);
+			for (int j = -1; j <= 1; j++) {
+				float id = mod(cell + float(j) + n, n);
+				float r1 = hash(vec2(id, seed)); float r2 = hash(vec2(id + 31.0, seed));
+				float ca = (cell + float(j)) / n * 6.2831853 + (r1 - 0.5) * 0.75 * 6.2831853 / n;
+				float len = (mod(id, 3.0) < 0.5 ? mix(0.80, 0.98, r2) : mix(0.36, 0.58, r2)) * go;
+				float u = r * cos(an - ca); float v = r * sin(an - ca);
+				float let = smoothstep(0.075 + 0.045 * r2, 0.31, h); float from = len * let * 0.92; float k = clamp((u - from) / max(len - from, 0.001), 0.0, 1.0);
+				float wd = mix(0.085, 0.050, r1) * (1.0 - 0.72 * let) * pow(1.0 - k, 0.85) * smoothstep(0.0, 0.05 + 0.4 * let, k + 0.05 * (1.0 - let));
+				float one = (1.0 - smoothstep(wd * 0.75, wd + 0.006, abs(v))) * step(from, u) * step(u, len);
+				cover = max(cover, one);
+				white = max(white, one * (1.0 - 0.75 * k * smoothstep(0.04, 0.2, h)));
+				shade = max(shade, exp(-pow(max(abs(v) - wd, 0.0) / 0.060, 2.0)) * smoothstep(from - 0.06, from + 0.08, u) * smoothstep(len + 0.08, len - 0.10, u));
+			}
+			float core = 0.21 * go * (1.0 - smoothstep(0.045, 0.17, h));
+			float rough = core * (1.0 + 0.75 * (vn(vec2(an * 2.6 + seed, 3.0)) - 0.5));
+			float cc = 1.0 - smoothstep(rough - 0.012, rough + 0.004, r);
+			cover = max(cover, cc); white = max(white, cc);
+			shade = max(shade, step(0.01, core) * exp(-pow(max(r - rough, 0.0) / 0.07, 2.0)));
+		} else { // whole at 0.045 s, stays to 0.12 s, then the tail goes and the rest tears
+			p = mat2(vec2(cos(turn), -sin(turn)), vec2(sin(turn), cos(turn))) * p; p.y *= flip; p.x *= way;
+			vec2 dir = normalize(vec2(0.86, -0.74)); vec2 s = vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x)));
+			float x = s.x / 0.95; float q = (x + 1.0) * 0.5; float qc = clamp(q, 0.0, 1.0);
+			float y = s.y - 0.30 * (0.36 - x * x);
+			float head = smoothstep(0.0, 0.045, h) * 1.03; float tail = smoothstep(0.12, 0.35, h);
+			float inq = step(tail, q) * step(q, head) * step(0.0, h) * step(0.0, q) * step(q, 1.0);
+			float prof = pow(qc, 0.80) * pow(1.0 - qc, 0.48) / 0.437;
+			float thin = 1.0 - 0.62 * smoothstep(0.11, 0.33, h);
+			float w = 0.132 * prof * thin * (head > 1.0 ? 1.0 : smoothstep(0.0, 0.34, head - q)) * mix(1.0, smoothstep(0.0, 0.26, q - tail), step(0.001, tail));
+			float rag = (vn(vec2(q * 11.0 + seed, y * 34.0)) - 0.5) * (0.35 + 1.6 * smoothstep(0.10, 0.30, h)) * mix(1.0, 0.25, qc);
+			float lo = w * 0.72; // the inner side is cut a little: a blade, no leaf
+			float d = (y > 0.0 ? y / max(w, 0.001) : -y / max(lo, 0.001)) + max(rag, 0.0) * 0.9;
+			cover = (1.0 - smoothstep(0.88, 1.0 + 0.012 / max(w, 0.012), d)) * inq;
+			float bits = smoothstep(0.14, 0.36, h) * 1.05; cover *= smoothstep(bits - 0.10, bits + 0.10, vn(vec2(q * 16.0 + seed, y * 26.0 + 5.0)) * 0.6 + 0.45);
+			float hot = 1.0 - smoothstep(-0.10, 0.75, -y / max(w, 0.001) + 0.55 * (vn(vec2(q * 3.5 + seed, y / max(w, 0.02) * 3.0)) - 0.35));
+			white = cover * mix(hot, hot * 0.35, smoothstep(0.16, 0.34, h));
+			float out_ = max(abs(y) - (y > 0.0 ? w : lo), 0.0);
+			shade = exp(-pow(out_ / 0.082, 2.0)) * inq * pow(clamp(prof, 0.0, 1.0), 0.45) * smoothstep(tail, tail + 0.12, q) * thin;
+		}
+		c = mix(mix(edge, deep, smoothstep(0.16, 0.34, h)), vec3(1.0), clamp(white, 0.0, 1.0)) * cover; a = cover;
+		float sh = shade * 0.74 * (1.0 - smoothstep(0.18, 0.34, h)); c += dusk * sh * (1.0 - a); a = a + sh * (1.0 - a);
+	}
 	else if (kind == 11) { // 411zi: shaft of light from above; front > 0.5 = the veil before the creature
 		float H = size.y - sink; float y = w.y / H;
 		float open_ = mix(0.30, 1.0, smoothstep(0.10, 0.36, h)) * (1.0 - 0.80 * smoothstep(0.62, 1.08, h));

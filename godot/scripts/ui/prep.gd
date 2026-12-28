@@ -1661,7 +1661,7 @@ func show_msg(list: Array, err: bool) -> void:
 	var said: Array = list.map(func(x: Variant) -> String: return TH.ui_text("g_shop_up", {"n": str(x).trim_prefix(up).get_slice(" ", 0)}) if str(x).begins_with(up) else TH.food(str(x))).filter(func(x: String) -> bool: return not x.begins_with("รายได้ "))
 	if said.is_empty():
 		return
-	msg_label.text = " · ".join(PackedStringArray(said))
+	msg_label.text = "\n".join(PackedStringArray(said)) # set 414e: one message per line
 	msg_label.visible = true
 	msg_label.self_modulate.a = 0.0 # the plate shows it
 	if msg_plate == null:
@@ -1670,7 +1670,7 @@ func show_msg(list: Array, err: bool) -> void:
 		msg_plate.modulate.a = 0.0
 		msg_plate.z_index = 5
 		msg_bar.get_parent().add_child(msg_plate)
-	msg_plate.call("fill", null, msg_label.text)
+	msg_plate.call("even", said)
 	msg_plate.call("warn", err)
 	if is_inside_tree():
 		var mr := msg_bar.get_global_rect()
@@ -1895,7 +1895,7 @@ func render() -> void:
 		if float(st["rn"]["bag"][id]) > 0.0:
 			held += 1
 	var unworn := RR.rn_unworn(st).size()
-	btn_runes.text = "%d" % held + (" · " + TH.ui_text("not_worn_n", {"n": unworn}) if unworn > 0 else "")
+	btn_runes.text = "%d" % held + (" " + TH.ui_text("not_worn_n", {"n": unworn}) if unworn > 0 else "")
 	# enemy strength / boss chip (web diffInfo) · replay count (web replayBtn, shown once a match was played)
 	btn_diff.text = TH.ui_text("foe_boss", {"b": str(rb["boss"]["name"])}) if rb != null else _n(BT.foe_want_pct(bool(st["extra"]))) + "%"
 	btn_replay.visible = false # s347 r5: the left-column replay box replaces the "▶ n" chip
@@ -2081,7 +2081,7 @@ func _fill_bench_card(cell: Control, ref: Dictionary) -> void:
 	# s342r ④ (owner C1): level stars = the shop's star row on the top frame line (with its shine; ★★ grey · ★★★ gold) instead
 	# of the old overlay · glow + sway like the shop: gold up-star glow = can merge now · pale duplicate glow = another copy owned
 	var lvl := int(u["level"])
-	cn.fill(c, card_vals(c, lvl), false, false, lvl > 1, lvl, true) # s342t: bench = level stars
+	cn.fill(c, vals_now(c, lvl, u["perm"]), false, false, lvl > 1, lvl, true) # s342t: bench = level stars · 339zzp: with the permanent bonuses (runes count only on the field)
 	var mt := merge_targets(u)
 	var twin := SH.all_units(P()).filter(func(x): return x["u"]["id"] == u["id"] and float(x["u"]["uid"]) != float(u["uid"])).size() > 0
 	var gk := 2 if mt.size() > 0 else (1 if twin else 0)
@@ -2233,6 +2233,8 @@ func _stage_units() -> void:
 	_board_uids = now
 	if not keep:
 		_unit_chips(look)
+	else:
+		_new_vals(list)
 	for id in hid: # s342zg C1: its stat chips wait too
 		var ch := unit_chips.get_node_or_null("Chips_" + id) as Control if unit_chips != null else null
 		if ch != null:
@@ -2772,11 +2774,13 @@ func _unit_chip_row(it: Dictionary) -> void: # 339zzm-2: one unit (its form chan
 		row.name = "Chips_" + str(it["id"])
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.set_meta("rl", Vector2i(int(it["row"]), int(it["lane"])))
+		var vals := _tag_vals(it) # 339zzp
+		row.set_meta("vals", vals)
 		# s342zl SAMPLE (owner A1 B1 = set 326 G1): same rows as the cards (shop_card.chip_rows): chips 1–4 on the bottom row
 		# at the feet, 5+ on the row above ("up" px); every row centred.
 		var rows := []
 		var rw := []
-		for rl in SC.chip_rows(SC.chip_list(card_vals(it["c"], int(it["level"])))):
+		for rl in SC.chip_rows(SC.chip_list(vals)):
 			var cs := []
 			var w := 0.0
 			for pr in rl:
@@ -2809,6 +2813,53 @@ func _unit_chip_row(it: Dictionary) -> void: # 339zzm-2: one unit (its form chan
 			sr.visible = not _star_hold.has(float(it["uid"]))
 			unit_chips.add_child(sr)
 
+# 339zzp: same units on the stage, but a rune went on / off or a permanent bonus came in → only the tag rows with other numbers are
+# made again (the values are not in the "stage" key: that would rebuild the sprites and stop a running summon / merge light)
+func _new_vals(list: Array) -> void:
+	if unit_chips == null:
+		return
+	var any := false
+	for it0 in list:
+		var it := _as_shown(it0)
+		var id := str(it["id"])
+		var old := unit_chips.get_node_or_null("Chips_" + id) as Control
+		if old == null or old.get_meta("vals") == _tag_vals(it):
+			continue
+		var was := {} # name → [place among the rows, visible]: a row that waits for its light stays hidden
+		for nm in ["Chips_", "Stars_"]:
+			var ch := unit_chips.get_node_or_null(nm + id) as Control
+			if ch != null:
+				was[nm + id] = [ch.get_index(), ch.visible]
+		for nm in was:
+			var ch := unit_chips.get_node(nm)
+			unit_chips.remove_child(ch)
+			ch.queue_free()
+		_unit_chip_row(it)
+		for nm in was:
+			var ch := unit_chips.get_node_or_null(nm) as Control
+			if ch != null:
+				unit_chips.move_child(ch, int(was[nm][0]))
+				ch.visible = bool(was[nm][1])
+		any = true
+	if any:
+		_chips_place()
+
+# 339zzp: the numbers under a field unit. A unit that still shows its old form (waits for the merge light) keeps the numbers it had.
+var _tag_last := {} # uid → [level, values]
+func _tag_vals(it: Dictionary) -> Dictionary:
+	var ref := _ref_of(it)
+	var u: Variant = unit_at(ref)
+	var lv := int(it["level"])
+	var uid := float(it.get("uid", -1.0))
+	if not (u is Dictionary) or float(u["uid"]) != uid:
+		return card_vals(it["c"], lv)
+	if int(u["level"]) != lv:
+		var had: Variant = _tag_last.get(uid)
+		return had[1] if had is Array and int(had[0]) == lv else vals_now(it["c"], lv, u["perm"])
+	var v := vals_now(it["c"], lv, u["perm"], app.rune_bonus_at(ref))
+	_tag_last[uid] = [lv, v]
+	return v
+
 func _place_unit_chips(st: Node3D, o: Vector2) -> void:
 	if unit_chips == null:
 		return
@@ -2821,6 +2872,33 @@ func _place_unit_chips(st: Node3D, o: Vector2) -> void:
 		r.position = Vector2(roundf(p.x - r.size.x / 2.0), roundf(y)) - o
 		if not r.has_meta("stars") and r.is_inside_tree(): # s342zm (owner D1 Y1): chips on whole screen px, centred on the feet, bottom row top = feet
 			SHOP_CARD_GD.px_snap(r, r.get_viewport_transform() * p)
+
+# 339zzp (owner A1 B1 D1): what an own unit has on top of its innate values = permanent + runes (rb = app.rune_bonus_at, field only).
+# The one sum for the details panel ("(+n)") and for the tags / cards (vals_now) · keys as card_vals · cd in ms, below 0 = faster
+static func vals_added(c: Dictionary, level: int, perm: Variant, rb: Variant = null) -> Dictionary:
+	var out := {}
+	for k in DETAIL.KEY8:
+		out[k] = 0.0
+	if perm is Dictionary and not (perm as Dictionary).is_empty():
+		var u := {"id": c["id"], "level": float(level), "row": 0.0, "lane": 0.0, "perm": {}}
+		var a := T.unit_of(c, u, R.RULES(), null)
+		u["perm"] = perm
+		var b := T.unit_of(c, u, R.RULES(), null)
+		for k in out:
+			out[k] = float(b[DETAIL.KEY8[k]]) - float(a[DETAIL.KEY8[k]])
+	if rb is Dictionary:
+		for k in out:
+			out[k] += float(rb.get("cd" if k == "cd" else DETAIL.KEY8[k], 0.0))
+	return out
+
+# innate + added = the numbers a tag or a card of an own unit shows
+static func vals_now(c: Dictionary, level: int, perm: Variant, rb: Variant = null) -> Dictionary:
+	var out := card_vals(c, level)
+	var d := vals_added(c, level, perm, rb)
+	for k in d:
+		if float(d[k]) != 0.0:
+			out[k] = snappedf(float(out.get(k, 0.0)) + float(d[k]) / (1000.0 if k == "cd" else 1.0), 0.01)
+	return out
 
 static func card_vals(c: Dictionary, level: int) -> Dictionary:
 	var li := clampi(level, 1, 3) - 1

@@ -477,6 +477,7 @@ func apply(e: Dictionary) -> void:
 			var v: Variant = units.get(int(e["to"]))
 			if v != null:
 				v[k] = float(e["total"])
+				_mark_jump(v, k)
 				_say(TH.ui_text("t_stat", {"w": TH.ui_text("burn_w" if k == "burn" else "shock_w"), "to": _nm(e["to"]), "n": fmt(float(e["amount"])), "t": fmt(float(e["total"]))}), e)
 				_paint(v)
 		"heal":
@@ -617,25 +618,44 @@ func advance(ms: float) -> void:
 	time_changed.emit(minf(clock, float(result["timeMs"])))
 
 # set 411b sample: the number of a hit, x8 / x16 = none (same limit as the attack effects)
-func _num(id: int, amount: float, why: String) -> void:
+func _num(id: int, amount: float, why: String, wait: float = 0.0) -> void:
 	if stage == null or speed >= 8.0 or not is_inside_tree():
 		return
-	if nums == null:
+	if nums == null or not is_instance_valid(nums):
 		nums = NUM.new()
-		nums.stage = stage
-		add_child(nums)
+		if team_board != null and is_instance_valid(team_board): # 411zzo (owner H1): in front of the buff tags, under the panels and the result card
+			team_board.add_sibling(nums)
+		else:
+			add_child(nums)
+	nums.stage = stage
 	nums.rate = speed
-	var big := false
-	if afx != null and is_instance_valid(afx) and why == "hit":
-		for f in afx.live:
-			if f["big"] and f["to"] == id and float(f["t"]) >= 0.0: big = true # 411zzb: not while its balls still go round
 	var old: Variant = nums.same_beat(id, why) # set 411v
 	if old != null:
 		old["sum"] = float(old["sum"]) + amount
 		old["n"].text = fmt(old["sum"])
+		nums.grow(old, _num_size(id, old["sum"], why))
 		return
-	nums.pop("battle", id, fmt(amount), why, big)
+	nums.pop("battle", id, fmt(amount), why, _num_size(id, amount, why), wait)
 	if not nums.live.is_empty(): nums.live[-1]["sum"] = amount
+
+# 411zzp (owner A1 B1 C1 D2): burn / shock put on = the total at the creature's marks jumps, the first time too, every time and at every speed.
+# Drawn by battle_team.gd (_marks_of), which also takes the entries out again. Going down (burnLeft, steal, hits) = no jump.
+func _mark_jump(v: Dictionary, kind: String) -> void:
+	if fast: return   # skip to the end
+	var q: Array = v.get_or_add("jump_" + kind, [])
+	q.append({"total": v[kind], "t": -1.0})   # -1 = not drawn yet
+	if q.size() > 4: q.pop_front()
+
+# 411zzo (owner A1 B1 C1 D1): px per dot of a number = the share of the target's full life it takes (a boss with several bars: of one bar), whatever the form of the attacker
+const NUM_MID := 0.05
+const NUM_BIG := 0.15
+func _num_size(id: int, amount: float, why: String) -> int:
+	if why == "burn": return 2
+	var v: Variant = units.get(id)
+	if v == null or why.begins_with("+"): return 3
+	var full: float = v["barHp"] if v["bars"] > 1 and v["barHp"] > 0.0 else v["maxHp"]
+	var part := amount / maxf(1.0, full)
+	return 5 if part >= NUM_BIG else (4 if part >= NUM_MID else 3)
 
 # set 411 sample: the strike starts LEAD s (real time) before its event, so it lands when the number appears
 func _fx_make() -> void:
@@ -667,7 +687,7 @@ func _fx_ahead() -> void:
 		_fx_i += 1
 		if e["k"] == "dmg" and str(e.get("why")) == "reflect" and e.get("from") != null and float(e["amount"]) > 0.0: # 411zg (owner E): the plain hit's picture on the attacker
 			var bk := "%d>%d@%d" % [int(e["from"]), int(e["to"]), int(e["t"])]
-			if not back.has(bk): back[bk] = [int(e["from"]), int(e["to"]), 0]
+			if not back.has(bk): back[bk] = [int(e["from"]), int(e["to"]), 0, _hit_steps(_fx_i - 1, int(e["from"]), "reflect")]
 			back[bk][2] += 1
 		if e["k"] != "set" or e.get("target") == null:
 			continue
@@ -682,12 +702,26 @@ func _fx_ahead() -> void:
 		var bare := {} # 411za: hit, but nothing put on
 		for o in also:
 			if not puts.has(o): bare[o] = also[o]
-		if not bare.is_empty(): plain.append([int(e["who"]), int(e["target"]), bare])
+		if not bare.is_empty(): plain.append([int(e["who"]), int(e["target"]), bare, _hit_steps(_fx_i - 1, int(e["who"]), "hit")])
 		also.erase(int(e["target"]))
 		for o in also:
 			if puts.has(o): afx.hit("battle", int(e["who"]), o, 1, false, puts[o])
-	for p in plain: afx.plain("battle", p[0], p[1], p[2])
-	for p in back.values(): afx.plain("battle", p[0], p[1], {p[1]: p[2]}, false, true)
+	for p in plain: afx.plain("battle", p[0], p[1], p[2], true, false, p[3])
+	for p in back.values(): afx.plain("battle", p[0], p[1], {p[1]: p[2]}, false, true, p[3])
+
+# 411zzq (owner D1): target -> size of the slash = the step of the number it gets (all hits of this attack on it together)
+func _hit_steps(i: int, from: int, why: String) -> Dictionary:
+	var sum := {}
+	var t := float(events[i]["t"])
+	var j := i
+	while j > 0 and float(events[j - 1]["t"]) >= t - 1.0: j -= 1
+	while j < events.size() and float(events[j]["t"]) <= t + 1.0:
+		var x: Dictionary = events[j]
+		if x["k"] == "dmg" and str(x.get("why")) == why and x.get("from") != null and int(x["from"]) == from:
+			sum[int(x["to"])] = float(sum.get(int(x["to"]), 0.0)) + float(x["amount"])
+		j += 1
+	for id in sum: sum[id] = clampi(_num_size(id, sum[id], why) - 3, 0, 2)
+	return sum
 
 # what the attack of event i does: [target -> how often it is hit, target -> what is put on it]
 func _fx_beat(e: Dictionary, a: Dictionary, i: int) -> Array:
@@ -719,6 +753,7 @@ func _fx_early() -> void:
 		afx.hit("battle", int(e["who"]), int(e["target"]), 3, true, "bolt", maxf(0.0, (float(e["t"]) - clock) / 1000.0))
 
 # set 411za (owner T2): several hits of one attack on one creature = one number that climbs to their sum, one step per slash
+const LATER := 0.10 # 411zzq (owner B1): the number of a plain hit (and of a reflect, the same picture) comes this much after the hit, so the slash is seen first
 var _climbed := {}
 func _num_hit(e: Dictionary) -> void:
 	if speed >= 8.0: return # 411zc: no number there, and it must not climb on one left from before
@@ -727,19 +762,21 @@ func _num_hit(e: Dictionary) -> void:
 	var t := float(e["t"])
 	if _climbed.has(key) and absf(float(_climbed[key]) - t) <= 1.0: return
 	var all: Array[float] = []
+	var wait := LATER
 	var j := clampi(idx, 0, events.size() - 1)
 	while j > 0 and float(events[j - 1]["t"]) >= t - 1.0: j -= 1
 	while j < events.size() and float(events[j]["t"]) <= t + 1.0:
 		var x: Dictionary = events[j]
 		if x["k"] == "dmg" and str(x.get("why")) == why and x.get("from") != null and int(x["from"]) == int(e["from"]) and int(x["to"]) == int(e["to"]) and float(x["amount"]) > 0.0: all.append(float(x["amount"]))
+		if why == "hit" and (x["k"] == "burn" or x["k"] == "shock") and x.get("from") != null and int(x["from"]) == int(e["from"]) and int(x["to"]) == int(e["to"]): wait = 0.0 # a big strike: as before
 		j += 1
 	if all.size() < 2:
-		_num(int(e["to"]), float(e["amount"]), why)
+		_num(int(e["to"]), float(e["amount"]), why, wait)
 		return
 	_climbed[key] = t
-	_climb(int(e["to"]), all, why)
+	_climb(int(e["to"]), all, why, wait)
 
-func _climb(id: int, all: Array[float], why: String = "hit") -> void:
+func _climb(id: int, all: Array[float], why: String = "hit", wait: float = 0.0) -> void:
 	var n := AFX.HIT.shown(all.size())
 	var sum := 0.0
 	var steps := []
@@ -750,7 +787,7 @@ func _climb(id: int, all: Array[float], why: String = "hit") -> void:
 			sum += all[done]
 			done += 1
 		steps.append(fmt(sum))
-	_num(id, sum, why)
+	_num(id, sum, why, wait)
 	if nums != null and not nums.live.is_empty(): nums.climb(nums.live[-1], steps, AFX.HIT.GAP)
 
 func skip() -> void:

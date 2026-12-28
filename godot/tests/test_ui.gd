@@ -721,7 +721,7 @@ func test_resume() -> String:
 		var app2 := _app_tmp()
 		app2.player_name = "x"
 		app2.boot()
-		if app2.screen != "resume" or not app2.resume_scr.info.text.begins_with(TH.ui_text("rs_info_closed", {"r": R.js_num(rnd + 1.0), "w": "", "t": "", "h": "", "g": "", "l": ""}).split(" · ")[0]):
+		if app2.screen != "resume" or not app2.resume_scr.info.text.begins_with(TH.ui_text("rs_info_closed", {"r": R.js_num(rnd + 1.0), "w": "", "t": "", "h": "", "g": "", "l": ""}).split(", ")[0]):
 			bad = "after a match the resume line must name the next round: " + app2.resume_scr.info.text
 		else:
 			app2.resume_scr.go.emit()
@@ -737,6 +737,41 @@ func test_resume() -> String:
 		if app3.screen != "prep" or float(app3.P["round"]) != 1.0 or app3.prep.msg_label.text.find(TH.ui_text("nt_save_bad")) < 0:
 			bad = "a broken save must start a new run with the notice (msg %s)" % app3.prep.msg_label.text
 		app3.queue_free()
+	app.queue_free()
+	_cleanup()
+	return "ok" if bad == "" else bad
+
+# set 414f (B1): a fight with an extra-hit skill has hits marked "sub": 1 (a number): the match details still count every unit
+func test_details_extra_hits() -> String:
+	var app := _app_tmp()
+	app.start_new_run(4244)
+	var ids := ["PL-4", "SF-7", "PL-6", "SF-8", "PT-8", "HL-5"]
+	for n in 6:
+		app.P["uid"] = float(app.P["uid"]) + 1.0
+		app.P["board"][n / 2][n % 2] = {"uid": app.P["uid"], "id": ids[n], "level": 2.0, "perm": {}, "paid": 3.0}
+	app.P["round"] = 6.0
+	app.render()
+	app._on_fight()
+	var bad := ""
+	var res: Dictionary = app.battle.view.result
+	var want := 0
+	for e in res["events"]:
+		if e.get("why") == "hit" and e.has("sub"):
+			want += 1
+	if want == 0:
+		bad = "this fight has no extra hit, pick another team"
+	var m: Variant = MX.model(res)
+	if bad == "" and not (m is Dictionary):
+		bad = "the match details stopped on an extra hit"
+	if bad == "":
+		var got := 0.0
+		for ru in res["units"]:
+			var p: Dictionary = m["per"][int(ru["uid"])]
+			got += float(p["subs"])
+			if bad == "" and absf(float(p["in_t"]) - float(ru["taken"])) > 0.5:
+				bad = "unit %s took %s, the battle says %s" % [ru["uid"], p["in_t"], ru["taken"]]
+		if bad == "" and int(got) != want:
+			bad = "extra hits %d, want %d" % [int(got), want]
 	app.queue_free()
 	_cleanup()
 	return "ok" if bad == "" else bad
@@ -774,6 +809,20 @@ func test_menu_legend_gloss() -> String:
 		var r := _find_all(app.pop, "LegendRarity", [])
 		if app.popups.kind != "legend" or t.size() != 1 or t[0].get_child_count() != TH.TRIBE_SHAPE.size() or r.size() != 1 or r[0].get_child_count() != 5:
 			bad = "symbols popup: every tribe and rarity"
+	if bad == "": # set 414f P2: menu → symbols → glossary → symbols, closing goes back to the menu · from elsewhere it only closes
+		app.popups.close()
+		if app.sysm.visible:
+			bad = "symbols opened outside the menu must not open the menu when closed"
+		app.sysm.open_pause()
+		(app.sysm.boxes["pause"].find_child("Symbols", true, false) as Button).pressed.emit()
+		var seen := [app.popups.kind, app.sysm.visible]
+		for b in ["ToGloss", "ToLegend", "ToGloss"]:
+			_find_all(app.pop, b, [])[0].pressed.emit()
+			seen.append(app.popups.kind)
+		_find_all(app.pop, "PopClose", [])[0].pressed.emit()
+		if bad == "" and (seen != ["legend", false, "gloss", "legend", "gloss"] or app.pop.visible or not app.sysm.visible or not app.sysm.boxes["pause"].visible):
+			bad = "menu symbols / glossary: %s, back in the menu %s" % [seen, app.sysm.visible]
+		app.sysm.close_all()
 	if bad == "":
 		app.popups.close()
 		app.do_buy(0, null)
@@ -782,7 +831,7 @@ func test_menu_legend_gloss() -> String:
 			bad = "tap must open the detail panel"
 		app.popups.open("gloss")
 		var lst := _find_all(app.pop, "GlossList", [])
-		if bad == "" and (app.popups.kind != "gloss" or lst.size() != 1 or lst[0].get_child_count() != (TH.labels()["tables"]["GLOSSARY"] as Array).size()):
+		if bad == "" and (app.popups.kind != "gloss" or lst.size() != 1 or lst[0].get_child_count() != (TH.texts()["glossary"] as Array).size()):
 			bad = "คำศัพท์ must list the whole glossary"
 	app.queue_free()
 	_cleanup()

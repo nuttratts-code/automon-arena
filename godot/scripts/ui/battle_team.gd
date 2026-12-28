@@ -150,6 +150,7 @@ func _process(_d: float) -> void:
 		if hu >= 0 and view.units.has(hu) and int(view.units[hu]["side"]) == 0: _hov287 = hu
 	_sync_outline()
 	_place_chips()
+	_run_jumps(_d)
 	queue_redraw()
 
 # s347 r8k part 5 (owner B1, r8b mock): the board's own chips (shop_card.make_chip) in one row centred above each HP bar:
@@ -358,6 +359,31 @@ func _draw_marks() -> void:
 		if bx == null: continue
 		_marks_of(v, bx, num, ef, red)
 
+# 411zzp (owner E2): a mark that was put on starts at 30 px, 25 px from 0.06 s, its own 20 px from 0.12 s (x2 and up: half the time, like the damage numbers).
+# Baked symbols and real font sizes, no scaling. Several of one moment come one after the other, each with its own total.
+const JUMP_T := 0.12
+const JUMP_PX := [30.0, 25.0]
+const JUMP_FS := [14, 11]
+
+func _run_jumps(d: float) -> void:
+	for v in view.units.values():
+		for kd in MK_COL:
+			var q: Array = v.get("jump_" + String(kd), [])
+			if q.is_empty(): continue
+			if float(q[0]["t"]) < 0.0:
+				q[0]["t"] = 0.0   # the first picture is always the big one
+				continue
+			q[0]["t"] = float(q[0]["t"]) + d * clampf(float(view.speed), 0.0, 2.0)
+			if float(q[0]["t"]) >= (JUMP_T if q.size() == 1 else JUMP_T * 0.5) - 0.001:
+				q.pop_front()
+				if not q.is_empty(): q[0]["t"] = 0.0
+
+func _mark411(kd: String, t: String, x: float, cy: float, own: bool, px: float, fs: int) -> void:   # symbol outside the edge x, digits inside
+	var f: Font = TH.font("mono")
+	var cell := _px407(px)
+	_outlined(kd, Rect2(x - _px407(px + 2.0) if own else x + _px407(2.0), cy - _px407(px * 0.5), cell, cell), MK_COL[kd])
+	_mktext(f, Vector2(x if own else x - f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, cy), t, fs, MK_COL[kd])
+
 func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float) -> void:
 	var own := int(v["side"]) == 0
 	var line := _px407(24.0)
@@ -372,12 +398,12 @@ func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float) -> 
 	var win: Rect2 = get_global_transform_with_canvas().affine_inverse() * get_viewport().get_visible_rect()
 	x = _sn407(maxf(x, win.position.x + _px407(23.0)) if own else minf(x, win.end.x - _px407(23.0)))
 	var f: Font = TH.font("mono")
+	var big := []   # 411zzp: marks that jump right now, drawn last = in front of their neighbours
 	for i in num.size():
 		var kd := String(num[i][0])
-		var t := String(num[i][1])
 		var cy := y0 + _px407(11.0) + line * (i + top)
-		_outlined(kd, Rect2(x - _px407(22.0) if own else x + _px407(2.0), cy - _px407(10.0), cell, cell), MK_COL[kd])
-		_mktext(f, Vector2(x if own else x - f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x, cy), t, 9, MK_COL[kd])
+		if v.get("jump_" + kd, []).is_empty(): _mark411(kd, String(num[i][1]), x, cy, own, 20.0, 9)
+		else: big.append([kd, String(num[i][1]), cy])
 	var cx := x - _px407(18.0) if own else x + _px407(18.0) - cell   # the chip's outer edge = the flame's own edge
 	var cy0 := y0 + _px407(1.0)
 	var step := (cell + _px407(1.0)) * (1.0 if own else -1.0)
@@ -387,6 +413,12 @@ func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float) -> 
 		var t := "+%d" % (ef.size() - MK_CHIPS)
 		var ex := cx + step * MK_CHIPS + _px407(1.0) if own else cx + step * (MK_CHIPS - 1) - _px407(3.0) - f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
 		_mktext(f, Vector2(ex, cy0 + cell * 0.5), t, 9, Color.WHITE)
+	for m in big:
+		var q: Array = v["jump_" + String(m[0])]
+		var n := 0 if float(q[0]["t"]) < JUMP_T * 0.5 - 0.001 else 1
+		var room := _px407(float(JUMP_PX[n]) + 3.0)   # the bigger symbol stays inside the window too
+		var xb := _sn407(maxf(x, win.position.x + room) if own else minf(x, win.end.x - room))
+		_mark411(String(m[0]), String(m[1]) if q.size() == 1 else R_num(float(q[0]["total"])), xb, float(m[2]), own, JUMP_PX[n], JUMP_FS[n])
 
 func _outlined(key: String, r: Rect2, col: Color, ci: Control = _mk_layer) -> void:   # symbol with the same 1 px edge as everything here (E1)
 	var tx := _ic407(key, r.size.x)

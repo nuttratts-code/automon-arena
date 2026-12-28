@@ -80,6 +80,25 @@ func fill(icon: Texture2D, title: String, lines: Array = []) -> void:
 		tw = maxf(tw, l.size.x)
 	size = Vector2(tx + tw + PAD, h)
 
+# rows of equal weight: one = the one-line plate, more = even rows (the food names in the fight, several messages at once)
+const FS := 11
+const ROW_H := 36.0 * PX
+func even(rows: Array) -> void:
+	_key = ""
+	fill(null, str(rows[0]), rows.slice(1))
+	if rows.size() == 1:
+		return
+	var w := 0.0
+	for i in rows.size():
+		var l := _labels[i]
+		l.add_theme_font_override("font", F_BODY)
+		l.add_theme_font_size_override("font_size", FS)
+		l.add_theme_color_override("font_color", INK)
+		l.size = l.get_minimum_size()
+		l.position = Vector2(PAD, PAD * 0.8 + ROW_H * (i + 0.5) - l.size.y / 2.0)
+		w = maxf(w, l.size.x)
+	size = Vector2(PAD * 2.0 + w, PAD * 1.6 + ROW_H * rows.size())
+
 # whole screen pixels, else the thin line draws soft
 func place(global_pos: Vector2) -> void:
 	var k := maxf(get_viewport().get_final_transform().get_scale().x, 0.01)

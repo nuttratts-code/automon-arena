@@ -68,10 +68,6 @@ func _build() -> void:
 	err = TH.label(TH.ui_text("name_err"), TH.SIZE["hint"], "bad")
 	err.visible = false
 	form.add_child(err)
-	var note := TH.label(TH.ui_text("name_note"), TH.SIZE["hint"], "mute")
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.custom_minimum_size.x = 370
-	form.add_child(note)
 	col.add_child(card)
 
 func open(current: String) -> void:

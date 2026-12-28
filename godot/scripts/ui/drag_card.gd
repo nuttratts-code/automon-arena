@@ -95,7 +95,7 @@ func setup2(prep: Node, ref: Dictionary, cell: Control, at: Vector2) -> void:
 		_cell = bc
 		_src_scale = bc.get_global_transform_with_canvas().get_scale() if bc != null else Vector2.ONE
 		_grab = (bc.size if bc != null else Vector2(160, 150)) * Vector2(0.5, 0.55)
-		_fill = [c, prep.card_vals(c, lvl), false, false, lvl > 1, lvl, true]
+		_fill = [c, prep.vals_now(c, lvl, u["perm"] if u != null else null), false, false, lvl > 1, lvl, true] # 339zzp: = the bench card it becomes
 	_build_mon(id)
 	_want = 0.0 if _in_zone() else 1.0
 	_t = _want

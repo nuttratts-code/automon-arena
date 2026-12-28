@@ -24,6 +24,7 @@ var app: Control
 var view: Control
 var title: Label
 var clock: Label
+const CLOCK_GAP := 19
 var tick_cur := ""
 var btn_stop: Button
 var speed_btns := {}
@@ -33,7 +34,6 @@ var replay_tag: Label
 var result_box: Control
 var res_title: Label
 var res_sub: Label
-var res_next: Label
 var res_msgs: VBoxContainer
 var res_chips: HBoxContainer
 var chip_hearts: Label
@@ -60,28 +60,13 @@ class RunePlate extends "res://scripts/ui/tip_plate.gd":
 	func names(list: Array) -> void:
 		var rows: Array = []
 		for nm in list: # as many names on a row as fit in ROW_W
-			var longer: String = str(nm) if rows.is_empty() else str(rows[-1]) + " · " + str(nm)
+			var longer: String = str(nm) if rows.is_empty() else str(rows[-1]) + ", " + str(nm)
 			if not rows.is_empty() and F_BODY.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, FS).x <= ROW_W:
 				rows[-1] = longer
 			else:
 				rows.append(str(nm))
-		_key = ""
-		fill(null, rows[0], rows.slice(1))
-		if rows.size() == 1:
-			return
-		var w := 0.0
-		for i in rows.size():
-			var l := _labels[i]
-			l.add_theme_font_override("font", F_BODY)
-			l.add_theme_font_size_override("font_size", FS)
-			l.add_theme_color_override("font_color", INK)
-			l.size = l.get_minimum_size()
-			l.position = Vector2(PAD, PAD * 0.8 + ROW_H * (i + 0.5) - l.size.y / 2.0)
-			w = maxf(w, l.size.x)
-		size = Vector2(PAD * 2.0 + w, PAD * 1.6 + ROW_H * rows.size())
-	const FS := 11
+		even(rows)
 	const ROW_W := 250.0
-	const ROW_H := 36.0 * PX
 var _msg_token := 0
 var _live_at := 0
 var last_runes: Array = []
@@ -129,29 +114,23 @@ func setup(a: Control) -> void:
 	replay_tag.name = "ReplayTag"
 	replay_tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	hud.add_child(replay_tag)
-	# s347 r8k part 1 (r8b mock): the time on a lock-row plate (150 × 54 px @1600 = 80 × 29 UI), Mitr SemiBold 16
-	var cp := PanelContainer.new()
-	cp.name = "ClockPlate"
-	var cpb := StyleBoxEmpty.new()
-	cpb.content_margin_right = 3 # r8b mock: plate ends 3 px @1600 before the pause button (was 12 with bare text)
-	cp.add_theme_stylebox_override("panel", cpb)
+	# set 414f (owner): the time has no plate, only the words, same size (16) · right edge fixed, as far from pause as pause is from play
+	var cp := MarginContainer.new()
+	cp.name = "ClockBox"
+	cp.add_theme_constant_override("margin_right", CLOCK_GAP)
 	cp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var cpl := Control.new()
-	cpl.name = "Plate"
-	cpl.custom_minimum_size = Vector2(80, 29)
-	cpl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	PB.skin(cpl, PB.still_parts()) # 339zzg: nothing to press = silver
-	cp.add_child(cpl)
+	cp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clock = Label.new()
 	clock.text = TH.ui_text("t_sec", {"t": "0.0"})
 	clock.name = "Clock"
-	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	clock.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	clock.add_theme_font_override("font", TH.font("display_b"))
 	clock.add_theme_font_size_override("font_size", 16)
 	PB.text_look(clock, R8_INK)
-	cpl.add_child(clock)
-	clock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	clock.add_theme_color_override("font_outline_color", Color("#16202a", 0.85)) # set 414g (owner T2): the dark edge of the pause icon (battle_icon.gd OUT)
+	clock.add_theme_constant_override("outline_size", 4)
+	cp.add_child(clock)
 	var tv := VBoxContainer.new() # set 205: hud + rune row slide in from the top after the arena move
 	tv.add_theme_constant_override("separation", 5)
 	tv.add_child(hud)
@@ -353,7 +332,7 @@ func _rune_btn_text(b: Button, t: String) -> void:
 
 # clock + pause + fast-forward (tap = next speed 1 → 2 → 4 → 8 → 16) as white icons, grouped at the top-right edge.
 # No skip / auto-skip (owner set 325 B2: the sample has none; a match plays to its end, up to 16×).
-func _build_top(hud: HBoxContainer, cp: PanelContainer) -> void:
+func _build_top(hud: HBoxContainer, cp: Control) -> void:
 	var sb := Button.new()
 	sb.name = "SpeedCycle"
 	sb.pressed.connect(_cycle_speed)
@@ -377,7 +356,7 @@ func _build_top(hud: HBoxContainer, cp: PanelContainer) -> void:
 	var grp := HBoxContainer.new()
 	grp.name = "TopGroup"
 	grp.add_theme_constant_override("separation", -14) # the buttons carry ~10 px empty sides around the icon
-	btn_stop.modulate.a = 0.75 # s347 r8k: the icons as before; the clock plate is solid (r8b mock)
+	btn_stop.modulate.a = 0.75 # s347 r8k: the icons as before; the time stays solid
 	sb.modulate.a = 0.75
 	for nd in [cp, btn_stop, sb]:
 		grp.add_child(nd)
@@ -488,10 +467,6 @@ func _build_result() -> Control:
 	recap.custom_minimum_size.x = 250
 	recap.add_theme_constant_override("separation", 4)
 	cols.add_child(recap)
-	res_next = TH.label("", 13, "mute")
-	res_next.name = "ResNext"
-	res_next.add_theme_color_override("font_color", R8_MUTE)
-	vb.add_child(res_next)
 	var acts := HBoxContainer.new()
 	acts.name = "ResActs"
 	acts.alignment = BoxContainer.ALIGNMENT_END
@@ -599,7 +574,7 @@ func _finished() -> void:
 	btn_stop.set_pressed_no_signal(false)
 	app.on_battle_finished()
 
-# d = {title, win (0 you · 1 enemy · 2 draw), sub, chips: null | {hearts, wins, gold ("" = hidden)}, msgs: [text], next_line, next_text}
+# d = {title, win (0 you · 1 enemy · 2 draw), sub, chips: null | {hearts, wins, gold ("" = hidden)}, msgs: [text], next_text}
 func show_result(d: Dictionary) -> void:
 	unpick() # set 407: the panel closes, taps on the result card no longer reach the board
 	rune_plate.visible = false
@@ -624,8 +599,6 @@ func show_result(d: Dictionary) -> void:
 		res_msgs.add_child(l)
 	res_msgs.visible = res_msgs.get_child_count() > 0
 	_fill_recap(view.result)
-	res_next.text = str(d["next_line"])
-	res_next.visible = res_next.text != ""
 	(btn_next.get_node("Text") as Label).text = str(d["next_text"])
 	var nf: Font = TH.font("display_b")
 	btn_next.custom_minimum_size.x = maxf(150.0, ceilf(nf.get_string_size(str(d["next_text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 40.0))

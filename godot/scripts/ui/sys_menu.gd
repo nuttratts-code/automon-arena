@@ -24,7 +24,7 @@ const GOLD := Color(0.941, 0.784, 0.376)
 const SEG_ON := Color(1.7, 1.85, 2.1) # the chosen setting = its fill ×1.7–2.1 + gold text (r1)
 const SPEEDS := [1, 2, 4, 8, 16]
 
-signal pick(k: String) # log | rename | credits | giveup | quit → app._on_menu
+signal pick(k: String) # legend | log | rename | credits | giveup | quit → app._on_menu
 
 var app: Control
 var dim: ColorRect
@@ -162,6 +162,7 @@ func _place(b: Control) -> void: # centred across the screen · centred in the f
 # ---------- pause menu ----------
 func _build_pause() -> void:
 	var rows := [["s347_resume", close_all], ["s347_settings", func() -> void: _show("settings")],
+		["lg_t", func() -> void: _pick("legend")], # set 414f P2: symbols, with the way on to the glossary · closing it comes back here
 		["s347_howto", Callable()], # H1: hidden until the How to play page exists
 		["s347_log", func() -> void: _pick("log")], ["s347_rename", func() -> void: _pick("rename")]]
 	if ResourceLoader.exists("res://scripts/ui/credits.gd"):
@@ -174,7 +175,7 @@ func _build_pause() -> void:
 	var y := PAD + TITLE_H + 7.0
 	for r in rows:
 		var bt := _btn(b, Rect2(PAD, y, ROW_W, ROW_H), TH.ui_text(r[0]), INK, r[1])
-		bt.name = str(r[0]).trim_prefix("s347_").capitalize()
+		bt.name = "Symbols" if r[0] == "lg_t" else str(r[0]).trim_prefix("s347_").capitalize()
 		if r[0] == "s347_howto":
 			bt.visible = false
 			continue

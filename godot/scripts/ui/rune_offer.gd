@@ -158,7 +158,7 @@ func _card(st: Dictionary, id: Variant, i: int, cols: int) -> Control:
 	else:
 		head.add_child(rl)
 	v.add_child(head)
-	var desc := TH.label(str(TH.labels().get("runeDesc", {}).get(str(id), "")), TH.SIZE["hint"], "mute")
+	var desc := TH.label(TH.food_text(str(id)), TH.SIZE["hint"], "mute")
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(desc)
 	var held := RR.rn_held(st, id)

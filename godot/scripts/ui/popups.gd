@@ -30,12 +30,16 @@ func _init(a: Control, p: Control) -> void:
 	pop.closed.connect(func() -> void:
 		kind = ""
 		fight_now = null
-		arg = null)
+		arg = null
+		if from_menu:
+			from_menu = false
+			app.sysm.open_pause())
 
 static func _n(x: Variant) -> String:
 	var f := float(x)
 	return str(int(f)) if f == floorf(f) else str(f)
 
+var from_menu := false # set 414f P2: symbols / glossary opened from the pause menu
 var fight_now: Variant = null # set 407m: [counts, steps] of the side whose tribe was tapped in the fight, null = the shop's board
 func open_fight_tribe(t: String, counts: Dictionary, steps: Dictionary) -> void:
 	fight_now = [counts, steps]
@@ -95,8 +99,10 @@ func _refresh() -> void:
 			return
 		"legend":
 			nodes = _legend()
+			extra.append(_btn(TH.ui_text("gl_t"), func() -> void: open("gloss"), "ToGloss"))
 		"gloss":
 			nodes = _gloss()
+			extra.append(_btn(TH.ui_text("lg_t"), func() -> void: open("legend"), "ToLegend"))
 		"log":
 			nodes = _log()
 		"runcode":
@@ -282,7 +288,7 @@ func _rune_text(st: Dictionary, id: String) -> Control:
 	var v := VBoxContainer.new()
 	v.name = "RuneText"
 	v.add_theme_constant_override("separation", 4)
-	var d := TH.label(str(TH.labels().get("runeDesc", {}).get(id, "")), 15, "ink")
+	var d := TH.label(TH.food_text(id), 15, "ink")
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(d)
 	var held := RR.rn_held(st, id)
@@ -323,7 +329,7 @@ func _slot_pick(st: Dictionary, id: String, partner: bool, label: String) -> Con
 			if u == null:
 				continue
 			any = true
-			ob.add_item("%s Lv%s · %s" % [app.cm[u["id"]]["name"], _n(u["level"]), _slot_th(row, lane)])
+			ob.add_item(TH.ui_text("g_slot_unit", {"n": app.cm[u["id"]]["name"], "l": _n(u["level"]), "s": _slot_th(row, lane)}))
 			ob.set_item_metadata(ob.item_count - 1, [float(row), float(lane)])
 			if cur != null and is_same(u, cur):
 				sel_i = ob.item_count - 1
@@ -501,7 +507,7 @@ func _diff(st: Dictionary) -> Array:
 	if rb == null:
 		line.call("g_foe_power", TH.label("%s%%" % _n(BT.foe_want_pct(bool(st["extra"]))), 14, "bad" if bool(st["extra"]) else "ink", "body_b"))
 	line.call("g_foe_win", TH.label(TH.ui_text("g_foe_win_boss") if rb != null else TH.ui_text("g_foe_win_v", {"c": _n(S["offCards"])}), 14, "ink"))
-	line.call("g_foe_odds", _off_row("boss" if rb != null else "win"))
+	line.call("g_foe_boss_cards" if rb != null else "g_foe_odds", _off_row("boss" if rb != null else "win"))
 	line.call("g_foe_lose", TH.label(TH.ui_text("g_foe_lose_v"), 14, "ink"))
 	nodes.append(g)
 	if rb == null and RR.rn_fx(st).get("scout", false):
@@ -559,7 +565,7 @@ func foe_mini(st: Dictionary) -> Control:
 				nv.add_theme_constant_override("separation", 0)
 				nv.add_child(TH.label(str(c["name"]), 13, "ink", "body_b"))
 				var perm: bool = e.get("perm") is Dictionary and not (e["perm"] as Dictionary).is_empty()
-				nv.add_child(TH.label("Lv" + _n(e["level"]) + (TH.ui_text("fm_perm") if perm else ""), 13, "mute"))
+				nv.add_child(TH.label(TH.ui_text("lv_full", {"n": _n(e["level"])}) + (TH.ui_text("fm_perm") if perm else ""), 13, "mute"))
 				h.add_child(nv)
 				cv.add_child(h)
 				for o in rn:
@@ -582,7 +588,7 @@ func foe_mini(st: Dictionary) -> Control:
 			for t in foe["team"]:
 				if on.call(x["s"], int(t["row"]), int(t["lane"])):
 					u = app.cm.get(t["id"])
-			list.add_child(TH.label("◆ %s → %s" % [r["name"], str(u["name"]) if u is Dictionary else _slot_th(int(x["s"][0]), int(x["s"][1]))], 13, "ink"))
+			list.add_child(TH.label(TH.ui_text("fm_given", {"f": str(r["name"]), "u": str(u["name"]) if u is Dictionary else _slot_th(int(x["s"][0]), int(x["s"][1]))}), 13, "ink"))
 		else:
 			var n := float(x.get("n", 1.0))
 			var t := str(r["name"]) + (" ×" + _n(n) if n > 1.0 else "")
@@ -646,12 +652,12 @@ func _legend() -> Array:
 		_hint(TH.ui_text("g_lg_star")),
 		_hint(TH.ui_text("g_lg_merge", {"n": _n(R.RULES()["shop"]["mergeCount"])}))]
 
-# ---------- glossary (web POPS.gloss) = labels.js GLOSSARY ----------
+# ---------- glossary (web POPS.gloss) = data/text_th.json ----------
 func _gloss() -> Array:
 	var box := VBoxContainer.new()
 	box.name = "GlossList"
 	box.add_theme_constant_override("separation", 4)
-	for kt in TH.labels()["tables"]["GLOSSARY"]:
+	for kt in TH.texts()["glossary"]:
 		var l := RichTextLabel.new() # bold term + plain meaning, built from parts (no BBCode parsing of game text)
 		l.fit_content = true
 		l.bbcode_enabled = false
@@ -661,7 +667,7 @@ func _gloss() -> Array:
 		l.add_theme_font_override("bold_font", TH.font("body_b"))
 		l.add_theme_color_override("default_color", TH.c("ink"))
 		l.push_bold()
-		l.add_text(str(kt[0]) + ": ")
+		l.add_text(str(kt[0]) + "  ")
 		l.pop()
 		l.add_text(str(kt[1]))
 		box.add_child(l)

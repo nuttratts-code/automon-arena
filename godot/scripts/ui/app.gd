@@ -308,6 +308,9 @@ func _on_menu(k: String) -> void:
 	match k:
 		"new":
 			start_new_run(randi())
+		"legend": # set 414f P2: closing the page (button, dim, Esc) → the pause menu
+			popups.open("legend")
+			popups.from_menu = true
 		"log":
 			log_msg = ""
 			log_box = ""
@@ -764,7 +767,8 @@ func _on_fight() -> void:
 	var ps := player_side(team_a, runes, streak)
 	var fo := foe_units(team_b, fd, round, fr, fs)
 	if ps.has("error") or fo.has("error"):
-		say_err(str(ps.get("error", fo.get("error")))) # the core text: "ทีมไม่ถูกกฎ: …"
+		push_warning(str(ps.get("error", fo.get("error")))) # the core text: "ทีมไม่ถูกกฎ: …"
+		say_err(TH.ui_text("m_start_error"))
 		render()
 		return
 	var result := _sim(ps, fo, {})
@@ -881,7 +885,7 @@ func on_battle_finished() -> void:
 		var x: Dictionary = replay_mode["x"]
 		var rw := 0 if R.js_seq(x["w"], 0.0) else 1 if R.js_seq(x["w"], 1.0) else 2
 		battle.show_result({"title": TH.ui_text("r_replay_title", {"r": R.js_num(float(x["r"])), "res": TH.ui_text(["res_w", "res_l", "res_d"][rw])}), "win": rw,
-			"sub": TH.ui_text("t_sec", {"t": "%.1f" % (float(x["t"]) / 1000.0)}), "chips": null, "msgs": [], "next_line": "", "next_text": TH.ui_text("n_back")})
+			"sub": TH.ui_text("t_sec", {"t": "%.1f" % (float(x["t"]) / 1000.0)}), "chips": null, "msgs": [], "next_text": TH.ui_text("n_back")})
 		return
 	if pending_end == null:
 		return
@@ -898,11 +902,10 @@ func on_battle_finished() -> void:
 		"hearts": (TH.ui_text("r_hearts_sc", {"n": hearts}) if bool(r.get("second", false)) else TH.ui_text("r_hearts_lost", {"n": hearts})) if win == 1 else hearts,
 		"wins": TH.ui_text("r_wins_extra", {"w": R.js_num(float(P["wins"]))}) if SH._truthy(P.get("extra")) else TH.ui_text("r_wins", {"w": R.js_num(float(P["wins"])), "n": R.js_num(float(S["winsToFinish"]))}),
 		"gold": TH.ui_text("r_gold", {"n": R.js_num(float(S["winBonus"]))}) if win != 1 and float(R.js_or0(S.get("winBonus"))) > 0.0 and not over else ""}
-	var next_line := TH.ui_text("r_next_end") if over else TH.ui_text("r_next_offer", {"n": str((offer_d["ids"] as Array).size())}) if offer_d is Dictionary else TH.ui_text("r_next_prep")
 	var next_text := TH.ui_text("n_end") if over else TH.ui_text("n_offer") if offer_d is Dictionary else TH.ui_text("n_prep")
 	var ml: Array = r.get("msgs", [])
 	battle.show_result({"title": TH.ui_text("r_win" if win == 0 else "r_lose" if win == 1 else "r_draw"), "win": win, "sub": sub, "chips": chips,
-		"msgs": ml, "next_line": next_line, "next_text": next_text})
+		"msgs": ml, "next_text": next_text})
 	msgs = ml.slice(0, 5) # web: the prep message list starts from this match's messages
 
 # "next" on the result card (web #next): only once per finished match
