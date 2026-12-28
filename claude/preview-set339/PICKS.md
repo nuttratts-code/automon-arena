@@ -38,7 +38,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Part | Pick | Round | State |
 |---|---|---|---|
 | Bottom team cards / bands | none, do not propose again | 407d | sample |
-| Fight log (who hits whom) | middle of the upper edge · ours always left + blue, foe always right + red, arrow to the one who is hit · burn = a row only when it makes one fall, no tags · two numbers in a row stay small · in full up to 9999, then 15K / 90M · strong side colours; ends: cut corners that fade out like E5 (picture 415f not made yet) | 415 A1, 415b A1 B3 C1, 415c E5, 415e B1 D1 | picture |
+| Fight log (who hits whom) | middle of the upper edge · ours always left + blue, foe always right + red, arrow to the one who is hit · burn = a row only when it makes one fall, no tags · two numbers in a row stay small · in full up to 9999, then 15K / 90M · strong side colours; ends: cut corners that fade out like E5 (picture 415f = K3.jpg, waits for his OK) | 415 A1, 415b A1 B3 C1, 415c E5, 415e B1 D1 | picture |
 | Detail panel | the shop's panel with two pages, on the opposite side, upper part 18 px up · page 1 = HP bar (wider) with the shield in words on its line + cooldown bar (narrower), then buffs / shock / burn, in this order (none = "ไม่มีสถานะ"), page 2 = star tabs + skill · corner button = arrow alone | 407h, 407j V1, 407t A1 B1 C2, 407v A1, 407w A1 B3 | sample |
 | Worse values | red by good / bad, not by the sign | 407i B1 | sample |
 | Food | button bottom left on both pages, list in the skill box, scrolls · foes have no button | 407i, 407t D1 | sample |

@@ -97,7 +97,7 @@
 **Rebuild:** `python -I mocklog5.py <automon-scratch/s415r2> <s339zzf/g> <out> 28718` · field: s339zzf/run.sh res://numtest.gd <copy> th 1920x1061 <tag> <out>.
 **Next:** he picks K1 / K2 / E5 and says whether the seven damage sorts get a number.
 
-## Order for the next chat = 415f (owner, 28 Dec, after round 5)
+## Order for 415f, DONE below (owner, 28 Dec, after round 5)
 **His words:** "มุมจัดแต่ปลายจางแบบเดิม" (จัด = ตัด) = the cut corners of K1, but the ends fade out the way E5 does. Not started: the chat was at 216k tokens.
 **Clear, nothing to ask:** one look, K3. Everything else of 415e stays: 3 rows, no burn tags, a burn row only when one falls, two numbers small, nfmt, colours, arrow, place.
 **The catch:** a fade that reaches nothing at the end hides a 14 px corner (K2 shows the half-way case). So let the fade follow the cut: its line runs slanted at the top left and bottom right (parallel to the cut, bigger than 14 px, try 24 to 30), straight at the other two corners, and it still ends at nothing like E5 (PAD 56 px, full at the picture). Look at it at real size on the sky before showing: the slant must be seen, the blue must stay (K2 lost it), no hard edge.
@@ -107,3 +107,13 @@
 **Not answered by him:** a flying number for the seven damage sorts without one (execute, link, skill, storm, counter, armorBreak, downSkill). Do not ask again on its own; it stays as it is until he brings it up.
 **Test copy** automon-scratch/s415r5/g (417 MB, sample as of 28 Dec + nfmt + numtest.gd) is not needed for 415f; may be deleted with his OK (scratch-cleanup).
 **Verdict of 415e:** COMPLETE WITH NOTES (not checked: phone, dark backgrounds, motion, English); the set stays OPEN.
+
+## Round 6 = 415f (28 Dec): K3-compare.jpg (E5 / K1 / K3), K3.jpg (x1, whole screen), K3-speed.jpg · still pictures only
+**K3:** the fade of E5 (56 px, nothing at the end, full at the picture), but its line is slanted by 30 px at the top left and bottom right, straight at the other two corners. Top and bottom edges clean like K1. Everything else as 415e.
+**Tried first (check sheet, not shown):** slant 24 / 32 / 44 px, soft (E5) or clean (K1) long edges. 24 is hard to see, 44 makes the whole end slanted, soft long edges hide the cut.
+**Claude's own calls:** slant 30 px (K1 is 14, too small to see in a fade), clean top and bottom edges. Told him.
+**Checked:** real size + x3 zoom on the sky: slant seen, blue stays, no hard edge at the ends; rows end at y 208.
+**Shots:** automon-scratch/s415r2 again (same moment as E5 and K1, so they compare 1 to 1); they are older than the texts of set 414e. Fresh shots before the next full-screen picture.
+**Not checked:** dark backgrounds, motion, phone, English.
+**Rebuild:** `python -I mocklog6.py <automon-scratch/s415r2> <s339zzf/g> <out> 28718` (needs mocklog.py to mocklog5.py beside it; one more argument = a file name for the check sheet).
+**Next:** he looks at K3: OK or fixes. Clip or build into s339zzf/g (with nfmt) only when he orders it.
