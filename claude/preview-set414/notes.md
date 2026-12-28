@@ -53,6 +53,7 @@ Order + guideline: claude/research-set414-wording.md §4, §5. Owner answers 28 
 - The owner, in the chat: "ผ่านทั้ง 118 แถว บันทึก OK ทุกแถวตามที่เสนอ แล้วเริ่มวางแผนแก้ในเกม ยังไม่แก้เกม". Recorded: 592 of 592 rows OK, no edits. Backup before: answers-before-ok118.json (live folder).
 
 ## Order for the next chat
+- **DONE 28 Dec (414c):** answers A3 + B1, plan = claude/plan-set414.md (waits for the owner's OK). The lines below are the old order.
 - The owner ordered: start the PLAN for changing the texts in the game, **no game edit yet**. The chat that got the order was over 200k tokens, so nothing of the plan is written.
 - Write `claude/plan-set414.md` (steps: file · change · how to check), show it in Thai, wait for his OK. Input: `rows.json` (each row: `tpl` = new text with its places, `src` = where the old one stands) + the port notes of groups 2, 3, 4 + "Left before the game is edited" below.
 - **Ask first, with buttons:** where the texts go in.

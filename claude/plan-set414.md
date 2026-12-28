@@ -1,0 +1,45 @@
+# Plan set 414 — the new Thai texts into the game (28 Dec 2026)
+
+V1.0 · **WAITS for the owner's OK · no game file touched.** Input: claude/preview-set414/rows.json (592 rows, all OK by the owner; `tpl` = new text with its places, `src` = where the old one stands) + claude/preview-set414/notes.md (port notes of every group).
+
+## Owner answers (28 Dec, buttons)
+- **A3** split in two: Part 1 = every text a screen file holds, in the main sample now · Part 2 = messages of the shop and the food, when the game is ported.
+- **B1** the symbols page and the glossary get a button in the pause menu.
+- Earlier, still valid: Thai first, English later · skill sentences stay built from word tables, so a text follows a value changed in the Balance Room · the Balance Room keeps "รูน" (plan-set346 E1).
+
+## Facts (measured 28 Dec in D:/GitHub/automon-scratch/s339zzf/g)
+- 592 rows = 365 change in Part 1 + 58 change in Part 2 + 37 guide rows (words, unused, switched off: no edit of their own) + 132 stay as they are.
+- Part 1: 176 texts + 4 cuts in ui_th.json · 48 skills · 53 foods + 11 spare food effects · 26 boss rules · 22 glossary rows (15 new, 7 cut) · 11 credits · 14 texts inside screen scripts (4 of them boss lines).
+- Part 2: 24 shop messages + 1 cut · 18 stat names inside them · 14 food messages · 1 bug-guard text. In shop.gd / runrunes.gd, copies of src/core. The old wording is in 898 lines of the golden files (shop 301, runrunes 597; save 40 more), so a change there alone breaks the parity tests.
+- All 176 changed ui_th.json texts have exactly the same places ({n}, {t} …) as today: no script has to pass other values. One exception by meaning: `t_sec` (see 1.3).
+- `data/labels.json` is generated from src/game/labels.js and a unit test compares the two. It also feeds the Balance Room's words → never edit it by hand; the game gets its own text file (1.2).
+- The English file has its own line for 112 of the changed texts: they stay as they are. Skills, foods and boss rules without English stay Thai with English on, as today.
+- The owner's Godot editor is open on this sample now.
+
+## Part 1 — in the main sample (starts after the owner's OK)
+- [ ] **1.1 Guard.** No 🔒 line on the sample (411zzq changes hit effects, 415 is pictures only: no file in common). Copy every file touched below to `D:/GitHub/automon-scratch/backup-2026-12-28-s414/` (not `.bak` files). Check: the copies are identical.
+- [ ] **1.2 New file `data/text_th.json`** (skills, foods, boss rules, glossary), written by a small script `build_text.mjs` in the set414 folder from newtext.mjs / fight_rows.mjs / menu_rows.mjs + the game's own data. Skill rows keep trigger and sentence apart, so the panel no longer looks for "→". Check: every text equals its OK'd row · 48 skills at all 3 levels, 53 foods, 26 rules, 15 glossary rows · an unknown trigger / effect / rule stops the script.
+- [ ] **1.3 `data/ui_th.json`:** write the 176 texts + take out `name_note` and the 3 `r_next_*` lines (and the spots that show them). New keys: `t_cd` = number only for the cooldown in the creature panel (detail_panel.gd:434; every other `t_sec` = time, "วินาที") · `gd/foe/boss_cards` "อาหารให้เลือก" for the boss round in the enemy window. Same two keys in ui_en.json. Unused texts (`dead/…`, 71 keys) and switched-off panels (`off/…`) are NOT touched here. Check: same places as before in every text, script compares.
+- [ ] **1.4 Screen scripts:** detail_panel.gd (`_skill_node`, `_skill_bb`, food list :312, `_rule_txt`, boss headings, weak / resist, cooldown) · popups.gd (food text :285, glossary :654, boss cards) · rune_offer.gd :161 · match_pop.gd (2) · round_box.gd (3) · app.gd :767 · prep.gd `show_msg` (one message per line instead of " · "). `TH.food()` and the two Thai beginnings show_msg looks for ("ร้านขึ้นเป็นระดับ ", "รายได้ ") stay until Part 2. Check: grep the changed files for "→", " · ", "วิ\"", บอร์ด, แมตช์, รูน in player texts = only the lines kept for Part 2.
+- [ ] **1.5 `data/credits.json`:** the 11 rows; licence texts stay word for word. Check: test_credits. Known gap, not fixed here: Gemini pictures and Hunyuan3D models are not named → release check (security.md part 2).
+- [ ] **1.6 Pause menu buttons (B1).** The menu was "good, leave" (plan-set413 A8), so a picture comes FIRST: P1 two buttons "สัญลักษณ์ในเกม" + "คำศัพท์" · P2 one button that opens the symbols page, with a way on to the glossary. Fresh shot of the newest sample as the base (skill ui-preview). His pick → sys_menu.gd `_build_pause` + app.gd `_on_menu`; closing the page returns to the pause menu. Only texts change on the two pages, not their look (the windows are parked, plan-set413 A4). Check: both open and close from shop and fight, by mouse and Esc.
+- [ ] **1.7 Tests:** test_ui.gd lines that name an old text or count the glossary (:785) follow the new file. Run `TESTS_ONLY=ui,project,credits` once at the end through godot-run.sh. Check: no new failure against a run made before 1.2 (4 other tests already fail, set 412).
+- [ ] **1.8 One shot set, changed cases only:** PT-8 at Lv 1 / 2 / 3 (longest skill) · boss panel with the most rules · food window + offer with the longest food · creature status with burn, shock, "โดนดาเมจเพิ่ม … ไม่สนเกราะ" · match result: tabs, best unit, heals · enemy window on a normal and a boss round · message plate with 1 and 3 lines · sell plate · settings with the language note · Log · run end · symbols, glossary, credits. A text that does not fit = report with the crop and 2 ways out; never shorten an OK'd text alone.
+- [ ] **1.9 Hand over:** contact sheet + Godot editor open on the sample → the owner presses F5 → fixes → his OK → PICKS.md + notes. Backup to claude/sample-339zz with the next finished page (plan-set413 rule).
+- After Part 1: 339zzo (English texts) starts from the new Thai.
+
+**What the owner will still see in old words until Part 2:** messages of the shop and the food ("เงินไม่พอ …", "ม้านั่งเต็ม …"): on the message plate in the shop and in the match result box (battle.gd:620).
+
+## Part 2 — with the port (inside plan-set413, no own branch)
+- [ ] **2.1 Messages as key + values, moved from D4 to C1 (proposal):** C1 already changes the same core files and rebuilds the golden files. Doing it there = the messages and the golden files are redone once, not twice. shop.js / runrunes.js + shop.gd / runrunes.gd return key + values; the Godot screen turns them into the 58 new texts; the old web page gets a small table with its present wording (frozen page, looks the same). D4 then = writing English only. Check: JS unit tests, golden suites, ui_smoke.
+- [ ] **2.2 The word swap goes:** show_msg stops looking for Thai beginnings (it reads the key), `TH.food()` is removed. Check: a save and a Log from before still open (not measured yet whether an old save keeps message texts).
+- [ ] **2.3 text_th.json from the repo:** newtext.mjs + the boss / glossary tables become one file src/game/gametext.js (+ `CORE` in build.mjs, HARD RULE 2); exportdata.mjs writes data/text_th.json; a unit test compares, like labels.json. labels.js and stage.js keep their texts for the Balance Room.
+- [ ] **2.4 Words for what is not in use yet:** every trigger, target and effect of WHEN_TH / TO_TH / DO_TH and the other 37 boss rules + phase effects. New wording = a short table for the owner's OK first.
+- [ ] **2.5 Unused texts out:** the 71 `dead/…` keys, after a new grep in godot/, src/ and tests/. The `off/…` ones go with the dead-code list of C3.
+- [ ] **2.6** Gate, Godot tests, ripple line: as plan-set413 C4 to C6.
+
+## Security
+Texts only, all from the project itself · no new asset, addon or network code · Part 1 commits nothing but docs; secret grep before each push · Part 2 follows plan-set413 C (no tools or tests in the export).
+
+## Not in this plan
+The look of the parked windows · a How to play page · English texts · the maker's test-key texts (F2 / F6, they leave with plan-set413 C3).
