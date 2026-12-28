@@ -32,6 +32,14 @@ var ver := 0 # bumps on every applied event (the live info panel repaints on cha
 var picked: Variant = null
 var log: Array = [] # every ticker line so far: {t, text, ids: [uid]}
 
+const AFX := preload("res://scripts/ui/attack_fx.gd") # set 411 sample
+const AFX_KIND := {"สายฟ้า": "bolt", "เพลิงเผา": "fire"} # main tribe → attack effect
+var afx: Node3D = null
+const NUM := preload("res://scripts/ui/dmg_num.gd") # set 411b sample: damage numbers on the hit creature
+var nums: Control = null
+var _fx_j := 0 # set 411zzb: the same for lightning form 3, which starts earlier (AFX.LEAD3)
+var _fx_done := {} # events whose strike has started that way
+var _fx_i := 0 # next event the attack effects look at (a little ahead of idx)
 var stage: Node3D = null # set 206: app.stage (the 3D arena) — null in bare tests
 var _skill_tok := {}
 
@@ -48,7 +56,15 @@ func load_result(res: Dictionary, charmap: Dictionary) -> void:
 	result = res
 	events = res["events"]
 	idx = 0
+	_climbed = {}
 	clock = 0.0
+	_fx_i = 0
+	_fx_j = 0
+	_fx_done = {}
+	if nums != null:
+		nums.clear()
+	if afx != null and is_instance_valid(afx):
+		afx.clear()
 	is_ended = false
 	playing = false
 	fast = false
@@ -95,6 +111,7 @@ func load_result(res: Dictionary, charmap: Dictionary) -> void:
 			_add_unit(u)
 	time_changed.emit(0.0)
 
+const SKILL_RING := Color("#8f97a3") # 411zu: ring under a creature that uses its skill; was cyan = read as a shield
 func _cell_style(cell: PanelContainer, filled: bool, skilling: bool, is_picked: bool = false) -> void:
 	var bg := TH.c("panel") if filled else Color(0, 0, 0, 0)
 	var line := TH.c("line") if filled else TH.c("arena-line")
@@ -114,6 +131,7 @@ func _cell_style(cell: PanelContainer, filled: bool, skilling: bool, is_picked: 
 	if stage != null:
 		var kp := str(cell.name).substr(1).split("_")
 		if kp.size() == 3:
+			if skilling and not is_picked: line = SKILL_RING
 			stage.tint(int(kp[0]), int(kp[1]), int(kp[2]), line if lit else null)
 
 # ---------- units ----------
@@ -126,7 +144,7 @@ func _add_unit(u: Dictionary) -> Dictionary:
 	var cell: Control = cells.get("%d:%d:%d" % [int(u["side"]), int(u["row"]), int(u["lane"])])
 	var v := {"uid": int(u["uid"]), "side": int(u["side"]), "id": u["id"], "name": str(u.get("name", c["name"])), "level": int(R.js_or0(u.get("level"))), "row": int(u["row"]), "lane": int(u["lane"]),
 		"hp": float(u["hp"]), "maxHp": float(u["maxHp"]), "armor": float(u.get("armor", 0.0)), "burn": 0.0, "shock": 0.0, "bars": int(R.js_or0(u.get("bars"))), "barHp": float(R.js_or0(u.get("barHp"))),
-		"stat": null, "procs": {}, "down": false, "tags": [], "cells": null, "boss": u.get("boss") == true}
+		"stat": null, "procs": {}, "down": false, "cells": null, "boss": u.get("boss") == true}
 	var m0: Variant = c["multi"][maxi(0, v["level"] - 1)] if c.get("multi") is Array and v["level"] >= 1 and v["level"] - 1 < (c["multi"] as Array).size() else 1
 	v["multi"] = float(m0) if R.is_int(m0) else 1.0
 	if cell == null:
@@ -247,12 +265,8 @@ func battle_zones() -> Dictionary:
 				out["%d:%d:%d" % [s, rows[i], lane]] = Rect2(x0, y0, x1 - x0, y1 - y0)
 	return out
 
-# a boss standing on several cells: the card on the first, a name tag on each of the others
+# a boss standing on several cells: the card on the first (407z, owner E1: no name labels on the others)
 func _place_cells(v: Dictionary, cl: Array) -> void:
-	for t in v["tags"]:
-		if is_instance_valid(t):
-			t.queue_free()
-	v["tags"] = []
 	v["cells"] = cl.duplicate()
 	var at := func(i: int) -> Variant: return cells.get("%d:%d:%d" % [v["side"], i >> 1, i & 1])
 	var first: Variant = at.call(int(cl[0]))
@@ -269,14 +283,7 @@ func _place_cells(v: Dictionary, cl: Array) -> void:
 		var c: Variant = at.call(int(i))
 		if c == null:
 			continue
-		var tag := TH.label(v["name"], 12, "ink")
-		tag.name = "BossTag"
-		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		c.add_child(tag)
 		_cell_style(c, true, false)
-		v["tags"].append(tag)
 
 static func bar_color(k: int) -> Color:
 	if k == 1:
@@ -322,9 +329,6 @@ func _paint(v: Dictionary) -> void:
 	v["card"].modulate = Color(1, 1, 1, 0.35) if v["down"] else Color.WHITE
 	if stage != null:
 		stage.set_down("battle", v["uid"], v["down"])
-	for tg in v["tags"]:
-		if is_instance_valid(tg):
-			tg.modulate = Color(1, 1, 1, 0.35) if v["down"] else Color.WHITE
 
 # ---------- floats ----------
 func _float(v: Dictionary, text: String, cls: String) -> void:
@@ -388,8 +392,24 @@ func _set_stat(v: Variant, k: String, val: float) -> void:
 	if v != null:
 		v[k] = val
 
+# set 411zc: shield, buffs, heal = a picture (one per colour) + a number in its colour. Bad states: none yet. 411zg: cooldown + cleanse = the picture only, no number
+func _good(e: Dictionary) -> void:
+	var bare: bool = e["k"] in ["cdPct", "cleanse"]
+	if fast or speed >= 8.0 or not e.has("to") or (not bare and float(e.get("amount", 0.0)) <= 0.0):
+		return
+	var what := str(e.get("what", "")) if e["k"] == "buff" else str(e["k"])
+	if not AFX.BUF.WHAT.has(what) or not units.has(int(e["to"])) or units[int(e["to"])]["down"]:
+		return
+	if e["k"] == "cleanse" and str(e.get("what")) != "pct": # a new bar of the boss is no cleanse; the others are logged with nothing on it too
+		var c: Dictionary = units[int(e["to"])]
+		if str(e.get("what")) == "bar" or (float(c["burn"]) <= 0.0 and float(c["shock"]) <= 0.0): return
+	if afx != null and is_instance_valid(afx): afx.buf("battle", int(e["to"]), AFX.BUF.WHAT[what])
+	if bare: return
+	_num(int(e["to"]), float(e["amount"]), "+" + what)
+
 func apply(e: Dictionary) -> void:
 	ver += 1
+	if e["k"] in ["armor", "heal", "buff", "atkUp", "cdPct", "cleanse"]: _good(e)
 	var k: String = e["k"]
 	match k:
 		"stat":
@@ -428,6 +448,12 @@ func apply(e: Dictionary) -> void:
 				v["hp"] = float(v["hp"]) - (amount - ab)
 				if not fast:
 					_float(v, "-" + fmt(amount), WHY_CLASS.get(e.get("why"), "n-hit"))
+					var why := str(e.get("why", "")) # set 411v: hit white, shock yellow, burn red; reflect = hit (411zg); the others (storm, counter …) still none
+					if why in ["hit", "shock", "burn", "reflect"] and amount > 0.0:
+						if why in ["hit", "reflect"] and e.get("from") != null: _num_hit(e)
+						else: _num(int(e["to"]), amount, why)
+					if amount - ab > 0.0 and speed < 8.0 and afx != null and is_instance_valid(afx): # set 411w: life lost = it shakes, whatever the damage
+						afx.jerk("battle", int(e["to"]), -1.0 if int(v["side"]) == 0 else 1.0)
 				_say(TH.ui_text("t_dmg", {"to": _nm(e["to"]), "why": TH.ui_dyn("why_" + str(e.get("why", ""))), "n": fmt(amount)}) + (TH.ui_text("t_absorb", {"n": fmt(ab)}) if ab > 0.0 else ""), e)
 				_paint(v)
 		"chainAbsorb":
@@ -524,6 +550,8 @@ func apply(e: Dictionary) -> void:
 				v["burn"] = 0.0
 				v["shock"] = 0.0
 				v["down"] = false
+				if not fast and afx != null and is_instance_valid(afx): afx.revive("battle", int(e["who"]), speed >= 8.0) # 411zi
+				if not fast: _num(int(e["who"]), float(e["hp"]), "+revive") # green, as a heal (owner E1)
 				_float(v, TH.ui_text("f_revive"), "n-heal")
 				_say(TH.ui_text("t_revive", {"who": _nm(e["who"]), "n": fmt(float(e["hp"]))}), e)
 				_paint(v)
@@ -556,6 +584,8 @@ func _lunge(a: Dictionary, t: Variant) -> void:
 			dir = d.normalized() * 14.0
 	var tw := card.create_tween()
 	var ms := 0.26 / maxf(speed, 0.5)
+	if afx != null and is_instance_valid(afx) and afx.running(int(a["uid"])): # set 411c: it is already standing at the target
+		return
 	if stage != null:
 		stage.lunge("battle", a["uid"], t["uid"] if t != null else null, ms)
 	tw.tween_property(card, "position", dir, ms * 0.4)
@@ -580,12 +610,156 @@ func advance(ms: float) -> void:
 	if not playing or result == null:
 		return
 	clock += ms
+	_fx_ahead()
 	while idx < events.size() and float(events[idx]["t"]) <= clock:
 		apply(events[idx])
 		idx += 1
 	time_changed.emit(minf(clock, float(result["timeMs"])))
 
+# set 411b sample: the number of a hit, x8 / x16 = none (same limit as the attack effects)
+func _num(id: int, amount: float, why: String) -> void:
+	if stage == null or speed >= 8.0 or not is_inside_tree():
+		return
+	if nums == null:
+		nums = NUM.new()
+		nums.stage = stage
+		add_child(nums)
+	nums.rate = speed
+	var big := false
+	if afx != null and is_instance_valid(afx) and why == "hit":
+		for f in afx.live:
+			if f["big"] and f["to"] == id and float(f["t"]) >= 0.0: big = true # 411zzb: not while its balls still go round
+	var old: Variant = nums.same_beat(id, why) # set 411v
+	if old != null:
+		old["sum"] = float(old["sum"]) + amount
+		old["n"].text = fmt(old["sum"])
+		return
+	nums.pop("battle", id, fmt(amount), why, big)
+	if not nums.live.is_empty(): nums.live[-1]["sum"] = amount
+
+# set 411 sample: the strike starts LEAD s (real time) before its event, so it lands when the number appears
+func _fx_make() -> void:
+	if afx == null or not is_instance_valid(afx):
+		afx = AFX.new()
+		afx.stage = stage
+		stage.add_child(afx)
+
+func fx_prepare() -> void: # 411zzn (owner): while the game loads, so that the first fight does not stop. The same node then serves every fight
+	if stage == null or not is_inside_tree() or (afx != null and is_instance_valid(afx)):
+		return
+	_fx_make()
+	afx.prepare()
+
+func _fx_ahead() -> void:
+	if fast or stage == null or not is_inside_tree():
+		return
+	_fx_make() # 411zi: at x8 / x16 too, for the short light of a revive
+	afx.rate = speed
+	if speed >= 8.0: # x8 / x16: no attack effects. 411zzc (owner E1): what passes meanwhile is over, it must not start all at once when the speed goes down
+		while _fx_i < events.size() and float(events[_fx_i]["t"]) <= clock + AFX.LEAD * 1000.0: _fx_i += 1
+		_fx_j = maxi(_fx_j, _fx_i)
+		return
+	_fx_early()
+	var back := {}
+	var plain := [] # 411za: plain hits are planned after the big strikes of the same moment (who stands where)
+	while _fx_i < events.size() and float(events[_fx_i]["t"]) <= clock + AFX.LEAD * 1000.0:
+		var e: Dictionary = events[_fx_i]
+		_fx_i += 1
+		if e["k"] == "dmg" and str(e.get("why")) == "reflect" and e.get("from") != null and float(e["amount"]) > 0.0: # 411zg (owner E): the plain hit's picture on the attacker
+			var bk := "%d>%d@%d" % [int(e["from"]), int(e["to"]), int(e["t"])]
+			if not back.has(bk): back[bk] = [int(e["from"]), int(e["to"]), 0]
+			back[bk][2] += 1
+		if e["k"] != "set" or e.get("target") == null:
+			continue
+		var a: Variant = units.get(int(e["who"]))
+		if a == null:
+			continue
+		var beat := _fx_beat(e, a, _fx_i - 1)
+		var also: Dictionary = beat[0]
+		var puts: Dictionary = beat[1]
+		var lv := clampi(int(a["level"]), 1, 3) # set 411d: strength = the attacker's form; 411z (owner J2): at x4 too
+		if puts.has(int(e["target"])) and not _fx_done.has(_fx_i - 1): afx.hit("battle", int(e["who"]), int(e["target"]), lv, true, puts[int(e["target"])]) # the run: x4 too since 411zb (owner C2; x8 never gets here)
+		var bare := {} # 411za: hit, but nothing put on
+		for o in also:
+			if not puts.has(o): bare[o] = also[o]
+		if not bare.is_empty(): plain.append([int(e["who"]), int(e["target"]), bare])
+		also.erase(int(e["target"]))
+		for o in also:
+			if puts.has(o): afx.hit("battle", int(e["who"]), o, 1, false, puts[o])
+	for p in plain: afx.plain("battle", p[0], p[1], p[2])
+	for p in back.values(): afx.plain("battle", p[0], p[1], {p[1]: p[2]}, false, true)
+
+# what the attack of event i does: [target -> how often it is hit, target -> what is put on it]
+func _fx_beat(e: Dictionary, a: Dictionary, i: int) -> Array:
+	# every event of one beat has the same time: look at the whole beat for the others an attack hits
+	var also := {} # an attack that hits several: the others get the form 1 strike
+	var puts := {} # set 411v (owner B1): target -> what this attack puts on it; nothing put on = no big strike, whatever the tribe
+	var j := i
+	while j > 0 and float(events[j - 1]["t"]) >= float(e["t"]) - 1.0: j -= 1
+	while j < events.size() and float(events[j]["t"]) <= float(e["t"]) + 1.0:
+		var x: Dictionary = events[j]
+		if x["k"] == "dmg" and str(x.get("why")) == "hit" and x.get("from") != null and int(x["from"]) == int(e["who"]):
+			also[int(x["to"])] = int(also.get(int(x["to"]), 0)) + 1
+		if (x["k"] == "burn" or x["k"] == "shock") and x.get("from") != null and int(x["from"]) == int(e["who"]):
+			var kk: String = "fire" if x["k"] == "burn" else "bolt"
+			if not puts.has(int(x["to"])) or kk == AFX_KIND.get(str(_char_of(a).get("tribe"))): puts[int(x["to"])] = kk
+		j += 1
+	return [also, puts]
+
+# set 411zzb (owner d): lightning form 3 starts LEAD3 s before its event, every other strike LEAD s
+func _fx_early() -> void:
+	while _fx_j < events.size() and float(events[_fx_j]["t"]) <= clock + AFX.LEAD3 * 1000.0:
+		var i := _fx_j
+		var e: Dictionary = events[i]
+		_fx_j += 1
+		if i < _fx_i or e["k"] != "set" or e.get("target") == null: continue
+		var a: Variant = units.get(int(e["who"]))
+		if a == null or int(a["level"]) < 3 or _fx_beat(e, a, i)[1].get(int(e["target"])) != "bolt": continue
+		_fx_done[i] = true
+		afx.hit("battle", int(e["who"]), int(e["target"]), 3, true, "bolt", maxf(0.0, (float(e["t"]) - clock) / 1000.0))
+
+# set 411za (owner T2): several hits of one attack on one creature = one number that climbs to their sum, one step per slash
+var _climbed := {}
+func _num_hit(e: Dictionary) -> void:
+	if speed >= 8.0: return # 411zc: no number there, and it must not climb on one left from before
+	var why := str(e["why"])
+	var key := "%s %d>%d" % [why, int(e["from"]), int(e["to"])]
+	var t := float(e["t"])
+	if _climbed.has(key) and absf(float(_climbed[key]) - t) <= 1.0: return
+	var all: Array[float] = []
+	var j := clampi(idx, 0, events.size() - 1)
+	while j > 0 and float(events[j - 1]["t"]) >= t - 1.0: j -= 1
+	while j < events.size() and float(events[j]["t"]) <= t + 1.0:
+		var x: Dictionary = events[j]
+		if x["k"] == "dmg" and str(x.get("why")) == why and x.get("from") != null and int(x["from"]) == int(e["from"]) and int(x["to"]) == int(e["to"]) and float(x["amount"]) > 0.0: all.append(float(x["amount"]))
+		j += 1
+	if all.size() < 2:
+		_num(int(e["to"]), float(e["amount"]), why)
+		return
+	_climbed[key] = t
+	_climb(int(e["to"]), all, why)
+
+func _climb(id: int, all: Array[float], why: String = "hit") -> void:
+	var n := AFX.HIT.shown(all.size())
+	var sum := 0.0
+	var steps := []
+	var done := 0
+	for i in n:
+		var upto := int(round(float(all.size()) * (i + 1) / n))
+		while done < upto:
+			sum += all[done]
+			done += 1
+		steps.append(fmt(sum))
+	_num(id, sum, why)
+	if nums != null and not nums.live.is_empty(): nums.climb(nums.live[-1], steps, AFX.HIT.GAP)
+
 func skip() -> void:
+	if nums != null:
+		nums.clear()
+	if afx != null and is_instance_valid(afx):
+		afx.clear()
+	_fx_i = events.size()
+	_fx_j = _fx_i
 	if result == null or is_ended:
 		return
 	pause()

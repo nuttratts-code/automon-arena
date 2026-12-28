@@ -156,7 +156,7 @@ func _process(_d: float) -> void:
 # atk · armour per hit · multi · burn · shock · heal (the bar-end shield = current armour stays as drawn). Rebuilt only
 # when a unit's values change; placed every frame from the same bar spot _feet_bars draws.
 func _place_chips() -> void:
-	var seen := {}
+	var seen := {}   # uid -> its HP bar
 	for v in view.units.values():
 		var br: Variant = _bar_rect(v)
 		if br == null: continue
@@ -166,8 +166,6 @@ func _place_chips() -> void:
 			var kd := String(it[0])
 			if kd == "armhit": kd = "armor"
 			list.append([kd, String(it[1]).replace("×", "x")])
-		var at := 1 if not list.is_empty() and String(list[0][0]) == "atk" else 0   # s347 r8l (owner A B1 C1): current cooldown s, right after atk
-		if _cd_now(v) > 0.0: list.insert(at, ["cd", SC._n(_cd_now(v))])
 		var key := str(list)
 		var row: Array = _chip_rows.get(uid, ["", []])
 		if String(row[0]) != key:
@@ -180,27 +178,63 @@ func _place_chips() -> void:
 				made.append(c)
 			row = [key, made]
 			_chip_rows[uid] = row
-		var r: Rect2 = br
+		seen[uid] = br
+	var tight := _tight407z(seen)
+	for uid in seen:
+		var r: Rect2 = seen[uid]
 		var y := r.position.y - SC.CHIP_H - 1.5
-		_tagtop[uid] = r.position.y if (row[1] as Array).is_empty() else y
-		for part in SC.chip_rows(row[1]):   # set 407: 4 per row, the first row at the bar, 5+ above it
-			var w := 0.0
-			for c in part: w += (c as Control).size.x + 1.0
-			var x := r.get_center().x - (w - 1.0) * 0.5
+		var made: Array = _chip_rows[uid][1]
+		_tagtop[uid] = r.position.y if made.is_empty() else y
+		for part in _rows407z(made, 3 if tight.has(uid) else SC.ROW_N):   # the first row at the bar, the rest above it
+			var x := r.get_center().x - _row_w(part) * 0.5
 			for c in part:
 				(c as Control).position = Vector2(x, y)
 				x += (c as Control).size.x + 1.0
 			_tagtop[uid] = y
 			y -= SC.CHIP_H + 1.0
-		seen[uid] = true
 	for k in _chip_rows.keys():
 		if not seen.has(k):
 			for c in _chip_rows[k][1]: (c as Node).queue_free()
 			_chip_rows.erase(k)
 
-func _cd_now(v: Dictionary) -> float:   # s347 r8l: the unit's current cooldown in seconds (stat "cd" ms, changes with buffs)
+func _cd_now(v: Dictionary) -> float:   # s347 r8l: the unit's current cooldown in seconds (stat "cd" ms, changes with buffs) · used by the detail panel (407z: no tag on the creature)
 	var st: Variant = v.get("stat")
 	return float(st.get("cd", 0.0)) / 1000.0 if st is Dictionary else 0.0
+
+func _rows407z(chips: Array, n: int) -> Array:   # n tags per row, bottom row first
+	var rows := []
+	for i in chips.size():
+		if i % n == 0: rows.append([])
+		rows[-1].append(chips[i])
+	return rows
+
+func _row_w(part: Array) -> float:   # one row of tags with its 1 px gaps
+	var w := -1.0
+	for c in part: w += (c as Control).size.x + 1.0
+	return w
+
+# set 407z (owner): 4 tags per row; only when two creatures' tags would really run into each other, BOTH go to 3 per row.
+# Always tested with the 4-per-row places, so the answer does not hang on its own result (no flicker).
+func _tight407z(bars: Dictionary) -> Dictionary:
+	var out := {}
+	var at := {}
+	for uid in bars:
+		var r: Rect2 = bars[uid]
+		var y := r.position.y - SC.CHIP_H - 1.5
+		at[uid] = []
+		for part in _rows407z(_chip_rows[uid][1], SC.ROW_N):
+			var w := _row_w(part)
+			at[uid].append(Rect2(r.get_center().x - w * 0.5, y, w, SC.CHIP_H))
+			y -= SC.CHIP_H + 1.0
+	var ids := bars.keys()
+	for i in ids.size():
+		for j in range(i + 1, ids.size()):
+			for a in at[ids[i]]:
+				for b in at[ids[j]]:
+					if (a as Rect2).intersects(b):
+						out[ids[i]] = true
+						out[ids[j]] = true
+	return out
 
 func _bar_y(v: Dictionary, low: float) -> float:   # top of the HP bar (low = front edge of the shadow) · a boss on several cells stands between the rows: not moved
 	var cl: Variant = v.get("cells")
@@ -334,6 +368,9 @@ func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float) -> 
 	if int(v["lane"]) == 1: y0 = maxf(red, y0)
 	y0 = _sn407(y0)
 	var x := _sn407(box.position.x if own else box.end.x)   # the creature's back edge: digits inside, symbols outside
+	# set 407y A1: the block (23 px outside that edge, with the dark edge) never leaves the window: moved inwards as a whole
+	var win: Rect2 = get_global_transform_with_canvas().affine_inverse() * get_viewport().get_visible_rect()
+	x = _sn407(maxf(x, win.position.x + _px407(23.0)) if own else minf(x, win.end.x - _px407(23.0)))
 	var f: Font = TH.font("mono")
 	for i in num.size():
 		var kd := String(num[i][0])
@@ -1097,6 +1134,7 @@ func _sync_outline() -> void:
 			o.shaded = false
 			o.double_sided = true
 			o.material_override = ST.unit_mat(sil) # set 406: no shadow on the picked unit's line
+			ST.near_mat(o.material_override, ST.near_now(s)) # set 407r
 			o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			o.set_meta("d", d)
 			o.set_meta("src", s.texture)

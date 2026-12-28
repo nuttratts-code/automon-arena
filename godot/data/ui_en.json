@@ -209,6 +209,7 @@
 "g_bench_put": "Place a card here",
 "fallen": "Fallen",
 "food_pair": " (pair)",
+"st_armoron": "Blocks {n} damage",
 "st_burnon": "Takes {n} damage / s",
 "st_shockon": "Takes {n} damage, ignores armor",
 "st_stun": "Stunned, {t} s left",

@@ -211,6 +211,7 @@ func build() -> void:
 
 # web boot(): no name → ask first · a saved run → the resume screen (7e) · a save on other game values / broken → removed, new run + notice
 func boot() -> void:
+	battle.view.fx_prepare() # 411zzn: once, before the first picture
 	if player_name == "":
 		name_scr.open("")
 		return

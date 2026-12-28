@@ -5,6 +5,8 @@ render_mode unshaded, cull_disabled, depth_draw_opaque;
 stencil_mode write, compare_always, 7; // set 406: no shadow is drawn on a creature (stage3d.gd STENCIL)
 uniform sampler2D tex : source_color, filter_nearest;
 uniform int hframes = 1;
+uniform float near = 1.0; // set 407r: as near as the creature's own material (stage3d.gd near_set)
+void vertex() { Z_CLIP_SCALE = near; }
 uniform vec4 body = vec4(0.0, 0.0, 1.0, 1.0); // the creature inside its frame (x, y, w, h), 0..1
 uniform bool flip = false;
 uniform float k = 1.0; // 0..1 strength: the light's head gets darker, the line stays sharp

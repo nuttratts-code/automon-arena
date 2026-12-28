@@ -833,6 +833,7 @@ func add_unit(group: String, u: Dictionary) -> void:
 	s.material_override = unit_mat(tex)
 	var home := feet + lean() * (tall / 2.0) + Vector3(0, 0.05, 0) + feet_shift(us, fsize, tall, s.flip_h)
 	s.position = home
+	near_set(s, 1.0) # set 407r
 	add_child(s)
 	var sh := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -928,7 +929,34 @@ static func unit_mat(tex: Texture2D) -> StandardMaterial3D:
 	m.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
 	m.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
 	m.stencil_reference = STENCIL
+	m.use_z_clip_scale = true # set 407r: 1.0 = off, near_set()
 	return m
+
+# set 407r (owner): the ground does not cut a standing creature. What the picture shows under the feet point lies under the plaza, so every
+# creature is drawn a little nearer to the camera: same place and size on the screen, only the depth changes. ONE share for all = who
+# stands in front of whom stays as it was. summon_fx turns it off while one comes up out of the ground.
+# Need of a picture = near_need(); worst now 0.953 (Ifrira 3 stars). A bigger creature in the hub → run t407r.gd "l", lower this if it says so.
+const NEAR := 0.95
+static func near_need(s: Sprite3D, fh: int, ground: float) -> float: # for the check only (reads the picture)
+	var y := s.position.y + lean().y * (float(fh) * 0.5 - float(s.texture.get_image().get_used_rect().end.y) - 1.0) * s.pixel_size # lowest drawn row + 1
+	return 5.0 / (5.0 + ground - y + 0.03) if y < ground else 1.0 # 5.0 = the shop camera's height (5.4) and a bit
+
+static func near_mat(m: Material, z: float) -> void:
+	if m is StandardMaterial3D:
+		(m as StandardMaterial3D).z_clip_scale = z
+	elif m is ShaderMaterial:
+		(m as ShaderMaterial).set_shader_parameter("near", z)
+
+static func near_set(s: Sprite3D, k: float) -> void: # k 1 = stands, 0 = off; what hangs on the sprite (flash, line) goes with it
+	var z := lerpf(1.0, NEAR, k)
+	s.set_meta("near_now", z)
+	near_mat(s.material_override, z)
+	for c in s.get_children():
+		if c is GeometryInstance3D:
+			near_mat((c as GeometryInstance3D).material_override, z)
+
+static func near_now(s: Sprite3D) -> float:
+	return float(s.get_meta("near_now", 1.0))
 
 # set 406 (owner C1): the cast shadow does what the creature does: same picture, same place on the ground, gone while it is hidden;
 # a creature coming up out of the ground (summon light) casts only the part that is out. The HP bar's node stays on the slot.
@@ -1067,7 +1095,8 @@ func set_down(group: String, id: Variant, down: bool) -> void:
 		(v["flash"] as Tween).kill()
 		v.erase("flash")
 	# alpha-cut sprites vanish below half alpha: a fallen unit is darkened instead of faded
-	v["spr"].modulate = Color(0.32, 0.32, 0.36) if down else LIT
+	if down: v["spr"].modulate = Color(0.32, 0.32, 0.36)
+	elif v.get("rev") != true: v["spr"].modulate = LIT # 411zi: while it gets up afx_rev.gd owns the colour
 	v["shadow"].visible = not down and shown == group
 
 const OUTLINE := preload("res://scripts/ui/unit_outline.gdshader")
@@ -1080,12 +1109,14 @@ func outline(group: String, id: Variant, on: bool) -> void: # r4m (owner B1): wh
 	if not on:
 		if not plain:
 			s.material_override = unit_mat(s.texture)
+			near_mat(s.material_override, near_now(s))
 		return
 	if plain:
 		var m := ShaderMaterial.new()
 		m.shader = OUTLINE
 		m.set_shader_parameter("tex", s.texture)
 		m.set_shader_parameter("hframes", s.hframes)
+		near_mat(m, near_now(s))
 		s.material_override = m
 
 const MERGE_LINE := preload("res://scripts/ui/merge_line_3d.gdshader")
@@ -1100,6 +1131,7 @@ func merge_line(group: String, id: Variant, k: float, lv: int, body: Rect2) -> v
 	if k <= 0.0:
 		if on:
 			s.material_override = unit_mat(s.texture)
+			near_mat(s.material_override, near_now(s))
 		return
 	if not on:
 		m = ShaderMaterial.new()
@@ -1108,6 +1140,7 @@ func merge_line(group: String, id: Variant, k: float, lv: int, body: Rect2) -> v
 		m.set_shader_parameter("hframes", s.hframes)
 		m.set_shader_parameter("body", Vector4(body.position.x, body.position.y, body.size.x, body.size.y))
 		m.set_shader_parameter("flip", s.flip_h)
+		near_mat(m, near_now(s))
 		s.material_override = m
 	ML.dress(m, k, lv)
 

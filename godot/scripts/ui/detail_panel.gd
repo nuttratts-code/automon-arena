@@ -125,7 +125,8 @@ var _up: Node2D = null       # everything between the fill and the frame
 var _ctx := {}
 var _vl := 1
 var _who := ""
-var _page := 1               # fight: 1 = HP, cooldown, skill · 2 = star tabs, states
+var _page := 1               # fight (set 407t): 1 = HP, cooldown, states · 2 = star tabs, skill
+var _none: Label = null      # "no effects" on page 1
 var _foods: Array = []       # [[food id, name]] worn by this unit
 var _foodon := false
 var _busy := false           # another star is being built
@@ -229,7 +230,7 @@ func _val(v: Array, x: float, y: float, fs0: int) -> void:   # "base (+bonus)": 
 		_at(_up, _lb(" (" + q[1] + ")", fs, BAD8 if v.size() > 2 and v[2] else BONUS, true), x + _tw(q[0], fs), y)
 
 # ---------- what the skill box shows ----------
-func _nums() -> Array:   # burn / shock on the unit now: [kind, number]
+func _nums() -> Array:   # shock / burn on the unit now: [kind, number] (the shield = the HP line, set 407w)
 	return [] if not fight or _bt == null or _fallen() else _bt._row1(_ctx["v"]).filter(func(q: Array) -> bool: return BTM.MK_COL.has(q[0]))
 
 func _effs() -> Array:
@@ -237,7 +238,7 @@ func _effs() -> Array:
 
 func _mode() -> String:
 	if _foodon and not _foods.is_empty(): return "food"
-	if fight and _page == 2 and _vl == int(_ctx["level"]) and not (_nums().is_empty() and _effs().is_empty()): return "states"
+	if fight and _page == 1: return "states"
 	return "skill"
 
 func _extras() -> void:
@@ -255,6 +256,11 @@ func _extras() -> void:
 	_ov.size = prect.size
 	_ov.draw.connect(_draw_ov)
 	_up.add_child(_ov)
+	_none = _lb(TH.ui_text("g_b_none"), 9, Color(MUTE, 0.45))   # stands and looks like "no skill"
+	_none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_none.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_none.size = Vector2(_g["IW"], float(_g["sk_bot"]) - float(_g["sk_top"]))
+	_at(_up, _none, 8, _g["sk_top"])
 	for k in ["food", "page"]:
 		var h := Control.new()
 		h.name = "Btn_" + k
@@ -269,7 +275,6 @@ func _extras() -> void:
 func _btn_rect(k: String) -> Rect2:   # lower left = food, lower right = page; 8 px from the box's edges, 32 px high
 	var w := _u(34.0)
 	if k == "food": w = _u(34.0 if _foodon else 72.0 if _foods.size() < 10 else 82.0)
-	elif _page == 1: w = _u(88.0 if _effs().is_empty() else 112.0)
 	var x := 8.0 + _u(8.0) if k == "food" else 8.0 + float(_g["IW"]) - _u(8.0) - w
 	return Rect2(x, float(_g["sk_bot"]) - _u(40.0), w, _u(32.0))
 
@@ -278,7 +283,7 @@ func _lay() -> void:   # shows the parts of the page
 	var m := _mode()
 	(_g["skg"] as Node2D).visible = m == "skill"
 	(_g["tabs"] as Node2D).visible = not fight or _page == 2
-	_hits["food"].visible = not _foods.is_empty() and m != "states"
+	_hits["food"].visible = not _foods.is_empty()
 	_hits["page"].visible = fight
 	for k in _hits:
 		var r := _btn_rect(k).grow(3.0)
@@ -290,6 +295,7 @@ func _lay() -> void:   # shows the parts of the page
 	_skey = ""   # else a new state with the very text of the last one shown would never come up
 	if m != "skill": _rows(m)
 	elif lg: _long_rows()
+	_none.visible = m == "states" and _rowsd.is_empty()
 	_ov.queue_redraw()
 
 func _rows(m: String) -> void:   # [{"y", "lines": [[y, x, font, colour, text]], …}]
@@ -309,9 +315,10 @@ func _rows(m: String) -> void:   # [{"y", "lines": [[y, x, font, colour, text]],
 			_total = y - _u(7.0)
 		else:
 			y = _u(23.0)
-			for e in _effs(): _rowsd.append({"y": y, "eff": e}); y += _u(32.0)   # set 407m (owner D1): buffs first, as on the field
-			for q in _nums(): _rowsd.append({"y": y, "num": q}); y += _u(32.0)
-			_total = y - _u(22.0)
+			var step := _u(32.0 if _foods.is_empty() else 30.0)   # set 407u: clear of the food button
+			for e in _effs(): _rowsd.append({"y": y, "eff": e}); y += step   # set 407m (owner D1): buffs before shock / burn, as on the field
+			for q in _nums(): _rowsd.append({"y": y, "num": q}); y += step
+			_total = y - step + _u(10.0)
 		if _total <= full: break
 	var win := minf(full, _total)
 	_stops = [0.0]
@@ -395,9 +402,10 @@ func _draw_vitals(m: Transform2D) -> void:   # HP + shield · cooldown, side by 
 	var v: Dictionary = _ctx["v"]
 	var f: Font = TH.font("body_b")
 	var gap := _u(20.0)
-	var h := floorf((float(_g["IW"]) - _u(4.0) - gap) / 2.0 * px_s) / px_s
+	var bw := _u(180.0)   # cooldown part; the HP part gets the rest = room for the shield's words (set 407w, owner B3)
+	var h := floorf((float(_g["IW"]) - _u(4.0) - gap - bw) * px_s) / px_s
 	var a := _al(m, Rect2(8.0 + _u(2.0), float(_g["ty"]) + _u(2.0), h, _u(8.0)))
-	var b := Rect2(a.position + Vector2(h + gap, 0.0), a.size)
+	var b := Rect2(a.position + Vector2(h + gap, 0.0), Vector2(bw, a.size.y))
 	var cy := a.position.y + _u(9.0)
 	var down := _fallen()
 	var hp := 0.0 if down else maxf(0.0, float(v["hp"]))
@@ -406,7 +414,10 @@ func _draw_vitals(m: Transform2D) -> void:   # HP + shield · cooldown, side by 
 	var left := h
 	_tx(_ov, m, f, a.position.x, cy, "HP", 8, Color8(126, 224, 143))
 	if arm > 0.0:
-		var tw := _tx(_ov, m, f, a.end.x, cy, BTM.R_num(arm), 8, ARM8, true)
+		var part := TH.ui_text("st_armoron", {"n": "\t"}).split("\t")
+		var tw := 0.0
+		for q in [[part[1], TXT8], [BTM.R_num(arm), ARM8], [part[0], TXT8]]:   # from the right end
+			if q[0] != "": tw += _tx(_ov, m, f, a.end.x - tw, cy, q[0], 8, q[1], true)
 		_sym(_ov, "armor", _al(m, Rect2(a.end.x - tw - _u(24.0), a.position.y - _u(2.0), _u(18.0), _u(18.0))), ARM8)
 		left -= tw + _u(24.0)
 	var t := "%d/%d" % [ceili(hp), roundi(mx)]
@@ -449,17 +460,7 @@ func _draw_ov() -> void:
 		var r := _al(m, _btn_rect("page"))
 		var cy := r.position.y + _u(16.0)
 		_draw_btn(r)
-		if _page == 2:
-			_arrow(Rect2(r.position.x + _u(12.0), cy - _u(7.0), _u(9.0), _u(14.0)), false)
-			return
-		var on := _nums().map(func(q: Array) -> String: return q[0])
-		var ef := _effs()
-		var bx := _u(10.0) if ef.is_empty() else _u(35.0)
-		for i in 2:
-			var k: String = ["shock", "burn"][i]   # set 407n (owner B1)
-			_sym(_ov, k, Rect2(r.position.x + bx + _u(24.0) * i, cy - _u(10.0), _u(20.0), _u(20.0)), BTM.MK_COL[k] if on.has(k) else Color8(90, 100, 110))
-		if not ef.is_empty(): _bt._mkchip(Rect2(r.position.x + _u(11.0), cy - _u(10.0), _u(20.0), _u(20.0)), ef[0], _ov, false)
-		_arrow(Rect2(r.end.x - _u(21.0), cy - _u(7.0), _u(9.0), _u(14.0)), true)
+		_arrow(Rect2(r.position.x + _u(12.0), cy - _u(7.0), _u(9.0), _u(14.0)), _page == 1)
 
 static var _cl := {}
 func _cloche(w: float) -> Texture2D:   # the food sign, cut to its ink and made once in the drawn size

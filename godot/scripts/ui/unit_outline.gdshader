@@ -6,6 +6,8 @@ render_mode unshaded, cull_disabled, depth_draw_opaque;
 stencil_mode write, compare_always, 7; // set 406: no shadow is drawn on a creature (stage3d.gd STENCIL)
 uniform sampler2D tex : source_color, filter_nearest;
 uniform int hframes = 1;
+uniform float near = 1.0; // set 407r: as near as the creature's own material (stage3d.gd near_set)
+void vertex() { Z_CLIP_SCALE = near; }
 uniform vec4 line_col : source_color = vec4(1.0);
 
 float a_at(vec2 uv, float f0, float f1) {

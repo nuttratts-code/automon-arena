@@ -16,6 +16,8 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
 uniform sampler2D tex : filter_nearest, source_color;
 uniform vec3 col = vec3(1.0);
 uniform float amt = 0.0;
+uniform float near = 1.0; // set 407r: as near as the creature (stage3d.gd near_set)
+void vertex() { Z_CLIP_SCALE = near; }
 void fragment() {
 	float a = texture(tex, UV).a;
 	ALBEDO = col * amt * a;
@@ -57,11 +59,16 @@ const SH_DOT := """shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
 uniform vec3 col = vec3(1.0);
 uniform float amt = 0.0;
+uniform float near = 1.0; // set 407r
+varying float up;
 void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0), vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
+	up = (INV_VIEW_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).y;
+	Z_CLIP_SCALE = near;
 }
 void fragment() {
+	if (up < 0.0) discard; // under the ground
 	float r = length(UV - 0.5) * 2.0;
 	float core = exp(-r * r * 14.0);
 	float halo = exp(-r * r * 3.5) * 0.5;
@@ -70,6 +77,7 @@ void fragment() {
 	ALPHA = 1.0;
 }"""
 
+const ST3 := preload("res://scripts/ui/stage3d.gd")
 static var _shaders := {}
 static var _live: Array = [] # running summons (a replay ends the one on the same sprite)
 static func _sh(code: String) -> Shader:
@@ -137,6 +145,7 @@ func _end() -> void: # put the sprite back as it was and remove this summon
 	if is_instance_valid(spr):
 		_see(true)
 		spr.position = home
+		ST3.near_set(spr, 1.0) # set 407r
 	if is_instance_valid(flash):
 		flash.queue_free()
 	flash = null
@@ -175,6 +184,7 @@ func _flash_on() -> void:
 	flash.position = Vector3(0, 0, 0.02) # a hair toward the camera
 	var fm := _mat(SH_SPRITE)
 	fm.set_shader_parameter("tex", spr.texture)
+	ST3.near_mat(fm, ST3.near_now(spr)) # set 407r
 	flash.material_override = fm
 	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	spr.add_child(flash)
@@ -189,9 +199,11 @@ func _lights() -> void:
 			disc = _quad(SH_DISC, Vector2(2.4, 2.4))
 		2:
 			orb = _quad(SH_DOT, Vector2(0.9, 0.9))
+			ST3.near_mat(orb.material_override, ST3.NEAR) # set 407r
 			disc = _quad(SH_DISC, Vector2(3.2, 3.2))
 			for i in 10:
 				var sp := _quad(SH_DOT, Vector2(0.28, 0.28))
+				ST3.near_mat(sp.material_override, ST3.NEAR)
 				var a := TAU * float(i) / 10.0 + 0.3 * sin(float(i) * 2.1)
 				sparks.append([sp, Vector3(cos(a), 0.55 + 0.35 * absf(sin(float(i) * 1.7)), sin(a) * 0.6)])
 			if spr != null:
@@ -273,4 +285,5 @@ func _tick(x: float) -> void:
 			var k := clampf((x - 0.15) / 0.45, 0.0, 1.0)
 			k = 1.0 - pow(1.0 - k, 3.0)
 			spr.position = home - Vector3(0, tall * (1.0 - k), 0)
+			ST3.near_set(spr, smoothstep(0.6, 0.7, x)) # set 407r: the ground cuts it while it comes up, what lies under its feet shows when it stands
 			_p(flash, "amt", 1.3 * (1.0 - smoothstep(0.3, 0.95, x)))
