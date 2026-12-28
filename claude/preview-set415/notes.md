@@ -198,3 +198,11 @@ Open, told him, no answer: the violet ◆ number in the shop counts worn foods o
 3. Shots: tapped boss x6, B5 rows (strikes + falls) with k/l_shots.gd and k/k_log.gd (`B5:3`; for a B5 fall use an early round, `B5:1`), sheets as sheet-detail / sheet-log → show him, sample stays open in Godot.
 4. His OK on the boss pictures (he has not said "ผ่าน" yet) → close the fight page + backup (PICKS, plan-set413 A2, skill close-out 0c) → ask the next page: A1 food offer · A2 name + continue · A3 credits · A4 run end.
 Told him, no answer yet: B6's feet in the hub belong to the old picture (he moves them in the hub shadow tab, then run k/l_bosses.py again) · no size set for any boss · B2 to B5 no feet / shadow (defaults).
+
+## 415m (28 Dec): ring under the boss + B5's head, BUILT in s339zzf/g, waits for the owner's OK
+- `python -I k/m_build.py <game root>` (backup s339zzf/bak-415m-scripts). stage3d.gd: `tint(..., at)` moves the ring, every later call puts it back on its slot; each unit keeps its `feet` point. battle_view.gd `_boss_feet`: a unit with `cells` (boss) = the point where its picture stands, for the tapped ring and the skill ring. fight_log.gd `LOOK` = B5 only: 7 dots towards the face, 11 down; its back wing melts away at the outer edge (was a hard cut).
+- Checks: k/m_ring.gd 72/72 (six bosses: tapped, let go, skill, after the skill, own creatures' rings on their slots) · k_log.gd at six bosses x16 + B5 x1 at 1366x768: rows = events. Not run: tests/, a real mouse, EN.
+- B1: the ring is in the right place but his body is wider than the ring, only a thin edge shows. Told him, size NOT changed.
+- B6's feet: hub.json last saved 26 Dec 22:22, point still [0.5349, 0.7901] of the 12 Dec picture = he has not moved it; nothing changed. The ring crosses its shins until he does (then k/l_bosses.py again).
+- Pictures: k/m-ring.jpg, k/m-log.jpg.
+- **Next:** his OK → close the fight page (PICKS, plan-set413 A2) + backup (skill close-out 0c) → ask the next page: A1 food offer · A2 name + continue · A3 credits · A4 run end.

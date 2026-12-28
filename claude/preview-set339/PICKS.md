@@ -53,7 +53,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Outline | one width for all marks | 407g E1 | sample |
 | Stat tags on a creature in the fight | no cooldown tag (shop + fight detail panel keep it), HP = bar only · 4 per row; only where two creatures' tags really overlap both go to 3 per row | 407z A1 B1 C1 | sample |
 | Burn / shock block at the window edge | moved inwards as a whole until it fits | 407y A1, 407z D1 | sample |
-| Boss pictures + names | the hub ★ of all six, B1 idle, hub names (Stolem); ring under the feet when tapped, B5 shows its head in the fight log (ordered 28 Dec, not built) | 415l, 415m | sample (s339zzf/g), final OK waits |
+| Boss pictures + names | the hub ★ of all six, B1 idle, hub names (Stolem); ring under the feet when tapped, B5 shows its head in the fight log (built 28 Dec, 415m) | 415l, 415m | sample (s339zzf/g), final OK waits |
 | Boss name on the ground | none | 407z E1 | sample |
 | Shield number | first 3 characters centred, the 4th to the right · stands under the stat tags | 407h, 407n S1 | sample |
 | Upper row | tags + bars 16 px lower | 407n A3 | sample |
