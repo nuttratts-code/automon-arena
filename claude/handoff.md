@@ -3,8 +3,9 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
 - **Set 414 (28 Dec, PC · OPEN · research COMPLETE WITH NOTES · docs only · values same):** all game texts read like real games → **claude/research-set414-wording.md** (counts + guideline §4). **Next = ORDER 414b** (same file §5): old → new table of every text, no game edit before the owner's OK.
-- **Set 413 (28 Dec · COMPLETE):** **claude/plan-set413.md V1.0, approved**: port only when EVERY page is OK; **no target dates**.
+- **Set 413 COMPLETE:** **claude/plan-set413.md V1.0**: port only when EVERY page is OK; no target dates.
 - **Set 411 (28 Dec, PC · OPEN · 411zzp OK by the owner · 339zzp READY, not built · sample only · values same):** main sample s339zzf/g. **Next = 339zzp: claude/preview-set339/s339zzp/notes.md** (field + bench tags = the total; all answered, no more questions; fight page checked, no fault). Then ORDER 339zzo.
+- **411zzq (28 Dec, OPEN):** plain hit redesign, answered, not built → **claude/preview-set411/order-411zzq.md**. Build after 339zzp.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, PC · OPEN · sample only, game stays pixel art):** HL-6 Guarilla test, 408d shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Keep automon-scratch/hl6-3d. Full line: archive (bottom).
@@ -17,8 +18,8 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - **บาลานซ์: เสร็จแล้ว** (HARD RULE 4 reads this line; set to "กำลังปรับ" while the user is tuning → no import, no measure)
 - Parked: set 368 2d (CCGS vertical slice, archive bottom) · sets 325 (→ 339) · 238+239 · 216/217 · hub tablet 305/308 → archive/relay/relay-2026-12-07-s342.md + relay-2026-12-10-s343.md (bottom).
 - Open decisions (details: claude/reviews.md + archive/handoff-trim-2026-11-10.md): game-log parked items (feeling tap, build label) · rune names → set 346 step 1 (food names, owner in the Balance Room) · legend rune idea "merge to Lv3 → +1 copy" (set 137, needs design options).
-- Older relay entries → claude/archive/relay/ (newest = relay-2026-12-10-s343.md); index line → archive/handoff-trim-2026-11-30.md.
-- Publish (current): **game v132 (ca5dd84) · balance room v202 (f92e521) · check v98 (414d4a4) · runlog viewer v2** (gate/CI history: archive/relay/). config/main.rev +1 per 💾; Claude writes must bump rev + savedAt or the page won't load them. Always `Artifact read` the Links URL first; publish directly if writer, else "publish pending" + paste-message (workflow/relay.md).
+- Older relay entries → claude/archive/relay/ (newest = relay-2026-12-10-s343.md).
+- Publish (current): **game v132 (ca5dd84) · balance room v202 (f92e521) · check v98 (414d4a4) · runlog viewer v2**. config/main.rev +1 per 💾; Claude writes must bump rev + savedAt or the page won't load them. Always `Artifact read` the Links URL first; publish directly if writer, else "publish pending" + paste-message (workflow/relay.md).
 - User-side todo: game v132: play 1–2 runs → Log → copy last 60 runs → Balance Room ดูผล → ผู้เล่นจริง → นับ · set 185: first enemy team should vary.
 
 ## State (durable facts only — history in archive)
