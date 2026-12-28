@@ -39,4 +39,4 @@ Effects + all values (Balance Room numbers) · bots + bosses · player saves + A
 8. [ ] **Close:** Relay line, reviews.md runenames row → closed, backlog line, handoff; open samples (s342h/g) get the new ui_th.json only if the owner asks.
 
 ## Timing
-Steps 0–2 now (Dec, ~1 chat + the owner's naming time; step 3 deferred, step 6 skipped). Step 5 ≈ 1 chat after the r38port merge; must land before the itch.io Draft 21 Jan 2027 (MVP1.5 target 31 Jan 2027). Step 6 ≈ 0–1 chat.
+Steps 0–2 now (Dec, ~1 chat + the owner's naming time; step 3 deferred, step 6 skipped). Step 5 ≈ 1 chat after the r38port merge; must land before the itch.io Draft (no date since set 413). Step 6 ≈ 0–1 chat.

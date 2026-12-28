@@ -53,7 +53,7 @@ Original creature auto-battler, *inspired by* Batomon Showdown but original: nev
 - Docs the user reads stay Thai: combat-rules, tribe-rules, shop-merge-rules, build-plan. Never translate them. Files still in Thai that the user doesn't read: translate to English when opened.
 
 ## Scope
-- MVP1 = single-player/offline; don't propose systems beyond it — done = web game v132 (set 193 B1). MVP1.5 = Godot port, same scope, target 31 Jan 2027 (owner set 344 E2; was 31 Dec 2026, set 193 C1). If behind build-plan.md → warn + suggest cuts. MVP2 = Ghost battle + online.
+- MVP1 = single-player/offline; don't propose systems beyond it — done = web game v132 (set 193 B1). MVP1.5 = Godot port, same scope + sound + full English (owner set 413), no target date (owner set 413, 28 Dec 2026; was 31 Jan 2027, set 344 E2): the port waits until every page has the owner's OK (claude/plan-set413.md); never warn about dates. MVP2 = Ghost battle + online.
 - Placeholder art (set 172): game page = free CC0 pixel tiles from Dungeon Crawl Stone Soup (art/placeholder/, credits there); Balance Room / check page = coloured shapes + names. Must not resemble the original game (the user makes real art later). AI-made art (owner's Gemini pictures + Hunyuan3D models, set 217) may ship — owner accepted the licence risk, conditions in claude/workflow/security.md part 2 (set 219 D).
 
 ## Decisions

@@ -13,8 +13,8 @@ description: 'Daily brief (สรุปประจำวัน / วันน�
 - `claude/reviews.md`: rows marked `open` (skip parked / ideas / Godot) with their age from the file date (the hook already prints those > 7 days).
 - WIP branches named in the Relay: `git log -1 --format='%h %cr' origin/<branch>` (how old the last step is).
 - CI: only if main got a code commit since the last Relay note of a green run → skill `ci-check`.
-- Plan dates (set 304 X1): plan-godot-migration steps 8–9 "Dates" → per date: days left + done or not (shop screen code merged on main? r38 port: no date since set 339n, never remind; itch.io URL in handoff Links?).
-- Dates: weeks left to MVP1.5 (31 Jan 2027, set 344 E2) · from 10 Jan 2027 (moved with the target, set 344 E2): the set 250 T2 itch.io warning (handoff Pending) · Friday → "รีวิวสัปดาห์วันนี้" · first chat of a month → weekly-review §9 monthly rule test.
+- Progress, no dates (owner set 413): claude/plan-set413.md Part A → pages with the owner's OK x/9 + the page now open. Never remind about the port or the itch.io Draft.
+- Dates: Friday → "รีวิวสัปดาห์วันนี้" · first chat of a month → weekly-review §9 monthly rule test.
 
 A source that cannot be read (fetch failed, file or branch missing, gh not signed in) → one line `ไม่ได้ตรวจ: <source> (<why>)` at the top of the brief — never an empty group that reads like "nothing waiting" (claude/workflow/replies.md "Check results", set 368b 1a).
 

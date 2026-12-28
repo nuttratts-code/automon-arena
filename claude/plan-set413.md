@@ -1,6 +1,6 @@
 # Plan set 413 — newest sample → the real game (28 Dec 2026)
 
-V0.1 · **waits for the owner's OK · nothing moved, no code touched.** Comes from claude/review-2026-12-28-structure.md items 1 (b) + 2.
+V1.0 · **approved by the owner 28 Dec (G1 H1 I1) · nothing moved, no code touched.** Comes from claude/review-2026-12-28-structure.md items 1 (b) + 2.
 Replaces step 8x-h / 9 of plan-set339 (branch) and step 8/9 of plan-set325 once the owner says OK.
 
 ## Owner answers (28 Dec)
@@ -9,7 +9,7 @@ Replaces step 8x-h / 9 of plan-set339 (branch) and step 8/9 of plan-set325 once 
 - **Before the itch.io Draft, besides the port:** safe saves · freeze at Fight + loading · sound · full English (all four).
 - **Backup rule unchanged:** full copy to claude/sample-339zz when a whole page is finished (close-out 0c ②), not every chat.
 - **Skipped, not decided:** 411zzo (damage numbers) + 339zzo (list of what is left) before or after the port. Both are page work, so "every page first" puts them before it; which one is first = ask.
-- **Open:** do the dates written in the docs (itch.io Draft 21 Jan 2027, MVP1.5 31 Jan 2027) still count? See "To ask" 1.
+- **28 Dec, second round:** G1 = both dates cancelled in the docs · H1 = Part B yes · I1 = 411zzo first, then 339zzo.
 
 ## Facts (measured 28 Dec: origin/main c90a1e7e, claude/sample-339zz da4fcb1e)
 - The sample branch already contains claude/r38-port-325 (sets 325 + 339), common base with main = 72797b07 (8 Dec). So the port = ONE git merge, not a copy piece by piece.
@@ -32,10 +32,10 @@ One page at a time (owner 22 Dec). Order after the current one = the owner's pic
 | A6 | Credits | not looked at | a card shows through · light theme text (B13) |
 | A7 | Run end | not looked at | light theme text on dark plates (B13) |
 | A8 | Pause menu, match result card | "good, leave" (339zzf) | needs his final OK only |
-| A9 | NEW: loading screen + sound volume | nothing exists | comes from the F answers; look = ui-preview first, after "To ask" 3 |
+| A9 | NEW: loading screen + sound volume | nothing exists | comes from the F answers; look = ui-preview first, after "To ask" |
 Phone sizes stay skipped (set 339). **Check:** every row has an OK line in PICKS.md.
 
-## Part B — guard while we wait (PROPOSED, needs a yes; no page work changes)
+## Part B — guard while we wait (owner H1: yes; written in close-out 0c ②; first run = the next finished page)
 At each whole-page backup also: (1) merge origin/main into claude/sample-339zz, so the 9 conflicts are solved once and do not pile up; (2) run the Godot tests there and write pass / fail in the round's notes. Never into main.
 Why: with "every page first" + "backup per page" the newest game stays outside tests and CI for as long as Part A lasts, and up to one page of work exists on one PC only.
 **Check:** a dry merge shows 0 conflicts after each backup. Security: secret grep before the push (as today).
@@ -64,7 +64,4 @@ Security for C: outside assets need a source + licence row in PROVENANCE / credi
 Not in the owner's list, can ride along: lighter shop screen (review item 5).
 
 ## To ask
-1. Dates in the docs: cancel both, or keep them as a soft target? Touches CLAUDE.md, build-plan, plan-godot-migration, handoff, daily-brief, art-look, chat-start.
-2. Part B: yes or no.
-3. D3 + D4 details before their own sets: who picks the sounds and where they come from · who writes the English texts · old runs after a value update = continue or restart (D1).
-4. Which page next: 411zzo or 339zzo.
+1. D3 + D4 details before their own sets: who picks the sounds and where they come from · who writes the English texts · old runs after a value update = continue or restart (D1).
