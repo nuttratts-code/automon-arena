@@ -2,7 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- **Set 415m (28 Dec, PC · OPEN · sample only, no gate · values same):** boss pictures (415l), ring under the boss's feet and B5's head in the fight log built in s339zzf/g, shown. **Next = his OK** → close the fight page + backup → claude/preview-set415/notes.md "415m" (last lines).
+- **Set 415m (28 Dec, PC · OPEN · COMPLETE WITH NOTES · sample only, no gate · values same):** ring under the boss + B5's head built in s339zzf/g, OK waits. He cannot see burn / shock being put on: cause + options found, nothing built. **Next = 415n:** his picks A / B → claude/preview-set415/notes.md "415m part 2"; then close the fight page + backup.
 - **Set 414g (28 Dec, PC · Part 1 OK by the owner, COMPLETE WITH NOTES · sample only · values same):** new Thai texts, pause menu, match result card, fight clock = OK in s339zzf/g; backup claude/sample-339zz 4f1943eb (guard not run). **Next (owner's pick): the FIGHT page** → claude/plan-set413.md Part A row A2: first his OK on what is built, then what is left. English (339zzo) waits until all Thai is finished.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
