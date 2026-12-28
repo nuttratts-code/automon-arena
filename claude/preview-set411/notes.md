@@ -681,7 +681,17 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 - **Ask first (one open point):** the hub has no clip of the heal buff (healHitUp); it has its own colour now. Add buff_heal? (advice yes)
 - **Tool code:** tools/asset-hub/vfx/rec.gd on main still has the 0.36 s fault + the tick entries: branch + setup + gate (handoff "Pending bundle"), its own yes from the owner.
 
-## ORDER for 411zzo (owner 28 Dec, answer to Round 68; NOT started: the chat was full; sample copy only)
+## Round 69 (411zzo, 28 Dec) — damage numbers: full strength at once, size by damage, small burn, IN the main sample s339zzf/g (r69-numbers-new.jpg), waits for the owner's F5
+- **Owner's answers:** A1 share of the target's max HP, 3 sizes (< 5 % = 3 px dots, 5-15 % = 4, 15 % and more = 5; a boss with several bars: of one bar) · B1 a form 2 / 3 strike with little damage = small number · C1 burn always 2 px dots, no shrinking · D1 shock like a hit · E1 heal, armor, buffs: the new motion, 3 px dots · F1 x2 / x4 same time as before (0.42 s) · G2 in the main sample itself, not a copy · H1 numbers in front of the buff tags.
+- **Why 5 % / 15 % (9 real fights, rounds 2, 7, 12, 3 teams, 721 hits):** small / middle / big = 79/17/5, 75/21/4, 72/14/14 %. Fixed steps 10 / 30 damage would give 94/6/0 in round 2 and 66/23/10 in round 12.
+- **Built:** dmg_num.gd: first picture = full strength, 2 dots too big, 1 dot too big from 0.06 s, its size from 0.12 s; drifts up 10 small dots / s all the time, fades 0.62-0.86 s as before. A pile = first free place, the same drift for all, so rows keep their distance (`grow()`, `_height()`); no more `slot` / `base`. Numbers of one moment come 0.05 s apart (before: 0.05 s late also when the lower one was old). Under 1061 px height: at least 2 px per dot, one px between the sizes; there burn = as big as a small number. battle_view.gd: `_num_size()`; the number layer is now a child of the battle screen right after battle_team.gd (H1), under the details panel and the result card.
+- **Side effect of H1:** the layer is also in front of the HP bars and stat tags of the row behind (one layer draws all of them).
+- **Measured (same fight as Round 68, old -> new):** stands still 0.48 -> 0.03 s · readable x1 0.62 -> 0.68 s, x2 / x4 0.30 -> 0.33 s · life 0.85 and 0.42 s, travel 24-25 px, at most 12 at once (x4: 19) = as before · sizes 143 burn, 42 / 10 / 6 hits, 7 / 2 / 5 shocks · rows of a pile too close: 0 of 2221 pairs. Overlap of two creatures 2 % (x4: 7 %).
+- **Checked:** x1 x2 x4 x8 without a script error, two fights in a row, details panel open, 1366x768. **Not checked:** the motion by eye (F5), a boss with several bars, a window taller than 1061 px (this screen is too small), sound.
+- **Seen, not changed (his rule "more = rows on top"):** a big hit that lands while burn and another number still stand is drawn above the head (r69, bottom row, 88).
+- **Back:** old files in s339zzf/bak-411zzo-scripts/ (dmg_num.gd, battle_view.gd).
+
+## ORDER for 411zzo (DONE = Round 69; owner 28 Dec, answer to Round 68)
 - **Owner's words:** "แก้ครบ 3 จุด: จังหวะโผล่ ขนาดตามดาเมจ เบิร์นเล็กลง ทำในสำเนา ไม่แตะเกมจริง".
 - **The 3 spots as they were offered to him (values = proposed, "(ค่าเสนอ)"):** ① full strength from the first picture, starts big and shrinks to normal in 0.12 s, then drifts up slowly until it is gone (no standing still) ② size follows the damage ③ burn numbers smaller, no pop.
 - **Ask first (nothing of this was asked):**
