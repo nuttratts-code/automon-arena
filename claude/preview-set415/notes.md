@@ -82,3 +82,17 @@
 **Not checked:** dark backgrounds, motion, phone, other fights, early rounds (the 40 line).
 **Rebuild:** `python -I mocklog4.py <automon-scratch/s415r2> <s339zzf/g> <out>` (needs mocklog.py, mocklog2.py, mocklog3.py and E1.jpg beside it).
 **Next:** he looks at E5: OK or fixes. Motion clip only when he orders it, build into s339zzf/g only when he says so.
+
+## Round 5 = 415e (28 Dec): K-compare.jpg, K1.jpg, K2.jpg, K-speed.jpg, K-numbers.jpg (log), N-creatures.jpg (field) · pictures + a test copy only
+**His words:** keep the small numbers · take the burn tags out, the creature shows it already · try cut corners instead of the faded ends · test every form of number, on the creatures too, min and max.
+**Answers (buttons):** A1 = two versions beside E5 · B1 = burn makes a row only when it makes one fall (flame in the striker's place, plain number) · C1 = flying numbers AND the tags on the creature AND the log · D1 = in full up to 9999, from 10,000 on 15K / 1.2M / 90M, log and flying numbers alike.
+**K1** = clean ends, cut top left + bottom right (14 px). **K2** = same cut, colour 38 % at the ends. Rows are 428 px wide (E5 494), 3 rows end at y 208. Claude's advice: K1 (K2 loses the blue on the sky again). Number zone 208 instead of 198: two 4-digit numbers fit with 9 px left.
+**Numbers in the log:** 18 forms from 1 to 90M, one / two numbers, ×6, fallen, burn fall: all fit.
+**Numbers on the creatures** (numtest.gd, copy automon-scratch/s415r5/g, 12 creatures, 1920x1061): 4 hurts + 11 gains with 1, 12, 88, 134, 999, 9999, 10K to 90M: nothing leaves the window, no missing sign, no two creatures' numbers touch. Tags with 1, 88, 999, 9.9K, 999K, 90M: all readable, they wrap to more rows by themselves (looked at 1, 999, 9.9K, 90M).
+**Forced worst case:** 8 numbers of 9999 on all 12 creatures at once = they cover each other. Does not happen like that in a fight; not changed.
+**Found, told him, nothing changed:** (1) execute, link, skill, storm, counter, armorBreak, downSkill hurt without any flying number (battle_view.gd apply(): only hit, shock, burn, reflect) (2) the tags shorten from 1,000 on (9.9K), the flying numbers from 10,000 on (3) at x8 the game shows no flying numbers at all, by an earlier decision.
+**Old golden battles (3000):** biggest single damage of a battle: median 35 (run), 178 (boss), 50 (random); biggest 15,261 (boss), 90,368,550 (one run battle). Half of the falls in the pictured fight (5 of 10) come from burn.
+**nfmt is only in the test copy** (nfmt-patch.py): goes into s339zzf/g together with the log, when he orders the build.
+**Not checked:** phone, dark backgrounds, motion, English.
+**Rebuild:** `python -I mocklog5.py <automon-scratch/s415r2> <s339zzf/g> <out> 28718` · field: s339zzf/run.sh res://numtest.gd <copy> th 1920x1061 <tag> <out>.
+**Next:** he picks K1 / K2 / E5 and says whether the seven damage sorts get a number.

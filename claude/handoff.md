@@ -3,8 +3,7 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
 - 🔒 set 414e · new Thai texts wired into the screens of the main sample · files: automon-scratch/s339zzf/g scripts-ui + data/ui_th.json (sample only)
-- 🔒 set 415e · fight log round 5 + number test · files: claude/preview-set415 (docs only), own copy automon-scratch/s415r5
-- **Set 415 (28 Dec, OPEN · pictures only):** fight log: E5 still + speed strip shown (415d). **Next:** his OK or fixes; no clip, no build before he orders it → claude/preview-set415/notes.md (end).
+- **Set 415 (28 Dec, OPEN · pictures only):** fight log 415e shown: cut corners K1 / K2 beside E5, burn tags out, number test 1 to 90M passed. **Next:** he picks the ends + number for 7 damage sorts; no clip, no build before he orders it → claude/preview-set415/notes.md (end).
 - **Set 414d (28 Dec, PC · OPEN · sample only · values same):** new Thai texts: data files of s339zzf/g DONE (176 screen texts, credits, text_th.json), screens not wired. **Next, nothing to ask:** claude/plan-set414.md "Where 414d stopped" → 1.4, then the menu picture (1.6) before the buttons.
 - **Set 411 / 339zzp (28 Dec, PC · 411zzp + 339zzp OK by the owner, COMPLETE WITH NOTES · sample only · values same):** main sample s339zzf/g; field + bench tags = the total (port list: claude/preview-set339/s339zzp/notes.md; the copy s411zzq/g may lack it). **Next** = ORDER 339zzo · or a page of plan-set413 Part A.
 - **411zzq (28 Dec, OPEN · sample only · values same):** new plain hit (big white slash + burst, 3 sizes, number 0.1 s later) BUILT in s339zzf/g, waits for the owner's F5. **Next:** his OK or fixes, then hub clips hit1 + hit5 → claude/preview-set411/order-411zzq.md "Round 77".
