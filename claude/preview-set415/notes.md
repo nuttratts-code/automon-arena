@@ -118,3 +118,14 @@
 **Rebuild:** `python -I mocklog6.py <automon-scratch/s415r2> <s339zzf/g> <out> 28718` (needs mocklog.py to mocklog5.py beside it; one more argument = a file name for the check sheet).
 **PICKED (owner, 28 Dec): "ใช้ K3"** = the look of the fight log. His words: no clip yet, not in the game yet.
 **Next:** nothing until he orders it: the clip, or the build into s339zzf/g (look = mocklog6.py style 3, together with nfmt-patch.py).
+
+## Round 7 = 415g (28 Dec): K3 BUILT into s339zzf/g, waits for his F5 (g/K3-built.jpg = the game, same moment as K3.jpg)
+**Picks (buttons):** next work = A2 log + A3 hub clips (A1 foe food from the details NOT picked) · x2 to x4 = an attack that takes 15 % and more of the target's full life, and falls · life of a row = "both": new rows push old ones out, and 3 s without a new row = all fade out.
+**Built:** `python -I g/k3_build.py <game root>` = new scripts/ui/fight_log.gd + hooks in battle.gd, battle_view.gd + nfmt (flying numbers in full up to 9999, then 15K / 90M). Backup s339zzf/bak-415g-scripts. **Port list = these 3 files.** One row = one baked picture in whole screen px; motion: in 0.15 s + 12 px from the striker's side, push 0.17 s, out 0.2 s, several 0.055 s apart, no scaling.
+**Claude's own calls (tell / ask):** more than 3 attacks at the same moment (everybody strikes on whole seconds: 7 of 42 at x1) = 3 rows, falls first, then the biggest share of life · a pause stops the 3 s · the log stays (dimmed) behind the result card until its 3 s are over · a boss without a hub picture in the game = its block from the field · a fall by the overtime storm (no striker) makes no row · a hit inside the own side makes no row.
+**Checked (g/logtest.gd + g/check_rows.py, own count of the events):** x1, x2 (round 3), x4, x8, boss B5, 1366x768: every row asked for was made, none too many · details panel opens beside it, same before / after · pause · result card · UI tests 40/40, credits + project 8/8 · about 2 ms a row, 30 to 38 ms once per window size.
+**Not checked:** battle suite (over the 200 s limit, no engine file changed) · bigger than 1924x1061 · phone · motion by eye · English · dark grounds.
+**Food plates of the fight, OPEN:** his words "เหลือแค่ไอคอนกับตัวเลขเหมือนฝั่งเรา", then "เอาออกให้หมดเหลือแค่ไอคอนอาหารอะ". g/food-icon.jpg: B1 icon in the gold plate (advice: it is a button, rule 339ze gold) · B2 icon alone. Nothing built. A press shows the team's list as today.
+
+## Hub clips hit1 + hit5 (415g): recorded from the main sample, in the hub, old ones = automon-scratch/vfxhub/old-415g (g/hub-hit.jpg)
+rec.gd (branch claude/hub-clips-415g): slash size from the number, number 0.10 s later, the old fire switch is out. hit1 = 12 of HL-3's life = middle size, hit5 = 60 = big.
