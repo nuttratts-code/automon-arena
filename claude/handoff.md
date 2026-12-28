@@ -2,7 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 415l · boss pictures from the hub in the fight sample (s339zzf/g) · files/areas: sample only, claude/preview-set415/, preview-set339/PICKS.md, plan-set413.md
+- 🔒 set 415l (28 Dec, PC · OPEN · sample only, no gate · values same) · boss pictures from the hub BUILT in s339zzf/g, waits for the owner's OK → claude/preview-set415/notes.md "415l" · files/areas: sample, preview-set415/, preview-set339/PICKS.md, plan-set413.md
 - **Set 415k (28 Dec, PC · OPEN · COMPLETE WITH NOTES · sample only, no gate · values same):** food button in the details (fight both sides + shop) = OK after F5 in s339zzf/g; fight log right at all six bosses. **Next = 415l:** boss pictures from the hub, all six → owner OK → close the fight page + backup → claude/preview-set415/notes.md "Order for 415l".
 - **Set 414g (28 Dec, PC · Part 1 OK by the owner, COMPLETE WITH NOTES · sample only · values same):** new Thai texts, pause menu, match result card, fight clock = OK in s339zzf/g; backup claude/sample-339zz 4f1943eb (guard not run). **Next (owner's pick): the FIGHT page** → claude/plan-set413.md Part A row A2: first his OK on what is built, then what is left. English (339zzo) waits until all Thai is finished.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).

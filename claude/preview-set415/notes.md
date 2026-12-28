@@ -181,3 +181,13 @@ Tools: j/foefood.gd (run with `PROJ=D:/GitHub/automon-scratch/s339zzf/g bash D:/
 2. His OK on the boss pictures → **close the fight page:** PICKS.md, plan-set413 A2 = OK, backup to claude/sample-339zz (skill close-out 0c).
 3. Then ask which page is next: A1 food offer · A2 name + continue · A3 credits · A4 run end. English (339zzo) waits until all Thai is finished.
 Open, told him, no answer: the violet ◆ number in the shop counts worn foods only.
+
+## 415l (28 Dec): boss pictures from the hub, BUILT in s339zzf/g, waits for the owner's OK
+- k/l_bosses.py = the hub export's own functions for B1..B6 only → data/units, data/units_stage, units_stage.json, names, B1 feet. PNGs were imported by the owner's open editor. Old files: automon-scratch/bak-415l.
+- stage3d.gd: no hub size = the still is as tall as before; the empty room of a sheet ("pad" in units_stage.json) does not count, so B1's dots = the other big bosses' dots (4.89 screen px, B2 3.26: it takes one cell, so it is not "big").
+- Names: runboss.gd shown_name / hub_names, filled by app.gd; app, popups, prep use it (B1 = Stolem in shop + fight). game.json names stay for the logic and the save hash.
+- Hub: B1 idle 8 frames runs, feet moved to the sheet by the known padding (= hub carryFeet). Not set: size of all six, feet + shadow of B2..B5 (defaults). B6 feet (0.79) were set on the 12 Dec picture; on the new ★ the point is at the knee, so it stands 11 dots too low (the hub shadow tab shows the same).
+- Checks: k/l_shots.gd (shop, field, details, fallen) 0 fails; k_log at six bosses: rows = events; tests stage, team, ui: the same single FAIL before and after (golden stage, js_pow rounding).
+- Found, NOT changed, asked: (1) the white floor ring of a tapped boss lies on its first cell, the boss stands in the middle of its cells (B1 B3 B5 B6; B4 a little; there before 415l) (2) B5 in the fight log: the row shows the top of the picture = wings, the head is cut away.
+- The last-round dummy still has no picture (a block).
+- For the port: tools/asset-hub/export_pics.py ID_RE + "pad" (branch + gate).
