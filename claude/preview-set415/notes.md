@@ -140,3 +140,9 @@ rec.gd (branch claude/hub-clips-415g): slash size from the number, number 0.10 s
 **Checked (h/k4test.gd, own count of the events):** x2, x4, x8, x16 (1366x768), rounds 6 9 12 14: 39 falls, 39 rows, same striker, fallen and order · the log itself at most 12 ms in one frame, 21 to 25 ms once per window size · keys 1 to 5.
 **Not checked:** x1 to the end of a fight · boss · a real storm fall in a fight (its row was made by hand) · UI tests · bigger screens · phone.
 **Seen, not looked into:** one frame of about 140 ms in a fight at x4 / x8 that is not the log.
+
+## Round 9 = 415i (28 Dec): entrance 1 "the striker rams" PICKED by the owner, the rest is out of the sample
+**Done:** fight_log.gd has one entrance; the other four, the old fade and the keys 1 to 5 are gone (h/fight_log.gd = the sample now; all five kept only in h/entrances/). Port list = the 3 files of 415g.
+**Checked:** x1 to the end (round 14), x4 (round 9, 1366x768), x8 (round 12): 32 falls, 32 rows, same striker, fallen and order · frames of the entrance, burn, storm row (made by hand) looked at.
+**Not checked:** boss · a real storm fall in a fight · UI tests · bigger screens · phone · the 140 ms frame in a fight that is not the log (seen in every run, cause unknown).
+**Claude's own calls, told him, he did not object:** 0.25 s between several falls · burn fall = the flame. **Next on the fight page:** food plates = icon only, B1 / B2 (Round 7).

@@ -44,7 +44,6 @@ func _initialize() -> void:
 		flog.clear()
 		flog.prepare()
 		flog._quiet = 0.0
-		flog.how = how
 		for n in 40: flog._step(1.0 / 60.0)
 		flog._next = 0.0
 		for n in 252:
@@ -54,7 +53,6 @@ func _initialize() -> void:
 			var im := root.get_texture().get_image()
 			im.get_region(Rect2i((im.get_width() - 520) / 2, 0, 520, 216)).save_png(A[0] + "/h%d_%03d.png" % [how, n])
 	flog.clear()
-	flog.how = 1
 	flog._new.append({"from": -1, "to": both[1][0], "us": true, "burn": false})
 	for n in 60: flog._step(1.0 / 60.0)
 	await _shot(A[0] + "/storm%s.png" % A[5][0])

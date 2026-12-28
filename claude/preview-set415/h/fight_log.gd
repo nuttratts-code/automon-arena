@@ -1,5 +1,5 @@
 extends Control
-# set 415h (owner 28 Dec, replaces the numbers and the small hits of K3): who made whom fall, 3 rows in the middle of the upper edge, newest on top.
+# set 415h / 415i (owner 28 Dec, replaces the numbers and the small hits of K3): who made whom fall, 3 rows in the middle of the upper edge, newest on top.
 # Ours always left + blue, the foe always right + red, the arrow points to the one who falls and turns grey. Every fall = one row, the same at every speed.
 # Burn = a flame in the striker's place. No striker (storm …) = only the one who falls, the other half empty.
 # Several at once come one after another (T_NEXT), none is dropped. A row stays until new ones push it out; QUIET s without a new row = all fade out
@@ -26,13 +26,12 @@ const T_PUSH := 0.17
 const T_OUT := 0.2
 const T_NEXT := 0.25 # several falls at once
 const QUIET := 3.0
-const HIT := [0.0, 0.17, 0.15, 0.13, 0.08, 0.15] # s from the start of a row to the blow, per entrance
+const HIT := 0.17   # s from the start of a row to the blow: the striker rams the one who falls (owner 28 Dec)
 const FLASH := 0.15
 const GREY := 0.06   # the one who falls turns grey under the white
 
 var view: Node = null # battle_view.gd
-var how := 1          # entrance: 0 plain fade (415g) · 1 the striker rams · 2 both halves clash · 3 drops from the edge · 4 the fallen first, then who did it · 5 a white line that opens
-var rows: Array = []  # newest first: {n Control, p parts, us, solo, how, age, y, y0, y_age, a, a0, out}
+var rows: Array = []  # newest first: {n Control, p parts, us, solo, age, y, y0, y_age, a, a0, out}
 var _new: Array = []  # falls that wait for their row: {from, to, us, burn}
 var _last := {}       # uid -> its last damage event
 var _next := 0.0
@@ -89,10 +88,7 @@ func _push(r: Dictionary) -> void:
 	var kx := _p(PAD) if us else w - _p(PAD) - _p(PW)
 	var vx := w - _p(PAD) - _p(PW) if us else _p(PAD)
 	var p := {}
-	p["one"] = _part(n, _tex["half%s" % us], 0) # the half of the one who falls
-	if not solo:
-		p["mine"] = _part(n, _tex["half%s" % (not us)], 0)
-		p["full"] = _part(n, _tex["full"], 0)
+	p["band"] = _part(n, _tex["half%s" % us] if solo else _tex["full"], 0) # no striker = only the half of the one who falls
 	p["flash"] = _part(n, _tex["half%s" % us] if solo else _tex["full"], 0)
 	p["flash"].material = _pale
 	if not solo:
@@ -103,7 +99,7 @@ func _push(r: Dictionary) -> void:
 	p["dead"] = _part(n, _pic(r["to"], not us, "dead"), vx)
 	p["pale"] = _part(n, _pic(r["to"], not us, "live"), vx)
 	p["pale"].material = _pale
-	rows.push_front({"n": n, "p": p, "us": us, "solo": solo, "how": how, "age": 0.0, "y": 0.0, "y0": 0.0, "y_age": T_PUSH, "a": FADE[0], "a0": FADE[0], "out": -1.0, "to": r["to"], "from": r["from"], "burn": r["burn"]})
+	rows.push_front({"n": n, "p": p, "us": us, "solo": solo, "age": 0.0, "y": 0.0, "y0": 0.0, "y_age": T_PUSH, "a": FADE[0], "a0": FADE[0], "out": -1.0, "to": r["to"], "from": r["from"], "burn": r["burn"]})
 	var i := 0
 	for o in rows:
 		if o["out"] >= 0.0: continue
@@ -111,7 +107,7 @@ func _push(r: Dictionary) -> void:
 			o["y0"] = _y(o)
 			o["a0"] = _a(o)
 			o["y"] = float(i)
-			o["y_age"] = -0.08 if how == 3 else 0.0 # a row that drops pushes the others when it lands
+			o["y_age"] = 0.0
 			if i < FADE.size(): o["a"] = FADE[i]
 			else: o["out"] = 0.0
 		i += 1
@@ -168,92 +164,33 @@ func _step(delta: float) -> void:
 func _draw_row(o: Dictionary) -> void:
 	var one := get_viewport().get_final_transform().get_scale().x # screen px per unit here
 	var t: float = o["age"]
-	var st: int = o["how"]
 	var dir := 1.0 if o["us"] else -1.0 # from the striker to the one who falls
-	var k := t - float(HIT[st])         # s since the blow
-	var white := clampf(1.0 - k / FLASH, 0.0, 1.0) if k >= 0.0 and st > 0 else 0.0
-	var shake := dir * 11.0 * exp(-k * 13.0) * cos(k * 40.0) if k >= 0.0 and st > 0 else 0.0
-	var seen := _ease(t / 0.08)
-	var row := Vector2.ZERO
-	var by := 0.0
-	var by_a := 1.0
-	var half := 0.0   # both halves away from the middle
-	var full := 1.0   # the whole band; the rest = the half of the one who falls
-	var arrow := 0.0 if k < 0.0 else _ease(k / 0.1)
-	var arrow_x := -dir * 14.0 * (1.0 - arrow)
-	var open := 1.0
-	var line := 0.0
-	match st:
-		0:
-			seen = _ease(t / 0.15)
-			row.x = -dir * 12.0 * (1.0 - seen)
-			arrow = 1.0
-			arrow_x = 0.0
-		1:
-			by = lerpf(-64.0, 16.0, _rush(t / HIT[1])) if k < 0.0 else 16.0 * (1.0 - _ease(k / 0.18))
-			by_a = clampf(t / 0.07, 0.0, 1.0)
-		2:
-			half = 90.0 * (1.0 - _rush(t / HIT[2]))
-			full = 0.0 if k < 0.0 else 1.0
-			by = -9.0 * exp(-k * 13.0) * absf(sin(k * 24.0)) if k >= 0.0 else 0.0
-		3:
-			row.y = -(H + TOP) * (1.0 - _rush(t / HIT[3])) if k < 0.0 else 7.0 * exp(-k * 14.0) * sin(k * 36.0)
-			seen = 1.0
-			arrow = 1.0
-			arrow_x = 0.0
-		4:
-			var q := t - 0.26
-			full = _ease(q / 0.1)
-			by = -46.0 * (1.0 - _ease(q / 0.16))
-			by_a = clampf(q / 0.08, 0.0, 1.0)
-			arrow = _ease((q - 0.05) / 0.1)
-			arrow_x = -dir * 14.0 * (1.0 - arrow)
-		5:
-			open = lerpf(0.06, 1.0, _rush((t - 0.05) / (HIT[5] - 0.05)))
-			seen = _ease(t / 0.04)
-			line = 1.0 - _ease((t - 0.05) / (HIT[5] - 0.05))
-			arrow = 1.0
-			arrow_x = 0.0
+	var k := t - HIT                    # s since the blow
+	var hit_now := k >= 0.0
+	var white := clampf(1.0 - k / FLASH, 0.0, 1.0) if hit_now else 0.0
+	var shake := dir * 11.0 * exp(-k * 13.0) * cos(k * 40.0) if hit_now else 0.0
+	var by := 16.0 * (1.0 - _ease(k / 0.18)) if hit_now else lerpf(-64.0, 16.0, _rush(t / HIT))
+	var arrow := _ease(k / 0.1) if hit_now else 0.0
 	var p: Dictionary = o["p"]
-	var solo: bool = o["solo"]
-	var grey := st == 0 or k >= GREY
-	var vx := shake
-	var w := _w()
-	var cut := roundi(_p(H) * (1.0 - open) * 0.5) # entrance 5: what is still closed above and below
 	var n: Control = o["n"]
-	n.clip_contents = cut > 0
-	n.size = Vector2(w, _p(H) - 2 * cut) / one
-	n.position = Vector2(roundf((size.x * one - w) * 0.5 + row.x * _f), roundf((TOP + _y(o) * (H + GAP) + row.y) * _f) + cut) / one
-	n.modulate.a = seen * _a(o) * (1.0 if o["out"] < 0.0 else 1.0 - pow(o["out"] / T_OUT, 2.0))
-	if solo: _at(p["one"], dir * half, 1.0, cut, one)
-	else:
-		_at(p["one"], dir * half, 1.0 - full, cut, one)
-		_at(p["mine"], -dir * half, 1.0 - full if st == 2 else 0.0, cut, one)
-		_at(p["full"], 0.0, full, cut, one)
-		_at(p["arrow"], arrow_x, arrow, cut, one)
-		_at(p["by"], dir * by - dir * half, by_a, cut, one)
-	_at(p["flash"], 0.0, maxf(line, 0.62 * white * white), cut, one)
-	_at(p["live"], vx + dir * half, 0.0 if grey else 1.0, cut, one)
-	_at(p["dead"], vx + dir * half, 1.0 if grey else 0.0, cut, one)
-	_at(p["pale"], vx + dir * half, white, cut, one)
+	n.size = Vector2(_w(), _p(H)) / one
+	n.position = Vector2(roundf((size.x * one - _w()) * 0.5), roundf((TOP + _y(o) * (H + GAP)) * _f)) / one
+	n.modulate.a = _ease(t / 0.08) * _a(o) * (1.0 if o["out"] < 0.0 else 1.0 - pow(o["out"] / T_OUT, 2.0))
+	_at(p["band"], 0.0, 1.0, one)
+	_at(p["flash"], 0.0, 0.62 * white * white, one)
+	if not o["solo"]:
+		_at(p["arrow"], -dir * 14.0 * (1.0 - arrow), arrow, one)
+		_at(p["by"], dir * by, clampf(t / 0.07, 0.0, 1.0), one)
+	_at(p["live"], shake, 0.0 if k >= GREY else 1.0, one)
+	_at(p["dead"], shake, 1.0 if k >= GREY else 0.0, one)
+	_at(p["pale"], shake, white, one)
 
-func _at(r: TextureRect, dx: float, a: float, cut: int, one: float) -> void:
+func _at(r: TextureRect, dx: float, a: float, one: float) -> void:
 	r.visible = a > 0.0
 	if not r.visible: return
 	r.modulate.a = a
 	r.size = Vector2(r.texture.get_size()) / one
-	r.position = (r.get_meta("at") + Vector2(roundf(dx * _f), -cut)) / one
-
-# SAMPLE ONLY (415h, goes when an entrance is picked): 1 to 5 in the fight = that entrance, shown at once
-func _unhandled_key_input(e: InputEvent) -> void:
-	if not (e is InputEventKey and e.pressed and not e.echo) or not is_visible_in_tree() or view == null: return
-	var pk := (e as InputEventKey).physical_keycode
-	if pk < KEY_1 or pk > KEY_5: return
-	how = pk - KEY_0
-	var ids := [-1, -1]
-	for id in view.units: ids[view.units[id]["side"]] = id
-	if ids.min() < 0: return
-	_new.append({"from": rows[0]["from"], "to": rows[0]["to"], "us": rows[0]["us"], "burn": rows[0]["burn"]} if not rows.is_empty() else {"from": ids[0], "to": ids[1], "us": true, "burn": false})
+	r.position = (r.get_meta("at") + Vector2(roundf(dx * _f), 0.0)) / one
 
 # ---------- the pictures ----------
 func _now_f() -> float:
