@@ -25,7 +25,7 @@ One page at a time (owner 22 Dec). Order after the current one = the owner's pic
 | # | Page | State | Left |
 |---|---|---|---|
 | A1 | Shop | OK 24 Dec, small details rest | pick E trophy handles · English texts · ×3 zoom of clock, credits, message plates (339zzo) |
-| A2 | Fight | played and passed 24 Dec, still open in set 407 | 411zzo damage numbers · foe food shown from the details · OK on 407r + t/u + w · 407r ground cut not built · 339zzo list |
+| A2 | Fight | played and passed 24 Dec, still open in set 407 | 411zzo damage numbers (built, his OK open) · 411zzp burn / shock put on = number at the marks · foe food shown from the details · OK on 407r + t/u + w · 407r ground cut not built · 339zzo list |
 | A3 | Food offer | built (gold cards) | owner look |
 | A4 | Windows, 12 of them (shop, runes, rune, tribes, tribe, diff, replays, mx, legend, gloss, log, runcode) | **PARKED by the owner, do not ask** | he reopens them himself; the port cannot start before that |
 | A5 | Name + continue | not looked at | own round |

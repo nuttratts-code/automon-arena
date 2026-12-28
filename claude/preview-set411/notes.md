@@ -681,6 +681,22 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 - **Ask first (one open point):** the hub has no clip of the heal buff (healHitUp); it has its own colour now. Add buff_heal? (advice yes)
 - **Tool code:** tools/asset-hub/vfx/rec.gd on main still has the 0.36 s fault + the tick entries: branch + setup + gate (handoff "Pending bundle"), its own yes from the owner.
 
+## ORDER for 411zzp (owner 28 Dec, after Round 69; NOT started: the chat was full at 212k; main sample s339zzf/g only)
+- **Owner's words:** "เพิ่มตัวเลขอีกจุดนึงหน่อย ตอนติดไฟกับสายฟ้าอะ ยังไม่มีตัวบอกเลย ใช้ของเดิมเลยคือ เอาจุดที่แสดงเผาอยุ่แล้วอะ ถ้าติดเผาหรือช้อคเพิ่ม ให้เลขขึ้นที่บริเวนนั้นเลย ได้มั้ย".
+- **Understood:** when an attack puts burn or shock on a creature (or adds more), the player must see it at the place that already shows the total (the small flame / bolt + number at the creature's back edge, under the blue buff tags). Not a new number on the body.
+- **Clash, tell him first:** 27 Dec he chose "putting a status on = no number" (this file, "411v" answers A1 · PICKS.md "Damage numbers"). This order replaces that; the PICKS line gets changed with it. "No plus sign" (PICKS, REFUSED) still stands.
+- **Ask first, with buttons (nothing of this was asked):**
+  (a) what comes up there: A1 the total that is already there jumps (starts bigger, shrinks in 0.12 s like Round 69) and shows the new total (advice: it is "ใช้ของเดิมเลย", nothing new on screen) · A2 the added amount comes up beside the mark, drifts up and goes, the total changes · A3 both.
+  (b) only if A2 / A3: without a plus the added amount can be read as the total or as damage; how to tell them apart (own colour of the mark, smaller, above it).
+  (c) first time burn / shock is put on: no mark stands there yet; the mark comes up with the same jump? (advice yes)
+  (d) the total goes DOWN (burn runs out, shock used up): stays still as now? (advice yes)
+  (e) several adds in one beat = one jump; x2 / x4 the same time as the numbers; x8 and up none? (advice yes)
+  (f) is Round 69 itself OK? He did not say it. Also open from Round 69: a big hit above the head when others still stand (keep, or on the body).
+- **Where in the code (s339zzf/g):** battle_view.gd `apply()` "burn", "shock": the event has `amount` (added) and `total`, v[k] is set there; nothing marks the moment yet · battle_team.gd `_draw_marks()` / `_marks_of()` draw the marks (`_outlined` = symbol, `_mktext` = font "mono" size 9, colours MK_COL), again every picture from the unit's values. Keep the look (font, colour, 1 px edge); jump by whole px sizes, a smooth scale blurs. The marks are BEHIND the damage numbers since Round 69 (H1): check that a number on the body does not hide the jump.
+- **Small moments stay small** (his rule): clearly weaker than a real hit; burn is put on very often (count it in a real fight before choosing the size).
+- **Check:** files/zzo_numrec.gd saves real fights (teams fire / bolt / mix); stills before / at / after, both sides, first and back row, x1 x2 x4; no script errors. Then open Godot, F5.
+- **Claude's own calls in Round 69 he never named (ask only if he brings them up):** drift 10 small dots / s · start 3 dots under the middle · 0.05 s between numbers of one moment · light blue foot on the middle and big size · at least 2 px per dot on small screens.
+
 ## Round 69 (411zzo, 28 Dec) — damage numbers: full strength at once, size by damage, small burn, IN the main sample s339zzf/g (r69-numbers-new.jpg), waits for the owner's F5
 - **Owner's answers:** A1 share of the target's max HP, 3 sizes (< 5 % = 3 px dots, 5-15 % = 4, 15 % and more = 5; a boss with several bars: of one bar) · B1 a form 2 / 3 strike with little damage = small number · C1 burn always 2 px dots, no shrinking · D1 shock like a hit · E1 heal, armor, buffs: the new motion, 3 px dots · F1 x2 / x4 same time as before (0.42 s) · G2 in the main sample itself, not a copy · H1 numbers in front of the buff tags.
 - **Why 5 % / 15 % (9 real fights, rounds 2, 7, 12, 3 teams, 721 hits):** small / middle / big = 79/17/5, 75/21/4, 72/14/14 %. Fixed steps 10 / 30 damage would give 94/6/0 in round 2 and 66/23/10 in round 12.
