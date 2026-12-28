@@ -2,9 +2,8 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 414d · new Thai texts into the main sample (plan-set414 Part 1) · files/areas: automon-scratch/s339zzf/g data/ + scripts/ui/ (detail_panel, popups, rune_offer, match_pop, round_box, app, prep, sys_menu), tests
 - **Set 415 (28 Dec, OPEN · pictures only):** fight log: E5 still + speed strip shown (415d). **Next:** his OK or fixes; no clip, no build before he orders it → claude/preview-set415/notes.md (end).
-- **Set 414c (28 Dec, PC · OPEN · plan OK by the owner · values same):** the 592 new Thai texts go in (A3 split, B1 pause menu buttons). **Next, nothing to ask:** claude/plan-set414.md Part 1 from step 1.1, in the sample s339zzf/g; menu picture (1.6) to him before the buttons.
+- **Set 414d (28 Dec, PC · OPEN · sample only · values same):** new Thai texts: data files of s339zzf/g DONE (176 screen texts, credits, text_th.json), screens not wired. **Next, nothing to ask:** claude/plan-set414.md "Where 414d stopped" → 1.4, then the menu picture (1.6) before the buttons.
 - **Set 411 / 339zzp (28 Dec, PC · 411zzp + 339zzp OK by the owner, COMPLETE WITH NOTES · sample only · values same):** main sample s339zzf/g; field + bench tags = the total (port list: claude/preview-set339/s339zzp/notes.md; the copy s411zzq/g may lack it). **Next** = ORDER 339zzo · or a page of plan-set413 Part A.
 - **411zzq (28 Dec, OPEN · sample only · values same):** new plain hit (big white slash + burst, 3 sizes, number 0.1 s later) BUILT in s339zzf/g, waits for the owner's F5. **Next:** his OK or fixes, then hub clips hit1 + hit5 → claude/preview-set411/order-411zzq.md "Round 77".
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
