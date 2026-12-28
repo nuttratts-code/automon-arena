@@ -65,9 +65,20 @@
 **Rebuild:** `python -I mocklog3.py <automon-scratch/s415r2> <s339zzf/g> <out>` (needs mocklog.py + mocklog2.py beside it).
 **Next:** he picks E1 / E2 / a mix → fix the still, then a short motion clip (G2). Build into s339zzf/g only when he says so.
 
-## Order for the next chat = 415d (owner, 28 Dec, after round 3)
+## Order for 415d, DONE below (owner, 28 Dec, after round 3)
 **His words:** "เอาแบบผสม ทำภาพนิ่งแถบจางที่แสงสีฝั่งเข้มขึ้น พร้อมเทียบความเร็ว ยังไม่ทำคลิป"
 **Clear, nothing to ask:** E5 = E1 (band fades out at both ends, no frame, burn tags, 3 rows, older rows fainter) + a stronger side colour behind each creature. Still pictures + the speed strip. NO clip. Not started: the chat was at 192k tokens.
 **How:** mocklog3.py `band()`: the side colour is `t = .50` and sits where the band already fades, so blue is lost on the blue sky → raise t and keep the band dense behind the picture (later fade: smaller `end`), check blue on the sky at real size. Do the burn tags the same way. Speed strip x1 / x2 to x4 / x8 up, as in mocklog2.py: shots x1/s14673.png and x4/s15504.png in automon-scratch/s415r2, `rows(15504, big)` / `rows(15504, kill)`; `big` and `kill` stand after `def feed2(` in mocklog2.py, so mocklog3.py must define them itself.
 **Look at while drawing:** the flying 88 at x4 stays free · fallen creature readable · a 3-digit number fits.
 **After that:** his OK → motion clip (numbers above) only when he orders it. Build into s339zzf/g only when he says so.
+
+## Round 4 = 415d (28 Dec): E5.jpg (x1, whole screen) + E5-speed.jpg (x1 / x2 to x4 / x8 up) · still pictures only
+**Start:** the owner pasted the old message of 415b (Q1 Q2 Q3); told him it was answered already, he picked "A1 go on with 415d". The answers of 415b stand (ours left + blue, foe right + red, arrow).
+**Shots:** automon-scratch/s415r2 used again: no file of s339zzf/g was newer than the shots (checked 28 Dec before drawing). Set 414d changes the texts there now → take fresh shots for the next round.
+**E5:** band full at the picture's outer edge (56 px fade), a deep side colour (blue 16,62,190 · red 176,22,40) with the screen's own colour glowing behind the picture, dark middle for the number. Blue now shows on the blue sky. Burn tags get the same colours. 3 rows, 100 / 88 / 72 %, ends at y 260.
+**Fixed on the way:** two 3-digit numbers in one row ran into the arrow → they move to the middle of the free space.
+**Checked:** 188 alone, 134 + 126 with ×5, a fallen one on each side, x4: the flying 88 (y about 440) is free. Tells: 1 (all centred, his pick).
+**Seen, told him:** a row with two numbers (hit + shock) uses the small size, so 88 looks weaker than 45 at x4.
+**Not checked:** dark backgrounds, motion, phone, other fights, early rounds (the 40 line).
+**Rebuild:** `python -I mocklog4.py <automon-scratch/s415r2> <s339zzf/g> <out>` (needs mocklog.py, mocklog2.py, mocklog3.py and E1.jpg beside it).
+**Next:** he looks at E5: OK or fixes. Motion clip only when he orders it, build into s339zzf/g only when he says so.
