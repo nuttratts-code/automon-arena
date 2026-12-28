@@ -16,7 +16,12 @@ V1.0 · **approved by the owner 28 Dec ("OK เริ่มส่วนที่
 - The English file has its own line for 112 of the changed texts: they stay as they are. Skills, foods and boss rules without English stay Thai with English on, as today.
 - The owner's Godot editor is open on this sample now.
 
-## Where 414f stopped (28 Dec, read this first)
+## Where 414g stopped (28 Dec, read this first)
+ORDER 414g is built: battle.gd, two lines after `PB.text_look(clock, R8_INK)` (outline color + size 4), nothing else touched. Shots TH + EN (8.5 / 48.8 / 148.8) look like the T2 picture; ui 40/40, the same 6 old script-error lines (detail_panel.gd:609). Sheet: automon-scratch/s339zzf/s414g_sheet.png · backup: automon-scratch/backup-2026-12-28-s414g/.
+**Next:** his F5 on all new Thai texts → fixes → OK → PICKS.md, notes, backup to claude/sample-339zz (1.9). Ask with it: the "Claude's own calls" line below.
+**After his OK (owner's words, 28 Dec):** English texts (339zzo) wait until all Thai is finished, done in one go then; next = a page of plan-set413 Part A (ask which).
+
+## Where 414f stopped (28 Dec, done in 414g)
 All 4 answers are built in s339zzf/g; tests ui 40/40, project 4/4, credits 4/4 (the same 6 old script-error lines in ui). Backup before the edits: automon-scratch/backup-2026-12-28-s414f/.
 1. **P2:** sys_menu.gd row `lg_t` (node "Symbols") → app.gd `_on_menu("legend")` sets `popups.from_menu`; popups.gd: buttons ToGloss / ToLegend, closing (button, dim, Esc) with `from_menu` → `sysm.open_pause()`. Opened from elsewhere it only closes.
 2. **Clock:** battle.gd `ClockBox` (no plate), size 16, right edge fixed, `CLOCK_GAP` 19 = text → pause as far as pause → play (124 / 122 px in the x3 crop). In front of the bright sky the top edges of the letters are weak: T1 (now) / T2 (the pause icon's dark edge, picture only) = s414f_clock.jpg, **he picked T2.**
@@ -24,7 +29,7 @@ All 4 answers are built in s339zzf/g; tests ui 40/40, project 4/4, credits 4/4 (
 4. **B1:** matchcalc.gd:74 `e.has("sub")`; new test `test_details_extra_hits` failed before the fix with "Invalid operands 'int' and 'bool'", passes now. **Port: same line in godot/scripts/matchcalc.gd + this test (plan-set413 C).**
 - Seen, not changed: the glossary's scroll bar runs over the corner of the "ปิด" button (the windows are parked, plan-set413 A4).
 - Pictures: automon-scratch/s339zzf/s414f_new.jpg (the 4 changes), s414f_clock.jpg, s414f_all.jpg (24 pages; "สถานะตอนสู้" and "ผลแมตช์" are 414e shots with the old clock plate); script s414f_shot.gd.
-**Owner pick (28 Dec): T2 = ORDER 414g, nothing to ask, NOT built yet** (the chat was over 200k): "ใส่ขอบเข้มแบบปุ่มหยุดให้ตัวเลขเวลาในตัวอย่าง จุดอื่นไม่แตะ".
+**Owner pick (28 Dec): T2 = ORDER 414g, BUILT** (the chat was over 200k): "ใส่ขอบเข้มแบบปุ่มหยุดให้ตัวเลขเวลาในตัวอย่าง จุดอื่นไม่แตะ".
 - Only scripts/ui/battle.gd of s339zzf/g, after `PB.text_look(clock, R8_INK)`: `font_outline_color` = `Color("#16202a", 0.85)` (battle_icon.gd OUT) and constant `outline_size` = 4, the same values as the picture (s414f_shot.gd `_p_clock`, shot "edge"). Size 16, place and gap stay.
 - Check: `s414f_shot.gd` part `clock`, TH + EN at the same time, ×3 crop next to T2 of s414f_clock.jpg · suite ui 40/40 (scratch/s339zzf/check.sh). Then the crop to the owner; Godot is open on the sample (check first).
 - Claude's own calls, `ask` with his F5: text → pause gap = pause → play gap · opened from a creature's panel, the glossary only closes (no menu) · English words of `fm_given`.
