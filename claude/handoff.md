@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 415g · fight log K3 into the sample, then hub clips hit1 + hit5 (branch + gate) · areas: automon-scratch/s339zzf/g scripts/ui, art/hub or tools clips, PICKS, plan-set413
 - **Set 415 (28 Dec, OPEN · pictures only):** fight log: look PICKED = K3 (415f: cut corners + ends that fade like E5). **Next:** nothing until he orders the clip or the build into s339zzf/g (with nfmt) → claude/preview-set415/notes.md (end).
 - **Set 414g (28 Dec, PC · Part 1 OK by the owner, COMPLETE WITH NOTES · sample only · values same):** new Thai texts, pause menu, match result card, fight clock = OK in s339zzf/g; backup claude/sample-339zz 4f1943eb (guard not run). **Next (owner's pick): the FIGHT page** → claude/plan-set413.md Part A row A2: first his OK on what is built, then what is left. English (339zzo) waits until all Thai is finished.
 - **411zzq (28 Dec, OPEN · sample only · values same):** new plain hit (big white slash + burst, 3 sizes, number 0.1 s later) BUILT in s339zzf/g, waits for the owner's F5. **Next:** his OK or fixes, then hub clips hit1 + hit5 → claude/preview-set411/order-411zzq.md "Round 77".

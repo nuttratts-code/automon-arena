@@ -27,7 +27,7 @@ One page at a time (owner 22 Dec). Order after the current one = the owner's pic
 | # | Page | State | Left |
 |---|---|---|---|
 | A1 | Shop | OK 24 Dec, small details rest | pick E trophy handles · English texts · ×3 zoom of clock, credits, message plates (339zzo) |
-| A2 | Fight | **NEXT (owner 28 Dec)**, played and passed 24 Dec; 411zzo + 411zzp OK 28 Dec | his OK on what is built: 411zzq plain hit (then hub clips hit1 + hit5) · 407r ground no longer cuts a standing creature · 407t/u panel opens on the states · 407w shield on the HP line. Then: foe food shown from the details · fight log K3 into the sample (set 415, his order) |
+| A2 | Fight | **NEXT (owner 28 Dec)**, played and passed 24 Dec; 411zzo + 411zzp OK 28 Dec | **OK 28 Dec (F5, buttons): 411zzq plain hit · 407r ground · 407t/u panel opens on the states · 407w shield on the HP line.** Now (his picks 28 Dec): fight log K3 into the sample (set 415g) · hub clips hit1 + hit5. Not picked: foe food shown from the details; he wants the food plates of the fight reduced to the food icon (meaning being checked with a picture) |
 | A3 | Food offer | built (gold cards) | owner look |
 | A4 | Windows, 12 of them (shop, runes, rune, tribes, tribe, diff, replays, mx, legend, gloss, log, runcode) | **PARKED by the owner, do not ask** | he reopens them himself; the port cannot start before that |
 | A5 | Name + continue | not looked at | own round |
