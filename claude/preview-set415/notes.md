@@ -116,4 +116,5 @@
 **Shots:** automon-scratch/s415r2 again (same moment as E5 and K1, so they compare 1 to 1); they are older than the texts of set 414e. Fresh shots before the next full-screen picture.
 **Not checked:** dark backgrounds, motion, phone, English.
 **Rebuild:** `python -I mocklog6.py <automon-scratch/s415r2> <s339zzf/g> <out> 28718` (needs mocklog.py to mocklog5.py beside it; one more argument = a file name for the check sheet).
-**Next:** he looks at K3: OK or fixes. Clip or build into s339zzf/g (with nfmt) only when he orders it.
+**PICKED (owner, 28 Dec): "ใช้ K3"** = the look of the fight log. His words: no clip yet, not in the game yet.
+**Next:** nothing until he orders it: the clip, or the build into s339zzf/g (look = mocklog6.py style 3, together with nfmt-patch.py).
