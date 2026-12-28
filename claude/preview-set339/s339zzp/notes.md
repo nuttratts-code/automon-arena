@@ -1,4 +1,4 @@
-# 339zzp: field tags in the shop = the total (28 Dec). BUILT IN THE SAMPLE 28 Dec, waits for the owner's F5
+# 339zzp: field tags in the shop = the total (28 Dec). BUILT IN THE SAMPLE, OK BY THE OWNER 28 Dec
 Main sample: D:/GitHub/automon-scratch/s339zzf/g. Scripts before the edit: D:/GitHub/automon-scratch/s339zzf/bak-339zzp-scripts. Picture: result.jpg (before / after).
 
 ## Built (port list: 3 files in scripts/ui, no picture, no text)
@@ -6,6 +6,7 @@ Main sample: D:/GitHub/automon-scratch/s339zzf/g. Scripts before the edit: D:/Gi
 - **detail_panel.gd** `_stats()` takes its added part from `prep.vals_added` (own copy of the sum removed). The fight's `now` line is as before.
 - **drag_card.gd** card form of a field / overflow unit = `vals_now` without runes (= the bench card it becomes).
 - **Merge onto a field unit:** until the light bursts the old form keeps the numbers it had (`_tag_last`), then the new total comes with the new form (seen in a run: 0.89 s).
+- Claude's own call, told to him and kept: the old numbers stay until the merge light. All 8 stats go through the sum (hp, atk, cooldown, multi, burn, shock, armor, heal); start armor and skill bonuses have no tag.
 - Not touched: shop cards for sale, the picture card in the details panel (C1), the fight, any value.
 
 ## Checked (all "same", 0 script errors)

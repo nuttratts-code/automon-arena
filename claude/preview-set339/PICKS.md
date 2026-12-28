@@ -26,7 +26,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Bench | 6 slots | 339zzd E1 | sample |
 | Bench drop | anywhere on a bench with room = add, goes in where it points · merge only when complete and let go on that card | 339zze A1 B1, 339zzm | sample |
 | Bench look | one soft dark shadow, words when empty, no blue slots | 339zzi A1 B3 | sample |
-| Stat tags on a creature in the shop (field, bench card, dragged card) | the total = innate + permanent + rune (runes on the field only), digits white; the picture card inside the details keeps the innate values | 339zzp A1 B1 C1 D1 | picked 28 Dec, not built |
+| Stat tags on a creature in the shop (field, bench card, dragged card) | the total = innate + permanent + rune (runes on the field only), digits white; the picture card inside the details keeps the innate values | 339zzp A1 B1 C1 D1 | sample (s339zzf/g), built + OK 28 Dec |
 | Rings on cards | none (tap, merge, drag, tribe) · floor ring only where the drop is taken | 339zzj, 339zzk | sample |
 | Floor words | หลัง / กลาง / หน้า off | 339zzj A1 | sample |
 | Held card | leaves its place empty · let go = slide or fly back | 339zzl A1–C1 | sample |
