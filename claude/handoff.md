@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 414d · new Thai texts into the main sample (plan-set414 Part 1) · files/areas: automon-scratch/s339zzf/g data/ + scripts/ui/ (detail_panel, popups, rune_offer, match_pop, round_box, app, prep, sys_menu), tests
 - **Set 415 (28 Dec, OPEN · pictures only):** fight log: owner took the mix E5 (soft band + stronger side colours). **Next:** 415d = still + speed strip, no clip, nothing to ask → claude/preview-set415/notes.md (end).
 - **Set 414c (28 Dec, PC · OPEN · plan OK by the owner · values same):** the 592 new Thai texts go in (A3 split, B1 pause menu buttons). **Next, nothing to ask:** claude/plan-set414.md Part 1 from step 1.1, in the sample s339zzf/g; menu picture (1.6) to him before the buttons.
 - **Set 411 / 339zzp (28 Dec, PC · 411zzp + 339zzp OK by the owner, COMPLETE WITH NOTES · sample only · values same):** main sample s339zzf/g; field + bench tags = the total (port list: claude/preview-set339/s339zzp/notes.md; the copy s411zzq/g may lack it). **Next** = ORDER 339zzo · or a page of plan-set413 Part A.
