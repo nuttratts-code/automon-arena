@@ -25,8 +25,12 @@ Order + guideline: claude/research-set414-wording.md §4, §5. Owner answers 28 
 - `gd/prep/join`: several messages on separate lines instead of " · " makes the plate taller → sample shot before the port.
 - Left for later groups on purpose: enemy window, replay list, Log, run code, legend, glossary, new-game buttons (all in popups.gd / prep.gd), load errors in runrunes.gd, creature panel (detail_panel.gd, 9 keys + boss lines) → group 3 or 4. F2 / F6 messages in prep.gd are the maker's test keys, not in the table.
 
-## Order for the next chat
-Read the live answers.json → apply the owner's edits to group 2 → group 3 (fight, result, creature panel, enemy window) on the same page. Rows without an answer are not an OK: ask.
+## Order for the next chat (owner, 28 Dec: "ตรวจเสร็จแล้ว อ่านคำตอบในหน้าเว็บแล้วแก้ตาม")
+- Read right after that message: **0 of the 165 group 2 rows have an answer**, no edit; last write of answers.json = 11:23:43, Claude's own group 1 save. The page server was still listening; the browser pane was closed, so the page's own save status could not be read. Whether he pressed nothing or a press was lost is NOT known. **Never read the 165 as OK.** Not worked on here: the chat was over 200k tokens.
+- Second time "checked" came with rows not pressed (group 1: 13 of 128). His pick in the paste-message decides: A1 all 165 OK as proposed · A2 he presses on the page (open it for him, press one row with him and see answers.json change first) · A3 he writes the changes in the chat, the rest OK.
+- Proposal, needs his yes: one button at the top of the page, "OK ทุกแถวที่เหลือ", and a line saying how many rows are still open.
+- Then: apply edits to group 2 → group 3 (fight, result, creature panel, enemy window) on the same page. No game edit before his OK.
+- Claude's own calls still to be OK'd = every group 2 wording, above all: messages on separate lines (`gd/prep/join`) · "ประจุ" cut · "ชุบ" for units that come back · one text for 9 bug-guard messages (`gd/bug`).
 
 ## Group 1 (sent 28 Dec): 128 rows
 16 words used everywhere · 48 skill sentences · 53 foods · 11 food effects no food uses now.
