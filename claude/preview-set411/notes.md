@@ -681,6 +681,29 @@ Then: one shot sheet + real fights x1 x2 x4 → the owner's OK → down / revive
 - **Ask first (one open point):** the hub has no clip of the heal buff (healHitUp); it has its own colour now. Add buff_heal? (advice yes)
 - **Tool code:** tools/asset-hub/vfx/rec.gd on main still has the 0.36 s fault + the tick entries: branch + setup + gate (handoff "Pending bundle"), its own yes from the owner.
 
+## ORDER for 411zzo (owner 28 Dec, answer to Round 68; NOT started: the chat was full; sample copy only)
+- **Owner's words:** "แก้ครบ 3 จุด: จังหวะโผล่ ขนาดตามดาเมจ เบิร์นเล็กลง ทำในสำเนา ไม่แตะเกมจริง".
+- **The 3 spots as they were offered to him (values = proposed, "(ค่าเสนอ)"):** ① full strength from the first picture, starts big and shrinks to normal in 0.12 s, then drifts up slowly until it is gone (no standing still) ② size follows the damage ③ burn numbers smaller, no pop.
+- **Ask first (nothing of this was asked):**
+  (a) what the size follows: share of the target's max HP (advice: a hit means the same in round 1 and round 12) or fixed damage steps; how many sizes (advice 3) and where the steps are.
+  (b) today big (4 px dots) = the strike is form 2 / 3 (411b). With ② a form-3 strike that does 4 damage gets a small number: OK? (advice yes)
+  (c) burn 2 px dots or 3 px without the pop; does shock get the same (14 of 223 numbers, but up to 182 damage; advice: shock follows ②, burn stays small); does a very big burn (73) stay small?
+  (d) heal, armor, buffs: same new motion or as now (advice: same motion, own size as now).
+  (e) x2 / x4: longer real time on screen? Now 0.42 s, 0.30 s readable. (T_* are divided by the speed up to x2, `rate` clamp in dmg_num.gd.)
+  (f) where: a new copy of s339zzf/g (417 MB) beside it, so he can compare (his words "ทำในสำเนา"), or in s339zzf/g itself with a back-up.
+- **Stays (his picks, PICKS.md "Damage numbers"):** symbol + white digits, edge 1 dot + soft shadow, no plus, on the body, more numbers = rows on top (so no sideways throw), several hits = one number that climbs.
+- **Way:** only dmg_num.gd `_step()` + `pop()` (+ `big` in battle_view.gd `_num`). Shrink by WHOLE dots (5 -> 4 -> 3 px per dot), never a smooth scale: the digits blur. Rows are counted in small dots (`base`, ROW), check piles with three sizes. `climb()` hops on T_REST: keep it working. A number drifting up is partly covered by the buff tags (r68 picture, 0.75 s): how far it may drift, or numbers above the tags.
+- **Check:** files/zzo_numrec.gd + zzo_ana.py again, same numbers beside the old ones; stills of small / middle / big / burn / pile; no script errors at x1 x2 x4 x8. Motion = the owner's F5.
+
+## Round 68 (411zzo, 28 Dec) — why the damage numbers feel stiff: measured + compared with other games (r68-numbers-now.jpg), nothing changed
+- **Owner's words:** the attack numbers still feel stiff; find out where they stand, how long, where they float, compare with other games.
+- **Measured (main sample, mixed fire + lightning team, one fight, every picture 1/60 s; x1 = its first 40 s):** x1 223 numbers, 5.6 / s, life 0.85 s, readable (alpha >= 0.8) 0.62 s, stands still 0.48 s, travel 24 px · x2 11.2 / s and x4 22.4 / s, life 0.42 s, readable 0.30 s · at most 12 at once (x4: 19) · numbers of two creatures overlap in 2-4 % of the pictures · 57 of 209 times the next number comes while the last one on that creature still stands.
+- **Causes:** ① the pop (7 dots in 0.10 s) runs while the number fades in: at 78 % strength it is already up, the eye sees 2 dots of movement ② then nothing moves for more than half of its life, same path every time ③ big = form of the strike, not the damage: big numbers 4-88, small ones up to 182 (shock) ④ burn = 142 of 223 numbers (64 %), as strong to the eye as a hit.
+- **Time and place are fine:** other games 0.5-1.5 s; middle of the body = owner's rule, also seen elsewhere (Round 60).
+- **Other games:** RPG Maker MV (code Sprite_Damage.js): 1.5 s, falls from 40 px, bounces -0.6, digits one after another, fades in the last 0.17 s · Pokémon Showdown (code battle-animations.ts): full at once, rises 60 px without a stop, 1.0 s · Starship Survivors (developer's wiki): 1.4x -> 1x in 0.15 s, random direction, 0.5 s · League of Legends (forum post of 2019, read only through a search result, page did not open): 2x -> 1x in 0.15 s, crits 0.10 s and 25-50 % bigger.
+- **Not found / not checked:** measured values of TFT or any other auto-battler · sound · motion by eye · boss round · other teams.
+- **Tools:** files/zzo_numrec.gd (Godot script, args: out, speed, seconds, team, first picture, how many; run with `--fixed-fps 60`, own APPDATA, window off the screen like s339zzf/port411/run.sh) + files/zzo_ana.py (reads x1 / x2 / x4 nums.csv, makes the strip).
+
 ## Round 67 (411zzn, 28 Dec) — the effects are made ready while the game loads (main sample s339zzf/g), look untouched, waits for the owner's F5
 - **Cause proven (port411/part.gd, new user:// folder, one part per picture):** the first picture that draws each part costs REV 341 · BUF 410 · SWIRL 597 · BOLT 265 ms; same folder later 24 / 27 / 20 / 82 ms. The code of the four warm() itself: 20-35 ms each. **A new attack_fx node costs ~230 ms again even while the old one is still there** (own Shader objects) → the node must be made once and kept.
 - **Second cause found:** some materials were in no warm(): burnt mark xg8, fire light on the ground u1, dark scene, flash → four stops of 190-230 ms about 5 s into the first fight.
