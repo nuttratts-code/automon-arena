@@ -2,7 +2,6 @@
 # args: <out folder> <plain|arena> [ids,…]. Per effect: <out>/<id>/<bg>_NNN.webp at 60 pictures a second of fight time x1 + <bg>.json
 extends SceneTree
 const AFX := preload("res://scripts/ui/attack_fx.gd")
-const SWIRL := preload("res://scripts/ui/afx_swirl.gd")
 const OWN := ["PL-7", "SF-7", "PL-1", "HL-3", "PT-2", "WY-1"]
 const FOE := ["WN-2", "HL-3", "PL-1", "PT-4", "PL-5", "WY-5"]
 const F3 := ["PL-7", "PL-5", "SF-7"]
@@ -74,7 +73,6 @@ func _initialize() -> void:
 	Engine.time_scale = 0.0
 	var who := {} # "side id" -> uid
 	for u in view.units.values(): who["%d %s" % [int(u["side"]), u["id"]]] = u["uid"]
-	SWIRL.pick = 8 # the owner's fire (27 Dec), as in fx411_demo.gd
 	view._num(who.values()[0], 1.0, "hit") # makes the number layer
 	view.nums.clear()
 	view.nums.hold = true
@@ -145,7 +143,7 @@ func _one(out: String, bg: String, L: Array, view: Node, who: Dictionary, keep: 
 	var still := 0
 	var n := 0
 	if w[0] == "hit": fx.hit("battle", from, to, int(w[2]), true, w[1])
-	if w[0] == "plain": fx.plain("battle", from, to, {to: int(w[1])})
+	if w[0] == "plain": fx.plain("battle", from, to, {to: int(w[1])}, true, false, {to: clampi(view._num_size(to, float(L[4]) * int(w[1]), "hit") - 3, 0, 2)}) # 411zzq: the size of the slash follows the number, as in a fight
 	while n < CAP and still < TAIL:
 		if n == at_hit:
 			match w[0]:
@@ -153,8 +151,8 @@ func _one(out: String, bg: String, L: Array, view: Node, who: Dictionary, keep: 
 				"plain":
 					var all: Array[float] = []
 					for i in int(w[1]): all.append(float(L[4]))
-					if all.size() > 1: view._climb(to, all)
-					else: view._num(to, all[0], "hit")
+					if all.size() > 1: view._climb(to, all, "hit", view.LATER)
+					else: view._num(to, all[0], "hit", view.LATER)
 				"good": view._good({"k": w[1] if w[1] in ["armor", "heal", "atkUp", "cdPct", "cleanse"] else "buff", "what": "pct" if w[1] == "cleanse" else w[1], "to": to, "amount": float(L[4]), "pct": float(L[4]), "t": 0.0})
 				"revive": # as fx411_demo.gd rise()
 					me["down"] = false
