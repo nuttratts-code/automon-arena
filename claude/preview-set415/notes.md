@@ -191,3 +191,10 @@ Open, told him, no answer: the violet ◆ number in the shop counts worn foods o
 - Found, NOT changed, asked: (1) the white floor ring of a tapped boss lies on its first cell, the boss stands in the middle of its cells (B1 B3 B5 B6; B4 a little; there before 415l) (2) B5 in the fight log: the row shows the top of the picture = wings, the head is cut away.
 - The last-round dummy still has no picture (a block).
 - For the port: tools/asset-hub/export_pics.py ID_RE + "pad" (branch + gate).
+
+## Order for 415m (owner 28 Dec: "แก้ทั้งสองจุด", nothing started: the chat was over 200k): do it without asking again
+1. **White floor ring under the boss's feet** when he taps it. Cause (read in the code): battle_view.gd `_cell_style` tints the rim of the unit's own cell (`stage.tint(side, row, lane)` = its FIRST cell), while `_stage_add` puts a boss on several cells in the middle of them (`at` = mean slot_pos). The same function also lights the ring for a skill (SKILL_RING): the boss needs both under its feet. Ring back to its cell for everybody else, off when untapped or fallen as now. Check all six (B2 = one cell, must not change) and B1's 2 x 2.
+2. **B5 in the fight log: show the head.** Cause: fight_log.gd `_pic_image` puts the picture's top at the row's top; B5's top half is wings. Move the picture for B5 only (the others stay as they are), whole dots, head + part of a wing in view, the soft lower edge kept; also grey when it falls and x1 / x16.
+3. Shots: tapped boss x6, B5 rows (strikes + falls) with k/l_shots.gd and k/k_log.gd (`B5:3`; for a B5 fall use an early round, `B5:1`), sheets as sheet-detail / sheet-log → show him, sample stays open in Godot.
+4. His OK on the boss pictures (he has not said "ผ่าน" yet) → close the fight page + backup (PICKS, plan-set413 A2, skill close-out 0c) → ask the next page: A1 food offer · A2 name + continue · A3 credits · A4 run end.
+Told him, no answer yet: B6's feet in the hub belong to the old picture (he moves them in the hub shadow tab, then run k/l_bosses.py again) · no size set for any boss · B2 to B5 no feet / shadow (defaults).
