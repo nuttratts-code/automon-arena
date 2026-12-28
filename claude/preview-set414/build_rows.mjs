@@ -6,6 +6,7 @@ import * as RR from 'file:///D:/GitHub/automon-arena/src/core/runrunes.js';
 import * as N from './newtext.mjs';
 import { shopSections, fieldWord } from './shop_rows.mjs'; // group 2
 import { fightSections } from './fight_rows.mjs'; // group 3
+import { menuSections, DYN, OFF4 } from './menu_rows.mjs'; // group 4
 const G = 'D:/GitHub/automon-scratch/s339zzf/g/data/', OUT = 'D:/GitHub/automon-scratch/set414/';
 const lab = JSON.parse(fs.readFileSync(G + 'labels.json', 'utf8'));
 const chars = JSON.parse(fs.readFileSync(G + 'game.json', 'utf8')).derived.characters;
@@ -115,6 +116,7 @@ for (const eff of [...Object.keys(N.SPECIAL), ...Object.keys(N.STAT)]) if (!used
   spare.push({ ...foodRow(r, 'fx/' + eff, S.runeText(r)), id: '', name: '' });
 }
 const sections = [
+  ...menuSections,
   ...fightSections,
   ...shopSections,
   { id: 'words', title: 'คำที่ใช้ทั้งเกม', intro: 'ดูกลุ่มนี้ก่อน ถ้าแก้คำตรงนี้ ข้อความอื่นที่ใช้คำเดียวกันจะเปลี่ยนตาม', rows: [...words, fieldWord] },
@@ -122,9 +124,14 @@ const sections = [
   ...GR.map(([id, title]) => ({ id: 'food-' + id, title, intro: '', rows: fb[id] })),
   { id: 'spare', title: 'อาหาร: ผลที่ยังไม่มีใครใช้', intro: 'ตอนนี้ยังไม่มีอาหารอย่างไหนใช้ผลเหล่านี้ จะเห็นก็ต่อเมื่อคุณเลือกในห้องบาลานซ์ ตัวเลขเป็นค่าเริ่มต้น', rows: spare },
 ];
-fs.writeFileSync(OUT + 'rows.json', JSON.stringify({ group: 3, title: 'ข้อความในเกม', sections }, null, 1));
+fs.writeFileSync(OUT + 'rows.json', JSON.stringify({ group: 4, title: 'ข้อความในเกม', sections }, null, 1));
 const flat = sections.flatMap(s => s.rows), dup = flat.length - new Set(flat.map(r => r.key)).size;
 console.log(sections.map(s => `${s.title} ${s.rows.length}`).join(' | '), '| total', flat.length, 'dup keys', dup);
 console.log('symbols left in new text:', flat.filter(r => /[→·:!]|บอร์ด|สวม|\/ฮิต|แมตช์|รูน|เงิน|ฮีล|Lv/.test(r.trig + r.body)).map(r => r.key));
 console.log('avg length', Math.round(flat.filter(r => !r.key.startsWith('word')).reduce((a, r) => a + r.old.length, 0) / flat.length), '>', Math.round(flat.filter(r => !r.key.startsWith('word')).reduce((a, r) => a + (r.trig + ' ' + r.body).trim().length, 0) / flat.length));
 for (const r of spare) console.log(r.key, '|', r.old, '|', (r.trig + ' ' + r.body).trim());
+
+// every key of ui_th.json stands in a row (or in the lists of keys built from parts / switched off)
+const TH_ALL = Object.keys(JSON.parse(fs.readFileSync(G + 'ui_th.json', 'utf8'))), inRow = new Set([...DYN, ...OFF4]);
+for (const r of flat) { if (r.key.startsWith('ui/')) inRow.add(r.key.slice(3)); for (const k of (r.src || '').replace('ui_th.json', '').split(/[\s,]+/)) inRow.add(k); }
+console.log('ui keys without a row:', TH_ALL.filter(k => !inRow.has(k)), 'of', TH_ALL.length);

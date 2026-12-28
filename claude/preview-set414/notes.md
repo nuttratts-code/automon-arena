@@ -37,10 +37,22 @@ Order + guideline: claude/research-set414-wording.md §4, §5. Owner answers 28 
 - Port notes: `t_sec` is used by the panel cooldown (number only in the new text) and by times (+ วินาที): two keys · `g_foe_odds` on a boss round shows card counts, not a chance: own key `gd/foe/boss_cards` · the 3 `r_next_*` lines above the result button = proposed cut · longer labels (`b_who_you`, `g_end_n_best`, `st_shockon`, boss lines) need a sample shot.
 - Claude's own calls to be OK'd: "ทีมศัตรู" for คู่แข่ง · r_next_* cut · "ค่าตอนจบ" for the สเตตัส tab · names โทสะ / ม่านลม / สายฟ้าสะท้อน / ฟื้นเป็นจังหวะ dropped from boss lines · LINE example cut.
 
+## Answers of 28 Dec, fourth chat (copy: answers-2026-12-28d.json)
+- Group 3: the owner sent "กลุ่มหน้าสู้: ผ่านทั้ง 180 แถวตามที่เสนอ" = all 180 rows OK as proposed. Recorded: 474 rows = groups 1 + 2 + 3 all OK. Backup before: answers-before-ok180.json (live folder).
+
+## Group 4 = start, menus, settings, save messages, legend, glossary, play history (Log), credits (sent 28 Dec, 118 rows, NO answer yet)
+- Built by `menu_rows.mjs` (keys `ui/…`, `gd/…`, `gloss/<n>`, `credits/…`, `word/…`, `dead/menu`, `off/menu`). Groups 1 to 3 unchanged by the rebuild. The build prints every ui_th.json key without a row: now none of 444.
+- Checked: no arrow, dot, colon, dash, = or old word left in a new text · every number difference is wording only (glossary examples and rules, start error, legal line cut short on the page).
+- **The legend and the glossary cannot be opened in the sample:** LegendBtn is `visible = false` in prep_layout.tscn, and the glossary button lives in unit_card.gd (switched off). Told the owner; where a button should stand is his call.
+- `name_note` = proposed cut: it says data is sent to the maker, but no script has network code. `g_log_hint` says the opposite and is right.
+- Glossary facts checked in the sample: permCaps is empty, so "ไม่เกิน +100" on start armor is wrong · no skill has its own cooldown · nothing in use freezes · the WY-2 line is about an older skill. 7 of 22 terms = cut.
+- Port notes: glossary = term as a bold head, no ": " (popups.gd `_gloss`); labels.js GLOSSARY is also read by the web page and test_ui.gd counts its rows · `log_all` hints no longer name the Balance Room, the codes stay the same · credits texts stand in credits.json and as fallback in credits.gd · `rs_info_open` = `rs_info_closed` · `s347_set_calm` has no effect in the game yet · `rename` also stands on the run end page.
+- Seen, not changed: the credits name PixelLab and ChatGPT only; Gemini pictures and Hunyuan3D models are missing (check at the release, security.md part 2).
+
 ## Order for the next chat
-- **28 Dec 12:09, the owner answered group 3 in the chat with "ผ่านๆ"** (most likely = all 180 rows pass), but the page has 0 of 180 answers and the chat was over 200k tokens, so it was not asked back and NOT recorded. The paste-message says "ผ่านทั้ง 180 แถว": the owner sending that line = his OK → back up answers.json, record the 180 rows as OK (POST /answers with st ok, text = shown = trigger + body, as for groups 1 + 2), then start group 4. He changed the line → follow what he wrote.
-- Group 4 = start, menus, glossary, legend, log, credits, save + load messages: new file `menu_rows.mjs` with the helpers of shop_rows.mjs, sections on top.
-- Read `answers.json`: a group 3 row without an answer is NOT an OK → ask. Edits → apply the wording, rebuild, then group 4 on the same page. No game edit before his OK.
+- Read `answers.json`: a group 4 row without an answer is NOT an OK → ask. Edits → apply the wording in menu_rows.mjs, rebuild, show the changed rows.
+- All 592 rows OK → the table is finished: next = the port plan ("Left before the game is edited" below + the port notes of each group). No game edit before his order.
+- The page: `preview_start` `text-table`; port 5414 is taken while an older chat's server runs, then the app gives another port (same answers file).
 
 ## Group 1 (sent 28 Dec): 128 rows
 16 words used everywhere · 48 skill sentences · 53 foods · 11 food effects no food uses now.
@@ -53,6 +65,3 @@ Order + guideline: claude/research-set414-wording.md §4, §5. Owner answers 28 
 - PT-8 is the longest sentence (124 characters, was 111): check the skill box at every level in the sample.
 - `detail_panel.gd` `_skill_bb` finds the trigger by the arrow: export trigger and body apart. `labels.js` skillLine is also used by the Balance Room, which keeps its word "รูน" (plan-set346 E1).
 - "เกราะสะสม" → "เกราะตอนเริ่มสู้" also touches PERM_TH / GIVE_TH tags and the glossary.
-
-## Next groups
-4 = start, menus, glossary, log, credits, save messages. Thai written in `scripts/**/*.gd`: 466 strings in 23 files (validate.gd 79, shop.gd 91, battle_team.gd 63, save.gd 53, runrunes.gd 34 …); sort out which ones a player can see first. `name_note` says data is sent to the maker, no network code exists: propose cut.
