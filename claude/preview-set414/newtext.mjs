@@ -8,7 +8,7 @@ const LANE = { same: 'ในเลนเดียวกัน', other: 'ใน�
 export const TRIG = {
   passive: '', matchStart: 'เมื่อเริ่มสู้', set: 'เมื่อโจมตี', hit: 'เมื่อตีโดน', hitTaken: 'เมื่อโดนตี', selfDown: 'เมื่อล้ม',
   allyDown: 'เมื่อเพื่อนล้ม', kill: 'เมื่อทำศัตรูล้ม', merge: 'เมื่อรวมร่าง', matchWin: 'เมื่อชนะ',
-  shopStart: 'เมื่อเริ่มรอบใหม่ ถ้าอยู่บนบอร์ด',
+  shopStart: 'เมื่อเริ่มรอบใหม่ ถ้าอยู่บนสนาม',
 };
 const FOE = {
   target: 'เป้าหมาย', attacker: 'ผู้ตี', enemyFront: 'ศัตรูตัวหน้าสุดในเลนเดียวกัน', enemyMidRow: 'ศัตรูแถวกลางในเลนเดียวกัน',

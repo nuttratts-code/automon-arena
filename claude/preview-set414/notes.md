@@ -13,10 +13,20 @@ Order + guideline: claude/research-set414-wording.md §4, §5. Owner answers 28 
 - **115 rows have no answer** (words วินาที, กด, the "keep" list · all 48 skills · all 53 foods · 11 spare effects). The page was running and had no save error, so they were not pressed. **Never read them as OK.** First question of the next chat: A1 the rest is OK as proposed · A2 the owner goes on checking on the page.
 - Nothing to rewrite: no row was edited.
 
-## Order for the next chat (owner, 28 Dec)
-"อ่านคำตอบในหน้าเว็บ แก้ตาม แล้วทำกลุ่มร้านค้าต่อ": the question above, re-read the live answers.json, apply any edit, then group 2 (shop) on the same page. Not started here: the chat was over 200k tokens.
-- Group 2 build: a second `build_rows` with the shop / offer / food / tribe keys of `ui_th.json` + the Thai in `shop.gd`, `runrunes.gd`, `popups.gd`, `rune_offer.gd`, `prep.gd`, `shop_card.gd`. Keep the group 1 rows and keys in `rows.json` (answers hang on the keys); new keys e.g. `ui/<key>`, `gd/<file>/<n>`. Rows can now be "ตัด" too.
-- Page already running on port 5414 from the old chat → just open http://localhost:5414.
+## Answers of 28 Dec, second chat (copy: answers-2026-12-28b.json)
+- **A1** the 115 open rows of group 1 = OK as proposed (recorded in the live file; the owner can still change one on the page) · **B2** the place where units stand = **สนาม** everywhere, never บอร์ด (SF-4 reworded before its OK, row `word/field`) · **C1** the old shop texts nothing uses = one "cut" row.
+- Group 1 = all OK: 128 rows + `word/field`.
+
+## Group 2 = shop (sent 28 Dec, 165 rows, NO answer yet)
+- Built by `shop_rows.mjs` (imported by `build_rows.mjs`; keys `ui/<key>`, `gd/<file>/<id>`, `gd/perm/<stat>`, `dead/shop`, `gd/bug`, `word/…`). The old text is read from ui_th.json or must exist in the script, else the build stops. Each row keeps `tpl` = the new text with its places, for the port. Sections stand above group 1 on the page.
+- Checked: every number of the old text is in the new one · no arrow, dot, colon, บอร์ด, สวม, เงิน, รูน, แมตช์, Lv left in a new text · group 1 texts unchanged by the rebuild.
+- `dead/shop` = 26 keys no script or scene names (backup `.bak` files not counted): grep again, src/ too, before deleting.
+- Messages come from shop.gd / runrunes.gd, which mirror src/core: the port changes JS + Godot + golden + gate. `prep.gd` show_msg finds the shop-level line by its Thai beginning ("ร้านขึ้นเป็นระดับ ") and hides the income line by "รายได้ ": change those together.
+- `gd/prep/join`: several messages on separate lines instead of " · " makes the plate taller → sample shot before the port.
+- Left for later groups on purpose: enemy window, replay list, Log, run code, legend, glossary, new-game buttons (all in popups.gd / prep.gd), load errors in runrunes.gd, creature panel (detail_panel.gd, 9 keys + boss lines) → group 3 or 4. F2 / F6 messages in prep.gd are the maker's test keys, not in the table.
+
+## Order for the next chat
+Read the live answers.json → apply the owner's edits to group 2 → group 3 (fight, result, creature panel, enemy window) on the same page. Rows without an answer are not an OK: ask.
 
 ## Group 1 (sent 28 Dec): 128 rows
 16 words used everywhere · 48 skill sentences · 53 foods · 11 food effects no food uses now.
@@ -31,4 +41,4 @@ Order + guideline: claude/research-set414-wording.md §4, §5. Owner answers 28 
 - "เกราะสะสม" → "เกราะตอนเริ่มสู้" also touches PERM_TH / GIVE_TH tags and the glossary.
 
 ## Next groups
-2 = shop + offer + food / tribe windows · 3 = fight + result · 4 = start, menus, glossary, log, credits, save messages. Thai written in `scripts/**/*.gd`: 466 strings in 23 files (validate.gd 79, shop.gd 91, battle_team.gd 63, save.gd 53, runrunes.gd 34 …); sort out which ones a player can see first. `name_note` says data is sent to the maker, no network code exists: propose cut.
+3 = fight + result + creature panel + enemy window · 4 = start, menus, glossary, log, credits, save messages. Thai written in `scripts/**/*.gd`: 466 strings in 23 files (validate.gd 79, shop.gd 91, battle_team.gd 63, save.gd 53, runrunes.gd 34 …); sort out which ones a player can see first. `name_note` says data is sent to the maker, no network code exists: propose cut.
