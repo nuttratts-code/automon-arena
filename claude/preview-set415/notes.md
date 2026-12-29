@@ -433,3 +433,11 @@ Told him, no answer yet: B6's feet in the hub belong to the old picture (he move
 - **Correction:** he was told the food SHIELD is now counted before WN-7's cut. Not checked, and shields already ran first inside one drain. Tested case: food max HP +100 and a 50 % cut = 550 (before the change the test failed).
 - **Trap:** a new worktree needs `--import` once, else test_ui.gd does not load (NineFrame, PicBox unknown).
 - **Next (415y-5):** 1 CI of 12f81f2d green → remove worktree automon-scratch/order415y · 2 when the 415z lock is gone: the same two lines into s339zzf/g/scripts/battle.gd (its file differs from main's: edit, do not copy), then s_open.gd `all` + `ctl` · 3 after he passes 415z's video: backup to claude/sample-339zz, then ask about deleting s415q s415s s415t s415u s415w s415x, then close the fight page.
+
+## 415y-5 (29 Dec): the start order rule is in s339zzf/g too, checked. WAITS for the owner's OK on 415z's video. Fight page NOT closed, sample NOT backed up
+- **Step 1:** CI of 12f81f2d green, worktree automon-scratch/order415y removed (branch still on origin).
+- **Step 2:** scripts/battle.gd of the sample changed after 415z-5 was finished. Backup of all scripts: s339zzf/bak-415y5-scripts. The file now differs from main's only by the display hook "cdl" (cooldown bars), so the fight rule is the same line by line.
+- **Checked:** s_open `all` 266 of 266, `ctl`, `run` x1 + x4: 0 fails, no script errors. Beats in `run`: tribe, food, start skills.
+- **NOT TESTED after this change:** test_battle in the sample · ui / team / stage tests · 415z's cases (z3_shots) again.
+- **415z's video (t415z5-fight.mp4) was made before this change:** only openings with WN-7 or SF-6 can differ from it.
+- **Next (415y-6):** he passes 415z's video → backup to claude/sample-339zz → ask about deleting s415q s415s s415t s415u s415w s415x (the runs of 415y-5 also wrote into s415s; order-415z.md also lists s415z s415z3 s415z5) → PICKS lines of 415z → close the fight page.
