@@ -7,7 +7,7 @@ description: 'Disk cleanup on the owner''s PC (เคลียร์ไฟล์
 Deleting is permanent → the owner approves ONE list first (AskUserQuestion, A1 delete all / A2 part / A3 none). Never delete what is not on that list.
 
 ## Never delete
-- `art/library/` (owner art store, set 221) · the live scratch Godot copy `…/GitHub/automon-scratch/` (moved out of %TEMP% 16 Nov) · this chat's own folders (its scratchpad path and its `tasks` folder — two different hash folders under %TEMP%/claude) · `%TEMP%/claude/bash-edit-diff` and `sandbox-status-*` / `C--Users-*` (harness) · `godot/.godot`, `godot/tests/golden` (caches, rebuilt by tools).
+- `art/library/` (owner art store, set 221) · the live scratch Godot copy `…/GitHub/automon-scratch/` (moved out of %TEMP% 16 Nov) · this chat's own folders, except the scratchpad at close-out (close-out step 2b, owner 29 Dec 2026) (its scratchpad path and its `tasks` folder — two different hash folders under %TEMP%/claude) · `%TEMP%/claude/bash-edit-diff` and `sandbox-status-*` / `C--Users-*` (harness) · `godot/.godot`, `godot/tests/golden` (caches, rebuilt by tools).
 - Any %TEMP%/claude folder with a file changed in the last 3 h — another open chat may use it.
 
 ## 1. Measure (Git Bash, ~1 min)

@@ -6,7 +6,7 @@ description: 'Close-out block (HARD RULE 1; ปิดงาน / เสร็จ
 
 > Rules: CLAUDE.md HARD RULE 1 + claude/workflow/relay.md — they win if anything differs (description trimmed set 219 A1).
 
-**Order:** publish (if any) → step 0 → 1 → 2 → 3. Never start new work in the same chat afterwards.
+**Order:** publish (if any) → step 0 → 1 → 2 → 2b → 3. Never start new work in the same chat afterwards.
 - **Publish first (user rule set 184 B1):** a merged code set that the user wants live is published FIRST (skill `publish-pages`), in this chat — publishing the set's own work is not new work; never hand it to the next chat. Ask about publishing in the set's first question round.
 - **Mid-set trigger** (~15 turns or ≥ 200k tokens, owner set 339b; the hook warns from 170k and prints STOP at 200k): first finish the current step and push, and write the WIP branch + exact next step in the Relay (set 152 C1).
 
@@ -27,9 +27,16 @@ description: 'Close-out block (HARD RULE 1; ปิดงาน / เสร็จ
 2. **Commit + push** (docs-only Relay commit may go straight to main).
    - **Push to main only from a clean worktree of origin/main (set 218 A1):** same commands as chat-start step 4 (PC: the fixed folder `D:/GitHub/automon-scratch/main`; cloud: worktree add → … → remove/prune). Never `git push origin <work-branch>:main` or `HEAD:main` from a work/sample branch — set 217 fast-forwarded a whole sample branch onto main that way (undone in 0455397).
    - **Before every push (set 218 D1):** `git status --porcelain` is empty and `git show --stat HEAD` lists every file the step meant to change (sets 208/210 pushed commits with a file missing).
+2b. **Clear this chat's own temp files (owner 29 Dec 2026 — every chat, every close-out, mid-set too; after the push, before the Thai output).** Why: old chats' scratchpads reached 12 GB on drive C, up to ~3 GB a day; the app's Storage window does not count them.
+   - **Save first:** ① every picture the owner picked → art to use in the game = `art/library/` (its own rules), a picked look / sample = `claude/preview-set<N>/` + its PICKS.md line ② a picture still waiting for the owner's answer, and any file that the Relay, notes, a plan or the paste-message names → `claude/preview-set<N>/` (big or not for git → `D:/GitHub/automon-scratch/<name>`), and change the written path to the new place ③ a sample copy or patch the next chat goes on with → `D:/GitHub/automon-scratch/<name>`. Check that each copy exists and opens, then commit + push what went into the repo (step 2 rules). Unsure if a file is still needed → keep it and name it in the output.
+   - **Close first:** stop the servers / background jobs this chat started. Git worktree inside the scratchpad: work committed and pushed → `git worktree remove <path>`; not pushed → keep it and say so.
+   - **Delete only this chat's own scratchpad** — the exact path given in this chat's system prompt, written out in full: `rm -rf C:/Users/nuttr/AppData/Local/Temp/claude/s/<this chat's id>/scratchpad` (no variable, no `*`; the permission prompt is expected, set 368c B1). Something in it must stay → delete the other items by name instead. Never another chat's folder (another open chat may use it; old leftovers = skill `scratch-cleanup`), never `automon-scratch/` or `bash-edit-diff`.
+   - "Device or resource busy" → name the program that holds it, do not force. The owner says no at the prompt → leave it. Cloud chat → skip.
+   - The output says `ไฟล์ชั่วคราว: ลบ <n> MB · เก็บ <what → where>` or `ไฟล์ชั่วคราว: ไม่มี`.
 3. **Output in Thai, in this order** (start with the 3-line header from CLAUDE.md "Reply format"):
    - `ควรเปิดแชทใหม่ได้แล้ว`
    - Skill check result (step 0): the new skill's name, or `สกิลใหม่: ไม่มี`.
+   - Temp files result (step 2b).
    - What the user must do first (e.g. Balance Room cells + 💾, test the game) — or "ไม่มี".
    - Progress, 1 line, no dates (owner set 413 cancelled them): pages with the owner's OK x/9 (claude/plan-set413.md Part A), then port and before-Draft steps done.
    - A ready-to-paste message for the new chat in a code block. It contains: "อ่าน claude/handoff.md", the set number to continue from, the WIP branch if any, and the next-task options (A1/A2…) — options go IN this message, never offered in the old chat. If the next chat must publish, the message says: git fetch, build from latest main, GATE: PASS on that commit, report the result in the Relay line.
