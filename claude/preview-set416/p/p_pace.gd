@@ -8,6 +8,7 @@ func _boot(_out: String) -> void:
 	await create_timer(0.5).timeout
 	view = app.battle.view
 	view.fx_prepare()
+	if app.battle.has_method("make_cols"): app.battle.make_cols() # as app.gd boot() does since 416b
 	app.start_new_run(4244)
 	app.P["rn"]["offer"] = null
 	app.P["round"] = 12.0

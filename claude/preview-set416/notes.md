@@ -32,3 +32,43 @@ This is his yes for items 1 to 5 in s339zzf/g, no new yes needed inside it. Item
 6. Ideas, NOT tried: 1 work out marks and chips again only when something about that creature changed, bars alone each picture; the shop's own nodes rest while it is hidden · 2 one count with details in place of two (show_result_of throws the plain one away when they agree), and `_snap_stats` only for a fighter that changed · 3 build the shapes ahead of the strike, spread over pictures · 4 each number baked once into a texture · 5 the log's pictures made before the move or spread after it.
 - Claude's own calls so far: the order 1 to 5, the test teams (PL-7 SF-7 WN-7 HL-7 PT-4 WY-7 at level 3, round 12).
 - Skill idea for the owner (ask in the next chat): the way of measuring lag has now been worked out in sets 415w, 415y and 416 and went wrong three times: write it as a skill?
+
+# Set 416b (29 Dec 2026): items 1 to 5 DONE in s339zzf/g, not yet tried by the owner
+Old scripts: D:/GitHub/automon-scratch/s339zzf/bak-416-scripts (whole folder). Item 6 not touched.
+
+## Before and after (V-Sync on, window in front, nothing touched; old and new game in turns, 5 runs each, middle run; p/p_ab.gd)
+| Moment | Old | New |
+|---|---|---|
+| Press on fight (work / whole picture) | 404 / 476 ms | 188 / 264 ms |
+| Camera move | 47 pictures a second, 54 % over 20 ms, worst 63 ms | 52, 30 %, 41 ms |
+| Opening | 43, 65 %, 61 ms | 53, 32 %, 50 ms |
+| Fight, first 5 s | 40, 70 %, 68 ms | 51, 30 %, 52 ms |
+| Fight, next 5 s | 51, 36 %, 50 ms | 56, 18 %, 39 ms |
+Shop: 60 both. Runs differ a lot (old fight 34 to 49, new 45 to 55): only compare runs made in turns.
+V-Sync off (work per picture, one run each): fight middle 9.7 → 6.9 ms, 95 % 13.4 → 10.2; over 16.7 ms: 15 of 773 → 4 of 1096. Result card middle 12.9 → 8.5.
+
+| Item | Alone, right after it (earlier in the day, PC a little faster; before = 37 / 40 / 37) |
+|---|---|
+| 1 bars, marks, chips only when they changed; hidden shop rests | fight 39 / 44 / 45; battle_team.gd 1.29 → 0.51 ms a picture |
+| 2 one count, copies only when a value changed | press 388 → 243 ms, 2nd fight 246 → 135 ms |
+| 3 shapes of strikes sent as whole lists | fight 47 / 51 / 51; worst picture 64 to 68 → 50 ms |
+| 4 the dots of every digit worked out once | fight 51 / 50 / 47 = no clear gain in the pace |
+| 5 log pictures beside the game (WorkerThreadPool), one creature a picture | camera move: fight_log.gd 4.4 → 2.4 ms a picture; the slowest first strike picture 85 → 70 ms |
+
+**Not 60 yet.** With V-Sync off a picture needs 7 ms, with it on many still take 20 ms or more. Likely the graphics card's own clock (8 to 12 ms with V-Sync on, 3 without; not proven). Next to look at, only on an order: that, and the sixth item.
+
+## Same look, same fights
+- Pictures (p/p_shot.sh + p/p_cmp.py, fixed step, px by px): shop, fight, fight2, x4, skip, boss 274 of 274 the same; fx (all strike forms) 102 of 102; pick 30 of 30; back 38: the differences are the bubbles in the trophy / heart box (they start at another moment since the box rests while hidden; without the rest they are the same) and the gold number that floats up (the old game differs from itself there).
+- pick and back need fixed random phases: p/p_fix.sh builds an old and a new copy with them (s416/gb, s416/gn).
+- Fights: old and new code, every event hashed (p/p_hash.sh): 3,000 battles, 0 differ. Plain count against the detailed one (p/p_same.sh): 3,000 battles, 0 differ. No value changed.
+- About 380 battles of the sample's golden files are not as the web core, with the OLD code too: those files are older than the start order rule (415y). Not from this set.
+- The sample's Godot tests, file by file (p/p_tests.sh): ui 40/40, project, credits, rng, rules, team, runrunes, golden_util pass. shop, stage, save (1 each) and bot (2) fail with word for word the same lines in the old game = the 5 known fails (415y). battle: 382 of 3,000 not as its old golden files, see the line above. bot and battle take about 9 minutes.
+
+## Port list (for plan-set413, with the rest of the sample)
+p/fix1.py to p/fix5.py = every old text → new text, file by file (each old text must be there exactly once). On the backup, in order: fix1, fix2, fix3, fix4, fix5 = the sample now. `scripts/battle.gd` (`_live_stat`, speed only) is among them: skill port-parity when it goes to godot/. Nothing to change in src/core (display only).
+
+## Traps found in this set
+- A number baked into a picture (1 px per dot) came out different in single rows of px on an edge: send the dots themselves, at the same corners.
+- Timing runs must be alone; picture runs (--fixed-fps) may run side by side.
+- p_perf.gd has the NO_FOCUS window: its "draw" is false with V-Sync on. For the pace only p_ab.gd / p_pace2.gd.
+- Compare speed only old and new in turns: the same game gave 34 and 49 within ten minutes.
