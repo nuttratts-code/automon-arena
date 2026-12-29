@@ -167,8 +167,8 @@ func _blind(e: Dictionary, i: int) -> Dictionary: # 415z-4: "hits all" while the
 
 func _hide(id: int, until: float) -> void: # cannot be hit = see-through (415z-4, owner A1: B5 and B3, also at the start of their last phase)
 	if stage == null or fast or not units.has(id): return
-	_gone[id] = maxf(float(_gone.get(id, 0.0)), until)
-	AFX.BAR.faint(stage, "battle", id, true)
+	var q: Array = _gone.get(id, [0.0, false])
+	_gone[id] = [maxf(q[0], until), q[1]]
 
 func _avoid_food() -> String:
 	return "X4" # the only food with this effect (avoidDeath)
@@ -181,9 +181,12 @@ func _soon_step() -> void:
 		if afx != null and is_instance_valid(afx): afx.buf("battle", q[1], AFX.BUF.WHAT["atkUp"])
 		_num(q[1], q[2], "+atkUp")
 	for id in _gone.keys():
-		if clock >= float(_gone[id]) or units[id]["down"]:
+		if clock >= float(_gone[id][0]) or units[id]["down"]:
 			_gone.erase(id)
 			if stage != null: AFX.BAR.faint(stage, "battle", id, false)
+		elif not _gone[id][1] and not (afx != null and is_instance_valid(afx) and AFX.BAR.busy(afx, "battle", id)): # 415z-5: first the whole picture of the phase change, then see-through
+			_gone[id][1] = true
+			AFX.BAR.faint(stage, "battle", id, true)
 
 func _boss_break(e: Dictionary, who: Variant, big: bool) -> void:
 	if fast or speed >= 8.0 or float(e["t"]) <= 0.0 or afx == null or not is_instance_valid(afx): return

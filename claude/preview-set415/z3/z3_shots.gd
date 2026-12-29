@@ -5,9 +5,19 @@ func _pic(tag: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/%s.png" % [A[0], tag])
 
+var _was := ""
+func _see(t: float) -> void: # 415z-5: when the boss turns see-through and back, when its phase picture ends
+	var u: Variant = view.stage.unit("battle", 6)
+	if u == null or not is_instance_valid(u["spr"]) or not (u["spr"].material_override is StandardMaterial3D): return
+	var now := "body %.2f, phase picture %s" % [u["spr"].material_override.albedo_color.a, view.afx.BAR.busy(view.afx, "battle", 6)]
+	if now != _was: print("INFO see %5.0f ms: %s" % [view.clock - t, now])
+	_was = now
+
 func _at(t: float, offs: Array) -> void: # ms after the event
 	for o in offs:
-		while view.clock < t + float(o) and not view.is_ended: await process_frame
+		while view.clock < t + float(o) and not view.is_ended:
+			await process_frame
+			_see(t)
 		await _pic("%05d" % (5000 + int(o)))
 		print("INFO shot %d taken at %.0f" % [int(o), view.clock - t])
 
@@ -53,6 +63,7 @@ func _initialize() -> void:
 			cm = r[1]
 			if p == "bar": ok = func(x): return x["k"] == "cleanse" and str(x.get("what")) == "bar"
 			if p == "phase": ok = func(x): return x["k"] == "phase" and float(x["t"]) > 0.0 and (A.size() < 5 or int(x["i"]) == int(A[4]))
+			if p == "phase" and A.size() > 4: offs = [-30, 20, 100, 220, 380, 640, 780, 1300, 1900, 2100, 2900, 3150] # 415z-5: until B5 (2 s) and B3 (3 s) can be hit again
 			if p == "vanish": ok = func(x): return x["k"] == "vanish"
 		"avoid":
 			var q: Dictionary = RN.equip_runes(_team(SIX, TWO), _food(["X4"]), {"winStreak": 2.0})

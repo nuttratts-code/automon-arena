@@ -75,6 +75,9 @@ static func step(fx: Node3D, dt: float) -> void:
 		else: _off(fx, f)
 	fx.breaks = keep
 
+static func busy(fx: Node3D, group: String, id: Variant) -> bool: # its phase picture (white flash, ring, dark scene) still runs
+	return fx.breaks.any(func(f): return f["big"] == 1 and f["to"] == id and f["g"] == group)
+
 static func dark(fx: Node3D) -> float:
 	var d := 0.0
 	for f in fx.breaks:
