@@ -424,3 +424,12 @@ Told him, no answer yet: B6's feet in the hub belong to the old picture (he move
 - **Trap:** tags of runs share one folder: the clip tag `c8` and the fight list's `c8` ran into each other (fight run again as cc8, no fails).
 - **For 415z:** z3/z3_build.py ran without a clash on a temp copy of the new scripts ("built 6 files"; replacements only, the game was not run with both).
 - **Next:** his answer to C (with the max HP cut) → passed: PICKS.md lines from "waits" to OK; then test_battle alone to its end → the order tribe → food → skills at the start in JS + Godot, boss phase 1 rules stay first, gate before the merge (415v step 5). Old folders s415q s s t u w x: only after C passes AND the sample is backed up. The fight page closes only after 415z's video passes.
+
+## 415y-4 (29 Dec): C1 PASSED, the start order rule is on main. Sample NOT changed (415z holds it). Fight page NOT closed, sample NOT backed up
+- **Buttons:** C1 = stun, no skills, B5, max HP cut pass · B1 = Balance Room not published now, it goes with the next value change. Until then its page still fights in the old order.
+- **Rule:** boss phase 1 → tribe → food of both sides → the creatures' start skills (combat-rules C-3 V8.0). Steel's tribe shield is given before boss phase 1, passives before tribe burn / shock: both as before.
+- **Baseline:** test_battle on the old rule ran to its end, 3,000 of 3,000 exact (five parts at once, 3 min 21 s).
+- **Effect:** 382 of 3,000 golden battles differ, every one with WN-7 or SF-6, the winner the same in all. 636 made-up fights (every food x WN-7, SF-6, none): 166 differ, winner the same in all.
+- **Correction:** he was told the food SHIELD is now counted before WN-7's cut. Not checked, and shields already ran first inside one drain. Tested case: food max HP +100 and a 50 % cut = 550 (before the change the test failed).
+- **Trap:** a new worktree needs `--import` once, else test_ui.gd does not load (NineFrame, PicBox unknown).
+- **Next (415y-5):** 1 CI of 12f81f2d green → remove worktree automon-scratch/order415y · 2 when the 415z lock is gone: the same two lines into s339zzf/g/scripts/battle.gd (its file differs from main's: edit, do not copy), then s_open.gd `all` + `ctl` · 3 after he passes 415z's video: backup to claude/sample-339zz, then ask about deleting s415q s415s s415t s415u s415w s415x, then close the fight page.
