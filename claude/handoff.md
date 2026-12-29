@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 415z-2 · fight page: zoom clips of the last fall + X4 question, ONLY in the copy automon-scratch/s415z · does NOT touch s339zzf/g until 415y-2 says it is free
 - 🔒 set 415y-2 · stun / cooldown stop / chip order in the fight · files/areas: D:/GitHub/automon-scratch/s339zzf/g (main sample), claude/preview-set415 (415z waits)
 - **Set 415y (29 Dec, PC · OPEN · sample unchanged · values same):** CC video sent; cause of the 0.4 s stop found (shaders, first start only); stun chip of food C8 comes 1 s early. He ordered: stun = stands still, stun + cooldown stop get a symbol on the body, stopped cooldown bar, new chips in front. C not passed. Nothing built. **Next (415y-2, before 415z builds):** claude/preview-set415/notes.md "415y (29 Dec)" → ask its list, build.
 - **Set 415z (29 Dec, PC · OPEN · picks in, nothing built · values same):** missing fight feedback; dash cancelled (stays as today). Open: zoom (he wants to see 12 % and 25 % moving), what a survived hit shows. **Do NOT close the fight page before he passes the new video.** Build only after 415y-2 (same files). **Next (415z-2):** claude/preview-set415/z/order-415z.md "HIS PICKS".
