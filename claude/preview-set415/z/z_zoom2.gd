@@ -1,5 +1,5 @@
 extends "D:/GitHub/automon-scratch/s415z/scripts/z_zoom.gd"
-# set 415z-2 round 2 (his words: closer, straight to the one that falls, death in slow motion). args: <out> <win|lose> <zoom, 2.0>
+# set 415z-2 round 2 (his words: closer, straight to the one that falls, death in slow motion). args: <out> <win|lose> <zoom, 2.0> [real seconds of the camera, else 0.6]
 const EARLY := 200.0 # ms of the fight before the fall: camera and slow motion start here, so the last hit is in it
 const FALL := 550.0  # ms of the fight after the fall that stay slow
 const SLOW := 0.3
@@ -20,6 +20,7 @@ func _initialize() -> void:
 	var t0 := float(d["t"])
 	var uid := int(d["who"])
 	var s1 := float(A[2])
+	var come := float(A[3]) if A.size() > 3 else COME
 	var half: Vector2 = view.stage.vp / 2.0
 	var at: Vector2 = view.stage.on_screen(view.stage.unit("battle", uid)["home"] + Vector3(0, 0.45, 0))
 	var full: Vector2 = half * (1.0 - 1.0 / s1)
@@ -31,7 +32,7 @@ func _initialize() -> void:
 			if n[2] < 0: n[2] = num
 			n[0] += 1
 			Engine.time_scale = SLOW if view.clock < t0 + FALL else 1.0
-			var x := clampf(n[0] / 60.0 / COME, 0.0, 1.0)
+			var x := clampf(n[0] / 60.0 / come, 0.0, 1.0)
 			x = x * x * (3.0 - 2.0 * x)
 			var s := lerpf(1.0, s1, x)
 			var room: Vector2 = half * (1.0 - 1.0 / s)
