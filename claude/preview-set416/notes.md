@@ -72,3 +72,20 @@ p/fix1.py to p/fix5.py = every old text → new text, file by file (each old tex
 - Timing runs must be alone; picture runs (--fixed-fps) may run side by side.
 - p_perf.gd has the NO_FOCUS window: its "draw" is false with V-Sync on. For the pace only p_ab.gd / p_pace2.gd.
 - Compare speed only old and new in turns: the same game gave 34 and 49 within ten minutes.
+
+# Set 416c (30 Dec 2026): which match stutters most. Measured only, nothing in the game changed
+Owner: item 1 (stop at the result card) = noted, he wants it done in the morning (30 Dec); item 2 = the quickest way.
+p/p_find.gd (no window, 8 s for all): 229 fights counted: 160 bot team against the foe the game picks (rounds 8 to 19), 48 bosses / dummy, 21 full level-3 tribe teams. Real bot teams of rounds 14 to 19 are the heaviest (up to 143 things in 0.1 s; level-3 tribe teams 64, bosses 49), so only real ones were measured.
+p/p_worst.gd <round> <team> [play] (V-Sync on, x1, started with the fight button, seed 4244). ONE run each (18/5 two), so differences of 2 to 3 pictures a second mean nothing. Fights over 75 s: only 12 s round the busiest part.
+| Match (round / bot team) | Why picked | Length | Press on fight | Fight, pictures a second | Worst 5 s | Slowest picture in the fight | One picture just after the end |
+|---|---|---|---|---|---|---|---|
+| 18 / 5 | many things for 5 s | 43.9 s | 350, 342 ms | 57, 58 | 51, 51 | 86, 77 ms (first 0.2 s) | 587, 573 ms |
+| 18 / 15 | many at once | 27.0 s | 184 ms | 57 | 53 | 93 ms (start), 83 ms | 437 ms |
+| 19 / 14 | most at once (143 in 0.1 s) | 19.0 s | 224 ms | 57 | 54 | 71 ms | 501 ms |
+| 14 / 15 | most things in all (14,959) | 187.8 s | 1,717 ms | 55 (12 s) | 53 | 38 ms | 574 ms |
+| 20 / 7 | dummy boss | 60.0 s | 253 ms | 59 | 55 | 72 ms | 452 ms |
+| 16 / 9 | longest | 208.1 s | 864 ms | 59 (12 s) | 59 | 32 ms | not reached |
+18/5: the 2nd run's worst 5 s are the last ones (the stop at the end is in them), the 1st run's are the opening (window not in front when that run ended).
+- For item 1: the stop of about 0.45 to 0.6 s comes in EVERY match measured to its end, about 1 s of fight clock after the last strike (dummy: at once). Cause NOT looked for yet.
+- New: the press on fight grows with the length and the number of things (1.7 s in 14/15). Cause not measured; probably the counting of the fight.
+- Worst during the fight = 18/5, opened for the owner in the shop with the team ready; he presses fight himself. His answer: open.
