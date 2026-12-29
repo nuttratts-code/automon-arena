@@ -54,6 +54,9 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Burn / shock | symbol outside the creature's box, digits inside · shock first (field + panel) | 407f, 407n B1 | sample |
 | Buff chips | above burn / shock, one line · a tribe's buff is never a chip | 407m D1 | sample |
 | Buff / debuff just put on | its chip is twice its size at its place for 0.4 s, then back (J1) · the whole body takes the colour, a debuff makes it dull (M1) | 415v | sample (s339zzf/g, built 415w), OK by the owner 29 Dec (415x) on the video |
+| Stun | stands completely still until it is over + its symbol on the body like no skills | 415y | ordered 29 Dec, not built |
+| Cooldown stop (B5) | the cooldown bar shows that it is stopped (a colour is fine) + its symbol on the body like no skills | 415y | ordered 29 Dec, not built |
+| Order of the chips | a new one always goes in at the front | 415y | ordered 29 Dec, not built |
 | No skills (B2) | red forbidden sign on the body and a dull body until the time is over, + a red chip with its time (N3) | 415v | sample (s339zzf/g, built 415w), waits for his OK (415x: asked, C open) on the video |
 | Chips slower / cooldown stop | slower = hourglass with plus, no time · cooldown stop = two bars, dim veil for the time (P1, Q2) | 415v | sample (s339zzf/g, built 415w), slower OK by the owner 29 Dec (415x), cooldown stop (B5) waits for his OK (C open) |
 | Outline | one width for all marks | 407g E1 | sample |
