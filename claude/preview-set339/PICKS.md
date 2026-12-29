@@ -78,6 +78,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Creature hurt | every damage shakes the same (big strikes too), none when the shield takes it all; the movement = FF: left-right, dies out, 0.5 s at x1 | 411w B2 D3, 411x A1 B1, OK (411y D1) | sample (s339zzf/g) |
 | Shock / burn flash | NONE (owner 27 Dec, 411zzf; out of the sample since 411zzk): the creature shakes + flame / bolt symbol before the white number | 411zzf, replaces 411zze A7 + B6 | sample (s339zzf/g) |
 | Skill effects on those not hit / when hit / when it falls | not hit by the attack = the full strike of form 1 · when hit = a small ball back to the attacker · Pufferbomb falls = a small bolt on every foe · every other damage = white slash + sword + white number | 415p A1 B1 C1 D1, built, waits for F5 | sample (s339zzf/g) |
+| Debuff that is the opposite of a buff | the buff's own picture backwards (turns the other way), opposite colour · max HP cut = heal backwards in DARK RED, waits until the opening shields are over · slower = cooldown bands backwards in dull GREY · steals shock = the normal shock buff · no skills (silence) = the same picture as stun · stun + cooldown stop: colour NOT picked yet | 415q owner's words + B2 C2 D2 E1 | picked, NOT built (stills only) |
 | Fire forms 1 / 2 / 3 | look: see "Attack VFX: fire" above (the old 1 = low / 2 = pillar / 3 = mass is replaced); real forms at x4 too | 411z I1 J2, look 411zs + 411zt | sample (s339zzf/g) |
 
 ## Open, not picked
