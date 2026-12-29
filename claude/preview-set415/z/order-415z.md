@@ -57,3 +57,21 @@ z_pace.py <golden battles-00.jsonl> 400 = pace + silent events · z_silent.py <f
 - **Stills shown, picks open:** z-1-boss · z-2-block (S1 S2, L1 L2) · z-3-last (Z0 Z1 Z2) · z-4-carry · z-5-wn2 · z-6-plus · z-7-dash (P0 to P3, samples only). z-1, z-2 and P3 are drawn on top of game pictures, the others are the game itself. The half shake cannot be seen on a still: video.
 - **Not tested:** motion, x4 / x8, EN, small screens; B5 blocking a real hit was not found in the fights tried.
 - **Next:** his picks → wait until 415y is finished with s339zzf/g → build → checks in the table above → new video. The fight page stays open until he passes that video.
+
+## 415z round 1: HIS PICKS (29 Dec, after the stills). = Order for the next chat. NOTHING BUILT (the chat was at 264k)
+| # | Pick |
+|---|---|
+| 1 boss bar + phase | both as in z-1-boss.jpg (bar: breaks + short white flash · phase: dark scene, longer flash, ring on the ground, more pieces) |
+| 2 blocked hit | **no symbol (replaces S1 S2 and B1's symbol):** the same as a normal hit, lean + slash, the number is 0, the body does NOT shake |
+| 2 survived (food X4 "avoidDeath") | **OPEN.** He asked how it works; explained in chat (below). Ask again: L1 gold heart / L2 gold shield / also "0" without a shake, like a blocked hit |
+| 3 last fall | 1 s wait = picked. Zoom **OPEN**: he wants to SEE both cameras (12 % and 25 %) → short clip of each first, then he picks |
+| 4 follow-up hit · 5 WN-2 · 6 plus sign | as in the stills |
+| 7 dash | **P0 = as today, nothing to build.** Do not offer dash again |
+| 8 NEW: B5 while it cannot be hit | the body is faint (see-through) until the time is over |
+| shake of burn / shock losses | half (F1) |
+| smaller repeats | not built, look at it in the video |
+- **How X4 works** (battle.gd 634): once per fight, only for a hit or shock (not burn): damage minus armour >= the life left → that damage becomes 0 and life stays as it was. Example: life 8, armour 0, hit 12 → would fall → takes 0, life stays 8.
+- **Start:** zoom clips + the X4 question first (copy s415z/g, `z415` lens, part "last" of z_shots.gd) · check that 415y is finished with s339zzf/g (it changes the stun chip and fx_prepare there) → take a FRESH base from it, build there, not from the older copy s415z/g → checks → video.
+- **After his OK on the video:** PICKS.md lines (plus sign, half shake, boss, blocked, last fall, follow-up, WN-2, B5 faint; "who runs" stays). They are NOT in PICKS.md yet.
+- **Claude's own calls, not asked:** colours, number of pieces and times of z-1 · WN-2's number 0.8 s after the hit · where the zoom points (the one who falls).
+- **Keep** automon-scratch/s415z (1 GB: copy + scripts + pictures) until the video passes.
