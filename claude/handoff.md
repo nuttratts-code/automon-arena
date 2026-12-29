@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 415x (29 Dec) · fight page: video, then his OK · files: automon-scratch/s339zzf/g, claude/preview-set415
 - **Set 415w (29 Dec, PC · OPEN · sample only · values same):** fight page: his picks (J1 M1 N3 P1 Q2 C1) BUILT in s339zzf/g and checked (all fights x4, opening, ui 40/40, team 3/3). Video NOT made, page NOT closed, no backup, test_battle not run. **Next (415x):** claude/preview-set415/notes.md "415w (29 Dec)" → video, then ask him if it passes.
 - **Disk cleanup (29 Dec, PC · COMPLETE WITH NOTES · docs only · values same):** 57 old chats' temp folders deleted (C: 9.1 → 15.3 GB free); 26 files that notes name = `D:/GitHub/automon-scratch/kept-from-temp-2026-12-29`. NEW close-out step 2b: every chat clears its own temp files. Left: temp folders of 27–29 Dec (~4.6 GB), only on the owner's order.
 - **Set 414g (28 Dec, PC · Part 1 OK by the owner, COMPLETE WITH NOTES · sample only · values same):** new Thai texts, pause menu, match result card, fight clock = OK in s339zzf/g; backup claude/sample-339zz 4f1943eb (guard not run). **Next (owner's pick): the FIGHT page** → claude/plan-set413.md Part A row A2: first his OK on what is built, then what is left. English (339zzo) waits until all Thai is finished.
