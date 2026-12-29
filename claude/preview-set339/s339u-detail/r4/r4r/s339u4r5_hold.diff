@@ -1,0 +1,52 @@
+--- scripts/ui/shop_card3d.gd.bak-s339u4r5	2026-12-10 12:01:42.184062600 +0700
++++ scripts/ui/shop_card3d.gd	2026-12-10 12:01:42.471091100 +0700
+@@ -92,11 +92,12 @@
+ 		var hov: Control = row.get_viewport().gui_get_hovered_control() if force_at.x < 0.0 else null # a popup over the shop wins
+ 		# s342x C1 (owner): while an own unit is dragged (= selling) the shop cards do not react at all (no lift/tilt/front)
+ 		var vp := row.get_viewport()
+-		var dd: Variant = vp.gui_get_drag_data() if vp.gui_is_dragging() else null
+-		var selling: bool = force_sell or (dd is Dictionary and dd.get("ref") is Dictionary and dd["ref"]["at"] != "shop")
++		# s339u4r5 B1 (owner, 10 Dec): while ANY card / unit is held (drag of a shop card, bench card or board unit) no
++		# shop or bench card reacts (no lift/tilt/front) — one card at a time; drop-target highlights stay (prep.gd hover, C1)
++		var held: bool = vp.gui_is_dragging()
+ 		for cell in all:
+ 			var c := cell as Control
+-			if selling and c != null and c.get_parent() == row:
++			if held or (force_sell and c != null and c.get_parent() == row):
+ 				continue
+ 			if c != null and c.visible and _card(c) != null and Rect2(Vector2.ZERO, c.size).has_point(_local(c)) 					and (force_at.x >= 0.0 or (hov != null and (hov == c or c.is_ancestor_of(hov)))):
+ 				want = c # s342r: no break — overlapping bench cards: the last hit is the one drawn on top (bench_hand.gd)
+--- scripts/ui/bench_hand.gd.bak-s339u4r5	2026-12-10 12:01:42.253740400 +0700
++++ scripts/ui/bench_hand.gd	2026-12-10 12:01:42.473095000 +0700
+@@ -18,6 +18,7 @@
+ @export var max_slots := 5        # game rule shop.bench (prep.gd sets it; 6 = ค่าเสนอ, needs balance-import)
+ @export var count_fmt := "ม้านั่ง {n}/{m}"
+ 
++var _top_keep := -1 # s339u4r5: top card index kept while a drag is held
+ func cards() -> Array[Control]:
+ 	var out: Array[Control] = []
+ 	for c in get_children():
+@@ -59,6 +60,11 @@
+ 			list[i].scale = Vector2(card_scale, card_scale)
+ 		if not Engine.is_editor_hint() and list[i].get_global_rect().has_point(m):
+ 			top_i = i   # later cards draw on top → the last hit is the one the player sees
++	# s339u4r5 B1 (owner): while something is held, the hand keeps the order it had at pick-up (no card jumps to the top)
++	if not Engine.is_editor_hint() and get_viewport().gui_is_dragging():
++		top_i = _top_keep if _top_keep < n else -1
++	else:
++		_top_keep = top_i
+ 	for i in n:   # 339m r11b (owner): hovered card on top, nothing moves
+ 		var z := 1 if i == top_i else 0
+ 		if list[i].z_index != z:
+--- scripts/ui/round_box.gd.bak-s339u4r5	2026-12-10 12:01:42.319188500 +0700
++++ scripts/ui/round_box.gd	2026-12-10 12:01:42.474093200 +0700
+@@ -121,7 +121,8 @@
+ 			s.lv = target
+ 		else:
+ 			s.lv = move_toward(s.lv, target, flow_speed * dt)
+-		var over: bool = not Engine.is_editor_hint() and n.is_visible_in_tree() and n.get_global_rect().has_point(m)
++		var over: bool = not Engine.is_editor_hint() and n.is_visible_in_tree() and n.get_global_rect().has_point(m) \
++			and not get_viewport().gui_is_dragging() # s339u4r5 B1 (owner): no tilt / tip while something is held
+ 		if over:
+ 			hover = s.node
+ 			s.v += dx * drag_push

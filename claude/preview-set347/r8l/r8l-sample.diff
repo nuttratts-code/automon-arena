@@ -1,0 +1,70 @@
+--- bak347r8l/ui/shop_card.gd	2026-12-12 00:34:01.182761800 +0700
++++ g/scripts/ui/shop_card.gd	2026-12-12 00:34:46.207453500 +0700
+@@ -22,10 +22,12 @@
+ # tribe name → file key of the painted pieces (card_body_<k>, glyphol_<k>, badge_coin_<k>, glyph_<k>)
+ const TRIBE_FILE := {"เหล็กกล้า": "steel", "เพลิงเผา": "fire", "สายฟ้า": "bolt", "วายุ": "wind", "ภูติ": "spirit", "อสูร": "fiend"}
+ const RAR_FILE := {"ธรรมดา": "mute", "ไม่ธรรมดา": "r-unc", "หายาก": "r-rare", "หายากมาก": "r-epic", "ตำนาน": "r-legend"}
+-const CHIP_ORDER := ["hp", "atk", "multi", "burn", "shock", "armor", "heal"] # owner order (sample r51)
++const CHIP_ORDER := ["hp", "atk", "cd", "multi", "burn", "shock", "armor", "heal"] # owner order (sample r51)
+ # chip plate colour per stat (set 334j owner A2 = the icon's main colour; claude/preview-set334/tools/s334h_mock.py MAIN)
+ const CHIP_COL := {"hp": Color8(84, 196, 98), "atk": Color8(232, 74, 80), "armor": Color8(110, 168, 226), "heal": Color8(70, 190, 150),
+-	"burn": Color8(240, 120, 40), "shock": Color8(240, 200, 50), "multi": Color8(185, 155, 255)}
++	"burn": Color8(240, 120, 40), "shock": Color8(240, 200, 50), "multi": Color8(185, 155, 255),
++	"cd": Color8(236, 120, 186)} # s347 r8l (owner A B1 C1): cooldown chip = detail card K3 plate + hourglass, on every chip row
++const CD_ICON := "res://data/ui_shop/s339u4/px12s_cd_k3.png" # s347 r8l: the K3 hourglass (= detail_panel _hg)
+ # chip geometry in card units, measured on p1_shop (set 336): plate dot 0.904 · outline 0.452 · digit dot 0.735
+ const CHIP_H := 8.45 # s339l owner D2: V3 (s342zp B3b) dot 0.65 → icon/plate 13 × 0.65
+ const CHIP_H0 := 9.555 # V0 plate height: the row bottom stays where the V0 row ended (= s342zp probe)
+@@ -306,7 +308,7 @@
+ 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+ 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+ 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+-	icon.texture = tex("res://data/ui_icons/px12s_%s.png" % k)
++	icon.texture = tex(CD_ICON if k == "cd" else "res://data/ui_icons/px12s_%s.png" % k)
+ 	icon.position = Vector2(CHIP_ICON_X, 0.0)
+ 	icon.size = Vector2(CHIP_ICON, CHIP_ICON)
+ 	chip.add_child(icon)
+--- bak347r8l/ui/prep.gd	2026-12-12 00:34:01.184761900 +0700
++++ g/scripts/ui/prep.gd	2026-12-12 00:34:46.209963200 +0700
+@@ -2263,6 +2263,8 @@
+ 	for pr in [["hp", "hp"], ["atk", "atk"], ["multi", "multi"], ["burn", "burn"], ["shock", "shock"], ["armor", "armorHit"], ["heal", "healHit"]]:
+ 		var a: Variant = c.get(pr[1])
+ 		out[pr[0]] = float(a[li]) if a is Array and (a as Array).size() > li and a[li] != null else (float(a) if a is float or a is int else 0.0)
++	var cdm: Variant = c.get("cdMs") # s347 r8l (owner B1): the unit's cooldown in seconds at this level (chip after atk)
++	out["cd"] = (float(cdm[li]) if cdm is Array and (cdm as Array).size() > li and cdm[li] != null else (float(cdm) if cdm is float or cdm is int else 0.0)) / 1000.0
+ 	if chip_test and String(c.get("id", "")) == CHIP_TEST_ID: # s342zl SAMPLE CHEAT (owner C1): F6 → 7 chips on PL-7 (4 bottom + 3 above)
+ 		for k in CHIP_TEST:
+ 			if float(out[k]) == 0.0:
+--- bak347r8l/ui/detail_panel.gd	2026-12-12 00:34:01.186758100 +0700
++++ g/scripts/ui/detail_panel.gd	2026-12-12 00:34:46.210971500 +0700
+@@ -474,7 +474,7 @@
+ 	return hold
+ 
+ func _cd_chip(cd: Control, vals: Dictionary, cd_txt: String) -> void:   # K3 CD chip after hp / atk
+-	var lst: Array = SC.chip_list(vals)
++	var lst: Array = SC.chip_list(vals).filter(func(it): return it[0] != "cd")   # s347 r8l: card_vals now carries cd → one chip only
+ 	var at := 0
+ 	for it in lst:
+ 		if it[0] in ["hp", "atk"]: at += 1
+--- bak347r8l/ui/battle_team.gd	2026-12-12 00:34:01.188758900 +0700
++++ g/scripts/ui/battle_team.gd	2026-12-12 00:34:52.744353900 +0700
+@@ -155,6 +155,8 @@
+ 			var kd := String(it[0])
+ 			if kd == "armhit": kd = "armor"
+ 			list.append([kd, String(it[1]).replace("×", "x")])
++		var at := 1 if not list.is_empty() and String(list[0][0]) == "atk" else 0   # s347 r8l (owner A B1 C1): current cooldown s, right after atk
++		if _cd_now(v) > 0.0: list.insert(at, ["cd", SC._n(_cd_now(v))])
+ 		var key := str(list)
+ 		var row: Array = _chip_rows.get(uid, ["", []])
+ 		if String(row[0]) != key:
+@@ -179,6 +181,10 @@
+ 			for c in _chip_rows[k][1]: (c as Node).queue_free()
+ 			_chip_rows.erase(k)
+ 
++func _cd_now(v: Dictionary) -> float:   # s347 r8l: the unit's current cooldown in seconds (stat "cd" ms, changes with buffs)
++	var st: Variant = v.get("stat")
++	return float(st.get("cd", 0.0)) / 1000.0 if st is Dictionary else 0.0
++
+ func _bar_rect(v: Dictionary) -> Variant: # = the Rect2 _feet_bars keeps in _bar287 (null = no bar drawn)
+ 	if v.get("down") == true or float(v["hp"]) <= 0.0: return null
+ 	var g: Variant = _grp(int(v["uid"]))

@@ -1,0 +1,47 @@
+extends SceneTree
+# set 339y spot 2: the grey Steel cards with each shield variant (texture swapped at run time only, no game file touched)
+# Run: <godot console> --path <s342h/g> --resolution 1920x1080 -s <abs>/s339y_shield.gd -- <out> <icon dir>
+var app: Node
+var pr: Control
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	DirAccess.make_dir_recursive_absolute(a[0])
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339y-%s.json" % k)
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0)
+	P["shop"][0]["id"] = "HL-2"
+	P["shop"][2]["id"] = "HL-6"
+	P["board"][0][0] = _u("HL-3", 1.0)
+	P["round"] = 6.0
+	app.redraw_all() if app.has_method("redraw_all") else pr.redraw_all()
+	await create_timer(1.5).timeout
+	var hit: Array[TextureRect] = []
+	for n: TextureRect in app.find_children("*", "TextureRect", true, false):
+		if n.texture != null and n.texture.resource_path.ends_with("glyphol_steel.png") and n.is_visible_in_tree():
+			hit.append(n)
+			var r := root.get_final_transform() * n.get_global_rect()
+			print("RECT %.1f %.1f %.1f %.1f %s filter=%d" % [r.position.x, r.position.y, r.end.x, r.end.y, n.get_path(), n.texture_filter])
+	for v in ["real", "now", "A", "B", "C"]:
+		if v != "real":
+			var im := Image.load_from_file("%s/glyphol_%s.png" % [a[1], v])
+			im.fix_alpha_edges()
+			im.generate_mipmaps()
+			var t := ImageTexture.create_from_image(im)
+			for n in hit: n.texture = t
+		for i in 3: await process_frame
+		root.get_texture().get_image().save_png("%s/%s.png" % [a[0], v])
+	print("DONE")
+	quit()

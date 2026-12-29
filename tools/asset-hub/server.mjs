@@ -3,7 +3,7 @@
 //      node tools/asset-hub/server.mjs --export   → write godot/data/unit_shadows.json and exit
 //      node tools/asset-hub/server.mjs --check    → validate art/hub/hub.json and exit
 // Data: art/hub/hub.json (committed) · uploads art/hub/files/<item>/ (git-ignored, local working files)
-// Starred rounds are copied into art/library/characters/<item>/ + an INDEX.csv row (art/library/README.md rules 0–2).
+// Starred rounds are copied into art/library/characters/<item>/ (bosses: bosses/<item>/, set 349c D1) + an INDEX.csv row (art/library/README.md rules 0–2).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +19,9 @@ const HUB_FILE = path.join(HUB_DIR, 'hub.json');
 const FILES = path.join(HUB_DIR, 'files');
 const LIB = path.join(ROOT, 'art', 'library');
 const SHADOW_OUT = path.join(ROOT, 'godot', 'data', 'unit_shadows.json');
+// owner set 393 D1: "ส่งค่าเข้า Godot" also fills the newest Godot sample (values + pictures), outside the repo. Never from a test copy.
+// The newest sample moves → change this path (README "Size page").
+const SAMPLE = process.env.HUB_SAMPLE || (process.env.HUB_ROOT ? '' : 'D:/GitHub/automon-scratch/s342h/g');
 // game data shown read-only on the still step (owner set 248 round 4): always the repo's own files, never ROOT
 const GAME_JSON = path.resolve(HERE, '..', '..', 'godot', 'data', 'game.json');
 const LABELS_JSON = path.resolve(HERE, '..', '..', 'godot', 'data', 'labels.json');
@@ -31,7 +34,7 @@ const EXT = {
   mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
   glb: 'model/gltf-binary', pxo: 'application/octet-stream', txt: 'text/plain; charset=utf-8',
 };
-const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js', '/cards.js': 'cards.js' };
+const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js', '/cards.js': 'cards.js', '/sizes.js': 'sizes.js', '/vfx.js': 'vfx.js' };
 const CARD_DIR = path.join(HERE, 'card'); // set 342: shop card pieces (copies of r38port godot/data/ui_shop + ui_icons), read-only
 const CARD_PIC = /^[a-z0-9_-]{1,40}\.png$/;
 // still batch picker (owner A2, set 260): batches stay OUTSIDE the repo (style.png = outside sprite, security.md part 2);
@@ -187,11 +190,20 @@ export function pngInfo(buf) { // null unless a real PNG within the limits
   const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
   return w >= 1 && h >= 1 && w <= SKETCH_PX && h <= SKETCH_PX ? { w, h } : null;
 }
-function newestPng(dir, since) { // newest PNG in <CODEX_HOME>/generated_images/<session>/ written after `since`
+// set 348 F3: the picture must come from THIS run's Codex session, never from another Codex job that ran at the same time
+const SID_RE = /session id:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+export const sessionDirs = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : []);
+export function sessionPng(dir, since, sid, before) { // sid from Codex's own output; else the ONE session folder that is new since `before` (none or several = no picture)
+  let pick = sid && SID_RE.test('session id: ' + sid) ? [sid] : null;
+  if (!pick) { const nu = sessionDirs(dir).filter((n) => !before.includes(n)); if (nu.length !== 1) return null; pick = nu; }
+  return newestPng(dir, since, pick);
+}
+export const sessionIdOf = (text) => (String(text || '').match(SID_RE) || [])[1] || '';
+export function newestPng(dir, since, only) { // newest PNG in <CODEX_HOME>/generated_images/<session>/ written after `since` (only = these session folders)
   let best = null;
   if (!fs.existsSync(dir)) return null;
   for (const s of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (!s.isDirectory()) continue;
+    if (!s.isDirectory() || (only && !only.includes(s.name))) continue;
     for (const f of fs.readdirSync(path.join(dir, s.name))) {
       if (!/\.png$/i.test(f)) continue;
       const p = path.join(dir, s.name, f), st = fs.lstatSync(p);
@@ -212,13 +224,13 @@ async function runSketch(id, form) {
     step('เตรียมภาพ');
     await runPy([SKETCH_PY, sp, stP, tmp]);
     step('GPT กำลังวาด (2–4 นาที)');
-    const [cmd, pre] = codexInfo.cmd;
+    const [cmd, pre] = codexInfo.cmd, gen = path.join(CODEX_HOME, 'generated_images'), before = sessionDirs(gen);
     const r = await runCmd(cmd, [...pre, 'exec', '--skip-git-repo-check', '--ephemeral', '-s', 'read-only', '-i', 'creature.png', '-i', 'style.png', '-o', 'out.txt', '-'],
       { cwd: tmp, input: SKETCH_BRIEF, ms: 10 * 60 * 1000 });
     if (r.code !== 0) throw new Error('Codex หยุดกลางทาง: ' + ((r.err || r.out).trim().split('\n').slice(-2).join(' ').slice(0, 300) || 'exit ' + r.code));
     step('ตรวจภาพที่ได้');
-    const got = newestPng(path.join(CODEX_HOME, 'generated_images'), t0);
-    if (!got) throw new Error('GPT ไม่ได้ส่งภาพกลับมา');
+    const sid = sessionIdOf(`${r.err}\n${r.out}`), got = sessionPng(gen, t0, sid, before);
+    if (!got) throw new Error(sid || sessionDirs(gen).filter((n) => !before.includes(n)).length < 2 ? 'GPT ไม่ได้ส่งภาพกลับมา' : 'มีงาน Codex อื่นทำพร้อมกัน แยกไม่ได้ว่าภาพไหนของงานนี้ ลองใหม่');
     const buf = fs.readFileSync(got), info = pngInfo(buf);
     if (!info) throw new Error('ไฟล์ที่ได้ไม่ใช่ภาพ PNG ที่ใช้ได้');
     const hub = readHub(), it = hub.items[id]; // read again: the owner may have saved while GPT worked
@@ -306,6 +318,7 @@ export function validateHub(h) {
       if (r.dstep != null && !(Number.isInteger(r.dstep) && r.dstep >= 1 && r.dstep <= 6)) err.push(`${id}: dstep must be a whole number 1-6`); // set 312: the ทำตามขั้น step this round reached
     }
     if (it.thumb != null && (typeof it.thumb !== 'string' || !ID_RE.test(it.thumb))) err.push(`${id}: bad thumb`);
+    if (it.boss != null && (typeof it.boss !== 'boolean' || it.kind !== 'character')) err.push(`${id}: boss must be true/false on a character`); // set 349c C1: boss = character item with its own hub tab
     if (it.name != null && (typeof it.name !== 'string' || [...it.name].length > NAME_MAX)) err.push(`${id}: name must be text, at most ${NAME_MAX} characters`);
     for (const key of ['shadow', 'shadow3']) { // set 267 A1/C1: shadow3 = form 3, same shape
       const s = it[key];
@@ -344,7 +357,8 @@ export function shadowExport(hub) {
       const s = it[form === 3 ? 'shadow3' : 'shadow'], o = s.oval || {}, c = s.cast || {};
       const castOf = (cc) => ({ len: num(cc.len, 0, 2, 1), str: num(cc.str, 0, 1, 0.5), ox: num(cc.ox, -1, 1, 0), oy: num(cc.oy, -1, 1, 0), blur: num(cc.blur, 0, 1, 0.3),
         k: Object.fromEntries(['tl', 'tr', 'bl', 'br'].map((q) => [q, Array.isArray(cc.k?.[q]) ? [num(cc.k[q][0], -3, 3, 0), num(cc.k[q][1], -3, 3, 0)] : [0, 0]])) });
-      const perFrame = s.frames && typeof s.frames === 'object' ? Object.entries(s.frames).filter(([k, v]) => /^\d{1,3}$/.test(k) && Array.isArray(v?.feet)) : [];
+      const perFrame = hub.settings?.showFrames === true && s.frames && typeof s.frames === 'object' ? // owner set 355 B1: frames hidden = no per-frame shadows to Godot
+        Object.entries(s.frames).filter(([k, v]) => /^\d{1,3}$/.test(k) && Array.isArray(v?.feet)) : [];
       return {
         mirror: !!usedPicS(it, form)?.flip, // set 248: true = our side shows the picture mirrored, the way the hub still step shows it (enemy = the other way); feet stay file fractions, cast ox / k are in the shown view
         ...(perFrame.length ? { frames: Object.fromEntries(perFrame.map(([k, v]) => [k, { feet: [num(v.feet[0], 0, 1, 0.5), num(v.feet[1], 0, 1, 1)], cast: castOf({ ...c, ...(v.cast || {}) }) }])) } : {}), // owner set 248 B: frame i of the idle sheet has its own shadow
@@ -369,6 +383,7 @@ export function shadowExport(hub) {
       (scale[it.id] ||= { k: 0, size: [0, 0] }).rot = Math.round(num(it.rot, -180, 180, 0));
     }
     if (it.kind !== 'character') continue;
+    for (const [key, f, out] of [['scale', 1, scale], ['scale3', 3, scale_f3]]) if (!it[key] && !it.boss && usedPicS(it, f)) out[it.id] = { k: SCALE_DEFAULT, size: [0, 0] }; // set 393: no size set yet = Godot gets the size the page shows
     if (it.scale3 && typeof it.scale3 === 'object') { const sz = it.scale3.size; scale_f3[it.id] = { k: num(it.scale3.k, 0.05, 8, 1), size: Array.isArray(sz) ? [Math.round(num(sz[0], 1, 8192, 1)), Math.round(num(sz[1], 1, 8192, 1))] : [0, 0] }; } // set 267 B1: form-3 size
     for (const [key, out] of [['card', card], ['card3', card_f3]]) { const v = it[key]; if (v && typeof v === 'object') out[it.id] = { x: +num(v.x, -60, 60, 0).toFixed(2), y: +num(v.y, -60, 60, 0).toFixed(2), k: +num(v.k, 0.2, 4, 1).toFixed(3) }; } // set 342 card tab
     if (it.shadow) units[it.id] = unitOf(it, 1);
@@ -392,6 +407,15 @@ export function shadowExport(hub) {
     card,
     card_f3,
   };
+}
+
+const SCALE_DEFAULT = 2; // = teamDefaultK in app.js for pixel pictures (≤ 256 px tall)
+async function doSample() { // → '' = no sample folder here
+  const data = SAMPLE && path.join(SAMPLE, 'data');
+  if (!data || !fs.existsSync(path.join(data, 'unit_shadows.json'))) return '';
+  const out = await runPy([path.join(HERE, 'export_pics.py'), HUB_DIR, path.join(data, 'units')]); // pictures first: values never point at a picture that is not there yet
+  fs.copyFileSync(SHADOW_OUT, path.join(data, 'unit_shadows.json'));
+  return (out.match(/\d+ arena pictures.*/) || [''])[0] || 'ok';
 }
 
 function doExport(hub) {
@@ -442,7 +466,7 @@ function starToLibrary(hub, it, r) {
   const hash = crypto.createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0, 8);
   const tag = [r.slot, r.move, r.form ? 'f' + r.form : ''].filter(Boolean).join('_');
   const name = `${it.id}_${tag}_${(r.t || '').slice(0, 10) || today()}_${hash}.${ext}`;
-  const rel = `characters/${it.id}/${name}`;
+  const rel = `${it.boss ? 'bosses' : 'characters'}/${it.id}/${name}`; // set 349c D1: bosses get their own library folder
   const dst = path.join(LIB, rel);
   if (!fs.existsSync(dst)) { // library rule 1: never overwrite
     fs.mkdirSync(path.dirname(dst), { recursive: true });
@@ -528,8 +552,10 @@ function stillBatches() {
     if (!pics.length) return null;
     const m = readJson(path.join(dir, 'batch.json'), {}), req = readJson(path.join(dir, 'request.json'), {});
     // set 265 (owner): a batch made for one creature (batch.json item + form, e.g. a form-3 batch) locks its ID on /pick
-    const item = typeof m.item === 'string' && ID_RE.test(m.item) ? m.item : '';
-    return { key: d.name, tribe: String(m.tribe || ''), desc: String(req.description || ''), styleSrc: String(m.style_src || ''),
+    // set 349c B1/C1: a boss batch (batch.json boss = game boss id) sits in the /pick boss tab and locks to that hub item once it exists
+    const boss = typeof m.boss === 'string' && ID_RE.test(m.boss) ? m.boss : '';
+    const item = typeof m.item === 'string' && ID_RE.test(m.item) ? m.item : (boss && hubItems[boss]?.boss ? boss : '');
+    return { key: d.name, boss, tribe: String(m.tribe || ''), desc: String(req.description || ''), styleSrc: String(m.style_src || ''),
       note: String(m.note || ''), seed: String(m.seed || ''), style: fs.existsSync(path.join(dir, 'style.png')), pics,
       item, form: m.form === 3 ? 3 : 1, f1: item && m.form === 3 ? f1Still(item) : '', inHub: pics.filter((n) => (added.get(String(m.job || '').slice(0, 8)) || new Set()).has(n)) };
   }).filter(Boolean).sort((a, b) => a.tribe.localeCompare(b.tribe) || a.key.localeCompare(b.key));
@@ -576,6 +602,24 @@ function savePicks(body) {
 }
 function readJsonLine(l) { try { return JSON.parse(l); } catch { return null; } }
 
+// ---------- effects tab (set 411zh) ----------
+// recorded fight effects: art/hub/files/_vfx/<id>/{plain,arena}.json + pictures (tools/asset-hub/vfx/rec.sh). A folder that is not whole is left out.
+export function vfxList(dir = path.join(FILES, '_vfx')) {
+  const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, text = (v) => typeof v === 'string' && v.length > 0 && v.length <= 40;
+  const out = [];
+  for (const id of fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => /^[a-z0-9_]{1,40}$/.test(n)) : []) {
+    const e = { id, bg: {} };
+    for (const bg of ['plain', 'arena']) {
+      let j = null;
+      try { j = JSON.parse(fs.readFileSync(path.join(dir, id, bg + '.json'), 'utf8')); } catch { /* not recorded */ }
+      if (!j || !text(j.group) || !text(j.name) || !int(j.order, 0, 999) || !int(j.n, 2, 600) || !int(j.hit, 0, j.n - 1) || !int(j.w, 1, 4096) || !int(j.h, 1, 4096)) break;
+      Object.assign(e, { group: j.group, name: j.name, order: j.order }); e.bg[bg] = { n: j.n, hit: j.hit, w: j.w, h: j.h };
+    }
+    if (e.bg.plain && e.bg.arena) out.push(e);
+  }
+  return out.sort((a, b) => a.order - b.order);
+}
+
 // ---------- server ----------
 async function handle(req, res) {
   const u = new URL(req.url, 'http://127.0.0.1');
@@ -590,10 +634,11 @@ async function handle(req, res) {
   }
   if (req.method === 'GET' && u.pathname.startsWith('/card/')) { const n = u.pathname.slice(6); return CARD_PIC.test(n) ? sendFile(req, res, path.join(CARD_DIR, n)) : send(res, 400, { error: 'bad path' }); }
   if (req.method === 'GET' && u.pathname === '/api/hub') return send(res, 200, readHub());
+  if (req.method === 'GET' && u.pathname === '/api/vfx') return send(res, 200, { items: vfxList() });
   if (req.method === 'GET' && u.pathname === '/api/library') return send(res, 200, libraryList());
   if (req.method === 'GET' && u.pathname === '/api/job') return send(res, 200, job || {});
   if (req.method === 'GET' && u.pathname === '/api/game') return send(res, 200, gameInfo());
-  if (req.method === 'GET' && u.pathname === '/api/stillbatches') return send(res, 200, { dir: STILL_BATCHES, batches: stillBatches(), items: Object.entries(readHub().items).map(([id, v]) => ({ id, name: v.name || '', tribe: v.tribe || '' })) });
+  if (req.method === 'GET' && u.pathname === '/api/stillbatches') return send(res, 200, { dir: STILL_BATCHES, batches: stillBatches(), items: Object.entries(readHub().items).map(([id, v]) => ({ id, name: v.name || '', tribe: v.tribe || '', boss: v.boss === true })) });
   if (req.method === 'GET' && u.pathname === '/api/stillpicks') return send(res, 200, readPicks());
   if (req.method === 'GET' && u.pathname.startsWith('/sb/')) { // batch pictures from the outside folder (never copied into the repo)
     const [k, n, extra] = u.pathname.slice(4).split('/');
@@ -690,7 +735,7 @@ async function handle(req, res) {
       promptId: it.prompts.length ? it.prompts[it.prompts.length - 1].id : undefined,
       from: from && it.rounds.some((x) => x.id === from) ? from : undefined, // cut made from this still (ตัดพื้น button)
     };
-    if (slot !== 'file' && slot !== 'sketch' && u.searchParams.get('nostar') !== '1') { starOnly(it, r); r.star = true; } // nostar=1: web pixel-editor saves wait for the owner's ★ // owner A1 (set 241): newest upload = ★ used; art/library copy waits for a manual ★ or the Godot export
+    if (slot !== 'file' && slot !== 'sketch' && u.searchParams.get('nostar') !== '1') { starOnly(it, r); r.star = true; } // nostar=1: Claude / tablet uploads wait for the owner's ★ (web pixel-editor saves are always starred, set 351) // owner A1 (set 241): newest upload = ★ used; art/library copy waits for a manual ★ or the Godot export
     it.rounds.push(r);
     hub.rev += 1;
     writeHub(hub);
@@ -734,7 +779,10 @@ async function handle(req, res) {
     let n = 0;
     for (const it of Object.values(hub.items)) for (const r of it.rounds) if (r.star && !r.archived && !r.library) { r.library = starToLibrary(hub, it, r); n++; }
     if (n) { hub.rev += 1; writeHub(hub); }
-    return send(res, 200, { ...doExport(hub), library: n });
+    const r = doExport(hub);
+    let sample = '', sampleErr = '';
+    try { sample = await doSample(); } catch (e) { sampleErr = String(e.message || e).slice(0, 300); }
+    return send(res, 200, { ...r, library: n, sample, sampleErr });
   }
   send(res, 404, { error: 'not found' });
 }

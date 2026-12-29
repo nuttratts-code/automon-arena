@@ -28,3 +28,5 @@ art/hub/files/
 art/hub/hub.json.tmp
 # set 304 B1 / set 317: local Godot import files of the idle preview tool
 godot/tools/idle_preview/*.import
+# set 348 (security.md part 2 · plan-set236 step 5): stand-in creatures from another game = owner PC only, never committed or shipped
+godot/local_standins/

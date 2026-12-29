@@ -1,4 +1,4 @@
-"""Set 312 (plan claude/plan-hub-derek-steps.md): "ทำตามขั้น" panel in the pixel editor — the 6 Derek Yu steps played through the UI on SF-3 form 3 ★.
+"""Set 312 (plan claude/archive/plan-hub-derek-steps.md): "ทำตามขั้น" panel in the pixel editor — the 6 Derek Yu steps played through the UI on SF-3 form 3 ★.
 Run on the TEST copy only (README "Testing on a test copy"): python tests/e2e_steps.py <outdir> [base_url]  (default http://127.0.0.1:5188)
 Needs SF-3 with a ★ form-3 still (owner data). Writes one desktop shot per step + phone shots to <outdir>."""
 import sys, json
@@ -25,7 +25,7 @@ with sync_playwright() as p:
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE + "/"); wait(pg, 1200)
-        pg.evaluate("try{localStorage.setItem('hubGrey','0')}catch{}; greyOn=false; applyGrey()")
+        pg.evaluate("try{localStorage.setItem('hubGrey','0');localStorage.setItem('pxedSteps','1')}catch{}; greyOn=false; applyGrey()")
         rid = pg.evaluate("(async()=>{const it=hub.items['SF-3'];const r=usedPic(it,3);delete r.dstep;await pixelEditor(it,r);return r.id})()"); wait(pg, 1200)
         panel = pg.locator(".pxed-ds")
         tabs = pg.locator(".ds-step")
@@ -42,7 +42,7 @@ with sync_playwright() as p:
             check(f"{tag} step 4 (balls): no small buttons / tiny text / sideways scroll", not a["small"] and not a["tiny"] and not a["hscroll"], a)
             check(f"{tag} no page errors", not errs, errs[:3]); pg.close(); continue
         check(f"{tag} old step-check panel gone", pg.locator(".pxed-chk, .chk-step").count() == 0)
-        check(f"{tag} ขาวดำ switch back in the zoom row", pg.locator(".pxed-side .grey-sw").count() == 1)
+        check(f"{tag} ขาวดำ switch back in the zoom row", pg.locator(".pxed-viewbar .grey-sw").count() == 1)
         check(f"{tag} 6 step tabs, opens at step 1", tabs.count() == 6 and tabs.nth(0).get_attribute("aria-selected") == "true")
         box = panel.bounding_box()
         check(f"{tag} panel fits on screen", box and box["x"] + box["width"] <= vw + 1 and box["y"] + box["height"] <= vh + 1, box)
@@ -87,7 +87,7 @@ with sync_playwright() as p:
         sw = pg.locator(".ds-ramp .pxed-sw")
         check(f"{tag} step 3 shows the ★ colour groups, middle tone marked", sw.count() >= 4 and pg.locator(".ds-ramp .pxed-sw.ds-mid").count() >= 1, sw.count())
         act().click(); wait(pg)
-        check(f"{tag} ใช้ถังเท picks the bucket", pg.locator(".pxed-side .seg button[data-k=fill]").get_attribute("aria-pressed") == "true")
+        check(f"{tag} ใช้ถังเท picks the bucket", pg.locator(".pxed-rail .seg button[data-k=fill]").get_attribute("aria-pressed") == "true")
         star = pg.evaluate(STAR)
         cur = pg.evaluate(READ)
         W = H = 56
@@ -166,7 +166,7 @@ with sync_playwright() as p:
         # ---- save: new round remembers the step; reopening continues there
         save_btn.click(); wait(pg, 1800)
         nr = pg.evaluate("fetch('/api/hub').then(r=>r.json()).then(h=>{const rs=h.items['SF-3'].rounds;return rs[rs.length-1]})")
-        check(f"{tag} saved as a new round with dstep 6, not starred", nr["id"] != rid and nr.get("dstep") == 6 and not nr.get("star"), {k: nr.get(k) for k in ("id", "dstep", "star")})
+        check(f"{tag} saved as a new round with dstep 6, starred (set 351)", nr["id"] != rid and nr.get("dstep") == 6 and nr.get("star") is True, {k: nr.get(k) for k in ("id", "dstep", "star")})
         pg.evaluate(f"(async()=>{{const it=hub.items['SF-3'];await pixelEditor(it,it.rounds.find(r=>r.id==='{nr['id']}'))}})()"); wait(pg, 1200)
         check(f"{tag} reopening that round continues at step 6 with the ★ ghost on", pg.locator(".ds-step").nth(5).get_attribute("aria-selected") == "true" and pg.locator(".pxed-ds .switch", has_text="ภาพ ★ จางๆ").get_attribute("aria-checked") == "true")
         bad = pg.evaluate("fetch('/api/hub').then(r=>r.json()).then(async h=>{const rs=h.items['SF-3'].rounds;rs[rs.length-1].dstep=9;const q=await fetch('/api/hub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(h)});return q.status})")

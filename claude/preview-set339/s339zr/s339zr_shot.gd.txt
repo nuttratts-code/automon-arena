@@ -1,0 +1,50 @@
+extends SceneTree
+# set 339zr: the shop bar (whole screen saved) at rounds 1 / 6 / 14, steel cards + two empty slots. Run-time only, own save names.
+# Run: <godot console> --path <game> --resolution WxH -s <abs>/s339zr_shot.gd -- <out dir> <dark|light> [seams]
+#   "seams" = also shoot round 14 with open_seams off / on in the same run (cause proof of the button dots)
+var out := ""
+var app: Node
+var pr: Control
+func _shot(n: String) -> void:
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	var ft := root.get_final_transform()
+	for c: Control in [pr.odds_btn, pr.odds_lv] + pr.odds_row.get_children():
+		var r := c.get_global_rect()
+		var a := ft * r.position
+		var b := ft * r.end
+		print("RECT %s %s %.2f %.2f %.2f %.2f" % [n, c.name, a.x, a.y, b.x, b.y])
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	out = args[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark" if args[1] == "dark" else "force_light", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zr-%s-%s.json" % [args[1], k])
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var ids := ["PL-1", null, "PL-2", null, "HL-1"]
+	for i in 5:
+		app.P["shop"][i] = {"id": ids[i], "locked": false}
+	for r in [1.0, 6.0, 14.0]:
+		app.P["round"] = r
+		app.render()
+		await create_timer(1.0).timeout
+		await _shot("%s-r%d" % [args[1], int(r)])
+	if args.has("seams"):
+		for on in [false, true]:
+			for p in ["Reroll/FrameFill", "Reroll/Frame", "Lock/FrameFill", "Lock/Frame"]:
+				pr.find_child("Reroll", true, false).get_parent().get_node(p).set("open_seams", on)
+			await create_timer(0.3).timeout
+			await _shot("%s-seams-%s" % [args[1], "on" if on else "off"])
+	print("DONE")
+	quit()

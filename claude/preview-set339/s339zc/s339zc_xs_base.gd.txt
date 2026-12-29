@@ -1,0 +1,62 @@
+extends SceneTree
+# set 339zc: full board + a unit on the rest slot, no popup drawn, TH + EN. Runtime changes only, no game file touched
+const TH := preload("res://scripts/ui/theme.gd")
+var app: Node
+var pr: Control
+var out := ""
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _r(n: String, c: Control) -> void:
+	var b: Rect2 = root.get_final_transform() * c.get_global_rect()
+	print("RECT %s %.1f %.1f %.1f %.1f" % [n, b.position.x, b.position.y, b.size.x, b.size.y])
+func _s(n: String) -> void:
+	await create_timer(0.45).timeout
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	print("SHOT ", n)
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zb%s-%s.json" % [a[1], k])
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0)
+	P["round"] = 6.0
+	for r in 3:
+		for l in 2: P["board"][r][l] = _u(["PL-6", "HL-3", "HL-2", "PL-4", "HL-6", "HL-3"][r * 2 + l], 1.0)
+	P["xs"] = _u("HL-2", 1.0)
+	var t: Label = pr.fight_t
+	var sw: Control = pr.btn_fight.get_node("Swords")
+	var bw: float = pr.btn_fight.size.x
+	print("SCALE ", root.get_final_transform().get_scale())
+	for lang in ["th", "en"]:
+		TH.lang = lang
+		TH._ui = {}
+		app.confirm_empty = false
+		pr.redraw_all()
+		pr.hide_msg()
+		if lang == "en": t.text = "Fight"
+		print("LABEL ", lang, " ", t.text)
+		var w := t.get_theme_font("font").get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x
+		sw.position.x = (bw - (29.76 + 8.8 + w)) / 2.0 # 339z pick A1: swords + text centred as one group
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		t.offset_left = sw.position.x + 29.76 + 8.8
+		t.offset_right = 40.0
+		await create_timer(1.2).timeout
+		pr.fight_warn.visible = false
+		print("FIGHTMOD ", pr.btn_fight.modulate, " disabled ", pr.btn_fight.disabled)
+		await _s(lang + "-xs")
+		if lang == "th":
+			_r("fight", pr.btn_fight)
+			await create_timer(1.0).timeout
+	quit()

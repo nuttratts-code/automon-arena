@@ -75,15 +75,17 @@ def unb64(obj):
     return im.convert("RGBA")
 
 
-def star_still(item_id):
+def star_still(item_id, form=1):
     hub = json.loads(HUB.read_text(encoding="utf8"))
     it = hub["items"].get(item_id)
     if not it:
         sys.exit(f"no hub item {item_id}")
+    # set 356: one ★ per form (originals + cuts share it) -> pick only the asked form's ★;
+    # before this the last ★ of ANY form won, so form 3 replaced form 1 once every creature had a form-3 ★
     rs = [r for r in it.get("rounds") or [] if r.get("slot") in ("still", "cut")
-          and r.get("star") and not r.get("archived")]
+          and r.get("star") and not r.get("archived") and int(r.get("form", 1)) == form]
     if not rs:
-        sys.exit(f"{item_id}: no ★ still / cut in the hub")
+        sys.exit(f"{item_id}: no ★ still / cut of form {form} in the hub")
     r = rs[-1]
     rel = r["file"].removeprefix("hub/")
     p = (FILES / rel).resolve()
@@ -192,6 +194,7 @@ def main():
     ap.add_argument("--unreviewed", action="store_true", help="skip the ticked-brief check (owner said so in chat)")
     ap.add_argument("--dry", action="store_true", help="print the full request, send nothing to animate")
     ap.add_argument("--hub", action="store_true", help="add the sheet to the hub as a frames round")
+    ap.add_argument("--form", type=int, default=1, choices=[1, 3], help="which form's ★ still (set 356)")
     a = ap.parse_args()
 
     if a.cmd == "balance":
@@ -210,7 +213,7 @@ def main():
         req = json.loads((d / "request.json").read_text(encoding="utf8"))
         if len(sheets) != 1:
             sys.exit("need exactly one sheet in the run dir")
-        sr, still = star_still(a.item)
+        sr, still = star_still(a.item, a.form)
         w, h = (int(x) for x in sheets[0].stem.split("_")[-1].split("x"))
         pad = (w - still.width) // 2
         rid, dst = add_round(a.item, sheets[0], sr, {"fw": w, "fh": h, "job": d.name.split("_")[-1],
@@ -219,7 +222,7 @@ def main():
                                                       "pad": pad, "en": req.get("description")})
         print(f"HUB: round {rid} -> {dst.relative_to(ROOT)} (not starred, rev +1)")
         return
-    sr, still = star_still(a.item)
+    sr, still = star_still(a.item, a.form)
     print(f"★ still {sr['id']} {still.size}")
     if a.cmd == "run" and not a.dry:  # owner set 258: generate only from a ticked Thai idle brief
         bk = "idle3" if sr.get("form") == 3 else "idle"  # set 281 (owner A1): form 3 has its own idle brief

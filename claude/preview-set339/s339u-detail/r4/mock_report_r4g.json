@@ -1,0 +1,74 @@
+{
+ "1920": {
+  "normal": {
+   "col_top": 11.5,
+   "col_bottom": 94.5,
+   "cell_w": 59.8,
+   "cell_need": 48.0,
+   "col_right": 244.7,
+   "skill_fs": 8,
+   "skill_need": 33,
+   "skill_room": 55.8,
+   "runes_y": 184.8,
+   "panel_w": 252.7,
+   "panel_left_px": 1225,
+   "panel_right_px": 1784,
+   "screen_px": 1920,
+   "k2_w": 211.5,
+   "moved_left": 41.2
+  },
+  "long": {
+   "col_top": 11.5,
+   "col_bottom": 94.5,
+   "cell_w": 59.8,
+   "cell_need": 58.8,
+   "col_right": 244.7,
+   "skill_fs": 8,
+   "skill_need": 33,
+   "skill_room": 55.8,
+   "runes_y": 184.8,
+   "panel_w": 252.7,
+   "panel_left_px": 1225,
+   "panel_right_px": 1784,
+   "screen_px": 1920,
+   "k2_w": 211.5,
+   "moved_left": 41.2
+  }
+ },
+ "1600": {
+  "normal": {
+   "col_top": 11.5,
+   "col_bottom": 94.5,
+   "cell_w": 61.8,
+   "cell_need": 50.0,
+   "col_right": 248.6,
+   "skill_fs": 8,
+   "skill_need": 33,
+   "skill_room": 55.8,
+   "runes_y": 184.8,
+   "panel_w": 256.6,
+   "panel_left_px": 1019,
+   "panel_right_px": 1500,
+   "screen_px": 1600,
+   "k2_w": 212.7,
+   "moved_left": 43.9
+  },
+  "long": {
+   "col_top": 11.5,
+   "col_bottom": 94.5,
+   "cell_w": 61.8,
+   "cell_need": 60.8,
+   "col_right": 248.6,
+   "skill_fs": 8,
+   "skill_need": 33,
+   "skill_room": 55.8,
+   "runes_y": 184.8,
+   "panel_w": 256.6,
+   "panel_left_px": 1019,
+   "panel_right_px": 1500,
+   "screen_px": 1600,
+   "k2_w": 212.7,
+   "moved_left": 43.9
+  }
+ }
+}

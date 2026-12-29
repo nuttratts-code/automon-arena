@@ -1,8 +1,18 @@
 {
- "rev": 262,
- "t": "2026-11-29T17:37:30.354Z",
+ "rev": 282,
+ "t": "2026-12-22T12:43:01.668Z",
  "batchDir": "D:\\GitHub\\automon-scratch\\still-batches",
  "batches": {
+  "boss_b3a": {
+   "id": "B3",
+   "form": 1,
+   "pick": [
+    "g01"
+   ],
+   "eye": true,
+   "hidden": false,
+   "closed": false
+  },
   "demon": {
    "id": "",
    "form": 1,
@@ -91,7 +101,8 @@
    "id": "WN-8",
    "form": 3,
    "pick": [
-    "g02"
+    "g02",
+    "g11"
    ],
    "eye": true,
    "hidden": false,
@@ -123,6 +134,14 @@
    ],
    "eye": true,
    "hidden": false,
+   "closed": false
+  },
+  "demon_f3_m8c": {
+   "id": "WN-7",
+   "form": 3,
+   "pick": [],
+   "eye": true,
+   "hidden": true,
    "closed": false
   },
   "demon_wn3a": {
@@ -191,6 +210,16 @@
    "form": 1,
    "pick": [
     "g06"
+   ],
+   "eye": true,
+   "hidden": false,
+   "closed": false
+  },
+  "boss_b6a": {
+   "id": "B6",
+   "form": 1,
+   "pick": [
+    "g15"
    ],
    "eye": true,
    "hidden": false,
@@ -420,6 +449,16 @@
    "hidden": false,
    "closed": false
   },
+  "boss_b2a": {
+   "id": "B2",
+   "form": 1,
+   "pick": [
+    "g14"
+   ],
+   "eye": true,
+   "hidden": false,
+   "closed": false
+  },
   "spirit": {
    "id": "",
    "form": 1,
@@ -636,6 +675,24 @@
    "hidden": false,
    "closed": false
   },
+  "boss_b1a": {
+   "id": "B1",
+   "form": 1,
+   "pick": [],
+   "eye": true,
+   "hidden": true,
+   "closed": false
+  },
+  "boss_b1b": {
+   "id": "B1",
+   "form": 1,
+   "pick": [
+    "g01"
+   ],
+   "eye": true,
+   "hidden": false,
+   "closed": false
+  },
   "steel": {
    "id": "HL-1",
    "form": 1,
@@ -758,6 +815,7 @@
    "id": "HL-8",
    "form": 3,
    "pick": [
+    "g01",
     "g03"
    ],
    "eye": true,
@@ -863,6 +921,16 @@
    "form": 1,
    "pick": [
     "g08"
+   ],
+   "eye": true,
+   "hidden": false,
+   "closed": false
+  },
+  "boss_b4a": {
+   "id": "B4",
+   "form": 1,
+   "pick": [
+    "g04"
    ],
    "eye": true,
    "hidden": false,
@@ -1110,6 +1178,16 @@
    "hidden": false,
    "closed": false
   },
+  "boss_b5a": {
+   "id": "B5",
+   "form": 1,
+   "pick": [
+    "g05"
+   ],
+   "eye": true,
+   "hidden": false,
+   "closed": false
+  },
   "wind": {
    "id": "WY-1",
    "form": 1,
@@ -1238,6 +1316,14 @@
    "hidden": false,
    "closed": false
   },
+  "wind_f3_m6e": {
+   "id": "WY-8",
+   "form": 3,
+   "pick": [],
+   "eye": true,
+   "hidden": false,
+   "closed": false
+  },
   "wind_f3_m7": {
    "id": "WY-4",
    "form": 3,
@@ -1253,14 +1339,15 @@
    "form": 3,
    "pick": [],
    "eye": true,
-   "hidden": false,
+   "hidden": true,
    "closed": false
   },
   "wind_f3_m8b": {
    "id": "WY-7",
    "form": 3,
    "pick": [
-    "g05"
+    "g05",
+    "g13"
    ],
    "eye": true,
    "hidden": false,
@@ -1323,7 +1410,7 @@
     "g00"
    ],
    "eye": true,
-   "hidden": false,
+   "hidden": true,
    "closed": false
   },
   "wind_wy8b": {

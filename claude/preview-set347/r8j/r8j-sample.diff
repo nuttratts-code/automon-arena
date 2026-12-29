@@ -1,0 +1,113 @@
+--- a/scripts/ui/battle_view.gd
++++ b/scripts/ui/battle_view.gd
+@@ -191,16 +191,60 @@
+ 	stage.set_down("battle", v["uid"], v["down"])
+ 
+ # set 206: every cell on its projected slot rect (the camera moved or the field resized)
++# s347 r8j SAMPLE (owner A1 E1 B1 F1, 11 Dec): every cell = one zone of a full grid per side (the shop r7b method,
++# prep._board_zones) — no overlap, no holes. Was the plain slot_rect box: far boxes' bottom corners lay under the near boxes.
++var team_board: Control = null # battle_team.gd (set by battle.gd): the near zones end at its team cards' top (B1)
++const R8J_BAR := 4.0 + 6.0 # battle_team._feet_bars: bar top = shadow front edge + 4, bar height HP_H 3 + 3
+ func place_cells() -> void:
+ 	if stage == null or not has_node("Arena"):
+ 		return
+ 	var o: Vector2 = get_node("Arena").get_global_rect().position
++	var g := battle_zones()
+ 	for key in cells:
+ 		var kp: PackedStringArray = str(key).split(":")
+-		var r: Rect2 = stage.slot_rect(int(kp[0]), int(kp[1]), int(kp[2]))
++		var old: Rect2 = stage.slot_rect(int(kp[0]), int(kp[1]), int(kp[2]))
++		var r: Rect2 = g.get(key, old)
+ 		var cell: Control = cells[key]
+ 		cell.position = r.position - o
+ 		cell.size = r.size
++		cell.clip_contents = not FIELD_2D_OFF # r8j F1: the rune mark keeps its old spot, outside the zone
++		for ch in cell.get_children(): # r8j F1 (owner): the slot rune mark stays where it was (old box top-left) for now
++			if ch.name == "RuneMark":
++				(ch as Control).position = old.position - r.position
++
++# s347 r8j: the battle tap grid, canvas px (same space as slot_rect). Feet = slot_pos on screen. In a line: borders halfway
++# between neighbouring feet, the outer zones half a gap past the end feet. Line border = just under the far line's bars
++# (+ 2), then moved down by 20 % of the near zone's height (owner A1 E1: the far line takes the near zone's top 20 %).
++# Far zone = one line step tall above the first border · near zone = to half a step under the near feet, ending at the team cards (B1).
++func battle_zones() -> Dictionary:
++	var out := {}
++	if stage == null:
++		return out
++	var ST3D: Script = stage.get_script()
++	for s in 2:
++		var f := {}
++		for lane in 2:
++			for row in 3:
++				f[Vector2i(row, lane)] = stage.on_screen(ST3D.slot_pos(s, row, lane))
++		var step: float = f[Vector2i(0, 1)].y - f[Vector2i(0, 0)].y
++		var cut0: float = stage.on_screen(ST3D.slot_pos(s, 0, 0) + Vector3(0, ST3D._shadow_lift, 0.40)).y + R8J_BAR + 2.0 # = the bar's shadow front edge
++		var y_end: float = f[Vector2i(0, 1)].y + step / 2.0
++		if team_board != null and is_instance_valid(team_board) and team_board.is_visible_in_tree() and team_board.has_method("cards_top"):
++			y_end = minf(y_end, team_board.cards_top())
++		var cut: float = cut0 + (y_end - cut0) * 0.2
++		for lane in 2:
++			var rows := [2, 1, 0] if s == 0 else [0, 1, 2] # left → right on screen
++			var xs := []
++			for row in rows:
++				xs.append(f[Vector2i(row, lane)].x)
++			var gap: float = (xs[2] - xs[0]) / 2.0
++			var y0: float = cut0 - step if lane == 0 else cut
++			var y1: float = cut if lane == 0 else y_end
++			for i in 3:
++				var x0: float = (xs[i] - gap / 2.0) if i == 0 else (xs[i - 1] + xs[i]) / 2.0
++				var x1: float = (xs[i] + gap / 2.0) if i == 2 else (xs[i] + xs[i + 1]) / 2.0
++				out["%d:%d:%d" % [s, rows[i], lane]] = Rect2(x0, y0, x1 - x0, y1 - y0)
++	return out
+ 
+ # a boss standing on several cells: the card on the first, a name tag on each of the others
+ func _place_cells(v: Dictionary, cl: Array) -> void:
+--- a/scripts/ui/battle.gd
++++ b/scripts/ui/battle.gd
+@@ -171,6 +171,9 @@
+ 		_team.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ 	_team.view = view
+ 	_team.stage = app.stage
++	if view.team_board != _team: # s347 r8j B1: the near tap zones end at the team cards
++		view.team_board = _team
++		view.place_cells()
+ 
+ func _cycle_speed() -> void:
+ 	var i := SPEEDS.find(int(app.speed))
+--- a/scripts/ui/battle_team.gd
++++ b/scripts/ui/battle_team.gd
+@@ -832,6 +832,10 @@
+ func _l4_col(kd: String) -> String:   # armour number uses the armour-per-hit hue
+ 	return "armhit" if kd == "armor" else kd
+ 
++# s347 r8j SAMPLE: top of the bottom team cards (_layout4), canvas px like slot_rect — battle_view's near tap zones end here (owner B1)
++func cards_top() -> float:
++	return get_global_rect().position.y + size.y - L4_PB - (L4_SH * 2.0 + L4_G)
++
+ func _layout4() -> void:
+ 	var bw := L4_SW * 3.0 + L4_G * 2.0
+ 	var bh := L4_SH * 2.0 + L4_G
+--- a/scripts/ui/prep.gd
++++ b/scripts/ui/prep.gd
+@@ -635,15 +635,17 @@
+ 	var step: float = f[Vector2i(0, 1)].y - f[Vector2i(0, 0)].y # far feet line → near feet line
+ 	var cut: float = f[Vector2i(0, 0)].y + SHOP_CARD_GD.CHIP_H + 2.0
+ 	var out := {}
++	var y_end: float = f[Vector2i(0, 1)].y + step / 2.0
++	if bench_drop != null and bench_drop.is_visible_in_tree(): # s347 r7b F1 (owner): the bench drop band wins below
++		y_end = minf(y_end, bench_drop.get_global_rect().position.y)
++	var cut2: float = cut + (y_end - cut) * 0.2 # s347 r8j SAMPLE (owner A1 E1): the far line takes the near zone's top 20 %
+ 	for lane in 2:
+ 		var xs := [] # row 2 (back) is leftmost on our side
+ 		for row in [2, 1, 0]:
+ 			xs.append(f[Vector2i(row, lane)].x)
+ 		var gap: float = (xs[2] - xs[0]) / 2.0
+-		var y0: float = cut - step if lane == 0 else cut
+-		var y1: float = cut if lane == 0 else f[Vector2i(0, 1)].y + step / 2.0
+-		if lane == 1 and bench_drop != null and bench_drop.is_visible_in_tree(): # s347 r7b F1 (owner): the bench drop band wins below
+-			y1 = minf(y1, bench_drop.get_global_rect().position.y)
++		var y0: float = cut - step if lane == 0 else cut2
++		var y1: float = cut2 if lane == 0 else y_end
+ 		for i in 3:
+ 			var x0: float = (xs[i] - gap / 2.0) if i == 0 else (xs[i - 1] + xs[i]) / 2.0
+ 			var x1: float = (xs[i] + gap / 2.0) if i == 2 else (xs[i] + xs[i + 1]) / 2.0

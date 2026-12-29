@@ -1,0 +1,54 @@
+extends SceneTree
+# set 339zz: base shots of the shop with two bought slots (run-time only, no game file changed).
+# Run: bash run.sh s339zz_base <game root> <th|en> <dark|light> <WxH> <tag>
+# now = as built · bare = EmptySlot hidden · floor = the dark floor without its line
+var out := ""
+var app: Node
+var pr: Control
+func _shot(n: String, wait := 0.5) -> void:
+	await create_timer(wait).timeout
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		for i in 6: await process_frame
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark" if a[1] == "dark" else "force_light", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zz-%s-%s.json" % [a[2], k])
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	P["round"] = 6.0
+	P["gold"] = 9.0
+	var ids := ["SF-4", null, null, "HL-1", "WY-8"]
+	for i in 5: P["shop"][i] = {"id": ids[i], "locked": false}
+	app.render()
+	await _shot(a[2] + "-now", 1.6)
+	var es := pr.find_children("EmptySlot", "Panel", true, false)
+	for e in es:
+		var t: Transform2D = root.get_final_transform() * e.get_global_transform_with_canvas()
+		print("INFO slot ", t * Vector2.ZERO, " ", t.get_scale() * e.size, " ui ", e.size)
+		e.visible = false
+	await _shot(a[2] + "-bare")
+	for e in es:
+		var sb: StyleBoxFlat = e.get_theme_stylebox("panel").duplicate()
+		sb.set_border_width_all(0)
+		e.add_theme_stylebox_override("panel", sb)
+		e.visible = true
+	await _shot(a[2] + "-floor")
+	print("INFO done")
+	quit()

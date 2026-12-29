@@ -1,0 +1,146 @@
+extends SceneTree
+# set 402f spot 4: rune popup rows, name + rarity: now / a1 (rarity in its own colour) / a2 (rarity grey).
+# From s339zk_shot.gd (gold frame + L1 buttons from baked plates). Runtime changes only, no game file touched.
+# Pass 1 (no plates/<lang>/): T lines only. Pass 2: three shots with the plates. args: <out> <th|en>
+const TH := preload("res://scripts/ui/theme.gd")
+const RR := preload("res://scripts/runrunes.gd")
+const BAG := [["T1", 2.0], ["T3", 1.0], ["X2", 1.0], ["S8", 1.0]] # common x2 · rare · legend (worn) · common (not worn)
+# English: the game has no EN texts for this popup yet → sample wording, not decided
+const EN_UI := {"runes_title": "My runes ({n})", "close": "Close", "worn_by": "Worn by {name}", "wear_none": "⚠ Not worn by anyone (inactive)",
+	"runes_hint": "Every rune you own is active · \"Single\" runes must be worn by 1 unit on the board (they follow it when it moves or merges · sell it = the rune comes back) · tap a rune to pick a unit"}
+const EN_TXT := {"ร่ำรวย": "Wealth", "แผงใหญ่": "Big Stall", "แม่เหล็ก": "Magnet", "ดาบ": "Sword", "ธรรมดา": "Common", "หายาก": "Rare", "ตำนาน": "Legendary", "ทั้งทีม": "Whole team"}
+var app: Node
+var out := ""
+var lang := "th"
+
+func _w(t: float) -> void:
+	await create_timer(t, true, false, true).timeout
+func _redraw() -> void:
+	for c in root.find_children("*", "CanvasItem", true, false):
+		(c as CanvasItem).queue_redraw()
+	for i in 4: await process_frame
+func _nm(kind: String, sz: Vector2) -> String:
+	return "%s_%d_%d" % [kind, roundi(sz.x * 100), roundi(sz.y * 100)]
+func _plate(kind: String, sz: Vector2) -> Texture2D:
+	var p := "%s/plates/%s/%s.png" % [out.get_base_dir(), lang, _nm(kind, sz)]
+	if not FileAccess.file_exists(p):
+		print("MISS ", p)
+		return null
+	var im := Image.load_from_file(p)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+func _sbt(old: StyleBox, t: Texture2D) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = t
+	for side in 4:
+		s.set_content_margin(side, old.get_content_margin(side))
+	return s
+func _targets() -> Array:
+	var pn: Control = app.popups.pop._panel
+	var t: Array = [["frame", pn]]
+	for b in pn.find_children("*", "Button", true, false):
+		var bb := b as Button
+		if bb.is_visible_in_tree() and not bb.flat and bb.size.x > 4.0:
+			t.append(["button", bb])
+	return t
+func _plates() -> void:
+	for x in _targets():
+		var n := x[1] as Control
+		var t := _plate(x[0], n.size)
+		if t == null: continue
+		var s := "panel" if x[0] == "frame" else "normal"
+		n.add_theme_stylebox_override(s, _sbt(n.get_theme_stylebox(s), t))
+func _dump(state: String) -> void:
+	for x in _targets():
+		var r: Rect2 = (x[1] as Control).get_global_rect()
+		var p := root.get_final_transform() * r
+		print("T %s %s %s %.2f %.2f %.1f %.1f %.1f %.1f %s" % [state, x[0], _nm(x[0], r.size), r.size.x, r.size.y, p.position.x, p.position.y, p.size.x, p.size.y, String((x[1] as Node).name)])
+# the row's text column: child 0 = name label (first run) or our row
+func _rows(v: String) -> void:
+	for b in app.popups.pop._panel.find_child("RBag", true, false).get_children():
+		var id: String = b.get_meta("rune")
+		var r: Dictionary = RR.rn_rec(id)
+		var vb := b.get_child(0).get_child(1) as VBoxContainer
+		var old := vb.get_node_or_null("NameRow")
+		if old != null:
+			vb.remove_child(old)
+			old.free()
+		var nm := vb.get_child(0) as Label
+		var sm := vb.get_child(1) as Label
+		var n := float(app.P["rn"]["bag"][id])
+		var name_t := _t(str(r["name"])) + (" ×%d" % int(n) if n > 1.0 else "")
+		var rar_t := _t(app.popups._rar_th(str(r["rarity"])))
+		if lang == "en": sm.text = _t(sm.text)
+		nm.text = name_t + " " + rar_t
+		nm.visible = v == "now"
+		if v == "now": continue
+		var row := HBoxContainer.new()
+		row.name = "NameRow"
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var a := TH.label(name_t, 14, "ink", "body_b")
+		var col := "mute"
+		if v == "a1" and r["rarity"] == "legend": col = "r-legend" # same colours as the rune card, popups.gd:237
+		elif v == "a1" and r["rarity"] == "rare": col = "r-rare"
+		var c := TH.label(rar_t, 14, col, "body_b")
+		var f := nm.get_theme_font("font")
+		var w := func(s: String) -> float: return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		row.add_theme_constant_override("separation", roundi(w.call(nm.text) - w.call(name_t) - w.call(rar_t)))
+		row.add_child(a)
+		row.add_child(c)
+		vb.add_child(row)
+		vb.move_child(row, 0)
+		nm = c
+		print("COL %s %s %s %s" % [v, id, col, TH.c(col).to_html(false)])
+func _t(s: String) -> String:
+	return EN_TXT.get(s, s) if lang == "en" else s
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	lang = a[1]
+	TH.lang = lang
+	TH._ui = {}
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s402f4%s%s-%s.json" % [lang, out.get_file(), k])
+	app.start_new_run(4244)
+	TH.lang = lang
+	TH._ui = {}
+	TH.ui_text("title")
+	if lang == "en":
+		for k in EN_UI: TH._ui[k] = EN_UI[k]
+	var team := [["HL-3", 3.0], ["HL-2", 3.0], ["HL-6", 2.0], ["PL-6", 3.0], ["PL-4", 2.0], ["PL-8", 2.0]]
+	var uid := 500.0
+	for n in team.size():
+		app.P["board"][n / 2][n % 2] = {"uid": uid, "id": team[n][0], "level": team[n][1], "perm": {"hp": 20.0}, "paid": 3.0}
+		uid += 1.0
+	app.P["uid"] = uid
+	app.P["round"] = 6.0
+	app.P["wins"] = 3.0
+	for e in BAG: app.P["rn"]["bag"][e[0]] = e[1]
+	print("PLACE ", RR.rn_place(app.P, "X2", [0.0, 0.0], load("res://scripts/rules.gd").RULES() if ResourceLoader.exists("res://scripts/rules.gd") else {}))
+	app.screen = "prep"
+	app.render()
+	await _w(1.5)
+	app.popups.open("runes")
+	await _w(0.5)
+	_rows("now")
+	app.popups.pop._fit()
+	await _w(0.3)
+	print("DARK ", TH.dark)
+	_dump("pop-runes")
+	if DirAccess.dir_exists_absolute("%s/plates/%s" % [out.get_base_dir(), lang]):
+		_plates()
+		for v in ["now", "a1", "a2"]:
+			_rows(v)
+			await _redraw()
+			root.get_texture().get_image().save_png("%s/%s-pop-runes-%s.png" % [out, lang, v])
+			print("SHOT ", v)
+	print("DONE")
+	quit()

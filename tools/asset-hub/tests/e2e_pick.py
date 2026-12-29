@@ -1,5 +1,6 @@
 """Still batch picker on the hub server (set 260). Run against the TEST server (port 5188, HUB_ROOT=<T>, STILL_BATCHES=<T>/sb
-with copies of 3 batches: fire, steel, spirit; the test adds fire_f3 = a copy of fire locked to PL-1, form 3 (set 265)).
+with copies of 3 batches: fire, steel, spirit; the test adds fire_f3 = a copy of fire locked to PL-1, form 3 (set 265),
+and boss_t = a copy of steel made for boss B1 (batch.json boss, set 349c; the test adds hub item B1 if missing)).
 Picks file = <T>/art/hub/stillpicks/ (delete it before a run).
   python tests/e2e_pick.py <outdir> <T>"""
 import json, os, shutil, sys, urllib.request, urllib.error
@@ -26,9 +27,14 @@ F3 = os.path.join(T, "sb", "fire_f3")  # set 265: a batch made for one creature,
 shutil.rmtree(F3, ignore_errors=True); shutil.copytree(os.path.join(T, "sb", "fire"), F3)
 m = json.load(open(os.path.join(F3, "batch.json"), encoding="utf-8")) if os.path.exists(os.path.join(F3, "batch.json")) else {"tribe": "fire"}
 m.update(item="PL-1", form=3); json.dump(m, open(os.path.join(F3, "batch.json"), "w", encoding="utf-8"))
+BT = os.path.join(T, "sb", "boss_t")  # set 349c B1/C1: a boss batch -> tab "บอส", ID locked to hub boss item B1
+shutil.rmtree(BT, ignore_errors=True); shutil.copytree(os.path.join(T, "sb", "steel"), BT)
+mb = json.load(open(os.path.join(BT, "batch.json"), encoding="utf-8")) if os.path.exists(os.path.join(BT, "batch.json")) else {}
+mb.update(tribe="steel", boss="B1"); mb.pop("item", None); json.dump(mb, open(os.path.join(BT, "batch.json"), "w", encoding="utf-8"))
 # set 265 (owner I1): a hub round from fire g07 -> g07 first on /pick, tagged
 HJ = os.path.join(T, "art", "hub", "hub.json"); hub = json.load(open(HJ, encoding="utf-8"))
 J8 = str(json.load(open(os.path.join(T, "sb", "fire", "batch.json"), encoding="utf-8")).get("job", ""))[:8]
+hub["items"].setdefault("B1", {"id": "B1", "kind": "character", "boss": True, "name": "โกเลม", "tribe": "steel", "tribe2": "", "rarity": "boss", "prompts": [], "rounds": [], "notes": "", "inGame": False, "shadow": None})
 rr = hub["items"]["PL-1"]["rounds"]; rr[:] = [r for r in rr if r.get("id") != "re2etest"]
 rr.append({"id": "re2etest", "slot": "still", "form": 1, "file": "hub/PL-1/none.png", "archived": True, "star": False, "meta": {"batch": "batches/2026-01-01_" + J8, "pick": "g07"}})
 json.dump(hub, open(HJ, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -41,8 +47,8 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("dialog", lambda d: d.accept())
     pg.goto(URL + "/pick"); pg.wait_for_timeout(1200)
-    check("4 batches listed", pg.locator(".batch").count() == 4, pg.locator(".batch").count())
-    check("tribe tabs (no hidden tab yet)", pg.locator(".tabs button[data-tribe]").count() == 3)
+    check("5 batches listed", pg.locator(".batch").count() == 5, pg.locator(".batch").count())
+    check("tribe tabs + boss tab (no hidden tab yet)", pg.locator(".tabs button[data-tribe]").count() == 4 and pg.locator(".tabs button.bosstab").text_content().startswith("บอส"))
     check("status says never saved", "ยังไม่เคยบันทึก" in pg.locator("#save").text_content())
     pg.locator(".tabs button[data-tribe=fire]").click(); pg.wait_for_timeout(200)
     box = pg.locator("#b_fire")
@@ -64,7 +70,7 @@ with sync_playwright() as p:
     check("status shows saved", "บันทึกแล้ว" in pg.locator("#save").text_content())
     check("latest names the batch folder", L.get("batchDir", "").replace("\\", "/").rstrip("/").endswith("/sb"))
     h = hist()
-    check("history has lines, last = current picks", h and h[-1]["line"].startswith("fire>PL-1:g03,g11:ok"), h[-1]["line"] if h else "")
+    check("history has lines, last = current picks", h and "fire>PL-1:g03,g11:ok" in h[-1]["line"], h[-1]["line"] if h else "")
     n = len(h)
     box.locator(".fold").click(); pg.wait_for_timeout(700)
     check("fold saved but no new history line", latest()["batches"]["fire"]["closed"] and len(hist()) == n)
@@ -98,6 +104,15 @@ with sync_playwright() as p:
     check("hidden tab shows only hidden batches", pg.locator("#b_steel").is_visible() and not pg.locator("#b_fire").is_visible() and pg.locator(".fseg").count() == 0)
     pg.locator("#b_steel .del").click(); pg.wait_for_timeout(800)
     check("restore saved", not latest()["batches"]["steel"]["hidden"] and pg.locator(".tabs button.hidtab").count() == 0)
+    # set 349c B1/C1: boss tab
+    check("steel tab has no boss batch, menus skip boss items", not pg.locator("#b_boss_t").is_visible() and pg.locator("#b_steel option[value=B1]").count() == 0)
+    pg.locator(".tabs button.bosstab").click(); pg.wait_for_timeout(200)
+    vis = [x for x in ("fire", "steel", "spirit", "fire_f3", "boss_t") if pg.locator("#b_" + x).is_visible()]
+    check("boss tab shows only the boss batch, no ร่าง switch", vis == ["boss_t"] and pg.locator(".fseg").count() == 0, vis)
+    check("boss batch locked to B1", "B1" in pg.locator("#b_boss_t .lock").text_content() and pg.locator("#b_boss_t h2").text_content().startswith("บอส B1"))
+    pg.locator("#b_boss_t .p[data-n=g02]").click(); pg.wait_for_timeout(900)
+    check("boss pick saves id B1", latest()["batches"]["boss_t"]["id"] == "B1" and latest()["batches"]["boss_t"]["pick"] == ["g02"], latest()["batches"].get("boss_t"))
+    check("boss tab star count", "★1" in pg.locator(".tabs button.bosstab").text_content())
     # import old page lines
     pg.locator("#imp summary").click()
     pg.locator("#impText").fill("STILLPICK\nspirit -> PT-1 : g02,g07 · eye ok\nsteel -> ? : - · eye no\nnope -> X : g01 · eye ok")

@@ -1,0 +1,29 @@
+DRAFT for the owner (set 339zi) - NOT SENT. Lines marked [U] [V] change with the owner's picks.
+
+Do not run any commands or read files. Use your image generation tool.
+
+These are EMPTY user-interface plates for our own original creature auto-battler (dark fantasy forest, crisp HD interface).
+Attached:
+ image 1 = template A: three popup plates on flat green
+ image 2 = template B: the shop panel in two overlapping halves (left half on top, right half in the middle) and the odds strip (bottom), on flat green
+ image 3 = how the shop plates sit in the game (for mood only, do not draw its contents)
+ image 4 = how the popup plates sit in the game (for mood only, do not draw its contents)
+
+Repaint template A and template B as finished, professionally painted game plates. Make 2 separate attempts of each = 4 separate images, each 1536x1024.
+
+Keep exactly as in the templates:
+- position, size and outline of every plate; no plate moves, grows or gets cropped
+- every plate is a rectangle with ONLY two cut corners: top-left and bottom-right, straight 45-degree cuts of the same size as in the template; the other two corners are square
+- the two shop halves have an open, straight inner end (left half: its right end; right half: its left end): no border and no corner there
+- the odds strip has an open top edge and one cut corner, bottom-right
+- a thin dark outer outline, then ONE thin metal line, then the dark body
+- light from the upper left: the metal line is brightest at the top-left cut, fades out along the top edge and down the left edge, is almost black along the bottom, and glows softly again only at the bottom-right cut
+- the odds strip's line stays almost black everywhere except a soft gold glow at its bottom-right cut, no brighter than the shop panel's own bottom-right cut
+- colours: gold line #ffdf8c fading to #2a2a24 (large popup, shop panel, strip); silver line #cfe3ee fading to #1d2831 (the two small popups); body #141d25 at the top to #080d12 at the bottom; the strip's body is a touch bluer, exactly as in the template
+
+[U1] The metal line stays a hairline: as thin as in the template, the same thickness on all sides and on the cuts. No wide bevel, no double frame.
+[V1] The body stays calm and smooth, only a soft gradient, because small text sits on it. No scratches, no pattern.
+Paint quality to add: the line should look like real polished metal catching light (a fine highlight and a fine shaded side inside the same width), clean anti-aliased edges, crisp corners.
+
+Never add: text, icons, buttons, dividers, gems, rivets, ornaments, glow outside the plate, drop shadow, perspective.
+Background: flat pure green #00FF00 everywhere outside the plates, no shading near the edges.

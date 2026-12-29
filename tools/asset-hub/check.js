@@ -249,7 +249,7 @@ const PXC = (() => {
       return { cols: byL, keys: new Set(ps.map((p) => p.k)), n, midL: mid.lab[0], mid };
     });
   }
-  // ---------- set 312: "ทำตามขั้น" — Derek Yu basics order (claude/plan-hub-derek-steps.md · prototype claude/preview-set312/steps.py) ----------
+  // ---------- set 312: "ทำตามขั้น" — Derek Yu basics order (claude/archive/plan-hub-derek-steps.md · prototype claude/preview-set312/steps.py) ----------
   // Pure functions on RGBA at native size. Every helper only PROPOSES: moves = [{x, y, to: [r, g, b, a]}] (to[3] = 0 = remove),
   // points = [{x, y, set: moves}] for point-by-point accept. Colours = the ★ still's own colours + one extra selout shade.
   const BL = 16 / 255; // darker than this = line black (the ramps leave it out)
@@ -283,8 +283,8 @@ const PXC = (() => {
   const diffMoves = (d, o, W, H) => { const ms = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = pxAt(d, W, x, y), b = pxAt(o, W, x, y); if (!same(a, b) && (a[3] || b[3])) ms.push({ x, y, to: b }); } return ms; };
 
   // step 1: line art from the ★ still = silhouette edge (solid px with an empty 4-neighbour) + black inner lines thinned to 1 px (Zhang-Suen).
-  // set 313 G1 (claude/plan-set313.md · prototype claude/preview-set313/lines.py): + borders between two colours whose contrast is at least
-  // `thr` (line on the darker side), floating bits shorter than `minlen` that do not touch the outline dropped. thr = Infinity = black lines only.
+  // set 313 G1 (claude/archive/plan-set313.md · prototype claude/preview-set313/lines.py): + borders between two colours whose contrast is at least
+  // `thr` (line on the darker side), floating colour-border bits shorter than `minlen` that do not touch the outline dropped (the ★ black px stay, set 348 A1). thr = Infinity = black lines only.
   function thinG(g, W, H) { // Zhang-Suen on a 0/1 grid, in place
     const G = (x, y) => (x >= 0 && y >= 0 && x < W && y < H ? g[y * W + x] : 0);
     for (let ch = true; ch;) {
@@ -322,9 +322,9 @@ const PXC = (() => {
   }
   function lines(star, W, H, thr = Infinity, minlen = 0) {
     const S = (x, y) => x >= 0 && y >= 0 && x < W && y < H && star[(y * W + x) * 4 + 3] > 0;
-    const g = new Uint8Array(W * H), edge = new Uint8Array(W * H);
+    const g = new Uint8Array(W * H), edge = new Uint8Array(W * H), blk = new Uint8Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (isLine(pxAt(star, W, x, y))) g[y * W + x] = 1;
+      if (isLine(pxAt(star, W, x, y))) g[y * W + x] = blk[y * W + x] = 1;
       if (S(x, y) && N4.some(([dx, dy]) => !S(x + dx, y + dy))) edge[y * W + x] = 1;
     }
     if (thr < Infinity) pairsOf(star, W, H, (a, b, x, y, x2, y2) => { if (pairContrast(a, b) >= thr) g[lum6(a) <= lum6(b) ? y * W + x : y2 * W + x2] = 1; });
@@ -339,7 +339,7 @@ const PXC = (() => {
           const i = st.pop(), cx = i % W, cy = (i / W) | 0; comp.push(i); if (edge[i]) touch = true;
           for (const [dx, dy] of RING) { const nx = cx + dx, ny = cy + dy, j = ny * W + nx; if (nx >= 0 && ny >= 0 && nx < W && ny < H && L[j] && !seen[j]) { seen[j] = 1; st.push(j); } }
         }
-        if (!touch && comp.length < minlen) for (const i of comp) L[i] = 0;
+        if (!touch && comp.length < minlen) for (const i of comp) if (!blk[i]) L[i] = 0; // set 348 A1 (F5): the ★'s own black px (eye dots, nostrils) stay; only colour-border bits go
       }
     }
     const o = new Uint8ClampedArray(W * H * 4);

@@ -1,6 +1,6 @@
 ---
 name: balance-import
-description: Import game values from the Balance Room (นำค่าเข้าเกม / AMCFG1 / ค่าจากห้องบาลานซ์ / ปรับค่า): AMCFG1 → cfgdiff → owner picks per cell → apply → tests → gate → publish → cells to set back. Use for ANY task touching game values (HARD RULE 6). Dormant while the web game is frozen unless values change.
+description: 'Import game values from the Balance Room (นำค่าเข้าเกม / AMCFG1 / ค่าจากห้องบาลานซ์ / ปรับค่า): AMCFG1 → cfgdiff → owner picks per cell → apply → tests → gate → publish → cells to set back. Use for ANY task touching game values (HARD RULE 6). Dormant while the web game is frozen unless values change.'
 ---
 # Balance import runbook (set 157 — skill from the close-out skill check)
 
@@ -9,10 +9,12 @@ description: Import game values from the Balance Room (นำค่าเข้�
 Stop first if the handoff Relay says `บาลานซ์: กำลังปรับ` (HARD RULE 4). All commands run in `src/`. Heavy jobs (botgen, bossrun, gate) run ONE at a time in the background (2 cores); do light work meanwhile.
 
 ## A. Ask up front (one AskUserQuestion round, rule A1)
-1. Fresh AMCFG1 (set 166): **main account** (Balance Room `Artifact read` = writer) → ask only "กด 💾 แล้วหรือยัง", then read `config/main` + `results/latest` + open `ideas` with ArtifactData and build `amcfg.txt` yourself (format: balance-import.md §00 step 1). **2nd account** → ask the user: Balance Room → 💾 → "คัดลอกค่าให้ Claude" → paste. Save it to the scratchpad as `amcfg.txt`.
+1. Fresh AMCFG1 (set 166): **any account that can read the db** (both since set 345b A1: Balance Room `get_artifact` role owner/editor) → ask only "กด 💾 แล้วหรือยัง", then read `config/main` + `results/latest` + open `ideas` with ArtifactData and build `amcfg.txt` yourself (format: balance-import.md §00 step 1). **db read fails** → ask the user: Balance Room → 💾 → "คัดลอกค่าให้ Claude" → paste. Save it to the scratchpad as `amcfg.txt`.
    - Main account, exact steps (set 168, tested): ArtifactData `get` config/main + `get` results/latest + `list` ideas, each with `out_dir: <scratch>/db` → then build the code (skips the hidden `.<id>.json,by-others` marker files the tool also writes, which are empty):
      `node -e 'const fs=require("fs"),D=process.argv[1],st=o=>{const x={...o};for(const k in x)if(k.startsWith("__"))delete x[k];return x},rd=f=>{const t=fs.readFileSync(f,"utf8");if(!t.trim())return null;const j=JSON.parse(t);return j.data||j};const c=st(rd(D+"/config/main.json")),l=st(rd(D+"/results/latest.json")),i=fs.readdirSync(D+"/ideas").filter(f=>!f.startsWith(".")).map(f=>rd(D+"/ideas/"+f)).filter(Boolean).map(st).filter(x=>["รอ Claude","ต้องเลือกก่อน"].includes(x.status)).slice(0,50);fs.writeFileSync(D+"/../amcfg.txt","AMCFG1 "+JSON.stringify({v:1,config:c,measured:l&&l.at?{at:l.at,edits:l.edits}:null,ideas:i}));console.log("rev",c.rev,"saved",c.savedAt,"ideas",i.length)' <scratch>/db`
 2. If characters or tribes changed: the user must have pressed "วิเคราะห์" before 💾 (check ①, set 153 I1).
+
+**Inputs guard (set 368b 1a):** no AMCFG1 (db read failed and nothing pasted) or bad input (cfgdiff exit 2) → stop here, no review file, tell the owner `cfgdiff ไม่ได้ตรวจ (<why>)` — never compare against an old amcfg.txt.
 
 ## B. Compare (HARD RULE 6)
 3. `node tools/cfgdiff.mjs <amcfg.txt> --md ../claude/review-YYYY-MM-DD-cfgdiff-revNN.md` (NN = AMCFG1 rev; exit 0 MATCH · 1 DIFFERS · 2 bad input).
@@ -37,4 +39,4 @@ Stop first if the handoff Relay says `บาลานซ์: กำลังป�
 
 ## F. Tell the user (Thai)
 16. Exactly which cells they must set back on the Balance Room page (every "ยึดเกม" cell + any value Claude changed, e.g. bossrun) and then press 💾 — otherwise the next import reverts them.
-17. Close-out (HARD RULE 1): Relay line names the AMCFG1 rev, cfgdiff result, tools re-checked (measure.md §00), GATE result, published versions.
+17. Close-out (HARD RULE 1): Relay line names the AMCFG1 rev, cfgdiff result, tools re-checked (measure.md §00), GATE result, published versions — each ✓ / ✗ / `ไม่ได้ตรวจ (<why>)` (claude/workflow/replies.md "Check results", set 368b 1a).

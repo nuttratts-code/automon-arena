@@ -1,0 +1,100 @@
+# set 339zza: the lifted shop card's drop shadow vs the shop panel's gold line. Measures only, changes no game file.
+# Same frozen frame 3 times: now | drop hidden | cut at the real gold line (stand-in plate).
+extends SceneTree
+
+class Fake extends Control:
+	var corner_scale := 1.0
+	var line_ui := 98.3
+	func frame_rect() -> Rect2:
+		return Rect2(0, 0, size.x, line_ui + 13.0)
+
+var out := ""
+var tag := ""
+var app: Node
+var ctl: Node
+const AWAY := Vector2(5, 5)
+
+func _shot(n: String) -> void:
+	for i in 4:
+		await process_frame
+	root.get_texture().get_image().save_png("%s/%s_%s.png" % [out, tag, n])
+
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+
+func _drops(a: float) -> void:
+	for c3 in get_nodes_in_group(&"card3d"):
+		var d: Variant = c3.get("drop")
+		if d != null and is_instance_valid(d):
+			(d as CanvasItem).self_modulate.a = a
+		c3.set_live(true)
+
+func _say(n: String, pl: Control) -> void:
+	var ft := root.get_final_transform()
+	var gx := pl.get_global_transform_with_canvas()
+	var fr: Rect2 = pl.call("frame_rect")
+	print("INFO %s cut_now=%.1f gold_line=%.1f frame_end=%.1f" % [n, float(ctl.call("_line_row")), (ft * gx * Vector2(0, 98.3)).y, (ft * gx * fr.end).y])
+	for c3 in get_nodes_in_group(&"card3d"):
+		var d: Variant = c3.get("drop")
+		if d == null or not is_instance_valid(d) or (d as CanvasItem).modulate.a <= 0.01 or not (d as CanvasItem).is_visible_in_tree():
+			continue
+		var r: Rect2 = ft * (d as Control).get_global_transform_with_canvas() * Rect2(Vector2.ZERO, (d as Control).size)
+		print("INFO   drop %s a=%.2f x %.0f-%.0f y %.0f-%.0f" % [c3.get_parent().name, (d as CanvasItem).modulate.a, r.position.x, r.end.x, r.position.y, r.end.y])
+
+func _abc(n: String, pl: Control, fake: Control) -> void:
+	_say(n, pl)
+	Engine.time_scale = 0.0
+	await _shot(n + "_now")
+	_drops(0.0)
+	await _shot(n + "_none")
+	_drops(1.0)
+	if app.prep.dpanel.visible:
+		var g: Rect2 = app.prep.dpanel._panel_rect()
+		var rise: float = app.prep.dpanel._badge()["rise"]
+		print("INFO   panel badge top %.1f · panel top %.1f · bottom %.1f" % [(root.get_final_transform() * Vector2(0, g.position.y - rise)).y, (root.get_final_transform() * g.position).y, (root.get_final_transform() * g.end).y])
+	Engine.time_scale = 1.0
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	tag = a[1]
+	DirAccess.make_dir_recursive_absolute(out)
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_" + a[3], true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10:
+		await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zza-%s.json" % k)
+	app.start_new_run(4242)
+	await _wait(1.5)
+	var row: Control = app.prep.shop_row
+	ctl = app.prep.get_node("ShopCard3D")
+	var pl := app.prep.find_child("ShopPlate", true, false) as Control
+	var fake := Fake.new()
+	fake.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pl.get_parent().add_child(fake)
+	fake.position = pl.position
+	fake.size = pl.size
+	print("INFO size=%s corner_scale=%s row_children=%d" % [root.size, pl.get("corner_scale"), row.get_child_count()])
+	ctl.force_at = AWAY
+	await _wait(0.8)
+	for i in ([row.get_child_count() - 1] if a[2] == "last" else [2]):
+		var c := row.get_child(i) as Control
+		ctl.force_at = c.get_global_transform_with_canvas() * (c.size * Vector2(0.5, 0.42))
+		await _wait(0.8)
+		await _abc("hover%d" % i, pl, fake)
+		app.prep.tapped(c.get("ref"), c)
+		await _wait(1.0)
+		await _abc("pick%d" % i, pl, fake)
+		app.prep.dpanel.close()
+		app.prep.sel = null
+		app.prep.card.visible = false
+		app.prep.render()
+		ctl.force_at = AWAY
+		await _wait(0.8)
+	quit()

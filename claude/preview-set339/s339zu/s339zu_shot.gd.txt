@@ -1,0 +1,69 @@
+extends SceneTree
+# set 339zu sample shots: shop page now / with the new button pictures (run-time swap, no game file changed). Own save names.
+# Run: [AM_LANG=en] <godot console> --path <game> --resolution WxH -s <abs>/s339zu_shot.gd -- <out dir> <dark|light> <tag> <dir of s339zu_bake.py>
+var out := ""
+var app: Node
+var pr: Control
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _shot(n: String, wait := 0.5) -> void:
+	await create_timer(wait).timeout
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+func _tex(p: String) -> Texture2D:
+	var im := Image.load_from_file(p)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+func _swap(dir: String, suf: String) -> void:
+	for p in [[pr.btn_reroll, "reroll"], [pr.btn_lock, "lock"]]:
+		p[0].get_node("Frame").set("texture", _tex("%s/%s%s_border.png" % [dir, p[1], suf]))
+		p[0].get_node("FrameFill").set("texture", _tex("%s/%s%s_fill.png" % [dir, p[1], suf]))
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark" if a[1] == "dark" else "force_light", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zu-%s-%s.json" % [a[2], k])
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0)
+	var ids := ["PL-1", "PL-2", "HL-1", "PL-3", "HL-4"]
+	for i in 5: P["shop"][i] = {"id": ids[i], "locked": false}
+	for k in 4: P["board"][k % 3][k / 3] = _u(["HL-1", "PL-2", "HL-3", "PL-4"][k], 1.0)
+	P["round"] = 6.0
+	P["wins"] = 3.0
+	P["gold"] = 9.0
+	app.render()
+	await create_timer(1.5).timeout
+	var T: String = a[2]
+	await _shot(T + "-now")
+	print("RECT reroll=%s lock=%s" % [pr.btn_reroll.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, pr.btn_reroll.size), pr.btn_lock.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, pr.btn_lock.size)])
+	_swap(a[3], "")
+	await _shot(T + "-new")
+	pr._lock_pick_set(true)
+	await _shot(T + "-new-lockpick", 0.6)
+	pr._lock_pick_set(false)
+	await create_timer(0.3).timeout
+	P["gold"] = 0.0
+	app.render()
+	await _shot(T + "-new-nogold")
+	P["gold"] = 9.0
+	app.render()
+	pr._shop_mode(true)
+	await _shot(T + "-icon-now")
+	_swap(a[3], "_icon")
+	await _shot(T + "-icon-new")
+	print("DONE")
+	quit()

@@ -1,0 +1,80 @@
+extends SceneTree
+# set 339zw: the built food offer page, nothing overridden. Own save names, no game file changed.
+# Run: [AM_LANG=en] <godot console> --path <game> --resolution WxH -s <abs>/s339zw_offer.gd -- <out dir> <dark|light> <tag>
+var out := ""
+var app: Node
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _shot(n: String, wait := 0.4) -> void:
+	await create_timer(wait).timeout
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED: # a minimised window draws nothing = blank picture
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		for i in 6: await process_frame
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	print("PANEL %s %s body %s" % [n, app.offer._panel.size, app.offer._body.get_combined_minimum_size()])
+func _offer(kind: String, ids: Array, rr: float, gold: float, pick: Variant = null) -> void:
+	app.P["gold"] = gold
+	app.P["rn"]["offer"] = {"kind": kind, "ids": ids, "rr": rr}
+	app.offer.flag_pick = pick
+	app.offer.show_offer(app.P, app.cm)
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true) # never takes the keyboard from the owner
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark" if a[1] == "dark" else "force_light", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zw-o-%s-%s.json" % [a[2], k])
+	app.start_new_run(4242)
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 4: P["bench"][n] = _u(["HL-1", "SF-1", "PL-6", "WN-2"][n], [1.0, 2.0, 3.0, 1.0][n])
+	for k in 3: P["board"][k % 3][k / 3] = _u(["PT-3", "WY-4", "HL-3"][k], 1.0)
+	var ids := ["HL-1", "SF-4", "PL-6", "HL-7", "WY-8"]
+	for i in 5: P["shop"][i] = {"id": ids[i], "locked": false}
+	P["round"] = 6.0
+	P["wins"] = 3.0
+	P["gold"] = 9.0
+	P["rn"]["bag"] = {"T1": 2.0, "T3": 1.0, "T11": 2.0}
+	app.render()
+	await create_timer(1.2).timeout
+	var T: String = a[2]
+	_offer("win", ["T1", "T3", "X2"], 0.0, 9.0)
+	await _shot(T + "-win", 0.05) # first window of the game = the height case
+	await _shot(T + "-win2")
+	# real pointer: over the first card's pick button, then held down
+	var b: Button = app.offer._body.get_node("Offer").get_child(0).find_children("*", "Button", true, false)[0]
+	var c: Vector2 = root.get_final_transform() * b.get_global_transform_with_canvas() * (b.size * 0.5)
+	var mv := InputEventMouseMotion.new()
+	mv.position = c
+	mv.global_position = c
+	Input.parse_input_event(mv)
+	await _shot(T + "-hover")
+	print("HOVER %s" % b.is_hovered())
+	P["rn"]["ro"] = 1.0 # free reroll used → it costs gold
+	_offer("boss", ["X8", "X1", "T10"], 1.0, 0.0)
+	await _shot(T + "-boss-long-nogold")
+	_offer("sc", ["U2", "X4", "S5"], 0.0, 9.0)
+	await _shot(T + "-sc")
+	P["rn"]["ro"] = 0.0
+	_offer("win", ["T8", "T11", "F1"], 1.0, 9.0)
+	await _shot(T + "-win-flag")
+	_offer("win", ["T8", "T11", "F1"], 1.0, 9.0, 0)
+	await _shot(T + "-flag")
+	# Fight pressed while the offer is open → the message (m_offer_first)
+	app.offer.visible = false
+	app._on_fight()
+	app.offer.visible = false
+	await _shot(T + "-msg")
+	print("DONE")
+	quit()

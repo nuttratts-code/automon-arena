@@ -1,0 +1,129 @@
+extends SceneTree
+# Runtime-only mock: nothing in s342h/g is written. Args: <out> <plates dir> <tag>
+var out := ""
+var app: Node
+var pr: Control
+func _wait(s: float) -> void: await create_timer(s).timeout
+func _shot(n: String) -> void:
+	await process_frame
+	await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	print("SHOT ", n)
+func _tex(p: String) -> Texture2D:
+	var i := Image.load_from_file(p)
+	i.generate_mipmaps()
+	return ImageTexture.create_from_image(i)
+func _lab(t: String, sz: int, src: Label, outline := 0) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_override("font", src.get_theme_font("font"))
+	l.add_theme_font_size_override("font_size", sz)
+	l.add_theme_color_override("font_color", src.get_theme_color("font_color"))
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	l.add_theme_constant_override("shadow_offset_y", 1)
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	if outline > 0:
+		l.add_theme_constant_override("outline_size", outline)
+		l.add_theme_color_override("font_outline_color", Color("14202c"))
+	return l
+func _put(par: Control, l: Label, c: Vector2) -> void:
+	par.add_child(l)
+	l.size = l.get_minimum_size()
+	l.position = c - l.size / 2.0
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339m-%s.json" % k)
+	app.start_new_run(4242)
+	pr = app.prep
+	var P: Dictionary = app.P
+	var uid := 500.0
+	for n in 5:
+		P["bench"][n] = {"uid": uid, "id": ["HL-3", "PL-1", "WN-4", "HL-7", "PT-5"][n], "level": 1.0, "perm": {}, "paid": 3.0}
+		uid += 1.0
+	P["round"] = 6.0
+	P["wins"] = 3.0
+	P["gold"] = 0.0
+	app.render()
+	await _wait(1.6)
+	var fr: Control = pr.btn_fight.get_node("Frame")
+	var old: Texture2D = fr.texture
+	await _shot("empty-now")
+	# --- fight states on the empty board
+	fr.texture = _tex(a[1] + "/fight_F1.png")
+	var w: Label = pr.fight_warn
+	w.text = "บอร์ดว่าง จะแพ้ทันที"
+	w.visible = true
+	pr._place_fight_warn()
+	await _shot("empty-E1")
+	pr.btn_fight.material = pr._grey_mat
+	pr.btn_fight.modulate = Color(0.55, 0.55, 0.55, 1)
+	pr._place_fight_warn()
+	w.modulate = Color.WHITE
+	await _shot("empty-E2")
+	w.visible = false
+	pr.btn_fight.material = null
+	# --- full board
+	var team := [["HL-1", 1.0], ["HL-7", 2.0], ["SF-4", 3.0], ["PT-5", 1.0], ["WN-4", 2.0], ["HL-3", 1.0]]
+	for n in 6:
+		P["board"][n / 2][n % 2] = {"uid": uid, "id": team[n][0], "level": team[n][1], "perm": {}, "paid": 3.0}
+		uid += 1.0
+	P["uid"] = uid
+	app.render()
+	await _wait(1.6)
+	fr.texture = old
+	await _shot("full-now")
+	fr.texture = _tex(a[1] + "/fight_F2.png")
+	await _shot("full-F2")
+	fr.texture = _tex(a[1] + "/fight_F1.png")
+	# --- reroll off: the whole button follows the frame's x0.62, red price stays
+	for p in ["Row/Name", "Row/Coin", "RerollIcon"]:
+		var c := pr.btn_reroll.get_node(p) as CanvasItem
+		c.modulate = Color(0.62, 0.62, 0.62, 1) * c.modulate
+	# --- numbers
+	var rb: Control = pr.round_box
+	rb.auto_layout = false
+	var rn: Label = rb.get_node("RoundNum")
+	var wi: Control = rb.get_node("Wins")
+	var li: Control = rb.get_node("Lives")
+	var d2: Control = rb.get_node("Div2")
+	var tip: Control = rb.get_node("Tip")
+	print("TIP ", tip.visible)
+	var cw := wi.position + wi.size / 2.0
+	var cl := li.position + li.size / 2.0
+	var n1 := _lab("3", 15, rn, 5)
+	var n2 := _lab("5", 15, rn, 5)
+	_put(rb, n1, cw + Vector2(0, -3)); _put(rb, n2, cl + Vector2(0, -2))
+	await _shot("num-N1")
+	n1.free(); n2.free()
+	# N2: number right of each icon, on the icons' middle line, same gap as icon <-> divider
+	var g: float = rb.gap
+	n1 = _lab("3", 18, rn); n2 = _lab("5", 18, rn)
+	rb.add_child(n1); rb.add_child(n2)
+	n1.size = n1.get_minimum_size(); n2.size = n2.get_minimum_size()
+	n1.position = Vector2(wi.position.x + wi.size.x + 2.0, cw.y - n1.size.y / 2.0)
+	var x := n1.position.x + n1.size.x + g
+	var ox := d2.position.x
+	var lx := li.position.x
+	d2.position.x = x
+	li.position.x = x + (lx - ox)
+	n2.position = Vector2(li.position.x + li.size.x + 2.0, cw.y - n2.size.y / 2.0)
+	await _shot("num-N2")
+	n1.text = "3/10"; n2.text = "5/5"
+	n1.add_theme_font_size_override("font_size", 10); n2.add_theme_font_size_override("font_size", 10)
+	d2.position.x = ox; li.position.x = lx
+	var up := 5.0
+	wi.position.y -= up; li.position.y -= up
+	n1.size = n1.get_minimum_size(); n2.size = n2.get_minimum_size()
+	n1.position = Vector2(cw.x - n1.size.x / 2.0, wi.position.y + wi.size.y - 4.0)
+	n2.position = Vector2(cl.x - n2.size.x / 2.0, li.position.y + li.size.y - 4.0)
+	await _shot("num-N3")
+	quit()

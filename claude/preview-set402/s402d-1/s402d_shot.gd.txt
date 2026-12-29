@@ -1,0 +1,164 @@
+extends SceneTree
+# set 402d (from s339zh_shot): panel C1 + strip S1, shop = one card of each rarity, card footers now / A1 / A2. Was: panel C1 as in 339zf; the odds strip gets gold at its bottom-right cut, 2 strengths. Runtime changes only, no game file touched
+# args: <out> <th|en> <WxH> ; plates are read from <out>/plates (made by s339zh_sheet.py bake); none there = only rects + now
+const TH := preload("res://scripts/ui/theme.gd")
+var app: Node
+var pr: Control
+var out := ""
+var lang := "th"
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _r(n: String, c: Control, g := Vector4.ZERO) -> void:
+	var b: Rect2 = c.get_global_rect()
+	b = root.get_final_transform() * Rect2(b.position - Vector2(g.x, g.y), b.size + Vector2(g.x + g.z, g.y + g.w))
+	print("RECT %s %s %.2f %.2f %.2f %.2f" % [lang, n, b.position.x, b.position.y, b.end.x, b.end.y])
+func _w(t: float) -> void:
+	await create_timer(t, true, false, true).timeout
+func _s(n: String) -> void:
+	await _w(0.4)
+	_en()
+	await _w(0.15)
+	root.get_texture().get_image().save_png("%s/%s-%s.png" % [out, lang, n])
+	print("SHOT ", n)
+func _en() -> void:
+	if lang != "en": return
+	var cnt: Label = pr.find_child("BenchCount", true, false) # the game rewrites it every frame -> a sample label in its place
+	if not cnt.has_meta("en"):
+		var d := Label.new()
+		for k in ["font", "font_size", "font_color", "font_outline_color", "outline_size"]:
+			if k == "font": d.add_theme_font_override(k, cnt.get_theme_font(k))
+			elif k in ["font_size"]: d.add_theme_font_size_override(k, cnt.get_theme_font_size(k))
+			elif k == "outline_size": d.add_theme_constant_override(k, cnt.get_theme_constant(k))
+			else: d.add_theme_color_override(k, cnt.get_theme_color(k))
+		d.text = "Bench 5/5"
+		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		d.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cnt.add_child(d)
+		d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		cnt.self_modulate.a = 0.0
+		cnt.set_meta("en", true)
+	for l in pr.find_children("*", "Label", true, false):
+		var s: String = l.text
+		if s == "สุ่มใหม่": l.text = "Reroll"
+		elif l.name == "NextGold": l.text = "Next round " + s.get_slice(" ", s.get_slice_count(" ") - 1)
+		elif s == "เริ่มสู้": l.text = "Fight"
+func _tex(n: String) -> ImageTexture:
+	return ImageTexture.create_from_image(Image.load_from_file("%s/plates/%s.png" % [out, n]))
+func _put(par: Node, at: int, n: String, px: Vector2) -> void:
+	# a baked plate, 1 texture px = 1 screen px
+	var t := TextureRect.new()
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.texture = _tex(n)
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	par.add_child(t)
+	par.move_child(t, at)
+	var sc: float = root.get_final_transform().get_scale().x
+	t.size = Vector2(t.texture.get_size()) / sc
+	t.global_position = root.get_final_transform().affine_inverse() * px
+func _pops(n: String) -> void:
+	app.sysm.open_pause()
+	app.sysm._show("giveup")
+	if n == "now": _r("giveup", app.sysm.boxes["giveup"])
+	app.sysm.boxes["giveup"].visible = false
+	await _s(n + "-gu")
+	app.sysm.close_all()
+	await _w(0.4)
+func _set3(vs: Array, tail: String) -> void:
+	for v in vs:
+		var n := 0
+		for t in root.find_children("Frame", "TextureRect", true, false):
+			var tr := t as TextureRect
+			if not tr.has_meta("rk"):
+				var p := str(tr.texture.resource_path) if tr.texture != null else ""
+				if not p.contains("card_frame_"): continue
+			var p2 := str(tr.texture.resource_path)
+			if p2.contains("card_frame_"): # fresh from the game
+				tr.set_meta("rk", p2.get_file())
+				tr.set_meta("own", tr.texture)
+			var f: String = tr.get_meta("rk")
+			if v == "a1" or (v == "a2" and f == "card_frame_mute.png"):
+				var im := Image.load_from_file(out + "/../frames/" + f)
+				im.generate_mipmaps() # as the game imports it
+				tr.texture = ImageTexture.create_from_image(im)
+			else: tr.texture = tr.get_meta("own")
+			n += 1
+		for sv in root.find_children("*", "SubViewport", true, false): (sv as SubViewport).render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		print("FRAMES ", v, tail, " ", n)
+		await _s(v + tail)
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	lang = a[1]
+	TH.lang = lang
+	TH._ui = {}
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s402d%s%s-%s.json" % [a[2], lang, k])
+	app.start_new_run(4242)
+	TH.lang = lang
+	TH._ui = {}
+	pr = app.prep
+	await _w(1.6)
+	var P: Dictionary = app.P
+	for r in 3:
+		for l in 2: P["board"][r][l] = _u(["PL-6", "HL-3", "HL-2", "PL-4", "HL-6", "HL-3"][r * 2 + l], 1.0)
+	for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0)
+	P["shop"] = []
+	for id in ["WY-1", "PT-4", "SF-5", "WN-7", "HL-8"]: P["shop"].append({"id": id, "locked": false})
+	P["gold"] = 20.0
+	P["round"] = 6.0; P["wins"] = 3.0; P["hearts"] = 4.0
+	app.render()
+	var rb: Control = pr.round_box
+	rb.set("lang", lang)
+	await _w(0.6)
+	rb.call("snap")
+	if lang == "en":
+		_en()
+		var t: Label = pr.fight_t
+		var sw: Control = pr.btn_fight.get_node("Swords")
+		var w := t.get_theme_font("font").get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x
+		sw.position.x = (pr.btn_fight.size.x - (29.76 + 8.8 + w)) / 2.0
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		t.offset_left = sw.position.x + 29.76 + 8.8
+		t.offset_right = 40.0
+	await _w(3.0) # arrival flash over
+	Engine.time_scale = 0.0 # same picture behind every variant
+	var hand: Control = pr.find_child("BenchHand", true, false)
+	var plate: Control = pr.find_child("ShopPlate", true, false)
+	var tag: Control = pr.find_child("OddsTag", true, false)
+	var gut: ColorRect = pr.find_child("Gut", true, false)
+	var odiv: ColorRect = pr.find_child("OddsDiv", true, false)
+	_r("plate", plate, Vector4(plate.grow_left, plate.grow_top, plate.grow_right, plate.grow_bottom))
+	_r("oddstag", tag, Vector4(tag.grow_left, tag.grow_top, tag.grow_right, tag.grow_bottom))
+	for n in ["RoundLabel", "RoundNum", "Div1", "Wins", "Div2", "Lives", "LivesNum"]: _r(n, rb.get_node(n))
+	_r("fight", pr.btn_fight)
+	for c in hand.call("cards"): _r("now_" + c.name, c)
+	if DirAccess.dir_exists_absolute(out + "/plates"):
+		hand.set("info_path", ^"../RoundBox/LivesNum")
+		hand.set("gap", 5.43)
+		await _w(0.3)
+		for c in hand.call("cards"): _r(c.name, c)
+		var f := FileAccess.open("%s/plates/pos-%s.txt" % [out, lang], FileAccess.READ)
+		var v := f.get_as_text().split_floats(" ")
+		for n in ["ShopPlateFill", "ShopPlate"]: (pr.find_child(n, true, false) as Control).visible = false
+		var pf: Control = pr.find_child("ShopPlateFill", true, false)
+		_put(pf.get_parent(), pf.get_index(), "panel", Vector2(v[0], v[1]))
+		_put(rb, 0, "band-" + lang, Vector2(v[2], v[3]))
+		tag.texture = _tex("odds-s1")
+		await _set3(["now", "a1", "a2"], "")
+		P["gold"] = 2.0
+		app.render()
+		Engine.time_scale = 1.0
+		await _w(1.5)
+		Engine.time_scale = 0.0
+		await _set3(["now", "a1", "a2"], "-red")
+	print("DONE")
+	quit()

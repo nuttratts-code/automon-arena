@@ -12,7 +12,7 @@ Security line (HARD RULE 9): stand-ins never in git/exports (.gitignore + export
 2. [x] Bake tool in the scratch copy: `--e:bake=<dir>` in s226.gd — after the r36 build, keep only the arena (no units, unit shadows, UI), give every node an owner, save generated meshes/textures/materials as files, pack → `arena_r36.tscn` + `env_r36.tres` + `look_r36.json` (camera, sun, post-pass values). Check: reload the .tscn alone → screenshot ≈ r36 still.
 3. [x] Asset list + compress: walk the baked scene's dependencies; convert PNG sources to WebP/JPG where lossless isn't needed; drop unused. Target ≤ 8 MB.
 4. [ ] Repo branch `claude/arena-r36` from main: copy scene + assets (`godot/art/arena_r36/`), shaders, `arena_r36.gd` (root script: @export mist/fog/sun/tint knobs); stage3d loads it in place of runeplaza.glb; camera + HD-2D screen pass (s217_hd2d) from r36; app.gd label frame changes from set 217 if needed.
-5. [ ] Stand-ins: `.gitignore` `godot/local_standins/` · export_presets exclude filter · loader with fallback · note in README/handoff.
+5. [ ] Stand-ins: ~~`.gitignore` `godot/local_standins/` · export_presets exclude filter~~ (done set 348) · loader with fallback · note in README/handoff.
 6. [ ] test_ui camera pins + other tests touching the arena; PROVENANCE.csv + credits screen rows.
 7. [ ] HD still from the real game (units on) vs r36 still → owner.
 8. [ ] merge-code: setup → gate → merge (ripple line) → CI → Relay → close-out.

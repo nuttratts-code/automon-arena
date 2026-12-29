@@ -1,0 +1,289 @@
+# Set 339zzh: the mouse test of every page. test_ui.gd emits the signals itself, so a page whose buttons cannot be clicked passed there.
+#   <godot> --headless --path <game> -s res://tests/click.gd        (AM_LANG=th|en picks the language)
+#   -- --shots <dir>  = with a window: also saves a picture of the pages
+# Real mouse events (Input.parse_input_event) on the running game: ① the mouse reaches every visible button / field ② the empty area of a full
+# page never lets the mouse through to the game behind ③ the clicks do what they say ④ the main button's corner lines are straight
+# ⑤ no script error on the way. Not a test_*.gd file: run.gd has no frames. Last line: "CLICK TEST: PASS n/n" or "CLICK TEST: FAIL f/n".
+extends SceneTree
+
+const RR := preload("res://scripts/runrunes.gd")
+const PB := preload("res://scripts/ui/plate_bake.gd")
+const TH := preload("res://scripts/ui/theme.gd")
+const FILES := ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file", "forms_file"]
+
+class Errs extends Logger:
+	var list: Array[String] = []
+	func _log_error(_fn: String, file: String, line: int, code: String, why: String, _ed: bool, type: int, _bt: Array[ScriptBacktrace]) -> void:
+		if type == ERROR_TYPE_SCRIPT:
+			list.append("%s:%d %s" % [file.get_file(), line, why if why != "" else code])
+
+var app: Node
+var total := 0
+var fails: Array[String] = []
+var shots := ""
+
+func check(ok: bool, what: String) -> void:
+	total += 1
+	if not ok:
+		fails.append(what)
+
+func _fr(n: int = 8) -> void:
+	for i in n:
+		await process_frame
+
+func _rect(c: Control) -> Rect2:
+	var t := c.get_global_transform_with_canvas()
+	return Rect2(t * Vector2.ZERO, t.get_scale() * c.size)
+
+func _send(e: InputEventMouse, p: Vector2) -> void:
+	e.position = root.get_final_transform() * p
+	e.global_position = e.position
+	Input.parse_input_event(e)
+	await process_frame
+
+func _move(p: Vector2) -> void:
+	await _send(InputEventMouseMotion.new(), p)
+	await process_frame
+
+func _click(c: Control) -> void:
+	var p := _rect(c).get_center()
+	await _move(p)
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		await _send(e, p)
+	await _fr(20)
+
+func _named(page: Node, nm: String) -> Control:
+	return page.find_child(nm, true, false)
+
+func _path(c: Control) -> String:
+	return str(c.get_path()).trim_prefix("/root/Main/") if c != null else "nothing"
+
+func _reach(tag: String, page: Node, skip: Array = []) -> void:
+	var vp := Rect2(Vector2.ZERO, root.get_visible_rect().size)
+	var n0 := total
+	for n in page.find_children("*", "Control", true, false):
+		if not (n is BaseButton or n is LineEdit) or not (n as Control).is_visible_in_tree() or skip.has(String(n.name)):
+			continue
+		var par: Node = n.get_parent()
+		while par != null and par != page and not (par is ScrollContainer):
+			par = par.get_parent()
+		if par is ScrollContainer and par != page:
+			(par as ScrollContainer).ensure_control_visible(n)
+			await _fr(2)
+		var c := _rect(n).get_center()
+		if not vp.has_point(c):
+			check(false, "%s: %s is off the screen" % [tag, _path(n)])
+			continue
+		await _move(c)
+		var h := root.gui_get_hovered_control()
+		check(h != null and (h == n or n.is_ancestor_of(h)), "%s: %s is covered by %s" % [tag, _path(n), _path(h)])
+	check(total > n0, tag + ": no button found, the page did not open")
+
+func _solid(tag: String, page: Node) -> void:
+	var v := root.get_visible_rect().size
+	for p in [Vector2(0.5, 0.96), Vector2(0.1, 0.5), Vector2(0.9, 0.5), Vector2(0.5, 0.03), Vector2(0.97, 0.03), Vector2(0.3, 0.9), Vector2(0.7, 0.9)]:
+		await _move(v * p)
+		var h := root.gui_get_hovered_control()
+		check(h != null and (h == page or page.is_ancestor_of(h)), "%s: the mouse goes through at %s to %s" % [tag, p, _path(h)])
+
+func _shot(nm: String) -> void:
+	if shots != "":
+		await _fr(4)
+		root.get_texture().get_image().save_png("%s/%s.png" % [shots, nm])
+
+# the light inner line of the Fight plate at the top left cut: every point on one straight line (it was bent when the corner cell was too small)
+func _straight(key: String) -> void:
+	var im: Image = (PB._cache[key] as Texture2D).get_image()
+	var pts: Array[Vector2] = []
+	for y in im.get_height() / 2:
+		for x in mini(im.get_width() / 2, 260):
+			var c := im.get_pixel(x, y)
+			if absf(c.r - 0.243) < 0.1 and absf(c.g - 0.49) < 0.1 and absf(c.b - 0.588) < 0.1 and c.a > 0.8:
+				pts.append(Vector2(x, y))
+				break
+	var side := 9999.0
+	for p in pts:
+		side = minf(side, p.x)
+	pts = pts.filter(func(p: Vector2) -> bool: return p.x > side + 2.0)
+	if pts.size() < 10:
+		check(false, "corner line not found in " + key)
+		return
+	var a := pts[0]
+	var b := pts[-1]
+	var worst := 0.0
+	for p in pts:
+		worst = maxf(worst, absf(p.x - lerpf(a.x, b.x, (p.y - a.y) / (b.y - a.y))))
+	check(worst <= 3.0, "main button %s: corner line bent by %.1f px" % [key, worst])
+
+func _initialize() -> void:
+	var errs := Errs.new()
+	OS.add_logger(errs)
+	var a := OS.get_cmdline_user_args()
+	if a.has("--shots"):
+		shots = a[a.find("--shots") + 1]
+		DirAccess.make_dir_recursive_absolute(shots)
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("no_hub_names", true)
+	for k in FILES: # never the player's own files
+		app.set(k, "user://click-%s.json" % k)
+	_clean()
+	root.add_child(app)
+	app.clip_ok = false # never the clipboard of the computer the test runs on
+	app.zoom_s = 0.0
+	await _fr(10)
+	await _pages()
+	for k in PB._cache:
+		if String(k).begins_with("fight_btn|"):
+			_straight(k)
+	for e in errs.list:
+		check(false, "script error " + e)
+	OS.remove_logger(errs)
+	_clean()
+	for f in fails:
+		printerr("FAIL " + f)
+	print("CLICK TEST: PASS %d/%d" % [total, total] if fails.is_empty() else "CLICK TEST: FAIL %d/%d" % [fails.size(), total])
+	quit(0 if fails.is_empty() else 1)
+
+func _clean() -> void:
+	for k in FILES:
+		for s in ["", "_prev"]:
+			var p := "user://click-%s%s.json" % [k, s]
+			if FileAccess.file_exists(p):
+				DirAccess.remove_absolute(p)
+
+func _pages() -> void:
+	# first start: the name page
+	app.player_name = ""
+	app.boot()
+	await _fr()
+	await _shot("name")
+	await _reach("name", app.name_scr)
+	await _solid("name", app.name_scr)
+	app.name_scr.input.release_focus()
+	await _click(app.name_scr.input)
+	check(app.name_scr.input.has_focus(), "name: a click must put the cursor in the field")
+	app.name_scr.input.text = "ทดสอบ"
+	await _click(app.name_scr.go)
+	check(not app.name_scr.visible and app.screen == "prep" and app.player_name == "ทดสอบ", "name: a click on the button must start the game")
+	app.name_scr.visible = false
+	app.player_name = "ทดสอบ"
+	# next start: the continue page, one fresh boot per button
+	app.start_new_run(4242)
+	await _fr(10)
+	await _reach("prep", app.prep)
+	for step in ["ResumeRename", "ResumeCode", "ResumeGo", "ResumeNew"]:
+		app.save_run()
+		app.boot()
+		await _fr()
+		if step == "ResumeRename":
+			await _shot("resume")
+			await _reach("resume", app.resume_scr)
+			await _solid("resume", app.resume_scr)
+		var seed0: Variant = app.P["seed"]
+		await _click(_named(app.resume_scr, step))
+		match step:
+			"ResumeRename":
+				check(app.name_scr.visible, "resume: rename must open the name page")
+			"ResumeCode":
+				check(app.popups.is_open(), "resume: copy without a clipboard must open the code window")
+				await _reach("resume-code", app.pop)
+				app.popups.close()
+				app._say_code(TH.ui_text("code_done"), false) # with a clipboard: the page itself answers
+				await _fr()
+				check(app.resume_scr.msg.is_visible_in_tree() and app.resume_scr.msg.text == TH.ui_text("code_done"), "resume: copy must answer on the page")
+				await _shot("resume-copied")
+				await _reach("resume-copied", app.resume_scr)
+			"ResumeGo":
+				check(app.screen == "prep" and not app.resume_scr.visible and app.P["seed"] == seed0, "resume: a click on continue must open the saved run")
+			"ResumeNew":
+				check(app.screen == "prep" and not app.resume_scr.visible and app.P["seed"] != seed0, "resume: a click on new run must start another run")
+		app.name_scr.visible = false
+		app.resume_scr.visible = false
+		app.screen = "prep"
+		app.render()
+	# windows and pages over the shop
+	app.start_new_run(4242)
+	app._on_menu("credits")
+	await _fr(10)
+	var cr: Node = app.get_child(app.get_child_count() - 1)
+	await _reach("credits", cr)
+	cr.call("close")
+	await _fr()
+	for kind in ["legend", "gloss", "runes", "tribes", "shop", "diff", "replays", "log"]:
+		app.popups.open(kind)
+		await _fr()
+		await _reach("window " + kind, app.pop)
+		app.popups.close()
+	app.sysm.open_pause()
+	await _fr()
+	await _reach("pause", app.sysm)
+	app.sysm.close_all()
+	app.ask_name(func() -> void: app.render())
+	await _fr()
+	await _reach("rename", app.name_scr)
+	await _solid("rename", app.name_scr)
+	app.name_scr.visible = false
+	for kind in ["win", "boss", "sc"]:
+		app.P["rn"]["offer"] = null
+		RR.rn_make_offer(app.P, kind)
+		app.render()
+		await _fr()
+		await _reach("offer " + kind, app.offer)
+	# one fight
+	app.start_new_run(4242)
+	app.do_buy(0, null)
+	app.do_buy(1, null)
+	app.do_move({"at": "bench", "i": 0.0}, {"at": "board", "row": 0.0, "lane": 0.0})
+	app.do_move({"at": "bench", "i": 1.0}, {"at": "board", "row": 1.0, "lane": 1.0})
+	await _fr(20)
+	await _click(app.prep.btn_fight)
+	await create_timer(2.5).timeout
+	check(app.screen == "battle", "a click on Fight must start the fight")
+	if app.screen == "battle":
+		await _reach("battle", app.battle)
+		app.battle.skip_now()
+		await create_timer(1.5).timeout
+		await _shot("battle-end")
+		await _reach("battle-end", app.battle, ["Stop", "SpeedCycle"]) # the match is over: the result card's dim covers them on purpose
+		for tab in 4:
+			app.popups.mx_state["tab"] = tab
+			app.popups.open("mx")
+			await _fr()
+			await _reach("details %d" % tab, app.pop)
+		app.popups.close()
+		await _fr()
+		await _click(app.battle.btn_next)
+		await create_timer(1.0).timeout
+		check(app.screen == "prep", "a click on next round must open the shop")
+	# run end: given up, then a cleared run (rendered again on the same page)
+	app.P["rn"]["offer"] = null
+	app.screen = "prep"
+	app.render()
+	app.give_up()
+	await _fr(20)
+	await _shot("runend")
+	await _reach("run end", app.run_end)
+	app.run_end.show_details(true)
+	await _fr()
+	await _reach("run end details", app.run_end)
+	app.run_end.show_details(false)
+	app.P["wins"] = 10.0
+	app.P["hearts"] = 2.0
+	app.render()
+	await _fr(10)
+	await _shot("runend-won")
+	await _reach("run end won", app.run_end)
+	app.copy_run_code()
+	await _fr()
+	await _reach("code window", app.pop)
+	app.popups.close()
+	await _fr()
+	await _click(_named(app.run_end, "EndNew"))
+	check(app.screen == "prep", "a click on new run at the run end must start a run")

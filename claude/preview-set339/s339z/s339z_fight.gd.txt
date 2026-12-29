@@ -1,0 +1,72 @@
+extends SceneTree
+# set 339z spot 3: Fight button + warning, every state, TH + EN, now vs A / B (changed at run time only, no game file touched)
+# A = swords + title centred as one group · B = swords stay in one place per language (where A puts them for "confirm") · both: overflow warning = same look as the empty-board one
+# Run: <godot console> --path <s342h/g> --resolution 1920x1080 -s <abs>/s339z_fight.gd -- <out> <tag>
+const TH := preload("res://scripts/ui/theme.gd")
+const EN := {"fight": "Fight", "boss": "Fight boss", "confirm": "Confirm", "xs": "Move the extra unit first"}
+const GAP := 8.8 # units, swords box right edge -> title ink box (= today's gap for "เริ่มสู้", printed as GAPNOW)
+var app: Node
+var pr: Control
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	DirAccess.make_dir_recursive_absolute(a[0])
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zf%s-%s.json" % [a[1], k])
+	app.start_new_run(4242)
+	pr = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0)
+	P["round"] = 6.0
+	var unit := _u("HL-3", 1.0)
+	var t: Label = pr.fight_t
+	var sw: Control = pr.btn_fight.get_node("Swords")
+	var bw: float = pr.btn_fight.size.x
+	for lang in ["th", "en"]:
+		TH.lang = lang
+		TH._ui = {}
+		for st in ["fight", "boss", "confirm", "empty", "xs"]:
+			P["board"][0][0] = unit if st in ["fight", "boss", "xs"] else null
+			P["xs"] = _u("HL-2", 1.0) if st == "xs" else null
+			app.confirm_empty = st == "confirm"
+			t.offset_left = 36.6
+			t.offset_right = 5.8
+			t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sw.position.x = 40.18
+			pr.redraw_all()
+			if st == "boss": t.text = TH.ui_text("fight_boss")
+			if lang == "en":
+				t.text = EN[st] if st in ["fight", "boss", "confirm"] else EN["fight"]
+				if st == "xs":
+					pr.fight_warn.text = EN["xs"]
+					pr._place_fight_warn.call_deferred()
+			await create_timer(0.35).timeout
+			var w := t.get_theme_font("font").get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x
+			print("W %s %s '%s' text %.1f lines %d gapnow %.1f btn %.1f warnmod %s" % [lang, st, t.text, w, t.get_line_count(), t.position.x + (t.size.x - w) / 2.0 - 69.94, bw, pr.fight_warn.modulate])
+			for v in ["now", "A", "B"]:
+				if v != "now":
+					pr.fight_warn.modulate = Color(1, 1, 1, 1.0 / 0.7) # = the empty-board label as it looks today, for both warnings
+					var x := (bw - (29.76 + GAP + w)) / 2.0 if v == "A" else 40.18
+					if v == "B": x = 29.7 if lang == "th" else 24.2
+					sw.position.x = x
+					t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+					t.offset_left = x + 29.76 + GAP
+					t.offset_right = 40.0
+				for i in 4: await process_frame
+				var im := root.get_texture().get_image()
+				if lang == "th" and st == "xs" and v == "A": im.save_png("%s/full.png" % a[0])
+				var b: Rect2 = root.get_final_transform() * pr.btn_fight.get_global_rect()
+				var h := b.size.y
+				im.get_region(Rect2i(int(b.position.x - h * 1.6), int(b.position.y - h * 0.5), int(b.size.x + h * 1.85), int(h * 1.65))).save_png("%s/%s-%s-%s.png" % [a[0], lang, st, v])
+	var r: Rect2 = root.get_final_transform() * pr.btn_fight.get_global_rect()
+	print("BTN %.1f %.1f %.1f %.1f DONE" % [r.position.x, r.position.y, r.end.x, r.end.y])
+	quit()

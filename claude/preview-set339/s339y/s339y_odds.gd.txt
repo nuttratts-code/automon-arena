@@ -1,0 +1,90 @@
+extends SceneTree
+# set 339y spot 1: odds strip, now / A / C at several shop levels. Changes nodes at run time only — no game file is touched.
+# Run: <godot console> --path <s342h/g> --resolution 1920x1080 -s <abs>/s339y_odds.gd -- <out>
+const SH := preload("res://scripts/shop.gd")
+const GAP := 9.0 # between two pairs; the divider sits in the middle of the first one (4 + 1 + 4)
+var out := ""
+var app: Node
+var pr: Control
+func _wait(s: float) -> void: await create_timer(s).timeout
+func _shot(n: String) -> void:
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	var ft := root.get_final_transform()
+	var r: Rect2 = pr.odds_btn.get_global_rect()
+	var a := ft * r.position
+	var b := ft * r.end
+	print("RECT %s %.1f %.1f %.1f %.1f" % [n, a.x, a.y, b.x, b.y])
+func _apply(fill: bool) -> void:
+	var row: HBoxContainer = pr.odds_row
+	var tag: Control = pr.odds_tag
+	var x0: float = 78.62 - pr.odds_btn.get_global_rect().position.x # "Lv" keeps its place (lines up with the button names above)
+	var right0: float = tag.size.x + tag.grow_right # drawn right edge of the plate
+	var m: float = x0 + tag.grow_left # drawn left edge -> "Lv"
+	var items: Array[Control] = []
+	for ch in row.get_children():
+		if ch.name.begins_with("Odds_"):
+			ch.get_node("Pct").custom_minimum_size.x = 0.0
+			items.append(ch)
+	pr.odds_lv.custom_minimum_size.x = 0.0
+	var div: Control = row.get_node("OddsDiv")
+	var lvw: float = pr.odds_lv.get_combined_minimum_size().x
+	var used := lvw
+	for it in items: used += it.get_combined_minimum_size().x
+	var g := (right0 - m - x0 - used) / 5.0 if fill else GAP
+	var free := Control.new() # same nodes, placed by hand: exact equal gaps
+	free.name = "Free"
+	free.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pr.odds_btn.add_child(free)
+	var h: float = pr.odds_btn.size.y
+	var x := x0
+	for c: Control in [pr.odds_lv, div] + items:
+		var ms := c.get_combined_minimum_size()
+		c.reparent(free, false)
+		c.size = ms
+		if c == div:
+			c.position = Vector2(x - g + (g - 1.0) / 2.0, roundf((h - ms.y) / 2.0))
+			continue
+		c.position = Vector2(x, roundf((h - ms.y) / 2.0))
+		x += ms.x + g
+	if not fill: # A: the plate ends as far from the last % as it starts before "Lv"
+		for n: Control in [pr.odds_btn, pr.odds_tag, pr.odds_fill]:
+			n.offset_right = n.offset_left + (x - g) + m - tag.grow_right
+	print("APPLY fill=%s gap=%.2f m=%.2f used=%.1f" % [fill, g, m, used])
+func _initialize() -> void:
+	out = OS.get_cmdline_user_args()[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	for lv in range(1, 21): print("ODDS lv ", lv, " ", SH.odds_at(float(lv)).values())
+	for r in range(1, 21): print("ROUND ", r, " lv ", SH.lv_for_round(float(r), {}))
+	for mode in ["now", "A", "C"]:
+		app = load("res://scenes/main.tscn").instantiate()
+		app.set_meta("no_boot", true)
+		root.add_child(app)
+		app.zoom_s = 0.0
+		for i in 10: await process_frame
+		app.name_scr.visible = false
+		app.player_name = "Shot"
+		for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+			app.set(k, "user://s339y-%s.json" % k)
+		app.start_new_run(4242)
+		pr = app.prep
+		await _wait(1.6)
+		for r in [1.0, 6.0, 10.0, 14.0]:
+			var old: Node = pr.odds_btn.get_node_or_null("Free")
+			if old != null: # back to the shipped look before the next level
+				var div: Control = old.get_node("OddsDiv")
+				pr.odds_lv.reparent(pr.odds_row, false)
+				div.reparent(pr.odds_row, false)
+				old.free()
+			app.P["round"] = r
+			app.render()
+			pr._e2_keys = {}
+			pr._fill_odds(SH.shop_lv_of(app.P))
+			for i in 3: await process_frame
+			if mode != "now": _apply(mode == "C")
+			await _wait(0.4)
+			await _shot("%s-r%d" % [mode, int(r)])
+		app.queue_free()
+		await _wait(0.3)
+	print("DONE")
+	quit()

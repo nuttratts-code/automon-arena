@@ -155,3 +155,50 @@ func _apply(st: Dictionary, a: Array, chars: Array, rules: Dictionary, stage: Di
 			return null
 		"place": return RR.rn_place(st, x, y, rules)
 	return "unknown action " + str(a[0])
+
+# set 353d (B3): player messages name the character, never the internal id (PL-1) — same check as src/tests/t-shop.js
+func _b3_bad(m: Variant, what: String, nm: String) -> String:
+	var parts := PackedStringArray()
+	for x in (m if m is Array else [m]):
+		parts.append(str(x))
+	var s := " / ".join(parts)
+	if RegEx.create_from_string("[A-Z]{2}-\\d").search(s) != null:
+		return "%s: id in text · %s" % [what, s]
+	if not s.contains(nm):
+		return "%s: no name · %s" % [what, s]
+	return ""
+
+func _b3_one(uid: float) -> Dictionary:
+	return {"uid": uid, "id": "HL-1", "level": 1.0, "perm": {}, "paid": 3.0}
+
+func test_b3_messages_use_names() -> String:
+	var chars: Array = R.game()["derived"]["characters"]
+	var nm := str(SH._find_char(chars, "HL-1")["name"])
+	var st := SH.new_run(chars, 3)
+	SH.start_round(st, chars)
+	st["bench"][0] = _b3_one(90.0)
+	st["bench"][1] = _b3_one(91.0)
+	var f: Dictionary = SH.move(st, {"at": "bench", "i": 0.0}, {"at": "bench", "i": 1.0}, chars)
+	if bool(f.get("ok")):
+		return "2 copies must not merge"
+	var e := _b3_bad(f["msg"], "merge short", nm)
+	if e != "":
+		return e
+	st["bench"][2] = _b3_one(92.0)
+	var m: Dictionary = SH.move(st, {"at": "bench", "i": 0.0}, {"at": "bench", "i": 1.0}, chars)
+	if not bool(m.get("ok")) or float(m.get("merged", 0.0)) != 2.0:
+		return "3 copies must merge"
+	e = _b3_bad(m["msgs"], "merge", nm)
+	if e != "":
+		return e
+	var sl: Dictionary = SH.sell(st, {"at": "bench", "i": 1.0}, chars)
+	if not bool(sl.get("ok")):
+		return "sell failed"
+	e = _b3_bad(sl["msgs"], "sell", nm)
+	if e != "":
+		return e
+	st["board"][0][0] = _b3_one(93.0)
+	var r: Dictionary = SH.end_match(st, false, chars, {}, [{"side": 0.0, "row": 0.0, "lane": 0.0, "id": "HL-1", "key": "atk", "amount": 5.0}])
+	var pm := (r["msgs"] as Array).filter(func(x): return str(x).contains("จากสกิลระหว่างสู้"))
+	e = _b3_bad(pm, "battle perm", nm)
+	return e if e != "" else "ok"

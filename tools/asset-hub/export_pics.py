@@ -9,6 +9,8 @@
 # feet + team size were set on (so the game can apply them). json = {v, units: {ID: {n, ms, pingpong, fw, fh}}} (n 1 = still).
 # Set 325 step 5: the starred form-1 icon (diamond crop, hub "icon" slot) -> godot/data/units_icon/<ID>.png + units_icon.json
 # {v, units: {ID: {n, pad, open}}} (n = diamond size, pad = frame-gap margin, open = [[t0, t1]…] gaps, README §icon).
+# Set 393 (owner D1): form 3 too -> units_stage/<ID>_f3.png + json "units_f3" (shown at 3 stars). The arena picture is picked like
+# the hub shadow tab (shadowSource in app.js, CHANGE BOTH): frames older than the picture in use belong to an earlier picture.
 # Characters without a starred icon get none (the battle screen then shows a crop of the arena picture).
 import io
 import json
@@ -40,7 +42,10 @@ def used_frames(it, form=1):
     rs = [r for r in it.get("rounds", []) if r.get("slot") == "frames" and not r.get("archived") and (r.get("form") or 1) == form and (r.get("move") or "idle") == "idle"]
     rs.sort(key=lambda r: str(r.get("t") or ""))
     st = [r for r in rs if r.get("star")]
-    return st[-1] if st else (rs[-1] if rs else None)
+    if st:
+        return st[-1]
+    sh = (it.get("shadow3" if form == 3 else "shadow") or {}).get("round")  # none starred: the sheet the shadow was set on, then the newest (= shadowSource)
+    return next((r for r in rs if r.get("id") == sh), rs[-1] if rs else None)
 
 
 def _write(dst, im):
@@ -52,12 +57,15 @@ def _write(dst, im):
 
 def export_stage(hub, d, out_dir, out_json):
     os.makedirs(out_dir, exist_ok=True)
-    meta = {}
-    for cid, it in sorted(d.get("items", {}).items()):
+    meta, meta3 = {}, {}
+    frames_on = d.get("settings", {}).get("showFrames") is True  # hub switch off = the shadow tab works on the still (set 355)
+    for (cid, it), form in [(x, f) for x in sorted(d.get("items", {}).items()) for f in (1, 3)]:
         if it.get("kind") != "character" or not ID_RE.match(cid):
             continue
-        fr = used_frames(it, 1)
-        r = fr or used_pic(it, 1)
+        fr, pic = used_frames(it, form) if frames_on else None, used_pic(it, form)
+        if fr is not None and pic is not None and str(fr.get("t") or "") < str(pic.get("t") or ""):
+            fr = None
+        r = fr or pic
         if r is None:
             continue
         f = str(r.get("file") or "")
@@ -75,12 +83,12 @@ def export_stage(hub, d, out_dir, out_json):
                 continue
             im = im.crop((0, 0, fw * n, fh))
             m = {"n": n, "ms": int(min(2000, max(20, int(fm.get("ms") or 150)))), "pingpong": bool(fm.get("pingpong")), "fw": fw, "fh": fh}
-        _write(os.path.join(out_dir, cid + ".png"), im)
-        meta[cid] = m
-    body = json.dumps({"v": 1, "note": "tools/asset-hub/export_pics.py (set 325): arena picture per character = starred idle sheet (one row, n frames of fw x fh) or the uncropped still (n 1)", "units": meta}, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+        _write(os.path.join(out_dir, cid + ("_f3" if form == 3 else "") + ".png"), im)
+        (meta3 if form == 3 else meta)[cid] = m
+    body = json.dumps({"v": 1, "note": "tools/asset-hub/export_pics.py (set 325): arena picture per character = starred idle sheet (one row, n frames of fw x fh) or the uncropped still (n 1); units_f3 = form 3, file <ID>_f3.png (set 393)", "units": meta, "units_f3": meta3}, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     if not os.path.exists(out_json) or open(out_json, encoding="utf-8").read() != body:
         open(out_json, "w", encoding="utf-8", newline="\n").write(body)
-    print("export_pics: %d arena pictures (%d idle sheets)" % (len(meta), sum(1 for v in meta.values() if v["n"] > 1)))
+    print("export_pics: %d arena pictures (%d idle sheets) + %d form 3" % (len(meta), sum(1 for v in meta.values() if v["n"] > 1), len(meta3)))
 
 
 def export_icons(hub, d, out_dir, out_json):

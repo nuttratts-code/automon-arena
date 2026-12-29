@@ -1,0 +1,82 @@
+extends SceneTree
+var out := ""
+var tag := ""
+var app: Node
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+func _shot(n: String) -> void:
+	await process_frame
+	await process_frame
+	root.get_texture().get_image().save_png("%s/%s-%s.png" % [out, n, tag])
+	print("SHOT ", n)
+func _dump() -> void:
+	var ft := root.get_final_transform()
+	var st: Array = [app.prep]
+	while not st.is_empty():
+		var c: Node = st.pop_back()
+		for k in c.get_children(): st.append(k)
+		if c is Control and c.is_visible_in_tree():
+			var r: Rect2 = c.get_global_rect()
+			var p := ft * r.position
+			var e := ft * r.end
+			if c is BaseButton:
+				print("BTN %s | %.0f %.0f %.0fx%.0f dis=%s" % [c.name, p.x, p.y, e.x - p.x, e.y - p.y, c.disabled])
+			elif c is Label and c.text != "":
+				print("LBL %s | %.0f %.0f %.0fx%.0f fs=%.1f col=%s | %s" % [c.name, p.x, p.y, e.x - p.x, e.y - p.y, c.get_theme_font_size("font_size") * c.get_global_transform().get_scale().y * ft.get_scale().y, c.get_theme_color("font_color").to_html(false), c.text.replace("\n", "/").left(60)])
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	tag = a[1]
+	var en := a.size() > 2 and a[2] == "en"
+	app = load("res://scenes/main.tscn").instantiate()
+	if en:
+		var pf := FileAccess.open("user://s339a-prefs_en.json", FileAccess.WRITE)
+		pf.store_string("{\"lang\":\"en\"}")
+		pf.close()
+		app.prefs_file = "user://s339a-prefs_en.json"
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10:
+		await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339a-%s.json" % k)
+	app.start_new_run(4242)
+	await _wait(1.6)
+	await _shot("a-round1")
+	var P: Dictionary = app.P
+	var team := [["HL-1", 1.0], ["HL-7", 2.0], ["SF-4", 3.0], ["PT-5", 1.0], ["WN-4", 2.0], ["HL-3", 1.0]]
+	var uid := 500.0
+	for n in 6:
+		P["board"][n / 2][n % 2] = {"uid": uid, "id": team[n][0], "level": team[n][1], "perm": {}, "paid": 3.0}
+		uid += 1.0
+	for n in 3:
+		P["bench"][n] = {"uid": uid, "id": ["HL-1", "PL-1", "WN-4"][n], "level": 1.0, "perm": {}, "paid": 3.0}
+		uid += 1.0
+	P["uid"] = uid
+	P["round"] = 6.0
+	P["wins"] = 3.0
+	P["gold"] = 14.0
+	P["shop"][1]["locked"] = true
+	app.screen = "prep"
+	app.render()
+	await _wait(1.6)
+	await _shot("b-mid")
+	_dump()
+	app.prep.tapped({"at": "board", "row": 0.0, "lane": 1.0}, app.prep.cells["b_0_1"])
+	await _wait(1.2)
+	await _shot("c-detail")
+	app.prep.dpanel.visible = false
+	app.prep.card.visible = false
+	app.prep.tribes_open = true
+	app.prep.render()
+	await _wait(1.0)
+	await _shot("d-tribes")
+	app.prep.tribes_open = false
+	P["gold"] = 0.0
+	app.prep.render()
+	await _wait(1.2)
+	await _shot("e-poor")
+	quit()

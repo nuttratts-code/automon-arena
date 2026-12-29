@@ -1,0 +1,79 @@
+import importlib.util
+import json
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+G = "D:/GitHub/automon-scratch/s342h/g/"
+R = "D:/GitHub/automon-arena/"
+s = importlib.util.spec_from_file_location("e", R + "tools/asset-hub/export_pics.py")
+m = importlib.util.module_from_spec(s)
+s.loader.exec_module(m)
+hub = json.load(open(R + "art/hub/hub.json", encoding="utf8"))["items"]
+sh = json.load(open(G + "data/unit_shadows.json", encoding="utf8"))
+names = sh["names"]
+U = 3.2
+W, H = 101, 88
+KIND = {"HL": "steel", "PL": "fire", "SF": "bolt", "WY": "wind", "PT": "spirit", "WN": "fiend"}
+bh = [k for k, v in names.items() if v == "Bhameleon"][0]
+print("Bhameleon =", bh)
+IDS = [bh, "SF-6", "WY-6", "HL-8", "PL-5", "PT-1"]
+
+
+def pic(cid, form):
+    r = m.used_pic(hub[cid], form)
+    im = Image.open(R + "art/hub/files/" + r["file"][4:]).convert("RGBA")
+    return im.crop(im.getchannel("A").getbbox())
+
+
+def card(cid, form, look):
+    k = KIND[cid[:2]]
+    im = Image.new("RGBA", (int(W * U), int(H * U)))
+    body = Image.open(G + "data/ui_shop/card_body_%s.png" % k).convert("RGBA").resize(im.size, Image.LANCZOS)
+    im.alpha_composite(body)
+    p = pic(cid, form)
+    if (sh["units" if form == 1 else "units_f3"].get(cid) or {}).get("mirror"):
+        p = p.transpose(Image.FLIP_LEFT_RIGHT)
+    pl = (sh["card"] if form == 1 else sh["card_f3"]).get(cid, {"x": 0, "y": 0, "k": 1})
+    bx, by, bw, bh_ = 4.96, 5.975, W - 9.92, H - 22.0
+    f = min(bw / p.width, bh_ / p.height)
+    w, h = p.width * f * pl["k"], p.height * f * pl["k"]
+    x = bx + bw / 2 + pl["x"] - w / 2
+    y = by + bh_ + pl["y"] - h
+    q = p.resize((round(w * U), round(h * U)), Image.NEAREST)
+    a = q.getchannel("A").point(lambda v: 255 if v > 127 else 0)
+    at = (round(x * U), round(y * U))
+    if look != "full":
+        px = max(1, round(w * U / p.width))
+        if look == "edge":
+            e = Image.new("L", (q.width + 2 * px, q.height + 2 * px))
+            for dx, dy in ((0, 1), (1, 0), (1, 2), (2, 1)):
+                t = Image.new("L", e.size)
+                t.paste(a, (dx * px, dy * px))
+                e = Image.composite(Image.new("L", e.size, 255), e, t)
+            im.paste(Image.new("RGBA", e.size, (214, 222, 236, 255)), (at[0] - px, at[1] - px), e)
+        im.paste(Image.new("RGBA", q.size, (8, 8, 14, 255)), at, a)
+        if look == "q":
+            d = ImageDraw.Draw(im)
+            ft = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", int(34 * U))
+            d.text((at[0] + q.width / 2, at[1] + q.height / 2), "?", font=ft, fill=(235, 240, 250), anchor="mm")
+    else:
+        im.alpha_composite(q, at)
+    fr = Image.open(G + "data/ui_shop/card_frame_mute.png").convert("RGBA").resize(im.size, Image.LANCZOS)
+    im.alpha_composite(fr)
+    d = ImageDraw.Draw(im)
+    d.text((6 * U, (H - 9) * U), names[cid], font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", int(7.4 * U)), fill="white", anchor="lm")
+    return im
+
+
+COLS = [("ตอนนี้ (ร่าง 1)", 1, "full"), ("ร่าง 3 (เคยแปลงแล้ว)", 3, "full"), ("B1 เงาดำล้วน", 3, "black"), ("B2 เงาดำ + ขอบสว่าง", 3, "edge"), ("B3 เงาดำ + ?", 3, "q")]
+gap, top = 14, 44
+cw, ch = int(W * U), int(H * U)
+out = Image.new("RGB", (gap + len(COLS) * (cw + gap), top + len(IDS) * (ch + gap)), (38, 44, 54))
+d = ImageDraw.Draw(out)
+ft = ImageFont.truetype("C:/Windows/Fonts/tahomabd.ttf", 22)
+for i, (t, form, look) in enumerate(COLS):
+    d.text((gap + i * (cw + gap) + cw / 2, top / 2), t, font=ft, fill="white", anchor="mm")
+    for j, cid in enumerate(IDS):
+        c = card(cid, form, look)
+        out.paste(c, (gap + i * (cw + gap), top + j * (ch + gap)), c)
+out.save("C:/Users/nuttr/AppData/Local/Temp/claude/s/524151041345/scratchpad/s339zzb-mock.png")
+print(out.size)

@@ -1,8 +1,8 @@
 name: tests
 
-# Same merge gate CLAUDE.md requires: build the 3 pages + run all tests + ui_smoke on the BUILT pages.
+# Same merge gate CLAUDE.md requires: build the 4 pages (check · balance · game · runlog) + run all tests + ui_smoke on the BUILT pages.
 # (Set 62 lesson: source tests passed while the built balance page was broken.)
-# Runs on push to main only (+ manual): set 190 S-A1 made the repo private (HARD RULE 9) → limited free Actions minutes.
+# Runs on push to main only (+ manual): the repo goes private at release prep (HARD RULE 9 ⑤ · public until then, set 253) → limited free Actions minutes then.
 # Branch work is checked by the in-chat gate before merge; this run guards what lands on main.
 # The in-chat gate before merge (CLAUDE.md rule 3) still applies.
 # Set 139 (8 Nov): docs-only pushes (claude/, art/, *.md) skip this run — nothing in them is built into the pages.

@@ -15,3 +15,9 @@ godot/data/fonts/OFL-*.txt -text
 *.webp binary
 *.jpg binary
 *.pxo binary
+# set 348: art/library + hub picture / video types
+*.jpeg binary
+*.gif binary
+*.mp4 binary
+*.webm binary
+*.mov binary

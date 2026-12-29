@@ -53,3 +53,13 @@ static func diff(got: Variant, want: Variant, path: String = "") -> String:
 	if typeof(got) == typeof(want) and got == want:
 		return ""
 	return "%s: Godot %s ≠ JS %s" % [path, var_to_str(got).left(80), var_to_str(want).left(80)]
+
+# set 353e: TEST_PART="k/n" (k = 0..n-1) checks only every n-th golden line, so the two long suites (battle, bot runs)
+# can run as n processes at once (port-parity step 4). Empty = all lines (CI). A bad value checks nothing → the suite fails.
+static func in_part(i: int, part: String = OS.get_environment("TEST_PART")) -> bool:
+	if part == "":
+		return true
+	var p := part.split("/")
+	if p.size() != 2 or not p[0].is_valid_int() or not p[1].is_valid_int() or int(p[1]) < 1:
+		return false
+	return i % int(p[1]) == int(p[0])

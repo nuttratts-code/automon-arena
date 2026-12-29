@@ -33,7 +33,7 @@ with sync_playwright() as p:
     tab = pg.locator("#tabs button", has_text="การ์ดร้านค้า")
     check("tab button visible", tab.is_visible())
     tab.click(); pg.wait_for_timeout(2500)
-    nchar = pg.evaluate("Object.values(hub.items).filter(it=>it.kind==='character').length")
+    nchar = pg.evaluate("Object.values(hub.items).filter(it=>it.kind==='character'&&!it.boss).length")
     check("one card per creature in the grid", pg.locator(".card-tile").count() == nchar, (pg.locator(".card-tile").count(), nchar))
     cv = pg.locator(".card-cv")
     check("editor canvas = card view at 6 px per unit (666 x 588)", pg.evaluate("[document.querySelector('.card-cv').width, document.querySelector('.card-cv').height]") == [666, 588])
@@ -120,7 +120,9 @@ try:
         d = json.load(open(os.path.join(root, "godot", "data", "unit_shadows.json"), encoding="utf-8"))
         check("export: card[HL-2] k 3", d.get("card", {}).get("HL-2", {}).get("k") == 3, d.get("card", {}).get("HL-2"))
         check("export: card_f3[HL-2] = {0, -1, 1}", d.get("card_f3", {}).get("HL-2") == {"x": 0, "y": -1, "k": 1}, d.get("card_f3", {}).get("HL-2"))
-        check("export: untouched creatures absent", "HL-3" not in d.get("card", {}))
+        h0 = json.load(open(os.path.join(root, "art", "hub", "hub.json"), encoding="utf-8"))  # set 368: any creature the owner never touched, not a fixed id
+        un = [k for k, it in h0["items"].items() if it.get("kind") == "character" and not it.get("boss") and not it.get("card")]
+        check("export: untouched creatures absent", un and all(k not in d.get("card", {}) for k in un), un[:3])
 except Exception as e:  # noqa: BLE001
     check("export file readable", False, e)
 print(f"SUMMARY {sum(res)} / {len(res)}")

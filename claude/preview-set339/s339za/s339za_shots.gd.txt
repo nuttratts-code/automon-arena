@@ -1,0 +1,66 @@
+extends SceneTree
+# set 339za inventory: the message / tip / dialog kinds shots.gd does not cover
+var app: Node
+var out := ""
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _s(n: String) -> void:
+	await create_timer(0.5).timeout
+	root.get_texture().get_image().save_png("%s/x-%s.png" % [out, n])
+	print("SHOT ", n)
+func _initialize() -> void:
+	out = OS.get_cmdline_user_args()[0]
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339za-%s.json" % k)
+	app.start_new_run(4242)
+	var pr: Control = app.prep
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 5: P["bench"][n] = _u(["HL-3", "PL-6", "HL-2", "PL-4", "HL-6"][n], 1.0)
+	P["round"] = 6.0
+	pr.hide_msg()
+	pr.redraw_all()
+	await _s("empty")
+	app._on_fight()
+	await _s("err-empty")
+	app.confirm_empty = false
+	app.say_err(load("res://scripts/ui/theme.gd").ui_text("m_unworn", {"n": "2", "names": "A, B"}))
+	await _s("err-long")
+	pr.show_msg(["ข้อความปกติ"], false)
+	await _s("ok")
+	pr.hide_msg()
+	P["board"][0][0] = _u("HL-3", 1.0)
+	P["xs"] = _u("HL-2", 1.0)
+	pr.redraw_all()
+	await _s("xs")
+	P["xs"] = null
+	pr.redraw_all()
+	var rb: Node = null
+	for n in root.find_children("*", "", true, false):
+		if n.has_method("_tip") and n.get_node_or_null("Tip") != null: rb = n
+	if rb != null:
+		rb.set_process(false)
+		rb._tip("Wins")
+		await _s("roundtip")
+		rb._tip("")
+	pr._sell_hint(P["board"][0][0])
+	await _s("sell")
+	pr._sell_hint(null)
+	app.sysm.open_pause()
+	await _s("pause")
+	app.sysm._show("settings")
+	await _s("settings")
+	app.sysm._show("giveup")
+	await _s("giveup")
+	app.sysm.close_all()
+	Input.warp_mouse(root.get_final_transform() * pr.btn_runes.get_global_rect().get_center())
+	await create_timer(1.5).timeout
+	await _s("tooltip")
+	quit()

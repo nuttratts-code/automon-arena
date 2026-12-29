@@ -19,7 +19,7 @@ import json
 import re
 import sys
 
-REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.S)
+REMINDER = re.compile(r"<system-reminder\b[^>]*>.*?</system-reminder\b[^>]*>", re.S)  # the tag may carry an id (set 410)
 
 
 def text_of(content):
@@ -32,7 +32,8 @@ def text_of(content):
     return ""
 
 
-BACKGROUND_HEADS = ("<task-notification>", "<cross-session-message", "Another Claude session sent a message")
+BACKGROUND_HEADS = ("<task-notification>", "<agent-message", "<cross-session-message", "Another Claude session sent a message",
+                    "[SYSTEM NOTIFICATION")
 
 
 def is_background(text):
@@ -55,7 +56,8 @@ def owner_text(d):
 
 def main():
     hook = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace") or "{}")
-    prompt = REMINDER.sub("", str(hook.get("prompt") or "")).strip()
+    raw = str(hook.get("prompt") or "").strip()
+    prompt = REMINDER.sub("", raw).strip()
     path = hook.get("transcript_path") or ""
     turns, last, ctx = 0, None, 0
     if not path:
@@ -83,7 +85,8 @@ def main():
                     turns, last = turns + 1, w
     except FileNotFoundError:
         pass  # first prompt of a brand-new chat: transcript not written yet
-    if is_background(prompt):
+    # Set 410: a subagent report arrives wrapped in <system-reminder>, so nothing is left after the strip = not the owner.
+    if is_background(prompt) or (raw and not prompt):
         print("bg %d %d" % (turns, ctx // 1000))
         return
     # The current prompt may or may not be in the transcript yet when the hook runs.

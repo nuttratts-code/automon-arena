@@ -5,9 +5,10 @@
 // Input is external data: validated here; nothing from it is evaluated or executed.
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { parseCfgCode, preImportCheck } from '../lab/cfgcode.js';
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [file, out] = process.argv.slice(2);
   if (!file || !out) { console.error('usage: node tools/cfgcode.mjs <pasted.txt> <out dir>'); process.exit(2); }
   const r = parseCfgCode(fs.readFileSync(file, 'utf8'));

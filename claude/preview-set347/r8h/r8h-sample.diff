@@ -1,0 +1,23 @@
+--- bak347r8h/stage3d.gd	2026-12-11 21:26:50.705090100 +0700
++++ s342h/g/scripts/ui/stage3d.gd	2026-12-11 21:38:09.411454000 +0700
+@@ -93,14 +93,18 @@
+ # s347 r8g SAMPLE (owner A1 B1, 11 Dec): shop near line only — the front near unit stays, middle + back step out (away from the
+ # midline) so the near rim rings keep an equal ~16 px gap at 1600 (they overlapped 6-8 px). World x added per row in the
+ # shop, faded out by cam_k (battle = r8e). Far line unchanged (uses col_x). Solved by tools/s347/s347r8g_probe.gd solve.
+-static var r8g_near_dx := [0.0, 0.1534, 0.3246] # solved at 1600 (1920 gives the same)
++# s347 r8h SAMPLE (owner A1, 11 Dec): r8g re-solved — near ring gaps = far ring gaps (~62 px at 1600, was 16), front stays.
++static var r8g_near_dx := [0.0, 0.4836, 0.9828] # solved at 1600 (1920: 0.4828 / 0.9816) by tools/s347/s347r8h_probe.gd solve
++# s347 r8h SAMPLE (owner B1c, 11 Dec): battle near line — ring gaps = far ring gaps, the back near ring stops 10 px (at 900 high)
++# from the screen edge, the front near unit moves in. World x per [side][row] (+ = away from the midline), × cam_k (shop = 0).
++static var r8h_bdx := [[-0.5655, -0.0545, 0.4693], [-0.5777, -0.0668, 0.4568]] # solved at 1600 (wider 1920 keeps more edge room) by tools/s347/s347r8h_probe.gd solve
+ static func slot_pos(side: int, row: int, lane: int) -> Vector3:
+ 	if row < 0:
+ 		return Vector3((-1.0 if side == 0 else 1.0) * XS_X, 0.0, (float(LANE_Z[0]) + float(LANE_Z[1])) / 2.0)
+ 	var cx := col_x(row) # s347 r8d
+ 	var x := FAR_K * (cx - 0.6 * _kk() * _ll()) + FAR_B0 if lane == 0 else cx # s347 r8e (r7b: cx * FAR_K + FAR_B)
+ 	if lane == 1:
+-		x += float(r8g_near_dx[row]) * (1.0 - cam_k) # s347 r8g
++		x += float(r8g_near_dx[row]) * (1.0 - cam_k) + float(r8h_bdx[side][row]) * cam_k # s347 r8g / r8h
+ 	return Vector3((-1.0 if side == 0 else 1.0) * x, 0.0, float(LANE_Z[lane]))
+ 
+ static func cam_basis() -> Basis:

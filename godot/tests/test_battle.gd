@@ -29,6 +29,7 @@ func test_golden_battles_exact() -> String:
 		return "ok"
 	var limit := int(OS.get_environment("BATTLE_LIMIT")) if OS.get_environment("BATTLE_LIMIT") != "" else -1
 	var n := 0
+	var idx := -1
 	var fails := 0
 	var first := ""
 	var by_src := {}
@@ -40,6 +41,9 @@ func test_golden_battles_exact() -> String:
 				continue
 			if limit >= 0 and n >= limit:
 				break
+			idx += 1
+			if not G.in_part(idx):
+				continue
 			var rec: Variant = G.decode(JSON.parse_string(line))
 			var o: Dictionary = rec.o.duplicate()
 			o.merge(BATTLE_OPTS, true)
@@ -58,6 +62,8 @@ func test_golden_battles_exact() -> String:
 					first = "battle %d (%s): %s" % [int(rec.i), src, d]
 	var summary := ", ".join(by_src.keys().map(func(k): return "%s %d/%d" % [k, by_src[k][0], by_src[k][1]]))
 	print("  battles exact: %d/%d (%s)" % [n - fails, n, summary])
+	if n == 0:
+		return "no battle checked (TEST_PART %s)" % OS.get_environment("TEST_PART")
 	if fails > 0:
 		return "%d/%d battles differ · first: %s" % [fails, n, first]
 	return "ok"

@@ -8,6 +8,8 @@
 //   20 ต.ค.: ปรับทุกเลเวลด้วยตัวคูณเดียวกัน (คงสัดส่วน Lv1/2/3 ที่ผู้ออกแบบตั้งไว้) · ไม่ปรับค่าพลังรวมทั้งเกม
 //   ตัวใน FIXED และตัวนอกเผ่าที่เลือก ไม่ปรับ (แต่ยังนับในค่าเฉลี่ย)
 //   สกิล ความเร็ว มัลติฮิต ไฟ/ช็อต/เกราะต่อฮิต ไม่แตะ (เป็นตัวตนของตัวละคร)
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { RULES } from '../core/rules.js';
 import { buildCharacterList } from '../core/characters.js';
 import { charRanking, targetsFor } from './analyze.js';
@@ -49,7 +51,7 @@ export async function tune(chars, { rounds = 8, n = 12000, seed = 4242, tribe = 
   return last;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   // ชุด 19: --tribes HL,PL,SF,WY = ทีมสุ่ม/ค่าเฉลี่ยเฉพาะตัวที่เผ่าหลัก (ตาม ID) อยู่ในรายการ (เหมือน lab/measure.mjs)
   const argv = process.argv.slice(), ti = argv.indexOf('--tribes');
   const tribes = ti >= 0 ? argv.splice(ti, 2)[1].split(',').filter(t => /^[A-Z]{2}$/.test(t)) : null;

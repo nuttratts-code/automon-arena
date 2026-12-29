@@ -6,6 +6,8 @@
 // - แมตช์เริ่มต้น 12000 ≈ 3000 ครั้งที่ลงสนามต่อตัว (มากกว่าขั้นต่ำ 1,000)
 // - ชุด 19: --tribes HL,PL,SF,WY = วัดเฉพาะตัวที่เผ่าหลักอยู่ในรายการ (ทีมสุ่มก็สุ่มจากกลุ่มนี้ · เป้า/ค่าเฉลี่ยคิดในกลุ่มนี้) · ไม่ใส่ = วัดปกติทุกเผ่า
 // - ชุด 17: แมตช์ที่ตัวตัดนิรภัยหยุด (ฮิต/ผลสกิลเกินเพดาน) พิมพ์บรรทัด "ผิดปกติ" = ไม่ผ่าน ห้ามเผยแพร่
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { RULES } from '../core/rules.js';
 import { buildCharacterList } from '../core/characters.js';
 import { measureAll, verdict, MEASURE } from './analyze.js';
@@ -15,7 +17,7 @@ import fs from 'fs';
 export const BAND = MEASURE.band, NEAR = MEASURE.near, LV_BAND = MEASURE.lvBand;
 export const measure = (chars, { n = 12000, seed = 4242, levels = MEASURE.levels } = {}) => measureAll(chars, RULES, { n, seed, levels });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), ti = args.indexOf('--tribes');
   const only = ti >= 0 ? args.splice(ti, 2)[1].split(',').map(t => t.trim()).filter(Boolean) : null;
   if (only && !only.every(t => /^[A-Z]{2}$/.test(t))) throw new Error('--tribes ต้องเป็นรหัสเผ่า 2 ตัวอักษร คั่นด้วย , เช่น HL,PL');

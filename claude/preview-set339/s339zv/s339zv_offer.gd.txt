@@ -1,0 +1,90 @@
+extends SceneTree
+# set 339zv: rune / food offer page. Own save names, no game file changed.
+# Run: [AM_LANG=en] <godot console> --path <game> --resolution WxH -s <abs>/s339zv_offer.gd -- <out dir> <dark|light> <tag> <words: rune|food> <full 0|1>
+const FOOD := {
+	"offer_win": "ชนะ! เลือกอาหารฟรี 1 อย่าง", "offer_boss": "ชนะบอส! เลือกอาหารฟรี 1 อย่าง",
+	"offer_sc": "โอกาสสุดท้าย! เลือกอาหารตำนานฟรี 1 อย่าง", "offer_pick": "เลือกอันนี้",
+	"offer_pick_flag": "เลือกอันนี้ แล้วเลือกเผ่า", "offer_back": "← กลับไปเลือกอาหาร", "offer_skip": "ไม่รับอาหาร"}
+var out := ""
+var app: Node
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _shot(n: String, wait := 0.4) -> void:
+	await create_timer(wait).timeout
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	var p: Control = app.offer._panel
+	print("PANEL %s %s body %s" % [n, p.size, app.offer._body.get_combined_minimum_size()])
+func _offer(kind: String, ids: Array, rr: float, gold: float, pick: Variant = null) -> void:
+	app.P["gold"] = gold
+	app.P["rn"]["offer"] = {"kind": kind, "ids": ids, "rr": rr}
+	app.offer.flag_pick = pick
+	app.offer.show_offer(app.P, app.cm)
+# R2: every rune card on the same painted gold plate as the buttons (frame rule 339ze: something to press inside = gold)
+func _gold_cards() -> void:
+	var sk: GDScript = load("res://scripts/ui/pop_skin.gd")
+	for c in app.offer._body.get_node("Offer").get_children():
+		var e := StyleBoxEmpty.new()
+		for s in 4: e.set_content_margin(s, 9.0)
+		c.add_theme_stylebox_override("panel", e)
+		var f: Control = sk.NF.new()
+		f.texture = sk.BTN
+		f.margin_px = 60.0
+		f.corner_scale = 1.0 / sk.PX
+		for g in ["grow_left", "grow_right", "grow_top", "grow_bottom"]: f.set(g, 9.0)
+		f.open_seams = true
+		f.show_behind_parent = true
+		c.add_child(f)
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark" if a[1] == "dark" else "force_light", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zv-o-%s-%s.json" % [a[2], k])
+	app.start_new_run(4242)
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 4: P["bench"][n] = _u(["HL-1", "SF-1", "PL-6", "WN-2"][n], [1.0, 2.0, 3.0, 1.0][n])
+	for k in 3: P["board"][k % 3][k / 3] = _u(["PT-3", "WY-4", "HL-3"][k], 1.0)
+	var ids := ["HL-1", "SF-4", "PL-6", "HL-7", "WY-8"]
+	for i in 5: P["shop"][i] = {"id": ids[i], "locked": false}
+	P["round"] = 6.0
+	P["wins"] = 3.0
+	P["gold"] = 9.0
+	P["rn"]["bag"] = {"T1": 2.0, "T3": 1.0, "T11": 2.0}
+	app.render()
+	await create_timer(1.2).timeout
+	var th: GDScript = load("res://scripts/ui/theme.gd")
+	if a[3] == "food" and OS.get_environment("AM_LANG") != "en":
+		th.ui_text("offer_win")
+		th._ui.merge(FOOD, true)
+	var T: String = a[2]
+	_offer("win", ["T1", "T3", "X2"], 0.0, 9.0)
+	await _shot(T + "-win", 0.05) # first window of the game = the height case
+	await _shot(T + "-win2")
+	if a[4] != "0":
+		if a[4] == "1":
+			_gold_cards()
+			await _shot(T + "-win-gold")
+		P["rn"]["ro"] = 1.0 # free reroll used → it costs gold
+		_offer("boss", ["X8", "X1", "T10"], 1.0, 0.0)
+		await _shot(T + "-boss-long-nogold")
+		_offer("sc", ["U2", "X4", "S5"], 0.0, 9.0)
+		await _shot(T + "-sc")
+		P["rn"]["ro"] = 0.0
+		_offer("win", ["T8", "T11", "F1"], 1.0, 9.0)
+		await _shot(T + "-win-flag")
+		_offer("win", ["T8", "T11", "F1"], 1.0, 9.0, 0)
+		await _shot(T + "-flag")
+	print("DONE")
+	quit()

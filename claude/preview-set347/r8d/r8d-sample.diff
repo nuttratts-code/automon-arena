@@ -1,0 +1,75 @@
+--- bak347r8d/stage3d.gd	2026-12-11 19:33:32.707666500 +0700
++++ g/scripts/ui/stage3d.gd	2026-12-11 19:33:49.480655400 +0700
+@@ -65,10 +65,21 @@
+ const XS_COL := Color("#ffa820")
+ const XK := "0:-1:-1"
+ var xs_on := false
++# s347 r8d SAMPLE (owner B2 B3 B4, 11 Dec): placement variants so the board does not run under the detail panel.
++# column distance = back column + R8D_D - (back - COL_X) * R8D_K → B2 shift all 6 out (D) · B3 squeeze, back column fixed (K)
++# · B4 half of each. Default 0 / 1 = today's slots. The prep camera keeps today's framing (prep_lens uses the default slots).
++static var r8d_d := 0.0
++static var r8d_k := 1.0
++static var r8d_b1 := false # B1: only the right column's tap zones are cut at the panel (prep._board_zones)
++static func col_x(row: int) -> float:
++	var back := float(COL_X[2])
++	return back + r8d_d - (back - float(COL_X[row])) * r8d_k
++
+ static func slot_pos(side: int, row: int, lane: int) -> Vector3:
+ 	if row < 0:
+ 		return Vector3((-1.0 if side == 0 else 1.0) * XS_X, 0.0, (float(LANE_Z[0]) + float(LANE_Z[1])) / 2.0)
+-	var x := float(COL_X[row]) * FAR_K + FAR_B if lane == 0 else float(COL_X[row]) # s347 r7b: was COL_X + FAR_SHIFT
++	var cx := col_x(row) # s347 r8d
++	var x := cx * FAR_K + FAR_B if lane == 0 else cx # s347 r7b: was COL_X + FAR_SHIFT
+ 	return Vector3((-1.0 if side == 0 else 1.0) * x, 0.0, float(LANE_Z[lane]))
+ 
+ static func cam_basis() -> Basis:
+@@ -114,7 +125,12 @@
+ # lens crop (frustum offset) so your half fills PREP_BAND. Returns [camera origin, lens zoom, lens centre].
+ static func prep_lens(size: Vector2) -> Array:
+ 	var b := cam_basis()
++	var keep := [r8d_d, r8d_k] # s347 r8d: frame on today's slots, so a variant moves the units on screen (not the camera)
++	r8d_d = 0.0
++	r8d_k = 1.0
+ 	var pts := side_points([0])
++	r8d_d = keep[0]
++	r8d_k = keep[1]
+ 	var tgt := Rect2(PREP_BAND.position * size, PREP_BAND.size * size)
+ 	var full: Transform3D = fit_pose(pts, tgt, size)
+ 	var org := BATTLE_POS.lerp(full.origin, PREP_DOLLY)
+--- bak347r8d/prep.gd	2026-12-11 19:33:32.708665500 +0700
++++ g/scripts/ui/prep.gd	2026-12-11 19:33:49.484661600 +0700
+@@ -647,6 +647,8 @@
+ 		for i in 3:
+ 			var x0: float = (xs[i] - gap / 2.0) if i == 0 else (xs[i - 1] + xs[i]) / 2.0
+ 			var x1: float = (xs[i] + gap / 2.0) if i == 2 else (xs[i] + xs[i + 1]) / 2.0
++			if ST3D.r8d_b1 and dpanel != null: # s347 r8d B1 SAMPLE (owner): the right column's zones end where the panel starts
++				x1 = minf(x1, dpanel.pinned_left() - dpanel.GAP)
+ 			out[Vector2i(2 - i, lane)] = Rect2(x0, y0, x1 - x0, y1 - y0)
+ 	return out
+ 
+--- bak347r8d/detail_panel.gd	2026-12-11 19:33:32.711186700 +0700
++++ g/scripts/ui/detail_panel.gd	2026-12-11 19:33:49.482662400 +0700
+@@ -246,15 +246,21 @@
+ 	var g := n.get_global_rect()
+ 	return [g.position.x - float(n.get("grow_left")), g.position.y - float(n.get("grow_top")), g.end.x + float(n.get("grow_right")), g.end.y + float(n.get("grow_bottom"))]
+ 
++# s347 r8d A1a SAMPLE (owner, 11 Dec): the panel's left edge = the set 339 spot (9 Dec probe logs s339u4o/q/r: 587.37 UI on an
++# 854-wide view = 1600×900 · 595.56 on 868 = 1920×1061; other widths on the line through those two). It was the right end of
++# the board cells + GAP: the r7b grid zones pushed it to 645.4 → 50 UI past the right edge (r8c).
++func pinned_left() -> float:
++	var w: float = prep.app.stage.vp.x if prep.app != null and prep.app.stage != null else 854.0
++	return 587.3726 + (w - 854.0) * (595.5596 - 587.3726) / 14.0
++
+ func _panel_rect() -> Rect2:   # K2 left edge (right of the field, under the shop plate, above the bench) · K1 width = measured need
+ 	var sp := prep.find_child("ShopPlate", true, false) as Control
+ 	var d := _drawn(sp)
+-	var field_r := 0.0
++	var field_r := pinned_left() - GAP # s347 r8d A1a (owner): pinned, no longer the right end of the board cells
+ 	var bench_t := 1e9
+ 	for k in prep.cells:
+ 		var cell: Control = prep.cells[k]
+ 		if not cell.is_visible_in_tree(): continue
+-		if cell.ref["at"] == "board": field_r = maxf(field_r, cell.get_global_rect().end.x)
+ 		if cell.ref["at"] == "bench": bench_t = minf(bench_t, cell.get_global_rect().position.y)
+ 	# r4l (owner F1): bottom = the bench row top even when the bench is empty — BenchDrop keeps the card row's top
+ 	# (measured 376.8 at 0 / 1 / 5 cards, 1600×900 + 1920×1061); empty bench cells are hidden, so they gave 1e9

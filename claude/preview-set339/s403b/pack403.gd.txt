@@ -1,0 +1,37 @@
+# set 403b, B1: runs INSIDE an exported pack (no project folder, no source PNGs): do the detail panel's pictures load?
+extends SceneTree
+class Errs extends Logger:
+	var list: Array[String] = []
+	func _log_error(_fn: String, file: String, line: int, code: String, why: String, _ed: bool, _type: int, _bt: Array[ScriptBacktrace]) -> void:
+		var t := "%s:%d %s" % [file.get_file(), line, why if why != "" else code]
+		if not list.has(t):
+			list.append(t)
+func _initialize() -> void:
+	var errs := Errs.new()
+	OS.add_logger(errs)
+	var a := OS.get_cmdline_user_args()
+	await process_frame
+	var app: Node = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file", "forms_file"]:
+		app.set(k, "user://pack-%s.json" % k)
+	root.add_child(app)
+	app.player_name = "x"
+	app.start_new_run(4242)
+	app.P["shop"][0] = {"id": "PL-7", "locked": false}
+	app.render()
+	for i in 30:
+		await process_frame
+	app.prep.tapped({"at": "shop", "i": 0.0}, app.prep.cells["s_0"])
+	for i in 30:
+		await process_frame
+	var nulls := 0
+	for n in app.prep.card.find_children("*", "", true, false):
+		if n is Sprite2D and n.name == "Badge" and n.texture == null:
+			nulls += 1
+	print("INFO source png in the pack: ", FileAccess.file_exists("res://data/ui_shop/s339u4/px12s_cd_k3.png"), " · tests folder: ", DirAccess.dir_exists_absolute("res://tests"))
+	print("INFO panel open: ", app.prep.card.visible, " · badge without picture: ", nulls, " · hourglass: ", app.prep.card.hg_tex if "hg_tex" in app.prep.card else "?")
+	for e in errs.list:
+		print("INFO error ", e)
+	root.get_texture().get_image().save_png(a[0])
+	quit(0)

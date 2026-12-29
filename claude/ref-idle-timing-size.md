@@ -50,7 +50,7 @@ Same source, `AnimData.xml` of every species (all animations are listed there ev
 
 - Shape of a hit: a very short wind-up (~33 ms), the strike lands at ~1/3 of the move, a short hold at the target, then a slower way back. The target's hurt reaction (167 ms) starts on the hit beat.
 - Port use (owner D1): `_lunge` / stage lunge timing and the hurt flash take these beats when the battle scene is ported (r38). Sample GIFs: `claude/preview-set298/pmd/` (local).
-- Idle hold (owner C2, art-style V2.9): the first idle frame lasts 3× the frame ms, game-wide.
+- Idle hold (owner C2, art-style V2.9): the first idle frame lasted 3× the frame ms — **dropped in set 371b (art-style V3.8): every idle frame lasts the same ms.**
 
 ## 4. Pixel checker calibration (set 298, owner A + B)
 

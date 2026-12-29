@@ -1,0 +1,542 @@
+--- bak347r8k/ui/battle.gd	2026-12-12 00:06:46.618462100 +0700
++++ g/scripts/ui/battle.gd	2026-12-12 00:14:23.436888300 +0700
+@@ -8,6 +8,10 @@
+ const BV := preload("res://scripts/ui/battle_view.gd")
+ const Live := preload("res://scripts/ui/live.gd")
+ const ARENA := preload("res://scripts/ui/arena.gd")
++const PB := preload("res://scripts/ui/plate_bake.gd") # s347 r8k: the shop's painted plates
++const R8_INK := Color8(240, 236, 222) # s347 r8k: r8b mock text colours
++const R8_MUTE := Color8(160, 170, 182)
++const R8_GOLD := Color8(238, 200, 96)
+ 
+ signal next_pressed
+ signal replay_pressed
+@@ -89,20 +93,29 @@
+ 	replay_tag.name = "ReplayTag"
+ 	replay_tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+ 	hud.add_child(replay_tag)
++	# s347 r8k part 1 (r8b mock): the time on a lock-row plate (150 × 54 px @1600 = 80 × 29 UI), Mitr SemiBold 16
+ 	var cp := PanelContainer.new()
+ 	cp.name = "ClockPlate"
+ 	var cpb := StyleBoxEmpty.new()
+-	cpb.content_margin_right = 12
++	cpb.content_margin_right = 3 # r8b mock: plate ends 3 px @1600 before the pause button (was 12 with bare text)
+ 	cp.add_theme_stylebox_override("panel", cpb)
+ 	cp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+-	clock = TH.label(TH.ui_text("t_sec", {"t": "0.0"}), 15, "ink", "mono")
++	var cpl := Control.new()
++	cpl.name = "Plate"
++	cpl.custom_minimum_size = Vector2(80, 29)
++	cpl.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	PB.skin(cpl, PB.lock_parts())
++	cp.add_child(cpl)
++	clock = Label.new()
++	clock.text = TH.ui_text("t_sec", {"t": "0.0"})
+ 	clock.name = "Clock"
+ 	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-	clock.custom_minimum_size.x = 64
+-	clock.add_theme_color_override("font_color", Color("#eef3f6"))
+-	clock.add_theme_color_override("font_outline_color", Color("#16202a", 0.85))
+-	clock.add_theme_constant_override("outline_size", 5)
+-	cp.add_child(clock)
++	clock.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
++	clock.add_theme_font_override("font", TH.font("display_b"))
++	clock.add_theme_font_size_override("font_size", 16)
++	PB.text_look(clock, R8_INK)
++	cpl.add_child(clock)
++	clock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ 	var tv := VBoxContainer.new() # set 205: hud + rune row slide in from the top after the arena move
+ 	tv.add_theme_constant_override("separation", 5)
+ 	tv.add_child(hud)
+@@ -179,15 +192,35 @@
+ 	var i := SPEEDS.find(int(app.speed))
+ 	speed_changed.emit(SPEEDS[(i + 1) % SPEEDS.size()])
+ 
++# s347 r8k part 2 (r8b mock, set 346 runes shown as food): cloche icon + "อาหารศัตรู N" on a lock-row plate
++# (236 × 46 px @1600 = 126 × 25 UI; icon 26 px = 14 UI at 18 px in; words Mitr 24 px = 13 UI). Tap = the full list as before.
+ func _rune_btn(nm: String) -> Button:
+-	var b := Button.new()
++	var b := PB.button(PB.lock_parts(), "", 13, TH.font("display"), R8_INK)
+ 	b.name = nm
+-	b.flat = true
+-	b.add_theme_font_size_override("font_size", 13)
+-	b.add_theme_color_override("font_color", TH.c("mute"))
+ 	b.visible = false
++	var l: Label = b.get_node("Text")
++	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	l.offset_left = 9.6 + 14.0 + 5.3
++	var ic := TextureRect.new()
++	ic.name = "Cloche"
++	ic.texture = load("res://data/ui_shop/s347/rune.png")
++	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
++	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
++	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
++	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	ic.size = Vector2(14.0, 14.0)
++	ic.position = Vector2(9.6, 5.5)
++	b.add_child(ic)
++	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+ 	return b
+ 
++func _rune_btn_text(b: Button, t: String) -> void:
++	var l: Label = b.get_node("Text")
++	l.text = t
++	var w: float = l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
++	b.custom_minimum_size = Vector2(maxf(126.0, ceilf(l.offset_left + w + 12.0)), 25.0)
++
+ # clock + pause + fast-forward (tap = next speed 1 → 2 → 4 → 8 → 16) as white icons, grouped at the top-right edge.
+ # No skip / auto-skip (owner set 325 B2: the sample has none; a match plays to its end, up to 16×).
+ func _build_top(hud: HBoxContainer, cp: PanelContainer) -> void:
+@@ -216,7 +249,8 @@
+ 	var grp := HBoxContainer.new()
+ 	grp.name = "TopGroup"
+ 	grp.add_theme_constant_override("separation", -14) # the buttons carry ~10 px empty sides around the icon
+-	grp.modulate.a = 0.75
++	btn_stop.modulate.a = 0.75 # s347 r8k: the icons as before; the clock plate is solid (r8b mock)
++	sb.modulate.a = 0.75
+ 	for nd in [cp, btn_stop, sb]:
+ 		grp.add_child(nd)
+ 	var spc := Control.new()
+@@ -228,36 +262,51 @@
+ 
+ var _icons := {}
+ 
+-func _chip(bg: String, ink: String, art: String, nm: String) -> Array:
+-	var p := PanelContainer.new()
++# s347 r8k part 6 (r8b mock): result chips = lock-row plates (58 px @1600 = 31 UI) · shop icon 30 px = 16 UI at 18 px in ·
++# words Mitr 26 px = 14 UI (gold words for the win bonus)
++func _chip(icon: String, gold: bool, nm: String) -> Array:
++	var p := PB.panel(PB.lock_parts(), Vector4(9.6, 0, 10.7, 0))
+ 	p.name = nm
+-	p.add_theme_stylebox_override("panel", TH.box(TH.c(bg), TH.c(bg), 20, 0, 12, 4))
++	p.custom_minimum_size.y = 31
+ 	var h := HBoxContainer.new()
+-	h.add_theme_constant_override("separation", 6)
+-	var tex: Texture2D = TH.art("ui", art) if art != "" else null
+-	if tex != null:
+-		var ic := TextureRect.new()
+-		ic.texture = tex
+-		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+-		ic.custom_minimum_size = Vector2(20, 20)
+-		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+-		h.add_child(ic)
+-	var l := TH.label("", 15, ink, "body_b")
++	h.add_theme_constant_override("separation", 5)
++	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	var ic := TextureRect.new()
++	ic.texture = load("res://data/ui_shop/%s.png" % icon)
++	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
++	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
++	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
++	ic.custom_minimum_size = Vector2(16, 16)
++	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
++	h.add_child(ic)
++	var l := Label.new()
++	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
++	l.add_theme_font_override("font", TH.font("display"))
++	l.add_theme_font_size_override("font_size", 14)
++	PB.text_look(l, R8_GOLD if gold else R8_INK)
+ 	h.add_child(l)
+ 	p.add_child(h)
+ 	return [p, l]
+ 
++func _plate_btn(nm: String, t: String, fn: Callable) -> Button:
++	var b := PB.button(PB.lock_parts(), t, 14, TH.font("display"), R8_INK)
++	b.name = nm
++	var f: Font = TH.font("display")
++	b.custom_minimum_size = Vector2(ceilf(f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 26.0), 44)
++	b.pressed.connect(fn)
++	return b
++
+ # 7d: the full result card (web #result): small line (round · time) · big win / lose word · chips (hearts, wins, win-bonus gold)
+ # · messages · recap (top 3 damage dealers of your team + who took the most) · what comes next · replay / match details / next
++# s347 r8k part 6 (owner B1, r8b mock): the card = the shop's m338_info panel (608 × 240 UI at least) on a darker dim ·
++# replay + details on lock-row plates · next on the Fight plate · recap damage bars kept as they are (r8b)
+ func _build_result() -> Control:
+ 	var box := Control.new()
+ 	box.name = "Result"
+ 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+ 	box.mouse_filter = Control.MOUSE_FILTER_STOP
+ 	var dim := ColorRect.new()
+-	dim.color = Color(20 / 255.0, 16 / 255.0, 12 / 255.0, 0.45)
++	dim.color = Color8(4, 8, 14, 110)
+ 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+ 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	box.add_child(dim)
+@@ -265,15 +314,16 @@
+ 	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+ 	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	box.add_child(cc)
+-	var p := PanelContainer.new()
++	var p := PB.panel(PB.info_parts(), Vector4(20, 14, 14, 12), 46)
+ 	p.name = "ResCard"
+-	p.add_theme_stylebox_override("panel", TH.box(TH.c("panel"), TH.c("line"), 16, 1, 20, 14))
++	p.custom_minimum_size = Vector2(608, 240)
+ 	cc.add_child(p)
+ 	var vb := VBoxContainer.new()
+ 	vb.add_theme_constant_override("separation", 8)
+ 	p.add_child(vb)
+ 	var cols := HBoxContainer.new()
+ 	cols.add_theme_constant_override("separation", 20)
++	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+ 	vb.add_child(cols)
+ 	# left: the outcome
+ 	var left := VBoxContainer.new()
+@@ -282,16 +332,17 @@
+ 	cols.add_child(left)
+ 	res_sub = TH.label("", 13, "mute")
+ 	res_sub.name = "ResSub"
++	res_sub.add_theme_color_override("font_color", R8_MUTE)
+ 	left.add_child(res_sub)
+-	res_title = TH.label("", 38, "ink", "display_b")
++	res_title = TH.label("", 34, "ink", "display_b")
+ 	res_title.name = "ResTitle"
+ 	left.add_child(res_title)
+ 	res_chips = HBoxContainer.new()
+ 	res_chips.name = "ResChips"
+ 	res_chips.add_theme_constant_override("separation", 6)
+-	var c1 := _chip("heart-bg", "heart-ink", "heart", "ChipHearts")
+-	var c2 := _chip("ok-bg", "ok", "", "ChipWins")
+-	var c3 := _chip("gold-bg", "gold-ink", "gold", "ChipGold")
++	var c1 := _chip("icon_heart", false, "ChipHearts")
++	var c2 := _chip("icon_trophy", false, "ChipWins")
++	var c3 := _chip("coin", true, "ChipGold")
+ 	chip_hearts = c1[1]
+ 	chip_wins = c2[1]
+ 	chip_gold = c3[1]
+@@ -311,27 +362,22 @@
+ 	cols.add_child(recap)
+ 	res_next = TH.label("", 13, "mute")
+ 	res_next.name = "ResNext"
++	res_next.add_theme_color_override("font_color", R8_MUTE)
+ 	vb.add_child(res_next)
+ 	var acts := HBoxContainer.new()
+ 	acts.name = "ResActs"
+ 	acts.alignment = BoxContainer.ALIGNMENT_END
+-	acts.add_theme_constant_override("separation", 8)
+-	btn_again = Button.new()
+-	btn_again.name = "ReplayThis"
+-	btn_again.text = TH.ui_text("r_replay")
+-	btn_again.custom_minimum_size = Vector2(0, 44)
+-	btn_again.pressed.connect(func() -> void: replay_pressed.emit())
++	acts.add_theme_constant_override("separation", 7)
++	btn_again = _plate_btn("ReplayThis", TH.ui_text("r_replay"), func() -> void: replay_pressed.emit())
++	btn_again.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+ 	acts.add_child(btn_again)
+-	btn_details = Button.new()
+-	btn_details.name = "ToMx"
+-	btn_details.text = TH.ui_text("r_details")
+-	btn_details.custom_minimum_size = Vector2(0, 44)
+-	btn_details.pressed.connect(func() -> void: details_pressed.emit())
++	btn_details = _plate_btn("ToMx", TH.ui_text("r_details"), func() -> void: details_pressed.emit())
++	btn_details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+ 	acts.add_child(btn_details)
+-	btn_next = Button.new()
++	# the next step on the Fight plate (282 × 92 px @1600 = 150 × 49 UI; fight_btn corner 70 px → 26 px @1600 = 13.9 UI)
++	btn_next = PB.button(["fight_btn"], "", 15, TH.font("display_b"), R8_INK, 70, 13.9 / 70.0)
+ 	btn_next.name = "Next"
+-	btn_next.custom_minimum_size = Vector2(150, 44)
+-	TH.primary(btn_next, false)
++	btn_next.custom_minimum_size = Vector2(150, 49)
+ 	btn_next.pressed.connect(func() -> void: next_pressed.emit())
+ 	acts.add_child(btn_next)
+ 	vb.add_child(acts)
+@@ -422,7 +468,7 @@
+ func show_result(d: Dictionary) -> void:
+ 	res_title.text = str(d["title"])
+ 	res_title.add_theme_color_override("font_color", TH.c("bad" if int(d["win"]) == 1 else "ok"))
+-	res_title.add_theme_font_size_override("font_size", 38 if d.get("chips") != null else 24)
++	res_title.add_theme_font_size_override("font_size", 34 if d.get("chips") != null else 24)
+ 	res_sub.text = str(d["sub"])
+ 	var ch: Variant = d.get("chips")
+ 	res_chips.visible = ch is Dictionary
+@@ -443,7 +489,9 @@
+ 	_fill_recap(view.result)
+ 	res_next.text = str(d["next_line"])
+ 	res_next.visible = res_next.text != ""
+-	btn_next.text = str(d["next_text"])
++	(btn_next.get_node("Text") as Label).text = str(d["next_text"])
++	var nf: Font = TH.font("display_b")
++	btn_next.custom_minimum_size.x = maxf(150.0, ceilf(nf.get_string_size(str(d["next_text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 40.0))
+ 	btn_again.visible = view.result != null
+ 	btn_details.visible = view.result != null
+ 	result_box.visible = true
+@@ -531,7 +579,7 @@
+ 		rune_text[i] = TH.ui_text("b_runes_full", {"who": TH.ui_text("b_who_foe" if i == 1 else "b_who_you"), "list": " · ".join(PackedStringArray(team))}) if not team.is_empty() else ""
+ 		var b: Button = rn_r if i == 1 else rn_l
+ 		b.visible = not team.is_empty()
+-		b.text = TH.ui_text("b_runes", {"who": TH.ui_text("b_who_foe" if i == 1 else "b_who_you"), "n": str(team.size())})
++		_rune_btn_text(b, TH.ui_text("b_runes", {"who": TH.ui_text("b_who_foe" if i == 1 else "b_who_you"), "n": str(team.size())}))
+ 		for key in d["slot"]:
+ 			slot_runes[key] = d["slot"][key]
+ 			var cell: Variant = view.cells.get(key)
+--- bak347r8k/ui/battle_team.gd	2026-12-12 00:06:46.619975200 +0700
++++ g/scripts/ui/battle_team.gd	2026-12-12 00:10:49.378652000 +0700
+@@ -6,6 +6,12 @@
+ extends Control
+ const TH := preload("res://scripts/ui/theme.gd")
+ const ST := preload("res://scripts/ui/stage3d.gd")
++const SC := preload("res://scripts/ui/shop_card.gd") # s347 r8k part 5: the board's make_chip chips above the HP bars
++const PB := preload("res://scripts/ui/plate_bake.gd") # s347 r8k parts 3 + 4: the shop's painted plates
++var _cd_layer: Control = null   # s347 r8k: team-card plates, drawn behind this control's own drawing (smooth filter)
++var _cd_q: Array = []           # [Rect2, picked?]
++var _chip_layer: Control = null # s347 r8k: chip nodes above the bars
++var _chip_rows := {}            # uid -> [key, chips]
+ var _icons := {} # "id:side" -> Texture2D (null = none)
+ 
+ # set 325: head icon = the starred form-1 hub icon (data/units_icon, tools/asset-hub/export_pics.py); a character without
+@@ -85,6 +91,19 @@
+ func _ready() -> void:
+ 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
++	_cd_layer = Control.new()
++	_cd_layer.name = "CardPlates"
++	_cd_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	_cd_layer.show_behind_parent = true
++	_cd_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
++	_cd_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	add_child(_cd_layer)
++	_cd_layer.draw.connect(_draw_cards)
++	_chip_layer = Control.new()
++	_chip_layer.name = "BarChips"
++	_chip_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	_chip_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	add_child(_chip_layer)
+ 	_ic_layer = Control.new()
+ 	_ic_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	_ic_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+@@ -119,8 +138,67 @@
+ 		var hu := _unit_at(get_viewport().get_mouse_position())
+ 		if hu >= 0 and view.units.has(hu) and int(view.units[hu]["side"]) == 0: _hov287 = hu
+ 	_sync_outline()
++	_place_chips()
+ 	queue_redraw()
+ 
++# s347 r8k part 5 (owner B1, r8b mock): the board's own chips (shop_card.make_chip) in one row centred above each HP bar:
++# atk · armour per hit · multi · burn · shock · heal (the bar-end shield = current armour stays as drawn). Rebuilt only
++# when a unit's values change; placed every frame from the same bar spot _feet_bars draws.
++func _place_chips() -> void:
++	var seen := {}
++	for v in view.units.values():
++		var br: Variant = _bar_rect(v)
++		if br == null: continue
++		var uid := int(v["uid"])
++		var list := []
++		for it in _haves(v):
++			var kd := String(it[0])
++			if kd == "armhit": kd = "armor"
++			list.append([kd, String(it[1]).replace("×", "x")])
++		var key := str(list)
++		var row: Array = _chip_rows.get(uid, ["", []])
++		if String(row[0]) != key:
++			for c in row[1]: (c as Node).queue_free()
++			var made := []
++			for it in list:
++				var c: Control = SC.make_chip(String(it[0]), String(it[1]))
++				_chip_layer.add_child(c)
++				made.append(c)
++			row = [key, made]
++			_chip_rows[uid] = row
++		var w := 0.0
++		for c in row[1]: w += (c as Control).size.x + 1.0
++		var r: Rect2 = br
++		var x := r.get_center().x - (w - 1.0) * 0.5
++		for c in row[1]:
++			(c as Control).position = Vector2(x, r.position.y - SC.CHIP_H - 1.5)
++			x += (c as Control).size.x + 1.0
++		seen[uid] = true
++	for k in _chip_rows.keys():
++		if not seen.has(k):
++			for c in _chip_rows[k][1]: (c as Node).queue_free()
++			_chip_rows.erase(k)
++
++func _bar_rect(v: Dictionary) -> Variant: # = the Rect2 _feet_bars keeps in _bar287 (null = no bar drawn)
++	if v.get("down") == true or float(v["hp"]) <= 0.0: return null
++	var g: Variant = _grp(int(v["uid"]))
++	if g == null: return null
++	var sh: Variant = g.get("shadow")
++	if not (sh is Node3D) or not (sh as Node3D).is_visible_in_tree(): return null
++	var cam := get_viewport().get_camera_3d()
++	if cam == null: return null
++	var gp := (sh as Node3D).global_position
++	if cam.is_position_behind(gp): return null
++	var inv := get_global_transform_with_canvas().affine_inverse()
++	var c: Vector2 = inv * cam.unproject_position(gp)
++	var low: Vector2 = inv * cam.unproject_position(gp + Vector3(0, 0, 0.40))
++	return Rect2(roundf(c.x - BAR_W * 0.5), roundf(low.y + 4.0), BAR_W, HP_H + 3.0)
++
++func _draw_cards() -> void:
++	for q in _cd_q:
++		var r: Rect2 = q[0]
++		_cd_layer.draw_texture_rect(PB.tex(PB.lock_parts(), r.size.x, r.size.y), r, false, Color(1.3, 1.3, 1.3) if q[1] else Color(1, 1, 1))
++
+ func _own_count() -> int:
+ 	var n := 0
+ 	for v in view.units.values():
+@@ -171,6 +249,8 @@
+ func _draw() -> void:
+ 	_rects.clear()
+ 	_ic_q.clear()
++	_cd_q.clear()
++	if _cd_layer != null: _cd_layer.queue_redraw()
+ 	_arm299.clear()
+ 	_tips.clear()
+ 	if _ic_layer != null: _ic_layer.queue_redraw()
+@@ -193,8 +273,7 @@
+ 			if k0 % 2 == 0: _c1w287 = maxf(_c1w287, cw0)
+ 			else: _c2w287 = maxf(_c2w287, cw0)
+ 	_tw287 = 27.0 + _c1w287 + (VG + _c2w287 if _c2w287 > 0.0 else 0.0) + 5.0
+-	for uidg in _bar287.keys():
+-		if view.units.has(uidg): _on_grid(view.units[uidg], _bar287[uidg])
++	# s347 r8k part 5: the old code tags (_on_grid) gave way to the board chips (_place_chips)
+ 	_layout4()
+ 	if _pn_layer != null: _pn_layer.queue_redraw()
+ 
+@@ -1241,6 +1320,14 @@
+ 		Vector2(r.end.x - k, r.end.y), Vector2(r.position.x, r.end.y), Vector2(r.position.x, r.position.y + k)])
+ 
+ func _card299(r: Rect2, on: bool, side_col: Color, a: float, ci: CanvasItem, mark := false, flip := false) -> void:   # s299 r35w F1 card
++	# s347 r8k parts 3 + 4 (owner B1, r8b mock): team card = m338_lock plate, tap console = m338_info plate (no old frame,
++	# no see-through fill, no side lines); picked card = the same plate lit up
++	if ci == self:
++		_cd_q.append([r, on])
++		return
++	if mark:
++		ci.draw_texture_rect(PB.tex(PB.info_parts(), r.size.x, r.size.y, 46), r, false)
++		return
+ 	var p := _cutpts299(r, 5.0)
+ 	var pl := _pl299()
+ 	var fill: Color = Color(pl[1], pl[3] * a) if on else Color(pl[0], pl[2] * a)
+--- bak347r8k/data/ui_th.json	2026-12-12 00:06:46.692506400 +0700
++++ g/data/ui_th.json	2026-12-12 00:10:59.338644900 +0700
+@@ -184,7 +184,7 @@
+ "b_stop": "⏸ หยุด",
+ "b_go": "▶ เล่นต่อ",
+ "b_hint": "แตะตัวไหนก็ได้ในสนามเพื่อดูค่าแบบเรียลไทม์",
+-"b_runes": "◆ รูน{who} {n}",
++"b_runes": "อาหาร{who} {n}",
+ "b_who_you": "ทีม",
+ "b_who_foe": "ศัตรู",
+ "r_win": "ชนะ!",
+@@ -193,10 +193,10 @@
+ "r_sub": "รอบ {r} · {t} วิ",
+ "r_draw_win": " · เสมอนับเป็นชนะ",
+ "r_next_end": "ต่อไป: สรุป run",
+-"r_next_offer": "ต่อไป: เลือกรูน 1 จาก {n} ใบ",
++"r_next_offer": "ต่อไป: เลือกอาหาร 1 จาก {n}",
+ "r_next_prep": "ต่อไป: จัดทีมรอบถัดไป",
+ "n_end": "ดูสรุป run",
+-"n_offer": "เลือกรูน →",
++"n_offer": "เลือกอาหาร →",
+ "n_prep": "ไปรอบถัดไป",
+ "n_back": "กลับ",
+ "r_replay": "ดูรีเพลย์",
+@@ -211,7 +211,7 @@
+ "shock_w": "ช็อต",
+ "watching_replay": "กำลังดูรีเพลย์",
+ "g_speed_tip": "แตะเพื่อเปลี่ยนความเร็ว 1× → 2× → 4× → 8× → 16×",
+-"b_runes_full": "รูน{who}: {list}",
++"b_runes_full": "อาหาร{who}: {list}",
+ "diff_t_boss": "รอบบอส",
+ "diff_t_foe": "ศัตรูรอบนี้",
+ "diff_dummy": "รอบสุดท้าย: หุ่นเป้า เลือดไม่มีวันหมด ไม่โจมตี · ตีให้ได้ดาเมจมากที่สุดใน {s} วิ",
+--- /dev/null	2026-12-12 00:17:42.000000000 +0700
++++ g/scripts/ui/plate_bake.gd	2026-12-12 00:09:20.824927400 +0700
+@@ -0,0 +1,94 @@
++extends RefCounted
++# set 347 r8k (owner A1 B1, 12 Dec): the shop's painted plates on the battle screen (m338_lock / m338_info / fight_btn).
++# Same bake as sys_menu._baked (r4b): fill + border 9-sliced at the drawn size × 4.5 (corners kept, edges stretched,
++# LANCZOS) = no mipmap blur on the thin gold edge; here both parts go into ONE picture. Cached per size.
++# skin(c, …) draws it behind a Control's own children (its draw signal); the Control needs no stylebox.
++const UI := "res://data/ui_shop/"
++const D := 4.5 # bake density (the m338 source: 908 px = Lock 201.81 UI)
++static var _cache := {}
++
++## parts = picture names under data/ui_shop without ".png" (drawn in order) · margin = corner in the source (px) ·
++## cs = corner on screen per source px (UI) — the shop's 0.222222 for m338_*
++static func tex(parts: Array, w: float, h: float, margin := 40, cs := 0.222222) -> Texture2D:
++	var tw := maxi(roundi(w * D), 8)
++	var th := maxi(roundi(h * D), 8)
++	var key := "%s|%d|%d|%d|%.4f" % [",".join(PackedStringArray(parts)), tw, th, margin, cs]
++	if _cache.has(key):
++		return _cache[key]
++	var md := mini(roundi(float(margin) * cs * D), mini(tw / 2 - 1, th / 2 - 1))
++	var out := Image.create(tw, th, false, Image.FORMAT_RGBA8)
++	for part in parts:
++		var src := (load(UI + String(part) + ".png") as Texture2D).get_image()
++		if src.is_compressed():
++			src.decompress()
++		src.clear_mipmaps()
++		src.convert(Image.FORMAT_RGBA8)
++		var m := margin
++		var sw := src.get_width()
++		var sh := src.get_height()
++		var lay := Image.create(tw, th, false, Image.FORMAT_RGBA8)
++		for X in [[0, m, 0, md], [m, sw - m, md, tw - 2 * md], [sw - m, sw, tw - md, md]]:
++			for Y in [[0, m, 0, md], [m, sh - m, md, th - 2 * md], [sh - m, sh, th - md, md]]:
++				if X[3] > 0 and Y[3] > 0:
++					var piece := src.get_region(Rect2i(X[0], Y[0], X[1] - X[0], Y[1] - Y[0]))
++					piece.resize(X[3], Y[3], Image.INTERPOLATE_LANCZOS)
++					lay.blit_rect(piece, Rect2i(0, 0, X[3], Y[3]), Vector2i(X[2], Y[2]))
++		out.blend_rect(lay, Rect2i(0, 0, tw, th), Vector2i.ZERO)
++	out.generate_mipmaps()
++	var t := ImageTexture.create_from_image(out)
++	_cache[key] = t
++	return t
++
++static func lock_parts() -> Array:
++	return ["m338_lock_fill", "m338_lock_border"]
++
++static func info_parts() -> Array:
++	return ["m338_info_fill", "m338_info_border"]
++
++## the plate under every child of c, always at c's current size (redrawn on resize by Control itself)
++static func skin(c: Control, parts: Array, margin := 40, cs := 0.222222) -> void:
++	c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
++	c.draw.connect(func() -> void:
++		if c.size.x >= 2.0 and c.size.y >= 2.0:
++			c.draw_texture_rect(tex(parts, c.size.x, c.size.y, margin, cs), Rect2(Vector2.ZERO, c.size), false))
++
++## a Control laid out by containers with the plate behind its content: PanelContainer, no stylebox, given padding
++static func panel(parts: Array, pad: Vector4, margin := 40, cs := 0.222222) -> PanelContainer:
++	var p := PanelContainer.new()
++	var sb := StyleBoxEmpty.new()
++	sb.content_margin_left = pad.x
++	sb.content_margin_top = pad.y
++	sb.content_margin_right = pad.z
++	sb.content_margin_bottom = pad.w
++	p.add_theme_stylebox_override("panel", sb)
++	skin(p, parts, margin, cs)
++	return p
++
++## a plate button: no stylebox, the plate + a centred label child (a Button's own text would sit under the plate)
++static func button(parts: Array, t: String, fs: int, font: Font, col: Color, margin := 40, cs := 0.222222) -> Button:
++	var b := Button.new()
++	var none := StyleBoxEmpty.new()
++	for st in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
++		b.add_theme_stylebox_override(st, none)
++	skin(b, parts, margin, cs)
++	var l := Label.new()
++	l.name = "Text"
++	l.text = t
++	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
++	l.add_theme_font_override("font", font)
++	l.add_theme_font_size_override("font_size", fs)
++	text_look(l, col)
++	b.add_child(l)
++	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++	b.mouse_entered.connect(func() -> void: b.modulate = Color(1.12, 1.12, 1.12))
++	b.mouse_exited.connect(func() -> void: b.modulate = Color(1, 1, 1))
++	return b
++
++## the r8b mock's text: colour + a soft dark drop under it (mock text(): 2 px @1600 ≈ 1 UI)
++static func text_look(l: Label, col: Color) -> void:
++	l.add_theme_color_override("font_color", col)
++	l.add_theme_color_override("font_shadow_color", Color8(0, 5, 15, 200))
++	l.add_theme_constant_override("shadow_offset_x", 0)
++	l.add_theme_constant_override("shadow_offset_y", 1)

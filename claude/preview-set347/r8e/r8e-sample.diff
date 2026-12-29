@@ -1,0 +1,43 @@
+--- bak347r8e/stage3d.gd	2026-12-11 20:01:47.929892700 +0700
++++ s342h/g/scripts/ui/stage3d.gd	2026-12-11 20:02:17.158068200 +0700
+@@ -69,17 +69,22 @@
+ # column distance = back column + R8D_D - (back - COL_X) * R8D_K → B2 shift all 6 out (D) · B3 squeeze, back column fixed (K)
+ # · B4 half of each. Default 0 / 1 = today's slots. The prep camera keeps today's framing (prep_lens uses the default slots).
+ static var r8d_d := 0.0
+-static var r8d_k := 1.0
++static var r8d_k := 0.7929 # s347 r8e: B3 squeeze solved at 1600 (1920 needs 0.8006)
+ static var r8d_b1 := false # B1: only the right column's tap zones are cut at the panel (prep._board_zones)
+ static func col_x(row: int) -> float:
+ 	var back := float(COL_X[2])
+ 	return back + r8d_d - (back - float(COL_X[row])) * r8d_k
+ 
++# s347 r8e SAMPLE (owner B3 + A1 B1, 11 Dec): the far line LEADS the near line by 1/4 of the (squeezed) near gap toward the
++# midline (r8e_lead +1; -1 = r7b, 1/4 gap further out). FAR_K keeps far gaps = near gaps on the prep screen; FAR_B0 = no stagger.
++# 0.6 = 1/4 of the 2.4 column step. r8e_k = the squeeze solved by tools/s347/s347r8d_shot.gd search (front zones end before the panel).
++const FAR_B0 := FAR_B - 0.6 * FAR_K
++static var r8e_lead := 1.0
+ static func slot_pos(side: int, row: int, lane: int) -> Vector3:
+ 	if row < 0:
+ 		return Vector3((-1.0 if side == 0 else 1.0) * XS_X, 0.0, (float(LANE_Z[0]) + float(LANE_Z[1])) / 2.0)
+ 	var cx := col_x(row) # s347 r8d
+-	var x := cx * FAR_K + FAR_B if lane == 0 else cx # s347 r7b: was COL_X + FAR_SHIFT
++	var x := FAR_K * (cx - 0.6 * r8d_k * r8e_lead) + FAR_B0 if lane == 0 else cx # s347 r8e (r7b: cx * FAR_K + FAR_B)
+ 	return Vector3((-1.0 if side == 0 else 1.0) * x, 0.0, float(LANE_Z[lane]))
+ 
+ static func cam_basis() -> Basis:
+@@ -125,12 +130,14 @@
+ # lens crop (frustum offset) so your half fills PREP_BAND. Returns [camera origin, lens zoom, lens centre].
+ static func prep_lens(size: Vector2) -> Array:
+ 	var b := cam_basis()
+-	var keep := [r8d_d, r8d_k] # s347 r8d: frame on today's slots, so a variant moves the units on screen (not the camera)
++	var keep := [r8d_d, r8d_k, r8e_lead] # s347 r8d/r8e (owner B1): frame on the r7b slots, so the units move on screen, not the camera
+ 	r8d_d = 0.0
+ 	r8d_k = 1.0
++	r8e_lead = -1.0
+ 	var pts := side_points([0])
+ 	r8d_d = keep[0]
+ 	r8d_k = keep[1]
++	r8e_lead = keep[2]
+ 	var tgt := Rect2(PREP_BAND.position * size, PREP_BAND.size * size)
+ 	var full: Transform3D = fit_pose(pts, tgt, size)
+ 	var org := BATTLE_POS.lerp(full.origin, PREP_DOLLY)

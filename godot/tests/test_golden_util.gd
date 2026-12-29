@@ -52,3 +52,16 @@ func test_game_json_floats_exact() -> String:
 		if not (v is float) or v != G.bits_to_float(p[1]):
 			return "game.json %s = %s, JS bits %s = %s (parse not exact → write it as bits)" % ["/".join(p[0]), var_to_str(v), p[1], var_to_str(G.bits_to_float(p[1]))]
 	return "ok"
+
+# set 353e: the slices of TEST_PART cover every line exactly once; a bad value picks nothing
+func test_in_part_covers_all() -> String:
+	for i in 50:
+		var hits := 0
+		for k in 7:
+			hits += int(G.in_part(i, "%d/7" % k))
+		if hits != 1 or not G.in_part(i, ""):
+			return "line %d checked %d times over 7 parts" % [i, hits]
+		for bad in ["x", "1", "1/0", "a/7", "1/7/2"]:
+			if G.in_part(i, bad):
+				return "bad TEST_PART %s accepted" % bad
+	return "ok"

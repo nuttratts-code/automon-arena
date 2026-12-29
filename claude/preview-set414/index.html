@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตารางข้อความในเกม</title>
+<style>
+@font-face{font-family:Mitr;src:url(/font/Mitr-Medium.ttf);font-weight:500}
+@font-face{font-family:Plex;src:url(/font/IBMPlexSansThai-Regular.ttf);font-weight:400}
+@font-face{font-family:Plex;src:url(/font/IBMPlexSansThai-SemiBold.ttf);font-weight:600}
+:root{--bg:#17140f;--panel:#211d17;--line:#3a332a;--ink:#efe8dc;--mute:#a89e90;--accent:#8cc0de;--gold:#f0c860;--goldbg:#3a2f14;--ok:#6fd49b;--okbg:#16301f;--bad:#ff8f86;--cut:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Plex,sans-serif}
+h1,h2{font-family:Mitr;font-weight:500;margin:0;line-height:1.35}
+button{font:600 15px/1.2 Plex,sans-serif;border:0;cursor:pointer;color:var(--gold);background:var(--goldbg);clip-path:var(--cut);min-height:38px;padding:0 14px}
+button:hover{background:#4d3f1b}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+button:disabled{opacity:.4;cursor:default}
+.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:19px;margin-right:auto}
+.top select{font:400 15px Plex,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);min-height:38px;padding:0 8px;max-width:270px}
+#count{min-width:118px;text-align:right;font-variant-numeric:tabular-nums}
+#save{min-width:150px;color:var(--mute);font-size:14px}
+#save.bad{color:var(--bad);font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:20px 20px 40vh}
+.lead{max-width:70ch;margin:0 0 8px;color:var(--mute)}
+section{margin-top:36px}
+.sh{display:flex;gap:16px;align-items:end;justify-content:space-between;border-bottom:2px solid var(--line);padding-bottom:10px}
+.sh h2{font-size:21px}
+.sh p{margin:2px 0 0;color:var(--mute);max-width:70ch;font-size:15px}
+.sh button{flex:none;min-width:168px}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr) minmax(0,1.15fr) minmax(0,.8fr) 156px;gap:4px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.row.nn{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.8fr) 156px}
+.who b{display:block;font-weight:600}
+.who span{color:var(--mute);font-size:14px}
+.old{color:var(--mute)}
+.new{font-size:17px}
+.new i{font-style:normal;color:var(--accent)}
+.new em{font-style:normal;font-weight:600;color:var(--gold)}
+.why{font-size:14px;color:var(--mute)}
+.why b{color:var(--ink);font-weight:600;margin-right:6px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act button{padding:0}
+.row.ok .bok{background:var(--ok);color:#0d2416}
+.row.edit .bed{background:var(--accent);color:#10202a}
+.mine{color:var(--ink);border-left:3px solid var(--accent);padding-left:10px;margin-top:6px}
+.moved{color:var(--bad);font-size:14px}
+textarea{width:100%;font:400 17px/1.6 Plex,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--accent);padding:8px 10px;resize:vertical;min-height:92px}
+.eb{display:flex;gap:8px;margin-top:8px}
+.eb button:last-child{background:none;color:var(--mute)}
+.hide{display:none}
+#none{margin-top:48px;color:var(--mute)}
+@media(max-width:940px){
+ html{scroll-padding-top:112px}
+ .row,.row.nn{grid-template-columns:minmax(0,1fr) 148px;gap:2px 16px}
+ .row>*{grid-column:1}.row>.act{grid-column:2;grid-row:1/span 4}
+ .who b{display:inline;margin-right:8px}
+ .new,.why{margin-top:4px}
+}
+@media(max-width:560px){
+ html{scroll-padding-top:0}.top{position:static}.top h1{width:100%}#count{text-align:left}
+ .row>.act{grid-column:1;grid-row:auto;margin-top:8px;max-width:240px}
+ .row,.row.nn{grid-template-columns:minmax(0,1fr)}
+ .sh{flex-direction:column;align-items:start}
+}
+</style>
+</head>
+<body>
+<div class="top">
+ <h1 id="title"></h1>
+ <span id="save" role="status"></span>
+ <span id="count"></span>
+ <select id="jump" aria-label="ไปที่กลุ่ม"></select>
+ <button id="only" aria-pressed="false">ดูเฉพาะที่ยังไม่ตอบ</button>
+ <button id="all"></button>
+</div>
+<main>
+ <p class="lead">บรรทัดจางคือข้อความในเกมตอนนี้ บรรทัดสว่างคือข้อความที่เสนอ กด OK หรือกดแก้แล้วพิมพ์แบบที่ต้องการ คำตอบบันทึกให้เอง</p>
+ <p class="lead">เลข 1/2/4 คือค่าที่เลเวล 1, 2 และ 3 ในเกมจะเห็นทีละเลเวล</p>
+ <div id="list"></div>
+ <p id="none" class="hide">ตอบครบทุกแถวแล้ว กดปุ่มด้านบนอีกครั้งเพื่อดูทั้งหมด</p>
+</main>
+<script>
+const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+let data, ans = {}, only = false, editing = null, undo = {}, pending = 0, draft = {};
+const full = r => (r.trig + ' ' + r.body).trim();
+const state = r => { const a = ans[r.key]; return !a ? '' : a.st === 'ok' && a.shown !== full(r) ? 'moved' : a.st; };
+async function save(ch) {
+  pending++; $('save').className = ''; $('save').textContent = 'กำลังบันทึก';
+  try {
+    const q = await fetch('/answers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ch) });
+    if (!q.ok) throw new Error(q.status);
+    for (const [k, v] of Object.entries(ch)) if (v) ans[k] = v; else delete ans[k];
+    $('save').textContent = 'บันทึกแล้ว ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    return true;
+  } catch (e) { $('save').className = 'bad'; $('save').textContent = 'บันทึกไม่ได้ บอก Claude ให้เปิดหน้านี้ใหม่'; return false; }
+  finally { pending--; }
+}
+function rich(box, r) { // the trigger and the numbers get the game's own colours
+  if (r.trig) box.append(el('i', '', r.trig), ' ');
+  const lead = /^จัดให้ 1 ตัว /.exec(r.body); if (lead) box.append(lead[0]);
+  for (const p of r.body.slice(lead ? lead[0].length : 0).split(/([+−]?\d+(?:[./]\d+)*%?)/)) box.append(/\d/.test(p) ? el('em', '', p) : p);
+}
+function drawRow(r) {
+  const st = state(r), d = el('div', 'row ' + st + (r.id || r.name ? '' : ' nn')); d.id = 'r-' + r.key;
+  if (r.id || r.name) { const w = el('div', 'who'); w.append(el('b', '', r.name), el('span', '', r.id)); if (r.lv) w.append(el('span', '', ' ' + r.lv)); d.append(w); }
+  d.append(el('div', 'old', r.old));
+  const n = el('div', 'new');
+  if (editing === r.key) {
+    const t = el('textarea'); t.value = draft[r.key] ?? (ans[r.key] ? ans[r.key].text : full(r)); t.oninput = () => { draft[r.key] = t.value; }; t.maxLength = 600; t.setAttribute('aria-label', 'ข้อความที่ต้องการ');
+    const b = el('div', 'eb'), y = el('button', '', 'บันทึก'), x = el('button', '', 'ยกเลิก');
+    y.onclick = async () => { const v = t.value.trim(); if (!v) { t.focus(); return; } if (await save({ [r.key]: { st: v === full(r) ? 'ok' : 'edit', text: v, shown: full(r) } })) { editing = null; delete draft[r.key]; draw(); } };
+    x.onclick = () => { editing = null; delete draft[r.key]; draw(); };
+    b.append(y, x); n.append(t, b); setTimeout(() => t.focus());
+  } else {
+    rich(n, r);
+    if (st === 'edit') n.append(el('div', 'mine', ans[r.key].text));
+    if (st === 'moved') n.append(el('div', 'moved', 'Claude เปลี่ยนข้อความหลังจากที่คุณ OK ดูอีกครั้ง'));
+  }
+  d.append(n);
+  const w = el('div', 'why'); w.append(el('b', '', r.kind), r.why); d.append(w);
+  const a = el('div', 'act'), o = el('button', 'bok', 'OK'), e = el('button', 'bed', 'แก้');
+  o.setAttribute('aria-pressed', st === 'ok'); o.onclick = async () => { if (await save({ [r.key]: st === 'ok' ? null : { st: 'ok', text: full(r), shown: full(r) } })) draw(); };
+  e.onclick = () => { if (editing !== r.key) { editing = r.key; draw(); } };
+  a.append(o, e); d.append(a);
+  return d;
+}
+async function okAll(id, rows) { if (await save(Object.fromEntries(rows.map(r => [r.key, { st: 'ok', text: full(r), shown: full(r) }])))) { undo[id] = rows.map(r => r.key); draw(); } }
+async function takeBack(id) { // a row edited after the press keeps its edit
+  const ks = undo[id].filter(k => ans[k] && ans[k].st === 'ok'); if (!ks.length || await save(Object.fromEntries(ks.map(k => [k, null])))) { delete undo[id]; draw(); }
+}
+function draw() {
+  const all = data.sections.flatMap(s => s.rows), left = r => !['ok', 'edit'].includes(state(r));
+  const open = all.filter(left), oa = $('all');
+  $('count').textContent = open.length ? `ยังไม่ตอบ ${open.length} จาก ${all.length} แถว` : `ตอบครบ ${all.length} แถว`;
+  if (undo.all) { oa.textContent = `ยกเลิก OK ${undo.all.length} แถว`; oa.disabled = false; oa.onclick = () => takeBack('all'); }
+  else { oa.textContent = open.length ? `OK ทุกแถวที่เหลือ (${open.length})` : 'ตอบครบแล้ว'; oa.disabled = !open.length; oa.onclick = () => okAll('all', open); }
+  const y = scrollY, box = el('div'); let shown = 0;
+  for (const s of data.sections) {
+    const rows = s.rows.filter(r => !only || left(r) || editing === r.key); if (!rows.length) continue; shown += rows.length;
+    const q = el('section'); q.id = s.id;
+    const h = el('div', 'sh'), t = el('div'); t.append(el('h2', '', s.title)); if (s.intro) t.append(el('p', '', s.intro));
+    const rest = s.rows.filter(left), b = el('button');
+    if (undo[s.id]) { b.textContent = `ยกเลิก OK ${undo[s.id].length} แถว`; b.onclick = () => takeBack(s.id); }
+    else { b.textContent = rest.length ? `OK ที่เหลือ ${rest.length} แถว` : 'ตอบครบแล้ว'; b.disabled = !rest.length;
+      b.onclick = () => okAll(s.id, rest); }
+    h.append(t, b); q.append(h, ...rows.map(drawRow)); box.append(q);
+  }
+  $('list').replaceChildren(box); $('none').classList.toggle('hide', shown > 0); scrollTo(0, y);
+}
+(async () => {
+  data = await (await fetch('/rows.json')).json(); ans = await (await fetch('/answers')).json();
+  $('title').textContent = data.title;
+  for (const s of data.sections) { const o = el('option', '', `${s.title} (${s.rows.length})`); o.value = s.id; $('jump').append(o); }
+  $('jump').onchange = () => { const x = $($('jump').value); if (x) x.scrollIntoView(); };
+  $('only').onclick = () => { only = !only; $('only').setAttribute('aria-pressed', only); $('only').textContent = only ? 'ดูทั้งหมด' : 'ดูเฉพาะที่ยังไม่ตอบ'; $('only').style.minWidth = '176px'; draw(); };
+  $('only').style.minWidth = '176px'; $('all').style.minWidth = '208px';
+  addEventListener('beforeunload', e => { if (editing || pending) e.preventDefault(); });
+  draw();
+})();
+</script>
+</body>
+</html>

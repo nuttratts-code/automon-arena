@@ -12,6 +12,8 @@
 // (counted in the 'rlmisc' line as jsThrows) because Godot has no exceptions to compare.
 // The other direction (set 195 plan 6f): `node lab/golden-save.mjs check <file>` reads an ARUN1 code that Godot wrote
 // (tests/test_save.gd → godot/tests/golden/godot-arun1.txt) with the Balance Room's own reader and fails on any problem.
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { readFileSync } from 'fs';
 import { RULES, TRIBES } from '../core/rules.js';
 import { makeRng } from '../core/rng.js';
@@ -297,4 +299,4 @@ async function checkGodotCode(file) {
   console.log(`godot ARUN1: ${rc.runs.length} replay runs (${rc.runs.reduce((s, r) => s + r.list.length, 0)} matches) · ${rc.logs.length} journals (${rc.logs.reduce((s, l) => s + l.ev.length, 0)} steps) · ${rc.hist.length} history · ${bad.length ? 'FAIL ' + bad.join(' · ') : 'OK'}`);
   if (bad.length) process.exit(1);
 }
-if (process.argv[2] === 'check' && import.meta.url.endsWith(process.argv[1].split('/').pop())) checkGodotCode(process.argv[3]).catch(e => { console.error('godot ARUN1: FAIL', e.message); process.exit(1); });
+if (process.argv[2] === 'check' && process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) checkGodotCode(process.argv[3]).catch(e => { console.error('godot ARUN1: FAIL', e.message); process.exit(1); });

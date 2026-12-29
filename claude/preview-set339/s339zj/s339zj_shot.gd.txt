@@ -1,0 +1,135 @@
+extends SceneTree
+# set 339zj: battle-screen frames with the 339zi plate recipe (rule R). Runtime changes only, no game file touched.
+# The battle plates come from plate_bake.gd's cache (key = parts|tw|th|margin|cs): each key is classed silver / gold,
+# pass 1 prints the keys (KEY lines) + shots "now"; pass 2 (plates/<lang>/ exists) swaps the cached textures and shoots
+# key (solid colours for the shadow masks) · a (silver pieces only) · b (all new).
+# args: <out> <th|en>
+const TH := preload("res://scripts/ui/theme.gd")
+const PB := preload("res://scripts/ui/plate_bake.gd")
+var app: Node
+var out := ""
+var lang := "th"
+var orig := {}
+var cls := {}
+
+func _w(t: float) -> void:
+	await create_timer(t, true, false, true).timeout
+func _redraw() -> void:
+	for c in root.find_children("*", "CanvasItem", true, false):
+		(c as CanvasItem).queue_redraw()
+	await process_frame
+	await process_frame
+func _key(parts: Array, sz: Vector2, margin := 40, cs := 0.222222) -> String:
+	return "%s|%d|%d|%d|%.4f" % [",".join(PackedStringArray(parts)), maxi(roundi(sz.x * PB.D), 8), maxi(roundi(sz.y * PB.D), 8), margin, cs]
+func _classify() -> void:
+	var b = app.battle
+	var silver := {}
+	silver[_key(PB.lock_parts(), b.clock.get_parent().size)] = "clock"
+	for l in [b.chip_hearts, b.chip_wins, b.chip_gold]:
+		var p: Control = l.get_parent().get_parent()
+		silver[_key(PB.lock_parts(), p.size)] = "chip"
+	var rc: Control = b.find_child("ResCard", true, false)
+	var card_key := _key(PB.info_parts(), rc.size, 46) if rc != null else ""
+	for k in PB._cache.keys():
+		if not orig.has(k): orig[k] = PB._cache[k]
+		if silver.has(k): cls[k] = "silver-" + silver[k]
+		elif k == card_key: cls[k] = "gold-card"
+		elif String(k).begins_with("m338_info"): cls[k] = "silver-console"
+		elif String(k).begins_with("m338_lock"): cls[k] = "gold-button"
+		else: cls[k] = "keep-" + String(k).get_slice("|", 0)
+func _dump(state: String) -> void:
+	_classify()
+	for k in PB._cache.keys():
+		print("KEY %s %s %s" % [state, cls.get(k, "?"), k])
+func _file(k: String) -> String:
+	return k.replace("|", "_").replace(",", "+")
+func _tex(path: String) -> Texture2D:
+	var im := Image.load_from_file(path)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+func _solid(c: Color) -> Texture2D:
+	var im := Image.create(16, 16, true, Image.FORMAT_RGBA8)
+	im.fill(c)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+func _shot(state: String, v: String) -> void:
+	await _redraw()
+	root.get_texture().get_image().save_png("%s/%s-%s-%s.png" % [out, lang, state, v])
+	print("SHOT %s %s" % [state, v])
+func _variants(state: String) -> void:
+	await _shot(state, "now")
+	_dump(state)
+	var pd := "%s/plates/%s" % [out.get_base_dir(), lang]
+	if not DirAccess.dir_exists_absolute(pd): return
+	var mag := _solid(Color(1, 0, 1))
+	var cya := _solid(Color(0, 1, 1))
+	for v in ["key", "a", "b"]:
+		for k in cls.keys():
+			if not PB._cache.has(k): continue
+			var c: String = cls[k]
+			var path := "%s/%s.png" % [pd, _file(k)]
+			if c.begins_with("keep") or (v == "a" and c.begins_with("gold")) or not FileAccess.file_exists(path):
+				PB._cache[k] = orig[k]
+			elif v == "key":
+				PB._cache[k] = mag if c.begins_with("silver") else cya
+			else:
+				PB._cache[k] = _tex(path)
+		await _shot(state, v)
+	for k in cls.keys():
+		if PB._cache.has(k): PB._cache[k] = orig[k]
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	lang = a[1]
+	TH.lang = lang
+	TH._ui = {}
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s339zj%s-%s.json" % [lang, k])
+	app.start_new_run(4244)
+	TH.lang = lang
+	TH._ui = {}
+	var team := [["HL-3", 3.0], ["HL-2", 3.0], ["HL-6", 2.0], ["PL-6", 3.0], ["PL-4", 2.0], ["PL-8", 2.0]]
+	var uid := 500.0
+	for n in team.size():
+		app.P["board"][n / 2][n % 2] = {"uid": uid, "id": team[n][0], "level": team[n][1], "perm": {"hp": 20.0}, "paid": 3.0}
+		uid += 1.0
+	app.P["uid"] = uid
+	app.P["round"] = 6.0
+	app.P["wins"] = 3.0
+	app.screen = "prep"
+	app.render()
+	await _w(1.5)
+	app.set_speed(1, false)
+	app._on_fight()
+	await _w(2.5)
+	Engine.time_scale = 0.0
+	await _variants("battle")
+	var bv = app.battle.view
+	var keys: Array = bv.cells.keys()
+	keys.sort()
+	for key in keys:
+		var v: Variant = bv.unit_at_cell(key)
+		if v != null and str(key).begins_with("0"):
+			app.battle._on_unit_tapped(int(v["uid"]))
+			break
+	await _w(0.5)
+	await _variants("tap")
+	app.battle.unpick()
+	Engine.time_scale = 1.0
+	app.battle.skip_now()
+	for i in 60:
+		await _w(0.25)
+		if app.battle.res_title.is_visible_in_tree(): break
+	await _w(1.5)
+	Engine.time_scale = 0.0
+	await _variants("result")
+	print("DONE")
+	quit()

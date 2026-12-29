@@ -1,0 +1,65 @@
+--- bak347r8i/stage3d.gd	2026-12-11 22:26:46.504919600 +0700
++++ s342h/g/scripts/ui/stage3d.gd	2026-12-11 22:28:02.059282600 +0700
+@@ -68,8 +68,8 @@
+ # s347 r8d SAMPLE (owner B2 B3 B4, 11 Dec): placement variants so the board does not run under the detail panel.
+ # column distance = back column + R8D_D - (back - COL_X) * R8D_K → B2 shift all 6 out (D) · B3 squeeze, back column fixed (K)
+ # · B4 half of each. Default 0 / 1 = today's slots. The prep camera keeps today's framing (prep_lens uses the default slots).
+-static var r8d_d := 0.0
+-static var r8d_k := 0.7268 # s347 r8f: SHOP squeeze K, solved at 1600 (1920 needs 0.7339); battle K = r8e_k_battle
++static var r8d_d := -0.5290 # s347 r8i: one table, solved at 1600 with r8d_k (was 0)
++static var r8d_k := 0.6533 # s347 r8i one table (r8f shop 0.7268) · s347 r8f: SHOP squeeze K, solved at 1600 (1920 needs 0.7339); battle K = r8e_k_battle
+ static var r8d_b1 := false # B1: only the right column's tap zones are cut at the panel (prep._board_zones)
+ # s347 r8f SAMPLE (owner A1 B1 C1, 11 Dec): shop and battle get their own slots. Shop = far line leads 1/2 squeezed gap
+ # (r8e_lead 2) + its own K (r8d_k); battle stays as r8e (K 0.7929, lead 1/4 gap). cam_k = the camera k (0 shop … 1 battle),
+@@ -78,9 +78,9 @@
+ static var r8e_k_battle := 0.7929
+ static var r8e_lead_battle := 1.0
+ static func _kk() -> float:
+-	return lerpf(r8d_k, r8e_k_battle, cam_k)
++	return r8d_k # s347 r8i: one slot table for shop + battle (was lerp to r8e_k_battle by cam_k)
+ static func _ll() -> float:
+-	return lerpf(r8e_lead, r8e_lead_battle, cam_k)
++	return r8e_lead # s347 r8i: one table (was lerp to r8e_lead_battle by cam_k)
+ static func col_x(row: int) -> float:
+ 	var back := float(COL_X[2])
+ 	return back + r8d_d - (back - float(COL_X[row])) * _kk()
+@@ -98,13 +98,18 @@
+ # s347 r8h SAMPLE (owner B1c, 11 Dec): battle near line — ring gaps = far ring gaps, the back near ring stops 10 px (at 900 high)
+ # from the screen edge, the front near unit moves in. World x per [side][row] (+ = away from the midline), × cam_k (shop = 0).
+ static var r8h_bdx := [[-0.5655, -0.0545, 0.4693], [-0.5777, -0.0668, 0.4568]] # solved at 1600 (wider 1920 keeps more edge room) by tools/s347/s347r8h_probe.gd solve
++# s347 r8i SAMPLE (owner A1, 11 Dec): units never move between shop and battle = ONE slot table (r8f split + glide off: the
++# glide now moves 0). Far line leads 1/2 gap (r8e_lead 2) on the ground. Near line world x per [side][row] (+ = away from the
++# midline): shop front zones end at the panel, battle back near ring 10 px from the edge, near/far ring gaps balanced over
++# both cameras. Solved by tools/s347/s347r8i_solve.gd.
++static var r8i_ndx := [[0.0, 0.4922, 0.9983], [0.0, 0.4922, 0.9983]] # solved at 1600 (1920 fits wider: K 0.6782)
+ static func slot_pos(side: int, row: int, lane: int) -> Vector3:
+ 	if row < 0:
+ 		return Vector3((-1.0 if side == 0 else 1.0) * XS_X, 0.0, (float(LANE_Z[0]) + float(LANE_Z[1])) / 2.0)
+ 	var cx := col_x(row) # s347 r8d
+ 	var x := FAR_K * (cx - 0.6 * _kk() * _ll()) + FAR_B0 if lane == 0 else cx # s347 r8e (r7b: cx * FAR_K + FAR_B)
+ 	if lane == 1:
+-		x += float(r8g_near_dx[row]) * (1.0 - cam_k) + float(r8h_bdx[side][row]) * cam_k # s347 r8g / r8h
++		x += float(r8i_ndx[side][row]) # s347 r8i (r8g/r8h: shop r8g_near_dx × (1 − cam_k) + battle r8h_bdx × cam_k)
+ 	return Vector3((-1.0 if side == 0 else 1.0) * x, 0.0, float(LANE_Z[lane]))
+ 
+ static func cam_basis() -> Basis:
+@@ -150,8 +155,8 @@
+ # lens crop (frustum offset) so your half fills PREP_BAND. Returns [camera origin, lens zoom, lens centre].
+ static func prep_lens(size: Vector2) -> Array:
+ 	var b := cam_basis()
+-	var keep := [r8d_d, r8d_k, r8e_lead, cam_k, r8g_near_dx] # s347 r8d/r8e (owner B1): frame on the r7b slots, so the units move on screen, not the camera
+-	r8g_near_dx = [0.0, 0.0, 0.0]
++	var keep := [r8d_d, r8d_k, r8e_lead, cam_k, r8i_ndx] # s347 r8d/r8e (owner B1): frame on the r7b slots, so the units move on screen, not the camera
++	r8i_ndx = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]] # s347 r8i
+ 	r8d_d = 0.0
+ 	r8d_k = 1.0
+ 	r8e_lead = -1.0
+@@ -161,7 +166,7 @@
+ 	r8d_k = keep[1]
+ 	r8e_lead = keep[2]
+ 	cam_k = keep[3]
+-	r8g_near_dx = keep[4]
++	r8i_ndx = keep[4]
+ 	var tgt := Rect2(PREP_BAND.position * size, PREP_BAND.size * size)
+ 	var full: Transform3D = fit_pose(pts, tgt, size)
+ 	var org := BATTLE_POS.lerp(full.origin, PREP_DOLLY)

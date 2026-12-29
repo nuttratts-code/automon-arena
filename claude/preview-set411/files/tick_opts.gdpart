@@ -1,0 +1,262 @@
+
+# ---------- 411zzd: the two other looks of each hurt, pictures for the owner's pick. pick 0 = as before ----------
+const BOLT := preload("res://scripts/ui/afx_bolt.gd")
+const SWIRL := preload("res://scripts/ui/afx_swirl.gd")
+static var pick := 0
+
+# shock: 1 = two thin lines across the body, ONE shape, they break up into grains · 2 = grains only
+static func _bolt2(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
+	if pick >= 6: return _bolt_soft(fx, f, v, h, SOFT[pick - 6])
+	var tall: float = f["tall"]
+	var wide: float = f["wide"]
+	var mid: Vector2 = f["mid"]
+	var up: Vector3 = fx._up()
+	var on := left(f)
+	var o: Vector3 = v["home"] + fx._to_cam() * 0.5 + Vector3.RIGHT * mid.x + up * mid.y
+	var px := minf(float(f["px"]), 0.05)
+	var sp: Array = fx.LOOKS[fx.look]["spark"]
+	var g := RandomNumberGenerator.new()
+	if pick >= 3: # 411zzd second sheet (owner): out of the body, as form 3 when it bursts. 3 = its thin lines + rays + grains · 4 = rays + grains
+		var far := clampf(maxf(tall, wide) * 0.5, 0.45, 1.6)
+		if pick == 3 and h < 0.40:
+			for i in 7:
+				g.seed = int(f["seed"]) + 77 + i * 29
+				var an := (float(i) + g.randf_range(-0.3, 0.3)) / 7.0 * TAU
+				var pts: Array = BOLT._lay(fx, fx._path(g, Vector2.ZERO, Vector2.RIGHT, 0.13, 4), o, o + (Vector3.RIGHT * cos(an) + up * sin(an)) * (far + g.randf_range(0.25, 0.75)))
+				var n := pts.size()
+				var w := []
+				for k in n: w.append((0.055 if h < 0.05 else 0.038) * (1.0 - 0.80 * float(k) / (n - 1)) * on)
+				var out := 1.0 - pow(1.0 - minf(1.0, h / 0.06), 2.0)
+				if out < 1.0:
+					pts = BOLT._cut(pts, 0.0, maxf(0.1, out))
+					w = w.slice(0, pts.size())
+				BOLT._thin(fx, false, pts, w, maxf(0.0, (h - 0.12) / 0.20), g, px)
+		var ray_end := 0.20
+		if h < ray_end:
+			g.seed = int(f["seed"]) + 177
+			var q := h / ray_end
+			var rays := 8 if pick == 3 else 13
+			for i in rays:
+				var an := (float(i) + g.randf_range(-0.35, 0.35)) / rays * TAU
+				var life := g.randf_range(0.5, 1.0)
+				var ln := (far + g.randf_range(0.10, 0.85)) * (0.75 + 0.35 * q)
+				if q < life: fx._spike(v["home"] + fx._to_cam() * 0.5, mid, Vector2.from_angle(an), 0.0, ln, g.randf_range(0.045, 0.075) * (1.0 - q / life * 0.75), on)
+		g.seed = int(f["seed"]) + 41
+		for i in (34 if pick == 3 else 44):
+			var d := Vector2.from_angle(g.randf_range(0.0, TAU))
+			var from := Vector2(d.x * wide * 0.5, d.y * tall * 0.5) * g.randf_range(0.3, 1.0)
+			var reach := g.randf_range(0.15, 0.75)
+			var born := g.randf_range(0.03, 0.12)
+			var life := g.randf_range(0.18, 0.40)
+			var big: int = [1, 2, 2, 2, 3, 3, 4][g.randi_range(0, 6)]
+			var cc := g.randf()
+			var t := h - born
+			if t < 0.0 or t > minf(life, 0.50 - born): continue
+			var q := t / life
+			var p := from + d * reach * (1.0 - exp(-t * 6.0)) - Vector2(0.0, 0.9 * t * t)
+			BOLT._grain(fx, o + Vector3.RIGHT * p.x + up * p.y, maxi(1, roundi(big * (1.0 - 0.6 * q))), px, sp[0] if cc < 0.30 else (sp[2] if cc > 0.72 else sp[1]), on)
+		fx._disc(1, o, far * 0.9, Color(fx.COL.r, fx.COL.g, fx.COL.b, 0.85 * exp(-h * 16.0) * on))
+		return
+	if pick == 1:
+		var side := 1.0 if int(f["seed"]) % 2 == 0 else -1.0
+		for i in 2:
+			var s := side if i == 0 else -side
+			var born := 0.05 * i
+			if h < born or h - born > 0.44: continue
+			g.seed = int(f["seed"]) + 300 + i * 37
+			var a := o + Vector3.RIGHT * s * wide * 0.50 + up * tall * (0.52 if i == 0 else 0.20)
+			var b := o - Vector3.RIGHT * s * wide * (0.42 if i == 0 else 0.50) - up * tall * (0.40 if i == 0 else 0.26)
+			var pts: Array = BOLT._lay(fx, BOLT._rough(g, 0.15, 4), a, b)
+			var t := h - born
+			var w0 := (0.075 if t < 0.05 else (0.038 if t < 0.09 else (0.060 if t < 0.16 else 0.044))) * (1.0 if i == 0 else 0.75) * on # bright, dim, bright, breaks
+			var w := []
+			for k in pts.size(): w.append(w0 * (0.35 + 0.65 * sin(PI * float(k) / (pts.size() - 1))))
+			BOLT._thin(fx, false, pts, w, maxf(0.0, (t - 0.15) / 0.20), g, px)
+	g.seed = int(f["seed"]) + 41
+	var many := 16 if pick == 1 else 44
+	for i in many:
+		var d := Vector2.from_angle((float(i) + g.randf()) / many * TAU)
+		var from := Vector2(d.x * wide * 0.46, d.y * tall * 0.46) * sqrt(g.randf_range(0.15, 1.0))
+		var reach := g.randf_range(0.10, 0.62)
+		var born := g.randf_range(0.0, 0.05 if pick == 1 else 0.09)
+		var life := g.randf_range(0.20, 0.44)
+		var big: int = ([1, 2, 2, 3] if pick == 1 else [2, 2, 3, 3, 4, 4])[g.randi_range(0, 3 if pick == 1 else 5)]
+		var cc := g.randf()
+		var t := h - born
+		if t < 0.0 or t > life: continue
+		var q := t / life
+		var p := from + d * reach * (1.0 - pow(1.0 - q, 3.0)) - Vector2(0.0, 1.3 * t * t)
+		var col: Color = sp[0] if q < 0.08 or (q < 0.4 and cc < 0.25) else (sp[2] if cc > 0.60 else sp[1])
+		BOLT._grain(fx, o + Vector3.RIGHT * p.x + up * p.y, maxi(1, roundi(big * (1.0 - 0.7 * q))), px, col, on)
+	fx._disc(1, o, 0.55, Color(fx.COL.r, fx.COL.g, fx.COL.b, 0.50 * exp(-h * 12.0) * on))
+
+# burn: 1 = three small flames built out of the creature's own pixels, from the top down they break up into grains that float up · 2 = grains only
+const HEAT := [Color(1.0, 0.97, 0.70), Color(1.0, 0.80, 0.16), Color(1.0, 0.50, 0.06), Color(0.90, 0.20, 0.05), Color(0.52, 0.07, 0.04)]
+static func _fire2(fx: Node3D, f: Dictionary, h: float) -> void:
+	if pick >= 6: return _fire_soft(fx, f, h, SOFT[pick - 6])
+	var on := left(f)
+	var foot: Vector3 = f["foot"]
+	var up: Vector3 = fx._up()
+	var tall: float = clampf(f["tall"], 0.8, 2.6)
+	var hw: float = clampf(float(f["wide"]) * 0.5, 0.40, 1.3)
+	var px := minf(float(f["px"]), 0.05)
+	if pick >= 3: # 411zzd second sheet (owner: use the flames of fire 1 2 3 themselves, a flash of them)
+		SWIRL._mats(fx)
+		if not f.has("small"): f["small"] = {"g": f["g"], "to": f["to"], "lv": 3 if pick == 5 else 1, "seed": f["seed"], "px": f["px"], "run": null, "tall": tall * 0.62, "wide": float(f["wide"]) * 0.62}
+		var s: Dictionary = f["small"]
+		if pick == 3: V8._part(fx, f, "fire9", [3, hw, foot], up * tall * 0.10, (1.0 - smoothstep(0.62, 0.70, h)) * on, h * 0.72, _some.bind(fx, s, foot, hw * 0.62, [11, 12]))
+		elif pick == 4: # the flame of form 2 turned up
+			var t := -0.33 + h * 2.2 if h < 0.10 else (-0.11 + (h - 0.10) * 0.34 if h < 0.42 else (h - 0.42) * 0.9)
+			V8._part(fx, f, "fire9", [4, hw, foot], Vector3.ZERO, (1.0 - smoothstep(0.48, 0.54, h)) * on, t, _tongues.bind(f, foot, hw, tall))
+			V8._part(fx, f, "way9", [4, hw, foot], Vector3.ZERO, (1.0 - smoothstep(0.72, 0.80, h)) * on, h, _embers.bind(f, foot, hw, tall, px))
+		else: # the ribbons of form 3 run round the body once, low, then they fly apart
+			V8._part(fx, f, "fire9", [5, hw, foot], Vector3.ZERO, smoothstep(0.0, 0.06, h) * (1.0 - smoothstep(0.36, 0.48, h)) * on, -0.30 + h * 0.62, _some.bind(fx, s, foot, hw * 0.62, [10, 11, 12], 0.50))
+			V8._part(fx, f, "way9", [5, hw, foot], Vector3.ZERO, (1.0 - smoothstep(0.72, 0.80, h)) * on, h, _embers.bind(f, foot, hw, tall, px))
+		fx._flat("g1", (f["feet"] as Vector3) + Vector3(0, 0.05, 0), 0.9, Color(1.0, 0.42, 0.08, 0.30 * on * smoothstep(0.0, 0.05, h) * (1.0 - smoothstep(0.45, 0.76, h))))
+		return
+	var g := RandomNumberGenerator.new()
+	g.seed = int(f["seed"]) + 41
+	if pick == 1:
+		var cell := px * 2.0
+		for a in [[-0.62, 0.40, 0.27, 0.03], [0.62, 0.46, 0.29, 0.05], [0.02, 0.60, 0.36, 0.0]]: # across, height, half width, start
+			var x0 := hw * (float(a[0]) + g.randf_range(-0.08, 0.08))
+			var hi := tall * float(a[1]) * g.randf_range(0.92, 1.08)
+			var w := hw * float(a[2])
+			var ph := g.randf_range(0.0, TAU)
+			var t := h - float(a[3])
+			var grow := smoothstep(-0.02, 0.09, t)
+			var rows := ceili(hi / cell)
+			var cols := ceili(w * 1.25 / cell)
+			for j in rows:
+				for i in range(-cols, cols + 1):
+					var n := g.randf()
+					var go := g.randf_range(-0.35, 0.35)
+					var rise := g.randf_range(0.9, 1.9)
+					var life := g.randf_range(0.18, 0.34)
+					var y := (j + 0.5) / rows
+					var off := 0.20 + (1.0 - y) * 0.24 + n * 0.07 # when this pixel leaves the flame
+					var tt := minf(t, off)
+					var tick := floorf(tt / 0.05) * 0.05 # a new picture every 0.05 s, as pixel art moves
+					var yy := y / maxf(minf(grow, smoothstep(-0.02, 0.09, tt)), 0.05)
+					if t < 0.0 or yy >= 1.0: continue
+					var ww := w * pow(1.0 - yy, 0.75) * (0.72 + 1.5 * yy * (1.0 - yy)) * (1.0 + 0.22 * sin(yy * 9.0 - tick * 26.0 + ph * 2.0))
+					var sway := w * 0.42 * yy * sin(yy * 4.5 - tick * 17.0 + ph)
+					var x := i * cell - sway
+					if absf(x) > ww: continue
+					var deep := absf(x) / maxf(ww, 0.01) * 0.62 + yy * 0.62 + (n - 0.5) * 0.14
+					var c: Color = HEAT[0] if deep < 0.34 else (HEAT[1] if deep < 0.60 else (HEAT[2] if deep < 0.88 else HEAT[3]))
+					var at := Vector2(x0 + i * cell, (j + 0.5) * cell)
+					var m := 2
+					if t > off:
+						var q := (t - off) / life
+						if q > 1.0 or n > 0.62: continue # the others go out
+						at += Vector2(go * (t - off) + 0.04 * sin(ph + n * 20.0 + t * 14.0), rise * (t - off))
+						c = c.lerp(HEAT[2], smoothstep(0.0, 0.35, q)).lerp(HEAT[3], smoothstep(0.35, 0.65, q)).lerp(HEAT[4], smoothstep(0.7, 1.0, q))
+						m = 1 if q > 0.6 else (3 if n < 0.14 else 2)
+					BOLT._grain(fx, foot + Vector3.RIGHT * at.x + up * at.y, m, px, c, on)
+	else:
+		for i in 64:
+			var born := 0.40 * (i + g.randf()) / 64.0
+			var life := g.randf_range(0.24, 0.40)
+			var x := g.randf_range(-1.0, 1.0)
+			var o := Vector2(x * hw * 0.95, tall * g.randf_range(0.02, 0.50) * (1.0 - 0.4 * absf(x)))
+			var rise := g.randf_range(1.0, 2.2)
+			var wob := g.randf_range(0.0, TAU)
+			var big: int = [2, 2, 3, 3, 4, 4][g.randi_range(0, 5)]
+			var hot := g.randf()
+			var t := h - born
+			if t < 0.0 or t > life: continue
+			var q := t / life
+			var p := o + Vector2(0.06 * sin(wob + t * 13.0) - x * hw * 0.35 * q, rise * t)
+			var c: Color = HEAT[clampi(int(q * 4.2 + hot * 1.5), 0, 4)]
+			BOLT._grain(fx, foot + Vector3.RIGHT * p.x + up * p.y, maxi(1, roundi(big * (1.0 - 0.70 * q))), px, c, on)
+	fx._flat("g1", (f["feet"] as Vector3) + Vector3(0, 0.05, 0), 0.9, Color(1.0, 0.42, 0.08, 0.30 * on * smoothstep(0.0, 0.05, h) * (1.0 - smoothstep(0.45, 0.76, h))))
+
+static func _some(fx: Node3D, f: Dictionary, foot: Vector3, hw: float, drop: Array, small := 1.0) -> Array: # a strike's mesh without its streaks and flash
+	var out := []
+	for l in SWIRL._make(fx, f, foot, hw): out.append([l[0], l[1].filter(func(c: Array) -> bool: return not int((c[1] as Color).r) in drop)])
+	if small < 1.0: # the ball and its ribbons
+		for l in out:
+			for c in l[1]:
+				if (c[1] as Color).r > 19.5: c[2] = Color((c[2] as Color).r * small, (c[2] as Color).g * small, (c[2] as Color).b, (c[2] as Color).a)
+	return out
+
+static func _tongues(f: Dictionary, foot: Vector3, hw: float, tall: float, list: Array = [[-0.62, 0.50, 0.30, -0.10], [0.62, 0.58, 0.32, 0.12], [0.0, 0.70, 0.42, 0.0]]) -> Array:
+	var g := RandomNumberGenerator.new()
+	g.seed = int(f["seed"]) + 211
+	var out := []
+	for a in list: # across, height, half width, lean
+		var w := hw * float(a[2])
+		var d := Vector2(float(a[3]) + g.randf_range(-0.08, 0.08), 1.0).normalized()
+		out.append([foot + Vector3.RIGHT * hw * (float(a[0]) + g.randf_range(-0.08, 0.08)), Color(60, g.randf() * 50.0, 0, 0), Color(d.x, d.y, tall * float(a[1]) * g.randf_range(0.92, 1.08), w), Color(w * 1.1, 0, 0, 0), Color(1, 1, 1, 1)])
+	return [["xf9", out]]
+
+static func _embers(f: Dictionary, foot: Vector3, hw: float, tall: float, px: float) -> Array: # the squares of fire 1 2 3, here they rise
+	var g := RandomNumberGenerator.new()
+	g.seed = int(f["seed"]) + 41
+	var out := []
+	for i in 46:
+		var o := Vector2(g.randf_range(-1.0, 1.0) * hw * 0.95, tall * g.randf_range(0.08, 0.60))
+		SWIRL._square(out, foot, o, Vector2(g.randf_range(-0.7, 0.7), g.randf_range(0.8, 2.4)), px, [1, 2, 2, 3, 3, 4][g.randi_range(0, 5)], 0.08 + 0.38 * (i + g.randf()) / 46.0, g.randf_range(0.22, 0.38), 2.0, -1.2, -9.0, g.randf())
+	return [["xf9", out]]
+
+# ---------- 411zze (owner: all overdone, tone down): 6 = weaker, 7 = very weak. Flame of fire form 2 and thin lines of lightning form 3, small and short ----------
+const SOFT := [
+	{"tongues": [[-0.52, 0.36, 0.26, -0.08], [0.46, 0.28, 0.22, 0.10]], "embers": 14, "light": 0.15, "tint": 0.50, "lines": [0.62, 2.52, -0.35, 3.50], "len": [0.26, 0.46], "w": 0.052, "grains": 12},
+	{"tongues": [[0.44, 0.27, 0.22, 0.06]], "embers": 8, "light": 0.08, "tint": 0.30, "lines": [0.62, 2.52, -0.35], "len": [0.12, 0.26], "w": 0.042, "grains": 8}]
+
+static func _bolt_soft(fx: Node3D, f: Dictionary, v: Dictionary, h: float, S: Dictionary) -> void: # out of the sides of the body, nothing over its middle
+	var half := Vector2(f["wide"], f["tall"]) * 0.5
+	var up: Vector3 = fx._up()
+	var on := left(f)
+	var o: Vector3 = v["home"] + fx._to_cam() * 0.5 + Vector3.RIGHT * (f["mid"] as Vector2).x + up * (f["mid"] as Vector2).y
+	var px := minf(float(f["px"]), 0.05)
+	var sp: Array = fx.LOOKS[fx.look]["spark"]
+	var g := RandomNumberGenerator.new()
+	var turn := float(int(f["seed"]) % 97) / 97.0 * TAU
+	var flip := int(f["seed"]) % 2 == 1
+	for i in (S["lines"] as Array).size(): # to the sides: above and under it the cards hide them
+		g.seed = int(f["seed"]) + 77 + i * 29
+		var an: float = float(S["lines"][i]) + g.randf_range(-0.22, 0.22)
+		if flip: an = PI - an
+		var d := Vector2.from_angle(an)
+		var from := Vector2(d.x * half.x, d.y * half.y) * 0.52
+		var to := Vector2(d.x * half.x, d.y * half.y) * 0.95 + d * g.randf_range(S["len"][0], S["len"][1])
+		var t := h - 0.02 * i
+		if t < 0.0 or t > 0.26: continue
+		var pts: Array = BOLT._lay(fx, fx._path(g, Vector2.ZERO, Vector2.RIGHT, 0.20, 3), o + Vector3.RIGHT * from.x + up * from.y, o + Vector3.RIGHT * to.x + up * to.y)
+		var w := []
+		for k in pts.size(): w.append(float(S["w"]) * (1.25 if t < 0.04 else 1.0) * (1.0 - 0.75 * float(k) / (pts.size() - 1)) * on)
+		BOLT._thin(fx, false, pts, w, maxf(0.0, (t - 0.08) / 0.12), g, px)
+	g.seed = int(f["seed"]) + 41
+	for i in int(S["grains"]):
+		var d := Vector2.from_angle(turn + (float(i) + g.randf()) / int(S["grains"]) * TAU)
+		var from := Vector2(d.x * half.x, d.y * half.y) * g.randf_range(0.60, 0.95)
+		var reach := g.randf_range(0.10, 0.34)
+		var born := g.randf_range(0.02, 0.09)
+		var life := g.randf_range(0.14, 0.26)
+		var big := g.randi_range(1, 2)
+		var cc := g.randf()
+		var t := h - born
+		if t < 0.0 or t > life: continue
+		var p := from + d * reach * (1.0 - exp(-t * 8.0)) - Vector2(0.0, 0.8 * t * t)
+		BOLT._grain(fx, o + Vector3.RIGHT * p.x + up * p.y, big if t < life * 0.6 else 1, px, sp[0] if cc < 0.30 else (sp[2] if cc > 0.72 else sp[1]), on)
+
+static func _fire_soft(fx: Node3D, f: Dictionary, h: float, S: Dictionary) -> void: # up in 0.08 s, gone by 0.28 s, a few squares float on
+	var on := left(f)
+	var foot: Vector3 = f["foot"]
+	var tall: float = clampf(f["tall"], 0.8, 2.6)
+	var hw: float = clampf(float(f["wide"]) * 0.5, 0.40, 1.3)
+	SWIRL._mats(fx)
+	var t := -0.33 + h * 2.75 if h < 0.08 else (-0.11 + (h - 0.08) * 1.1 if h < 0.18 else (h - 0.18) * 0.9)
+	V8._part(fx, f, "fire9", [pick, hw, foot], Vector3.ZERO, (1.0 - smoothstep(0.22, 0.28, h)) * on, t, _tongues.bind(f, foot, hw, tall, S["tongues"]))
+	V8._part(fx, f, "way9", [pick, hw, foot], Vector3.ZERO, (1.0 - smoothstep(0.46, 0.54, h)) * on, h, _few.bind(f, foot, hw, tall, minf(float(f["px"]), 0.05), int(S["embers"])))
+	fx._flat("g1", (f["feet"] as Vector3) + Vector3(0, 0.05, 0), 0.7, Color(1.0, 0.42, 0.08, float(S["light"]) * on * smoothstep(0.0, 0.05, h) * (1.0 - smoothstep(0.20, 0.36, h))))
+
+static func _few(f: Dictionary, foot: Vector3, hw: float, tall: float, px: float, n: int) -> Array:
+	var g := RandomNumberGenerator.new()
+	g.seed = int(f["seed"]) + 41
+	var out := []
+	for i in n:
+		SWIRL._square(out, foot, Vector2(g.randf_range(-1.0, 1.0) * hw * 0.80, tall * g.randf_range(0.08, 0.34)), Vector2(g.randf_range(-0.4, 0.4), g.randf_range(0.7, 1.6)), px, g.randi_range(1, 2), 0.05 + 0.16 * (i + g.randf()) / n, g.randf_range(0.16, 0.28), 2.0, -1.0, -9.0, g.randf())
+	return [["xf9", out]]

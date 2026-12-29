@@ -220,6 +220,18 @@ export const TESTS_SHOP = [
     eq(st.charges.length, 0, 'ขายหมด ประจุหาย');
     ok(validateTeam([u('SF-1', 0, 0, 1, { shock: 12 })], makeCharMap(base)).ok, 'ทีมที่มีช็อตถาวร 12 ต้องผ่าน');
   }],
+  ['set 353d (B3): ข้อความถึงผู้เล่นใช้ชื่อตัว ไม่มีรหัสภายใน (รวมร่างไม่ครบ · รวมร่าง · ขาย · ค่าถาวรจากสู้) · change both: godot/tests/test_shop.gd', () => {
+    const chars = buildCharacterList(), st = newRun(chars, 3); startRound(st, chars);
+    const c = chars.find(x => x.id === 'HL-1'), one = uid => ({ uid, id: 'HL-1', level: 1, perm: {}, paid: 3 });
+    const chk = (m, what) => { const s = [].concat(m).join(' / '); ok(!/[A-Z]{2}-\d/.test(s), `${what}: มีรหัส · ${s}`); ok(s.includes(c.name), `${what}: ไม่มีชื่อ · ${s}`); };
+    st.bench[0] = one(90); st.bench[1] = one(91);
+    const f = move(st, { at: 'bench', i: 0 }, { at: 'bench', i: 1 }, chars); ok(!f.ok, 'มี 2 ตัวรวมไม่ได้'); chk(f.msg, 'รวมร่างไม่ครบ');
+    st.bench[2] = one(92);
+    const m = move(st, { at: 'bench', i: 0 }, { at: 'bench', i: 1 }, chars); ok(m.ok && m.merged === 2, 'รวมร่างได้'); chk(m.msgs, 'รวมร่าง');
+    const s = sell(st, { at: 'bench', i: 1 }, chars); ok(s.ok, 'ขายได้'); chk(s.msgs, 'ขาย');
+    st.board[0][0] = one(93);
+    chk(endMatch(st, false, chars, RULES, [{ side: 0, row: 0, lane: 0, id: 'HL-1', key: 'atk', amount: 5 }]).msgs.filter(x => x.includes('จากสกิลระหว่างสู้')), 'ค่าถาวรจากสู้');
+  }],
   ['สกิลถาวร: ร้านค้าเก็บค่าหลังจบแมตช์ (แพ้ก็ได้) · ตรวจช่องและชนิด · เพดานตาม RULES (ชุด 27 ไม่มี) · ตัวตรวจค่ารับเฉพาะผลฝ่ายเรา', () => {
     const chars = buildCharacterList(), st = newRun(chars, 3); startRound(st, chars);
     st.board[0][0] = { uid: 99, id: 'HL-1', level: 1, perm: {}, paid: 3 };

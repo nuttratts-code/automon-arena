@@ -1,6 +1,6 @@
 # art-look reference (moved out of the skill body set 220 E1 — read only when the step needs it)
 
-V1.3 · 30 Nov 2026 (set 318 chat 3: §8g steps 6/7 in order) · V1.2 · 30 Nov 2026 (set 318 doc audit: review links → archive) · V1.1 · 19 Nov 2026 (set 250 K1: §8e–8h moved here) · V1.0 · 13 Nov 2026 (set 220 E1). Section numbers match skill art-look.
+V1.4 · 26 Dec 2026 (set 411zc F1: §4.5 Effect files) · V1.3 · 30 Nov 2026 (set 318 chat 3: §8g steps 6/7 in order) · V1.2 · 30 Nov 2026 (set 318 doc audit: review links → archive) · V1.1 · 19 Nov 2026 (set 250 K1: §8e–8h moved here) · V1.0 · 13 Nov 2026 (set 220 E1). Section numbers match skill art-look.
 
 ### 8b. Camera / formation / far-layer lessons (set 217 R5–R14 + P1, moved from ui-preview §8 set 219 E1)
 - **Horizon math:** the camera sees from PITCH−FOV/2 to PITCH+FOV/2 below level (FOV 26 → ±13°). PITCH > 13° = no horizon on screen, so far paintings stand where the view meets the ground. Fit far cards to the LIVE camera every frame (`scripts/ui/s217_far_fit.gd`: sky fills the view, hills keep their shape with the bottom on the ground line) instead of placing them in the world; crop any big foreground meadow off the far picture (the 3D ground is the foreground).
@@ -102,3 +102,13 @@ Port the prototype to Compatibility in a scene of its own under `godot/` (never 
 4. Plaza mesh carries its own grass skirt above the ground: a ring/decal at y 0.02 is hidden — test placement in red first (§8c.5).
 5. Texel density check before blaming colour: `tests/s229_texel.gd` prints texture px per metre per prop (plaza 25 vs stones 74–89 at 1024 px). The library originals (`art/library/3d/originals/*.glb`) hold 4096 textures — prep scaled them down.
 6. Other games' pictures used only as look references stay in the scratchpad — never commit or ship (HARD RULE 9 ②).
+
+### 4.5 Effect files: what a spell of the reference is made of (sets 411x + 411zb, owner F1)
+Facts only (which layers, which colours, in what order), for our own drawing. No picture, texture or file of the demo goes into the repo, the game or a prompt; comparison sheets stay outside the repo.
+Tools (PC only, outside the repo): `D:/GitHub/automon-scratch/s411fx/ffx/an/`, run inside that folder. They read the installed demo, `iostore.py` + `zen.py` = the file reader (origin: skill hd-2d-ref).
+1. **Spell → effect:** `python snd411zb.py` lists per battle sequence number its sound names | effect names. The sound name says what the spell is (HEAL, PROTECT …). Finished list: `map411zb.txt`, grep it first.
+2. **Effect → parts:** `dep.pkl` = effect file → materials, textures, meshes it uses (made by `hdr411zb.py`; make it again only after a demo update).
+3. **Layers:** `lay411zb.py` prints emitter names, kinds of renderer and parts; the list of effects is the line `W=dict(…)`, change it there. Emitter names tell the shape (column, ring, square, glare).
+4. **Colours over life:** `python lut411zb.py <part of the effect's name> …` prints each curve at 7 points of the life: COL = r,g,b,a (above 1 = glows), v1-v3 = size / speed.
+5. **Limits:** the files give shares of the life, no seconds: take the time from a clip or the owner's recording. Shake, hit and general values are tables (DT_Btl…): `dt.py`.
+6. Then a table reference | ours (layers, colours, what stays afterwards) → 2 stills → the owner picks → build.

@@ -4,6 +4,8 @@
 // teams even after bosses change (before: k2/k3 teams depended on how hard the earlier bosses were).
 // perK = at most this many teams per k, picked evenly over the list · units are stored without default fields (0 / '' / [] / {} / false)
 // Regenerate only when characters / tribes / runes / rules change (bossrun --ref warns when the data hash differs).
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { writeFileSync } from 'node:fs';
 import { buildCharacterList } from '../core/characters.js';
 import { RULES } from '../core/rules.js';
@@ -27,7 +29,7 @@ export function loadRef(fs) {
   return o;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   // set 168 cont. 3 (user B1): [minTribe] = top-up — tribe teams (tribe4) not in the natural pick are added to `xtra` until each tribe has
   //   ≥ minTribe teams per k · xtra teams are used only for the per-tribe columns of bossrun --tribes (never for "all" or --fit, which
   //   keep the natural tribe mix) · node lab/bossref.mjs 12000 300 30 ≈ 25–30 min

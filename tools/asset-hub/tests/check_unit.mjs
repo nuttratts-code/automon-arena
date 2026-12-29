@@ -88,6 +88,8 @@ function star() {
   s.put(6, 15, [220, 60, 60]); // one red pixel inside the dark blue (away from the tone border at y 12) = a tiny floating ring
   const ring = (o) => [[5, 15], [7, 15], [6, 14], [6, 16]].some(([x, y]) => at(o, x, y));
   check('floating bit kept with minlen 0, dropped with minlen 10', ring(D.lines(s.d, 24, 24, 0, 0)) && !ring(D.lines(s.d, 24, 24, 0, 10)));
+  const e = star(); e.put(6, 15, [0, 0, 0]); // set 348 A1 (F5): a 1-px black eye dot of the ★ inside the fill
+  check('★ black dot kept at every slider stop (minlen drops colour bits only)', at(D.lines(e.d, 24, 24, 0, 10), 6, 15) && D.lineStops(e.d, 24, 24).every((x) => x.d[(15 * 24 + 6) * 4 + 3] === 255));
   const st = D.lineStops(star().d, 24, 24), cnt = (o) => o.filter((v, i) => i % 4 === 3 && v).length;
   check('stops go น้อย → มาก (more lines each stop, none the same)', st.length >= 2 && st.every((x, i) => !i || x.n > st[i - 1].n), st.map((x) => x.n).join());
   check('lowest stop already adds colour borders', st[0].n > cnt(o0), `${cnt(o0)} → ${st[0].n}`);
@@ -172,6 +174,21 @@ function star() {
   fr[2].box(0, 0, 23, 1, K);
   const F2 = PXC.analyseFrames(fr.map((p) => ({ d: p.d, W: p.W, H: p.H })), null);
   check('volume warns when the body grows > T.volume', F2.issues.find((i) => i.key === 'volume').lvl === 'warn');
+}
+// --- set 348 F3: the GPT sketch takes its picture only from this run's Codex session folder
+{
+  const S = await import('../server.mjs'), os = await import('os');
+  const g = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-gen-')), mk = (sid, f) => { fs.mkdirSync(path.join(g, sid), { recursive: true }); fs.writeFileSync(path.join(g, sid, f), 'x'); return path.join(g, sid, f); };
+  const A = '01a21ce0-a873-7393-8663-ea669154eaa9', B = '01a21cf1-0000-7000-8000-000000000001', C = '01a21cf2-0000-7000-8000-000000000002';
+  mk(A, 'old.png'); const before = S.sessionDirs(g), t0 = Date.now() - 2000;
+  const mine = mk(B, 'exec-1.png'); mk(C, 'exec-9.png'); // C = another Codex job that ran at the same time (written last = newest)
+  check('session id read from Codex output', S.sessionIdOf(`workdir: x\nsession id: ${B}\n--------`) === B && S.sessionIdOf('no id') === '');
+  check('with the session id: only that folder, even when another job wrote a newer picture', S.sessionPng(g, t0, B, before) === mine);
+  check('no session id + two new folders = no picture (never a guess)', S.sessionPng(g, t0, '', before) === null);
+  fs.rmSync(path.join(g, C), { recursive: true });
+  check('no session id + exactly one new folder = that one', S.sessionPng(g, t0, '', before) === mine);
+  check('a bad session id is not used as a folder name', S.sessionPng(g, t0, '../' + B, [...before, B]) === null);
+  fs.rmSync(g, { recursive: true, force: true });
 }
 console.log(`SUMMARY ${pass} / ${pass + fail}`);
 process.exit(fail ? 1 : 0);
