@@ -193,3 +193,11 @@ z_pace.py <golden battles-00.jsonl> 400 = pace + silent events · z_silent.py <f
 - **Trap:** TEST_PART counts from 0 (0/4 to 3/4). D:/GitHub/automon-scratch/s415z8/part.sh <tag> <tests> <part>; ten parts at once = 5.6 min, two eighths of battle + two of bot at once = 2.5 min.
 - **NOT TESTED:** EN · phone · real mouse · frame time of a whole fight.
 - **Next:** he picks the next page (plan-set413 Part A: A3 food offer · A5 name + continue · A6 credits · A7 run end) · his answer about the old folders (s415q s s t u w x, s415z, z3, z5, z7).
+- **His answers (buttons, 29 Dec):** old folders = A1: the ten folders s415q s s t u w x, s415z, z3, z5, z7 deleted (about 20 GB), their 423 small scripts and the three t415z-zoom videos are in automon-scratch/s415z8/old-scripts. Next page = none of the four: PERFORMANCE first, see below.
+
+## Order for 416 (owner, 29 Dec): the sample must run as smoothly as possible. NOTHING STARTED (the chat was at 191k tokens)
+- **His words:** "ไปแก้เรื่อง เพอฟอรแมซหน่อยรู้สึกตอนเล่นมีจังหว้ะแลคๆ หลายจุดอยุ่นะ ผมอยากให้มันลื่ินที่สุดนะ"
+- **Ask first, one round:** where he feels it (shop, start of a fight, in a fight, page changes, windows) · at which speed · started how (F5 in the editor or a build) · if the look must stay exactly as it is, or a small loss is all right.
+- **Then measure, change nothing (skill find-cause):** s339zzf/g the way he plays, every picture's time split into scripts / drawing / rest, for each page, page change, window, buy, merge, drag, reroll, fight x1 x4 x8, bosses, result card. Tools: preview-set415/y/y_time.gd (splits the time), y3/y3_first.gd (what is drawn for the first time), w/w_time.gd, y/y_run_free.sh (no --fixed-fps, run alone, 26 s a run). A list of the worst stops with causes → his yes → fixes.
+- **Known (415y-3, 415z-5, 415z-8):** first fight with an empty cache: drawing under 40 ms · loading 8.3 s with an empty cache · fight, middle 8.8 ms x1, 8.6 ms x4 · about 60 ms in scripts when six strikes start = left as it was, one likely place · shop and page changes = never measured.
+- The free runs write into automon-scratch/s415y (keep it). Look stays as picked (PICKS.md); no values.
