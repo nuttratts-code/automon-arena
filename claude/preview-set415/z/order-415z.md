@@ -85,3 +85,9 @@ z_pace.py <golden battles-00.jsonl> 400 = pace + silent events · z_silent.py <f
 - **X4 look:** he did not answer it in this message. Still open, needed before the build.
 - **Order of work:** 415y-3 builds first (Relay), then 415z.
 - **Next:** his two picks → wait for the Relay to say s339zzf/g is free → build the table of "HIS PICKS" there → checks → video.
+
+## 415z-2: LAST TWO PICKS (29 Dec) = all picks of 415z are in
+- **Last fall: clip t415z-zoom3.mp4 PASSED** (x2, picture 0.3, camera 2.0 real s, card 1 s of fight time after the fall; `z_zoom2.gd win 2.0 2.0`).
+- **Survived by food X4:** his words "ให้เอาหารชนิดนั้นขึ้นมาแสดงแทน" = the picture of that food (X4) comes up on the creature, in place of heart / shield / "0" alone. Replaces A1 A2 A3.
+- **Ask before building X4 (not said by him):** does the number 0 show too, and does the body stay still as at a blocked hit? · size and time of the food picture (look first at how the opening shows foods and use the same, if it fits).
+- Still to try: a boss as the last fall, x4.
