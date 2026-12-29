@@ -850,8 +850,11 @@ export function simulate(teamA, teamB, opts = {}) {
   // ไม่มีคูลดาวน์เริ่ม: ตีครั้งแรกเมื่อคูลดาวน์ครบ 1 รอบ (โบนัสภูติขั้น 6 ปล่อยทันที)
   // ตั้งคูลดาวน์ก่อนผล "เริ่มแมตช์" แล้วคำนวณใหม่หลังจากนั้น โดยเก็บผลแช่แข็ง/ลดคูลดาวน์ที่เกิดตอนเริ่มไว้
   for (const f of F) { f.cd0 = effCd(f); f.cdLeft = f.cd0; }
-  for (const f of F) trigger(f, 'matchStart', {});
-  drainAll();
+  // ชุด 415y (ผู้ใช้สั่ง): เผ่า (ข้างบน) → อาหารของทั้งสองฝั่งจนครบ → สกิล "เริ่มแมตช์" ของตัวละคร (C-3)
+  for (const food of [true, false]) {
+    for (const f of F) trigger(f, 'matchStart', {}, s => (s.src === 'rune') === food);
+    drainAll();
+  }
   for (const f of F) f.cdLeft = Math.max(0, (f.tb.instant ? 0 : effCd(f)) + (f.cdLeft - f.cd0) - f.cdStart); // cdStart = ลดคูลดาวน์ตอนเริ่มแบบถาวร (22 ต.ค.)
   resolveDowns(); // ผลตอนเริ่มทำให้ล้มได้ (เช่นล้มทันที WN-7)
   if (BOSS) bossBars(); // ดาเมจตอนเริ่มแมตช์อาจทำแถบแรกหมดไปแล้ว

@@ -155,6 +155,21 @@ export const TESTS_BOSS = [
     eq(st.length, 1, 'มีผลหยุด 1 ครั้ง');
     eq(st[0].amount, 2000, 'บอสหยุดครึ่งเดียวของ 4 วินาที');
   }],
+  ['ลำดับตอนเริ่มแมตช์ (ชุด 415y): เผ่า → อาหารทั้งสองฝั่ง → สกิลเริ่มแมตช์ · กฎเฟส 1 ของบอสมาก่อนอาหาร', () => {
+    const cs = [dummy('A', { hp: L3(1000) }), dummy('C', { hp: L3(1000), skills: [{ when: 'matchStart', do: 'maxHpCut', to: 'allEnemies', v: L3(50) }] })], m = makeCharMap(cs);
+    const hp = side => { // อาหาร HP +100 อยู่ฝั่งตรงข้ามกับตัวตัด HP สูงสุด 50% · ลองทั้งสองฝั่ง
+      const fed = equipRunes(buildTeam([u('A')], m), [{ r: mkRune('hp', { mode: 'flat', v: 100, scope: 'team' }) }]).units, cut = buildTeam([u('C')], m);
+      const r = simulate(side ? cut : fed, side ? fed : cut, { rules: BR_RULES, detail: true, startOnly: true });
+      return r.units.find(x => x.side === side).st.maxHp;
+    };
+    eq([hp(0), hp(1)], [550, 550], '(1000 + 100) ตัดครึ่ง = อาหารก่อนสกิล ทั้งสองฝั่ง');
+    const fire = ['เพลิงเผา'], b = boss({ phases: [ph(0, [], [{ id: 'armorBar', v: 50 }])] });
+    const cf = [0, 1, 2, 3, 4, 5].map(i => dummy('F' + i, { tribe: fire[0], ...(i ? {} : { skills: [{ when: 'matchStart', do: 'shock', to: 'allEnemies', v: L3(3) }] }) }));
+    const rules = { ...BR_RULES, tribesOn: true, tribeBonus: { ...BR_RULES.tribeBonus, [fire[0]]: { ...BR_RULES.tribeBonus[fire[0]], startBurn: [7, 7, 7] } } };
+    const r = bossFight(cf, cf.map((c, i) => u(c.id, i >> 1, i & 1)), b, { rules, detail: true, runes: [{ r: mkRune('freeze', { sec: 4, bossPct: 50, scope: 'enemy' }) }] });
+    const got = r.events.filter(e => e.t === 0 && (e.k === 'phase' || (e.k === 'burn' && e.why === 'tribe') || (e.k === 'buff' && e.what === 'stun') || e.k === 'shock')).map(e => e.k);
+    eq(got, ['phase', 'burn', 'buff', 'shock'], 'เฟส 1 ของบอส → ไฟของเผ่า → อาหารมึนงง → สกิล');
+  }],
   ['บอส R4/R5: ตีโดนทุกตัวตาม % ที่ตั้ง · ตีตัวเลือดน้อยสุดก่อน', () => {
     const cs = [dummy('A', { hp: L3(1000) }), dummy('B', { hp: L3(100) })];
     const aoe = bossFight(cs, [u('A', 0, 0), u('B', 1, 0)], boss({ atk: 100, phases: [ph(0, [rl('aoe', 50)])] }));

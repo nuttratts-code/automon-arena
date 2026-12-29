@@ -1932,9 +1932,10 @@ func _run(team_a: Array, team_b: Array, o: Dictionary) -> Dictionary:
 	for f in F:
 		f.cd0 = _eff_cd(f)
 		f.cdLeft = f.cd0
-	for f in F:
-		_trigger(f, "matchStart", {})
-	_drain_all()
+	for food in [true, false]: # set 415y: tribe (above) → food of both sides → the creatures' own start skills (C-3)
+		for f in F:
+			_trigger(f, "matchStart", {}, func(s): return (s.get("src") == "rune") == food)
+		_drain_all()
 	for f in F:
 		f.cdLeft = maxf(0.0, (0.0 if _t(f.tb.get("instant")) else _eff_cd(f)) + (f.cdLeft - f.cd0) - f.cdStart)
 	_resolve_downs()
