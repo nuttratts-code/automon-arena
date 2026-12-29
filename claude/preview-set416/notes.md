@@ -1,0 +1,34 @@
+# Set 416: why the sample s339zzf/g lags (29 Dec 2026). Measured only, NOTHING in the game changed
+Owner's answers: lag at the start of a fight + in a fight · x1 · F5 in the editor · the look must stay exactly the same.
+PC: Ryzen 5 2600, RX 580, 60 Hz. Window 1600x900. Tools: p/ (p_run.sh, p_prof.sh; logs in automon-scratch/s416/logs).
+
+## Traps of the measuring (cost four runs)
+- A window with the NO_FOCUS flag (every p_live.gd `_boot`) runs at 21 to 28 pictures a second with V-Sync on. Not the game. For the pace use p_pace*.gd (flag not set). Not the cause: the graphics card clock, V-Sync off and on.
+- With V-Sync off the fight looks fine (middle 9 to 10 ms), so earlier free runs hid the steady slowness.
+- p_prof.sh = Godot's own function clock over the debugger connection: finds the function, its ms are too high.
+- F5 (debugger attached) costs about 5 %, the open editor about a third of one core: not the cause.
+
+## Found (V-Sync on, window in front, nothing touched)
+| # | What | Measured | Cause |
+|---|---|---|---|
+| 1 | Whole normal fight | 39 to 41 pictures a second (x4 39, x8 54, bosses B1 B5 60, shop 60); the same in every replay | battle_team.gd works out and draws bars, marks, chips of all creatures again for every picture (`_process` :134, `_draw_marks` :355, `_effects`, `_feet_bars`). Held still in a test: 50. Also the hidden shop held still: 53, middle 16.7 ms |
+| 2 | Press on fight | one picture of 0.28 to 0.45 s; a 120 s fight 0.67 s (V-Sync off) | app.gd `_on_fight` :722 counts the whole fight twice in that picture: plain (55 to 106 ms), then with details (222 to 414 ms, `show_result_of` :705; `_live_stat` battle.gd:197 copies all stats of all fighters each step). Rest: screen set-up, `_tribe_cols` ui/battle.gd:234 about 70 ms |
+| 3 | Many strikes in the same moment | scripts 15 to 48 ms in one picture, about once a second | attack_fx.gd: shapes of every strike built in the picture it starts (afx_look8.gd `_build` :174, afx_swirl.gd `_make` :344); lightning sent again for every picture (`_put` :1019) |
+| 4 | Many damage numbers in the same moment | 10 to 25 ms in one picture, together with 3 | px_num.gd `_draw` :89 draws each number dot by dot (about 9,000 checks for 11 numbers); dmg_digits.gd `_span` reads the symbol's picture the first time |
+| 5 | Camera move into the arena | nearly all pictures over 20 ms | fight_log.gd `_image` :299 makes the log's pictures during the move (5 to 13 ms a picture) |
+| 6 | Other pages, once each | skip to the end 0.56 s · back to the shop 0.21 s · reroll 0.13 to 0.14 s · buy 0.04 to 0.05 s · bench to board 0.07 s · take a food 0.06 s · pause menu 0.02 s | cause NOT looked for |
+
+Graphics card: 3 ms with V-Sync off, 8 to 12 ms with it on (it probably slows its own clock when it has little to do: not proven). So scripts + card together pass 16.7 ms.
+3D picture at half size: no clear gain (middle 21.9 ms, one stop of 558 ms when it changed), so the 3D look is not the cause.
+Not measured: merging (the test move was refused), drag with the mouse, fullscreen, web build.
+
+## Order for 416b (owner, 29 Dec): "แก้ข้อ 1–5 เลย · สำรองไฟล์ แก้ทีละข้อ วัดและเทียบภาพก่อน–หลัง ไม่รวมข้อ 6". NOTHING STARTED (the chat was at 234k tokens)
+This is his yes for items 1 to 5 in s339zzf/g, no new yes needed inside it. Item 6 is NOT in it.
+1. Backup: copy the scripts folder of the sample to D:/GitHub/automon-scratch/s339zzf/bak-416-scripts first (new folder, nothing overwritten).
+2. Before-shots of the same moments (shop, camera move, opening, six strikes at once, many numbers, chips, result card), with a fixed step (--fixed-fps), so that before and after can be compared px by px.
+3. One item at a time: 1 → 2 → 3 → 4 → 5. After EACH: the same measuring run + the same shots compared, numbers into this file. A look that changed = not done.
+4. Measuring: `POS=120,60 LIM=50 bash claude/preview-set416/p/p_run.sh <tag> p_pace2.gd nnn` (pace of the fight, before = 40) · `... p_rest.gd shop` (press on fight, before = 396 + 244 ms) · `... p_perf.gd late 8 free` (which script the slow pictures come from) · `p_prof.sh <tag> late 8 free` (function by function).
+5. Item 2 touches how the fight is counted: the result must stay exactly the same (Godot battle tests of the sample, skill port-parity). No values change. If scripts/battle.gd itself changes, it belongs in the port list too.
+6. Ideas, NOT tried: 1 work out marks and chips again only when something about that creature changed, bars alone each picture; the shop's own nodes rest while it is hidden · 2 one count with details in place of two (show_result_of throws the plain one away when they agree), and `_snap_stats` only for a fighter that changed · 3 build the shapes ahead of the strike, spread over pictures · 4 each number baked once into a texture · 5 the log's pictures made before the move or spread after it.
+- Claude's own calls so far: the order 1 to 5, the test teams (PL-7 SF-7 WN-7 HL-7 PT-4 WY-7 at level 3, round 12).
+- Skill idea for the owner (ask in the next chat): the way of measuring lag has now been worked out in sets 415w, 415y and 416 and went wrong three times: write it as a skill?
