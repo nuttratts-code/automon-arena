@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 415z-5 · the picks of 415z go into the sample · areas: automon-scratch/s415z3/g, **s339zzf/g scripts/ui**, claude/preview-set415/z + z3, PICKS
 - 🔒 set 415y-4 · rule: order at the start tribe → food → start skills (JS + Godot) · areas: src/core/battle.js, godot/scripts/battle.gd, combat-rules, tribe-rules, PICKS · branch claude/start-order-415y · NOT s339zzf/g
 - **Set 415y (29 Dec, PC · OPEN · COMPLETE WITH NOTES · sample only · values same):** 415y-3: stun, no skills, B5, chip order, first-fight stop BUILT + checked in s339zzf/g; video t415y3-cc.mp4 sent. **s339zzf/g is FREE for 415z** (its z3_build.py fits on top). C (with max HP cut) waits for his answer. **Next:** claude/preview-set415/notes.md "415y-3".
 - **Set 415z (29 Dec, PC · OPEN · NOT finished · draft in a copy, s339zzf/g unchanged and FREE · values same):** 415z-4: in automon-scratch/s415z3/g pieces, phase ring, food picture and the blocked 0 work; B3 + B5 see-through also at the last phase (his A1). Left: that must start after the flash. No video yet, **do NOT close the fight page before he passes it.** **Next (415z-5):** claude/preview-set415/z/order-415z.md "415z-4".
