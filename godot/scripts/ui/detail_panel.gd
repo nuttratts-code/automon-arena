@@ -316,8 +316,8 @@ func _rows(m: String) -> void:   # [{"y", "lines": [[y, x, font, colour, text]],
 		else:
 			y = _u(23.0)
 			var step := _u(32.0 if _foods.is_empty() else 30.0)   # set 407u: clear of the food button
-			for e in _effs(): _rowsd.append({"y": y, "eff": e}); y += step   # set 407m (owner D1): buffs before shock / burn, as on the field
-			for q in _nums(): _rowsd.append({"y": y, "num": q}); y += step
+			for q in _nums(): _rowsd.append({"y": y, "num": q}); y += step   # 415y (owner): burn + shock are always the first two
+			for e in _effs(): _rowsd.append({"y": y, "eff": e}); y += step
 			_total = y - step + _u(10.0)
 		if _total <= full: break
 	var win := minf(full, _total)
@@ -432,7 +432,7 @@ func _draw_vitals(m: Transform2D) -> void:   # HP + shield · cooldown, side by 
 		return
 	_tx(_ov, m, f, b.position.x, cy, TH.ui_text("cd"), 8, SUB8)
 	_tx(_ov, m, f, b.end.x, cy, TH.ui_text("t_cd", {"t": "%.2f" % _bt._cd_now(v)}), 8, TXT8, true)
-	_bar(_ov, Rect2(b.position + by, b.size), [[maxf(0.0, _bt._cd_frac(v)), Color8(79, 127, 196) if int(v["side"]) == 0 else Color8(192, 86, 79)]])
+	_bar(_ov, Rect2(b.position + by, b.size), [[maxf(0.0, _bt._cd_frac(v)), Color(_bt.STOP_COL, 1.0) if _bt._stun_left(v) > 0.0 else Color8(79, 127, 196) if int(v["side"]) == 0 else Color8(192, 86, 79)]])
 
 func _arrow(r: Rect2, right: bool) -> void:   # triangle 9 x 14 px
 	var p := PackedVector2Array([r.position, Vector2(r.end.x, r.get_center().y), Vector2(r.position.x, r.end.y)]) if right else PackedVector2Array([Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y), Vector2(r.position.x, r.get_center().y)])

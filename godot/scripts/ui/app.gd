@@ -107,6 +107,7 @@ func build() -> void:
 	theme = TH.build()
 	var base: Array = R.game()["derived"]["characters"]
 	chars = base if bool(get_meta("no_hub_names", false)) else CH.with_names(base, CH.hub_names()) # set 248: asset-hub names (meta = tests only)
+	RB.hub_names = {} if bool(get_meta("no_hub_names", false)) else CH.hub_names() # 415l: the bosses too
 	cm = T.make_char_map(chars)
 	bg = ColorRect.new()
 	bg.color = TH.c("bg")
@@ -812,36 +813,64 @@ func _on_fight() -> void:
 	else:
 		save_run()
 	popups.close()
-	_show_battle(shown, view_map(team_b), _battle_title(rb, foe, round), [_rn_battle(runes), [] if rb != null else _rn_battle(fr)], false, {"team": team_a, "boss": rb})
+	_show_battle(shown, view_map(team_b), _battle_title(rb, foe, round), [_rn_battle(runes, team_a), [] if rb != null else _rn_battle(fr, team_b)], false, {"team": team_a, "boss": rb})
 
 func _battle_title(rb: Variant, foe: Variant, round: Variant) -> String:
 	if rb != null:
-		return TH.ui_text("b_boss", {"b": str(rb["boss"]["name"]), "k": R.js_num(float(rb["k"]))})
+		return TH.ui_text("b_boss", {"b": RB.shown_name(rb["boss"]), "k": R.js_num(float(rb["k"]))})
 	if foe != null:
 		return TH.ui_text("b_foe", {"r": R.js_num(float(foe["round"]))})
 	return TH.ui_text("b_match", {"r": R.js_num(float(round))})
 
+# set 415k (owner E1 F1 G1): the foods that work on each creature of a team, the same list in the shop and in the fight, both sides:
+# worn (its pair too) + foods for its row, lane, tribe (tribes given by foods count, as in runes.gd equip_runes) or the whole team.
+# Left out: foods that do nothing in a fight, and foods against the other side (only in the list of the corner icon).
+# list = compact runes · team = [{id, row, lane}] -> {"row:lane": [[food id, name]]}
+func foods_at(list: Array, team: Array) -> Dictionary:
+	var eqs := RR.rn_from_compact(list).filter(func(e): return not RN.RUNE_RUN_ONLY().has(e["r"].get("eff")))
+	var us := []
+	for t in team:
+		if t is Dictionary and cm.get(t.get("id")) is Dictionary:
+			var c: Dictionary = cm[t["id"]]
+			us.append({"row": t["row"], "lane": t["lane"], "tribe": c["tribe"], "extraTribes": (c["extraTribes"] as Array).duplicate()})
+	var tr: Array = R.mod("rules")["TRIBES"]
+	for e in eqs:
+		if e["r"]["eff"] == "addTribe":
+			var gain: Variant = e["r"].get("gain") if tr.has(e["r"].get("gain")) else tr[0]
+			for u in us:
+				if RN._in_scope(u, e["r"], e):
+					u["extraTribes"].append(gain)
+	var out := {}
+	for u in us:
+		var l := []
+		for e in eqs:
+			var pair: bool = RN._same_slot(u, e["partner"])
+			if pair or RN._in_scope(u, e["r"], e):
+				l.append([str(e["r"]["id"]), _food_name(e) + (TH.ui_text("food_pair") if pair else "")])
+		out["%d:%d" % [int(u["row"]), int(u["lane"])]] = l
+	return out
+
+func _food_name(e: Dictionary) -> String:
+	return str(e["r"]["name"]) + (" ×" + R.js_num(float(e["n"])) if float(R.js_or0(e.get("n"))) > 1.0 else "")
+
 # web rnBattle(): which rune names show where in a fight → {team: [names], slot: {"side:row:lane": [names]}} (side filled by the caller's list order)
-func _rn_battle(list: Array) -> Dictionary:
+func _rn_battle(list: Array, units: Array) -> Dictionary:
 	var team := []
 	var slot := {}
-	var ids := {} # set 407: "row:lane" -> [[food id, name]] for the panel's food list
 	for e in RR.rn_from_compact(list):
 		var r: Dictionary = e["r"]
 		if RN.RUNE_RUN_ONLY().has(r.get("eff")):
 			continue # money / shop runes do nothing in a fight
-		var nm := str(r["name"]) + (" ×" + R.js_num(float(e["n"])) if float(R.js_or0(e.get("n"))) > 1.0 else "")
+		var nm := _food_name(e)
 		if e["slot"] != null and RR.rn_needs_slot(r):
 			var k := "%d:%d" % [int(e["slot"][0]), int(e["slot"][1])]
 			slot[k] = (slot.get(k, []) as Array) + [nm]
-			ids[k] = (ids.get(k, []) as Array) + [[str(r["id"]), nm]]
 		else:
 			team.append(nm)
 		if e["partner"] != null:
 			var k2 := "%d:%d" % [int(e["partner"][0]), int(e["partner"][1])]
 			slot[k2] = (slot.get(k2, []) as Array) + [nm + " (คู่)"]
-			ids[k2] = (ids.get(k2, []) as Array) + [[str(r["id"]), nm + TH.ui_text("food_pair")]]
-	return {"team": team, "slot": slot, "ids": ids}
+	return {"team": team, "slot": slot, "ids": foods_at(list, units)}
 
 func _show_battle(res: Dictionary, charmap: Dictionary, title: String, runes: Array, as_replay: bool, info := {}) -> void:
 	battle.remember_panel() # set 407: the fight's panel stands where the shop's stands; read it before anything moves
@@ -1005,7 +1034,7 @@ func watch_replay(i: int) -> void:
 	pending_end = null
 	replay_mode = {"back": "runEnd" if screen == "runEnd" else "prep", "x": x}
 	var shown := show_result_of(x["a"], x["b"], res, n, x.get("g", 0.0), x.get("d"), x["r"], fn, x.get("fs", 0.0))
-	_show_battle(shown, view_map(x["b"]), TH.ui_text("b_replay", {"r": R.js_num(float(x["r"]))}), [_rn_battle(n), _rn_battle(fn) if x["b"] is Array else []], true,
+	_show_battle(shown, view_map(x["b"]), TH.ui_text("b_replay", {"r": R.js_num(float(x["r"]))}), [_rn_battle(n, x["a"]), _rn_battle(fn, x["b"]) if x["b"] is Array else []], true,
 		{"team": x["a"], "boss": {"boss": RB.run_boss_by_id(x["b"]["boss"]), "k": x["b"]["k"]} if x["b"] is Dictionary else null})
 
 func say_info(t: String) -> void:
@@ -1120,9 +1149,14 @@ func runes_on(u: Dictionary) -> Array:
 				out.append((str(rec["name"]) if rec is Dictionary else str(id)) + pr[1])
 	return out
 
-func foods_on(u: Dictionary) -> Array: # set 407: = runes_on with the ids: [[food id, name]]
-	var out := []
+func foods_on(u: Dictionary) -> Array: # set 407: the food list of the shop's detail panel: [[food id, name]]
+	for x in SH.board_units(P):
+		if is_same(x["u"], u): # set 415k: on the board = the list of the fight
+			return foods_at(RR.rn_compact(P), SH.team_entries(P)).get("%d:%d" % [int(x["ref"]["row"]), int(x["ref"]["lane"])], [])
+	var out := [] # bench, extra slot: it does not fight, so only what it wears
 	for id in P["rn"]["bag"]:
+		if RN.RUNE_RUN_ONLY().has((RR.rn_rec(id) if RR.rn_rec(id) is Dictionary else {}).get("eff")):
+			continue
 		for pr in [[RR.rn_unit_of(P, id), ""], [RR.rn_unit_of(P, id, true), TH.ui_text("food_pair")]]:
 			if pr[0] != null and is_same(pr[0], u):
 				var rec: Variant = RR.rn_rec(id)

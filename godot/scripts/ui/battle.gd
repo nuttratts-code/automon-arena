@@ -176,6 +176,11 @@ func setup(a: Control) -> void:
 	v.add_child(tray_hold)
 	# 7d: live details of a tapped unit, floating over the half of the field the unit is NOT on
 	view.unit_tapped.connect(_on_unit_tapped)
+	flog = load("res://scripts/ui/fight_log.gd").new() # set 415g (owner K3): who hits whom, under the panels and the result card
+	flog.view = view
+	view.flog = flog
+	add_child(flog)
+	flog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	live = Live.new()
 	live.close_pressed.connect(unpick)
 	add_child(live)
@@ -193,6 +198,7 @@ func slide(p: float) -> void:
 	ARENA.slide(top_hold, -p * (top_hold.size.y + 16.0))
 	ARENA.slide(tray_hold, p * (tray_hold.size.y + 16.0))
 	_away = p
+	flog.modulate.a = 1.0 - p
 
 
 var _team: Control = null # battle_team.gd: bars + badges under every unit, team panels, picked-unit details
@@ -213,8 +219,9 @@ func _process(_d: float) -> void:
 
 # ---------- set 407: the tapped unit's details = the shop's panel (detail_panel.gd, fight mode): own right, foe left ----------
 var fight_info := {} # {"team": your entries at the start (perm), "boss": {"boss", "k"} | null} (app._show_battle)
+var flog: Control = null # set 415g: the fight log
 var slot_foods := {} # "side:row:lane" -> [[food id, name]]
-var _first := {}     # uids that stood there at the start (a summoned one wears nothing)
+var _first := {}     # uid -> "side:row:lane" of the start (a summoned one has no foods)
 var _fp: Control = null
 
 # ---------- set 407m (owner A2 B1): the shop's tribe column, own side left, foe right (tribe_col.gd) ----------
@@ -284,13 +291,12 @@ func _follow_pick() -> void:
 			fp.close()
 	elif not fp.visible or fp.uid() != uid:
 		var v: Dictionary = view.units[uid]
-		var at := "%d:%d:%d" % [v["side"], v["row"], v["lane"]]
 		var own: bool = int(v["side"]) == 0 and _first.has(uid)
 		var perm := {}
 		for e in (fight_info.get("team") if own and fight_info.get("team") is Array else []):
 			if e is Dictionary and int(e.get("row", -1)) == int(v["row"]) and int(e.get("lane", -1)) == int(v["lane"]) and e.get("perm") is Dictionary:
 				perm = e["perm"]
-		fp.show_unit(v, view.cm[v["id"]], slot_foods.get(at, []) if own else [], perm, _boss_of(v), _team)
+		fp.show_unit(v, view.cm[v["id"]], slot_foods.get(_first.get(uid, ""), []), perm, _boss_of(v), _team)
 	if uid >= 0 and (view.picked == null or int(view.picked) != uid):
 		view.set_picked(uid) # a tap on the body beside its slot: the ring goes to the unit of the panel
 	var r: Rect2 = fp.get_global_rect() if fp.visible else Rect2()
@@ -301,16 +307,14 @@ func _cycle_speed() -> void:
 	var i := SPEEDS.find(int(app.speed))
 	speed_changed.emit(SPEEDS[(i + 1) % SPEEDS.size()])
 
-# s347 r8k part 2 (r8b mock, set 346 runes shown as food): cloche icon + "อาหารศัตรู N" on a lock-row plate
-# (236 × 46 px @1600 = 126 × 25 UI; icon 26 px = 14 UI at 18 px in; words Mitr 24 px = 13 UI). Tap = the full list as before.
+# set 415j (owner B2): the foods of a side = the cloche alone, no plate, words or number (22 UI in a 33 x 25 tap area). Tap = the full list as before.
 func _rune_btn(nm: String) -> Button:
-	var b := PB.button(PB.lock_parts(), "", 13, TH.font("display"), R8_INK)
+	var b := Button.new()
 	b.name = nm
 	b.visible = false
-	var l: Label = b.get_node("Text")
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	l.offset_left = 9.6 + 14.0 + 5.3
+	b.custom_minimum_size = Vector2(33.0, 25.0)
+	for st in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	var ic := TextureRect.new()
 	ic.name = "Cloche"
 	ic.texture = load("res://data/ui_shop/s347/rune.png")
@@ -318,17 +322,11 @@ func _rune_btn(nm: String) -> Button:
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ic.size = Vector2(14.0, 14.0)
-	ic.position = Vector2(9.6, 5.5)
+	ic.size = Vector2(22.0, 22.0)
+	ic.position = Vector2(5.0, 1.0)
 	b.add_child(ic)
 	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	return b
-
-func _rune_btn_text(b: Button, t: String) -> void:
-	var l: Label = b.get_node("Text")
-	l.text = t
-	var w: float = l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
-	b.custom_minimum_size = Vector2(maxf(126.0, ceilf(l.offset_left + w + 12.0)), 25.0)
 
 # clock + pause + fast-forward (tap = next speed 1 → 2 → 4 → 8 → 16) as white icons, grouped at the top-right edge.
 # No skip / auto-skip (owner set 325 B2: the sample has none; a match plays to its end, up to 16×).
@@ -501,10 +499,13 @@ func start(res: Dictionary, charmap: Dictionary, title_text: String, runes: Arra
 	btn_stop.set_pressed_no_signal(false)
 	clock.text = TH.ui_text("t_sec", {"t": "0.0"})
 	view.speed = float(app.speed)
+	flog.clear()
 	view.load_result(res, charmap)
+	flog.prepare()
 	_first = {}
 	for k in view.units:
-		_first[int(k)] = true
+		var u0: Dictionary = view.units[k]
+		_first[int(k)] = "%d:%d:%d" % [u0["side"], u0["row"], u0["lane"]]
 	_tribe_cols()
 	_place_runes(runes)
 	set_speed_ui(app.speed)
@@ -691,7 +692,6 @@ func _place_runes(runes: Array) -> void:
 		rune_names[i] = team
 		var b: Button = rn_r if i == 1 else rn_l
 		b.visible = not team.is_empty()
-		_rune_btn_text(b, TH.ui_text("b_runes", {"who": TH.ui_text("b_who_foe" if i == 1 else "b_who_you"), "n": str(team.size())}))
 		slot_foods.merge(d.get("ids", {}))
 		for key in d["slot"]:
 			slot_runes[key] = d["slot"][key]   # set 407 (owner): no violet mark on the field; the food button of the panel shows them

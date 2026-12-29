@@ -336,6 +336,54 @@
    "ms": 150,
    "n": 8,
    "pingpong": false
+  },
+  "B1": {
+   "fh": 92,
+   "fw": 112,
+   "ms": 150,
+   "n": 8,
+   "pingpong": false,
+   "pad": [
+    24,
+    24,
+    24,
+    4
+   ]
+  },
+  "B2": {
+   "fh": 64,
+   "fw": 64,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "B3": {
+   "fh": 64,
+   "fw": 64,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "B4": {
+   "fh": 64,
+   "fw": 64,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "B5": {
+   "fh": 64,
+   "fw": 64,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
+  },
+  "B6": {
+   "fh": 64,
+   "fw": 64,
+   "ms": 150,
+   "n": 1,
+   "pingpong": false
   }
  },
  "units_f3": {

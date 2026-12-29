@@ -118,7 +118,7 @@ static func _mid(fx: Node3D, f: Dictionary, v: Dictionary) -> Vector3:
 
 # ---------- the ball ----------
 static func _r(f: Dictionary) -> float: # across = about 45 % of the creature, as the fire ball
-	return clampf(maxf(float(f["tall"]), float(f["wide"])) * 0.225, 0.30, 0.52)
+	return clampf(maxf(float(f["tall"]), float(f["wide"])) * 0.225, 0.30, 0.52) * float(f.get("k", 1.0)) # k (415p) = a small moment
 
 static func _orb(fx: Node3D, back: bool, at: Vector3, r: float, sd: float, t: float, hot: float, al: float) -> void:
 	var x := Vector3.RIGHT * r * 1.8
@@ -150,6 +150,18 @@ static func ball(fx: Node3D, back: bool, at: Vector3, r: float, seed_: int, h: f
 static func _fly(fx: Node3D, a: Vector3, b: Vector3, q: float) -> Vector3: # the arc of the fire ball
 	return a.lerp(b, q) + fx._up() * clampf(a.distance_to(b) * 0.20, 0.7, 1.7) * 4.0 * q * (1.0 - q)
 
+# 415p: the head of a small shot. The ball of form 1 is dark in the middle: at half its size it reads as a hole. So: bright squares close together, they flicker
+static func _spark(fx: Node3D, f: Dictionary, at: Vector3, r: float, h: float) -> void:
+	var sp: Array = fx.LOOKS[fx.look]["spark"]
+	var px := minf(float(f["px"]), 0.05)
+	var g := RandomNumberGenerator.new()
+	g.seed = int(f["seed"]) + 900 + int((h + 2.0) / 0.034) * 131
+	fx._disc(1, at, r * 2.2, Color(sp[1].r, sp[1].g, sp[1].b, 0.55))
+	for i in 22:
+		var q := sqrt(g.randf())
+		var o := Vector2.from_angle(g.randf_range(0.0, TAU)) * q * r * 0.95
+		_grain(fx, at + Vector3.RIGHT * o.x + fx._up() * o.y, [2, 3, 3, 4][g.randi_range(0, 3)], px, sp[0] if q < 0.62 else (sp[2] if i % 5 == 0 else sp[1]))
+
 static func shot(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 	if f["src"] == null or h < GROW or h > 0.16: return
 	var a: Vector3 = f["src"]
@@ -159,13 +171,14 @@ static func shot(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 	var at := _fly(fx, a, b, q)
 	if h < 0.0:
 		var k := smoothstep(GROW, LEAVES, h)
-		ball(fx, false, at, r * (0.25 + 0.75 * k), int(f["seed"]), h, minf(1.0, k * 1.6))
+		if f.has("k"): _spark(fx, f, at, r, h)
+		else: ball(fx, false, at, r * (0.25 + 0.75 * k), int(f["seed"]), h, minf(1.0, k * 1.6))
 	# the tail: pixel grains that stay where the ball has passed, big and close at the ball, small and few at the end
 	var sp: Array = fx.LOOKS[fx.look]["spark"]
 	var px := minf(float(f["px"]), 0.05) # a placeholder boss has huge pixels
 	var g := RandomNumberGenerator.new()
 	g.seed = int(f["seed"]) + 700
-	var many := clampi(int(a.distance_to(b) * 46.0), 130, 300)
+	var many := int(clampi(int(a.distance_to(b) * 46.0), 130, 300) * float(f.get("k", 1.0)))
 	for i in many:
 		var s := (float(i) + g.randf()) / many
 		var o := Vector2.from_angle(g.randf_range(0.0, TAU)) * sqrt(g.randf()) * r * 0.95
@@ -178,7 +191,7 @@ static func shot(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 		var k := age / life
 		var p := o * (1.0 - 0.6 * k) + go * age
 		var to: Vector3 = _fly(fx, a, b, s) + Vector3.RIGHT * p.x + fx._up() * p.y
-		if h < 0.0 and Vector2(to.x - at.x, (to - at).dot(fx._up())).length() < r * 0.92: continue # the ball stays clear
+		if not f.has("k") and h < 0.0 and Vector2(to.x - at.x, (to - at).dot(fx._up())).length() < r * 0.92: continue # the ball stays clear
 		_grain(fx, to, maxi(1, roundi(big * (1.0 - 0.8 * k))), px, sp[0] if k < 0.35 and c < 0.6 else (sp[2] if k > 0.6 and c > 0.55 else sp[1]))
 
 # one square on the creatures' own pixel grid, n pixels wide
@@ -193,11 +206,13 @@ static func burst1(fx: Node3D, f: Dictionary, at: Vector3, star: Vector2, low: V
 	var px := minf(float(f["px"]), 0.05) # a placeholder boss has huge pixels
 	var r := _r(f)
 	var o: Vector3 = at + Vector3.RIGHT * star.x + fx._up() * star.y
-	var far := clampf(maxf(float(f["tall"]), float(f["wide"])) * 0.85, 0.85, 1.9)
+	var k: float = f.get("k", 1.0)
+	var far := clampf(maxf(float(f["tall"]), float(f["wide"])) * 0.85, 0.85, 1.9) * k
 	var g := RandomNumberGenerator.new()
 	g.seed = int(f["seed"]) + 77
-	for i in 96:
-		var d := Vector2.from_angle((float(i) + g.randf()) / 96.0 * TAU)
+	var many := int(96 * k)
+	for i in many:
+		var d := Vector2.from_angle((float(i) + g.randf()) / many * TAU)
 		var from := r * 1.15 * sqrt(g.randf())
 		var reach := far * lerpf(0.05, 1.25, g.randf())
 		var life := g.randf_range(0.18, 0.46)
@@ -209,8 +224,26 @@ static func burst1(fx: Node3D, f: Dictionary, at: Vector3, star: Vector2, low: V
 		var col: Color = sp[0] if q < 0.22 or (q < 0.5 and cc < 0.35) else (sp[2] if q > 0.5 and cc > 0.62 else sp[1])
 		_grain(fx, o + Vector3.RIGHT * p.x + fx._up() * p.y, maxi(1, roundi(big * (1.0 - 0.8 * q))), px, col)
 	var fl := exp(-h * 26.0)
-	fx._disc(1, o, 0.95 * (0.7 + 0.3 * fl), Color(c.r, c.g, c.b, minf(1.0, fl * 1.2)))
-	fx._flat("b1", (f["feet"] as Vector3) + Vector3(0, 0.05, 0), 1.4, Color(c.r, c.g, c.b, 0.55 * exp(-h * 9.0)))
+	fx._disc(1, o, 0.95 * k * (0.7 + 0.3 * fl), Color(c.r, c.g, c.b, minf(1.0, fl * 1.2)))
+	fx._flat("b1", (f["feet"] as Vector3) + Vector3(0, 0.05, 0), 1.4 * (0.4 + 0.6 * k), Color(c.r, c.g, c.b, 0.55 * k * exp(-h * 9.0)))
+
+# 415p (owner C1): one short thin bolt from right above the creature to its middle, pixel twigs, gone in 0.2 s
+static func drop(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
+	if h < -0.10 or h > 0.24: return
+	var m := _mid(fx, f, v)
+	var px := minf(float(f["px"]), 0.05)
+	var g := RandomNumberGenerator.new()
+	g.seed = int(f["seed"]) + 40
+	var top: Vector3 = m + Vector3.RIGHT * g.randf_range(-0.30, 0.30) + fx._up() * (float(f["tall"]) * 0.5 + 0.9)
+	var pts := _lay(fx, _rough(g, 0.10, 4), top, m)
+	if h < 0.0:
+		pts = _cut(pts, 0.0, pow(1.0 + h / 0.10, 0.8))
+		if pts.size() < 2: return
+	var w := 0.026 if h < 0.0 else (0.050 if h < 0.05 else lerpf(0.038, 0.018, minf(1.0, (h - 0.05) / 0.15)))
+	var ws := []
+	for i in pts.size(): ws.append(w * g.randf_range(0.85, 1.15) * (minf(1.0, float(pts.size() - 1 - i) / 3.0) if h < 0.0 else 1.0))
+	if h < 0.0: _line(fx, false, pts, ws)
+	else: _thin(fx, false, pts, ws, maxf(0.0, (h - 0.05) / 0.19), g, px)
 
 # ---------- form 3 ----------
 # thin lightning: a shape between two points (0 .. 1 along, fine and coarse bends), laid between a and b on the screen

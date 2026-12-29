@@ -17,8 +17,8 @@ const T_OUT := 0.62
 const T_END := 0.86
 const SUMS := ["shock", "burn"] # 411v: several of one beat = one number. 411zzk: they stand on the body like a hit (r63c), what is taken = the next row on top; a row under the hit is cut by the stat tags
 const ROW := 13.0 # dots from one number to the next: a symbol is 12 high + its shadow
-const SYMS := {"hit": "atk", "reflect": "atk", "burn": "burn", "shock": "shock",
-	"+atkUp": "atk", "+multiUp": "multi", "+burnHitUp": "burn", "+shockHitUp": "shock", "+armorHitUp": "armor", "+healHitUp": "heal", "+hpUp": "hp"} # not in here = no symbol
+const SYMS := {"hit": "atk", "reflect": "atk", "skill": "atk", "execute": "atk", "counter": "atk", "armorBreak": "atk", "downSkill": "atk", "link": "atk", "storm": "atk", "burn": "burn", "shock": "shock",
+	"+atkUp": "atk", "+multiUp": "multi", "+burnHitUp": "burn", "+shockHitUp": "shock", "+armorHitUp": "armor", "+healHitUp": "heal", "+hpUp": "hp", "hpCut": "hpcut"} # not in here = no symbol
 const WHITE := [Color8(222, 226, 232), Color8(255, 255, 255), Color8(140, 140, 140)] # middle, top 2 rows, bottom 2 rows
 const TEAL := [Color8(70, 190, 150), Color8(150, 240, 205), Color8(30, 110, 90)] # more heal: the three tones of its cross
 
@@ -34,6 +34,47 @@ func _init() -> void:
 func clear() -> void:
 	for f in live: (f["n"] as Node).queue_free()
 	live = []
+	for f in foods: (f["n"] as Node).queue_free()
+	foods = []
+
+# 415z (owner): a hit survived by a food = that food's picture comes up over the creature
+const FOOD_T := 0.8
+var foods: Array = []
+func food(group: String, id: Variant, tex: Texture2D) -> void:
+	if tex == null or stage == null or stage.unit(group, id) == null: return
+	var n := TextureRect.new()
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	n.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	n.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	n.texture = tex
+	add_child(n)
+	foods.append({"n": n, "g": group, "id": id, "t": -0.10, "y": null}) # comes with the number (battle_view.gd LATER), after the slash
+	_foods(0.0)
+
+func _foods(dt: float) -> void:
+	var one := get_viewport().get_final_transform().get_scale().x
+	var tall := float(get_viewport().get_visible_rect().size.y) * one
+	var inv := get_global_transform().affine_inverse()
+	var keep := []
+	for f in foods:
+		f["t"] = float(f["t"]) + dt
+		var v: Variant = stage.unit(f["g"], f["id"])
+		var n: TextureRect = f["n"]
+		if v == null or not is_instance_valid(v["spr"]) or float(f["t"]) >= FOOD_T:
+			n.queue_free()
+			continue
+		keep.append(f)
+		var dot := maxf(1.0, roundf(2.0 * tall / 1061.0)) / one
+		n.size = n.texture.get_size() * dot
+		var b: Rect2 = AFX.body(v["spr"])
+		var p: Vector2 = inv * (stage.on_screen(v["home"] + Vector3.RIGHT * b.get_center().x + AFX._up() * b.end.y) as Vector2)
+		var y := p.y - 6.0 * dot * (1.0 - pow(1.0 - clampf(float(f["t"]) / 0.18, 0.0, 1.0), 2.0))
+		for o in live: # it stands on top of the numbers, never under one (415z-4)
+			if o["g"] == f["g"] and o["id"] == f["id"]: y = minf(y, (o["n"] as Control).position.y - 2.0 * dot)
+		f["y"] = y if f["y"] == null or float(f["t"]) <= 0.0 else minf(f["y"], maxf(y, float(f["y"]) - 400.0 * dt)) # a number that comes later pushes it up, no jump
+		n.position = (Vector2(p.x - n.size.x * 0.5, float(f["y"]) - n.size.y) * one).round() / one
+		n.modulate.a = 0.0 if float(f["t"]) < 0.0 else 1.0 - smoothstep(FOOD_T - 0.18, FOOD_T, f["t"])
+	foods = keep
 
 func pop(group: String, id: Variant, text: String, why: String, k: int, wait: float = 0.0) -> void: # k = px per dot at 1061 px screen height, wait (411zzq) = s until it is seen
 	if stage == null or stage.unit(group, id) == null:
@@ -47,7 +88,7 @@ func pop(group: String, id: Variant, text: String, why: String, k: int, wait: fl
 		mine.erase(same[0])
 	var n: Control = PXN.new()
 	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	n.text = text
+	n.text = ("+" + text) if good else text # 415z (owner E3): everything gained has a plus
 	n.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if SYMS.has(why): n.icon = load("res://data/ui_icons/px12s_%s.png" % SYMS[why])
 	n.shade = 1
@@ -103,6 +144,7 @@ func seek(dt: float) -> void:
 	_step(dt)
 
 func _process(delta: float) -> void:
+	if not hold and not foods.is_empty(): _foods(delta * clampf(rate, 0.0, 2.0))
 	if not hold and not live.is_empty():
 		_step(delta * clampf(rate, 0.0, 2.0))
 

@@ -10,6 +10,11 @@ const Rng := preload("res://scripts/rng.gd")
 
 const DUMMY_ID := "DUMMY"
 
+# ---- Godot only (no JS twin), 415l: boss names from the asset hub, like the creatures' (ui/app.gd fills it; tests + logic keep the game.json names) ----
+static var hub_names := {}
+static func shown_name(b: Dictionary) -> String:
+	return str(hub_names.get(b.get("id"), R.js_str(b.get("name"))))
+
 static func RUN_STAGE() -> Dictionary:
 	return R.mod("runboss")["RUN_STAGE"]
 
@@ -80,6 +85,6 @@ static func run_boss_char(b: Dictionary, k: float, stage: Variant = null, extra:
 	var sg := _stage(stage)
 	var at := S.boss_at(b, k, boss_extra_of(extra, sg), _g2(sg))
 	var b3 := func(v: Variant) -> Array: return [v, v, v]
-	return {"id": b["id"], "name": "%s (บอส)" % R.js_str(b.get("name")), "tribe": b.get("tribe"), "extraTribes": [], "rarity": "ตำนาน", "price": 0.0, "rowHint": "หน้า",
+	return {"id": b["id"], "name": "%s (บอส)" % shown_name(b), "tribe": b.get("tribe"), "extraTribes": [], "rarity": "ตำนาน", "price": 0.0, "rowHint": "หน้า",
 		"hp": b3.call(at["hp"]), "atk": b3.call(at["atk"]), "cdMs": b3.call(b.get("cdMs")), "multi": b3.call(b.get("multi")),
 		"burn": b3.call(R.js_or0(b.get("burn"))), "shock": b3.call(R.js_or0(b.get("shock"))), "armorHit": b3.call(0.0), "healHit": b3.call(0.0), "skills": []}

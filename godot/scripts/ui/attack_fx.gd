@@ -16,6 +16,8 @@ const BOLT := preload("res://scripts/ui/afx_bolt.gd") # 411zza, 411zzb: the ligh
 const HIT := preload("res://scripts/ui/afx_hit.gd") # 411za
 const BUF := preload("res://scripts/ui/afx_buf.gd") # 411zc
 const REV := preload("res://scripts/ui/afx_rev.gd") # 411zi
+const FALL := preload("res://scripts/ui/afx_fall.gd") # 415n
+var falls: Array = [] # 415n: creatures falling right now
 const STENCIL := 7          # stage3d.gd: creatures mark their pixels with it, the dark layer and ground lights leave them out
 const PITCH := 8.5
 const LEAD := 0.36          # s between the start and the hit
@@ -213,15 +215,69 @@ func prepare() -> void:
 	for k in ["xu9", "xf9", "xg8"]: # the fire's own warm() mesh is gone after 0.3 s, the first picture may take longer
 		FIRE.V8._build(self, m.mesh, k, [[Vector3.ZERO, Color(12, 0, 0, 0), Color(0, 0, 0.5, 0), Color(0, 0, 0, 0), Color(1, 1, 1, 1)]])
 	m.set_instance_shader_parameter("fade", 0.0)
+	m.material_overlay = FALL.white(null)
+	BAR.warm(self)
 	var flat := _mats.keys().filter(func(k: Variant) -> bool: return not str(k).begins_with("x"))
 	for k in flat:
 		if not _q.has(k): _q[k] = [[Vector3.ZERO, Vector3.RIGHT * 0.1, Vector3(0.1, 0.1, 0), Vector3.UP * 0.1, Color(0, 0, 0, 0)]]
 	_put(_ground, flat)
+	var small := _first_looks()
 	_night.visible = true # their colours are still the ones that change nothing (x 1, + 0)
 	_flash.visible = true
 	for i in 2: await RenderingServer.frame_post_draw
 	m.queue_free()
+	for n in small: n.queue_free()
 	if live.is_empty() and hits.is_empty() and bufs.is_empty() and revs.is_empty(): clear()
+
+# 415y (owner F1): what the first fight draws besides the strikes: a creature with its white shape, its two shadows, a lit ring on a tile, a bird, the
+# fight's own bars. Too small to be seen. The materials stay in _kept: Godot throws a look away with its last material
+var _kept := []
+func _first_looks() -> Array:
+	var out := []
+	var tex := PlaceholderTexture2D.new()
+	tex.size = Vector2(4, 4)
+	var s := Sprite3D.new()
+	s.texture = tex
+	s.pixel_size = 0.0001
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.material_override = stage.unit_mat(tex)
+	s.material_overlay = FALL.white(null)
+	out.append(s)
+	var oval := StandardMaterial3D.new()
+	oval.albedo_texture = tex
+	oval.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	oval.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var bird := oval.duplicate() as StandardMaterial3D
+	bird.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	bird.disable_fog = true
+	bird.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	var cast := ShaderMaterial.new()
+	cast.shader = load(stage.UNIT_SHADOW)
+	cast.set_shader_parameter("strength", 0.0)
+	for mat in [oval, bird, cast, stage._mat(Color.WHITE, 0.25)]:
+		var n := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(0.0002, 0.0002)
+		n.mesh = q
+		n.material_override = mat
+		out.append(n)
+	for n in out:
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.extra_cull_margin = 16000.0
+		_kept.append(n.material_override)
+		add_child(n)
+	_kept.append(s.material_overlay)
+	var bars := ColorRect.new()
+	bars.color = Color(0, 0, 0, 0.004)
+	bars.size = Vector2.ONE
+	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bars.material = ShaderMaterial.new()
+	(bars.material as ShaderMaterial).shader = load("res://scripts/ui/hole407.gdshader")
+	_kept.append(bars.material)
+	add_child(bars)
+	out.append(bars)
+	return out
 
 func _screen(code: String, prio: int) -> MeshInstance3D: # one layer over the whole 3D picture
 	var n := MeshInstance3D.new()
@@ -278,7 +334,7 @@ static func rim(s: Sprite3D, way: Vector2) -> float:
 		if x >= 0 and y >= 0 and x < im.get_width() and y < im.get_height() and im.get_pixel(x, y).a > 0.5: return i / 20.0
 	return 0.3
 
-func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = true, kind: String = "bolt", ahead: float = -1.0) -> void: # ahead = s until the hit, -1 = as long as this kind needs
+func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = true, kind: String = "bolt", ahead: float = -1.0, all: bool = false) -> void: # ahead = s until the hit, -1 = as long as this kind needs
 	var v: Variant = stage.unit(group, to_id)
 	if v == null:
 		return
@@ -287,7 +343,7 @@ func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = t
 		var n := 0
 		for f in live:
 			if f["big"]: n += 1
-		if n >= MAX_BIG: lv = 1
+		if n >= MAX_BIG and not all: lv = 1 # all (415u): a whole team gets the same
 	_n += 1
 	count[lv - 1] += 1
 	var s: Sprite3D = v["spr"]
@@ -296,6 +352,23 @@ func hit(group: String, from_id: Variant, to_id: Variant, lv: int, run: bool = t
 		"feet": (v["shadow"] as Node3D).position, "tall": b.size.y, "mid": Vector2(BUF.axis(self, v), b.get_center().y), "own": b.get_center(), "wide": b.size.x, "off": _rest(s), "run": null, "src": _source(group, from_id, v)})
 	if run and ahead > LEAD + 0.001: live[-1]["wait"] = true # 411zzb: a long start does not move the attacker earlier than any other strike
 	elif run: _set_out(live[-1], v, b)
+
+# 415p, 415u: a small moment, weaker than any strike = life lost to burn / shock: half the burst, no ball, nobody leans.
+# Lightning comes down from right above it, fire just flares up; it hits LEAD s after this call, like a strike
+const SMALL := 0.5
+func small(group: String, to_id: Variant, kind: String) -> void:
+	var had := live.size()
+	hit(group, null, to_id, 1, false, kind, LEAD)
+	if live.size() == had: return
+	live[-1]["k"] = SMALL
+	live[-1]["drop"] = true
+	live[-1]["src"] = null
+
+# 415u (owner H2 G2): burn / shock put on without an attack, the full strike of the form. from_id null = it comes up at the target
+func put_on(group: String, from_id: Variant, to_id: Variant, kind: String, lv: int, all: bool) -> void:
+	var had := live.size()
+	hit(group, from_id, to_id, lv, false, kind, -1.0, all)
+	if live.size() > had and from_id == null and int(live[-1]["lv"]) == 1: live[-1]["drop"] = true
 
 func _set_out(f: Dictionary, v: Dictionary, b: Rect2) -> void:
 	f["wait"] = false
@@ -339,26 +412,37 @@ func revive(group: String, id: Variant, quick: bool = false) -> void: # 411zi: q
 	REV.add(self, group, id, quick)
 	REV.light(self)
 
+func fall(group: String, id: Variant, away: float) -> void: # 415n
+	FALL.add(self, group, id, away)
+
 # 411x: hurt = a fast shake left and right that dies out, once per beat, the same for every damage and under the big strikes too (owner B1)
 static func _rest(s: Sprite3D) -> Vector2: # the offset it stands on when nothing moves it
 	if not s.has_meta("off411"): s.set_meta("off411", s.offset)
 	return s.get_meta("off411")
 
-func jerk(group: String, id: Variant, away: float) -> void: # away: -1 = to the left, 1 = to the right
+func jerk(group: String, id: Variant, away: float, part: float = 1.0) -> void: # part (415z F1): burn / shock = half
+	_jerk(group, id, away, part)
+func _jerk(group: String, id: Variant, away: float, part: float) -> void: # away: -1 = to the left, 1 = to the right
 	var v: Variant = stage.unit(group, id)
 	if v == null or not is_instance_valid(v["spr"]) or v.get("down") == true:
 		return
 	for j in jerks:
 		if j["to"] == id and j["g"] == group:
-			if float(j["t"]) >= 0.05: j["t"] = 0.0
+			var far := maxf(1.0, roundf(JERK_FAR * part / (v["spr"] as Sprite3D).pixel_size))
+			if float(j["t"]) >= 0.05:
+				j["t"] = 0.0
+				j["px"] = away * far
+			else: j["px"] = away * maxf(absf(j["px"]), far) # the stronger one of the moment
 			return
 	_rest(v["spr"])
-	jerks.append({"g": group, "to": id, "t": 0.0, "w": 0.0, "px": away * maxf(1.0, roundf(JERK_FAR / (v["spr"] as Sprite3D).pixel_size))})
+	jerks.append({"g": group, "to": id, "t": 0.0, "w": 0.0, "px": away * maxf(1.0, roundf(JERK_FAR * part / (v["spr"] as Sprite3D).pixel_size))})
 
 func _jerk_home() -> void:
 	for j in jerks:
 		var v: Variant = stage.unit(j["g"], j["to"])
-		if v != null and is_instance_valid(v["spr"]): (v["spr"] as Sprite3D).offset = _rest(v["spr"])
+		if v != null and is_instance_valid(v["spr"]): 
+			(v["spr"] as Sprite3D).offset = _rest(v["spr"])
+			stage._follow(v)
 
 static func _jerk_at(j: Dictionary) -> float: # -1..1, the first swing goes away from the other team
 	return sin(float(j["w"])) * maxf(0.0, 1.0 - float(j["t"]) / JERK)
@@ -366,7 +450,9 @@ static func _jerk_at(j: Dictionary) -> float: # -1..1, the first swing goes away
 func _jerk_draw() -> void: # after _draw(): on top of what a strike did to the same creature
 	for j in jerks:
 		var v: Variant = stage.unit(j["g"], j["to"])
-		if v != null and is_instance_valid(v["spr"]): (v["spr"] as Sprite3D).offset.x += roundf(float(j["px"]) * _jerk_at(j))
+		if v != null and is_instance_valid(v["spr"]): 
+			(v["spr"] as Sprite3D).offset.x += roundf(float(j["px"]) * _jerk_at(j))
+			stage._follow(v) # 415u (owner): its shadow goes with it, in the same picture
 
 # the attacker's way to the target: it stops beside the target's body, a little nearer to the camera
 static func _lean_to(ah: Vector3, th: Vector3) -> Vector3: # forward on the screen, whatever row the target stands in
@@ -437,16 +523,22 @@ func clear() -> void:
 		if f["run"] != null: _place(f["g"], f["from"], Vector3.ZERO)
 	hits = []
 	bufs = []
+	dull = {}
 	REV.clear(self)
+	BAR.clear(self)
+	FALL.clear(self)
 	_draw()
 
 func seek(dt: float) -> void: # shots: move the time by hand
 	_step(dt)
 
 func _process(delta: float) -> void:
-	if not hold and (not live.is_empty() or not tinted.is_empty() or not after.is_empty() or not jerks.is_empty() or not hits.is_empty() or not bufs.is_empty() or not revs.is_empty()):
+	if not hold and (not live.is_empty() or not tinted.is_empty() or not after.is_empty() or not jerks.is_empty() or not hits.is_empty() or not bufs.is_empty() or not revs.is_empty() or not falls.is_empty() or not breaks.is_empty() or not dull.is_empty()):
 		_step(delta * clampf(rate, 0.0, 4.0))
 
+const BAR := preload("res://scripts/ui/afx_bar.gd") # 415z
+var breaks := []
+var brk_node: Variant = null
 var after := [] # 411o: strikes that have ended and left a mark on the ground (fire forms 2 + 3, lightning form 3: afx_look8.gd MARKS)
 func _step(dt: float) -> void:
 	var keep := []
@@ -484,8 +576,12 @@ func _step(dt: float) -> void:
 	hits = hits.filter(func(f: Dictionary) -> bool: return float(f["t"]) - LEAD < HIT.life(f))
 	BUF.step(self, dt)
 	REV.step(self, dt)
+	FALL.step(self, dt)
+	BAR.step(self, dt)
 	_draw()
 	_jerk_draw()
+	BAR.draw(self)
+	FALL.draw(self)
 
 func _end(f: Dictionary) -> void:
 	var v: Variant = stage.unit(f["g"], f["to"])
@@ -653,6 +749,7 @@ func _draw() -> void:
 				var p: Vector2 = stage.on_screen(v["home"])
 				flash_at = p / get_viewport().get_visible_rect().size
 		elif fire: FIRE.SWIRL.draw(self, f, h) # 411zs: the thrown ball of form 1
+		elif f.get("drop", false): BOLT.drop(self, f, v, h) # 415p
 		else: BOLT.shot(self, f, v, h) # 411zzb: the ball of form 1
 		if h < 0.0:
 			continue
@@ -663,11 +760,13 @@ func _draw() -> void:
 			FIRE.V8.mark(self, f, h) # 411u: form 3 only (MARKS)
 		_light_up(f, v, h, big, tint)
 	for f in after: FIRE.V8.mark(self, f, float(f["t"]) - LEAD)
+	dark = maxf(dark, BAR.dark(self))
 	for f in hits:
 		var v: Variant = stage.unit(f["g"], f["to"])
 		if f["run"] != null: _dust(f, float(f["t"]) - LEAD, f["stay"])
 		if v != null and is_instance_valid(v["spr"]): HIT.draw(self, f, v, float(f["t"]) - LEAD, tint)
 	BUF.draw(self)
+	_body_col(tint)
 	REV.draw(self)
 	BUF.end(self)
 	if dark > 0.002:
@@ -779,7 +878,7 @@ func _strike(f: Dictionary, v: Dictionary, h: float, lv: int) -> void:
 	var px: float = f["px"] if lv == 2 else minf(float(f["px"]), 0.05) # 411zzc: a placeholder boss has huge pixels (creatures 0.029-0.048); form 2 stays as it was
 	var reach := Vector2(maxf(float(f["wide"]) * 0.5, 0.7) + 0.9 * z, top * 0.5 + 1.1 * z) if big else Vector2(float(f["wide"]) * 0.5 + 0.2, tall * 0.5 + 0.2)
 	var heart := Vector2(mid.x, low.y + (reach.y * 1.0 if big else tall * 0.5))
-	for i in [14, 44, 84][lv - 1]:
+	for i in int([14, 44, 84][lv - 1] * float(f.get("k", 1.0))):
 		var an := rng.randf_range(0.0, TAU)
 		var rr := pow(rng.randf(), 0.6)
 		var born := rng.randf_range(0.05, 0.15) if big else rng.randf_range(0.0, 0.06)
@@ -857,6 +956,25 @@ func _strike_big(f: Dictionary, at: Vector3, star: Vector2, low: Vector2, h: flo
 			var an := lerpf(0.10, PI - 0.10, (float(i) + rng.randf()) / 13.0)
 			_spike(at, low + Vector2(0, 0.08), Vector2.from_angle(an), 0.0, rng.randf_range(0.8, 1.85) * z * (0.45 + 0.55 * k), 0.30 * (0.35 + 0.65 * k), minf(1.0, k * 1.6))
 
+# 415w (owner M1 N3): a buff colours the whole body for a moment, a debuff makes it dull; no skills = dull as long as it lasts
+var dull := {} # unit id → true (set by battle_team.gd _run_chips)
+func _body_col(tint: Dictionary) -> void:
+	for id in dull: _add_col(tint, ["battle", id], Color(0.46, 0.48, 0.58), 0.85)
+	for f in bufs:
+		var h: float = f["t"]
+		var c: Color = BUF.color(f["kind"])
+		var back: bool = BUF.BACK.has(f["kind"])
+		var m := c * (1.0 if back else lerpf(1.5, 3.2, 1.0 - smoothstep(0.05, 0.20, h)))
+		_add_col(tint, [f["g"], f["to"]], Color(m.r, m.g, m.b), (0.80 if back else 0.72) * smoothstep(0.0, 0.05, h) * (1.0 - smoothstep(0.45, 0.85, h)))
+
+func _add_col(tint: Dictionary, key: Array, c: Color, k: float) -> void: # t[4] = colour, t[5] = how much of it; the strongest one counts
+	var t: Array = tint.get(key, [0.0, 0.0, 0.0, 0.0])
+	if t.size() < 6: t.append_array([c, 0.0])
+	if k >= float(t[5]):
+		t[4] = c
+		t[5] = k
+	tint[key] = t
+
 func _light_up(f: Dictionary, v: Dictionary, h: float, big: bool, tint: Dictionary) -> void:
 	var g: Dictionary = stage.groups.get(f["g"], {})
 	var home: Vector3 = v["home"]
@@ -865,8 +983,8 @@ func _light_up(f: Dictionary, v: Dictionary, h: float, big: bool, tint: Dictiona
 		var t: Array = tint.get([f["g"], id], [0.0, 0.0, 0.0, 0.0])
 		var was := float(t[0]) + float(t[1])
 		if id == f["to"]:
-			t[0] = maxf(t[0], 1.0 - smoothstep(0.05, 0.13 if big else 0.08, h))
-			if f["kind"] == "fire": t[1] = maxf(t[1], [0.5, 0.75, 1.0][f["lv"] - 1] * (1.0 - smoothstep(0.38, 0.85, h * FIRE.V8.PACE[f["lv"] - 1]))) # 411g: gold as long as it burns
+			t[0] = maxf(t[0], (1.0 - smoothstep(0.05, 0.13 if big else 0.08, h)) * float(f.get("k", 1.0)))
+			if f["kind"] == "fire": t[1] = maxf(t[1], float(f.get("k", 1.0)) * [0.5, 0.75, 1.0][f["lv"] - 1] * (1.0 - smoothstep(0.38, 0.85, h * FIRE.V8.PACE[f["lv"] - 1]))) # 411g: gold as long as it burns
 		elif big:
 			var d := (u["home"] as Vector3).distance_to(home)
 			t[1] = maxf(t[1], SIZE[f["lv"] - 1] * exp(-h * 6.0) * clampf(1.0 - d / 9.0, 0.0, 1.0))
@@ -880,16 +998,17 @@ func _paint(tint: Dictionary) -> void:
 		if v == null or v.get("down") == true:
 			continue
 		var t: Array = tint[k]
-		if t[0] + t[1] + t[2] < 0.004:
+		if t[0] + t[1] + t[2] + (t[5] if t.size() > 5 else 0.0) < 0.004:
 			continue
 		if not tinted.has(k) and not (v["spr"] as Sprite3D).modulate.is_equal_approx(lit):
 			continue # someone else colours it right now (tribe highlight, skill flash)
 		tinted[k] = true
 		var c := (lit * Color.WHITE.lerp(_night_unit, float(t[2]))).lerp(FIRE.NEAR if t[3] > 0.5 else LOOKS[look]["near"], float(t[1]) * 0.8).lerp(FIRE.HIT if t[3] > 0.5 else LOOKS[look]["hit"], float(t[0]))
+		if t.size() > 5: c = c.lerp(t[4], float(t[5]))
 		(v["spr"] as Sprite3D).modulate = Color(c.r, c.g, c.b, 1.0)
 	for k in tinted.keys():
 		var t: Array = tint.get(k, [0.0, 0.0, 0.0])
-		if t[0] + t[1] + t[2] >= 0.004:
+		if t[0] + t[1] + t[2] + (t[5] if t.size() > 5 else 0.0) >= 0.004:
 			continue
 		tinted.erase(k)
 		var v: Variant = stage.unit(k[0], k[1])

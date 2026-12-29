@@ -12,7 +12,7 @@ const LATE := 0.65    # s: from here on a picture is fading and may give its pla
 const TILT := 0.24     # how far the front of a turn hangs lower than its back (share of its radius)
 const CUT := 0.08     # s: how fast it gives way
 # what the fight logs -> colour of the tag under the creature (battle_team.gd TAG_COL3)
-const WHAT := {"armor": "shield", "heal": "heal", "hpUp": "hpbuf", "healHitUp": "healup", "atkUp": "atk", "burnHitUp": "burn", "shockHitUp": "shock", "multiUp": "multi", "armorHitUp": "armhit", "cdPct": "cool", "cleanse": "clean"} # 411zg: cooldown, cleanse
+const WHAT := {"armor": "shield", "heal": "heal", "hpUp": "hpbuf", "healHitUp": "healup", "atkUp": "atk", "burnHitUp": "burn", "shockHitUp": "shock", "multiUp": "multi", "armorHitUp": "armhit", "cdPct": "cool", "cleanse": "clean", "hpCut": "hpcut", "cdSlowPct": "slow", "freeze": "slow", "stun": "slow", "silence": "slow"} # 411zg: cooldown, cleanse
 const TAG := {"shield": Color(0.25, 0.66, 1.0), "armhit": Color(0.25, 0.66, 1.0), "heal": Color("#7ee08f"), "hpbuf": Color("#7ee08f"), "healup": Color8(70, 190, 150), "atk": Color("#ff6b6b"), "burn": Color(1.0, 0.46, 0.08), "shock": Color("#ffe066"), "multi": Color("#b99cff"), "cool": Color("#ff5fd2"), "clean": Color(0.72, 0.84, 1.0)}
 const HUE := {"shield": 0.05, "armhit": 0.05, "heal": 0.09, "hpbuf": 0.09, "healup": 0.0, "atk": -0.04, "burn": -0.05, "shock": -0.07, "multi": 0.05, "cool": 0.02} # the deeper colour at the end
 const SHADER := """
@@ -32,10 +32,11 @@ uniform float fade = 1.0;   // 1 = full, 0 = given way to a newer one
 uniform float turn = 0.0;   // scratches: how they lie
 uniform float sink = 0.0;   // how far the quad reaches below the feet
 uniform float flip = 1.0;   // scratches: -1 = go upwards
+uniform float top = 1.0;    // 415s: the brightest tone, 1 = white
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
-vec3 ramp(float x) { vec3 c = mix(deep, col, smoothstep(0.05, 0.42, x)); return mix(c, vec3(1.0), smoothstep(0.50, 0.92, x)); }
+vec3 ramp(float x) { vec3 c = mix(deep, col, smoothstep(0.05, 0.42, x)); return mix(c, vec3(top), smoothstep(0.50, 0.92, x)); }
 float spin(float t) { return 6.2831853 * (1.05 * t + 0.20 * (1.0 - exp(-6.0 * t))); } // how far the light of a buff has gone round (spin_ in draw)
 vec4 band(int k) { // orbit of a band of light: where on the round it starts, middle height, slope, radius (shares of the body)
 	return k == 0 ? vec4(0.0, 0.20 + 0.18 * h, 0.16, 1.10) : (k == 1 ? vec4(2.0944, 0.44 + 0.18 * h, -0.26, 1.02) : vec4(4.1888, 0.68 + 0.18 * h, 0.22, 0.92)); }
@@ -287,9 +288,10 @@ uniform float many = 120.0;
 uniform float front = 0.0;
 uniform float fade = 1.0;
 uniform float tilt = 0.24;
+uniform float top = 1.0;
 varying flat vec4 tone;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-vec3 ramp(float x) { vec3 c = mix(deep, col, smoothstep(0.05, 0.42, x)); return mix(c, vec3(1.0), smoothstep(0.50, 0.92, x)); }
+vec3 ramp(float x) { vec3 c = mix(deep, col, smoothstep(0.05, 0.42, x)); return mix(c, vec3(top), smoothstep(0.50, 0.92, x)); }
 void vertex() {
 	float i = UV2.x; float s = seed + front * 31.0;
 	float n1 = hash(vec2(i, s)); float n2 = hash(vec2(i, s + 3.7)); float n3 = hash(vec2(i, s + 7.1)); float n4 = hash(vec2(i, s + 11.3)); float n5 = hash(vec2(i, s + 17.9));
@@ -316,12 +318,18 @@ void fragment() {
 
 const COOL := [Color(1.0, 0.32, 0.81), Color(0.42, 0.021, 0.237)] # 411zu: the pink was one flat neon tone; the end is a dark wine pink, not violet (= more hits)
 const HEALUP := [Color(0.36, 0.86, 0.60), Color(0.05, 0.36, 0.24)] # 411zzk: made brighter like the others its light turned to ice blue
+# 415s (owner): a debuff that is the opposite of a buff = the buff's own picture backwards, opposite colour: max HP cut = the heal in dark red,
+# slower / stun / cooldown stop / no skills = the cooldown bands in dull grey. [colour, deep, brightest tone instead of white]
+const BACK := {"hpcut": [Color(0.86, 0.07, 0.13), Color(0.24, 0.0, 0.03), 1.0], "slow": [Color(0.44, 0.48, 0.58), Color(0.07, 0.08, 0.14), 0.74]}
+static func top(kind: String) -> float: return BACK[kind][2] if BACK.has(kind) else 1.0
 static func color(kind: String) -> Color:
+	if BACK.has(kind): return BACK[kind][0]
 	if kind == "healup": return HEALUP[0]
 	if kind == "cool": return COOL[0]
 	var c: Color = TAG[kind]
 	return c if kind in ["shield", "armhit", "burn", "clean"] else Color.from_hsv(c.h, minf(1.0, c.s * 1.45), 1.0)
 static func deep(kind: String) -> Color:
+	if BACK.has(kind): return BACK[kind][1]
 	if kind == "healup": return HEALUP[1]
 	if kind == "cool": return COOL[1]
 	if kind == "clean": return Color(0.20, 0.27, 0.44) # 411zzd: silver white with a grey-blue edge
@@ -360,7 +368,7 @@ static func add(fx: Node3D, group: String, id: Variant, kind: String) -> void:
 	fx._n += 1
 	var b: Rect2 = fx.body(v["spr"])
 	fx.bufs.append({"g": group, "to": id, "kind": kind, "t": 0.0, "seed": fx._n * 7919 + 17, "px": (v["spr"] as Sprite3D).pixel_size, "box": b,
-		"tall": clampf(b.size.y, 0.9, 6.0), "rx": clampf(b.size.x * 0.5 + 0.14, 0.55, 4.0), "way": 1.0 if int(v["side"]) == 0 else -1.0})
+		"tall": clampf(b.size.y, 0.9, 6.0), "rx": clampf(b.size.x * 0.5 + 0.14, 0.55, 4.0), "way": (1.0 if int(v["side"]) == 0 else -1.0) * (-1.0 if BACK.has(kind) else 1.0)})
 
 static func step(fx: Node3D, dt: float) -> void:
 	for f in fx.bufs: f["t"] = float(f["t"]) + dt * speed(fx.rate)
@@ -379,7 +387,7 @@ static func draw(fx: Node3D) -> void:
 		var at: Vector3 = here + fx._to_cam() * 0.5
 		var foot: Vector3 = at + Vector3.RIGHT * axis(fx, v) + fx._up() * b.position.y # 411zz: before: the middle of the picture, tail and all
 		var skin: Vector3 = at + Vector3.RIGHT * b.get_center().x + fx._up() * (b.position.y + tall * 0.6) # the light ON the creature covers its picture
-		var o := {"col": color(f["kind"]), "deep": deep(f["kind"]), "h": f["t"], "seed": f["seed"], "way": f["way"], "body": Vector2(rx, tall), "fade": left(f)}
+		var o := {"col": color(f["kind"]), "deep": deep(f["kind"]), "h": f["t"], "seed": f["seed"], "way": f["way"], "body": Vector2(rx, tall), "fade": left(f), "back": f["kind"] == "slow", "top": top(f["kind"])}
 		var ground: Vector3 = (v["shadow"] as Node3D).position + Vector3(go.x, 0.04, go.z)
 		if f["kind"] == "shield":
 			card(fx, 1, true, 112, Vector2(rx, rx) * 2.75, ground, o, true) # 411zz: ring = 1.10 x rx, as the shields
@@ -388,7 +396,10 @@ static func draw(fx: Node3D) -> void:
 			continue
 		var h: float = f["t"]
 		var sink := rx * TILT * 1.1 + 0.12
-		if f["kind"] in ["heal", "clean"]: # 411zzd (owner): cleanse = the shape of the heal in silver white
+		if f["kind"] == "hpcut":
+			h = LAST - h
+			o["h"] = h
+		if f["kind"] in ["heal", "clean", "hpcut"]: # 411zzd (owner): cleanse = the shape of the heal in silver white
 			card(fx, 2, true, 112, Vector2(rx, rx) * 2.25, ground, o.merged({"turn": 3.0 if f["kind"] == "clean" else 2.0}), true)
 			var ring := Vector2(rx * 2.1, tall * 1.30 + sink)
 			if h > 0.28:
@@ -467,7 +478,7 @@ static func _rise(fx: Node3D, near: bool, prio: int, foot: Vector3, o: Dictionar
 	var b: Vector2 = o.get("body", Vector2(0.6, 1.5))
 	var c: Color = o["col"]
 	var d: Color = o["deep"]
-	var set_ := {"col": Vector3(c.r, c.g, c.b), "deep": Vector3(d.r, d.g, d.b), "h": o["h"], "seed": float(int(o["seed"]) % 97), "body": b, "px": px,
+	var set_ := {"col": Vector3(c.r, c.g, c.b), "deep": Vector3(d.r, d.g, d.b), "top": o.get("top", 1.0), "h": RISE_END - float(o["h"]) if o.get("back", false) else o["h"], "seed": float(int(o["seed"]) % 97), "body": b, "px": px,
 		"many": clampf(75.0 * sqrt(b.x * b.y / 1.28), 36.0, RISE_N), "fade": o["fade"]}
 	for k in set_: (it[1] as ShaderMaterial).set_shader_parameter(k, set_[k])
 
@@ -477,7 +488,7 @@ static func _motes(fx: Node3D, f: Dictionary, foot: Vector3, o: Dictionary, heal
 	r.seed = int(f["seed"])
 	var rx: float = f["rx"]
 	var tall: float = f["tall"]
-	var h: float = f["t"]
+	var h: float = LAST - float(f["t"]) if f["kind"] == "hpcut" else float(f["t"])
 	var px := minf(float(f["px"]), 0.05)
 	var end_ := float(o["fade"]) * (1.0 - smoothstep(LAST - 0.18, LAST, h))
 	for i in (26 if heal else 34):
@@ -498,7 +509,7 @@ static func _motes(fx: Node3D, f: Dictionary, foot: Vector3, o: Dictionary, heal
 			var g := (a + (h - born) * 7.0) * float(f["way"])
 			if cos(g) < 0.0 and absf(sin(g)) < 0.80: continue # behind the creature
 			at = Vector2(sin(g) * rx * (1.10 + 0.25 * m), tall * (0.12 + 0.70 * k + 0.25 * q) - TILT * rx * cos(g))
-		var c := Color.WHITE.lerp(o["col"], smoothstep(0.1, 0.5, q)).lerp(o["deep"], smoothstep(0.75, 1.0, q) * (0.0 if heal else 1.0))
+		var c := (Color.WHITE * float(o["top"])).lerp(o["col"], smoothstep(0.1, 0.5, q)).lerp(o["deep"], smoothstep(0.75, 1.0, q) * (0.0 if heal else 1.0))
 		if f["kind"] == "clean" and i % 3 == 0: c = o["deep"].lerp(o["col"], 0.35) # 411zzd: white alone sinks into the light ground
 		c.a = end_ * smoothstep(0.0, 0.12, q) * (1.0 - smoothstep(0.80, 1.0, q) * 0.7)
 		var p: Vector3 = foot + Vector3.RIGHT * at.x + fx._up() * at.y
@@ -569,7 +580,7 @@ static func card(fx: Node3D, kind: int, below: bool, prio: int, size: Vector2, a
 	n.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2 if flat_ else -deg_to_rad(fx.PITCH)).scaled_local(Vector3(size.x, size.y, 1.0)), at)
 	var c: Color = o["col"]
 	var d: Color = o["deep"]
-	var set_ := {"kind": kind, "col": Vector3(c.r, c.g, c.b), "deep": Vector3(d.r, d.g, d.b), "h": o["h"], "seed": float(int(o["seed"]) % 97), "size": size, "body": o.get("body", Vector2(0.6, 1.5)),
+	var set_ := {"kind": kind, "top": o.get("top", 1.0), "col": Vector3(c.r, c.g, c.b), "deep": Vector3(d.r, d.g, d.b), "h": o["h"], "seed": float(int(o["seed"]) % 97), "size": size, "body": o.get("body", Vector2(0.6, 1.5)),
 		"way": o["way"], "front": o.get("front", 0.0), "fade": o.get("fade", 1.0), "turn": o.get("turn", 0.0), "flip": o.get("flip", 1.0), "sink": o.get("sink", 0.0)}
 	var was: Dictionary = it[2]
 	for k in set_:

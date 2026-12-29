@@ -475,7 +475,7 @@ func _off_row(kind: String) -> Control:
 
 func scout_text(st: Dictionary, rb: Variant) -> String:
 	if rb != null:
-		return TH.ui_text("scout_boss", {"b": str(rb["boss"]["name"])})
+		return TH.ui_text("scout_boss", {"b": RB.shown_name(rb["boss"])})
 	if not RR.rn_fx(st).get("scout", false):
 		return TH.ui_text("scout_none")
 	var foe: Variant = app.next_foe()
@@ -491,7 +491,7 @@ func scout_text(st: Dictionary, rb: Variant) -> String:
 func _diff(st: Dictionary) -> Array:
 	var rb: Variant = app.run_boss_at()
 	var S: Dictionary = RB.RUN_STAGE()["settings"]
-	var nodes: Array = [Pop.head(TH.ui_text("scout_boss", {"b": str(rb["boss"]["name"])}) if rb != null else TH.ui_text("diff_t_foe"))]
+	var nodes: Array = [Pop.head(TH.ui_text("scout_boss", {"b": RB.shown_name(rb["boss"])}) if rb != null else TH.ui_text("diff_t_foe"))]
 	if rb != null and RB.is_dummy(rb["boss"]):
 		nodes.append(_hint(TH.ui_text("diff_dummy", {"s": _n(S["dummySec"])}), "ink"))
 		return nodes
@@ -521,7 +521,7 @@ func foe_mini(st: Dictionary) -> Control:
 	wrap.add_theme_constant_override("separation", 4)
 	var rb: Variant = app.run_boss_at()
 	if rb != null:
-		wrap.add_child(_hint(TH.ui_text("fm_boss", {"b": str(rb["boss"]["name"])})))
+		wrap.add_child(_hint(TH.ui_text("fm_boss", {"b": RB.shown_name(rb["boss"])})))
 		return wrap
 	var foe: Variant = app.next_foe()
 	if foe == null:

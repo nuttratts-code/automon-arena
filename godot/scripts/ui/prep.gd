@@ -1897,7 +1897,7 @@ func render() -> void:
 	var unworn := RR.rn_unworn(st).size()
 	btn_runes.text = "%d" % held + (" " + TH.ui_text("not_worn_n", {"n": unworn}) if unworn > 0 else "")
 	# enemy strength / boss chip (web diffInfo) · replay count (web replayBtn, shown once a match was played)
-	btn_diff.text = TH.ui_text("foe_boss", {"b": str(rb["boss"]["name"])}) if rb != null else _n(BT.foe_want_pct(bool(st["extra"]))) + "%"
+	btn_diff.text = TH.ui_text("foe_boss", {"b": RB.shown_name(rb["boss"])}) if rb != null else _n(BT.foe_want_pct(bool(st["extra"]))) + "%"
 	btn_replay.visible = false # s347 r5: the left-column replay box replaces the "▶ n" chip
 	side_replay.disabled = app.replays.size() == 0
 	side_replay.modulate.a = 1.0 if app.replays.size() > 0 else 0.45

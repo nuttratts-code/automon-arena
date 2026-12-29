@@ -249,7 +249,7 @@ static func warm(fx: Node3D) -> void: # drawn once at strength 0 when the fight 
 
 # 411zs: how big the ball is, and its middle above the foot of the target (= heart_y() in the shader)
 static func _ball(f: Dictionary) -> float:
-	return clampf(maxf(float(f["tall"]), float(f["wide"])) * 0.62, 0.72, 1.25) * BALL[int(f["lv"]) - 1]
+	return clampf(maxf(float(f["tall"]), float(f["wide"])) * 0.62, 0.72, 1.25) * BALL[int(f["lv"]) - 1] * float(f.get("k", 1.0)) # k (415p) = a small moment
 static func _heart(f: Dictionary) -> float: return maxf(float(f["tall"]) * 0.52, _ball(f) * 0.88)
 
 # where the ball of form 1 / 2 is when q (0 .. 1) of its way is done. to = the middle of the target's body
@@ -292,13 +292,17 @@ static func _small(fx: Node3D, f: Dictionary, h: float, foot: Vector3, hw: float
 	var to: Vector3 = foot + fx._up() * _heart(f)
 	var feet: Vector3 = (f["feet"] as Vector3) + Vector3(0, 0.05, 0)
 	var last: float = fx.LAST[lv - 1]
-	fx._flat("u1", feet, 3.4 * BURST[lv - 1], Color(1.0, 0.42, 0.08, clampf((0.30 if lv == 1 else 0.34) * warm, 0.0, 1.0)))
+	var kk: float = f.get("k", 1.0)
+	fx._flat("u1", feet, 3.4 * BURST[lv - 1] * (0.4 + 0.6 * kk), Color(1.0, 0.42, 0.08, clampf((0.30 if lv == 1 else 0.34) * warm * kk, 0.0, 1.0)))
 	var at := Vector3.ZERO
+	if f.get("drop", false):
+		if h >= 0.0: V8._part(fx, f, "fire9", [hw, foot], at, 1.0 - smoothstep(last - 0.05, last, h), h, _make.bind(fx, f, foot, hw))
+		return
 	if h < 0.0:
 		var q := _done(lv, h)
 		at = _path(fx, f, to, q) - to
 		if lv == 1: # its light runs along on the ground
-			fx._flat("u1", feet + Vector3(at.x, 0.0, at.z), 1.5, Color(1.0, 0.42, 0.08, 0.16 * smoothstep(-0.34, -0.24, h) * (1.0 - q)))
+			fx._flat("u1", feet + Vector3(at.x, 0.0, at.z), 1.5, Color(1.0, 0.42, 0.08, 0.16 * kk * smoothstep(-0.34, -0.24, h) * (1.0 - q)))
 	if lv == 2 and h < FROM[1]: return # still far up in the sky
 	if h < 0.45: V8._part(fx, f, "way9", [], Vector3.ZERO, 1.0, h, _trail.bind(fx, f, to))
 	V8._part(fx, f, "fire9", [hw, foot], at, 1.0 - smoothstep(last - 0.05, last, h), h, _make.bind(fx, f, foot, hw))
@@ -311,7 +315,7 @@ static func _trail(fx: Node3D, f: Dictionary, to: Vector3) -> Array:
 	var px := minf(float(f["px"]), 0.05)
 	var r := _ball(f) * 0.50
 	var out := []
-	var many := 90 if lv == 1 else 110
+	var many := int((90 if lv == 1 else 110) * float(f.get("k", 1.0)))
 	for i in many:
 		var q := (i + s.randf()) / many
 		var p := _path(fx, f, to, q)
@@ -349,7 +353,8 @@ static func _make(fx: Node3D, f: Dictionary, foot: Vector3, hw: float) -> Array:
 	var sd := s.randf()
 	var lv: int = f["lv"]
 	var many := 2 + lv
-	var bz: float = BURST[lv - 1]
+	var k415: float = f.get("k", 1.0)
+	var bz: float = BURST[lv - 1] * k415
 	var rib := []
 	var ball := _ball(f)
 	var right: bool = (f["run"]["to"] as Vector3).x > 0.0 if f["run"] != null else int(fx.stage.unit(f["g"], f["to"])["side"]) == 1
@@ -366,7 +371,7 @@ static func _make(fx: Node3D, f: Dictionary, foot: Vector3, hw: float) -> Array:
 		var d := (_path(fx, f, foot, 0.0) - foot).normalized()
 		front.push_front([foot, Color(60, sd * 50.0, 0, 0), Color(d.x, d.dot(fx._up()), TAIL, ball), Color(heart.y, 0, 0, 0), Color(1, 1, 1, 1)])
 	# streaks: the first moment of the burst
-	var rays: int = [7, 11, 14][lv - 1]
+	var rays := int([7, 11, 14][lv - 1] * k415)
 	for i in rays:
 		s.randf_range(-0.25, PI + 0.25) # kept, as above
 		var a := -0.3 + (PI + 0.6) * (i + s.randf_range(0.2, 0.8)) / float(rays)
@@ -374,7 +379,7 @@ static func _make(fx: Node3D, f: Dictionary, foot: Vector3, hw: float) -> Array:
 		var o := heart
 		front.append([foot, Color(11, s.randf() * 50.0, 0.0, s.randf_range(0.11, 0.19)), Color(o.x + d.x * hw * 0.45 * bz, o.y + d.y * tall * 0.30 * bz, s.randf_range(0.55, 1.15) * bz, s.randf_range(0.045, 0.085)), Color(d.x, d.y, s.randf_range(9.0, 17.0) * bz, 0), Color(1, 1, 1, 1)])
 	# the squares
-	for i in [80, 150, 220][lv - 1]:
+	for i in int([80, 150, 220][lv - 1] * k415):
 		var n: int = [1, 1, 2, 2, 2, 2, 3, 3, 4][s.randi_range(0, 8)]
 		s.randi_range(0, many - 1) # these two are kept too
 		s.randf_range(0.10, 0.97)

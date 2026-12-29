@@ -490,7 +490,9 @@ func refit(size: Vector2, prep_target: Variant, battle_target: Variant) -> void:
 var lens_full_s := 1.0 # prep crop zoom (k = 0)
 var lens_full_c := Vector2(427, 240)
 
+var last_lens: Variant = null # 415z: [zoom, centre] of the last fall (battle_view.gd _last_step)
 func lens_now() -> Array: # [zoom, centre] at the current k
+	if last_lens != null and k >= 1.0: return last_lens
 	return lens_at(1.0 - k, lens_full_s, lens_full_c, vp)
 
 func _apply_lens() -> void:
@@ -569,7 +571,7 @@ func on_screen(p: Vector3) -> Vector2:
 	return project(p, pose(), vp, l[0], l[1])
 
 # ---------- floor marks ----------
-func tint(side: int, row: int, lane: int, col: Variant) -> void:
+func tint(side: int, row: int, lane: int, col: Variant, at: Variant = null) -> void: # at (415m) = where the ring lies when not on its own slot (a boss on several cells)
 	var m: StandardMaterial3D = tiles.get(key(side, row, lane))
 	if m == null:
 		return
@@ -578,6 +580,10 @@ func tint(side: int, row: int, lane: int, col: Variant) -> void:
 		lit[rk] = true
 	else:
 		lit.erase(rk)
+	var rim: Variant = rims.get(rk)
+	if rim != null and is_instance_valid(rim):
+		var p: Vector3 = at if at is Vector3 else slot_pos(side, row, lane)
+		(rim as Node3D).position = Vector3(p.x, (rim as Node3D).position.y, p.z)
 	_rim_show(rk)
 	var c: Color = col if col is Color else (XS_COL if rk == XK else rim_idle)
 	m.albedo_color = c
@@ -711,6 +717,9 @@ static func stage_meta(id: String) -> Dictionary: # {n, ms, pingpong, fw, fh} of
 				var m: Variant = us[k]
 				if k is String and k.length() <= 40 and m is Dictionary:
 					_stage_meta[k + part[1]] = {"n": int(_fnum(m.get("n"), 1.0, 64.0, 1.0)), "ms": _fnum(m.get("ms"), 20.0, 2000.0, 150.0), "pingpong": m.get("pingpong") == true, "fw": int(_fnum(m.get("fw"), 1.0, 1024.0, 1.0)), "fh": int(_fnum(m.get("fh"), 1.0, 1024.0, 1.0))}
+					var pd: Variant = m.get("pad") # 415l: empty room around the still in a sheet [left, top, right, bottom]
+					if pd is Array and pd.size() == 4:
+						_stage_meta[k + part[1]]["pad_h"] = int(_fnum(pd[1], 0.0, 512.0, 0.0) + _fnum(pd[3], 0.0, 512.0, 0.0))
 	return _stage_meta.get(id, {})
 
 static func wpp() -> float: # world size of one screen px at the board centre in the battle view, 1061 px tall
@@ -818,7 +827,8 @@ func add_unit(group: String, u: Dictionary) -> void:
 		fsize = Vector2i(tex.get_width(), tex.get_height())
 	if int(sm9.get("n", 1)) > 1:
 		s.hframes = int(sm9["n"])
-	s.pixel_size = tall / float(maxi(1, fsize.y))
+	s.pixel_size = tall / float(maxi(1, fsize.y - int(sm9.get("pad_h", 0)))) # 415l: no hub size (bosses) = the still is this tall, the empty room of its sheet does not count
+	tall = s.pixel_size * float(fsize.y)
 	if not sm9.is_empty() and float(us["k"]) > 0.0: # hub team size: k screen px per picture px in the battle view
 		s.pixel_size = wpp() * float(us["k"]) * (1.5 if big else 1.0)
 		tall = s.pixel_size * float(fsize.y)
@@ -873,7 +883,7 @@ func add_unit(group: String, u: Dictionary) -> void:
 	sh.visible = vis
 	if ring != null:
 		ring.visible = vis
-	groups[group][u["id"]] = {"spr": s, "shadow": sh, "cast": cast, "ring": ring, "home": home, "side": side, "cid": cid,
+	groups[group][u["id"]] = {"spr": s, "shadow": sh, "cast": cast, "ring": ring, "home": home, "feet": feet, "side": side, "cid": cid,
 		"slot": "" if u.get("at") is Vector3 else key(side, int(u["row"]), int(u["lane"]))} # s347 r8f: glide key
 	if s.hframes > 1:
 		s.set_meta("idle", [int(sm9["n"]), float(sm9["ms"]), bool(sm9["pingpong"]), float(absi(hash(str(u["id"]))) % 1000) / 1000.0 * 1.2])
@@ -966,7 +976,7 @@ func _follow(v: Dictionary) -> void:
 		return
 	var s: Sprite3D = v["spr"]
 	var r: Array = c.get_meta("rest")
-	var d: Vector3 = s.position - v["home"]
+	var d: Vector3 = s.position - v["home"] + Vector3.RIGHT * (s.offset - (s.get_meta("off411", s.offset) as Vector2)).x * s.pixel_size # 415u (owner): a shake moves the shadow too
 	var feet_row := maxf(float(r[1]), 0.01)
 	var rows := clampf(feet_row + minf(d.y, 0.0) / float(r[3]), 0.0, 1.0) # picture rows above the ground
 	c.position = r[0] + Vector3(d.x, 0.0, d.z)
@@ -990,6 +1000,7 @@ func _process(delta: float) -> void: # idle frames of the units on show
 		var s: Sprite3D = g[id]["spr"]
 		if is_instance_valid(s) and s.has_meta("idle") and g[id].get("down") != true:   # set 407m (owner): a fallen one stays in the picture it fell in
 			var a: Array = s.get_meta("idle")
+			if g[id].get("still") == true: a[3] = float(a[3]) - delta # 415y-2 (owner): stunned = keeps its picture and goes on from it
 			s.frame = idle_frame(int(a[0]), float(a[1]), bool(a[2]), _clock + float(a[3]))
 		_follow(g[id])
 

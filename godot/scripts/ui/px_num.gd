@@ -14,6 +14,7 @@ const G := {
 	"6": [".WWW.", "WW...", "WW...", "WWWW.", "WW.WW", "WW.WW", "WW.WW", ".WWW."],
 	"7": ["WWWWW", "...WW", "...WW", "..WW.", "..WW.", ".WW..", ".WW..", ".WW.."],
 	"8": [".WWW.", "WW.WW", "WW.WW", ".WWW.", "WW.WW", "WW.WW", "WW.WW", ".WWW."],
+	"+": ["......", "..WW..", "..WW..", "WWWWWW", "WWWWWW", "..WW..", "..WW..", "......"],
 	"9": [".WWW.", "WW.WW", "WW.WW", "WW.WW", ".WWWW", "...WW", "...WW", ".WWW."],
 	"K": ["WW.WW", "WW.WW", "WWWW.", "WWW..", "WWW..", "WWWW.", "WW.WW", "WW.WW"],
 	"M": ["WW...WW", "WWW.WWW", "WWWWWWW", "WW.W.WW", "WW...WW", "WW...WW", "WW...WW", "WW...WW"],

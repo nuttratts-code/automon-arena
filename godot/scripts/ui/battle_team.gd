@@ -61,7 +61,8 @@ var _ic_layer: Control = null
 var _ic_q: Array = []
 var _arm299: Array = []   # s299 r35z18: [rect, text] per unit
 var ARM299 := true
-var _seen := {}   # r35l: uid -> {effect key: clock first seen} (arrival order)
+var _seen := {}   # r35l: uid -> {effect key: [running number of when it came or was put on again, how much]}
+var _seen_n := 0
 var _mx0 := {}    # r35l: uid -> highest max HP seen (max HP cut = black part of the bar)
 var _tips: Array = []   # r35l: [Rect2, text] hover / tap targets, rebuilt every draw
 var _pin_tip := ""
@@ -151,6 +152,8 @@ func _process(_d: float) -> void:
 	_sync_outline()
 	_place_chips()
 	_run_jumps(_d)
+	_run_chips(_d)
+	_run_trail(_d)
 	queue_redraw()
 
 # s347 r8k part 5 (owner B1, r8b mock): the board's own chips (shop_card.make_chip) in one row centred above each HP bar:
@@ -337,9 +340,10 @@ func _body407(uid: int) -> Variant:   # box round the creature's own pixels, all
 	var u: Rect2i = _used407[key][0]
 	var o := Vector2(-float(_used407[key][1]) * 0.5, -float(_used407[key][2]) * 0.5) if s.centered else Vector2(0.0, -float(_used407[key][2]))
 	var inv := get_global_transform_with_canvas().affine_inverse()
+	var off: Vector2 = s.get_meta("off411", s.offset)   # set 415t (owner): where its picture stands at rest, a shake (attack_fx.gd jerk, afx_fall.gd) moves the creature alone
 	var r: Variant = null
 	for c in [u.position, u.end]:
-		var l := Vector3((o.x + float(c.x) + s.offset.x) * s.pixel_size, (-(o.y + float(c.y)) + s.offset.y) * s.pixel_size, 0.0)
+		var l := Vector3((o.x + float(c.x) + off.x) * s.pixel_size, (-(o.y + float(c.y)) + off.y) * s.pixel_size, 0.0)
 		var p: Vector2 = inv * cam.unproject_position(s.global_transform * l)
 		r = Rect2(p, Vector2.ZERO) if r == null else (r as Rect2).expand(p)
 	return r
@@ -352,31 +356,76 @@ func _draw_marks() -> void:
 	var red: float = _sn407((inv * (stage.on_screen(ST3D.slot_pos(0, 0, 0) + Vector3(0, ST3D._shadow_lift, 0.40)) as Vector2)).y + (19.0 + BACK_DN) / D407)   # the owner's red line (407n: goes down with the upper row's bars): marks of the near line never start above it
 	for v in view.units.values():
 		if _bar_rect(v) == null: continue
-		var num := _row1(v).filter(func(q: Array) -> bool: return MK_COL.has(q[0]))
+		var num := _shown(v)
 		var ef := _effects(v)
 		if num.is_empty() and ef.is_empty(): continue
 		var bx: Variant = _body407(int(v["uid"]))
 		if bx == null: continue
 		_marks_of(v, bx, num, ef, red)
 
-# 411zzp (owner E2): a mark that was put on starts at 30 px, 25 px from 0.06 s, its own 20 px from 0.12 s (x2 and up: half the time, like the damage numbers).
-# Baked symbols and real font sizes, no scaling. Several of one moment come one after the other, each with its own total.
-const JUMP_T := 0.12
-const JUMP_PX := [30.0, 25.0]
-const JUMP_FS := [14, 11]
+# 415n (owner A1): a mark that was put on is twice its own size for JUMP_HOLD, then goes back in two steps. From x2 on everything takes half the time.
+# Baked symbols and real font sizes, no scaling.
+const JUMP_HOLD := 0.40
+const JUMP_STEP := 0.05
+const JUMP_PX := [40.0, 30.0, 25.0]
+const JUMP_FS := [18, 14, 11]
 
 func _run_jumps(d: float) -> void:
+	var dt := d * clampf(float(view.speed), 0.0, 2.0)
 	for v in view.units.values():
 		for kd in MK_COL:
-			var q: Array = v.get("jump_" + String(kd), [])
-			if q.is_empty(): continue
-			if float(q[0]["t"]) < 0.0:
-				q[0]["t"] = 0.0   # the first picture is always the big one
+			var q: Variant = v.get("mk_" + String(kd))
+			if q == null: continue
+			var now := float(v.get(kd, 0.0))
+			if v.get("down") == true:   # it fell during the wait: no jump
+				v.erase("mk_" + String(kd))
 				continue
-			q[0]["t"] = float(q[0]["t"]) + d * clampf(float(view.speed), 0.0, 2.0)
-			if float(q[0]["t"]) >= (JUMP_T if q.size() == 1 else JUMP_T * 0.5) - 0.001:
-				q.pop_front()
-				if not q.is_empty(): q[0]["t"] = 0.0
+			if float(q["hold"]) >= 0.0:
+				q["hold"] = float(q["hold"]) + dt
+				if float(q["hold"]) >= JUMP_HOLD + 2.0 * JUMP_STEP - 0.001: q["hold"] = -1.0
+			if float(q["wait"]) >= 0.0:
+				q["wait"] = float(q["wait"]) - dt
+				if float(q["wait"]) <= 0.001:
+					q["wait"] = -1.0
+					if now > 0.0: q["hold"] = 0.0
+			q["shown"] = minf(float(q["shown"]), now) if float(q["wait"]) >= 0.0 else now
+			if float(q["wait"]) < 0.0 and float(q["hold"]) < 0.0: v.erase("mk_" + String(kd))
+
+func _shown(v: Dictionary) -> Array:   # burn / shock as the field shows them now: the old total while a put waits
+	var out := []
+	for kd in ["shock", "burn"]:
+		var q: Variant = v.get("mk_" + kd)
+		var n := float(v.get(kd, 0.0)) if q == null else float(q["shown"])
+		if n > 0.0: out.append([kd, R_num(n)])
+	return out
+
+# 415n (owner B1 C1): the part of the HP just lost stays cream for TRAIL_HOLD (every new loss holds it again, TRAIL_MAX at most), then runs out.
+const TRAIL_COL := Color("#f6e7c3", 0.97)
+const TRAIL_HOLD := 0.35
+const TRAIL_MAX := 0.90
+const TRAIL_RUN := 0.30   # s for what is left to run out
+func _run_trail(d: float) -> void:
+	var dt := d * clampf(float(view.speed), 0.0, 4.0)
+	for v in view.units.values():
+		var hp := maxf(0.0, float(v["hp"]))
+		var q: Dictionary = v.get_or_add("trail", {"at": hp, "hp": hp, "wait": 0.0, "age": 0.0, "run": 0.0})
+		if float(q["at"]) <= hp:   # nothing lost, or healed over it
+			q["at"] = hp
+			q["hp"] = hp
+			q["age"] = 0.0
+			continue
+		if hp < float(q["hp"]) and float(q["age"]) < TRAIL_MAX:
+			q["wait"] = TRAIL_HOLD
+		if hp < float(q["hp"]): q["run"] = 0.0
+		q["hp"] = hp
+		q["age"] = float(q["age"]) + dt
+		q["wait"] = float(q["wait"]) - dt
+		if float(q["wait"]) > 0.0: continue
+		if float(q["run"]) <= 0.0: q["run"] = (float(q["at"]) - hp) / TRAIL_RUN
+		q["at"] = maxf(hp, float(q["at"]) - float(q["run"]) * dt)
+
+func _trail_of(v: Dictionary) -> float:
+	return float(v["trail"]["at"]) if v.has("trail") else 0.0
 
 func _mark411(kd: String, t: String, x: float, cy: float, own: bool, px: float, fs: int) -> void:   # symbol outside the edge x, digits inside
 	var f: Font = TH.font("mono")
@@ -402,23 +451,37 @@ func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float) -> 
 	for i in num.size():
 		var kd := String(num[i][0])
 		var cy := y0 + _px407(11.0) + line * (i + top)
-		if v.get("jump_" + kd, []).is_empty(): _mark411(kd, String(num[i][1]), x, cy, own, 20.0, 9)
-		else: big.append([kd, String(num[i][1]), cy])
+		var q: Variant = v.get("mk_" + kd)
+		if q == null or float(q["hold"]) < 0.0: _mark411(kd, String(num[i][1]), x, cy, own, 20.0, 9)
+		else:
+			var n := clampi(int(floorf((float(q["hold"]) - JUMP_HOLD + 0.001) / JUMP_STEP)) + 1, 0, 2)
+			var up := -1.0 if i == 0 and top == 0 else 1.0 if i == num.size() - 1 else 0.0   # it grows away from its neighbour
+			big.append([kd, String(num[i][1]), cy + (_px407((float(JUMP_PX[n]) - 20.0) * 0.5) * up if num.size() + top > 1 else 0.0), n])
 	var cx := x - _px407(18.0) if own else x + _px407(18.0) - cell   # the chip's outer edge = the flame's own edge
 	var cy0 := y0 + _px407(1.0)
 	var step := (cell + _px407(1.0)) * (1.0 if own else -1.0)
+	var late := []   # 415w: chips that jump right now, in front of their neighbours
 	for i in mini(ef.size(), MK_CHIPS):
-		_mkchip(Rect2(cx + step * i, cy0, cell, cell), ef[i])
+		var cr := Rect2(cx + step * i, cy0, cell, cell)
+		var at: Variant = _chip_now(v, ef[i], cr, own, win)
+		if at == null: continue
+		if at == cr: _mkchip(cr, ef[i])
+		else: late.append([at, ef[i]])
+	var on := _signs(v)   # 415w (owner N3), 415y-2: the sign on the body as long as it lasts, two at once side by side
+	var a := _px407(64.0 if on.size() < 2 else 48.0)
+	for i in on.size():
+		_outlined("n_" + String(on[i]), Rect2(_sn407(box.get_center().x + a * (float(i) - 0.5 * on.size())), _sn407(box.get_center().y - a * 0.5), a, a), Color("#e8eef2"))
+	for q in late: _mkchip(q[0], q[1])
 	if ef.size() > MK_CHIPS:
 		var t := "+%d" % (ef.size() - MK_CHIPS)
 		var ex := cx + step * MK_CHIPS + _px407(1.0) if own else cx + step * (MK_CHIPS - 1) - _px407(3.0) - f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
 		_mktext(f, Vector2(ex, cy0 + cell * 0.5), t, 9, Color.WHITE)
 	for m in big:
-		var q: Array = v["jump_" + String(m[0])]
-		var n := 0 if float(q[0]["t"]) < JUMP_T * 0.5 - 0.001 else 1
+		var n := int(m[3])
 		var room := _px407(float(JUMP_PX[n]) + 3.0)   # the bigger symbol stays inside the window too
-		var xb := _sn407(maxf(x, win.position.x + room) if own else minf(x, win.end.x - room))
-		_mark411(String(m[0]), String(m[1]) if q.size() == 1 else R_num(float(q[0]["total"])), xb, float(m[2]), own, JUMP_PX[n], JUMP_FS[n])
+		var more := f.get_string_size(String(m[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, JUMP_FS[n]).x - f.get_string_size(String(m[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x   # 415o (owner A1): it grows away from the body, the damage number stands there
+		var xb := _sn407(maxf(x - more, win.position.x + room) if own else minf(x + more, win.end.x - room))
+		_mark411(String(m[0]), String(m[1]), xb, float(m[2]), own, JUMP_PX[n], JUMP_FS[n])
 
 func _outlined(key: String, r: Rect2, col: Color, ci: Control = _mk_layer) -> void:   # symbol with the same 1 px edge as everything here (E1)
 	var tx := _ic407(key, r.size.x)
@@ -702,11 +765,13 @@ func _on_grid(v: Dictionary, br: Rect2) -> void:   # s294 r35s8b (owner): only p
 
 
 func _feet_bars(v: Dictionary) -> void:
-	if v.get("down") == true or float(v["hp"]) <= 0.0: return
+	var dead: bool = v.get("down") == true or float(v["hp"]) <= 0.0
+	var was := _trail_of(v)
+	if dead and was <= 0.0: return   # 415n: the bar goes when the last part has run out
 	var g: Variant = _grp(int(v["uid"]))
 	if g == null: return
 	var sh: Variant = g.get("shadow")
-	if not (sh is Node3D) or not (sh as Node3D).is_visible_in_tree(): return
+	if not (sh is Node3D) or not ((sh as Node3D).is_visible_in_tree() or dead and stage.shown == "battle"): return
 	var cam := get_viewport().get_camera_3d()
 	if cam == null: return
 	var gp := (sh as Node3D).global_position
@@ -724,7 +789,7 @@ func _feet_bars(v: Dictionary) -> void:
 	var fr := hp / mx
 	# r35h: soft bar — see-through edge, muted colours, 1 px rounded ends (owner: blend with the background)
 	var full := HP_H + 3.0
-	_bar287[uidb] = Rect2(x0, y0, BAR_W, full)   # s287c: HP + cooldown bar = the divider line
+	if not dead: _bar287[uidb] = Rect2(x0, y0, BAR_W, full)   # s287c: HP + cooldown bar = the divider line
 	var HB299 := true   # s299 r35z22: cut-corner HP bar
 	if HB299: draw_colored_polygon(_cutpts299(Rect2(x0 - 1.0, y0 - 1.0, BAR_W + 2.0, full + 2.0), 2.5), Color(0.07, 0.06, 0.05, 0.62))
 	else: _soft_rect(Rect2(x0 - 1.0, y0 - 1.0, BAR_W + 2.0, full + 2.0), Color(0.07, 0.06, 0.05, 0.62))
@@ -736,6 +801,11 @@ func _feet_bars(v: Dictionary) -> void:
 		var hc := Color("#5e9a45", 0.97) if fr > 0.3 else Color("#bf8530", 0.97)
 		if HB299 and hw >= 3.0: draw_colored_polygon(PackedVector2Array([Vector2(x0 + 1.5, y0), Vector2(x0 + hw, y0), Vector2(x0 + hw, y0 + HP_H), Vector2(x0, y0 + HP_H), Vector2(x0, y0 + 1.5)]), hc)
 		else: _soft_rect(Rect2(x0, y0, hw, HP_H), hc)
+	var tw := roundf(minf(was, mx) * sc287) - hw   # 415n: what was just lost
+	if tw > 0.0:
+		if hw < 1.0 and tw >= 3.0: draw_colored_polygon(PackedVector2Array([Vector2(x0 + 1.5, y0), Vector2(x0 + tw, y0), Vector2(x0 + tw, y0 + HP_H), Vector2(x0, y0 + HP_H), Vector2(x0, y0 + 1.5)]), TRAIL_COL)
+		else: draw_rect(Rect2(x0 + hw, y0, tw, HP_H), TRAIL_COL)
+	if dead: return
 	var aw287 := roundf((hp + arm287) * sc287) - hw
 	if aw287 > 0.0 and not ARM299: draw_rect(Rect2(x0 + hw, y0, aw287, HP_H), Color(0.93, 0.93, 0.9, 0.95))   # s299 r35z19: no white part
 	if ARM299 and arm287 > 0.0:   # s299 r35z18: shield symbol + armour number at the bar end
@@ -748,10 +818,10 @@ func _feet_bars(v: Dictionary) -> void:
 		draw_rect(Rect2(x0 + BAR_W - cw, y0, cw, HP_H), Color(0.02, 0.02, 0.02, 0.95))
 	var col: Color = Color("#4f7fc4") if int(v["side"]) == 0 else Color("#c0564f")
 	var cf := _cd_frac(v)
-	draw_rect(Rect2(x0, y0 + HP_H + 1.0, BAR_W, 2.0), Color(0.09, 0.08, 0.06, 0.6))
+	draw_rect(Rect2(x0, y0 + HP_H + 1.0, BAR_W, 2.0), Color(STOP_COL.darkened(0.55), 0.97) if _stun_left(v) > 0.0 else Color(0.09, 0.08, 0.06, 0.6))   # an empty bar shows it too
 	if cf >= 0.0:
 		var rem_s := _cd_rem(v)
-		draw_rect(Rect2(x0, y0 + HP_H + 1.0, BAR_W * cf, 2.0), Color(1, 0.98, 0.9, 0.85) if rem_s < 0.4 else Color(col, 0.97))
+		draw_rect(Rect2(x0, y0 + HP_H + 1.0, BAR_W * cf, 2.0), STOP_COL if _stun_left(v) > 0.0 else Color(1, 0.98, 0.9, 0.85) if rem_s < 0.4 else Color(col, 0.97))
 
 func _soft_rect(r: Rect2, c: Color) -> void:   # r35h: rectangle with the 4 corner pixels left out
 	if r.size.x < 3.0 or r.size.y < 3.0:
@@ -834,29 +904,35 @@ func _tribe_part(v: Dictionary, key: String) -> float:   # set 407m (owner): the
 			break
 	return float(_tbamp.get(int(v["uid"]), {}).get(key, 0.0))
 
-func _effects(v: Dictionary) -> Array:   # buffs + debuffs in arrival order: [key, icon, buff?, ring, tip, plus?]
+func _effects(v: Dictionary) -> Array:   # buffs + debuffs, the newest first: [key, icon, buff?, ring, tip, plus?, how much (415w: time = when it ends)]
 	var uid := int(v["uid"])
 	var now: Array = []
 	var sl := _stun_left(v)
 	if sl > 0.0:
 		var tot := maxf(0.001, float(v.get("stunL", 1.0)) / 1000.0)
-		now.append(["stun", "stun", false, clampf(sl / tot, 0.0, 1.0), TH.ui_text("st_stun", {"t": "%.1f" % sl}), ""])
+		now.append(["stun", "stun", false, clampf(sl / tot, 0.0, 1.0), TH.ui_text("st_stun", {"t": "%.1f" % sl}), "", float(v["stunT"]) + float(v["stunL"])])
+	var left := _time_left(v, "sil") # 415w: no skills
+	if left > 0.0: now.append(["nosk", "nosk", false, clampf(left * 1000.0 / maxf(1.0, float(v["silL"])), 0.0, 1.0), TH.ui_text("st_nosk", {"t": "%.1f" % left}), "", float(v["silT"]) + float(v["silL"])])
+	if _time_left(v, "halt") > 0.0: now.append(["halt", "cd", false, -1.0, TH.ui_text("st_halt", {"n": R_num(float(v["haltN"]))}), "+", float(v["haltN"])]) # 415y (owner): as a slower cooldown
+	var slow := snappedf((float(v.get("slowM", 1.0)) - 1.0) * 100.0, 0.1)
+	if slow > 0.0: now.append(["cdSlow", "cd", false, -1.0, TH.ui_text("st_cdSlow", {"n": R_num(slow)}), "+", slow])
 	var st: Variant = v.get("stat")
 	if st is Dictionary:
 		for bk in BUFF_KEYS:
 			var val := float(st.get(bk[0], 0.0)) if st.get(bk[0]) is float or st.get(bk[0]) is int else 0.0
 			val -= _tribe_part(v, bk[0])
-			if val > 0.001: now.append([bk[0], bk[1], true, -1.0, TH.ui_text("st_%s" % bk[0], {"n": R_num(val)}), "+"])
+			if val > 0.001: now.append([bk[0], bk[1], true, -1.0, TH.ui_text("st_%s" % bk[0], {"n": R_num(val)}), "+", val])
 		for dk in DEBUFF_KEYS:
 			var val := float(st.get(dk[0], 0.0)) if st.get(dk[0]) is float or st.get(dk[0]) is int else 0.0
-			if val > 0.0: now.append([dk[0], dk[1], false, -1.0, TH.ui_text("st_%s" % dk[0], {"n": R_num(val)}), "+"])
+			if val > 0.0: now.append([dk[0], dk[1], false, -1.0, TH.ui_text("st_%s" % dk[0], {"n": R_num(val)}), "+", val])
 	var seen: Dictionary = _seen.get(uid, {})
 	var keep := {}
 	for e in now:
-		if not seen.has(e[0]): seen[e[0]] = float(view.clock) + float(seen.size()) * 0.001
-		keep[e[0]] = seen[e[0]]
-	_seen[uid] = keep   # an effect that ends and comes back later joins the end of the line
-	now.sort_custom(func(p, q): return float(keep[p[0]]) < float(keep[q[0]]))
+		var was: Variant = seen.get(e[0])
+		if was == null or float(e[6]) > float(was[1]) + 0.05: _seen_n += 1 # new, or put on again (more, or longer): to the front
+		keep[e[0]] = [_seen_n if was == null or float(e[6]) > float(was[1]) + 0.05 else was[0], float(e[6])]
+	_seen[uid] = keep   # an effect that ends and comes back later is new again
+	now.sort_custom(func(p, q): return int(keep[p[0]][0]) > int(keep[q[0]][0]))   # 415y (owner): the newest in front
 	return now
 
 
@@ -1029,9 +1105,10 @@ func _draw_tip() -> void:   # r35l: hover (PC) or a tapped chip (touch, 2.5 s)
 
 
 
-func _cd_rem(v: Dictionary) -> float:
+const STOP_COL := Color("#9aa2ad", 0.97)   # 415y: the cooldown bar while a stun holds it
+func _cd_rem(v: Dictionary) -> float:   # without the time it stands: the bar keeps its place until it goes on
 	if not v.has("cdl"): return -1.0
-	return maxf(0.0, float(v["cdl"]) - maxf(0.0, float(view.clock) - float(v["cdlT"]))) / 1000.0
+	return maxf(0.0, (float(v["cdl"]) - maxf(0.0, float(view.clock) - float(v["cdlT"]))) / 1000.0 - _stun_left(v))
 
 func _cd_frac(v: Dictionary) -> float:
 	var rem := _cd_rem(v)
@@ -1039,8 +1116,66 @@ func _cd_frac(v: Dictionary) -> float:
 	var st: Variant = v.get("stat")
 	var cd := float(st.get("cd", 0.0)) / 1000.0 if st is Dictionary else 0.0
 	cd = maxf(cd, rem)
+	if _time_left(v, "halt") > 0.0: cd = maxf(cd * float(v.get("haltX", 1.0)), rem) # 415y: a longer cooldown: the bar does not jump back, it fills slower
 	if cd <= 0.0: return 1.0
 	return clampf(1.0 - rem / cd, 0.0, 1.0)
+
+func _time_left(v: Dictionary, k: String) -> float: # s; k = sil (no skills), halt (cooldown stop)
+	if float(v.get(k + "L", 0.0)) <= 0.0 or v.get("down") == true: return 0.0
+	return maxf(0.0, float(v[k + "L"]) - maxf(0.0, float(view.clock) - float(v[k + "T"]))) / 1000.0
+
+# 415w (owner J1): a chip that is new, or whose value went up, is twice its size at its place for JUMP_HOLD, then goes back in two steps, like the burn / shock marks.
+# Several at once: one after the other. v["cj"] = key → [value, s since then]; null = just show them (after a skip)
+const CHIP_GAP := 0.16
+func _held(v: Dictionary) -> Array:   # what holds it now: no skills, stun
+	var out := []
+	if _time_left(v, "sil") > 0.0: out.append("nosk")
+	if v.get("down") != true and _stun_left(v) > 0.0: out.append("stun")
+	return out
+
+func _signs(v: Dictionary) -> Array:   # 415y (owner): the sign comes when the debuff picture on the body is over
+	var out := _held(v)
+	if out.is_empty() or view.afx == null or not is_instance_valid(view.afx): return out
+	for f in view.afx.bufs:
+		if f["to"] == int(v["uid"]) and f["g"] == "battle" and f["kind"] in ["slow", "hpcut"] and not f.has("cut"): return []
+	return out
+
+func _run_chips(d: float) -> void:
+	var dt := d * clampf(float(view.speed), 0.0, 2.0)
+	var fx: Variant = view.afx
+	for v in view.units.values():
+		if fx != null and is_instance_valid(fx):
+			if _held(v).is_empty(): fx.dull.erase(int(v["uid"]))
+			else: fx.dull[int(v["uid"])] = true
+		var g: Variant = _grp(int(v["uid"]))
+		if g != null: g["still"] = v.get("down") != true and _stun_left(v) > 0.0   # 415y-2 (owner): a stunned one stands still
+		var still: bool = v.has("cj") and v["cj"] == null
+		if still: v["cj"] = {}
+		var q: Dictionary = v.get_or_add("cj", {})
+		var on := {}
+		var wait := 0.0
+		for e in _effects(v):
+			var k: String = e[0]
+			var val: float = e[6]
+			on[k] = true
+			if not q.has(k) or val > float(q[k][0]) + 0.05:
+				q[k] = [val, 9.0 if still else -wait, q.has(k)]
+				wait += CHIP_GAP
+			else:
+				q[k][0] = val
+				q[k][1] = float(q[k][1]) + dt
+		for k in q.keys():
+			if not on.has(k): q.erase(k)
+
+func _chip_now(v: Dictionary, e: Array, r: Rect2, own: bool, win: Rect2) -> Variant: # where the chip stands now, null = its turn has not come
+	var cj: Variant = v.get("cj")
+	var q: Variant = cj.get(e[0]) if cj is Dictionary else null
+	if q == null or float(q[1]) >= JUMP_HOLD + 2.0 * JUMP_STEP - 0.001: return r
+	if float(q[1]) < 0.0: return r if q[2] else null
+	var n := clampi(int(floorf((float(q[1]) - JUMP_HOLD + 0.001) / JUMP_STEP)) + 1, 0, 2)
+	var a := _px407(float(JUMP_PX[n]) * 1.1)
+	var x := clampf(r.get_center().x - a * (0.75 if own else 0.25), win.position.x + _px407(1.0), win.end.x - a - _px407(1.0))
+	return Rect2(_sn407(x), _sn407(maxf(r.end.y - a, win.position.y + _px407(1.0))), a, a)
 
 func _stun_left(v: Dictionary) -> float:
 	if float(v.get("stunL", 0.0)) <= 0.0: return 0.0

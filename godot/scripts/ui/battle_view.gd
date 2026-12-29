@@ -37,6 +37,7 @@ const AFX_KIND := {"สายฟ้า": "bolt", "เพลิงเผา": "fi
 var afx: Node3D = null
 const NUM := preload("res://scripts/ui/dmg_num.gd") # set 411b sample: damage numbers on the hit creature
 var nums: Control = null
+var flog: Control = null # set 415g: fight_log.gd (made by battle.gd)
 var _fx_j := 0 # set 411zzb: the same for lightning form 3, which starts earlier (AFX.LEAD3)
 var _fx_done := {} # events whose strike has started that way
 var _fx_i := 0 # next event the attack effects look at (a little ahead of idx)
@@ -54,9 +55,14 @@ func load_result(res: Dictionary, charmap: Dictionary) -> void:
 		ch.queue_free()
 	cm = charmap
 	result = res
-	events = res["events"]
+	events = _opening(res["events"])
+	_last_find()
 	idx = 0
+	_beat_on = false
+	_beat_end = -1
 	_climbed = {}
+	_small_t = {}
+	_hurt_t = {}
 	clock = 0.0
 	_fx_i = 0
 	_fx_j = 0
@@ -132,7 +138,14 @@ func _cell_style(cell: PanelContainer, filled: bool, skilling: bool, is_picked: 
 		var kp := str(cell.name).substr(1).split("_")
 		if kp.size() == 3:
 			if skilling and not is_picked: line = SKILL_RING
-			stage.tint(int(kp[0]), int(kp[1]), int(kp[2]), line if lit else null)
+			stage.tint(int(kp[0]), int(kp[1]), int(kp[2]), line if lit else null, _boss_feet(cell) if lit else null)
+
+func _boss_feet(cell: PanelContainer) -> Variant: # 415m: a boss stands in the middle of its cells, its ring lies there too (null = the cell's own slot)
+	for v in units.values():
+		if v.get("cells") is Array and v.get("cell") == cell:
+			var on: Variant = stage.unit("battle", v["uid"])
+			return on["feet"] if on != null else null
+	return null
 
 # ---------- units ----------
 func _char_of(u: Dictionary) -> Dictionary:
@@ -291,6 +304,13 @@ static func bar_color(k: int) -> Color:
 	var h := fmod(float(k - 1) * 137.5, 360.0) / 360.0
 	return Color.from_hsv(h, 0.7 if k % 2 == 1 else 0.6, 0.82 if k % 3 != 0 else 0.66)
 
+# 415e (owner D1): a fight number is written in full up to 9999, from 10000 on 15K / 1.2M / 90M (px_num has 0-9 K M . and ×)
+static func nfmt(x: float) -> String:
+	if x < 10000.0: return fmt(x)
+	if x < 1000000.0: return "%dK" % int(x / 1000.0)
+	if x < 10000000.0: return ("%.1fM" % (floorf(x / 100000.0) / 10.0)).replace(".0M", "M")
+	return "%dM" % int(x / 1000000.0)
+
 static func fmt(x: float) -> String:
 	return R.js_num(x)
 
@@ -394,10 +414,10 @@ func _set_stat(v: Variant, k: String, val: float) -> void:
 
 # set 411zc: shield, buffs, heal = a picture (one per colour) + a number in its colour. Bad states: none yet. 411zg: cooldown + cleanse = the picture only, no number
 func _good(e: Dictionary) -> void:
-	var bare: bool = e["k"] in ["cdPct", "cleanse"]
+	var bare: bool = e["k"] in ["cdPct", "cleanse"] or (e["k"] == "buff" and str(e.get("what")) in ["cdSlowPct", "freeze", "stun", "silence"]) # 415s
 	if fast or speed >= 8.0 or not e.has("to") or (not bare and float(e.get("amount", 0.0)) <= 0.0):
 		return
-	var what := str(e.get("what", "")) if e["k"] == "buff" else str(e["k"])
+	var what := str(e.get("what", "")) if e["k"] == "buff" else ("hpCut" if e["k"] == "maxhp" else str(e["k"]))
 	if not AFX.BUF.WHAT.has(what) or not units.has(int(e["to"])) or units[int(e["to"])]["down"]:
 		return
 	if e["k"] == "cleanse" and str(e.get("what")) != "pct": # a new bar of the boss is no cleanse; the others are logged with nothing on it too
@@ -405,11 +425,140 @@ func _good(e: Dictionary) -> void:
 		if str(e.get("what")) == "bar" or (float(c["burn"]) <= 0.0 and float(c["shock"]) <= 0.0): return
 	if afx != null and is_instance_valid(afx): afx.buf("battle", int(e["to"]), AFX.BUF.WHAT[what])
 	if bare: return
-	_num(int(e["to"]), float(e["amount"]), "+" + what)
+	_num(int(e["to"]), float(e["amount"]), "hpCut" if what == "hpCut" else "+" + what) # 415s: something lost = white number
+
+# ---------- 415z: what the fight did not show ----------
+var _last: Variant = null # {t, uid}: the last fall, the fight ends with it
+var _last_n := 0.0        # real s since its start
+var _slow := false
+var _soon: Array = []     # pictures that wait: [clock, uid, amount]
+var _zero := {}
+var _gone := {}           # uid -> clock until which it cannot be hit
+const L_EARLY := 200.0    # ms of the fight: camera and slow motion start so long before the fall (clip t415z-zoom3.mp4, passed)
+const L_FALL := 550.0     # ms after it that stay slow
+const L_SLOW := 0.3
+const L_COME := 2.0       # real s of the camera's way
+const L_ZOOM := 2.0
+const L_WAIT := 1000.0    # ms of the fight from the fall to the result card
+
+func _last_find() -> void:
+	_last_off()
+	_last = null
+	_last_n = 0.0
+	_soon = []
+	_zero = {}
+	_gone = {}
+	if events.is_empty() or events[-1]["k"] != "end": return
+	for i in range(events.size() - 1, -1, -1):
+		if float(events[i]["t"]) < float(events[-1]["t"]) - 1.0: return
+		if events[i]["k"] == "down":
+			_last = {"t": float(events[i]["t"]), "uid": int(events[i]["who"])}
+			return
+
+func _last_on() -> bool: # from a little before the last fall on, never at x8 x16
+	return _last != null and speed < 8.0 and not fast and stage != null and is_inside_tree() and _beats.is_empty() and not _beat_on and clock >= float(_last["t"]) - L_EARLY
+
+func _rate() -> float: # the last moment looks the same at x1 x2 x4
+	return 1.0 if _last_on() else speed
+
+func _set_slow(on: bool) -> void:
+	if on == _slow: return
+	_slow = on
+	Engine.time_scale = L_SLOW if on else 1.0
+
+func _last_off() -> void:
+	_set_slow(false)
+	if stage != null and is_instance_valid(stage) and stage.last_lens != null:
+		stage.last_lens = null
+		stage._apply_lens()
+		stage.moved.emit()
+
+func _exit_tree() -> void:
+	_last_off()
+
+func _last_step(delta: float) -> void:
+	if not _last_on():
+		if _slow or (speed >= 8.0 and _last_n > 0.0): _last_off()
+		return
+	if not playing and not is_ended: # pause: the picture stands, the rest of the game runs at its own speed
+		_set_slow(false)
+		return
+	_last_n += delta / maxf(0.01, Engine.time_scale)
+	_set_slow(not is_ended and clock < float(_last["t"]) + L_FALL)
+	var u: Variant = stage.unit("battle", _last["uid"])
+	if u == null: return
+	var half: Vector2 = stage.vp / 2.0
+	if not _last.has("mid"):
+		var full: Vector2 = half * (1.0 - 1.0 / L_ZOOM)
+		stage.last_lens = null
+		_last["mid"] = (stage.on_screen(u["home"] + Vector3(0, 0.45, 0)) as Vector2).clamp(half - full, half + full)
+	var x := smoothstep(0.0, 1.0, _last_n / L_COME)
+	var s := lerpf(1.0, L_ZOOM, x)
+	stage.last_lens = [s, half + ((_last["mid"] as Vector2) - half) / (1.0 - 1.0 / L_ZOOM) * (1.0 - 1.0 / s)]
+	stage._apply_lens()
+	stage.moved.emit()
+
+func _missed(e: Dictionary) -> void: # a hit that does nothing: the number 0, the body stays still
+	if fast or speed >= 8.0 or not units.has(int(e["to"])): return
+	if e["k"] == "avoid":
+		_num(int(e["to"]), 0.0, "hit", LATER)
+		if nums != null and is_instance_valid(nums): nums.food("battle", int(e["to"]), TH.art("rune", _avoid_food()))
+		return
+	if str(e.get("why")) != "hit": return
+	var key := "%s>%s" % [e.get("from"), e["to"]]
+	if _zero.has(key) and absf(float(_zero[key]) - float(e["t"])) <= 1.0: return
+	_zero[key] = float(e["t"])
+	_num(int(e["to"]), 0.0, "hit", LATER)
+
+func _blind(e: Dictionary, i: int) -> Dictionary: # 415z-4: "hits all" while the boss cannot be hit has no target in the log, but it does strike: at the one that blocks it
+	for j in range(i + 1, events.size()):
+		var x: Dictionary = events[j]
+		if float(x["t"]) > float(e["t"]) + 1.0: break
+		if x["k"] == "ruleBlock" and str(x.get("why")) == "hit" and x.get("from") != null and int(x["from"]) == int(e["who"]): return e.merged({"target": int(x["to"])}, true)
+	return e
+
+func _hide(id: int, until: float) -> void: # cannot be hit = see-through (415z-4, owner A1: B5 and B3, also at the start of their last phase)
+	if stage == null or fast or not units.has(id): return
+	var q: Array = _gone.get(id, [0.0, false])
+	_gone[id] = [maxf(q[0], until), q[1]]
+
+func _avoid_food() -> String:
+	return "X4" # the only food with this effect (avoidDeath)
+
+func _soon_step() -> void:
+	for q in _soon.duplicate():
+		if clock < float(q[0]): continue
+		_soon.erase(q)
+		if speed >= 8.0 or not units.has(q[1]): continue # WN-2 itself lies there, the picture comes on it (z-5-wn2.jpg)
+		if afx != null and is_instance_valid(afx): afx.buf("battle", q[1], AFX.BUF.WHAT["atkUp"])
+		_num(q[1], q[2], "+atkUp")
+	for id in _gone.keys():
+		if clock >= float(_gone[id][0]) or units[id]["down"]:
+			_gone.erase(id)
+			if stage != null: AFX.BAR.faint(stage, "battle", id, false)
+		elif not _gone[id][1] and not (afx != null and is_instance_valid(afx) and AFX.BAR.busy(afx, "battle", id)): # 415z-5: first the whole picture of the phase change, then see-through
+			_gone[id][1] = true
+			AFX.BAR.faint(stage, "battle", id, true)
+
+func _boss_break(e: Dictionary, who: Variant, big: bool) -> void:
+	if fast or speed >= 8.0 or float(e["t"]) <= 0.0 or afx == null or not is_instance_valid(afx): return
+	afx.BAR.add(afx, "battle", int(who), big)
 
 func apply(e: Dictionary) -> void:
+	match e["k"]:
+		"avoid", "ruleBlock": _missed(e)
+		"perm": if str(e.get("key")) == "atk" and not fast and speed < 8.0: _soon.append([float(e["t"]) + maxf(800.0, 300.0 * speed), int(e["to"]), float(e["amount"])]) # after the fall's slash and shake
+		"vanish": _hide(int(e["who"]), float(e["t"]) + float(e["ms"]))
+		"phase":
+			_boss_break(e, e["who"], true)
+			for x in e.get("fx", []):
+				if str(x["id"]) == "untargetable": _hide(int(e["who"]), float(e["t"]) + float(x["v"]) * 1000.0)
+		"cleanse": if str(e.get("what")) == "bar": _boss_break(e, e["to"], false)
 	ver += 1
-	if e["k"] in ["armor", "heal", "buff", "atkUp", "cdPct", "cleanse"]: _good(e)
+	if flog != null and not fast: # set 415g
+		if e["k"] == "dmg": flog.hit(e)
+		elif e["k"] == "down": flog.fall(e)
+	if e["k"] in ["armor", "heal", "buff", "atkUp", "cdPct", "cleanse", "maxhp"]: _good(e)
 	var k: String = e["k"]
 	match k:
 		"stat":
@@ -449,11 +598,11 @@ func apply(e: Dictionary) -> void:
 				if not fast:
 					_float(v, "-" + fmt(amount), WHY_CLASS.get(e.get("why"), "n-hit"))
 					var why := str(e.get("why", "")) # set 411v: hit white, shock yellow, burn red; reflect = hit (411zg); the others (storm, counter …) still none
-					if why in ["hit", "shock", "burn", "reflect"] and amount > 0.0:
-						if why in ["hit", "reflect"] and e.get("from") != null: _num_hit(e)
+					if (why in ["hit", "shock", "burn", "reflect"] or _other_dmg(e)) and amount > 0.0: # 415p (owner D1): every damage has its number
+						if why not in ["shock", "burn"] and e.get("from") != null: _num_hit(e)
 						else: _num(int(e["to"]), amount, why)
 					if amount - ab > 0.0 and speed < 8.0 and afx != null and is_instance_valid(afx): # set 411w: life lost = it shakes, whatever the damage
-						afx.jerk("battle", int(e["to"]), -1.0 if int(v["side"]) == 0 else 1.0)
+						afx.jerk("battle", int(e["to"]), -1.0 if int(v["side"]) == 0 else 1.0, 0.5 if str(e.get("why")) in ["burn", "shock"] else 1.0)
 				_say(TH.ui_text("t_dmg", {"to": _nm(e["to"]), "why": TH.ui_dyn("why_" + str(e.get("why", ""))), "n": fmt(amount)}) + (TH.ui_text("t_absorb", {"n": fmt(ab)}) if ab > 0.0 else ""), e)
 				_paint(v)
 		"chainAbsorb":
@@ -476,8 +625,9 @@ func apply(e: Dictionary) -> void:
 		"burn", "shock":
 			var v: Variant = units.get(int(e["to"]))
 			if v != null:
+				var before: float = v[k]
 				v[k] = float(e["total"])
-				_mark_jump(v, k)
+				_mark_jump(v, k, before, _small_put(e))
 				_say(TH.ui_text("t_stat", {"w": TH.ui_text("burn_w" if k == "burn" else "shock_w"), "to": _nm(e["to"]), "n": fmt(float(e["amount"])), "t": fmt(float(e["total"]))}), e)
 				_paint(v)
 		"heal":
@@ -513,6 +663,9 @@ func apply(e: Dictionary) -> void:
 		"cleanse":
 			var v: Variant = units.get(int(e["to"]))
 			if v != null:
+				var cw := str(e.get("what", ""))
+				if cw == "bar": v["slowM"] = 1.0 # 415w: a new bar takes away what others put on the boss (battle.gd _boss_bar_cleanse)
+				if cw == "bar" or (cw == "" and not e.has("r")): v["haltL"] = 0.0 # a boss's own cleanse (r = its rule) takes burn and shock only
 				match str(e.get("what")):
 					"pct":
 						v["burn"] = float(e["burn"])
@@ -527,6 +680,26 @@ func apply(e: Dictionary) -> void:
 							v["shock"] = 0.0
 				_paint(v)
 		"buff":
+			var bv: Variant = units.get(int(e["to"]))
+			if bv != null: # 415w: no skills + cooldown stop = ms that are left at the time T · slower multiplies and stays until the end
+				match str(e.get("what")):
+					"stun": # the chip comes with the picture, also while the clock stands still in the opening (the "cdl" list says the same time later)
+						if float(bv.get("stunT", 0.0)) + float(bv.get("stunL", 0.0)) < float(e["t"]) + float(e["amount"]):
+							if bv.has("cdl"): bv["cdl"] = float(bv["cdl"]) + float(e["t"]) + float(e["amount"]) - maxf(float(e["t"]), float(bv.get("stunT", 0.0)) + float(bv.get("stunL", 0.0))) # until the next "cdl" list
+							bv["stunL"] = float(e["amount"])
+							bv["stunT"] = float(e["t"])
+					"silence":
+						bv["silL"] = float(e["amount"])
+						bv["silT"] = float(e["t"])
+					"freeze": # several add up
+						var on := float(bv.get("haltT", 0.0)) + float(bv.get("haltL", 0.0)) > float(e["t"])
+						var was := maxf(1.0, float(bv.get("cdl", 0.0)) - (float(e["t"]) - float(bv.get("cdlT", 0.0))))
+						bv["haltN"] = (float(bv.get("haltN", 0.0)) if on else 0.0) + float(e["amount"]) / 1000.0
+						bv["haltX"] = (float(bv.get("haltX", 1.0)) if on else 1.0) * (was + float(e["amount"])) / was # 415y: how much longer this cooldown is now
+						bv["haltL"] = was + float(e["amount"]) # it is over with the next strike, as in battle.gd
+						bv["haltT"] = float(e["t"])
+						if bv.has("cdl"): bv["cdl"] = float(bv["cdl"]) + float(e["amount"]) # until the next "cdl" list
+					"cdSlowPct": bv["slowM"] = float(bv.get("slowM", 1.0)) * (1.0 + float(e["amount"]) / 100.0)
 			if str(e.get("what")) == "hpUp":
 				var v: Variant = units.get(int(e["to"]))
 				if v != null:
@@ -537,10 +710,12 @@ func apply(e: Dictionary) -> void:
 			var v: Variant = units.get(int(e["who"]))
 			if v != null:
 				v["down"] = true
+				v["haltL"] = 0.0 # 415w: who comes back starts a new cooldown; no skills and slower go on (battle.gd _revive_unit)
 				v["hp"] = 0.0
 				v["armor"] = 0.0
 				v["burn"] = 0.0
 				v["shock"] = 0.0
+				if not fast and afx != null and is_instance_valid(afx): afx.fall("battle", int(e["who"]), -1.0 if int(v["side"]) == 0 else 1.0) # 415n
 				_say(TH.ui_text("t_down", {"who": _nm(e["who"])}), e)
 				_paint(v)
 		"revive":
@@ -603,19 +778,147 @@ func pause() -> void:
 	playing = false
 
 func _process(delta: float) -> void:
+	_last_step(delta)
 	if playing:
-		advance(delta * 1000.0 * speed)
+		advance(delta * 1000.0 * _rate())
 
 # the clock moves ms forward (what _process does each frame)
 func advance(ms: float) -> void:
 	if not playing or result == null:
 		return
+	if _open_step(ms / 1000.0 / maxf(speed, 0.01)): # 415s: the clock stands at 0.0 until the beats are over
+		time_changed.emit(clock)
+		return
 	clock += ms
 	_fx_ahead()
 	while idx < events.size() and float(events[idx]["t"]) <= clock:
+		if events[idx]["k"] == "end" and _last_on() and clock < float(_last["t"]) + L_WAIT: break # 415z: the card waits
 		apply(events[idx])
 		idx += 1
+	_soon_step()
+	if flog != null: flog.flush() # set 415g: one attack = one row
 	time_changed.emit(minf(clock, float(result["timeMs"])))
+
+# 415s (owner E2 F1 D2): a fight opens in beats, one after the other, both sides together: tribes, foods, skills at the start; then the clock runs.
+# Each beat waits until its pictures are over; without a picture it does not wait. x8 x16 have no pictures = no beats.
+const BEAT_MAX := 3.0  # real s: a beat never lasts longer, whatever happens to its pictures
+var _beats: Array = [] # where in events the beats still to come end
+var _beat_end := -1    # the running beat ends here, -1 = no opening
+var _beat_on := false
+var _beat_t := 0.0
+func _open_step(dt: float) -> bool: # true = the opening is still going on
+	if _beats.is_empty() and not _beat_on: return false
+	if stage == null or not is_inside_tree() or speed >= 8.0: # all at once, by the usual way
+		_beats = []
+		_beat_on = false
+		_beat_end = -1
+		return false
+	_fx_make()
+	afx.rate = speed
+	if _beat_on:
+		_beat_t += minf(dt, 0.1)
+		if _beat_t < BEAT_MAX and (_pictures() or _beat_t < AFX.BUF.LAST / (speed * AFX.BUF.speed(speed))): return true # at least as long as a buff's picture: the total of burn / shock jumps after its light
+		_beat_on = false
+	while not _beats.is_empty():
+		_beat_end = _beats.pop_front()
+		_fx_ahead()
+		while idx < _beat_end:
+			apply(events[idx])
+			idx += 1
+		if flog != null: flog.flush()
+		if _pictures():
+			_beat_on = true
+			_beat_t = 0.0
+			return true
+	_beat_end = -1
+	return false
+
+func _pictures() -> bool:
+	return not (afx.bufs.is_empty() and afx.live.is_empty() and afx.hits.is_empty() and afx.revs.is_empty() and afx.falls.is_empty())
+
+func _fx_due(i: int, lead: float) -> bool: # during a beat only what belongs to it (or came before)
+	return i < events.size() and (i < _beat_end if _beat_end >= 0 else float(events[i]["t"]) <= clock + lead * 1000.0)
+
+# the events of time 0 in the order of the beats (a copy, the result stays as it is). In a list that has this order already nothing moves
+const HURTS := ["cdSlowPct", "freeze", "stun", "silence"]
+func _opening(list: Array) -> Array:
+	_beats = []
+	var n := 0
+	while n < list.size() and float(list[n]["t"]) <= 0.0: n += 1
+	var fed := {} # creatures that get a shield from a food: their food debuffs wait for it (owner D2)
+	for i in n:
+		if list[i]["k"] == "armor" and _src(list[i]) == "rune": fed[int(list[i]["to"])] = true
+	var g := [[], [], [], [], []] # at once · tribes · foods · food debuffs that wait · skills
+	var on := {} # creature -> the beats something happens to it in
+	var stats := []
+	for i in n:
+		var e: Dictionary = list[i]
+		if e["k"] == "stat":
+			stats.append(e)
+			continue
+		var b := 4
+		if e["k"] in ["start", "phase", "cdl"] or e.has("r"): b = 0
+		elif e["k"] == "revive": b = 4 # by a tribe too: it answers a fall
+		elif _src(e) == "tribe" or str(e.get("why")) == "tribe": b = 1
+		elif _src(e) == "rune" or (e["k"] == "proc" and e.get("si") == null):
+			b = 3 if e.get("to") != null and fed.has(int(e["to"])) and (e["k"] == "maxhp" or str(e.get("what")) in HURTS) else 2
+		g[b].append(e)
+		if e.get("to") != null: on.get_or_add(int(e["to"]), {})[b] = true
+	for e in stats: # the values under a creature change with the beat that changed them
+		var at: Array = on.get(int(e["to"]), {}).keys().filter(func(x: int) -> bool: return x >= 2)
+		at.sort()
+		if at.is_empty(): at = [0]
+		for b in at:
+			var c: Dictionary = e
+			if b != at[-1]:
+				c = e.duplicate()
+				c["s"] = (e["s"] as Dictionary).duplicate()
+				for k in ["maxHp", "cdMs", "cdMult"]: (c["s"] as Dictionary).erase(k)
+			g[b].append(c)
+	for i in g[0].size(): # 415y-2: the list of time 0 knows the stun already; here it comes with its own picture
+		var e: Dictionary = g[0][i]
+		if e["k"] != "cdl" or (e.get("s", {}) as Dictionary).is_empty(): continue
+		var c := e.duplicate()
+		c["m"] = (e["m"] as Dictionary).duplicate()
+		for k in e["s"]: if c["m"].has(k): c["m"][k] = float(c["m"][k]) - float(e["s"][k])
+		c["s"] = {}
+		g[0][i] = c
+	var out := []
+	for b in g.size():
+		if g[b].is_empty(): continue
+		out.append_array(g[b])
+		_beats.append(out.size())
+	if _beats.size() < 2: _beats = []
+	_set_hp(list, out, n)
+	out.append_array(list.slice(n))
+	return out
+
+static func _src(e: Dictionary) -> String:
+	return str((e["d"] as Dictionary).get("src", "")) if e.get("d") is Dictionary else ""
+
+# a max HP cut carries the life after it: in another order that is counted again
+func _set_hp(was: Array, now: Array, n: int) -> void:
+	var a := []
+	var b := []
+	for i in n:
+		if was[i]["k"] == "maxhp" or str(was[i].get("what")) == "hpUp": a.append(was[i])
+	for i in now.size():
+		if now[i]["k"] == "maxhp" or str(now[i].get("what")) == "hpUp": b.append(i)
+	var moved := false
+	for i in b.size(): moved = moved or not is_same(now[b[i]], a[i])
+	if not moved: return
+	var full := {} # every change is a plain plus or minus, so the last one ends where the fight ends
+	for e in was[0].get("units", []): full[int(e["uid"])] = float(e["maxHp"])
+	for i in now.size():
+		var e: Dictionary = now[i]
+		if e["k"] == "buff" and str(e.get("what")) == "hpUp": full[int(e["to"])] += float(e["amount"])
+		if e["k"] != "maxhp": continue
+		var to := int(e["to"])
+		full[to] -= float(e["amount"])
+		var c := e.duplicate()
+		c["maxHp"] = full[to]
+		c["hp"] = full[to]
+		now[i] = c
 
 # set 411b sample: the number of a hit, x8 / x16 = none (same limit as the attack effects)
 func _num(id: int, amount: float, why: String, wait: float = 0.0) -> void:
@@ -628,23 +931,26 @@ func _num(id: int, amount: float, why: String, wait: float = 0.0) -> void:
 		else:
 			add_child(nums)
 	nums.stage = stage
-	nums.rate = speed
+	nums.rate = _rate()
 	var old: Variant = nums.same_beat(id, why) # set 411v
 	if old != null:
 		old["sum"] = float(old["sum"]) + amount
-		old["n"].text = fmt(old["sum"])
+		old["n"].text = nfmt(old["sum"])
 		nums.grow(old, _num_size(id, old["sum"], why))
 		return
-	nums.pop("battle", id, fmt(amount), why, _num_size(id, amount, why), wait)
+	nums.pop("battle", id, nfmt(amount), why, _num_size(id, amount, why), wait)
 	if not nums.live.is_empty(): nums.live[-1]["sum"] = amount
 
-# 411zzp (owner A1 B1 C1 D2): burn / shock put on = the total at the creature's marks jumps, the first time too, every time and at every speed.
-# Drawn by battle_team.gd (_marks_of), which also takes the entries out again. Going down (burnLeft, steal, hits) = no jump.
-func _mark_jump(v: Dictionary, kind: String) -> void:
+# 415n (owner A1 + B1, replaces the 0.12 s jump of 411zzp): burn / shock put on = the total at the creature's marks waits until the strike's light is gone,
+# then jumps big and stays so for a moment. The old total stands until then; several puts during the wait = one jump. At x8 x16 there is no strike = no wait.
+# Drawn and counted by battle_team.gd (_run_jumps, _marks_of). Going down (burnLeft, steal, hits) = no jump.
+const MARK_WAIT := 0.35
+func _mark_jump(v: Dictionary, kind: String, before: float, later: float = 0.0) -> void: # later (415p): the small ball is still on its way
 	if fast: return   # skip to the end
-	var q: Array = v.get_or_add("jump_" + kind, [])
-	q.append({"total": v[kind], "t": -1.0})   # -1 = not drawn yet
-	if q.size() > 4: q.pop_front()
+	var q: Dictionary = v.get_or_add("mk_" + kind, {"shown": before, "wait": -1.0, "hold": -1.0})   # wait = time left, hold = time since the jump, -1 = none
+	if float(q["wait"]) >= 0.0: return
+	if speed < 8.0: q["wait"] = MARK_WAIT + later
+	elif float(q["hold"]) < 0.0: q["wait"] = 0.0
 
 # 411zzo (owner A1 B1 C1 D1): px per dot of a number = the share of the target's full life it takes (a boss with several bars: of one bar), whatever the form of the attacker
 const NUM_MID := 0.05
@@ -674,21 +980,32 @@ func _fx_ahead() -> void:
 	if fast or stage == null or not is_inside_tree():
 		return
 	_fx_make() # 411zi: at x8 / x16 too, for the short light of a revive
-	afx.rate = speed
+	afx.rate = _rate()
 	if speed >= 8.0: # x8 / x16: no attack effects. 411zzc (owner E1): what passes meanwhile is over, it must not start all at once when the speed goes down
 		while _fx_i < events.size() and float(events[_fx_i]["t"]) <= clock + AFX.LEAD * 1000.0: _fx_i += 1
 		_fx_j = maxi(_fx_j, _fx_i)
 		return
 	_fx_early()
 	var back := {}
+	var carry := {}
 	var plain := [] # 411za: plain hits are planned after the big strikes of the same moment (who stands where)
-	while _fx_i < events.size() and float(events[_fx_i]["t"]) <= clock + AFX.LEAD * 1000.0:
+	while _fx_due(_fx_i, AFX.LEAD):
 		var e: Dictionary = events[_fx_i]
 		_fx_i += 1
 		if e["k"] == "dmg" and str(e.get("why")) == "reflect" and e.get("from") != null and float(e["amount"]) > 0.0: # 411zg (owner E): the plain hit's picture on the attacker
 			var bk := "%d>%d@%d" % [int(e["from"]), int(e["to"]), int(e["t"])]
 			if not back.has(bk): back[bk] = [int(e["from"]), int(e["to"]), 0, _hit_steps(_fx_i - 1, int(e["from"]), "reflect")]
 			back[bk][2] += 1
+		_small_hurt(e)
+		if _other_dmg(e): # 415p (owner D1)
+			var wk := "%s %d>%d@%d" % [e["why"], int(e["from"]), int(e["to"]), int(e["t"])]
+			if not back.has(wk): back[wk] = [int(e["from"]), int(e["to"]), 0, _hit_steps(_fx_i - 1, int(e["from"]), str(e["why"]))]
+			back[wk][2] += 1
+		if e["k"] == "carry" and e.get("target") != null: # 415z: a friend's follow-up hit has the plain hit's lean and slash
+			var ck := "carry %d>%d@%d" % [int(e["who"]), int(e["target"]), int(e["t"])]
+			if not carry.has(ck): carry[ck] = [int(e["who"]), int(e["target"]), 0, _hit_steps(_fx_i - 1, int(e["who"]), "hit")]
+			carry[ck][2] += 1
+		if e["k"] == "set" and e.get("target") == null: e = _blind(e, _fx_i - 1)
 		if e["k"] != "set" or e.get("target") == null:
 			continue
 		var a: Variant = units.get(int(e["who"]))
@@ -703,11 +1020,78 @@ func _fx_ahead() -> void:
 		for o in also:
 			if not puts.has(o): bare[o] = also[o]
 		if not bare.is_empty(): plain.append([int(e["who"]), int(e["target"]), bare, _hit_steps(_fx_i - 1, int(e["who"]), "hit")])
+		for o in puts: # 415p (owner A1): back row, lane … = not hit by it, the same strike as the others
+			if o != int(e["target"]) and not also.has(o) and _put_when(e["who"], puts[o]) not in ["hitTaken", "selfDown"]: afx.hit("battle", int(e["who"]), o, 1, false, puts[o])
 		also.erase(int(e["target"]))
 		for o in also:
 			if puts.has(o): afx.hit("battle", int(e["who"]), o, 1, false, puts[o])
 	for p in plain: afx.plain("battle", p[0], p[1], p[2], true, false, p[3])
+	for p in carry.values(): afx.plain("battle", p[0], p[1], {p[1]: p[2]}, true, false, p[3])
 	for p in back.values(): afx.plain("battle", p[0], p[1], {p[1]: p[2]}, false, true, p[3])
+
+# 415p (owner D1): a damage that is no hit, shock, burn or reflect, and somebody did it
+func _other_dmg(e: Dictionary) -> bool:
+	return e["k"] == "dmg" and str(e.get("why")) not in ["hit", "shock", "burn", "reflect"] and e.get("from") != null and float(e["amount"]) > 0.0
+
+# 415p: when does this creature's own skill put burn / shock on ("" = no such skill: a boss rule, a food)
+const PUT_DO := {"fire": ["burn", "burnOf", "burnPctArmor", "spreadBurn"], "bolt": ["shock", "shockOf", "moveShock"]}
+func _put_when(who: Variant, kind: String) -> String:
+	var a: Variant = units.get(int(who))
+	if a == null or a["boss"]: return ""
+	for s in _char_of(a).get("skills", []):
+		if str(s.get("do")) in PUT_DO[kind]: return str(s.get("when"))
+	return ""
+
+# 415p, 415u (owner F1 G2 H2): burn / shock put on without an attack of its own = the full strike of the form (the small one means "loses life" now).
+# The tribe effect at the start: its step 2 / 4 / 6 = form 1 / 2 / 3, it comes up at every foe, nobody casts it. When hit, when it falls: the creature's own form.
+# Starts when it happens, so it is seen after the hit that caused it. Returns s until it lands
+var _small_t := {}
+func _small_put(e: Dictionary) -> float:
+	if fast or speed >= 8.0 or stage == null or afx == null or not is_instance_valid(afx) or units[int(e["to"])]["down"]: return 0.0
+	var kind: String = "fire" if e["k"] == "burn" else "bolt"
+	var from: Variant = e.get("from")
+	var t := float(e["t"])
+	var lv := 1
+	var all := from == null # nobody's, or a fall: every foe gets the same picture, the limit of big ones does not count
+	if from == null: lv = _tribe_form(1 - int(units[int(e["to"])]["side"]), kind)
+	else:
+		var when := _put_when(from, kind)
+		var own := false
+		var j := clampi(idx, 0, events.size() - 1)
+		while j > 0 and float(events[j - 1]["t"]) >= t - 1.0: j -= 1
+		while j < events.size() and float(events[j]["t"]) <= t + 1.0: # the same beat as _fx_beat
+			var x: Dictionary = events[j]
+			j += 1
+			if x["k"] == "set" and x.get("target") != null and int(x["who"]) == int(from):
+				own = true
+				if int(x["target"]) == int(e["to"]): return 0.0
+			if x["k"] == "dmg" and str(x.get("why")) == "hit" and x.get("from") != null and int(x["from"]) == int(from) and int(x["to"]) == int(e["to"]): return 0.0
+		if own and when not in ["hitTaken", "selfDown"]: return 0.0 # A1 has drawn it
+		all = when == "selfDown"
+		if units.has(int(from)): lv = clampi(int(units[int(from)]["level"]), 1, 3)
+	var key := "%s %s>%d" % [kind, from, int(e["to"])]
+	if not _small_t.has(key) or absf(float(_small_t[key]) - t) > 1.0: afx.put_on("battle", from, int(e["to"]), kind, lv, all) # several of one moment = one
+	_small_t[key] = t
+	return AFX.lead(lv, kind)
+
+func _tribe_form(side: int, kind: String) -> int:
+	for e in events:
+		if e["k"] != "start": continue
+		var g: Dictionary = (e["tribes"] as Array)[side]
+		for name_ in g:
+			if AFX_KIND.get(name_) == kind: return clampi(roundi(float(g[name_]) / 2.0), 1, 3)
+	return 1
+
+# 415u (owner C1): life lost to burn or shock = a small flare / a small bolt, on time with its number. All of one moment on one creature = one
+var _hurt_t := {}
+func _small_hurt(e: Dictionary) -> void:
+	if e["k"] != "dmg" or str(e.get("why")) not in ["burn", "shock"] or float(e["amount"]) - float(e.get("absorbed", 0.0)) <= 0.0: return
+	var id := int(e["to"])
+	if not units.has(id) or units[id]["down"]: return
+	var key := "%s %d" % [e["why"], id]
+	if _hurt_t.has(key) and absf(float(_hurt_t[key]) - float(e["t"])) <= 1.0: return
+	_hurt_t[key] = float(e["t"])
+	afx.small("battle", id, "fire" if e["why"] == "burn" else "bolt")
 
 # 411zzq (owner D1): target -> size of the slash = the step of the number it gets (all hits of this attack on it together)
 func _hit_steps(i: int, from: int, why: String) -> Dictionary:
@@ -732,7 +1116,7 @@ func _fx_beat(e: Dictionary, a: Dictionary, i: int) -> Array:
 	while j > 0 and float(events[j - 1]["t"]) >= float(e["t"]) - 1.0: j -= 1
 	while j < events.size() and float(events[j]["t"]) <= float(e["t"]) + 1.0:
 		var x: Dictionary = events[j]
-		if x["k"] == "dmg" and str(x.get("why")) == "hit" and x.get("from") != null and int(x["from"]) == int(e["who"]):
+		if ((x["k"] in ["dmg", "ruleBlock"] and str(x.get("why")) == "hit") or x["k"] == "avoid") and x.get("from") != null and int(x["from"]) == int(e["who"]): # 415z: a hit that does nothing has its lean and slash too
 			also[int(x["to"])] = int(also.get(int(x["to"]), 0)) + 1
 		if (x["k"] == "burn" or x["k"] == "shock") and x.get("from") != null and int(x["from"]) == int(e["who"]):
 			var kk: String = "fire" if x["k"] == "burn" else "bolt"
@@ -742,7 +1126,7 @@ func _fx_beat(e: Dictionary, a: Dictionary, i: int) -> Array:
 
 # set 411zzb (owner d): lightning form 3 starts LEAD3 s before its event, every other strike LEAD s
 func _fx_early() -> void:
-	while _fx_j < events.size() and float(events[_fx_j]["t"]) <= clock + AFX.LEAD3 * 1000.0:
+	while _fx_due(_fx_j, AFX.LEAD3):
 		var i := _fx_j
 		var e: Dictionary = events[i]
 		_fx_j += 1
@@ -786,17 +1170,27 @@ func _climb(id: int, all: Array[float], why: String = "hit", wait: float = 0.0) 
 		while done < upto:
 			sum += all[done]
 			done += 1
-		steps.append(fmt(sum))
+		steps.append(nfmt(sum))
 	_num(id, sum, why, wait)
 	if nums != null and not nums.live.is_empty(): nums.climb(nums.live[-1], steps, AFX.HIT.GAP)
 
 func skip() -> void:
+	_last_off()
+	_last = null
+	_soon = []
+	for id in _gone: AFX.BAR.faint(stage, "battle", id, false)
+	_gone = {}
+	if flog != null:
+		flog.clear()
 	if nums != null:
 		nums.clear()
 	if afx != null and is_instance_valid(afx):
 		afx.clear()
 	_fx_i = events.size()
 	_fx_j = _fx_i
+	_beats = []
+	_beat_on = false
+	_beat_end = -1
 	if result == null or is_ended:
 		return
 	pause()
@@ -804,6 +1198,9 @@ func skip() -> void:
 	while idx < events.size():
 		apply(events[idx])
 		idx += 1
+	for v in units.values(): # 415n: after a skip the bars and marks just show the end
+		for k in ["trail", "mk_burn", "mk_shock"]: v.erase(k)
+		v["cj"] = null # 415w: chips too
 	fast = false
 	time_changed.emit(float(result["timeMs"]))
 
