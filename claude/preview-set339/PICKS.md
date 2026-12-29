@@ -53,9 +53,9 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Start of overtime | no sign for now (B3 not picked) | 415n | — |
 | Burn / shock | symbol outside the creature's box, digits inside · shock first (field + panel) | 407f, 407n B1 | sample |
 | Buff chips | above burn / shock, one line · a tribe's buff is never a chip | 407m D1 | sample |
-| Buff / debuff just put on | its chip is twice its size at its place for 0.4 s, then back (J1) · the whole body takes the colour, a debuff makes it dull (M1) | 415v | picked from stills (415u/u-1, u-2), NOT built |
-| No skills (B2) | red forbidden sign on the body and a dull body until the time is over, + a red chip with its time (N3) | 415v | picked from stills (415u/u-3), NOT built |
-| Chips slower / cooldown stop | slower = hourglass with plus, no time · cooldown stop = two bars, dim veil for the time (P1, Q2) | 415v | picked from v/v-0-chips.jpg, NOT built |
+| Buff / debuff just put on | its chip is twice its size at its place for 0.4 s, then back (J1) · the whole body takes the colour, a debuff makes it dull (M1) | 415v | sample (s339zzf/g, built 415w), waits for his OK on the video |
+| No skills (B2) | red forbidden sign on the body and a dull body until the time is over, + a red chip with its time (N3) | 415v | sample (s339zzf/g, built 415w), waits for his OK on the video |
+| Chips slower / cooldown stop | slower = hourglass with plus, no time · cooldown stop = two bars, dim veil for the time (P1, Q2) | 415v | sample (s339zzf/g, built 415w), waits for his OK on the video |
 | Outline | one width for all marks | 407g E1 | sample |
 | Stat tags on a creature in the fight | no cooldown tag (shop + fight detail panel keep it), HP = bar only · 4 per row; only where two creatures' tags really overlap both go to 3 per row | 407z A1 B1 C1 | sample |
 | Burn / shock block at the window edge | moved inwards as a whole until it fits | 407y A1, 407z D1 | sample |
