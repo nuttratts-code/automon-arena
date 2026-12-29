@@ -1,8 +1,8 @@
-# Automon Arena handoff (English · updated 29 Dec 2026 set 415q · instructions V7.1)
+# Automon Arena handoff (English · updated 29 Dec 2026 set 415r · instructions V7.1)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- **Set 415q (29 Dec, PC · OPEN · picks made, NOT built in s339zzf/g · sample only · values same):** debuff pictures = the opposite buff's picture backwards; B2 C2 (slow) D2 E1 picked from stills made in the copy automon-scratch/s415q/g. F5 result of 415p not said. Fight page NOT closed, no backup. **Next (415r):** his pick for stun / cooldown stop → build → F5 → claude/preview-set415/notes.md "415q".
+- **Set 415r (29 Dec, PC · OPEN · all picks answered, NOT built · sample only · values same):** 415p = OK after F5. New: a fight opens in order tribe → food → start skills → fight, picture AND rule (E2 F1). Fight page NOT closed, no backup. **Next:** claude/preview-set415/notes.md "415r": part 1 picture in s339zzf/g → F5 → close the page → part 2 rule (JS + Godot, gate).
 - **Set 414g (28 Dec, PC · Part 1 OK by the owner, COMPLETE WITH NOTES · sample only · values same):** new Thai texts, pause menu, match result card, fight clock = OK in s339zzf/g; backup claude/sample-339zz 4f1943eb (guard not run). **Next (owner's pick): the FIGHT page** → claude/plan-set413.md Part A row A2: first his OK on what is built, then what is left. English (339zzo) waits until all Thai is finished.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
