@@ -300,3 +300,10 @@ Told him, no answer yet: B6's feet in the hub belong to the old picture (he move
 - **Claude's own calls, still `ask`:** the wait for the shield makes a 4th beat (4 s at x1) · fire / lightning tribe beats last as long as a buff (1.0 s) · grey darker · a food without a picture (T5 F1 F2 F3) makes no beat · the 415r ones (both sides together, clock stands).
 - **Trap:** godot-run.sh APPENDS to LOG: old FAIL lines looked like new ones (s_run.sh deletes the log first now).
 - **Next:** his F5 → OK: close the fight page (PICKS, plan-set413 A2, backup, close-out 0c) → part 2 of 415r (ask first: do boss phase 1 rules stay before everything?) → he looks and picks the next page. automon-scratch/s415q (417 MB) and s415s (0.7 GB shots) can go on his yes.
+
+## Order for 415t (owner, 29 Dec, after 415s; nothing started: the chat was at 296k)
+- **Owner's words:** "ขอดูเป็นวีดีโอพออัดมาแบบที่เคยทำ และแก้เพิ่มหน่อย จังหวะที่ตัวละครสั่นเพราดาเมทให้สั่นแค่ตัวละคร ตัวเลขหรืออื่นๆ ให้อยุ่ที่เดิมทั้งหมด"
+- **1 Video** of 415s instead of him looking for it by F5: as made before (h/k4clip.gd + h/clip.py = s339zzf/k4-entrances.mp4). To show: the opening in beats and every debuff, B2 B4 B5 too; fights that show them = s/s_open.gd `run` + s/s_live.gd `rule`. He gave no F5 result: the video is what he judges.
+- **2 Shake:** when damage shakes a creature only the creature's picture moves; damage numbers and everything else stay where they are. Cause NOT looked at yet (find-cause first). Start: attack_fx.gd `jerk` / `_jerk_draw`, afx_fall.gd (shake of a fall), dmg_num.gd, battle_team.gd (bar, tags, marks): what reads the picture's offset? Film the fix in the same video.
+- **Ask him first (not said):** the shadow under the feet: "อื่นๆ ทั้งหมด" = it stays too, but PICKS "Shadows" says it follows every moment (406) · the shake of a fall (415n): the same rule? The look of the shake itself (411w, 411x) stays.
+- **Then** as in 415s "Next".
