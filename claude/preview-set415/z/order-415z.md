@@ -182,3 +182,4 @@ z_pace.py <golden battles-00.jsonl> 400 = pace + silent events · z_silent.py <f
 - **Video:** D:/GitHub/automon-scratch/s415z8/fight-415z8.mp4 (81 s, 21.6 MB: his fight x1, then B2 at x4).
 - **NOT TESTED:** EN · phone · real mouse · frame time · boss fights at x1 with the final build beyond B5 (B5 x1: marks 0 px, shadow OK).
 - **Next:** his answer to the video + to "delete the raw pictures s415z8/fr (2.7 GB)?" → y3_first.gd → only on his word close the fight page (plan-set413 A2, backup claude/sample-339zz + guard) → ask to delete the old folders s415q s s t u w x, s415z, s415z3, s415z5, s415z7 and the new raw pictures in s415z8 (fr2, bossvid, ...).
+- **His answer (button, 29 Dec): A3** = delete the raw pictures: D:/GitHub/automon-scratch/s415z8/fr, /fr2 and /bossvid (5.8 GB, cannot be brought back). NOT DONE YET (chat at 216k tokens): first step of the next chat, no new question needed. Keep the mp4 files, save-before-close, replays.json and the scripts.
