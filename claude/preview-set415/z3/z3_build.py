@@ -34,7 +34,7 @@ func food(group: String, id: Variant, tex: Texture2D) -> void:
 	n.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	n.texture = tex
 	add_child(n)
-	foods.append({"n": n, "g": group, "id": id, "t": 0.0})
+	foods.append({"n": n, "g": group, "id": id, "t": -0.10, "y": null}) # comes with the number (battle_view.gd LATER), after the slash
 	_foods(0.0)
 
 func _foods(dt: float) -> void:
@@ -54,9 +54,12 @@ func _foods(dt: float) -> void:
 		n.size = n.texture.get_size() * dot
 		var b: Rect2 = AFX.body(v["spr"])
 		var p: Vector2 = inv * (stage.on_screen(v["home"] + Vector3.RIGHT * b.get_center().x + AFX._up() * b.end.y) as Vector2)
-		var up := 6.0 * dot * (1.0 - pow(1.0 - minf(1.0, float(f["t"]) / 0.18), 2.0))
-		n.position = ((p - Vector2(n.size.x * 0.5, n.size.y + up)) * one).round() / one
-		n.modulate.a = 1.0 - smoothstep(FOOD_T - 0.18, FOOD_T, f["t"])
+		var y := p.y - 6.0 * dot * (1.0 - pow(1.0 - clampf(float(f["t"]) / 0.18, 0.0, 1.0), 2.0))
+		for o in live: # it stands on top of the numbers, never under one (415z-4)
+			if o["g"] == f["g"] and o["id"] == f["id"]: y = minf(y, (o["n"] as Control).position.y - 2.0 * dot)
+		f["y"] = y if f["y"] == null or float(f["t"]) <= 0.0 else minf(f["y"], maxf(y, float(f["y"]) - 400.0 * dt)) # a number that comes later pushes it up, no jump
+		n.position = (Vector2(p.x - n.size.x * 0.5, float(f["y"]) - n.size.y) * one).round() / one
+		n.modulate.a = 0.0 if float(f["t"]) < 0.0 else 1.0 - smoothstep(FOOD_T - 0.18, FOOD_T, f["t"])
 	foods = keep
 '''),
  ('func _process(delta: float) -> void:\n', 'func _process(delta: float) -> void:\n\tif not hold and not foods.is_empty(): _foods(delta * clampf(rate, 0.0, 2.0))\n')])
@@ -155,6 +158,18 @@ func _missed(e: Dictionary) -> void: # a hit that does nothing: the number 0, th
 	_zero[key] = float(e["t"])
 	_num(int(e["to"]), 0.0, "hit", LATER)
 
+func _blind(e: Dictionary, i: int) -> Dictionary: # 415z-4: "hits all" while the boss cannot be hit has no target in the log, but it does strike: at the one that blocks it
+	for j in range(i + 1, events.size()):
+		var x: Dictionary = events[j]
+		if float(x["t"]) > float(e["t"]) + 1.0: break
+		if x["k"] == "ruleBlock" and str(x.get("why")) == "hit" and x.get("from") != null and int(x["from"]) == int(e["who"]): return e.merged({"target": int(x["to"])}, true)
+	return e
+
+func _hide(id: int, until: float) -> void: # cannot be hit = see-through (415z-4, owner A1: B5 and B3, also at the start of their last phase)
+	if stage == null or fast or not units.has(id): return
+	_gone[id] = maxf(float(_gone.get(id, 0.0)), until)
+	AFX.BAR.faint(stage, "battle", id, true)
+
 func _avoid_food() -> String:
 	return "X4" # the only food with this effect (avoidDeath)
 
@@ -178,11 +193,11 @@ func apply(e: Dictionary) -> void:
 	match e["k"]:
 		"avoid", "ruleBlock": _missed(e)
 		"perm": if str(e.get("key")) == "atk" and not fast and speed < 8.0: _soon.append([float(e["t"]) + maxf(800.0, 300.0 * speed), int(e["to"]), float(e["amount"])]) # after the fall's slash and shake
-		"vanish":
-			if units.has(int(e["who"])) and stage != null and not fast:
-				_gone[int(e["who"])] = float(e["t"]) + float(e["ms"])
-				AFX.BAR.faint(stage, "battle", int(e["who"]), true)
-		"phase": _boss_break(e, e["who"], true)
+		"vanish": _hide(int(e["who"]), float(e["t"]) + float(e["ms"]))
+		"phase":
+			_boss_break(e, e["who"], true)
+			for x in e.get("fx", []):
+				if str(x["id"]) == "untargetable": _hide(int(e["who"]), float(e["t"]) + float(x["v"]) * 1000.0)
 		"cleanse": if str(e.get("what")) == "bar": _boss_break(e, e["to"], false)
 '''),
  ('afx.jerk("battle", int(e["to"]), -1.0 if int(v["side"]) == 0 else 1.0)', 'afx.jerk("battle", int(e["to"]), -1.0 if int(v["side"]) == 0 else 1.0, 0.5 if str(e.get("why")) in ["burn", "shock"] else 1.0)'),
@@ -195,6 +210,7 @@ func apply(e: Dictionary) -> void:
 			var ck := "carry %d>%d@%d" % [int(e["who"]), int(e["target"]), int(e["t"])]
 			if not carry.has(ck): carry[ck] = [int(e["who"]), int(e["target"]), 0, _hit_steps(_fx_i - 1, int(e["who"]), "hit")]
 			carry[ck][2] += 1
+		if e["k"] == "set" and e.get("target") == null: e = _blind(e, _fx_i - 1)
 		if e["k"] != "set" or e.get("target") == null:
 			continue
 '''),

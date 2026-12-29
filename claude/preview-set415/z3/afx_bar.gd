@@ -5,9 +5,10 @@ const LAST := [0.45, 0.70]    # s at x1: bar, phase
 const LEAST := [0.25, 0.40]   # real seconds at x2 and up
 const WHITE := [0.04, 0.12]   # plain white so long
 const TO := [0.18, 0.34]
-const MANY := [22, 52]
+const MANY := [24, 46]
+const FAR := [6.1, 8.3]       # world units per s of the fastest piece. 415z-4: ring and pieces have the sizes of the picked still (z/z_sheet.py: 1 unit = 92 px at 1080)
 const DARK := 0.75
-const RING := 1.7             # world units, how far the ring goes
+const RING := [1.0, 6.7]      # world units at the start, and more per s
 const COLS := [Color8(112, 200, 80), Color8(255, 200, 80), Color8(255, 252, 235), Color8(255, 120, 40)]
 const FAINT := 0.45
 
@@ -100,15 +101,14 @@ static func draw(fx: Node3D) -> void:
 			(s.material_overlay as ShaderMaterial).set_shader_parameter("near", s.get_meta("near_now", 1.0))
 			(s.material_overlay as ShaderMaterial).set_shader_parameter("w", 1.0 - smoothstep(WHITE[b], TO[b], t))
 		var px: float = s.pixel_size
-		var foot: Vector3 = v["home"]
+		var foot: Vector3 = (v["shadow"] as Node3D).position # 415z-4: the ground under it ("home" is the MIDDLE of the body: pieces and ring hung at its chest)
 		if b == 1: # the ring: whole squares of the picture's pixel, so its edge has steps
-			var k := t / LAST[1]
-			var rad := lerpf(0.45, RING, 1.0 - pow(1.0 - k, 2.0))
-			var col := Color(1.0, 0.76, 0.28, 0.85 * (1.0 - smoothstep(0.45, 1.0, k)))
+			var rad: float = RING[0] + RING[1] * t
+			var col := Color(1.0, 0.77, 0.35, maxf(0.0, 1.0 - t / 0.6))
 			if col.a > 0.01:
 				im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, n.get_meta("mats")[0])
 				var m := int(ceilf(rad / px)) + 1
-				var w := 3.0 * px
+				var w := 0.16 * rad
 				for i in range(-m, m + 1):
 					var x := i * px
 					var a := rad * rad - x * x
@@ -122,20 +122,25 @@ static func draw(fx: Node3D) -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = f["seed"]
 		var up: Vector3 = fx._up()
-		var from: Vector3 = foot + fx._to_cam() * 0.3
+		var from: Vector3 = foot + Vector3(0, 0, 0.40) # its bar (battle_team.gd _bar_rect)
 		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, n.get_meta("mats")[1])
 		for i in MANY[b]:
-			var x0 := rng.randf_range(-0.42, 0.42)
-			var vx := x0 * 2.2 + rng.randf_range(-0.7, 0.7) * (1.0 + 0.6 * b)
-			var vy := rng.randf_range(0.7, 2.0) * (1.0 + 0.45 * b)
-			var size := px * (1.0 if rng.randf() < 0.45 else 1.5) * (1.0 + 0.25 * b)
+			var x0 := rng.randf_range(-0.5, 0.5)
+			var way := rng.randf_range(PI * 0.05, PI * 0.95)
+			var v0: float = rng.randf_range(0.45, 1.0) * FAR[b]
+			var size := px * float([1, 2, 2, 3][rng.randi() % (3 + b)])
 			var c: Color = COLS[rng.randi() % (3 + b)]
 			c.a = 1.0 - smoothstep(LAST[b] * 0.7, LAST[b], t)
-			var x := roundf((x0 + vx * t) / px) * px
-			var y := roundf(maxf(0.0, 0.12 + vy * t - 2.4 * t * t) / px) * px
+			var x := roundf((x0 + cos(way) * v0 * (t + 0.04)) / px) * px
+			var y := roundf((sin(way) * v0 * (t + 0.04) - 2.3 * t * t) / px) * px
 			var at := from + Vector3.RIGHT * x + up * y
 			_quad(im, at - fx._to_cam() * 0.01, Vector3.RIGHT * (size * 0.5 + px * 0.3), up * (size * 0.5 + px * 0.3), Color(0.09, 0.07, 0.08, c.a))
 			_quad(im, at, Vector3.RIGHT * size * 0.5, up * size * 0.5, c)
+		if t < 0.12: # the old bar itself breaks in two, white hot
+			for q: float in [-1.0, 1.0]:
+				var h: Vector3 = from + Vector3.RIGHT * q * roundf((0.27 + 1.4 * t) / px) * px + up * roundf(4.2 * t / px) * px
+				_quad(im, h, Vector3.RIGHT * (0.22 + px * 0.3), up * px * 1.05, Color(0.09, 0.07, 0.08))
+				_quad(im, h, Vector3.RIGHT * 0.22, up * px * 0.75, COLS[2])
 		im.surface_end()
 
 static func faint(stage: Node3D, group: String, id: Variant, on: bool) -> void:
@@ -144,4 +149,5 @@ static func faint(stage: Node3D, group: String, id: Variant, on: bool) -> void:
 	var m: StandardMaterial3D = (v["spr"] as Sprite3D).material_override
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if on else BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	m.albedo_color.a = FAINT if on else 1.0
-	if on: m.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
+	if not m.has_meta("sten"): m.set_meta("sten", m.stencil_mode)
+	m.stencil_mode = BaseMaterial3D.STENCIL_MODE_DISABLED if on else m.get_meta("sten") # 415z-4: see-through marks its whole square, the dark scene left a bright box round B3

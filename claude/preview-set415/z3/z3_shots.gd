@@ -9,6 +9,7 @@ func _at(t: float, offs: Array) -> void: # ms after the event
 	for o in offs:
 		while view.clock < t + float(o) and not view.is_ended: await process_frame
 		await _pic("%05d" % (5000 + int(o)))
+		print("INFO shot %d taken at %.0f" % [int(o), view.clock - t])
 
 func _kinds(res: Dictionary) -> Dictionary:
 	var n := {}
@@ -22,20 +23,37 @@ func _initialize() -> void:
 	view.fx_prepare()
 	for i in 30: await process_frame
 	var p: String = A[1]
+	if p == "find": # which real boss fights have a hit that does nothing
+		for b in ["B3", "B5"]:
+			for hp in [1.0, 3.0, 10.0]:
+				for atk in [1.0, 2.0, 5.0]:
+					for sd in 6:
+						seed_ = 700.0 + sd
+						var q: Dictionary = _boss(b, hp, atk)[0]
+						for x in q["events"]:
+							if x["k"] == "ruleBlock" or (x["k"] == "phase" and sd == 0): print("INFO %s hp %s atk %s seed %d: %s" % [b, hp, atk, sd, x])
+		print("DONE")
+		quit()
+		return
 	var sp := float(A[2]) if A.size() > 2 else 1.0
 	var ok := func(_x): return false
 	var res := {}
 	var cm: Dictionary = app.cm
 	var offs := [-30, 20, 100, 220, 380]
 	match p:
-		"bar", "phase", "vanish", "block", "bosslast":
-			var r := _boss("B5" if p in ["vanish", "block"] else ("B1" if A.size() < 4 else A[3]), 400.0 if p in ["vanish", "block"] else 30.0, 1.4 if p in ["vanish", "block"] else (3.0 if p != "bosslast" else 40.0))
+		"block": # the one real blocked hit of the 2000 golden fights (battles-02.jsonl line 402, B5)
+			var g: Dictionary = load("res://tests/golden_util.gd").decode(JSON.parse_string(FileAccess.get_file_as_string("D:/GitHub/automon-arena/claude/preview-set415/z3/blockfight.json")))
+			res = _sim(g["a"], g["b"], g["o"].merged({"log": true}, true))
+			cm = _boss("B5", 1.0, 1.0)[1]
+			ok = func(x): return x["k"] == "ruleBlock" and str(x.get("why")) == "hit"
+			offs = [-200, -30, 20, 120, 220, 380]
+		"bar", "phase", "vanish", "bosslast":
+			var r := _boss("B1" if A.size() < 4 and p != "vanish" else ("B5" if A.size() < 4 else A[3]), 400.0 if p == "vanish" else 30.0, 1.4 if p == "vanish" else (3.0 if p != "bosslast" else 40.0))
 			res = r[0]
 			cm = r[1]
 			if p == "bar": ok = func(x): return x["k"] == "cleanse" and str(x.get("what")) == "bar"
-			if p == "phase": ok = func(x): return x["k"] == "phase" and float(x["t"]) > 0.0
+			if p == "phase": ok = func(x): return x["k"] == "phase" and float(x["t"]) > 0.0 and (A.size() < 5 or int(x["i"]) == int(A[4]))
 			if p == "vanish": ok = func(x): return x["k"] == "vanish"
-			if p == "block": ok = func(x): return x["k"] == "ruleBlock" and str(x.get("why")) == "hit"
 		"avoid":
 			var q: Dictionary = RN.equip_runes(_team(SIX, TWO), _food(["X4"]), {"winStreak": 2.0})
 			res = _sim(q["units"], _team(FOES, TWO), {"seed": 77.0})
@@ -60,6 +78,10 @@ func _initialize() -> void:
 	await _go(res, cm, p)
 	await _to(float(e["t"]) - 1000.0)
 	view.speed = sp
+	var bu: Variant = view.stage.unit("battle", 6)
+	if bu != null:
+		var g0: Vector3 = (bu["shadow"] as Node3D).position
+		print("INFO one unit = %.0f px across, %.0f px deep, %.0f px up; picture dot %.4f" % [(view.stage.on_screen(g0 + Vector3.RIGHT) - view.stage.on_screen(g0)).length(), (view.stage.on_screen(g0 + Vector3.BACK) - view.stage.on_screen(g0)).length(), (view.stage.on_screen(g0 + AF._up()) - view.stage.on_screen(g0)).length(), bu["spr"].pixel_size])
 	if not last: await _at(float(e["t"]), offs)
 	else:
 		var n := 0

@@ -30,6 +30,7 @@ func _snap(tag: String, t0: float, offs: Array, ids: Array, at: Callable = Calla
 		root.get_texture().get_image().save_png("%s/%s_%s.png" % [A[0], tag, ("m%03d" if float(o) < 0.0 else "p%03d") % int(absf(float(o)) * 1000.0)])
 	print("INFO %s clock %d ended %s" % [tag, view.clock, view.is_ended])
 
+var seed_ := 700.0
 func _boss(id: String, hp: float, atk: float) -> Array:
 	var b: Dictionary = RB9.run_boss_by_id(id)
 	var cm: Dictionary = app.cm.duplicate()
@@ -38,7 +39,7 @@ func _boss(id: String, hp: float, atk: float) -> Array:
 	for u in tm:
 		u["maxHp"] = float(u["maxHp"]) * hp
 		u["atk"] = float(u["atk"]) * atk
-	return [_sim(tm, RB9.run_boss_team(b, 1.0), {"seed": 700.0}), cm]
+	return [_sim(tm, RB9.run_boss_team(b, 1.0), {"seed": seed_}), cm]
 
 func _first(res: Dictionary, ok: Callable) -> Dictionary:
 	for e in res["events"]: if ok.call(e): return e
