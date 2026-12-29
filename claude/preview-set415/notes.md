@@ -441,3 +441,9 @@ Told him, no answer yet: B6's feet in the hub belong to the old picture (he move
 - **NOT TESTED after this change:** test_battle in the sample · ui / team / stage tests · 415z's cases (z3_shots) again.
 - **415z's video (t415z5-fight.mp4) was made before this change:** only openings with WN-7 or SF-6 can differ from it.
 - **Next (415y-6):** he passes 415z's video → backup to claude/sample-339zz → ask about deleting s415q s415s s415t s415u s415w s415x (the runs of 415y-5 also wrote into s415s; order-415z.md also lists s415z s415z3 s415z5) → PICKS lines of 415z → close the fight page.
+
+## 415y-6 (29 Dec): 415z's video PASSED. The fight page stays OPEN: the owner wants to try the sample himself first
+- **His words:** "ผ่านแต่ยังไม่ปิดหน้าสู้ ขอลองก่อน".
+- **Done:** sample backed up = claude/sample-339zz 876c5ddf (415z + the start order of 415y-5; secret grep clean) · PICKS.md lines of 415z.
+- **NOT done on purpose:** guard on the backup branch (merge origin/main + Godot tests, close-out 0c): when the page closes, with a new backup · old folders NOT deleted and NOT asked yet.
+- **Next (415y-7):** he tells what he found → fixes or OK → the boss life bars (z/order-415z.md "Order for 415z-6") are still to be asked and built → then: backup + guard, ask about deleting s415q s415s s415t s415u s415w s415x (and s415z s415z3 s415z5), plan-set413 A2, close the fight page.
