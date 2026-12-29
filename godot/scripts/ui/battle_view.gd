@@ -542,7 +542,7 @@ func _soon_step() -> void:
 
 func _boss_break(e: Dictionary, who: Variant, big: bool) -> void:
 	if fast or speed >= 8.0 or float(e["t"]) <= 0.0 or afx == null or not is_instance_valid(afx): return
-	afx.BAR.add(afx, "battle", int(who), big)
+	afx.BAR.add(afx, "battle", int(who), big, afx.BAR.broke(units[int(who)]))
 
 func apply(e: Dictionary) -> void:
 	match e["k"]:

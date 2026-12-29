@@ -348,8 +348,9 @@ static func axis(fx: Node3D, v: Dictionary) -> float:
 	var deep_ := to.dot(cam.global_transform.basis.z)
 	return x if deep_ < 2.0 else x + (to.x - x) * 0.5 / deep_
 
-static func stands(v: Dictionary) -> Vector3: # where the creature is right now (it may be running)
-	return (v["spr"] as Sprite3D).position
+const ST3D := preload("res://scripts/ui/stage3d.gd")
+static func stands(v: Dictionary) -> Vector3: # 415z-8 (owner B1): its place, not where it leans to
+	return ST3D.stand_at(v)
 
 static func add(fx: Node3D, group: String, id: Variant, kind: String) -> void:
 	var v: Variant = fx.stage.unit(group, id)

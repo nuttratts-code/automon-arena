@@ -425,7 +425,15 @@ func _draw_vitals(m: Transform2D) -> void:   # HP + shield · cooldown, side by 
 	_tx(_ov, m, f, a.position.x + _u(33.0), cy, t, 8, TXT8)
 	var by := Vector2(0.0, _u(25.0))
 	var tot := maxf(mx, hp + arm)
-	_bar(_ov, Rect2(a.position + by, a.size), [] if down else [[hp / tot, Color8(94, 154, 69) if hp / mx > 0.3 else Color8(191, 133, 48)], [arm / tot, Color8(237, 237, 230)]])
+	var boss: Dictionary = BTM.BAR.life(v)
+	if not down and not boss.is_empty():   # 415z-7 (owner): a boss with several life bars = the present one, its colours as on the field; the shield stays white
+		var now: float = boss["one"] * boss["share"]
+		var room := clampf(mx - float(boss["under"]), now, boss["one"])   # less after a max HP cut
+		tot = maxf(boss["one"], now + arm)
+		var parts := [[now / tot, BTM.BAR.life_col(boss["left"])], [arm / tot, Color8(237, 237, 230)]]
+		if boss["left"] > 1: parts.append([maxf(0.0, room - now - arm) / tot, BTM.BAR.life_col(boss["left"] - 1)])
+		_bar(_ov, Rect2(a.position + by, a.size), parts)
+	else: _bar(_ov, Rect2(a.position + by, a.size), [] if down else [[hp / tot, Color8(94, 154, 69) if hp / mx > 0.3 else Color8(191, 133, 48)], [arm / tot, Color8(237, 237, 230)]])
 	if down:
 		_tx(_ov, m, f, b.position.x, cy, TH.ui_text("fallen"), 8, TXT8)
 		_bar(_ov, Rect2(b.position + by, b.size), [])

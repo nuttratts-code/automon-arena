@@ -1091,6 +1091,13 @@ func show_group(group: String) -> void:
 				if v.get(n) != null and is_instance_valid(v[n]):
 					v[n].visible = gn == group
 
+# 415z-8 (owner B1): where a creature belongs. A lean (attack_fx.gd _place, lunge) moves its picture and its shadow only; numbers, chips, lights and
+# slashes stay here. Straight above / under its place = it comes up out of the ground (summon_fx.gd): they come up with it
+static func stand_at(v: Dictionary) -> Vector3:
+	var p: Vector3 = (v["spr"] as Sprite3D).position
+	var h: Vector3 = v["home"]
+	return p if is_equal_approx(p.x, h.x) and is_equal_approx(p.z, h.z) else h
+
 func unit(group: String, id: Variant) -> Variant:
 	return groups.get(group, {}).get(id)
 
@@ -1108,7 +1115,7 @@ func set_down(group: String, id: Variant, down: bool) -> void:
 	# alpha-cut sprites vanish below half alpha: a fallen unit is darkened instead of faded
 	if down: v["spr"].modulate = Color(0.32, 0.32, 0.36)
 	elif v.get("rev") != true: v["spr"].modulate = LIT # 411zi: while it gets up afx_rev.gd owns the colour
-	v["shadow"].visible = not down and shown == group
+	v["shadow"].visible = shown == group # 415z-8 (owner A1): a fallen one keeps its shadow to the end of the fight
 
 const OUTLINE := preload("res://scripts/ui/unit_outline.gdshader")
 func outline(group: String, id: Variant, on: bool) -> void: # r4m (owner B1): white 1-picture-px line around the picked unit

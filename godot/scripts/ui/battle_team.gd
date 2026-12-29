@@ -6,6 +6,7 @@
 extends Control
 const TH := preload("res://scripts/ui/theme.gd")
 const ST := preload("res://scripts/ui/stage3d.gd")
+const BAR := preload("res://scripts/ui/afx_bar.gd") # 415z-7: colours and sums of a boss's life bars
 const SC := preload("res://scripts/ui/shop_card.gd") # s347 r8k part 5: the board's make_chip chips above the HP bars
 const PB := preload("res://scripts/ui/plate_bake.gd") # s347 r8k parts 3 + 4: the shop's painted plates
 var _cd_layer: Control = null   # s347 r8k: team-card plates, drawn behind this control's own drawing (smooth filter)
@@ -59,6 +60,7 @@ const ISZ := 9.0
 static var _itex := {}
 var _ic_layer: Control = null
 var _ic_q: Array = []
+var _xn415: Array = []   # 415z-7: [right end, middle, text, colour] of a boss's "x4"
 var _arm299: Array = []   # s299 r35z18: [rect, text] per unit
 var ARM299 := true
 var _seen := {}   # r35l: uid -> {effect key: [running number of when it came or was put on again, how much]}
@@ -341,10 +343,12 @@ func _body407(uid: int) -> Variant:   # box round the creature's own pixels, all
 	var o := Vector2(-float(_used407[key][1]) * 0.5, -float(_used407[key][2]) * 0.5) if s.centered else Vector2(0.0, -float(_used407[key][2]))
 	var inv := get_global_transform_with_canvas().affine_inverse()
 	var off: Vector2 = s.get_meta("off411", s.offset)   # set 415t (owner): where its picture stands at rest, a shake (attack_fx.gd jerk, afx_fall.gd) moves the creature alone
+	var xf := s.global_transform
+	xf.origin = s.get_parent_node_3d().global_transform * (stage.get_script().stand_at(_grp(uid)) as Vector3)   # 415z-8 (owner B1): marks stay in a lean
 	var r: Variant = null
 	for c in [u.position, u.end]:
 		var l := Vector3((o.x + float(c.x) + off.x) * s.pixel_size, (-(o.y + float(c.y)) + off.y) * s.pixel_size, 0.0)
-		var p: Vector2 = inv * cam.unproject_position(s.global_transform * l)
+		var p: Vector2 = inv * cam.unproject_position(xf * l)
 		r = Rect2(p, Vector2.ZERO) if r == null else (r as Rect2).expand(p)
 	return r
 
@@ -528,6 +532,19 @@ func _shield407(sr: Rect2, t: String) -> void:   # characters 1-3 centred on the
 			else: _ic_layer.draw_string(f, p, t[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
 			x += float(w[i])
 
+func _xnum415(right: float, cy: float, t: String, col: Color) -> void:   # 415z-7 (owner N1 C2): bars left, before a boss's bar; digits as on the shield
+	_k407 = _scale407()
+	var f: Font = TH.font("mono")
+	var adv := f.get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	var xw := adv * 0.86   # the x stands a little closer
+	var at := Vector2(_sn407(right - xw - adv * (t.length() - 1)), _sn407(cy + DIG_MID * 8.0))
+	for pass_ in 3:
+		for i in t.length():
+			var p := Vector2(at.x if i == 0 else _sn407(at.x + xw + adv * (i - 1)), at.y)
+			if pass_ == 0:
+				for dv in EDGE8: _ic_layer.draw_string(f, p + dv * _px407(2.0), t[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, MK_DARK)
+			else: _ic_layer.draw_string(f, p, t[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+
 func _own_count() -> int:
 	var n := 0
 	for v in view.units.values():
@@ -588,6 +605,7 @@ func _draw() -> void:
 	_cd_q.clear()
 	if _cd_layer != null: _cd_layer.queue_redraw()
 	_arm299.clear()
+	_xn415.clear()
 	_tips.clear()
 	if _ic_layer != null: _ic_layer.queue_redraw()
 	if view == null: return
@@ -793,19 +811,33 @@ func _feet_bars(v: Dictionary) -> void:
 	var HB299 := true   # s299 r35z22: cut-corner HP bar
 	if HB299: draw_colored_polygon(_cutpts299(Rect2(x0 - 1.0, y0 - 1.0, BAR_W + 2.0, full + 2.0), 2.5), Color(0.07, 0.06, 0.05, 0.62))
 	else: _soft_rect(Rect2(x0 - 1.0, y0 - 1.0, BAR_W + 2.0, full + 2.0), Color(0.07, 0.06, 0.05, 0.62))
+	var boss := BAR.life(v)   # 415z-7: a boss with several life bars shows the present one only, the next one's colour behind it
+	if not boss.is_empty():
+		var one: float = boss["one"]
+		var top: float = boss["under"] + one
+		cut = clampf((top - mx) / one, 0.0, 1.0) if mx < float(_mx0[uidb]) else 0.0   # a max HP cut: only what it takes of this bar
+		hp = one * float(boss["share"])
+		mx = maxf(1.0, one * (1.0 - cut))
+		if was > top and hp >= one * 0.999 and not dead: was = -minf(was - top, one)   # the end of the bar that just broke
+		else: was = clampf(was - float(boss["under"]), 0.0, one)
 	_soft_rect(Rect2(x0, y0, BAR_W, HP_H), Color(0.09, 0.08, 0.06, 0.65))
+	if not boss.is_empty() and boss["left"] > 1: _cutbar415(x0, y0, BAR_W, Color(BAR.life_col(boss["left"] - 1), 0.97))
 	var arm287 := maxf(0.0, float(v.get("armor", 0.0)))
 	var sc287 := BAR_W * (1.0 - cut) / (mx if ARM299 else maxf(mx, hp + arm287))   # s287d: armour = white part right after the HP (owner C1)
 	var hw := roundf(hp * sc287)
 	if hw > 0.0:
-		var hc := Color("#5e9a45", 0.97) if fr > 0.3 else Color("#bf8530", 0.97)
+		var hc := Color(BAR.life_col(boss["left"]), 0.97) if not boss.is_empty() else Color("#5e9a45", 0.97) if fr > 0.3 else Color("#bf8530", 0.97)
 		if HB299 and hw >= 3.0: draw_colored_polygon(PackedVector2Array([Vector2(x0 + 1.5, y0), Vector2(x0 + hw, y0), Vector2(x0 + hw, y0 + HP_H), Vector2(x0, y0 + HP_H), Vector2(x0, y0 + 1.5)]), hc)
 		else: _soft_rect(Rect2(x0, y0, hw, HP_H), hc)
+	if was < 0.0: _cutbar415(x0, y0, roundf(-was * sc287), TRAIL_COL)   # 415z-7: lost with the bar that broke, on the new full one
 	var tw := roundf(minf(was, mx) * sc287) - hw   # 415n: what was just lost
 	if tw > 0.0:
 		if hw < 1.0 and tw >= 3.0: draw_colored_polygon(PackedVector2Array([Vector2(x0 + 1.5, y0), Vector2(x0 + tw, y0), Vector2(x0 + tw, y0 + HP_H), Vector2(x0, y0 + HP_H), Vector2(x0, y0 + 1.5)]), TRAIL_COL)
 		else: draw_rect(Rect2(x0 + hw, y0, tw, HP_H), TRAIL_COL)
 	if dead: return
+	if not boss.is_empty():
+		_k407 = _scale407()
+		_xn415.append([x0 - 1.0 - _px407(4.0), y0 + full * 0.5, "x%d" % boss["left"], BAR.life_col(boss["left"]).lerp(Color.WHITE, 0.35)])
 	var aw287 := roundf((hp + arm287) * sc287) - hw
 	if aw287 > 0.0 and not ARM299: draw_rect(Rect2(x0 + hw, y0, aw287, HP_H), Color(0.93, 0.93, 0.9, 0.95))   # s299 r35z19: no white part
 	if ARM299 and arm287 > 0.0:   # s299 r35z18: shield symbol + armour number at the bar end
@@ -822,6 +854,10 @@ func _feet_bars(v: Dictionary) -> void:
 	if cf >= 0.0:
 		var rem_s := _cd_rem(v)
 		draw_rect(Rect2(x0, y0 + HP_H + 1.0, BAR_W * cf, 2.0), STOP_COL if _stun_left(v) > 0.0 else Color(1, 0.98, 0.9, 0.85) if rem_s < 0.4 else Color(col, 0.97))
+
+func _cutbar415(x: float, y: float, w: float, c: Color) -> void:   # 415z-7: a part of the life bar from its left end, that corner cut
+	if w >= 3.0: draw_colored_polygon(PackedVector2Array([Vector2(x + 1.5, y), Vector2(x + w, y), Vector2(x + w, y + HP_H), Vector2(x, y + HP_H), Vector2(x, y + 1.5)]), c)
+	elif w > 0.0: draw_rect(Rect2(x, y, w, HP_H), c)
 
 func _soft_rect(r: Rect2, c: Color) -> void:   # r35h: rectangle with the 4 corner pixels left out
 	if r.size.x < 3.0 or r.size.y < 3.0:
@@ -1071,6 +1107,7 @@ func _draw_icons() -> void:
 		if f != null: _ic_layer.draw_texture_rect(f, r, false, Color(fc, a))
 	if ARM299:   # s299 r35z18: HP-bar shields, number drawn over the symbol
 		for e in _arm299: _shield407(e[0], String(e[1]))
+	for e in _xn415: _xnum415(e[0], e[1], e[2], e[3])
 	_draw_tip()
 
 func _draw_tip() -> void:   # r35l: hover (PC) or a tapped chip (touch, 2.5 s)

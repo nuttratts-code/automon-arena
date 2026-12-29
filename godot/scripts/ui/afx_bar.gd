@@ -11,6 +11,25 @@ const DARK := 0.75
 const RING := [1.0, 6.7]      # world units at the start, and more per s
 const COLS := [Color8(112, 200, 80), Color8(255, 200, 80), Color8(255, 252, 235), Color8(255, 120, 40)]
 const FAINT := 0.45
+const LIFE := [Color("#bf8530"), Color("#c65a95"), Color("#2f9fae"), Color("#8a5fc0"), Color("#5e9a45")] # 415z-7 (owner S1): colour of a boss's life bar, the LAST bar first; more than 5: the same row again
+
+static func life_col(k: int) -> Color: # k = this bar and all under it
+	return LIFE[(k - 1) % LIFE.size()]
+
+# 415z-7: the present life bar of a boss with several: left = bars left, this one too; share = life in it 0..1; one = life of a bar; under = life below it. Empty = no such boss
+static func life(v: Dictionary) -> Dictionary:
+	var n := int(v.get("bars", 0))
+	var one := float(v.get("barHp", 0.0))
+	if n < 2 or one <= 0.0: return {}
+	var hp := maxf(0.0, float(v["hp"]))
+	var k := clampi(ceili(hp / one - 0.0001), 1, n) # a bar that is just empty = the next one, full (sums of the hits are a hair off)
+	return {"left": k, "n": n, "one": one, "under": (k - 1) * one, "share": clampf((hp - (k - 1) * one) / one, 0.0, 1.0)}
+
+static func broke(v: Dictionary) -> Color: # colour of the pieces: the bar that just went, a little brighter (z6-4-pieces.jpg P2)
+	var q := life(v)
+	if q.is_empty(): return COLS[0]
+	var c := life_col(mini(q["n"], q["left"] + (1 if q["share"] > 0.999 else 0)))
+	return Color(minf(1.0, c.r * 1.115), minf(1.0, c.g * 1.115), minf(1.0, c.b * 1.115))
 
 static func _node(fx: Node3D) -> MeshInstance3D:
 	if fx.brk_node != null and is_instance_valid(fx.brk_node): return fx.brk_node
@@ -42,7 +61,7 @@ static func warm(fx: Node3D) -> void: # both looks once while the game loads, st
 		_quad(im, Vector3.ZERO, Vector3.RIGHT * 0.1, Vector3.UP * 0.1, Color(0, 0, 0, 0))
 		im.surface_end()
 
-static func add(fx: Node3D, group: String, id: Variant, big: bool) -> void:
+static func add(fx: Node3D, group: String, id: Variant, big: bool, col: Color = COLS[0]) -> void:
 	var v: Variant = fx.stage.unit(group, id)
 	if v == null or not is_instance_valid(v["spr"]) or v.get("down") == true: return
 	for f in fx.breaks:
@@ -51,7 +70,7 @@ static func add(fx: Node3D, group: String, id: Variant, big: bool) -> void:
 			return
 	clear(fx)
 	fx._n += 1
-	fx.breaks.append({"g": group, "to": id, "t": 0.0, "big": int(big), "seed": fx._n * 7919 + 5})
+	fx.breaks.append({"g": group, "to": id, "t": 0.0, "big": int(big), "col": col, "seed": fx._n * 7919 + 5})
 	(v["spr"] as Sprite3D).material_overlay = fx.FALL.white(v["spr"])
 
 static func _off(fx: Node3D, f: Dictionary) -> void:
@@ -132,7 +151,8 @@ static func draw(fx: Node3D) -> void:
 			var way := rng.randf_range(PI * 0.05, PI * 0.95)
 			var v0: float = rng.randf_range(0.45, 1.0) * FAR[b]
 			var size := px * float([1, 2, 2, 3][rng.randi() % (3 + b)])
-			var c: Color = COLS[rng.randi() % (3 + b)]
+			var ci := rng.randi() % (3 + b)
+			var c: Color = f["col"] if ci == 0 else COLS[ci]
 			c.a = 1.0 - smoothstep(LAST[b] * 0.7, LAST[b], t)
 			var x := roundf((x0 + cos(way) * v0 * (t + 0.04)) / px) * px
 			var y := roundf((sin(way) * v0 * (t + 0.04) - 2.3 * t * t) / px) * px

@@ -46,7 +46,7 @@ static func draw(fx: Node3D, f: Dictionary, v: Dictionary, h: float, tint: Dicti
 		if a >= 0.0 and a < LAST: _slash(fx, f, v, a, i)
 
 static func _slash(fx: Node3D, f: Dictionary, v: Dictionary, h: float, nth: int) -> void: # 411zzq (owner H1 I1): one big slash that reaches past the body + a burst at the hit point
-	var at: Vector3 = BUF.stands(v) + fx._to_cam() * 0.5 # where it stands now: it may lean forward for its own attack
+	var at: Vector3 = BUF.stands(v) + fx._to_cam() * 0.5 # 415z-8 (owner B1): its place, a lean does not move the slash
 	var to: float = f["way"] # the way the blow goes
 	var mid: Vector2 = f["mid"]
 	var step: int = f["step"]
