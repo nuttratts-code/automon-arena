@@ -131,3 +131,20 @@ z_pace.py <golden battles-00.jsonl> 400 = pace + silent events · z_silent.py <f
 - **Now:** battle_team.gd draws the bar under every unit (header line 3: blocks of 100 HP, no number). Data is there: battle_view.gd 159 takes `bars` of the unit; battle.gd has BOSS.bars, barHp, bars_gone and logs `bar` {gone, left}. No line about boss bars found in PICKS.md with a short search. How the boss bar is drawn now was NOT read.
 - **Ask in ONE round, with sample pictures first (skill ui-preview; small parts = list sheet):** 1 the number = bars LEFT, the present one included (x3, x2, x1; Claude's advice), or all bars? 2 at the last bar: x1 stays or goes away? 3 which colours in which order, and is the last bar the red of today? (must not look like shield, burn, shock chips: check CHIP_COL) 4 does the empty part of the present bar show the colour of the next bar behind it? 5 place and size of the number (chips stand above the bar; bar places are pushed apart by `_tight407z`) 6 do the flying pieces take the colour of the bar that broke (afx_bar.gd COLS is fixed now)?
 - **Check when built:** all six bosses, several bars lost at one moment, x1 x4 x8, skip, replay, x2 zoom at the last fall, see-through B3 B5; then a new video of the boss parts.
+
+## 415z-6: HIS PICKS for the boss life bars (29 Dec, buttons). NOTHING BUILT (the chat was at 185k)
+- **Video t415z5-fight.mp4 PASSED** (all parts but the boss bar). PICKS.md lines + backup 876c5ddf = written by 415y-6.
+- **Today:** one long bar of the whole life, green, amber at 30 % or less (NOT red, the order above was wrong). All six bosses have 5 bars. `barHp` never crosses upward: a broken bar does not come back.
+| Spot | Pick (sheets in ../z6/) |
+|---|---|
+| Bar | shows only the PRESENT bar, full width 46; next bar = new colour. Centre line, size and cooldown strip stay |
+| Colours | **S1**, x5 to x1: #5e9a45 green, #8a5fc0 violet, #2f9fae cyan, #c65a95 pink, #bf8530 amber. The 30 % amber rule is off for bosses. More than 5 bars: count colours from the last bar, repeat |
+| Empty part | **H1**: full colour of the next bar; last bar = dark. What was just lost stays cream |
+| Number | **N1** (white sheet: size of the digits on the shield, dark edge, left of the frame, 4 px gap, middle of the two strips) but in the COLOUR OF THE BAR. z6-5-number-colour.jpg: **C1** = the exact colour (his words) / **C2** = 35 % lighter (easier to read, Claude's advice). His choice comes in his paste message; none there = ask |
+| Count | **A1**: bars left, the present one included; x1 stays at the last bar |
+| Pieces | **P2**: only the green ones take the colour of the bar that broke; white, gold, orange stay |
+| Detail panel | **D1**: same colours + x number there; the life digits stay |
+- **Where:** scripts/ui/battle_team.gd `_feet_bars` (767: hw, tw, cut, hc) + number next to `_shield407` (511; same font, edge, layer) · detail_panel.gd 412-428 · afx_bar.gd COLS[0] and `add` (called battle_view.gd 545, needs the number of the bar) · units already hold `bars`, `barHp` (battle_view.gd 159). battle_view.gd 324 has an older bar with a colour per bar: read it first, maybe its colours / sums can be used.
+- **Claude's own calls, tell him:** a max HP cut (black part) shows only in the present bar · several bars lost at one moment: the number and colour go straight to the last value.
+- **Sheet:** `python -I z6/z6_sheet.py <shot before> <shot after> <g/data/fonts> <out>`; fresh shots = `bash z3/z3_run.sh <root> z6b1 bar 1 B1` (21 s), 04970.png + 05100.png in automon-scratch/s415z3/z6b1.
+- **Next (415z-7):** (the owner is also trying s339zzf/g himself, notes.md "415y-6": ask for what he found, and that the sample is closed, before editing) backup scripts to s339zzf/bak-415z7-scripts → build → checks (list "Check when built" above) → new video of the boss parts → his OK → PICKS.md line "Boss life bars" to built → y3_first.gd → close the fight page (plan-set413 A2, backup claude/sample-339zz) → ask to delete the old folders s415q s s t u w x and s415z, s415z3, s415z5.
