@@ -27,7 +27,7 @@ One page at a time (owner 22 Dec). Order after the current one = the owner's pic
 | # | Page | State | Left |
 |---|---|---|---|
 | A1 | Shop | OK 24 Dec, small details rest | pick E trophy handles · English texts · ×3 zoom of clock, credits, message plates (339zzo) |
-| A2 | Fight | **NEXT (owner 28 Dec)**, played and passed 24 Dec; 411zzo + 411zzp OK 28 Dec | **OK 28 Dec (F5, buttons): 411zzq plain hit · 407r ground · 407t/u panel opens on the states · 407w shield on the HP line.** Built 28 Dec (415g): fight log → 415i: falls only, arrow only, the striker rams = picked 28 Dec · hub clips hit1 + hit5 recorded again. Food icons alone (B2) built 28 Dec (415j). Two old look spots OK. Food button in the details, both sides + shop, OK 28 Dec (415k, F5); log checked at six bosses. **Next:** boss pictures from the hub, his OK, then close the page (preview-set415/notes.md "Order for 415l") |
+| A2 | Fight | **OK, CLOSED (owner 29 Dec, 415z-8 A2)** · backup + guard claude/sample-339zz 293be29b | nothing; English + phone like every page · before: **OK 28 Dec (F5, buttons): 411zzq plain hit · 407r ground · 407t/u panel opens on the states · 407w shield on the HP line.** Built 28 Dec (415g): fight log → 415i: falls only, arrow only, the striker rams = picked 28 Dec · hub clips hit1 + hit5 recorded again. Food icons alone (B2) built 28 Dec (415j). Two old look spots OK. Food button in the details, both sides + shop, OK 28 Dec (415k, F5); log checked at six bosses. Boss pictures, CC looks, boss bars, last fall: PICKS.md |
 | A3 | Food offer | built (gold cards) | owner look |
 | A4 | Windows, 12 of them (shop, runes, rune, tribes, tribe, diff, replays, mx, legend, gloss, log, runcode) | **PARKED by the owner, do not ask** | he reopens them himself; the port cannot start before that |
 | A5 | Name + continue | not looked at | own round |
@@ -41,6 +41,8 @@ Phone sizes stay skipped (set 339). **Check:** every row has an OK line in PICKS
 At each whole-page backup also: (1) merge origin/main into claude/sample-339zz, so the 9 conflicts are solved once and do not pile up; (2) run the Godot tests there and write pass / fail in the round's notes. Never into main.
 Why: with "every page first" + "backup per page" the newest game stays outside tests and CI for as long as Part A lasts, and up to one page of work exists on one PC only.
 **Check:** a dry merge shows 0 conflicts after each backup. Security: secret grep before the push (as today).
+
+- **First run (29 Dec, 415z-8, fight page):** 293be29b = main bb84391e merged in, 9 conflicts solved, dry merge now 0. Godot tests + causes: preview-set415/z/order-415z.md "415z-8 CLOSED".
 
 ## Part C — the port (starts when Part A is all OK; the sample is frozen from here)
 - [ ] **C0** Last backup. New branch `claude/port-413` from main. Check: dry merge count + live = backup.
