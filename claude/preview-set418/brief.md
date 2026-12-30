@@ -1,5 +1,14 @@
 # Set 418 brief: food pictures that make the player hungry (owner 30 Dec 2026, asked in the set 417 chat, nothing made yet)
 
+## NEW LOOK (owner, 30 Dec 2026, end of the set 418a chat) - wins over everything about pixel / painted below
+"ไม่ใช่ๆ แบบที่ผมอยากได้คือ แบบ ff 15 อะ" = the food look of Final Fantasy XV: food that looks real, glossy and wet, close up. **Pixel (A1) and painted (A2) are dropped, do not make or offer them again.**
+- Claude's reading, NOT yet confirmed by him: realistic 3D-render / food-photo look, the dish big and close, warm light, soft background, steam.
+- FF15 = reference for the feel only. Never take, trace or send its pictures to Gemini; our own dish from our own CC0 photo.
+- Clash to tell him first: creatures are pixel art, so a realistic dish is a different hand on the same screen (his call).
+- Ask before making anything: (1) is the reading right, or does he mean the big picture on the FF15 meal page (layout) too (2) background: a table scene in the picture, or the dish cut out on the gold card (3) how it is made: B1 Gemini makes a new realistic picture from the CC0 photo, B2 the CC0 photo itself, cut and graded, B3 both side by side.
+- Still valid: dish = Tom Yum Goong, download + sending this photo to Gemini = yes, show BOTH bowls (white bowl as in the photo + Thai clay pot). No noodles, no carrots (Claude's idea, he saw it in the table and picked the dish).
+- What is ready: notes.md.
+
 ## Owner's order
 "ผมอยากให้ดูแล้วหิว จึงอยากใช้อาหารที่เป็นของจริง แล้วแปลงเป็นภาพในเกม"
 | Question | Answer |

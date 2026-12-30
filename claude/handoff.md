@@ -1,11 +1,9 @@
-# Automon Arena handoff (English · updated 30 Dec 2026 set 417 · instructions V7.1)
+# Automon Arena handoff (English · updated 30 Dec 2026 set 418 · instructions V7.1)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 418 · food pictures (tom yum test dish) · files/areas: claude/preview-set418/, art/PROVENANCE.csv, mocks only (no game files)
-- **Set 418 (30 Dec, OPEN · nothing made yet · sample only):** food pictures from real food, "ดูแล้วหิว". All answers + first round: **claude/preview-set418/brief.md**. **Next:** show CC0 photo links of 3 dishes → his yes → one dish in pixel + painted on the gold card.
+- **Set 418 (30 Dec, OPEN · BLOCKED on the look · sample only, no gate · values same):** food pictures. **Owner: the look = like FF15 (real, glossy); pixel + painted dropped.** Tom yum photo (CC0) + card mock ready, no food picture made yet. **Next:** ask the 3 points in claude/preview-set418/brief.md "NEW LOOK", then make the dish in both bowls.
 - **Set 417 (30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** run end page (A7) OK + closed; copy-code message readable in the light theme. Backup + guard claude/sample-339zz f6a108c9; claude/preview-set417/notes.md.
-- **Set 416 to 416h (29 + 30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** speed of s339zzf/g, **owner: PASSED.** Backup + guard claude/sample-339zz 201d6d6b; s416 and the bak-416 folders deleted; numbers, tests: claude/preview-set416/notes-416h.md. Next = set 417, 418.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, OPEN · sample only):** HL-6 Guarilla test, 408d shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Keep automon-scratch/hl6-3d.
