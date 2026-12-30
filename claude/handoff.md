@@ -1,10 +1,10 @@
-# Automon Arena handoff (English · updated 30 Dec 2026 set 416h · instructions V7.1)
+# Automon Arena handoff (English · updated 30 Dec 2026 set 417 · instructions V7.1)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 417 · run end page (plan-set413 A7), only the noted bug B13 · files/areas: automon-scratch/s339zzf/g scripts/ui/run_end.gd, claude/preview-set417, PICKS.md (sample only)
-- **Set 416 to 416h (29 + 30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** speed of s339zzf/g, **owner: PASSED.** Backup + guard claude/sample-339zz 201d6d6b; s416 and the bak-416 folders deleted; numbers, tests: claude/preview-set416/notes-416h.md. **Next:** he looks at the pages left in plan-set413 Part A with F5 and picks one (A1 small things, A3, A5, A6, A7; A4 parked) → that page = its own round.
-- **Set 415y + 415z (29 Dec, PC · COMPLETE WITH NOTES · sample only, the start order rule is on main 12f81f2d · values same):** **the FIGHT page is OK and CLOSED (owner, 415z-8 A2).** Sample = s339zzf/g; backup + guard claude/sample-339zz 293be29b (main merged in, 0 conflicts left). Godot tests there: battles 3,000/3,000 exact, ui 40/40, 5 fails = shop rules + texts only the sample has (plan-set413 C1). English (339zzo) waits until all Thai is finished.
+- **Set 418 (30 Dec, OPEN · nothing made yet · sample only):** food pictures from real food, "ดูแล้วหิว". All answers + first round: **claude/preview-set418/brief.md**. **Next:** show CC0 photo links of 3 dishes → his yes → one dish in pixel + painted on the gold card.
+- **Set 417 (30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** run end page (A7) OK + closed; copy-code message readable in the light theme. Backup + guard claude/sample-339zz f6a108c9; claude/preview-set417/notes.md.
+- **Set 416 to 416h (29 + 30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** speed of s339zzf/g, **owner: PASSED.** Backup + guard claude/sample-339zz 201d6d6b; s416 and the bak-416 folders deleted; numbers, tests: claude/preview-set416/notes-416h.md. Next = set 417, 418.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, OPEN · sample only):** HL-6 Guarilla test, 408d shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Keep automon-scratch/hl6-3d.

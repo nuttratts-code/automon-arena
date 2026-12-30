@@ -100,3 +100,8 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 
 ## Open, not picked
 Trophy handles (pick E, s339zzn3-3-handle.jpg) · the other English texts (who drafts them).
+
+## Run end page (OK 30 Dec, set 417)
+| Part | Pick | Round | State |
+|---|---|---|---|
+| Whole page | OK as it is; copy-code message light green / light red in both themes | 417 B2, D2 | sample (s339zzf/g) |
