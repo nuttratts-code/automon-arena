@@ -106,3 +106,15 @@ Round 18 team 5, V-Sync on, window in front, x8 up to 5 s before the end, then x
 So: about 0.5 s in the first match after the game starts; later matches again 0.3 to 0.4 s whenever the number of messages gives a new height.
 Steps of the panel: read the source 4, px work 252 (6 messages: 336), to the card 6 (9). Small plate: read 4, px work 11 to 15. The px work done in WorkerThreadPool gives exactly the same px (5 of 5 plates).
 **Fix proposed:** the outcome is known at the press on fight: fill and lay out the card unseen then, make its plates beside the game while the fight runs, same function = same px. Expected about 37 ms in place of about 500. Files: ui/plate_bake.gd, ui/battle.gd, ui/app.gd. Skip in the first half second: waits for the rest. Not touched: values, the count of the fight, the slow motion of the last strike (415z, wanted).
+
+## Fix 6 DONE in s339zzf/g (30 Dec, owner's yes), not yet tried by the owner
+Change list p/fix6.py (ui/plate_bake.gd, ui/battle.gd, ui/app.gd; after fix5). Scripts before it: automon-scratch/s339zzf/bak-416c-scripts, whole game before it: automon-scratch/s416/gc. As the fight opens the card is filled and laid out unseen (alpha 0, takes no clicks, 2 pictures), its plates are painted in WorkerThreadPool, one finished plate a picture goes to the card.
+Old and new in turns, 3 rounds, 18/5, V-Sync on (p_end.gd 18 5 x; the window was not in front in most runs, old and new alike):
+| | Old | New |
+|---|---|---|
+| Card picture, first match, no message | 504, 539, 478 ms | 32, under 33, 26 ms |
+| Card picture, 2nd match, 6 messages (new height) | 422, 454, 550 ms | 33, 28, 31 ms |
+| Opening of match 1, pictures a second (worst) | 40, 35, 44 (81, 102, 67 ms) | 38, 42, 41 (102, 89, 92 ms) |
+| Opening of match 2 | 44, 43, 45 (64, 65, 63) | 40, 42, 44 (66, 66, 66) |
+Opening: no clear loss, but a small one (1 to 2 pictures a second) cannot be ruled out with 3 rounds. One new run had two pictures of 87 and 80 ms about 2 s before the end, with the time outside scripts and drawing (72, 61 ms); not seen in the other five, cause not known.
+Same look, px by px: card 42 of 42 (0 messages at x16, 3 messages + skip, 6 messages + skip while the card is being laid out, each with replay again + back to the shop; p_card.sh), fight 57, x4 67, skip 25: all the same. Sample tests: ui 40/40; the other files not run again (only the three ui files changed). Values and the count of the fight not touched.

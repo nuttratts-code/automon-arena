@@ -33,16 +33,27 @@ func _fin() -> void: # what battle.gd _finished does, timed
 	marks.append("ended at clock %.0f" % view.clock)
 	_t("on_battle_finished", func(): app.on_battle_finished())
 	_t("  recap alone again", func(): app.battle._fill_recap(view.result))
-func _one(n: String) -> void:
+func _one(n: String, msgs := 0) -> void:
 	marks = []
 	var had: Array = PBK._cache.keys()
 	for i in 60: await process_frame
-	app.set_speed(8, false)
+	app.set_speed(1, false)
 	app._on_fight()
 	if app.screen != "battle":
 		print("FAIL no fight")
 		return
+	app.pending_end["r"]["msgs"] = ["ก", "ข", "ค", "ง", "จ", "ฉ"].slice(0, msgs)
 	while not view.playing: await process_frame
+	var op := []
+	var was := Time.get_ticks_usec()
+	while view.clock < 1500.0: # the opening at x1: the plates are painted beside it since fix6
+		await process_frame
+		op.append((Time.get_ticks_usec() - was) / 1000.0)
+		was = Time.get_ticks_usec()
+	var osum := 0.0
+	for x in op: osum += x
+	print("INFO opening: %.0f pictures a second, over 20: %d of %d, worst %.0f ms" % [op.size() * 1000.0 / osum, op.filter(func(x): return x > 20.0).size(), op.size(), op.max()])
+	app.set_speed(8, false)
 	var len: float = float(view.result["timeMs"])
 	while view.clock < len - 5000.0 and not view.is_ended: await process_frame
 	app.set_speed(1, false)
@@ -64,7 +75,7 @@ func _one(n: String) -> void:
 	print("INFO ==== %s: %.1f s, focus %s, picture memory +%.1f MB" % [n, len / 1000.0, DisplayServer.window_is_focused(), (rows[-1][7] - tex0) / 1048576.0])
 	print("INFO   %s" % " | ".join(PackedStringArray(marks)))
 	for k in PBK._cache.keys(): # plates worked out since the shop: how long does each one take, alone
-		if had.has(k): continue
+		if had.has(k) or A.size() > 3: continue
 		var q: PackedStringArray = str(k).split("|")
 		var keep: Variant = PBK._cache[k]
 		PBK._cache.erase(k)
@@ -83,7 +94,7 @@ func _initialize() -> void:
 	view.ended.connect(func(_w, _t2): _fin())
 	for k in 2:
 		_team_of(int(A[1]), int(A[2]))
-		await _one("match %d" % (k + 1))
+		await _one("match %d, %d messages" % [k + 1, k * 6], k * 6)
 		app._on_next()
 		for i in 90: await process_frame
 	print("DONE")
