@@ -345,4 +345,4 @@ func _render() -> void:
 func say_code(t: String, err: bool = false) -> void:
 	code_msg.visible = true
 	code_msg.text = t
-	code_msg.add_theme_color_override("font_color", TH.c("bad" if err else "ok"))
+	code_msg.add_theme_color_override("font_color", TH.as_dark(func() -> Color: return TH.c("bad" if err else "ok"))) # set 417: dark plate in both themes
