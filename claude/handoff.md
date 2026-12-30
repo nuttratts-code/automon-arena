@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 418b · food pictures (tom yum, FF15 look + food offer page layout sample) · files/areas: claude/preview-set418/, automon-scratch/s418-food, sample only
 - **Set 418 (30 Dec, OPEN · BLOCKED on the look · sample only, no gate · values same):** food pictures. **Owner: the look = like FF15 (real, glossy); pixel + painted dropped.** Tom yum photo (CC0) + card mock ready, no food picture made yet. **Next:** ask the 3 points in claude/preview-set418/brief.md "NEW LOOK", then make the dish in both bowls.
 - **Set 417 (30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** run end page (A7) OK + closed; copy-code message readable in the light theme. Backup + guard claude/sample-339zz f6a108c9; claude/preview-set417/notes.md.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
