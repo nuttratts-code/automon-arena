@@ -2,8 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 418c · food pictures, FF15 look (sample only) · files/areas: claude/preview-set418/, automon-scratch/s418-food
-- **Set 418 (30 Dec, OPEN · sample only, no gate · values same):** food pictures, FF15 look. Owner rejected both 418b tom yums ("real photo"); wants the SAME camera for every dish + the in-game 3D look; the FF15 screens are studied. **Next:** ask 3 points (table or cut-out · way W1 / W2 · bowl), then stage → tom yum → 2nd dish. claude/preview-set418/notes.md top block.
+- **Set 418 (30 Dec, OPEN · 418c shown · sample only, no gate · values same):** food pictures, in-game 3D look. Tom yum + mango sticky rice cut out on the gold cards, both from one Blender camera (measured: < 1 px moved). **Next:** owner's OK or fixes on the food look, then the page layout. claude/preview-set418/notes.md top block.
 - **Set 417 (30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** run end page (A7) OK + closed; copy-code message readable in the light theme. Backup + guard claude/sample-339zz f6a108c9; claude/preview-set417/notes.md.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).

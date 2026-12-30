@@ -1,5 +1,17 @@
 # Set 418 notes (food pictures)
-## 418b round 2 (30 Dec 2026): owner REJECTED both 418b pictures; FF15 pictures now studied - this block wins over the 418b block below
+## 418c (30 Dec 2026): tom yum + mango sticky rice from ONE camera, shown, waits for the owner's look OK - this block wins
+Sample only, no game file changed, no gate, values same.
+- **Owner's answers (buttons):** A2 = cut out, no table · B1 = empty dish from Blender, Gemini puts the food in · C1 = cream stoneware · D1 = second dish mango sticky rice on a flat plate. Page layout NOT started: only after he OKs the food pictures.
+- Shown: r3-card.jpg (gold cards, 256 px) + r3-dishes.jpg (big, outline proof, 72 px, 36 px). Raw: r3-raw-*.jpg.
+- **Camera proof (fit.py):** both dishes moved < 1 px and are within 0.4 % of the Blender size, camera about 35.1 deg against 35.0. fit.py also moves the dish back exactly. The script was tried on a picture with a known shift: right.
+- Fixed for every dish, never change: stage.py PITCH 35, LENS 85, DIST 62, AIM z 4.9, both lamps; canvas 1024; card frame (80,170,944,860); 36 px frame (80,120,944,984). Never crop to the dish, that breaks the same scale.
+- Steps for a new dish (work folder automon-scratch/s418-food, results in c/): a new dish shape only: blender stage.py -> stage_post.py · add the food text in gen2.py FOOD -> gen2.py (~1 min, ~22k Gemini tokens, several dishes can run at once) -> fit.py -> sheet2.py -> mock2.sh.
+- Violet rim from the blue ground: fixed in fit.py (outer 6 px kept warm).
+- Claude's own calls, told to the owner: no FF15 tilt of the plate (without a table it looks like it falls) · the bowl is a little narrower than the plate (real sizes 19 / 21.5 cm) · bowl and plate sit at different heights in the frame.
+- 36 px: orange bowl and yellow mango read; single prawns do not; the picture is wide and low, so it fills about 60 percent of the square's height.
+- Not checked: design:design-critique (skill not in this session). PROVENANCE.csv line only when a picture is picked.
+
+## 418b round 2 (30 Dec 2026): owner REJECTED both 418b pictures; FF15 pictures now studied (history; 418c above wins)
 Owner: "ผมอยากคงมุมกล้องเดียวกันทุกจาน เลยแบบ ff และที่คุณเจนมามันภาพจริงเลยอะ ไม่เหนเหมือน ff" = the SAME camera for every dish, and the look of a dish in the game, not a real photo. Do not offer raw-white / raw-pot again.
 Source he sent (view only, never save, trace or send to Gemini): https://www.metalbridges.com/15-dilicious-recipe-final-fantasy-xv/ (14 meal screens; Claude saw them all).
 | What | FF15 (seen; angles = Claude's estimate from the plate ovals) | Our 418b picture |
