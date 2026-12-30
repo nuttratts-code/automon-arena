@@ -1,7 +1,7 @@
 # Set 418 notes (food pictures)
-## 418c (30 Dec 2026): tom yum + mango sticky rice from ONE camera, shown, waits for the owner's look OK - this block wins
+## 418c (30 Dec 2026): tom yum + mango sticky rice from ONE camera, owner OK ("ผ่าน", 30 Dec) - this block wins
 Sample only, no game file changed, no gate, values same.
-- **Owner's answers (buttons):** A2 = cut out, no table · B1 = empty dish from Blender, Gemini puts the food in · C1 = cream stoneware · D1 = second dish mango sticky rice on a flat plate. Page layout NOT started: only after he OKs the food pictures.
+- **Owner's answers (buttons):** A2 = cut out, no table · B1 = empty dish from Blender, Gemini puts the food in · C1 = cream stoneware · D1 = second dish mango sticky rice on a flat plate. Page layout NOT started; the food pictures are OK, so it is the next step.
 - Shown: r3-card.jpg (gold cards, 256 px) + r3-dishes.jpg (big, outline proof, 72 px, 36 px). Raw: r3-raw-*.jpg.
 - **Camera proof (fit.py):** both dishes moved < 1 px and are within 0.4 % of the Blender size, camera about 35.1 deg against 35.0. fit.py also moves the dish back exactly. The script was tried on a picture with a known shift: right.
 - Fixed for every dish, never change: stage.py PITCH 35, LENS 85, DIST 62, AIM z 4.9, both lamps; canvas 1024; card frame (80,170,944,860); 36 px frame (80,120,944,984). Never crop to the dish, that breaks the same scale.
@@ -9,6 +9,8 @@ Sample only, no game file changed, no gate, values same.
 - Violet rim from the blue ground: fixed in fit.py (outer 6 px kept warm).
 - Claude's own calls, told to the owner: no FF15 tilt of the plate (without a table it looks like it falls) · the bowl is a little narrower than the plate (real sizes 19 / 21.5 cm) · bowl and plate sit at different heights in the frame.
 - 36 px: orange bowl and yellow mango read; single prawns do not; the picture is wide and low, so it fills about 60 percent of the square's height.
+- Verdict: **COMPLETE WITH NOTES** for the food pictures. Cut-outs, full 1024 canvas: r3-tomyum.png + r3-mango.png (not in art/library yet: no rune is tied to a dish before set 346 names them).
+- **Next = page layout (FF15 meal page idea, his 418b A2):** first tell him it changes the food offer page he already passed (gold cards, 339zw R2) and ask: change the whole page, or only give the picture its place on the gold cards. View only for the FF15 screens. Put bowl and plate on one base line there.
 - Not checked: design:design-critique (skill not in this session). PROVENANCE.csv line only when a picture is picked.
 
 ## 418b round 2 (30 Dec 2026): owner REJECTED both 418b pictures; FF15 pictures now studied (history; 418c above wins)
