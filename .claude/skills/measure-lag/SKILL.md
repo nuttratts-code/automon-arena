@@ -37,7 +37,7 @@ Write every cause with its number into the set's notes → show the owner the li
 2. Pictures of the old game: `bash claude/preview-set416/p/p_shot.sh b1 shop fight fight2 x4 skip boss fx` (3 to 4 parts per call: they run side by side).
 3. One fix at a time, as a change list `fixN.py` (edit.py: every old text exactly once) = the port list later.
 4. After EACH fix: the pictures again under a new tag → `python claude/preview-set416/p/p_cmp.py b1 <tag>`, then the timing. A picture that differs = not done: crop the spot, find out why. Old against old first: what differs there is the game's own dice, not the fix. Pages with moving cards (pick, back): p_fix.sh builds an old (`s416/gb`) and a new copy (`s416/gn`) with fixed phases (folder `s416/gb` gone → first copy the whole sample folder there; the old scripts it takes come from `s339zzf/bak-416-scripts`, change that line for a new backup), `GAME=<copy>` in front of p_shot.sh.
-5. scripts/battle.gd or the way the fight is counted changed → `bash claude/preview-set416/p/p_hash.sh <0 to 5>` (old = new, every event, 0 differ) and skill `port-parity` at the port.
+5. scripts/battle.gd or the way the fight is counted changed → `bash claude/preview-set416/p/p_hash.sh <00 to 05>` (old = new, every event, 0 differ) and skill `port-parity` at the port.
 
 What worked: redraw only when something the picture depends on changed · hidden pages rest · count once, not twice · whole lists to the card in place of dot by dot / shape by shape · px work in WorkerThreadPool, one piece per picture · prepare while the game loads. What did not: a number baked into a small picture (single rows of px came out different) · the 3D picture at half size (no gain).
 

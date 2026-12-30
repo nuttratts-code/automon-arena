@@ -1,5 +1,5 @@
 # set 416e item 2 (the stop at the press on fight): applied once to the sample, after fix7
-exec(open(__file__.replace("fix8-draft.py", "edit.py"), encoding="utf8").read())
+exec(open(__file__.replace("fix8.py", "edit.py"), encoding="utf8").read())
 edit("app.gd", [
 ('''func _sim(ps: Dictionary, fo: Dictionary, extra: Dictionary) -> Dictionary:
 ''', '''# set 416e (speed, same fight): counted beside the game (the same function, the same seed), so the shop does not stand still meanwhile.
@@ -52,8 +52,15 @@ func _sim(ps: Dictionary, fo: Dictionary, extra: Dictionary) -> Dictionary:
 	_show_battle(res, '''),
 ])
 edit("sys_menu.gd", [
-('''	return app.screen == "prep" and app.P != null and app.prep.visible
-''', '''	return app.screen == "prep" and app.P != null and app.prep.visible and not app.counting # set 416e: not while a fight is counted
+('''func _input(e: InputEvent) -> void:
+	if not (e is InputEventKey) or not e.pressed or e.echo:
+		return
+''', '''func _input(e: InputEvent) -> void:
+	if not (e is InputEventKey) or not e.pressed or e.echo:
+		return
+	if app.counting: # set 416e: no key while a fight is counted
+		get_viewport().set_input_as_handled()
+		return
 '''),
 ])
 edit("popups.gd", [('''func() -> void: app.watch_replay(i), "Watch%d" % i))''', '''func() -> void: app.watch_replay(i, true), "Watch%d" % i))''')])

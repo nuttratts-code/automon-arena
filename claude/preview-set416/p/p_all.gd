@@ -147,6 +147,8 @@ func _fight(rd: String, touch := false) -> void:
 		if app.screen == "battle": break
 		await _click(rd + "press on fight", pr.btn_fight, 0.0)
 		for i in 6: await process_frame
+		while app.get("counting") == true: await process_frame # set 416f: the fight is counted beside the game
+		for i in 3: await process_frame
 	if app.screen != "battle":
 		notes.append("NO FIGHT " + rd)
 		return
@@ -302,6 +304,7 @@ func _initialize() -> void:
 
 func _fight_skip(rd: String) -> void:
 	await _click(rd + "press on fight", pr.btn_fight, 0.0)
+	while app.get("counting") == true: await process_frame # set 416f
 	_on(rd + "camera move")
 	while app.screen == "battle" and not view.playing: await process_frame
 	await _wait(1.0)
