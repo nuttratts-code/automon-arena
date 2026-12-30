@@ -1,4 +1,18 @@
 # Set 418 notes (food pictures)
+## 418b (30 Dec 2026): both dishes made and shown, waits for the owner's pick
+Verdict: **COMPLETE WITH NOTES** for the pictures, the page layout (A2) is not started. Sample only, no game file changed, no gate, values same.
+- **Owner's answers (buttons):** A2 = the FF15 page layout too, not only the picture · B2 = dish cut out on the gold card, no table · C1 = Gemini makes it new from the CC0 photo · D1 = 256 px wide at 1920 (the window may grow and cover shop + bench).
+- Shown: r2-card.jpg (white bowl card 1, clay pot card 2, card 3 = today) + r2-dishes.jpg (big, 72 px, 36 px). Raw pictures raw-white.jpg / raw-pot.jpg; cut-outs white.png / pot.png in automon-scratch/s418-food.
+- **Known flaw:** both handle tips of the clay pot are cut straight, the picture was too tight. If he picks the pot: make it again with "the whole pot including both handles fills only 75 percent of the width, wide blue margin on every side". The white bowl is whole.
+- At 36 px the white bowl reads better (light rim on the dark plate); the pot's brown rim sinks into the plate.
+- Realistic dish next to pixel creatures = a different hand on one screen; told to the owner, his call.
+- **FF15 meal page not seen by Claude:** Game UI Database id 123 (42 screens) has none, interfaceingame has no FF15, one web search gave no layout. Id 1380 (Pocket Edition) not opened. Do not design it from memory: ask the owner for a screenshot. View only, never copy or trace it, never send it to Gemini.
+- Layout change = the food offer page he already passed (gold cards 339zw R2 in PICKS.md): tell him again before changing it.
+- Way that works: `python gen.py <white|pot> <reference> <empty folder>` (in the background, ~1 min, tries again only on 503) -> `cut.py raw out.png` -> `sheet.py` -> `mock.sh`. The second bowl used the first as its reference: same food in the same places. ~23k Gemini tokens each; first call = 503.
+- PROVENANCE.csv line: only when a picture is picked. mock.gd draws card 3 at random, no pick of ours.
+- Claude's own calls: ask = no steam in the picture (steam on a cut-out looks dirty, could move in the game later) · ask = 3 to 4 prawns with heads, half lime, coriander.
+
+# 418a (history)
 Verdict 418a (30 Dec 2026): **BLOCKED on the look** - the owner changed it to FF15 before any food picture existed. No game file changed, no gate, values same.
 ## Done
 - Photo picked and downloaded (owner yes): "Tom Yum Goong Noodle Soup - Nok Nok Kitchen at The Cow 2024-03-28.jpg", Wikimedia Commons, Andy Li, CC0, 4032x3024, 3,506,148 bytes. Original: D:/GitHub/automon-scratch/s418-food/tomyum-src.jpg. Crop of the bowl: tomyum-cc0-crop.jpg (here).
