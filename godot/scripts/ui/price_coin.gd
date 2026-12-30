@@ -5,7 +5,12 @@ extends Label
 const GAP := 1.5
 var _last := ""
 
+var _seen_text := ""
+
 func _process(_d: float) -> void:
+	if text == _seen_text and not is_visible_in_tree(): # set 416b: rests while the shop is hidden
+		return
+	_seen_text = text
 	var coin := get_parent().get_node_or_null("Coin") as Control
 	if coin == null:
 		return

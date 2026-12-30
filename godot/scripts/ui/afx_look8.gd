@@ -170,45 +170,69 @@ static func _grow(n: int) -> void:
 		_ix[q] = o; _ix[q + 1] = o + 1; _ix[q + 2] = o + 2; _ix[q + 3] = o; _ix[q + 4] = o + 2; _ix[q + 5] = o + 3
 		i += 1
 
-static func _build(fx: Node3D, mesh: ArrayMesh, key: String, list: Array) -> void:
-	if list.is_empty(): return
-	var n := list.size()
+static func corners(ar: Array, n: int) -> void: # UV + order of n cards whose corners stand one after the other
 	if _uv.size() < n * 4: _grow(maxi(n, 4096))
-	var ve := PackedVector3Array()
-	var co := PackedColorArray()
-	var c0 := PackedColorArray() # the three custom lists as colours (4 floats at once), turned into floats below
-	var c1 := PackedColorArray()
-	var c2 := PackedColorArray()
-	ve.resize(n * 4)
-	co.resize(n * 4)
-	c0.resize(n * 4)
-	c1.resize(n * 4)
-	c2.resize(n * 4)
-	var o := 0
-	for c: Array in list:
-		var p: Vector3 = c[0]
-		var x: Color = c[1]
-		var y: Color = c[2]
-		var z: Color = c[3]
-		var w: Color = c[4]
-		ve[o] = p; ve[o + 1] = p; ve[o + 2] = p; ve[o + 3] = p
-		c0[o] = x; c0[o + 1] = x; c0[o + 2] = x; c0[o + 3] = x
-		c1[o] = y; c1[o + 1] = y; c1[o + 2] = y; c1[o + 3] = y
-		c2[o] = z; c2[o + 1] = z; c2[o + 2] = z; c2[o + 3] = z
-		co[o] = w; co[o + 1] = w; co[o + 2] = w; co[o + 3] = w
-		o += 4
-	var uv := _uv.slice(0, n * 4)
-	var ix := _ix.slice(0, n * 6)
-	var cu := [c0.to_byte_array().to_float32_array(), c1.to_byte_array().to_float32_array(), c2.to_byte_array().to_float32_array()]
+	ar[Mesh.ARRAY_TEX_UV] = _uv.slice(0, n * 4)
+	ar[Mesh.ARRAY_INDEX] = _ix.slice(0, n * 6)
+
+# set 416b (speed): the cards as five lists, one entry per card
+class Cols extends RefCounted:
+	var v := PackedVector3Array()
+	var a := PackedColorArray()
+	var b := PackedColorArray()
+	var c := PackedColorArray()
+	var d := PackedColorArray()
+	func add(p: Vector3, x: Color, y: Color, z: Color, w: Color) -> void:
+		v.push_back(p); a.push_back(x); b.push_back(y); c.push_back(z); d.push_back(w)
+	func join(o: Cols) -> void:
+		v.append_array(o.v); a.append_array(o.a); b.append_array(o.b); c.append_array(o.c); d.append_array(o.d)
+
+# all first corners, then all second ones …: the lists are just put behind each other four times. The order of the cards stays
+static var _four := {} # number of cards → [UV, index list]
+static func _corners4(n: int) -> Array:
+	if not _four.has(n):
+		if _four.size() > 80: _four.clear()
+		var uv := PackedVector2Array()
+		for q in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+			var one := PackedVector2Array()
+			one.resize(n)
+			one.fill(q)
+			uv.append_array(one)
+		var ix := PackedInt32Array()
+		ix.resize(n * 6)
+		var q := 0
+		for i in n:
+			ix[q] = i; ix[q + 1] = i + n; ix[q + 2] = i + 2 * n; ix[q + 3] = i; ix[q + 4] = i + 2 * n; ix[q + 5] = i + 3 * n
+			q += 6
+		_four[n] = [uv, ix]
+	return _four[n]
+
+static func _x4(l: PackedColorArray) -> PackedColorArray:
+	var out := l.duplicate()
+	for i in 3: out.append_array(l)
+	return out
+
+static func _build(fx: Node3D, mesh: ArrayMesh, key: String, list: Variant) -> void: # list = Cols, or an Array of [foot, CUSTOM0, CUSTOM1, CUSTOM2, colour]
+	var l: Cols
+	if list is Array:
+		l = Cols.new()
+		for q: Array in list: l.add(q[0], q[1], q[2], q[3], q[4])
+	else: l = list
+	var n := l.v.size()
+	if n == 0: return
+	var ve := l.v.duplicate()
+	for i in 3: ve.append_array(l.v)
+	var co: Array = _corners4(n)
 	var ar := []
 	ar.resize(Mesh.ARRAY_MAX)
 	ar[Mesh.ARRAY_VERTEX] = ve
-	ar[Mesh.ARRAY_COLOR] = co
-	ar[Mesh.ARRAY_TEX_UV] = uv
-	ar[Mesh.ARRAY_INDEX] = ix
+	ar[Mesh.ARRAY_COLOR] = _x4(l.d)
+	ar[Mesh.ARRAY_TEX_UV] = co[0]
+	ar[Mesh.ARRAY_INDEX] = co[1]
+	var cu := [l.a, l.b, l.c]
 	var fl := 0
 	for j in 3:
-		ar[Mesh.ARRAY_CUSTOM0 + j] = cu[j]
+		ar[Mesh.ARRAY_CUSTOM0 + j] = _x4(cu[j]).to_byte_array().to_float32_array()
 		fl |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << (Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + Mesh.ARRAY_FORMAT_CUSTOM_BITS * j)
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], {}, fl)
 	fx._mats[key].set_shader_parameter("up_v", fx._up())

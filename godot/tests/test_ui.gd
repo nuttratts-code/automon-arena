@@ -69,6 +69,7 @@ func test_art_tiles() -> String:
 
 func _app() -> Control:
 	var app: Control = load("res://scenes/main.tscn").instantiate()
+	app.count_beside = false # set 416e: the fight is counted in one go here
 	app.set_meta("no_boot", true)
 	app.set_meta("no_hub_names", true) # set 248: names the owner types in the asset hub must not change UI tests
 	app.set("forms_file", "user://test-forms.json") # set 339zzc: never the owner's own unlock list

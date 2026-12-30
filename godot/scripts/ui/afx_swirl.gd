@@ -314,7 +314,7 @@ static func _trail(fx: Node3D, f: Dictionary, to: Vector3) -> Array:
 	s.seed = int(f["seed"]) + 707
 	var px := minf(float(f["px"]), 0.05)
 	var r := _ball(f) * 0.50
-	var out := []
+	var out := V8.Cols.new()
 	var many := int((90 if lv == 1 else 110) * float(f.get("k", 1.0)))
 	for i in many:
 		var q := (i + s.randf()) / many
@@ -330,15 +330,38 @@ static func _way(fx: Node3D, f: Dictionary, r: Dictionary) -> Array:
 	s.seed = int(f["seed"]) + 505
 	s.randf() # kept: the squares stay where the owner saw them
 	var px := minf(float(f["px"]), 0.05)
-	var sp := []
+	var sp := V8.Cols.new()
 	for i in 95:
 		var q := (i + s.randf()) / 95.0
 		var up_ := s.randf() < 0.30 # some float up with the heat, most hop and fall
 		_square(sp, foot + to * q, Vector2(s.randf_range(-0.12, 0.12), s.randf_range(0.02, 0.42)), Vector2(s.randf_range(-0.8, 0.8), s.randf_range(0.6, 2.6)), px, [1, 1, 1, 2, 2, 3][s.randi_range(0, 5)], -0.31 + 0.22 * q + s.randf_range(0.0, 0.06), s.randf_range(0.26, 0.62), 3.2, -0.8 if up_ else 7.0, s.randf_range(-0.05, 0.03), s.randf())
 	return [["xu9", sp]] # low on the ground: the creatures stand before it
 
-static func _square(out: Array, foot: Vector3, o: Vector2, v: Vector2, px: float, n: int, born: float, life: float, drag: float, weight: float, ground: float, sd: float) -> void:
-	out.append([foot, Color(10.0, sd * 91.0, born, minf(life, 0.93 - born)), Color(o.x, o.y, px * n, ground), Color(v.x, v.y, drag, weight), Color(px * 5.0, 1, 1, 1)])
+static func _square(out: V8.Cols, foot: Vector3, o: Vector2, v: Vector2, px: float, n: int, born: float, life: float, drag: float, weight: float, ground: float, sd: float) -> void:
+	out.add(foot, Color(10.0, sd * 91.0, born, minf(life, 0.93 - born)), Color(o.x, o.y, px * n, ground), Color(v.x, v.y, drag, weight), Color(px * 5.0, 1, 1, 1))
+
+# set 416b (speed): the pieces of the flame ribbons. Only one column is really different from piece to piece, it is made once for each form
+static var _rib_a := {}
+static func _ribs(foot: Vector3, bits: float, many: int, cut: int, b: Color, lo: float, hi: float, px: float) -> V8.Cols:
+	var key := [bits, many, cut]
+	if not _rib_a.has(key):
+		var l := PackedColorArray()
+		for i in many:
+			for k in cut:
+				for r in ROWS: l.push_back(Color(20.0 + bits, i, float(k) / cut, float(k + 1) / cut))
+		_rib_a[key] = l
+	var out := V8.Cols.new()
+	var n := many * cut * ROWS
+	out.v.resize(n)
+	out.v.fill(foot)
+	out.a = (_rib_a[key] as PackedColorArray).duplicate()
+	out.b.resize(n)
+	out.b.fill(b)
+	for r in ROWS: out.c.push_back(Color(lo, hi, px, r))
+	while out.c.size() < n: out.c.append_array(out.c.slice(0, n - out.c.size()))
+	out.d.resize(n)
+	out.d.fill(Color(1, 1, 1, 1))
+	return out
 
 static func _make(fx: Node3D, f: Dictionary, foot: Vector3, hw: float) -> Array:
 	var tall: float = f["tall"]
@@ -355,21 +378,18 @@ static func _make(fx: Node3D, f: Dictionary, foot: Vector3, hw: float) -> Array:
 	var many := 2 + lv
 	var k415: float = f.get("k", 1.0)
 	var bz: float = BURST[lv - 1] * k415
-	var rib := []
 	var ball := _ball(f)
 	var right: bool = (f["run"]["to"] as Vector3).x > 0.0 if f["run"] != null else int(fx.stage.unit(f["g"], f["to"])["side"]) == 1
 	var bits := (0.0 if right else 8.0) + (4.0 if lv < 3 else 0.0)
 	var cut: int = [20, 28, 36][lv - 1]
-	for i in many:
-		for k in cut:
-			for r in ROWS:
-				rib.append([foot, Color(20.0 + bits, i, float(k) / cut, float(k + 1) / cut), Color(ball, tall, sd, many), Color(lo, hi, px, r), Color(1, 1, 1, 1)])
-	var front := rib.duplicate()
+	var rib := _ribs(foot, bits, many, cut, Color(ball, tall, sd, many), lo, hi, px)
+	var front := V8.Cols.new()
 	var heart := Vector2(0, maxf(tall * 0.52, ball * 0.88))
-	front.push_front([foot, Color(40.0 + bits, 0, 0, 0), Color(ball, tall, sd, 0), Color(0, 0, 0, 0), Color(1, 1, 1, 1)])
 	if lv == 2:
 		var d := (_path(fx, f, foot, 0.0) - foot).normalized()
-		front.push_front([foot, Color(60, sd * 50.0, 0, 0), Color(d.x, d.dot(fx._up()), TAIL, ball), Color(heart.y, 0, 0, 0), Color(1, 1, 1, 1)])
+		front.add(foot, Color(60, sd * 50.0, 0, 0), Color(d.x, d.dot(fx._up()), TAIL, ball), Color(heart.y, 0, 0, 0), Color(1, 1, 1, 1))
+	front.add(foot, Color(40.0 + bits, 0, 0, 0), Color(ball, tall, sd, 0), Color(0, 0, 0, 0), Color(1, 1, 1, 1))
+	front.join(rib)
 	# streaks: the first moment of the burst
 	var rays := int([7, 11, 14][lv - 1] * k415)
 	for i in rays:
@@ -377,7 +397,7 @@ static func _make(fx: Node3D, f: Dictionary, foot: Vector3, hw: float) -> Array:
 		var a := -0.3 + (PI + 0.6) * (i + s.randf_range(0.2, 0.8)) / float(rays)
 		var d := Vector2(cos(a), sin(a))
 		var o := heart
-		front.append([foot, Color(11, s.randf() * 50.0, 0.0, s.randf_range(0.11, 0.19)), Color(o.x + d.x * hw * 0.45 * bz, o.y + d.y * tall * 0.30 * bz, s.randf_range(0.55, 1.15) * bz, s.randf_range(0.045, 0.085)), Color(d.x, d.y, s.randf_range(9.0, 17.0) * bz, 0), Color(1, 1, 1, 1)])
+		front.add(foot, Color(11, s.randf() * 50.0, 0.0, s.randf_range(0.11, 0.19)), Color(o.x + d.x * hw * 0.45 * bz, o.y + d.y * tall * 0.30 * bz, s.randf_range(0.55, 1.15) * bz, s.randf_range(0.045, 0.085)), Color(d.x, d.y, s.randf_range(9.0, 17.0) * bz, 0), Color(1, 1, 1, 1))
 	# the squares
 	for i in int([80, 150, 220][lv - 1] * k415):
 		var n: int = [1, 1, 2, 2, 2, 2, 3, 3, 4][s.randi_range(0, 8)]
@@ -396,5 +416,5 @@ static func _make(fx: Node3D, f: Dictionary, foot: Vector3, hw: float) -> Array:
 		born *= 0.5
 		if s.randf() < 0.20: weight = -1.2
 		_square(front, foot, o, v, px, n, born, life, drag, weight, s.randf_range(-0.30, 0.16), s.randf())
-	front.append([foot, Color(12, 0, 0, 0), Color(heart.x, heart.y, 1.15 * hw * bz, 0), Color(0, 0, 0, 0), Color(1, 1, 1, 1)])
+	front.add(foot, Color(12, 0, 0, 0), Color(heart.x, heart.y, 1.15 * hw * bz, 0), Color(0, 0, 0, 0), Color(1, 1, 1, 1))
 	return [["xu9", rib], ["xf9", front]]

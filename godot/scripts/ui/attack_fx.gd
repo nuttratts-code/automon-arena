@@ -195,7 +195,7 @@ func _ready() -> void:
 	_ground = MeshInstance3D.new()
 	_air = MeshInstance3D.new()
 	for m in [_ground, _air]:
-		m.mesh = ImmediateMesh.new()
+		m.mesh = ArrayMesh.new()
 		m.extra_cull_margin = 16000.0
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
@@ -219,7 +219,7 @@ func prepare() -> void:
 	BAR.warm(self)
 	var flat := _mats.keys().filter(func(k: Variant) -> bool: return not str(k).begins_with("x"))
 	for k in flat:
-		if not _q.has(k): _q[k] = [[Vector3.ZERO, Vector3.RIGHT * 0.1, Vector3(0.1, 0.1, 0), Vector3.UP * 0.1, Color(0, 0, 0, 0)]]
+		if not _q.has(k): quads(k).add(Vector3.ZERO, Vector3.RIGHT * 0.1, Vector3(0.1, 0.1, 0), Vector3.UP * 0.1, Color(0, 0, 0, 0))
 	_put(_ground, flat)
 	var small := _first_looks()
 	_night.visible = true # their colours are still the ones that change nothing (x 1, + 0)
@@ -591,21 +591,36 @@ func _end(f: Dictionary) -> void:
 		_place(f["g"], f["from"], Vector3.ZERO)
 
 # ---------- drawing ----------
-static func _up() -> Vector3:
-	var p := deg_to_rad(PITCH)
-	return Vector3(0.0, cos(p), -sin(p))
-static func _to_cam() -> Vector3:
-	var p := deg_to_rad(PITCH)
-	return Vector3(0.0, sin(p), cos(p))
+static var _up_v := Vector3(0.0, cos(deg_to_rad(PITCH)), -sin(deg_to_rad(PITCH)))
+static var _cam_v := Vector3(0.0, sin(deg_to_rad(PITCH)), cos(deg_to_rad(PITCH)))
+static func _up() -> Vector3: return _up_v
+static func _to_cam() -> Vector3: return _cam_v
 
-var _q := {} # material key → [[a, b, c, d, colour], …] quads collected for this picture
+# set 416b (speed): the quads of a material as whole lists, sent in one go
+class Quads extends RefCounted:
+	var v := PackedVector3Array()
+	var c := PackedColorArray()
+	var u := PackedVector2Array() # UV2, the balls only
+	func add(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, col: Color) -> void:
+		v.push_back(p0); v.push_back(p1); v.push_back(p2); v.push_back(p3)
+		c.push_back(col); c.push_back(col); c.push_back(col); c.push_back(col)
+	func add2(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, col: Color, uv2: Vector2) -> void:
+		add(p0, p1, p2, p3, col)
+		u.push_back(uv2); u.push_back(uv2); u.push_back(uv2); u.push_back(uv2)
+
+var _q := {} # material key → Quads collected for this picture
+
+func quads(key: Variant) -> Quads:
+	var l: Quads = _q.get(key)
+	if l == null:
+		l = Quads.new()
+		_q[key] = l
+	return l
 
 func _quad(key: Variant, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
 	if col.a <= 0.003:
 		return
-	if not _q.has(key):
-		_q[key] = []
-	_q[key].append([a, b, c, d, col])
+	quads(key).add(a, b, c, d, col)
 
 func _disc(key: Variant, at: Vector3, r: float, col: Color, squash: float = 1.0) -> void:
 	var x := Vector3.RIGHT * r
@@ -633,8 +648,11 @@ func _ribbon(at: Vector3, pts: Array, w: Array, col: Color, gaps: float = 0.0, r
 		var p1: Vector2 = pts[i + 1]
 		var s0: Vector2 = side[i] * float(w[i])
 		var s1: Vector2 = side[i + 1] * float(w[i + 1])
-		var f := func(p: Vector2) -> Vector3: return at + Vector3.RIGHT * p.x + up * p.y
-		_quad(key, f.call(p0 - s0), f.call(p0 + s0), f.call(p1 + s1), f.call(p1 - s1), col)
+		var a0 := p0 - s0
+		var a1 := p0 + s0
+		var b1 := p1 + s1
+		var b0 := p1 - s1
+		_quad(key, at + Vector3.RIGHT * a0.x + up * a0.y, at + Vector3.RIGHT * a1.x + up * a1.y, at + Vector3.RIGHT * b1.x + up * b1.y, at + Vector3.RIGHT * b0.x + up * b0.y, col)
 
 # lightning path from a to b: midpoints pushed sideways, less and less with each split
 static func _path(rng: RandomNumberGenerator, a: Vector2, b: Vector2, wild: float, splits: int) -> Array:
@@ -1016,17 +1034,16 @@ func _paint(tint: Dictionary) -> void:
 			(v["spr"] as Sprite3D).modulate = lit
 
 func _put(node: MeshInstance3D, order: Array) -> void:
-	var im: ImmediateMesh = node.mesh
-	im.clear_surfaces()
+	var im: ArrayMesh = node.mesh
+	if im.get_surface_count() > 0: im.clear_surfaces()
 	for key in order:
-		if not _q.has(key):
-			continue
-		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _mats[key])
-		for q in _q[key]:
-			im.surface_set_color(q[4])
-			for i in [0, 1, 2, 0, 2, 3]:
-				im.surface_set_color(q[4])
-				if q.size() > 5: im.surface_set_uv2(q[5])
-				im.surface_set_uv([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)][i])
-				im.surface_add_vertex(q[i])
-		im.surface_end()
+		var q: Quads = _q.get(key)
+		if q == null: continue
+		var ar := []
+		ar.resize(Mesh.ARRAY_MAX)
+		ar[Mesh.ARRAY_VERTEX] = q.v
+		ar[Mesh.ARRAY_COLOR] = q.c
+		if q.u.size() == q.v.size(): ar[Mesh.ARRAY_TEX_UV2] = q.u
+		FIRE.V8.corners(ar, q.v.size() / 4)
+		im.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar)
+		im.surface_set_material(im.get_surface_count() - 1, _mats[key])

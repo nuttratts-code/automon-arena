@@ -57,8 +57,30 @@ var last_fill := [] # set 339v: the fill() args, so the 3D hover card (shop_card
 var fill_n := 0 # +1 per fill() that draws
 var _fill_key := [] # s339u-detail r4r fix ①: deep copy of the last drawn fill() args + the UI language
 
+# set 416g (speed, same look): a card picture once read stays (all of them about 16 MB). Before, a picture no card showed any more was dropped and
+# read from the disk again: 111 reads per reroll, three quarters of its time.
+static var _kept := {} # path → Texture2D
 static func tex(path: String) -> Texture2D:
-	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if _kept.has(path):
+		return _kept[path]
+	var t := load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if t != null:
+		_kept[path] = t
+	return t
+
+static func keep_all(ids: Array) -> void: # while the game loads (app.gd boot)
+	for k in TRIBE_FILE.values():
+		tex("res://data/ui_shop/card_body_%s.png" % k)
+		tex("res://data/ui_shop/glyphol_%s.png" % k)
+	for k in RAR_FILE.values():
+		tex("res://data/ui_shop/card_frame_%s.png" % k)
+	for k in CHIP_ORDER:
+		tex(CD_ICON if k == "cd" else "res://data/ui_icons/px12s_%s.png" % k)
+	for t in TRIBE_FILE: # where the ink of a tribe icon is: read back from the graphics card, 3 to 4 ms each
+		tribe_icon(t, 8.0).free()
+	for id in ids:
+		for f in ["", F3, F3_SIL]:
+			tex(UNITS % (str(id) + f))
 
 # set 339zo (owner C1): the tribe icon of the cards, for every other place that names a tribe. h units high, cut to its ink;
 # tight = as wide as the ink (rows that start at the text edge), else a square slot

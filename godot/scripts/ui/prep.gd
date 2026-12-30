@@ -398,7 +398,7 @@ func _bind(lay: Control) -> void:
 	side_rune.pressed.connect(func() -> void: open_runes.emit())
 	side_boss.pressed.connect(_toggle_boss)
 	side_replay.pressed.connect(func() -> void: # s347 r5 E1 (owner): the last fight again
-		if app.replays.size() > 0: app.watch_replay(app.replays.size() - 1))
+		if app.replays.size() > 0: app.watch_replay(app.replays.size() - 1, true))
 	boss_cnt = TH.label("", 11, "ink", "body_b")
 	boss_cnt.name = "BossCount"
 	boss_cnt.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1622,6 +1622,8 @@ func _on_card_act(kind: String) -> void:
 
 # tap anywhere else (not the card, not another place) closes the card (web document pointerdown)
 func _input(e: InputEvent) -> void:
+	if app != null and app.counting: # set 416e: the fight is being counted
+		return
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F2: # s342p d SAMPLE CHEAT (owner A1): see the ★★★ shop card
 		_cheat_3star()
 		return
@@ -2974,11 +2976,15 @@ func _lock_press() -> void: # s339t SAMPLE (owner A1 B2 C2): ล็อก = lock
 		return
 	var on := not lock_on()
 	lock_run = app.P if on else null
+	var turn := [] # 416g: all of them in one go (before: saved and drawn once per card)
 	for i in P()["shop"].size():
 		var s: Dictionary = P()["shop"][i]
 		if s.get("id") != null and bool(s.get("locked", false)) != on:
-			app.do_lock(i)
-	render()
+			turn.append(i)
+	if turn.is_empty():
+		render()
+	else:
+		app.do_locks(turn)
 
 func lock_on() -> bool: # s339t: the button's own state (not the cards'), ends with the run
 	return lock_run != null and app != null and is_same(lock_run, app.P)

@@ -143,11 +143,29 @@ static func fill_from(c3: Control, cell: Control, cn: Control) -> void:
 	c3.set_meta("n", int(cn.get("fill_n")))
 	c3.match_card(cn)
 
+var _hid := 0 # set 416b: pictures since shop and bench were hidden
+func _rests(shown: bool) -> bool: # hidden and no card changed: the 3D cards stand still, their viewports too, until the shop comes back
+	_hid = 0 if shown else _hid + 1
+	if _hid < 10:
+		return false
+	for cell in _on:
+		var c3: Variant = _on[cell]
+		if not is_instance_valid(cell) or not is_instance_valid(c3) or int(c3.get_meta("n", -1)) != int(cell.get_node("ShopCard").get("fill_n") if cell.has_node("ShopCard") else -2):
+			_hid = 0
+			return false
+	for cell in _on:
+		if bool(_on[cell].get_meta("live", false)):
+			_on[cell].set_meta("live", false)
+			_on[cell].set_live(false)
+	return true
+
 func _process(dt: float) -> void:
 	_wait = maxf(_wait - dt, 0.0)
 	var want: Control = null
 	var all := _cells()
 	var shown := not all.is_empty()
+	if _rests(shown):
+		return
 	if shown and (_down or not _touch):
 		var hov: Control = row.get_viewport().gui_get_hovered_control() if force_at.x < 0.0 else null # a popup over the shop wins
 		# s342x C1 (owner): while an own unit is dragged (= selling) the shop cards do not react at all (no lift/tilt/front)
@@ -246,6 +264,24 @@ func _line_row() -> float:
 
 func _local(c: Control) -> Vector2:
 	return c.get_local_mouse_position() if force_at.x < 0.0 else c.get_global_transform_with_canvas().affine_inverse() * force_at
+
+# set 416e (speed, same look): the cards of the first shop are made while the game loads (app.gd boot), before: five in the picture in which the shop
+# comes. They wait in the spare pool like a card that was sold.
+func prepare(count: int) -> void:
+	if not is_inside_tree() or not _pool.is_empty() or not _on.is_empty():
+		return
+	var box := Control.new()
+	box.visible = false
+	add_child(box)
+	for i in count:
+		var c3: Control = CARD3D.new()
+		box.add_child(c3) # _ready builds it
+		c3._unhint(c3.card)
+		c3._unhint(c3.card_lo)
+		c3.set_live(false)
+		box.remove_child(c3)
+		_pool.append(c3)
+	box.queue_free()
 
 func _attach(cell: Control) -> void:
 	var c3: Control = _pool.pop_back() if not _pool.is_empty() else CARD3D.new()

@@ -40,7 +40,11 @@ var _f := 0.0         # screen height / 1061
 var _tex := {}
 var _pale := ShaderMaterial.new() # a picture as a plain white shape
 var _icons := {}
-var _todo: Array = [] # creatures whose pictures are not made yet: one per frame, a row that needs one earlier makes it itself
+var _todo: Array = [] # creatures whose pictures are not made yet: [id, 0 = the log's pictures | 1 = where its strikes start | 2 = where its chips stand], one per frame, a row that needs one earlier makes it itself
+# set 416b (speed, same look): the px work runs beside the game (WorkerThreadPool); only reading the picture and handing it to the card stay here
+var _jobs := {}       # uid -> {task, out}
+var _old: Array = []  # tasks of a fight that is over: only waited for
+static var _src := {} # path of a picture -> its px
 
 func _init() -> void:
 	name = "FightLog"
@@ -54,6 +58,7 @@ func clear() -> void:
 	_new = []
 	_last = {}
 	_todo = []
+	_drop_jobs()
 	_quiet = 0.0
 	_next = 0.0
 	for k in _tex.keys():
@@ -132,10 +137,7 @@ static func _sm(v: float) -> float: return smoothstep(0.0, 1.0, v)
 func _process(delta: float) -> void: _step(delta)
 
 func _step(delta: float) -> void:
-	if not _todo.is_empty():
-		var id: int = _todo.pop_front()
-		if view.units.has(id):
-			for kind in ["live", "dead"]: _pic(id, view.units[id]["side"] == 0, kind)
+	_work()
 	_next -= delta
 	if not _new.is_empty() and _next <= 0.0 and is_inside_tree():
 		_next = T_NEXT
@@ -159,6 +161,46 @@ func _step(delta: float) -> void:
 		keep.append(o)
 		_draw_row(o)
 	rows = keep
+
+func _work() -> void:
+	for i in range(_old.size() - 1, -1, -1):
+		if WorkerThreadPool.is_task_completed(_old[i]):
+			WorkerThreadPool.wait_for_task_completion(_old[i])
+			_old.remove_at(i)
+	for id in _jobs:
+		if WorkerThreadPool.is_task_completed(_jobs[id]["task"]):
+			_take(id)
+			break # one creature per frame
+	if _todo.is_empty(): return
+	var next: Array = _todo.pop_front()
+	var id: int = next[0]
+	if not view.units.has(id): return
+	if next[1] == 1:
+		var on: Variant = view.stage.unit("battle", id) if view.stage != null else null
+		if on != null and is_instance_valid(on["spr"]) and on["spr"].texture != null: view.AFX.body(on["spr"])
+	elif next[1] == 2:
+		var team: Variant = get_parent().get("_team") # battle_team.gd: the box round the creature, for its bars and chips
+		if team != null and team.is_inside_tree(): team._body407(id)
+	elif not _tex.has("u%d:live" % id) and not _jobs.has(id):
+		var how := _how(id, view.units[id]["side"] == 0)
+		var out := {}
+		_jobs[id] = {"out": out, "task": WorkerThreadPool.add_task(func() -> void:
+			for kind in ["live", "dead"]: out[kind] = _paint(how, kind))}
+
+func _take(id: int) -> void: # a finished pair of pictures (waits if it is not finished yet)
+	var j: Dictionary = _jobs[id]
+	_jobs.erase(id)
+	WorkerThreadPool.wait_for_task_completion(j["task"])
+	for kind in j["out"]: _tex["u%d:%s" % [id, kind]] = _t(j["out"][kind])
+
+func _drop_jobs() -> void:
+	for id in _jobs: _old.append(_jobs[id]["task"])
+	_jobs = {}
+
+func _exit_tree() -> void:
+	_drop_jobs()
+	for t in _old: WorkerThreadPool.wait_for_task_completion(t)
+	_old = []
 
 # one row at its age: where every part is and how much of it is seen (offsets in px of a 1061 px high screen)
 func _draw_row(o: Dictionary) -> void:
@@ -204,12 +246,14 @@ func _fit() -> void:
 	if _tex.has("full") and is_equal_approx(_f, _now_f()): return
 	_f = _now_f()
 	_tex = {}
+	_drop_jobs()
 	_bands()
 
 func prepare() -> void: # at the start of a fight, so that the first row does not stop it
 	if not is_inside_tree() or view == null: return
 	_fit()
-	for id in view.units: _todo.append(id)
+	for i in 3:
+		for id in view.units: _todo.append([id, i])
 
 func _bands() -> void: # side colour behind each picture, dark middle, nothing at the ends; the fade runs slanted at the two cut corners
 	var w := _w()
@@ -247,23 +291,41 @@ static func _t(im: Image) -> ImageTexture: return ImageTexture.create_from_image
 
 func _pic(id: int, left: bool, kind: String) -> Texture2D: # hub picture of the form in use, facing the middle, whole px, cut at the row's bottom
 	var k := "u%d:%s" % [id, kind]
-	if not _tex.has(k): _tex[k] = _t(_pic_image(id, left, kind))
+	if not _tex.has(k) and _jobs.has(id): _take(id)
+	if not _tex.has(k): _tex[k] = _t(_paint(_how(id, left), kind))
 	return _tex[k]
 
 const LOOK := {"B5": Vector2i(7, 11)} # 415m: its wings are above its head: the row looks this many dots further towards its face and down
-func _pic_image(id: int, left: bool, kind: String) -> Image:
-	var box := Image.create_empty(_p(PW), _p(H), false, Image.FORMAT_RGBA8)
+func _how(id: int, left: bool) -> Dictionary: # all that a picture hangs on, read here; _paint may run beside the game
 	var u: Dictionary = view.units[id]
+	var how := {"f": _f, "w": _p(PW), "h": _p(H), "soft": _p(16.0), "left": left, "look": LOOK.get(str(u["id"]), Vector2i.ZERO), "im": null, "field": false}
 	var form := SC.form_of(str(u["id"]), int(u["level"]))
-	var im := _image(SC.unit_pic(str(u["id"]), form))
+	var im := _px(SC.unit_pic(str(u["id"]), form))
 	if im == null: # no hub picture in the game yet (bosses): what stands on the field, made small enough
 		var on: Variant = view.stage.unit("battle", id) if view.stage != null else null
 		im = _image(on["spr"].texture) if on != null and is_instance_valid(on["spr"]) else null
-		if im == null or not im.get_used_rect().has_area(): return box
+		how["field"] = true
+	how["im"] = im
+	how["flip"] = SC.mirror_of(str(u["id"]), form) == left # same rule as the still pictures: mirrored in the hub = turned on the left, others on the right
+	return how
+
+static func _px(t: Texture2D) -> Image: # the px of a picture, read from the card once; only read, never changed
+	if t == null or t.resource_path == "": return _image(t)
+	if not _src.has(t.resource_path): _src[t.resource_path] = _image(t)
+	return _src[t.resource_path]
+
+static func _paint(how: Dictionary, kind: String) -> Image:
+	var _f: float = how["f"]
+	var left: bool = how["left"]
+	var box := Image.create_empty(how["w"], how["h"], false, Image.FORMAT_RGBA8)
+	if how["im"] == null: return box
+	var im: Image = how["im"].duplicate()
+	if how["field"]:
+		if not im.get_used_rect().has_area(): return box
 		im = im.get_region(im.get_used_rect())
 		var hh := maxi(1, roundi(box.get_height() * 0.44)) # half the row's height, drawn x2 below like the others
 		im.resize(maxi(1, im.get_width() * hh / im.get_height()), hh, Image.INTERPOLATE_NEAREST)
-	if SC.mirror_of(str(u["id"]), form) == left: im.flip_x() # same rule as the still pictures: mirrored in the hub = turned on the left, others on the right
+	if how["flip"]: im.flip_x()
 	im = im.get_region(im.get_used_rect())
 	if kind == "dead":
 		for y in im.get_height():
@@ -274,7 +336,7 @@ func _pic_image(id: int, left: bool, kind: String) -> Image:
 					im.set_pixel(x, y, Color(lerpf(g, 52.0 / 255.0, 0.45), lerpf(g, 58.0 / 255.0, 0.45), lerpf(g, 70.0 / 255.0, 0.45), c.a))
 	var s := maxi(1, roundi(2.0 * _f))
 	im.resize(im.get_width() * s, im.get_height() * s, Image.INTERPOLATE_NEAREST)
-	var look: Vector2i = LOOK.get(str(u["id"]), Vector2i.ZERO) * s
+	var look: Vector2i = how["look"] * s
 	if left: look.x = -look.x # the face is towards the middle
 	box.blit_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), Vector2i((box.get_width() - im.get_width()) / 2 + look.x, maxi(0, box.get_height() - im.get_height()) - look.y))
 	if look.x != 0 and (im.get_width() - box.get_width()) / 2 + absi(look.x) > 0: # its back goes on past the room: the last dots melt away there too
@@ -287,7 +349,7 @@ func _pic_image(id: int, left: bool, kind: String) -> Image:
 				c.a *= a
 				box.set_pixel(x, y, c)
 	if im.get_height() - look.y > box.get_height(): # a picture that goes on below the row: its last dots melt away, no hard cut
-		for y in range(maxi(0, box.get_height() - _p(16.0) - s), box.get_height()):
+		for y in range(maxi(0, box.get_height() - int(how["soft"]) - s), box.get_height()):
 			var a := _sm(float(box.get_height() - y / s * s) / (16.0 * _f))
 			for x in box.get_width():
 				var c := box.get_pixel(x, y)

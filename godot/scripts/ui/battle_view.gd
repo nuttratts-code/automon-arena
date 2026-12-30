@@ -783,10 +783,56 @@ func _process(delta: float) -> void:
 		advance(delta * 1000.0 * _rate())
 
 # the clock moves ms forward (what _process does each frame)
+# set 416g (speed, same look): the places of all new numbers of one picture are worked out once
+var _many := false
+func _many_done() -> void:
+	_many = false
+	if nums != null and is_instance_valid(nums): nums.flush()
+
+# set 416g (speed): what happens within 1 ms of t, read once per moment, before: by every number and every small shot again
+var _mom := {}
+func _moment(t: float) -> Dictionary:
+	var i := clampi(idx, 0, events.size() - 1)
+	if not _mom.is_empty() and _mom["t"] == t and i >= int(_mom["a"]) and i < int(_mom["b"]) and is_same(_mom["ev"], events): return _mom
+	var j := i
+	while j > 0 and float(events[j - 1]["t"]) >= t - 1.0: j -= 1
+	var a := j
+	var dmg := {} # why -> from, to -> amounts above 0
+	var hit := {} # from, to of every hit
+	var put := {} # from, to of every burn / shock
+	var own := {} # who sets a target
+	var aim := {} # who, target
+	while j < events.size() and float(events[j]["t"]) <= t + 1.0:
+		var x: Dictionary = events[j]
+		j += 1
+		match x["k"]:
+			"dmg":
+				if x.get("from") == null: continue
+				var w := str(x.get("why"))
+				var p := Vector2i(int(x["from"]), int(x["to"]))
+				if w == "hit": hit[p] = true
+				if float(x["amount"]) <= 0.0: continue
+				if not dmg.has(w): dmg[w] = {}
+				if not dmg[w].has(p):
+					var l: Array[float] = []
+					dmg[w][p] = l
+				dmg[w][p].append(float(x["amount"]))
+			"burn", "shock":
+				if x.get("from") != null: put[Vector2i(int(x["from"]), int(x["to"]))] = true
+			"set":
+				if x.get("target") == null: continue
+				own[int(x["who"])] = true
+				aim[Vector2i(int(x["who"]), int(x["target"]))] = true
+	var m := {"t": t, "a": a, "b": j, "ev": events, "dmg": dmg, "hit": hit, "put": put, "own": own, "aim": aim}
+	_mom = m if a < j and float(events[a]["t"]) >= t - 1.0 else {}
+	return m
+
 func advance(ms: float) -> void:
 	if not playing or result == null:
 		return
+	_many = true
 	if _open_step(ms / 1000.0 / maxf(speed, 0.01)): # 415s: the clock stands at 0.0 until the beats are over
+		_many_done()
 		time_changed.emit(clock)
 		return
 	clock += ms
@@ -796,6 +842,7 @@ func advance(ms: float) -> void:
 		apply(events[idx])
 		idx += 1
 	_soon_step()
+	_many_done()
 	if flog != null: flog.flush() # set 415g: one attack = one row
 	time_changed.emit(minf(clock, float(result["timeMs"])))
 
@@ -932,6 +979,7 @@ func _num(id: int, amount: float, why: String, wait: float = 0.0) -> void:
 			add_child(nums)
 	nums.stage = stage
 	nums.rate = _rate()
+	nums.later = _many
 	var old: Variant = nums.same_beat(id, why) # set 411v
 	if old != null:
 		old["sum"] = float(old["sum"]) + amount
@@ -975,6 +1023,8 @@ func fx_prepare() -> void: # 411zzn (owner): while the game loads, so that the f
 		return
 	_fx_make()
 	afx.prepare()
+	NUM.prepare()
+	if flog != null: flog._fit()
 
 func _fx_ahead() -> void:
 	if fast or stage == null or not is_inside_tree():
@@ -1056,17 +1106,10 @@ func _small_put(e: Dictionary) -> float:
 	if from == null: lv = _tribe_form(1 - int(units[int(e["to"])]["side"]), kind)
 	else:
 		var when := _put_when(from, kind)
-		var own := false
-		var j := clampi(idx, 0, events.size() - 1)
-		while j > 0 and float(events[j - 1]["t"]) >= t - 1.0: j -= 1
-		while j < events.size() and float(events[j]["t"]) <= t + 1.0: # the same beat as _fx_beat
-			var x: Dictionary = events[j]
-			j += 1
-			if x["k"] == "set" and x.get("target") != null and int(x["who"]) == int(from):
-				own = true
-				if int(x["target"]) == int(e["to"]): return 0.0
-			if x["k"] == "dmg" and str(x.get("why")) == "hit" and x.get("from") != null and int(x["from"]) == int(from) and int(x["to"]) == int(e["to"]): return 0.0
-		if own and when not in ["hitTaken", "selfDown"]: return 0.0 # A1 has drawn it
+		var mo := _moment(t) # the same beat as _fx_beat
+		var pair := Vector2i(int(from), int(e["to"]))
+		if mo["aim"].has(pair) or mo["hit"].has(pair): return 0.0
+		if mo["own"].has(int(from)) and when not in ["hitTaken", "selfDown"]: return 0.0 # A1 has drawn it
 		all = when == "selfDown"
 		if units.has(int(from)): lv = clampi(int(units[int(from)]["level"]), 1, 3)
 	var key := "%s %s>%d" % [kind, from, int(e["to"])]
@@ -1145,15 +1188,12 @@ func _num_hit(e: Dictionary) -> void:
 	var key := "%s %d>%d" % [why, int(e["from"]), int(e["to"])]
 	var t := float(e["t"])
 	if _climbed.has(key) and absf(float(_climbed[key]) - t) <= 1.0: return
-	var all: Array[float] = []
 	var wait := LATER
-	var j := clampi(idx, 0, events.size() - 1)
-	while j > 0 and float(events[j - 1]["t"]) >= t - 1.0: j -= 1
-	while j < events.size() and float(events[j]["t"]) <= t + 1.0:
-		var x: Dictionary = events[j]
-		if x["k"] == "dmg" and str(x.get("why")) == why and x.get("from") != null and int(x["from"]) == int(e["from"]) and int(x["to"]) == int(e["to"]) and float(x["amount"]) > 0.0: all.append(float(x["amount"]))
-		if why == "hit" and (x["k"] == "burn" or x["k"] == "shock") and x.get("from") != null and int(x["from"]) == int(e["from"]) and int(x["to"]) == int(e["to"]): wait = 0.0 # a big strike: as before
-		j += 1
+	var mo := _moment(t)
+	var pair := Vector2i(int(e["from"]), int(e["to"]))
+	var none: Array[float] = []
+	var all: Array[float] = mo["dmg"][why].get(pair, none) if mo["dmg"].has(why) else none
+	if why == "hit" and mo["put"].has(pair): wait = 0.0 # a big strike: as before
 	if all.size() < 2:
 		_num(int(e["to"]), float(e["amount"]), why, wait)
 		return

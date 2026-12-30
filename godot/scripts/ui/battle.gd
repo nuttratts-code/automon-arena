@@ -230,7 +230,8 @@ var tribe_n := [{}, {}] # [own, foe]: creatures of each tribe, foods in (app.sho
 var _col_y := 136.0        # = the shop's column (read before the arena moves)
 var _away := 0.0           # 0 in place … 1 past the screen edge (slide)
 
-func _tribe_cols() -> void:   # a new match
+func make_cols() -> void: # set 416b: called while the game loads (app.gd), so that the first press does not wait for it
+	for l in [PB.info_parts(), PB.still_parts(), PB.lock_parts(), ["fight_btn"]]: l.map(PB.source) # set 416c: the pictures the result card is made of
 	if _cols.is_empty():
 		for i in 2:
 			var c: Button = load("res://scripts/ui/tribe_col.gd").new()
@@ -238,7 +239,11 @@ func _tribe_cols() -> void:   # a new match
 			c.pick_tribe.connect(func(t: String) -> void: app.popups.open_fight_tribe(t, c.counts, c.steps))
 			add_child(c)
 			move_child(c, live.get_index()) # over the field, under the result card
+			c.visible = false
 			_cols.append(c)
+
+func _tribe_cols() -> void:   # a new match
+	make_cols()
 	var on: Array = [{}, {}]
 	for e in view.events:
 		if e["k"] == "start":
@@ -281,7 +286,7 @@ func _boss_of(v: Dictionary) -> Variant: # {"boss", "k"} when this unit is the r
 func _follow_pick() -> void:
 	var fp := _panel()
 	var uid: int = _team.picked
-	if uid >= 0 and (result_box.visible or not view.units.has(uid)):
+	if uid >= 0 and ((result_box.visible and not _card_unseen) or not view.units.has(uid)):
 		_team.picked = -1
 		uid = -1
 	if uid < 0:
@@ -488,6 +493,9 @@ func _build_result() -> Control:
 # res = simulate() result with events · charmap = characters (+ the boss card) · runes = [your compact list, enemy compact list]
 func start(res: Dictionary, charmap: Dictionary, title_text: String, runes: Array, as_replay: bool) -> void:
 	result_box.visible = false
+	_card_seen()
+	_card_todo = true
+	_card_in = 4 # 416g: not in the first picture of the opening, that one has the most to do already
 	rune_plate.visible = false
 	unpick()
 	if _team != null:
@@ -538,7 +546,45 @@ func skip_now() -> void:
 	if view.result != null and not view.is_ended:
 		view.skip()
 
+# set 416c (speed, same look): the outcome is known when fight is pressed. The card is filled and laid out unseen as the fight opens and its plates
+# are painted beside the game, else the picture in which the card comes stood still for half a second.
+var _card_todo := false
+var _card_in := 0
+var _card_unseen := false
+
+func _card_ahead() -> void:
+	_card_todo = false
+	var d: Variant = app.result_card()
+	if d == null:
+		return
+	_fill_result(d)
+	_card_unseen = true
+	PB.unseen = result_box
+	result_box.modulate.a = 0.0
+	result_box.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	result_box.visible = true
+	for i in 2: # the containers settle
+		await get_tree().process_frame
+	if _card_unseen:
+		_card_seen()
+	if app.replay_mode == null and bool(app.P.get("over", false)): # set 416e: the run ends with this fight
+		app.end_ahead()
+
+func _card_seen() -> void: # the card is as always again, hidden
+	if not _card_unseen:
+		return
+	_card_unseen = false
+	PB.unseen = null
+	result_box.visible = false
+	result_box.modulate.a = 1.0
+	result_box.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+
 func _on_time(ms: float) -> void:
+	if view.playing and not view.is_ended:
+		if _card_todo:
+			_card_in -= 1
+			if _card_in < 0: _card_ahead()
+		else: PB.take_one()
 	clock.text = TH.ui_text("t_sec", {"t": "%.1f" % (ms / 1000.0)})
 	if live.visible and live.shown_ver != view.ver and (view.fast == false) and Time.get_ticks_msec() - _live_at >= 150:
 		_show_live() # repaint ≤ ~7 times a second while the match plays
@@ -579,6 +625,12 @@ func _finished() -> void:
 func show_result(d: Dictionary) -> void:
 	unpick() # set 407: the panel closes, taps on the result card no longer reach the board
 	rune_plate.visible = false
+	_card_todo = false
+	_card_seen()
+	_fill_result(d)
+	result_box.visible = true
+
+func _fill_result(d: Dictionary) -> void:
 	res_title.text = str(d["title"])
 	res_title.add_theme_color_override("font_color", TH.c("bad" if int(d["win"]) == 1 else "ok"))
 	res_title.add_theme_font_size_override("font_size", 34 if d.get("chips") != null else 24)
@@ -605,7 +657,6 @@ func show_result(d: Dictionary) -> void:
 	btn_next.custom_minimum_size.x = maxf(150.0, ceilf(nf.get_string_size(str(d["next_text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 40.0))
 	btn_again.visible = view.result != null
 	btn_details.visible = view.result != null
-	result_box.visible = true
 
 # web renderRecap(): facts only · your side · top 3 by damage dealt + the one who took the most damage
 func _fill_recap(res: Variant) -> void:

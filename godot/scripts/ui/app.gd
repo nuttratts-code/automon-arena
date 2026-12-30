@@ -13,6 +13,7 @@ const SH := preload("res://scripts/shop.gd")
 const RR := preload("res://scripts/runrunes.gd")
 const T := preload("res://scripts/team.gd")
 const SV := preload("res://scripts/save.gd")
+const SHOP_CARD_PICS := preload("res://scripts/ui/shop_card.gd")
 const RL := preload("res://scripts/runlog.gd")
 const RB := preload("res://scripts/runboss.gd")
 const BT := preload("res://scripts/botteams.gd")
@@ -27,6 +28,7 @@ const SysMenu := preload("res://scripts/ui/sys_menu.gd") # s347 r4 SAMPLE: pause
 const NameScreen := preload("res://scripts/ui/name_screen.gd")
 const RuneOffer := preload("res://scripts/ui/rune_offer.gd")
 const RunEnd := preload("res://scripts/ui/run_end.gd")
+const PlateBake := preload("res://scripts/ui/plate_bake.gd")
 const Resume := preload("res://scripts/ui/resume.gd")
 const Arena := preload("res://scripts/ui/arena.gd")
 const Stage3D := preload("res://scripts/ui/stage3d.gd")
@@ -129,7 +131,7 @@ func build() -> void:
 	add_child(prep)
 	prep.setup(self)
 	prep.visible = false # shown by the first render() (the name screen comes first)
-	prep.fight.connect(_on_fight)
+	prep.fight.connect(_on_fight.bind(true))
 	prep.open_runes.connect(func() -> void: popups.open("runes"))
 	prep.open_tribe.connect(func(t: String) -> void: popups.open("tribe", t)) # set 339f C1: open tribe column → tap a row
 	prep.open_diff.connect(func() -> void: popups.open("diff"))
@@ -155,9 +157,9 @@ func build() -> void:
 	run_end.new_run.connect(func() -> void: start_new_run(randi()))
 	run_end.extra.connect(_on_extra)
 	run_end.copy_code.connect(copy_run_code)
-	run_end.watch.connect(watch_replay)
+	run_end.watch.connect(watch_replay.bind(true))
 	run_end.rename.connect(func() -> void: ask_name(func() -> void: render()))
-	run_end.visibility_changed.connect(_sync_stage) # set 325: the run end sheet lies over the 3D arena
+	run_end.visibility_changed.connect(func() -> void: if not _end_unseen: _sync_stage()) # set 325: the run end sheet lies over the 3D arena
 	resume_scr = Resume.new()
 	resume_scr.visible = false
 	resume_scr.go.connect(_on_resume_go)
@@ -211,8 +213,23 @@ func build() -> void:
 		boot()
 
 # web boot(): no name → ask first · a saved run → the resume screen (7e) · a save on other game values / broken → removed, new run + notice
+const SIGNS := preload("res://scripts/ui/battle_team.gd")
+var _icons_cut := false
+func _icons_take() -> void:
+	while is_inside_tree() and not SIGNS.cut_take(false):
+		await get_tree().process_frame
+
 func boot() -> void:
 	battle.view.fx_prepare() # 411zzn: once, before the first picture
+	battle.make_cols() # 416b: this too
+	prep.shop3d.prepare(5) # 416e: and the cards of the first shop
+	SHOP_CARD_PICS.keep_all(cm.keys()) # 416g: and every card picture
+	for k in SHOP_CARD_PICS.TRIBE_FILE.values(): # 416g: the detail panel's tribe icons
+		prep.DETAIL._ink(SHOP_CARD_PICS.tex("res://data/ui_shop/glyphol_%s.png" % k))
+	if not _icons_cut and DisplayServer.get_name() != "headless":
+		_icons_cut = true
+		SIGNS.icons_ahead(get_viewport().get_final_transform().get_scale().x) # 416g: and the symbols of the fight
+		_icons_take()
 	if player_name == "":
 		name_scr.open("")
 		return
@@ -518,6 +535,40 @@ func begin_round() -> void:
 	SH.start_round(B, chars)
 	render()
 
+# set 416e (speed, same look): as battle.gd _card_ahead, for the run end: laid out unseen while the last fight plays (or while "give up?" is asked),
+# its plates are painted beside the game; else the picture in which it comes stood still for a second and a half.
+var _end_unseen := false
+
+func end_ahead() -> void:
+	if _end_unseen or run_end.visible:
+		return
+	_end_unseen = true
+	PlateBake.unseen = run_end
+	PlateBake.last_only = true
+	run_end.modulate.a = 0.0
+	run_end.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	run_end.visible = true
+	run_end.render()
+	run_end.details.visible = true # the details sheet too
+	run_end.details_plate.visible = true
+	for i in 2: # the containers settle
+		await get_tree().process_frame
+	_end_seen()
+	while not PlateBake._jobs.is_empty():
+		await get_tree().process_frame
+		PlateBake.take_one()
+
+func _end_seen() -> void: # the run end is as always again, hidden
+	if not _end_unseen:
+		return
+	PlateBake.unseen = null
+	PlateBake.ask_last()
+	run_end.visible = false
+	run_end.show_details(false)
+	run_end.modulate.a = 1.0
+	run_end.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+	_end_unseen = false
+
 func render() -> void:
 	if P == null:
 		return
@@ -527,6 +578,7 @@ func render() -> void:
 	if screen == "runEnd":
 		prep.visible = false
 		offer.visible = false
+		_end_seen()
 		run_end.visible = true
 		run_end.render()
 		if popups.is_open():
@@ -672,6 +724,31 @@ func rune_bonus_at(ref: Variant) -> Variant:
 	var mp: Variant = _rb_memo["map"]
 	return mp.get("%d,%d" % [int(ref["row"]), int(ref["lane"])]) if mp is Dictionary else null
 
+# set 416e (speed, same fight): counted beside the game (the same function, the same seed), so the shop does not stand still meanwhile.
+# Until it is there nothing can be pressed: gui input is off, sys_menu.gd and prep.gd _input ask "counting".
+var counting := false
+var count_beside := true # tests set it off: everything in one go
+var _count_id := -1
+
+func _count(ps: Dictionary, fo: Dictionary, extra: Dictionary) -> Dictionary:
+	if not count_beside:
+		return _sim(ps, fo, extra)
+	counting = true
+	get_viewport().gui_disable_input = true
+	var got := []
+	_count_id = WorkerThreadPool.add_task(func() -> void: got.append(_sim(ps, fo, extra)), true)
+	while not WorkerThreadPool.is_task_completed(_count_id):
+		await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(_count_id)
+	counting = false
+	get_viewport().gui_disable_input = false
+	return got[0]
+
+func _exit_tree() -> void: # closed while a fight is counted: the thread ends first
+	SIGNS.cut_take(true) # 416g: and the cutting of the symbols
+	if counting:
+		WorkerThreadPool.wait_for_task_completion(_count_id)
+
 func _sim(ps: Dictionary, fo: Dictionary, extra: Dictionary) -> Dictionary:
 	var o := {"rules": R.RULES()}
 	o.merge(ps["opts"], true)
@@ -709,18 +786,21 @@ func view_map(b: Variant) -> Dictionary:
 	m[rec["id"]] = RB.run_boss_char(rec, float(b["k"]), null, b.get("x") == 1.0 or b.get("x") == 1)
 	return m
 
+func _tribes_of(ps: Dictionary, fo: Dictionary) -> Array: # set 407n: tribes of both sides, foods in
+	return [tribe_counts(ps["units"], ps["opts"].get("tribeExtra", [])), tribe_counts(fo["units"], fo["opts"].get("tribeExtraB", []))]
+
 # plays the match again with detail + live stats (display only); the same teams must give the same result, else the plain one is shown
 func show_result_of(team_a: Array, team_b: Variant, result: Dictionary, runes: Array, streak: Variant, d: Variant, round: Variant, fn: Array, fs: Variant) -> Dictionary:
 	var ps := player_side(team_a, runes, streak)
 	var fo := foe_units(team_b, d, round, fn, fs)
-	battle.tribe_n = [{}, {}] if ps.has("error") or fo.has("error") else [tribe_counts(ps["units"], ps["opts"].get("tribeExtra", [])), tribe_counts(fo["units"], fo["opts"].get("tribeExtraB", []))] # set 407n: tribes of both sides, foods in
+	battle.tribe_n = [{}, {}] if ps.has("error") or fo.has("error") else _tribes_of(ps, fo)
 	if ps.has("error") or fo.has("error"):
 		return result
 	var r := _sim(ps, fo, {"detail": true, "live": true, "cdlog": true}) # cdlog: unit bars on the battle screen (set 325)
 	return r if R.js_seq(r["winner"], result["winner"]) and float(r["timeMs"]) == float(result["timeMs"]) else result
 
-func _on_fight() -> void:
-	if bool(P.get("over", false)):
+func _on_fight(beside := false) -> void: # beside = pressed by the player (set 416e): the fight is counted in a thread; else all in one go
+	if counting or bool(P.get("over", false)):
 		return
 	if P["rn"].get("offer") is Dictionary:
 		say_err(TH.ui_text("m_offer_first"))
@@ -772,11 +852,12 @@ func _on_fight() -> void:
 		say_err(TH.ui_text("m_start_error"))
 		render()
 		return
-	var result := _sim(ps, fo, {})
+	battle.tribe_n = _tribes_of(ps, fo)
+	var how := {"detail": true, "live": true, "cdlog": true}
+	var result: Dictionary = (await _count(ps, fo, how)) if beside else _sim(ps, fo, how) # set 416b: counted once, with what the battle screen shows (before: plain, then again); p_same.gd: both ways give the same fight
 	last_result = result
 	if rb != null and RB.is_dummy(rb["boss"]):
 		dummy_dmg = RB.dummy_score(result)
-	var shown := show_result_of(team_a, team_b, result, runes, streak, fd, round, fr, fs)
 	# user pick (web set 22): the result counts the moment fight is pressed, then it is saved, before the picture plays
 	var w: Variant = result["winner"]
 	var won := not R.js_seq(w, 1.0)
@@ -813,7 +894,7 @@ func _on_fight() -> void:
 	else:
 		save_run()
 	popups.close()
-	_show_battle(shown, view_map(team_b), _battle_title(rb, foe, round), [_rn_battle(runes, team_a), [] if rb != null else _rn_battle(fr, team_b)], false, {"team": team_a, "boss": rb})
+	_show_battle(result, view_map(team_b), _battle_title(rb, foe, round), [_rn_battle(runes, team_a), [] if rb != null else _rn_battle(fr, team_b)], false, {"team": team_a, "boss": rb})
 
 func _battle_title(rb: Variant, foe: Variant, round: Variant) -> String:
 	if rb != null:
@@ -910,14 +991,22 @@ func _on_replay_this() -> void:
 
 # the picture of a match ended: the full result card (web finishMatch) — the outcome was applied when fight was pressed
 func on_battle_finished() -> void:
+	var d: Variant = result_card()
+	if d == null:
+		return
+	battle.show_result(d)
+	if replay_mode == null:
+		msgs = (d["msgs"] as Array).slice(0, 5) # web: the prep message list starts from this match's messages
+
+# what the card says (null = nothing to show); battle.gd asks for it as the fight opens too (set 416c), so it changes nothing
+func result_card() -> Variant:
 	if replay_mode != null:
 		var x: Dictionary = replay_mode["x"]
 		var rw := 0 if R.js_seq(x["w"], 0.0) else 1 if R.js_seq(x["w"], 1.0) else 2
-		battle.show_result({"title": TH.ui_text("r_replay_title", {"r": R.js_num(float(x["r"])), "res": TH.ui_text(["res_w", "res_l", "res_d"][rw])}), "win": rw,
-			"sub": TH.ui_text("t_sec", {"t": "%.1f" % (float(x["t"]) / 1000.0)}), "chips": null, "msgs": [], "next_text": TH.ui_text("n_back")})
-		return
+		return {"title": TH.ui_text("r_replay_title", {"r": R.js_num(float(x["r"])), "res": TH.ui_text(["res_w", "res_l", "res_d"][rw])}), "win": rw,
+			"sub": TH.ui_text("t_sec", {"t": "%.1f" % (float(x["t"]) / 1000.0)}), "chips": null, "msgs": [], "next_text": TH.ui_text("n_back")}
 	if pending_end == null:
-		return
+		return null
 	var r: Dictionary = pending_end["r"]
 	var w: Variant = pending_end["w"]
 	var S: Dictionary = R.RULES()["shop"]
@@ -933,9 +1022,8 @@ func on_battle_finished() -> void:
 		"gold": TH.ui_text("r_gold", {"n": R.js_num(float(S["winBonus"]))}) if win != 1 and float(R.js_or0(S.get("winBonus"))) > 0.0 and not over else ""}
 	var next_text := TH.ui_text("n_end") if over else TH.ui_text("n_offer") if offer_d is Dictionary else TH.ui_text("n_prep")
 	var ml: Array = r.get("msgs", [])
-	battle.show_result({"title": TH.ui_text("r_win" if win == 0 else "r_lose" if win == 1 else "r_draw"), "win": win, "sub": sub, "chips": chips,
-		"msgs": ml, "next_text": next_text})
-	msgs = ml.slice(0, 5) # web: the prep message list starts from this match's messages
+	return {"title": TH.ui_text("r_win" if win == 0 else "r_lose" if win == 1 else "r_draw"), "win": win, "sub": sub, "chips": chips,
+		"msgs": ml, "next_text": next_text}
 
 # "next" on the result card (web #next): only once per finished match
 func _on_next() -> void:
@@ -1016,8 +1104,8 @@ func copy_run_code() -> void:
 		popups.open("runcode")
 
 # web watchReplay(): plays a stored match again (display only) — it must replay to the same winner and time, else a notice
-func watch_replay(i: int) -> void:
-	if i < 0 or i >= replays.size():
+func watch_replay(i: int, beside := false) -> void: # beside: as _on_fight
+	if counting or i < 0 or i >= replays.size():
 		return
 	var x: Dictionary = replays[i]
 	var n: Array = x["n"] if x.get("n") is Array else []
@@ -1026,15 +1114,16 @@ func watch_replay(i: int) -> void:
 	var fo := foe_units(x["b"], x.get("d"), x["r"], fn, x.get("fs", 0.0))
 	var res: Variant = null
 	if not ps.has("error") and not fo.has("error"):
-		res = _sim(ps, fo, {})
+		var how := {"detail": true, "live": true, "cdlog": true} # set 416e: counted once, as in _on_fight (before: plain, then again)
+		res = (await _count(ps, fo, how)) if beside else _sim(ps, fo, how)
 	if res == null or not R.js_seq(res["winner"], x["w"]) or floorf(float(res["timeMs"])) != float(x["t"]):
 		say_err(TH.ui_text("rep_bad", {"r": R.js_num(float(x["r"]))}))
 		return
 	popups.close()
 	pending_end = null
 	replay_mode = {"back": "runEnd" if screen == "runEnd" else "prep", "x": x}
-	var shown := show_result_of(x["a"], x["b"], res, n, x.get("g", 0.0), x.get("d"), x["r"], fn, x.get("fs", 0.0))
-	_show_battle(shown, view_map(x["b"]), TH.ui_text("b_replay", {"r": R.js_num(float(x["r"]))}), [_rn_battle(n, x["a"]), _rn_battle(fn, x["b"]) if x["b"] is Array else []], true,
+	battle.tribe_n = _tribes_of(ps, fo)
+	_show_battle(res, view_map(x["b"]), TH.ui_text("b_replay", {"r": R.js_num(float(x["r"]))}), [_rn_battle(n, x["a"]), _rn_battle(fn, x["b"]) if x["b"] is Array else []], true,
 		{"team": x["a"], "boss": {"boss": RB.run_boss_by_id(x["b"]["boss"]), "k": x["b"]["k"]} if x["b"] is Dictionary else null})
 
 func say_info(t: String) -> void:
@@ -1118,6 +1207,12 @@ func do_reroll() -> Variant:
 
 func do_lock(slot: int) -> Variant:
 	return _done(J("lk", [slot], func() -> Variant: return SH.toggle_lock(P, float(slot))))
+
+# set 416g (speed): several cards locked / unlocked by one press = one line each in the journal, as do_lock, but saved and drawn once
+func do_locks(slots: Array) -> void:
+	for slot in slots:
+		push_msgs(J("lk", [slot], func() -> Variant: return SH.toggle_lock(P, float(slot))))
+	_done(null)
 
 func do_heart_trade() -> Variant:
 	return _done(J("ht", [], func() -> Variant: return RR.rn_heart_trade(P)))
@@ -1227,10 +1322,11 @@ func _on_resize() -> void:
 # Run end (set 325, sample s321eq11): the last fight's teams stay in their battle pose; with no fight on the stage (a run
 # that ended in an earlier session) the final board stands in the prep pose.
 func _sync_stage() -> void:
-	var end_only := run_end.visible and not prep.visible and not battle.visible
+	var end_vis: bool = run_end.visible and not _end_unseen
+	var end_only: bool = end_vis and not prep.visible and not battle.visible
 	if stage == null:
 		return
-	var on: bool = prep.visible or battle.visible or run_end.visible or name_scr.visible or resume_scr.visible # 339zzg: the world behind every page
+	var on: bool = prep.visible or battle.visible or end_vis or name_scr.visible or resume_scr.visible # 339zzg: the world behind every page
 	bg.visible = not on
 	stage.visible = on
 	if post != null:

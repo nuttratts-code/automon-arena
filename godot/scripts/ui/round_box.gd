@@ -157,7 +157,14 @@ func _ink_w(rl: Label, rn: Label, cw: float) -> float:
 	var wl := fl.get_string_size(rl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, rl.get_theme_font_size("font_size")).x
 	return cw / 2.0 + maxf(wn, wl) / 2.0 - text_ink_trim
 
+var _calm: Array = [] # set 416b: hidden and all at rest = the values it rests at
+
 func _process(dt: float) -> void:
+	if not _calm.is_empty():
+		if _calm == [wins, wins_max, lives, lives_max] and not is_visible_in_tree():
+			_last_mouse = get_global_mouse_position()
+			return
+		_calm = []
 	if auto_layout:
 		_layout()
 	var m := get_global_mouse_position()
@@ -199,6 +206,11 @@ func _process(dt: float) -> void:
 			mat.set_shader_parameter("two_diff", two[2])
 			mat.set_shader_parameter("slosh", absf(s.v) * wave_per_speed)
 	_tip(hover)
+	if not Engine.is_editor_hint() and not is_visible_in_tree():
+		for s in [_wins_s, _lives_s]:
+			if s.f > 0.0 or absf(s.t) > 1.0e-4 or absf(s.v) > 1.0e-4: return
+		if is_equal_approx(_wins_s.lv, clampf(float(wins) / maxf(1.0, float(wins_max)), 0.0, 1.0)) and is_equal_approx(_lives_s.lv, clampf(float(lives) / maxf(1.0, float(lives_max)), 0.0, 1.0)):
+			_calm = [wins, wins_max, lives, lives_max]
 
 # where Godot really paints a node, screen px: with "snap controls to pixels" every parent's place is rounded to whole units first,
 # which get_global_transform() does not tell (the icons sit 1-2 px off it at 1920)

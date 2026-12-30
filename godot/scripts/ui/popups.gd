@@ -733,7 +733,7 @@ func _replays() -> Array:
 		var l := TH.label(TH.ui_text("rep_row", {"r": _n(x["r"]), "res": res, "t": "%.1f" % (float(x["t"]) / 1000.0)}), 14, "ink")
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(l)
-		h.add_child(_btn(TH.ui_text("rep_watch"), func() -> void: app.watch_replay(i), "Watch%d" % i))
+		h.add_child(_btn(TH.ui_text("rep_watch"), func() -> void: app.watch_replay(i, true), "Watch%d" % i))
 		list.add_child(h)
 	return [Pop.head(TH.ui_text("rep_title", {"n": str(app.replays.size())})), list]
 

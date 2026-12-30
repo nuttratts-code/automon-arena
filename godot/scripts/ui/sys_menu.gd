@@ -281,6 +281,8 @@ func _show(k: String) -> void:
 	if k == "settings":
 		_sync()
 	_place(boxes[k])
+	if k == "giveup":
+		app.end_ahead() # set 416e: "yes" opens the run end
 
 func open_pause() -> void:
 	if app.screen != "prep" or app.P == null:
@@ -313,6 +315,9 @@ func _shop_up() -> bool:
 
 func _input(e: InputEvent) -> void:
 	if not (e is InputEventKey) or not e.pressed or e.echo:
+		return
+	if app.counting: # set 416e: no key while a fight is counted
+		get_viewport().set_input_as_handled()
 		return
 	var k: int = (e as InputEventKey).physical_keycode # the key's place: works with the Thai keyboard layout too
 	if get_viewport().gui_is_dragging(): # set 403b (B6, owner A1): something is held → Esc calls the drag off, no other key does anything

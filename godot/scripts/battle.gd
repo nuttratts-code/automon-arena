@@ -194,8 +194,13 @@ func _snap_stats(f: Dictionary) -> Dictionary:
 		"healHit": f.healHit if _t(f.healHit) else 0.0, "cdMs": f.cdMs, "cdMult": f.cdMult, "hitAmp": f.hitAmp, "burnAmp": f.burnAmp, "shockAmp": f.shockAmp,
 		"healAmp": f.healAmp, "armorAmp": f.armorAmp, "cdAmp": f.cdAmp, "healToAtk": f.healToAtk, "burnTaken": f.burnTaken, "shockTaken": f.shockTaken, "dmgTaken": f.dmgTakenAmp}
 
+var live_raw := {} # set 416b (speed only): the plain values the stats of a fighter hang on; the same as last time = nothing to compare, no copy made
 func _live_stat() -> void:
 	for f in F:
+		var raw := [f.atk, f.atkBonus, f.maxHp, f.multi, f.multiBonus, f.burnHit, f.shockHit, f.armorHit, f.healHit, f.cdMs, f.cdMult, _cd_extra(f), f.hitAmp, f.burnAmp, f.shockAmp,
+			f.healAmp, f.armorAmp, f.cdAmp, f.healToAtk, f.burnTaken, f.shockTaken, f.dmgTakenAmp, _atk_of(f) if BOSS != null and f.boss else 0.0]
+		if live_raw.get(f.uid) == raw: continue
+		live_raw[f.uid] = raw
 		var now := _snap_stats(f)
 		now["cd"] = _eff_cd(f)
 		var old: Variant = live_last.get(f.uid)

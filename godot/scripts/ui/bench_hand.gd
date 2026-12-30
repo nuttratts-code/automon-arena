@@ -42,7 +42,14 @@ func cards() -> Array[Control]:
 			out.append(c)
 	return out
 
+var _hid := 0 # set 416b: pictures since the shop was hidden
+var _hid_n := -1
+
 func _process(dt: float) -> void:
+	_hid = 0 if is_visible_in_tree() or Engine.is_editor_hint() or _hid_n != get_child_count() else _hid + 1
+	_hid_n = get_child_count()
+	if _hid > 10: # it rests, everything is at its place
+		return
 	var info := get_node_or_null(info_path) as Control
 	var fight := get_node_or_null(fight_path) as Control
 	if info == null or fight == null:

@@ -49,7 +49,22 @@ func food(group: String, id: Variant, tex: Texture2D) -> void:
 	n.texture = tex
 	add_child(n)
 	foods.append({"n": n, "g": group, "id": id, "t": -0.10, "y": null}) # comes with the number (battle_view.gd LATER), after the slash
+	if _due: # it looks where the numbers stand
+		_due = false
+		_step(0.0)
 	_foods(0.0)
+
+# set 416g (speed, same look): many numbers in one picture = their places are worked out once, after the last of them (battle_view.gd advance), before: after each
+var later := false
+var _due := false
+func _placed() -> void:
+	if later: _due = true
+	else: _step(0.0)
+func flush() -> void:
+	later = false
+	if _due:
+		_due = false
+		_step(0.0)
 
 func _foods(dt: float) -> void:
 	var one := get_viewport().get_final_transform().get_scale().x
@@ -75,6 +90,9 @@ func _foods(dt: float) -> void:
 		n.position = (Vector2(p.x - n.size.x * 0.5, float(f["y"]) - n.size.y) * one).round() / one
 		n.modulate.a = 0.0 if float(f["t"]) < 0.0 else 1.0 - smoothstep(FOOD_T - 0.18, FOOD_T, f["t"])
 	foods = keep
+
+static func prepare() -> void: # set 416b: while the game loads: the symbols' width is read from their pictures once
+	for w in SYMS: PXN._span(load("res://data/ui_icons/px12s_%s.png" % SYMS[w]))
 
 func pop(group: String, id: Variant, text: String, why: String, k: int, wait: float = 0.0) -> void: # k = px per dot at 1061 px screen height, wait (411zzq) = s until it is seen
 	if stage == null or stage.unit(group, id) == null:
@@ -104,7 +122,7 @@ func pop(group: String, id: Variant, text: String, why: String, k: int, wait: fl
 	live.append({"n": n, "g": group, "id": id, "t": -late - wait, "wait": wait, "age": 0.0, "off": 0.0, "why": why, "k": k})
 	grow(live[-1], k)
 	live[-1]["age"] = -wait # it starts to climb when it is seen: the same place as without a wait
-	_step(0.0)
+	_placed()
 
 # 411zzo: its size (again when more damage of the same beat is added), then the lowest free place in the pile
 func grow(f: Dictionary, k: int) -> void:
@@ -132,7 +150,7 @@ func climb(f: Dictionary, steps: Array, gap: float) -> void:
 	f["gap"] = gap
 	f["stay"] = gap * (steps.size() - 1)
 	f["n"].text = steps[0]
-	_step(0.0)
+	_placed()
 
 # 411v: several shock (or burn) damages of one beat on one creature = one number, their sum. null = there is none to add to
 func same_beat(id: Variant, why: String) -> Variant:

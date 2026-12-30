@@ -13,6 +13,18 @@ var _cd_layer: Control = null   # s347 r8k: team-card plates, drawn behind this 
 var _cd_q: Array = []           # [Rect2, picked?]
 var _chip_layer: Control = null # s347 r8k: chip nodes above the bars
 var _chip_rows := {}            # uid -> [key, chips]
+# set 416b (speed, same look): what stands under a creature is drawn again only when something about it changed. One set of nodes per creature, in the
+# order of view.units, each with the list of all that its picture hangs on: [bars, cooldown bar, marks]. A new value in a picture = into its list too.
+var _bar_layer: Control = null
+var _bar_n: Array = []         # [node, last list]
+var _cd_n: Array = []          # [node, last list]
+var _mk_n: Array = []          # [node, last list, what _marks_of takes]
+var _mk_ci: Control = null     # where the marks are drawn right now
+var _ic_last: Array = []
+var _chip_last: Array = []     # [bars, keys] of the last _place_chips
+var _chip_new := 0             # pictures in which new tags are still placed each time
+var _have_k := {}              # uid -> what its tags were worked out from
+var _eff_c := {}               # uid -> [what they hang on, _effects]
 var _icons := {} # "id:side" -> Texture2D (null = none)
 
 # set 325: head icon = the starred form-1 hub icon (data/units_icon, tools/asset-hub/export_pics.py); a character without
@@ -102,6 +114,11 @@ func _ready() -> void:
 	_cd_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_cd_layer)
 	_cd_layer.draw.connect(_draw_cards)
+	_bar_layer = Control.new()
+	_bar_layer.name = "Bars"
+	_bar_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bar_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_bar_layer)
 	_chip_layer = Control.new()
 	_chip_layer.name = "BarChips"
 	_chip_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -113,7 +130,7 @@ func _ready() -> void:
 	_mk_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_mk_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_mk_layer)
-	_mk_layer.draw.connect(_draw_marks)
+	_mk_ci = _mk_layer
 	_ic_layer = Control.new()
 	_ic_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ic_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -148,7 +165,7 @@ func _process(_d: float) -> void:
 		else:
 			picked = int(_order[clampi(int(pk), 0, _order.size() - 1)])
 	_hov287 = -1
-	if get_viewport() != null:
+	if CARDS407 and get_viewport() != null: # only the cards ask for it
 		var hu := _unit_at(get_viewport().get_mouse_position())
 		if hu >= 0 and view.units.has(hu) and int(view.units[hu]["side"]) == 0: _hov287 = hu
 	_sync_outline()
@@ -167,6 +184,11 @@ func _place_chips() -> void:
 		var br: Variant = _bar_rect(v)
 		if br == null: continue
 		var uid := int(v["uid"])
+		seen[uid] = br
+		var st: Variant = v.get("stat")
+		var from := [st.hash() if st is Dictionary else 0, v.get("multi")]
+		if _have_k.get(uid) == from and _chip_rows.has(uid): continue
+		_have_k[uid] = from
 		var list := []
 		for it in _haves(v):
 			var kd := String(it[0])
@@ -174,7 +196,8 @@ func _place_chips() -> void:
 			list.append([kd, String(it[1]).replace("×", "x")])
 		var key := str(list)
 		var row: Array = _chip_rows.get(uid, ["", []])
-		if String(row[0]) != key:
+		if String(row[0]) != key or not _chip_rows.has(uid):
+			_chip_new = 3
 			for c in row[1]: (c as Node).queue_free()
 			var made := []
 			for it in list:
@@ -184,7 +207,9 @@ func _place_chips() -> void:
 				made.append(c)
 			row = [key, made]
 			_chip_rows[uid] = row
-		seen[uid] = br
+	if _chip_new <= 0 and _chip_last.size() == 1 and _chip_last[0] == seen: return # nobody moved, no tag is new
+	_chip_new -= 1
+	_chip_last = [seen]
 	var tight := _tight407z(seen)
 	for uid in seen:
 		var r: Rect2 = seen[uid]
@@ -290,19 +315,55 @@ func set_hole(r: Rect2) -> void:   # T1: nothing of this layer inside the open p
 	var vs := get_viewport().get_visible_rect().size
 	_mat407.set_shader_parameter("hole", Vector4(r.position.x / vs.x, r.position.y / vs.y, r.end.x / vs.x, r.end.y / vs.y) if r.has_area() else Vector4(-1, -1, -1, -1))
 
+# set 416g (speed, same look): the symbols are read and cut to size while the game loads (app.gd boot), the cutting beside the game. k = screen px of 1 UI now;
+# another window size later = cut when first drawn, as before
+const CUT_PX := [20.0, 25.0, 30.0, 40.0, 22.0, 27.5, 33.0, 44.0, 48.0, 64.0] # marks, chips (1.1 x the marks' jumps), signs on the body
+static var _cut407 := {} # "icon:px" -> Image, filled by the task
+static var _cut_job := -1
+static func icons_ahead(k: float) -> void:
+	if _cut_job != -1 or k <= 0.0: return
+	var ims := {}
+	for f in ResourceLoader.list_directory(ICON_DIR):
+		if not f.ends_with(".png"): continue
+		var key := f.trim_suffix(".png")
+		var tx := icon_tex(key)
+		if tx != null and not key.ends_with("_o") and (key.begins_with("n_") or key in ["burn", "shock", "armor", "h2a", "armhit", "multi"]): ims[key] = tx.get_image()
+	var ns := {}
+	for n in CUT_PX: ns[maxi(4, roundi(maxf(1.0, roundf(n / D407 * k)) / k * k))] = true
+	var out := {}
+	_cut407 = out
+	_cut_job = WorkerThreadPool.add_task(func() -> void:
+		for key in ims:
+			for n in ns: out["%s:%d" % [key, n]] = _cut(ims[key], n))
+
+static func _cut(src: Image, n: int) -> Image:
+	var im: Image = src.duplicate()
+	if im.is_compressed(): im.decompress()
+	im.clear_mipmaps()
+	im.convert(Image.FORMAT_RGBA8)
+	im.resize(n, n, Image.INTERPOLATE_LANCZOS)
+	return im
+
+static func _cut_ready(id: String) -> Image:
+	cut_take(true) # long done when the first fight starts
+	return _cut407.get(id)
+
+static func cut_take(now: bool) -> bool: # a task nobody takes back crashes the game when it is closed (app.gd boot, _exit_tree)
+	if _cut_job >= 0 and (now or WorkerThreadPool.is_task_completed(_cut_job)):
+		WorkerThreadPool.wait_for_task_completion(_cut_job)
+		_cut_job = -2 # done, never again
+	return _cut_job < 0
+
 static var _baked407 := {}   # "icon:px" -> the 128 px icon made once in the exact size it is drawn (a mipmap would blur it)
 func _ic407(key: String, side: float) -> Texture2D:
 	var n := maxi(4, roundi(side * _k407))
 	var id := "%s:%d" % [key, n]
 	if not _baked407.has(id):
-		var tx := icon_tex(key)
-		var im: Image = tx.get_image() if tx != null else null
-		if im != null:
-			im = im.duplicate()
-			if im.is_compressed(): im.decompress()
-			im.clear_mipmaps()
-			im.convert(Image.FORMAT_RGBA8)
-			im.resize(n, n, Image.INTERPOLATE_LANCZOS)
+		var im := _cut_ready(id)
+		if im == null:
+			var tx := icon_tex(key)
+			im = tx.get_image() if tx != null else null
+			if im != null: im = _cut(im, n)
 		_baked407[id] = ImageTexture.create_from_image(im) if im != null else null
 	return _baked407[id]
 
@@ -352,8 +413,10 @@ func _body407(uid: int) -> Variant:   # box round the creature's own pixels, all
 		r = Rect2(p, Vector2.ZERO) if r == null else (r as Rect2).expand(p)
 	return r
 
-func _draw_marks() -> void:
+func _draw_marks() -> void: # set 416b: works the marks out; _paint_marks draws them when they changed
 	if view == null or stage == null: return
+	var at := 0
+	var win: Rect2 = get_global_transform_with_canvas().affine_inverse() * get_viewport().get_visible_rect()
 	_k407 = _scale407()
 	var inv := get_global_transform_with_canvas().affine_inverse()
 	var ST3D: Script = stage.get_script()
@@ -365,7 +428,51 @@ func _draw_marks() -> void:
 		if num.is_empty() and ef.is_empty(): continue
 		var bx: Variant = _body407(int(v["uid"]))
 		if bx == null: continue
-		_marks_of(v, bx, num, ef, red)
+		var on := _signs(v)
+		var sig := [v["side"], v["lane"], bx, num, red, _k407, win, _tagtop.get(int(v["uid"])), on, ef.size()]
+		for q in num: sig.append(_stage_of(v.get("mk_" + String(q[0]))))
+		for i in mini(ef.size(), MK_CHIPS):
+			var e: Array = ef[i]
+			var cj: Variant = v.get("cj")
+			var q: Variant = cj.get(e[0]) if cj is Dictionary else null
+			sig.append_array([e[1], e[2], e[3], e[5], -9 if q == null else -2 if float(q[1]) < 0.0 and q[2] else -3 if float(q[1]) < 0.0 else _jump_n(float(q[1]))])
+		if at == _mk_n.size(): _mk_n.append([_sub(_mk_layer, _paint_marks.bind(at)), [], []])
+		var m: Array = _mk_n[at]
+		at += 1
+		if m[1] == sig: continue
+		m[1] = sig
+		m[2] = [v, bx, num, ef, red, on]
+		m[0].queue_redraw()
+	_rest_off(_mk_n, at)
+
+func _paint_marks(i: int) -> void:
+	var a: Array = _mk_n[i][2]
+	if a.is_empty(): return
+	_mk_ci = _mk_n[i][0]
+	_marks_of(a[0], a[1], a[2], a[3], a[4], a[5])
+	_mk_ci = _mk_layer
+
+func _jump_n(hold: float) -> int: # 9 = at rest, else the step of the jump
+	return 9 if hold >= JUMP_HOLD + 2.0 * JUMP_STEP - 0.001 else clampi(int(floorf((hold - JUMP_HOLD + 0.001) / JUMP_STEP)) + 1, 0, 2)
+
+func _stage_of(q: Variant) -> int: # burn / shock: -1 = at rest
+	return -1 if q == null or float(q["hold"]) < 0.0 else clampi(int(floorf((float(q["hold"]) - JUMP_HOLD + 0.001) / JUMP_STEP)) + 1, 0, 2)
+
+func _sub(layer: Control, paint: Callable) -> Control: # one creature's own node on a layer
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.use_parent_material = true
+	layer.add_child(c)
+	c.draw.connect(paint)
+	return c
+
+func _rest_off(list: Array, from: int) -> void: # nodes no creature uses now draw nothing
+	for i in range(from, list.size()):
+		if (list[i][1] as Array).is_empty(): continue
+		list[i][1] = []
+		if list[i].size() > 2: list[i][2] = []
+		list[i][0].queue_redraw()
 
 # 415n (owner A1): a mark that was put on is twice its own size for JUMP_HOLD, then goes back in two steps. From x2 on everything takes half the time.
 # Baked symbols and real font sizes, no scaling.
@@ -437,7 +544,7 @@ func _mark411(kd: String, t: String, x: float, cy: float, own: bool, px: float, 
 	_outlined(kd, Rect2(x - _px407(px + 2.0) if own else x + _px407(2.0), cy - _px407(px * 0.5), cell, cell), MK_COL[kd])
 	_mktext(f, Vector2(x if own else x - f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, cy), t, fs, MK_COL[kd])
 
-func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float) -> void:
+func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float, on: Array) -> void:
 	var own := int(v["side"]) == 0
 	var line := _px407(24.0)
 	var cell := _px407(20.0)
@@ -471,7 +578,7 @@ func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float) -> 
 		if at == null: continue
 		if at == cr: _mkchip(cr, ef[i])
 		else: late.append([at, ef[i]])
-	var on := _signs(v)   # 415w (owner N3), 415y-2: the sign on the body as long as it lasts, two at once side by side
+	# on = _signs(v): 415w (owner N3), 415y-2: the sign on the body as long as it lasts, two at once side by side
 	var a := _px407(64.0 if on.size() < 2 else 48.0)
 	for i in on.size():
 		_outlined("n_" + String(on[i]), Rect2(_sn407(box.get_center().x + a * (float(i) - 0.5 * on.size())), _sn407(box.get_center().y - a * 0.5), a, a), Color("#e8eef2"))
@@ -487,20 +594,20 @@ func _marks_of(v: Dictionary, box: Rect2, num: Array, ef: Array, red: float) -> 
 		var xb := _sn407(maxf(x - more, win.position.x + room) if own else minf(x + more, win.end.x - room))
 		_mark411(String(m[0]), String(m[1]), xb, float(m[2]), own, JUMP_PX[n], JUMP_FS[n])
 
-func _outlined(key: String, r: Rect2, col: Color, ci: Control = _mk_layer) -> void:   # symbol with the same 1 px edge as everything here (E1)
+func _outlined(key: String, r: Rect2, col: Color, ci: Control = _mk_ci) -> void:   # symbol with the same 1 px edge as everything here (E1)
 	var tx := _ic407(key, r.size.x)
 	if tx == null: return
 	var w := _px407(1.0)
 	for dv in EDGE8: ci.draw_texture_rect(tx, Rect2(r.position + dv * w, r.size), false, MK_DARK)
 	ci.draw_texture_rect(tx, r, false, col)
 
-func _mktext(f: Font, at: Vector2, t: String, fs: int, col: Color, ci: Control = _mk_layer) -> void:   # at = left end, middle of the line
+func _mktext(f: Font, at: Vector2, t: String, fs: int, col: Color, ci: Control = _mk_ci) -> void:   # at = left end, middle of the line
 	var p := Vector2(_sn407(at.x), _sn407(at.y + DIG_MID * fs))
 	var w := _px407(1.0)
 	for dv in EDGE8: ci.draw_string(f, p + dv * w, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, MK_DARK)   # set 407m: the edge of the symbols (the font's own outline was half hidden under the digit)
 	for twice in 2: ci.draw_string(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)   # twice: thin strokes keep their full colour
 
-func _mkchip(r: Rect2, e: Array, ci: Control = _mk_layer, edge := true) -> void:   # e = one entry of _effects (also drawn by the panel, without the edge)
+func _mkchip(r: Rect2, e: Array, ci: Control = _mk_ci, edge := true) -> void:   # e = one entry of _effects (also drawn by the panel, without the edge)
 	var w := _px407(1.0)
 	if edge: ci.draw_colored_polygon(_cutpts299(r.grow(w), _px407(3.0) + w * 0.5), MK_DARK)
 	ci.draw_colored_polygon(_cutpts299(r, _px407(3.0)), Color8(47, 109, 181, 245) if e[2] else Color8(184, 52, 58, 245))
@@ -603,17 +710,28 @@ func _draw() -> void:
 	_rects.clear()
 	_ic_q.clear()
 	_cd_q.clear()
-	if _cd_layer != null: _cd_layer.queue_redraw()
+	if CARDS407 and _cd_layer != null: _cd_layer.queue_redraw()
 	_arm299.clear()
 	_xn415.clear()
 	_tips.clear()
-	if _ic_layer != null: _ic_layer.queue_redraw()
 	if view == null: return
 	_bar287.clear()
 	_panel_q.clear()
+	_k407 = _scale407()
+	var at := 0
 	for v in view.units.values():
-		_feet_bars(v)
-	if _mk_layer != null: _mk_layer.queue_redraw()
+		if at == _bar_n.size():
+			_bar_n.append([_sub(_bar_layer, _paint_bar.bind(at)), []])
+			_cd_n.append([_sub(_bar_n[at][0], _paint_cd.bind(at)), []])
+		_feet_bars(v, at)
+		at += 1
+	_rest_off(_bar_n, at)
+	_rest_off(_cd_n, at)
+	_draw_marks()
+	var ic := [_k407, _arm299.duplicate(), _xn415.duplicate()]
+	if CARDS407 or ic != _ic_last:
+		_ic_last = ic
+		_ic_layer.queue_redraw()
 	_con_r = Rect2()
 	if not CARDS407 or _order.is_empty(): return
 	# r35j: one size for every card: fixed width, height = rows the busiest card needs (min 2), cards packed from the left
@@ -782,18 +900,36 @@ func _on_grid(v: Dictionary, br: Rect2) -> void:   # s294 r35s8b (owner): only p
 		draw_string(mf, Vector2(tx, tr.position.y + 7.5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _vc299(tcol))
 
 
-func _feet_bars(v: Dictionary) -> void:
+func _feet_bars(v: Dictionary, at: int) -> void: # set 416b: works the bars out; _paint_bar and _paint_cd draw them when they changed
+	var sig := _bar_sig(v, at)
+	if sig.is_empty():
+		if not (_bar_n[at][1] as Array).is_empty():
+			_bar_n[at][1] = []
+			_bar_n[at][0].queue_redraw()
+	elif sig != _bar_n[at][1]:
+		_bar_n[at][1] = sig
+		_bar_n[at][0].queue_redraw()
+	var cd := []
+	if not sig.is_empty() and not sig[8]:
+		var cf := _cd_frac(v)
+		var held := _stun_left(v) > 0.0
+		cd = [sig[0], sig[1], cf, held, not held and cf >= 0.0 and _cd_rem(v) < 0.4, int(v["side"]) == 0]
+	if cd != _cd_n[at][1]:
+		_cd_n[at][1] = cd
+		_cd_n[at][0].queue_redraw()
+
+func _bar_sig(v: Dictionary, _at: int) -> Array: # all a life bar's picture hangs on, [] = none
 	var dead: bool = v.get("down") == true or float(v["hp"]) <= 0.0
 	var was := _trail_of(v)
-	if dead and was <= 0.0: return   # 415n: the bar goes when the last part has run out
+	if dead and was <= 0.0: return []   # 415n: the bar goes when the last part has run out
 	var g: Variant = _grp(int(v["uid"]))
-	if g == null: return
+	if g == null: return []
 	var sh: Variant = g.get("shadow")
-	if not (sh is Node3D) or not ((sh as Node3D).is_visible_in_tree() or dead and stage.shown == "battle"): return
+	if not (sh is Node3D) or not ((sh as Node3D).is_visible_in_tree() or dead and stage.shown == "battle"): return []
 	var cam := get_viewport().get_camera_3d()
-	if cam == null: return
+	if cam == null: return []
 	var gp := (sh as Node3D).global_position
-	if cam.is_position_behind(gp): return
+	if cam.is_position_behind(gp): return []
 	var inv := get_global_transform_with_canvas().affine_inverse()
 	var c: Vector2 = inv * cam.unproject_position(gp)
 	var low: Vector2 = inv * cam.unproject_position(gp + Vector3(0, 0, 0.40))   # front edge of the shadow
@@ -802,69 +938,80 @@ func _feet_bars(v: Dictionary) -> void:
 	var mx := maxf(1.0, float(v["maxHp"]))
 	var uidb := int(v["uid"])
 	_mx0[uidb] = maxf(float(_mx0.get(uidb, 0.0)), mx)
-	var cut := 1.0 - mx / float(_mx0[uidb])
-	var hp := clampf(float(v["hp"]), 0.0, mx)
+	var full := HP_H + 3.0
+	if not dead: _bar287[uidb] = Rect2(x0, y0, BAR_W, full)   # s287c: HP + cooldown bar = the divider line
+	var boss := BAR.life(v)   # 415z-7: a boss with several life bars shows the present one only, the next one's colour behind it
+	var arm287 := maxf(0.0, float(v.get("armor", 0.0)))
+	if not dead:
+		if not boss.is_empty(): _xn415.append([x0 - 1.0 - _px407(4.0), y0 + full * 0.5, "x%d" % boss["left"], BAR.life_col(boss["left"]).lerp(Color.WHITE, 0.35)])
+		if ARM299 and arm287 > 0.0:   # s299 r35z18: shield symbol + armour number at the bar end
+			var ss := 12.0
+			_arm299.append([Rect2(x0 + BAR_W - ss * 0.35, y0 - 5.0 / D407, ss, ss), R_num(arm287)])   # set 407n (owner S1): starts under the stat tags (the picture has 4 empty px on top)
+	return [x0, y0, mx, float(_mx0[uidb]), clampf(float(v["hp"]), 0.0, mx), was, 0.0 if ARM299 else arm287, boss, dead]
+
+func _paint_bar(at: int) -> void:
+	var q: Array = _bar_n[at][1]
+	if q.is_empty(): return
+	var ci: Control = _bar_n[at][0]
+	var x0: float = q[0]
+	var y0: float = q[1]
+	var mx: float = q[2]
+	var hp: float = q[4]
+	var was: float = q[5]
+	var arm287: float = q[6]
+	var boss: Dictionary = q[7]
+	var dead: bool = q[8]
+	var cut := 1.0 - mx / float(q[3])
 	var fr := hp / mx
 	# r35h: soft bar — see-through edge, muted colours, 1 px rounded ends (owner: blend with the background)
 	var full := HP_H + 3.0
-	if not dead: _bar287[uidb] = Rect2(x0, y0, BAR_W, full)   # s287c: HP + cooldown bar = the divider line
-	var HB299 := true   # s299 r35z22: cut-corner HP bar
-	if HB299: draw_colored_polygon(_cutpts299(Rect2(x0 - 1.0, y0 - 1.0, BAR_W + 2.0, full + 2.0), 2.5), Color(0.07, 0.06, 0.05, 0.62))
-	else: _soft_rect(Rect2(x0 - 1.0, y0 - 1.0, BAR_W + 2.0, full + 2.0), Color(0.07, 0.06, 0.05, 0.62))
-	var boss := BAR.life(v)   # 415z-7: a boss with several life bars shows the present one only, the next one's colour behind it
+	ci.draw_colored_polygon(_cutpts299(Rect2(x0 - 1.0, y0 - 1.0, BAR_W + 2.0, full + 2.0), 2.5), Color(0.07, 0.06, 0.05, 0.62))   # s299 r35z22: cut-corner HP bar
 	if not boss.is_empty():
 		var one: float = boss["one"]
 		var top: float = boss["under"] + one
-		cut = clampf((top - mx) / one, 0.0, 1.0) if mx < float(_mx0[uidb]) else 0.0   # a max HP cut: only what it takes of this bar
+		cut = clampf((top - mx) / one, 0.0, 1.0) if mx < float(q[3]) else 0.0   # a max HP cut: only what it takes of this bar
 		hp = one * float(boss["share"])
 		mx = maxf(1.0, one * (1.0 - cut))
 		if was > top and hp >= one * 0.999 and not dead: was = -minf(was - top, one)   # the end of the bar that just broke
 		else: was = clampf(was - float(boss["under"]), 0.0, one)
-	_soft_rect(Rect2(x0, y0, BAR_W, HP_H), Color(0.09, 0.08, 0.06, 0.65))
-	if not boss.is_empty() and boss["left"] > 1: _cutbar415(x0, y0, BAR_W, Color(BAR.life_col(boss["left"] - 1), 0.97))
-	var arm287 := maxf(0.0, float(v.get("armor", 0.0)))
+	_soft_rect(Rect2(x0, y0, BAR_W, HP_H), Color(0.09, 0.08, 0.06, 0.65), ci)
+	if not boss.is_empty() and boss["left"] > 1: _cutbar415(x0, y0, BAR_W, Color(BAR.life_col(boss["left"] - 1), 0.97), ci)
 	var sc287 := BAR_W * (1.0 - cut) / (mx if ARM299 else maxf(mx, hp + arm287))   # s287d: armour = white part right after the HP (owner C1)
 	var hw := roundf(hp * sc287)
 	if hw > 0.0:
 		var hc := Color(BAR.life_col(boss["left"]), 0.97) if not boss.is_empty() else Color("#5e9a45", 0.97) if fr > 0.3 else Color("#bf8530", 0.97)
-		if HB299 and hw >= 3.0: draw_colored_polygon(PackedVector2Array([Vector2(x0 + 1.5, y0), Vector2(x0 + hw, y0), Vector2(x0 + hw, y0 + HP_H), Vector2(x0, y0 + HP_H), Vector2(x0, y0 + 1.5)]), hc)
-		else: _soft_rect(Rect2(x0, y0, hw, HP_H), hc)
-	if was < 0.0: _cutbar415(x0, y0, roundf(-was * sc287), TRAIL_COL)   # 415z-7: lost with the bar that broke, on the new full one
+		if hw >= 3.0: ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 + 1.5, y0), Vector2(x0 + hw, y0), Vector2(x0 + hw, y0 + HP_H), Vector2(x0, y0 + HP_H), Vector2(x0, y0 + 1.5)]), hc)
+		else: _soft_rect(Rect2(x0, y0, hw, HP_H), hc, ci)
+	if was < 0.0: _cutbar415(x0, y0, roundf(-was * sc287), TRAIL_COL, ci)   # 415z-7: lost with the bar that broke, on the new full one
 	var tw := roundf(minf(was, mx) * sc287) - hw   # 415n: what was just lost
 	if tw > 0.0:
-		if hw < 1.0 and tw >= 3.0: draw_colored_polygon(PackedVector2Array([Vector2(x0 + 1.5, y0), Vector2(x0 + tw, y0), Vector2(x0 + tw, y0 + HP_H), Vector2(x0, y0 + HP_H), Vector2(x0, y0 + 1.5)]), TRAIL_COL)
-		else: draw_rect(Rect2(x0 + hw, y0, tw, HP_H), TRAIL_COL)
+		if hw < 1.0 and tw >= 3.0: ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 + 1.5, y0), Vector2(x0 + tw, y0), Vector2(x0 + tw, y0 + HP_H), Vector2(x0, y0 + HP_H), Vector2(x0, y0 + 1.5)]), TRAIL_COL)
+		else: ci.draw_rect(Rect2(x0 + hw, y0, tw, HP_H), TRAIL_COL)
 	if dead: return
-	if not boss.is_empty():
-		_k407 = _scale407()
-		_xn415.append([x0 - 1.0 - _px407(4.0), y0 + full * 0.5, "x%d" % boss["left"], BAR.life_col(boss["left"]).lerp(Color.WHITE, 0.35)])
 	var aw287 := roundf((hp + arm287) * sc287) - hw
-	if aw287 > 0.0 and not ARM299: draw_rect(Rect2(x0 + hw, y0, aw287, HP_H), Color(0.93, 0.93, 0.9, 0.95))   # s299 r35z19: no white part
-	if ARM299 and arm287 > 0.0:   # s299 r35z18: shield symbol + armour number at the bar end
-		var ss := 0.0 if false else 12.0
-		var sr := Rect2(x0 + BAR_W - ss * 0.35, y0 - 5.0 / D407, ss, ss)   # set 407n (owner S1): starts under the stat tags (the picture has 4 empty px on top)
-		_arm299.append([sr, R_num(arm287)])
-	if hw > 2.0: draw_rect(Rect2(x0 + 1.0, y0, hw - 2.0, 1.0), Color(1.0, 0.98, 0.85, 0.14))   # sun-lit top edge
+	if aw287 > 0.0 and not ARM299: ci.draw_rect(Rect2(x0 + hw, y0, aw287, HP_H), Color(0.93, 0.93, 0.9, 0.95))   # s299 r35z19: no white part
+	if hw > 2.0: ci.draw_rect(Rect2(x0 + 1.0, y0, hw - 2.0, 1.0), Color(1.0, 0.98, 0.85, 0.14))   # sun-lit top edge
 	if cut > 0.001:   # r35l: max HP cut = black part eating the bar from the right
 		var cw := roundf(BAR_W * cut)
-		draw_rect(Rect2(x0 + BAR_W - cw, y0, cw, HP_H), Color(0.02, 0.02, 0.02, 0.95))
-	var col: Color = Color("#4f7fc4") if int(v["side"]) == 0 else Color("#c0564f")
-	var cf := _cd_frac(v)
-	draw_rect(Rect2(x0, y0 + HP_H + 1.0, BAR_W, 2.0), Color(STOP_COL.darkened(0.55), 0.97) if _stun_left(v) > 0.0 else Color(0.09, 0.08, 0.06, 0.6))   # an empty bar shows it too
-	if cf >= 0.0:
-		var rem_s := _cd_rem(v)
-		draw_rect(Rect2(x0, y0 + HP_H + 1.0, BAR_W * cf, 2.0), STOP_COL if _stun_left(v) > 0.0 else Color(1, 0.98, 0.9, 0.85) if rem_s < 0.4 else Color(col, 0.97))
+		ci.draw_rect(Rect2(x0 + BAR_W - cw, y0, cw, HP_H), Color(0.02, 0.02, 0.02, 0.95))
 
-func _cutbar415(x: float, y: float, w: float, c: Color) -> void:   # 415z-7: a part of the life bar from its left end, that corner cut
-	if w >= 3.0: draw_colored_polygon(PackedVector2Array([Vector2(x + 1.5, y), Vector2(x + w, y), Vector2(x + w, y + HP_H), Vector2(x, y + HP_H), Vector2(x, y + 1.5)]), c)
-	elif w > 0.0: draw_rect(Rect2(x, y, w, HP_H), c)
+func _paint_cd(at: int) -> void: # [left, top, share, stunned, nearly ready, own]
+	var q: Array = _cd_n[at][1]
+	if q.is_empty(): return
+	var ci: Control = _cd_n[at][0]
+	ci.draw_rect(Rect2(q[0], q[1] + HP_H + 1.0, BAR_W, 2.0), Color(STOP_COL.darkened(0.55), 0.97) if q[3] else Color(0.09, 0.08, 0.06, 0.6))   # an empty bar shows it too
+	if q[2] >= 0.0: ci.draw_rect(Rect2(q[0], q[1] + HP_H + 1.0, BAR_W * q[2], 2.0), STOP_COL if q[3] else Color(1, 0.98, 0.9, 0.85) if q[4] else Color(Color("#4f7fc4") if q[5] else Color("#c0564f"), 0.97))
 
-func _soft_rect(r: Rect2, c: Color) -> void:   # r35h: rectangle with the 4 corner pixels left out
+func _cutbar415(x: float, y: float, w: float, c: Color, ci: CanvasItem = self) -> void:   # 415z-7: a part of the life bar from its left end, that corner cut
+	if w >= 3.0: ci.draw_colored_polygon(PackedVector2Array([Vector2(x + 1.5, y), Vector2(x + w, y), Vector2(x + w, y + HP_H), Vector2(x, y + HP_H), Vector2(x, y + 1.5)]), c)
+	elif w > 0.0: ci.draw_rect(Rect2(x, y, w, HP_H), c)
+
+func _soft_rect(r: Rect2, c: Color, ci: CanvasItem = self) -> void:   # r35h: rectangle with the 4 corner pixels left out
 	if r.size.x < 3.0 or r.size.y < 3.0:
-		draw_rect(r, c); return
-	draw_rect(Rect2(r.position.x + 1.0, r.position.y, r.size.x - 2.0, r.size.y), c)
-	draw_rect(Rect2(r.position.x, r.position.y + 1.0, 1.0, r.size.y - 2.0), c)
-	draw_rect(Rect2(r.end.x - 1.0, r.position.y + 1.0, 1.0, r.size.y - 2.0), c)
+		ci.draw_rect(r, c); return
+	ci.draw_rect(Rect2(r.position.x + 1.0, r.position.y, r.size.x - 2.0, r.size.y), c)
+	ci.draw_rect(Rect2(r.position.x, r.position.y + 1.0, 1.0, r.size.y - 2.0), c)
+	ci.draw_rect(Rect2(r.end.x - 1.0, r.position.y + 1.0, 1.0, r.size.y - 2.0), c)
 
 
 
@@ -940,7 +1087,17 @@ func _tribe_part(v: Dictionary, key: String) -> float:   # set 407m (owner): the
 			break
 	return float(_tbamp.get(int(v["uid"]), {}).get(key, 0.0))
 
-func _effects(v: Dictionary) -> Array:   # buffs + debuffs, the newest first: [key, icon, buff?, ring, tip, plus?, how much (415w: time = when it ends)]
+func _effects(v: Dictionary) -> Array:   # set 416b: worked out again only when something in it changed (the list is shared: never change it)
+	var st: Variant = v.get("stat")
+	var uid := int(v["uid"])
+	var from := [st.hash() if st is Dictionary else 0, _stun_left(v), v.get("stunL"), v.get("stunT"), _time_left(v, "sil"), v.get("silL"), v.get("silT"), _time_left(v, "halt") > 0.0, v.get("haltN"), v.get("slowM"), TH.lang]
+	var c: Variant = _eff_c.get(uid)
+	if c != null and c[0] == from and _seen.has(uid) and is_same(_tbres, view.result): return c[1]
+	var out := _effects_now(v)
+	_eff_c[uid] = [from, out]
+	return out
+
+func _effects_now(v: Dictionary) -> Array:   # buffs + debuffs, the newest first: [key, icon, buff?, ring, tip, plus?, how much (415w: time = when it ends)]
 	var uid := int(v["uid"])
 	var now: Array = []
 	var sl := _stun_left(v)

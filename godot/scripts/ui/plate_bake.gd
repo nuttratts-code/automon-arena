@@ -9,23 +9,81 @@ const D := 4.5 # bake density (the m338 source: 908 px = Lock 201.81 UI)
 const FIGHT_M := 104
 const FIGHT_CS := 13.9 / 70.0
 static var _cache := {}
+# set 416c (speed, same px): a plate can be painted beside the game (WorkerThreadPool) before it is needed; tex() then only hands it to the card
+static var _src := {}   # part -> its picture, read once
+static var _jobs := {}  # key -> [task, [the finished picture]]
+static var unseen: Control = null # the plates under this node are only asked for, not drawn (battle.gd _card_ahead, app.gd end_ahead)
+static var last_only := false # unseen: only the size after the layout has settled is asked for (ask_last), not the ones on the way (a sheet 10,431 px high)
+static var _want := {} # plate node -> [parts, margin, cs]
+static var _took := -1 # the picture in which the last finished plate went to the card
 
 ## parts = picture names under data/ui_shop without ".png" (drawn in order) · margin = corner in the source (px) ·
 ## cs = corner on screen per source px (UI) — the shop's 0.222222 for m338_*
 static func tex(parts: Array, w: float, h: float, margin := 40, cs := 0.222222) -> Texture2D:
 	var tw := maxi(roundi(w * D), 8)
 	var th := maxi(roundi(h * D), 8)
-	var key := "%s|%d|%d|%d|%.4f" % [",".join(PackedStringArray(parts)), tw, th, margin, cs]
+	var key := _key(parts, tw, th, margin, cs)
 	if _cache.has(key):
 		return _cache[key]
-	var md := mini(roundi(float(margin) * cs * D), mini(tw / 2 - 1, th / 2 - 1))
-	var out := Image.create(tw, th, false, Image.FORMAT_RGBA8)
-	for part in parts:
-		var src := (load(UI + String(part) + ".png") as Texture2D).get_image()
+	if _jobs.has(key):
+		return _take(key)
+	var r := []
+	_paint(parts.map(source), tw, th, margin, cs, r)
+	var t := ImageTexture.create_from_image(r[0])
+	_cache[key] = t
+	return t
+
+static func _key(parts: Array, tw: int, th: int, margin: int, cs: float) -> String:
+	return "%s|%d|%d|%d|%.4f" % [",".join(PackedStringArray(parts)), tw, th, margin, cs]
+
+static func source(part: String) -> Image:
+	if not _src.has(part):
+		var src := (load(UI + part + ".png") as Texture2D).get_image()
 		if src.is_compressed():
 			src.decompress()
 		src.clear_mipmaps()
 		src.convert(Image.FORMAT_RGBA8)
+		_src[part] = src
+	return _src[part]
+
+## the same plate as tex(), painted beside the game
+static func ahead(parts: Array, w: float, h: float, margin := 40, cs := 0.222222) -> void:
+	var tw := maxi(roundi(w * D), 8)
+	var th := maxi(roundi(h * D), 8)
+	var key := _key(parts, tw, th, margin, cs)
+	if _cache.has(key) or _jobs.has(key):
+		return
+	var r := []
+	_jobs[key] = [WorkerThreadPool.add_task(_paint.bind(parts.map(source), tw, th, margin, cs, r)), r]
+
+static func ask_last() -> void:
+	last_only = false
+	for c in _want:
+		if is_instance_valid(c): ahead(_want[c][0], c.size.x, c.size.y, _want[c][1], _want[c][2])
+	_want.clear()
+
+## one finished plate goes to the card; called once per picture while a fight plays
+static func take_one() -> void:
+	if _took == Engine.get_process_frames(): # two callers (the fight, app.gd end_ahead): still one a picture
+		return
+	for key in _jobs:
+		if WorkerThreadPool.is_task_completed(_jobs[key][0]):
+			_took = Engine.get_process_frames()
+			_take(key)
+			return
+
+static func _take(key: String) -> Texture2D: # waits if it is not finished yet
+	var j: Array = _jobs[key]
+	WorkerThreadPool.wait_for_task_completion(j[0])
+	_jobs.erase(key)
+	var t := ImageTexture.create_from_image(j[1][0])
+	_cache[key] = t
+	return t
+
+static func _paint(srcs: Array, tw: int, th: int, margin: int, cs: float, r: Array) -> void: # px work only, no node, no texture: also runs in a thread
+	var md := mini(roundi(float(margin) * cs * D), mini(tw / 2 - 1, th / 2 - 1))
+	var out := Image.create(tw, th, false, Image.FORMAT_RGBA8)
+	for src: Image in srcs:
 		var m := margin
 		var sw := src.get_width()
 		var sh := src.get_height()
@@ -38,9 +96,7 @@ static func tex(parts: Array, w: float, h: float, margin := 40, cs := 0.222222) 
 					lay.blit_rect(piece, Rect2i(0, 0, X[3], Y[3]), Vector2i(X[2], Y[2]))
 		out.blend_rect(lay, Rect2i(0, 0, tw, th), Vector2i.ZERO)
 	out.generate_mipmaps()
-	var t := ImageTexture.create_from_image(out)
-	_cache[key] = t
-	return t
+	r.append(out)
 
 static func lock_parts() -> Array:
 	return ["m338_lock_fill", "m338_lock_border"]
@@ -57,6 +113,10 @@ static func skin(c: Control, parts: Array, margin := 40, cs := 0.222222) -> void
 	c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	c.draw.connect(func() -> void:
 		if c.size.x >= 2.0 and c.size.y >= 2.0:
+			if unseen != null and is_instance_valid(unseen) and unseen.is_ancestor_of(c):
+				if last_only: _want[c] = [parts, margin, cs]
+				else: ahead(parts, c.size.x, c.size.y, margin, cs)
+				return
 			c.draw_texture_rect(tex(parts, c.size.x, c.size.y, margin, cs), Rect2(Vector2.ZERO, c.size), false))
 
 ## a Control laid out by containers with the plate behind its content: PanelContainer, no stylebox, given padding

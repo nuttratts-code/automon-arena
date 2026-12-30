@@ -70,7 +70,7 @@ static func warm(fx: Node3D) -> void: # drawn once at strength 0 when the fight 
 	for back in [true, false]: _orb(fx, back, Vector3.ZERO, 0.1, 0.0, 0.0, 0.0, 0.0)
 	var under := ["b1", "g3", "b1a", "y1", "y2", "y3"]
 	var over := [1, 5, 0, 2, "z1", "z2", "z3"]
-	for k in under + over: fx._q[k] = [[Vector3.ZERO, Vector3.RIGHT * 0.1, Vector3(0.1, 0.1, 0), Vector3.UP * 0.1, Color(0, 0, 0, 0)]]
+	for k in under + over: fx.quads(k).add(Vector3.ZERO, Vector3.RIGHT * 0.1, Vector3(0.1, 0.1, 0), Vector3.UP * 0.1, Color(0, 0, 0, 0))
 	fx._put(fx._ground, ["oa"] + under)
 	fx._put(fx._air, ["ob"] + over)
 
@@ -87,6 +87,7 @@ static func _line(fx: Node3D, back: bool, pts: Array, w: Array, gaps: float = 0.
 	if n < 2: return
 	var p: Dictionary = fx.LOOKS[fx.look]
 	var lay := [[1.9, Color(p["rim"], 0.62)], [0.74, p["main"]], [0.30, p["core"]]] # the rim is a soft glow
+	var keys := ["y1", "y2", "y3"] if back else ["z1", "z2", "z3"]
 	for i in n - 1:
 		if gaps > 0.0 and rng.randf() < gaps: continue
 		var a: Vector3 = pts[i]
@@ -98,7 +99,7 @@ static func _line(fx: Node3D, back: bool, pts: Array, w: Array, gaps: float = 0.
 			var wb: float = float(w[i + 1]) * float(lay[k][0])
 			var a1 := a - d * wa * (0.55 if i > 0 else 0.0)
 			var b1 := b + d * wb * (0.55 if i < n - 2 else 0.0)
-			fx._quad(("y%d" if back else "z%d") % (k + 1), a1 - side * wa, a1 + side * wa, b1 + side * wb, b1 - side * wb, lay[k][1])
+			fx._quad(keys[k], a1 - side * wa, a1 + side * wa, b1 + side * wb, b1 - side * wb, lay[k][1])
 
 # the zigzag of the lightning sign: long strokes forward, short ones back
 static func _cut(pts: Array, from: float, to: float) -> Array: # the part of a line between two shares of its length
@@ -124,8 +125,7 @@ static func _orb(fx: Node3D, back: bool, at: Vector3, r: float, sd: float, t: fl
 	var x := Vector3.RIGHT * r * 1.8
 	var y: Vector3 = fx._up() * r * 1.8
 	var key := "oa" if back else "ob"
-	if not fx._q.has(key): fx._q[key] = []
-	fx._q[key].append([at - x + y, at + x + y, at + x - y, at - x - y, Color(hot, 0, 0, clampf(al, 0.0, 1.0)), Vector2(sd, t)])
+	fx.quads(key).add2(at - x + y, at + x + y, at + x - y, at - x - y, Color(hot, 0, 0, clampf(al, 0.0, 1.0)), Vector2(sd, t))
 
 # the ball with the little arcs that crawl on it and stick out over its edge
 static func ball(fx: Node3D, back: bool, at: Vector3, r: float, seed_: int, h: float, al: float = 1.0, fine: bool = false) -> void:
@@ -198,7 +198,12 @@ static func shot(fx: Node3D, f: Dictionary, v: Dictionary, h: float) -> void:
 static func _grain(fx: Node3D, at: Vector3, n: int, px: float, c: Color, al: float = 1.0) -> void:
 	var up: Vector3 = fx._up()
 	var y := at.dot(up)
-	fx._disc(2, at + Vector3.RIGHT * (roundf(at.x / px) * px - at.x) + up * (roundf(y / px) * px - y), px * n * 0.5, Color(c.r, c.g, c.b, al))
+	if al <= 0.003: return
+	var m := at + Vector3.RIGHT * (roundf(at.x / px) * px - at.x) + up * (roundf(y / px) * px - y)
+	var r := px * n * 0.5
+	var dx := Vector3.RIGHT * r
+	var dy := up * r
+	fx.quads(2).add(m - dx + dy, m + dx + dy, m + dx - dy, m - dx - dy, Color(c.r, c.g, c.b, al)) # 416g: = fx._disc, two calls less for each of a thousand grains
 
 static func burst1(fx: Node3D, f: Dictionary, at: Vector3, star: Vector2, low: Vector2, h: float) -> void: # where it lands: a white flash, the ball flies apart as grains
 	var c: Color = fx.COL
