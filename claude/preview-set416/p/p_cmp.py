@@ -11,6 +11,8 @@ def one(p):
     if not os.path.exists(q): return (os.path.basename(p), -1, 0, None)
     x = np.asarray(Image.open(p).convert("RGB")).astype(int); y = np.asarray(Image.open(q).convert("RGB")).astype(int)
     d = np.abs(x - y).max(axis=2)
+    for m in os.environ.get("MASK", "").split(): # MASK="x0,y0,x1,y1 ...": boxes that differ between two runs of the same game too
+        a0, b0, a1, b1 = map(int, m.split(",")); d[b0:b1, a0:a1] = 0
     if d.max() == 0: return (os.path.basename(p), 0, 0, None)
     ys, xs = np.nonzero(d)
     return (os.path.basename(p), int((d > 0).sum()), int(d.max()), (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())))

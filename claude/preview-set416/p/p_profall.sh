@@ -7,6 +7,6 @@ sleep 2
 export APPDATA="D:\\GitHub\\automon-scratch\\s416\\appdata" FREE=1 PROF=1
 cd D:/GitHub/automon-arena
 mkdir -p D:/GitHub/automon-scratch/s416/$T
-AM_LANG=th LIMIT=${LIM:-90} LOG="$L/$T.log" bash .claude/scripts/godot-run.sh "$G" --audio-driver Dummy --path D:/GitHub/automon-scratch/s339zzf/g --resolution 1600x900 --position 120,60 --remote-debug tcp://127.0.0.1:6124 -s D:/GitHub/automon-arena/claude/preview-set416/p/p_all.gd -- D:/GitHub/automon-scratch/s416/$T "$@" | tail -1 | cut -c1-80
+AM_LANG=th LIMIT=${LIM:-90} LOG="$L/$T.log" bash .claude/scripts/godot-run.sh "$G" --audio-driver Dummy --path D:/GitHub/automon-scratch/s339zzf/g --resolution 1600x900 --position 120,60 --remote-debug tcp://127.0.0.1:6124 -s D:/GitHub/automon-arena/claude/preview-set416/p/${SC:-p_all.gd} -- D:/GitHub/automon-scratch/s416/$T "$@" | tail -1 | cut -c1-80
 wait
 python claude/preview-set416/p/p_profall.py ${MIN:-30} $L/$T-prof.log
