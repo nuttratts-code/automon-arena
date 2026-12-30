@@ -1,0 +1,3 @@
+# set 416g: p_quit.sh <folder of a game copy> <times> [NOW] : how often does closing it crash? 4 at once, off the screen
+export H=D:/GitHub/automon-arena/claude/preview-set416/p S=D:/GitHub/automon-scratch/s416 G=$1; [ "$3" = NOW ] && export NOW=1
+seq $2 | xargs -P 4 -I{} bash -c 'mkdir -p $S/appdata-q{}; APPDATA="D:\\GitHub\\automon-scratch\\s416\\appdata-q{}" AM_LANG=th timeout 25 D:/GitHub/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe --audio-driver Dummy --path $G --resolution 800x450 --position 6000,200 -s $H/p_quit.gd -- $S 5 > $S/logs/q-{}.log 2>&1; echo "run {} exit $? done $(grep -c ^DONE $S/logs/q-{}.log) script errors $(grep -c "SCRIPT ERROR" $S/logs/q-{}.log)"' 2>/dev/null

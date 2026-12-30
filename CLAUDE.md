@@ -21,6 +21,7 @@ Original creature auto-battler, *inspired by* Batomon Showdown but original: nev
 | Code branch → main (setup · gate · merge · CI) | skill `merge-code` (runbook) · HARD RULE 3 (rules) | a set changed code and is ready |
 | Play-test the game UI (Claude plays) | skill `sim-play` (runbook + scripts, set 179; dormant — web game frozen set 189) | the user asks Claude to simulate play / bug-hunt the game page |
 | Play-test the Godot game (Claude plays, PC + open editor) | skill `godot-play` (runbook, set 209 · first live run set 353b; needs the set 208 MCP addon) | the user asks Claude to play / bug-hunt the Godot build |
+| Godot game lags / stutters (measure → fix → prove, same look) | skill `measure-lag` (runbook + tools, set 416b) | the owner says แลค / กระตุก / ไม่ลื่น, or a set must show that a change did not slow the game |
 | JS ↔ Godot parity (golden replay) | skill `port-parity` (runbook, set 209) · claude/plan-godot-migration.md §2–§3 (rules) | a set edits a src/core file with a "change both" comment, game.json, or godot/scripts logic |
 | GDScript notes for the port (rounding · sort · tests · scene traps) | claude/workflow/gdscript.md (set 209) | writing or editing any .gd file or Godot scene |
 | Godot release · itch.io zip | skill `godot-release` (runbook, set 209) · claude/workflow/publish.md §10 (rules) | the user orders a Godot build / itch.io upload |
