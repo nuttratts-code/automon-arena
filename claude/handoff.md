@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 418 · food pictures (tom yum test dish) · files/areas: claude/preview-set418/, art/PROVENANCE.csv, mocks only (no game files)
 - **Set 418 (30 Dec, OPEN · nothing made yet · sample only):** food pictures from real food, "ดูแล้วหิว". All answers + first round: **claude/preview-set418/brief.md**. **Next:** show CC0 photo links of 3 dishes → his yes → one dish in pixel + painted on the gold card.
 - **Set 417 (30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** run end page (A7) OK + closed; copy-code message readable in the light theme. Backup + guard claude/sample-339zz f6a108c9; claude/preview-set417/notes.md.
 - **Set 416 to 416h (29 + 30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** speed of s339zzf/g, **owner: PASSED.** Backup + guard claude/sample-339zz 201d6d6b; s416 and the bak-416 folders deleted; numbers, tests: claude/preview-set416/notes-416h.md. Next = set 417, 418.
