@@ -1,4 +1,21 @@
 # Set 418 notes (food pictures)
+## 418b round 2 (30 Dec 2026): owner REJECTED both 418b pictures; FF15 pictures now studied - this block wins over the 418b block below
+Owner: "ผมอยากคงมุมกล้องเดียวกันทุกจาน เลยแบบ ff และที่คุณเจนมามันภาพจริงเลยอะ ไม่เหนเหมือน ff" = the SAME camera for every dish, and the look of a dish in the game, not a real photo. Do not offer raw-white / raw-pot again.
+Source he sent (view only, never save, trace or send to Gemini): https://www.metalbridges.com/15-dilicious-recipe-final-fantasy-xv/ (14 meal screens; Claude saw them all).
+| What | FF15 (seen; angles = Claude's estimate from the plate ovals) | Our 418b picture |
+|---|---|---|
+| Camera | low, about 30-35 degrees above the table for most dishes (dumplings, skewers on the split plate steeper), turned a little so the plate leans up to the right | about 55 degrees, straight |
+| Light | one warm yellow lamp from the upper right / behind, bright spot on the table right, long soft shadow to the lower left | neutral white from the upper left |
+| Colour | everything under an amber tint: white plates look beige, no pure white, brown shadows | clean white bowl, all colours at full strength |
+| Food | a 3D game model: few BIG simple chunky pieces, smooth faces, broad soft wet shine, little fine detail, one sprig of herb as the accent | many small things, thin feelers, hair-sharp skin = stock photo |
+| Focus | front of the food sharp, far edge + table soft, slight glow | everything sharp |
+| Dish | same plain stoneware plate / bowl again and again, dish fills most of the picture, edges may leave it | whole bowl floating |
+| Page | the picture fills the whole screen; small dark see-through box lower right over the plate edge: camp name, dish name, up to 3 effects (small blue icon + name + level, grey line under it) | - |
+**Clash with his answer B2 (cut-out):** every FF15 dish stands on the same wooden table, and the table light + shadow make much of the look. Ask again: table in the picture, or cut out with the same light.
+**Same camera for every dish, two ways to ask:** W1 (Claude recommends, cheap) = one own stage picture (own wooden table + empty bowl, fixed camera + lamp, rendered in Blender) sent to Gemini with every dish: "put the food in this bowl, change nothing else" · W2 = each dish as a 3D model (skill asset-3d) shot in Blender with one camera: exact same angle, the most game-like, much more work per dish.
+Words for the prompt: "in-game 3D render of food from a 2016 console game, real-time engine, simplified chunky model, smooth surfaces, broad soft highlights, amber lamp light, shallow focus"; drop "photograph, hero, crisp, 85mm". Tom yum with 3 big peeled prawns with tails (no heads, no feelers), 2 mushrooms, 1 lemongrass, 1 herb sprig. Never name the game to Gemini.
+Order: stage -> tom yum -> a second dish (e.g. mango sticky rice) with the same stage, to prove the angle holds -> only then the page.
+
 ## 418b (30 Dec 2026): both dishes made and shown, waits for the owner's pick
 Verdict: **COMPLETE WITH NOTES** for the pictures, the page layout (A2) is not started. Sample only, no game file changed, no gate, values same.
 - **Owner's answers (buttons):** A2 = the FF15 page layout too, not only the picture · B2 = dish cut out on the gold card, no table · C1 = Gemini makes it new from the CC0 photo · D1 = 256 px wide at 1920 (the window may grow and cover shop + bench).
