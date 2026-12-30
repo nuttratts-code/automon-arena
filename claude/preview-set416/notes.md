@@ -89,3 +89,20 @@ p/p_worst.gd <round> <team> [play] (V-Sync on, x1, started with the fight button
 - For item 1: the stop of about 0.45 to 0.6 s comes in EVERY match measured to its end, about 1 s of fight clock after the last strike (dummy: at once). Cause NOT looked for yet.
 - New: the press on fight grows with the length and the number of things (1.7 s in 14/15). Cause not measured; probably the counting of the fight.
 - Worst during the fight = 18/5, opened for the owner in the shop with the team ready; he presses fight himself. His answer: open.
+
+## Item 1: cause of the stop at the result card (30 Dec, measured, NOT fixed yet: waits for the owner's yes)
+Round 18 team 5, V-Sync on, window in front, x8 up to 5 s before the end, then x1. p/p_end.gd (two matches in one game), p_end2.gd (proof + other cards), p_end3.gd (steps). One run each.
+**Cause:** scripts/ui/plate_bake.gd `tex()` paints the plates of the card (its panel, chips, buttons) in px at 4.5 times the size, in the picture in which the card is first drawn. Kept per size, so only a new size costs.
+| What | ms |
+|---|---|
+| The slow picture, first match (2 runs) | 525, 479 (scripts 500, 453; the graphics card has no part in it) |
+| of it: the panel 2736 x 1080 px | 304, 261 |
+| of it: 9 small plates (chips drawn at 2 widths each, 2 buttons, next) | 172, 171 |
+| Filling the card (on_battle_finished: texts, recap) | 3 |
+| **Proof: the same match, the 10 plates made before the end, nothing else changed** | **37** |
+| 2nd match in the same game, same card size (one new chip) | 41 |
+| Card with 3 messages / 6 messages for the first time (panel gets higher) | 331 / 427 |
+| Card with other numbers in the chips | 49 |
+So: about 0.5 s in the first match after the game starts; later matches again 0.3 to 0.4 s whenever the number of messages gives a new height.
+Steps of the panel: read the source 4, px work 252 (6 messages: 336), to the card 6 (9). Small plate: read 4, px work 11 to 15. The px work done in WorkerThreadPool gives exactly the same px (5 of 5 plates).
+**Fix proposed:** the outcome is known at the press on fight: fill and lay out the card unseen then, make its plates beside the game while the fight runs, same function = same px. Expected about 37 ms in place of about 500. Files: ui/plate_bake.gd, ui/battle.gd, ui/app.gd. Skip in the first half second: waits for the rest. Not touched: values, the count of the fight, the slow motion of the last strike (415z, wanted).
