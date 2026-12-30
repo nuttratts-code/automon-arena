@@ -1,3 +1,5 @@
+**Item 2 is done since 416f: notes-416f.md. Below, item 2 = the state before that.**
+
 # Set 416e (30 Dec 2026): fix plan of notes-416d, item 1 done in s339zzf/g, items 2 and 3 only drafted
 Owner's yes 30 Dec for all 7 items, in order, one at a time. Stopped after item 1: chat at 278k tokens.
 Sample now = bak-416e-scripts + p/fix7.py (checked with diff). bak-416e-scripts = the game before 416e. **Drafts fix8 and fix9 are NOT in the sample.**

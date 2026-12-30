@@ -19,6 +19,7 @@ Worked example with all numbers: claude/preview-set416/notes.md. Tools: `claude/
 | A window with the NO_FOCUS flag (every `_boot` of p_live.gd / p_perf.gd) runs at 21 to 28 pictures a second with V-Sync on | pace only with p_ab.gd / p_pace*.gd |
 | V-Sync off looks fine and hides steady slowness | pace = V-Sync on; V-Sync off only to see the work per picture |
 | The same game gave 34 and 49 within ten minutes | old and new in turns, 5 runs each, compare the middle run; never against a number from earlier in the day |
+| Every run draws other shop cards, and the ms of "next" / reroll hang on them (looked like a loss of 40 ms, was none) | a shop button that got slower → the same run seed on both sides (p_next.gd) before looking for a cause |
 | Something else running at the same time | timing runs alone (no tests, no picture runs) |
 | The function clock (p_prof.sh) costs time itself | use it to find the function, never as ms |
 | `--fixed-fps` | pictures only, never timing |

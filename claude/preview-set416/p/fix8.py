@@ -5,9 +5,12 @@ edit("app.gd", [
 ''', '''# set 416e (speed, same fight): counted beside the game (the same function, the same seed), so the shop does not stand still meanwhile.
 # Until it is there nothing can be pressed: gui input is off, sys_menu.gd and prep.gd _input ask "counting".
 var counting := false
+var count_beside := true # tests set it off: everything in one go
 var _count_id := -1
 
 func _count(ps: Dictionary, fo: Dictionary, extra: Dictionary) -> Dictionary:
+	if not count_beside:
+		return _sim(ps, fo, extra)
 	counting = true
 	get_viewport().gui_disable_input = true
 	var got := []
@@ -72,3 +75,10 @@ edit("prep.gd", [
 		return
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F2:'''),
 ])
+# the tests look at the result in the same line as the press
+T = "D:/GitHub/automon-scratch/s339zzf/g/tests/test_ui.gd"
+t = open(T, encoding="utf8", newline="").read()
+o = 'var app: Control = load("res://scenes/main.tscn").instantiate()'
+assert t.count(o) == 1
+nl = "\r\n" if "\r\n" in t else "\n"
+open(T, "w", encoding="utf8", newline="").write(t.replace(o, o + nl + "\tapp.count_beside = false # set 416e: the fight is counted in one go here"))

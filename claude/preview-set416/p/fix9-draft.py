@@ -23,3 +23,9 @@ func prepare(count: int) -> void:
 func _attach(cell: Control) -> void:
 '''),
 ])
+edit("app.gd", [
+('''	battle.make_cols() # 416b: this too
+''', '''	battle.make_cols() # 416b: this too
+	prep.shop3d.prepare(5) # 416e: and the cards of the first shop
+'''),
+])
