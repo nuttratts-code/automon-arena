@@ -30,6 +30,7 @@ With V-Sync off (work alone, screen locked) the same places in the same order; R
 Seen once, not again, screen locked: 1,376 ms before a tap on a creature, 263 ms after a window closed. Cause not known, perhaps the PC.
 Not measured: bosses, fullscreen, F5 with the debugger, web build. V-Sync runs: R1, R7, windows, run end one each, R19 two.
 
-## Fix plan, NOT started, waits for the owner's yes (look, fights, values the same)
+## Fix plan: owner's YES for all 7, in this order (30 Dec, "ได้ทำเลย"). NOTHING STARTED (chat at 255k tokens). Look, fights, values the same
 1 plates of the run end painted beside the game while the last fight runs (as fix 6) · 2 count the fight in a thread (same function, same seed; p_hash.sh 3,000 battles old = new): the start comes as late as now, but nothing stands still · 3 build the five 3D cards while the game loads · 4 lock = one save, one draw; only cards that changed are filled again; saving beside the game · 5 numbers and shapes of a big tick made ready in the pictures before it · 6 icons cut while the game loads · 7 the same for detail panel and windows, last.
 Each one alone, old and new in turns, pictures compared px by px (skill measure-lag part 3). bak-416-scripts, bak-416c-scripts, s416 stay (the owner's delete yes of 30 Dec was for "passed" only).
+After every fix the whole game again (p_all.gd, all parts), not only the spot of the fix. Item 1: the plate sizes of the run end and of its details are needed at the press on the last fight.

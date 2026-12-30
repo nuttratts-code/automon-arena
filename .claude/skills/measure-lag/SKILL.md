@@ -10,6 +10,7 @@ Worked example with all numbers: claude/preview-set416/notes.md. Tools: `claude/
 
 ## 0. Before
 - Ask once: where it lags (shop / press on fight / fight / other), which speed, F5 or built game, may the look change (default: no). Tell the owner that game windows will open on the screen and must not be clicked.
+- **Whole game, every spot (owner 30 Dec 2026, set 416d):** never call it fixed after measuring one spot. Play it all with p_all.gd (how, and the locked-screen trap: claude/preview-set416/notes-416d.md), look for the same cause on the other pages, and name what was not measured.
 - Goal: 60 pictures a second = scripts + graphics card together under 16.7 ms. Report the middle, 95 % and worst picture, never only the average.
 
 ## 1. Traps (each one gave a wrong answer once)
