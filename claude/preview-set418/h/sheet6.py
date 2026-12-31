@@ -11,7 +11,7 @@ o = Image.new("RGB", (1330, 70 + sum(r.height + 84 for _, r in rows)), BG); d = 
 for g, r in rows:
     o.paste(r, (28, y)); y += r.height + 8
     for n, i in enumerate(g):
-        x = 34 + n * 427; s = Image.open("px-%s.png" % i); b = Image.new("RGBA", (36, 36)); b.paste(s, ((36 - s.width) // 2, 35 - s.height)); o.paste(b, (x + 6, y + 4), b)
+        x = 34 + n * 427; s = Image.open("px-%s.png" % i).convert("RGBA"); b = Image.new("RGBA", (36, 36)); b.paste(s, ((36 - s.width) // 2, 35 - s.height)); o.paste(b, (x + 6, y + 4), b)
         t = C[i]["obj"]; f = 20
         while d.textlength(t, font=F(f)) > 350: f -= 1
         d.text((x + 54, y - 2), "%s  %s" % (i, C[i]["name"]), font=F(20), fill=INK); d.text((x + 54, y + 24), t, font=F(f), fill=DIM)

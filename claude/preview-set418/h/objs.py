@@ -52,3 +52,11 @@ O = {
 "D6": ("เลือดอสูร", "a severed-looking monster claw trophy: three long thick curved dark violet-black talons pointing down from one short cuff of dark scales, no blood", "กรงเล็บสามนิ้ว"),
 }
 if __name__ == "__main__": print(len(O))
+# second try (418h): the first pictures failed Claude's check
+def _re(i, en): O[i] = (O[i][0], en, O[i][2])
+_re("X4", "two thick halves of one broken wooden arrow, crossed like a tall letter X that fills the full height: one half with a big steel arrowhead at the top left, the other half with big red feathers at the top right, both with pale jagged splintered lower ends, very thick shafts four pixels wide")
+_re("F3", "a dagger, clearly a metal weapon and not a fire: a wide solid lemon yellow steel blade with a zigzag lightning-like edge on both sides, a bright straight ridge line down the middle and a sharp point at the top, no orange and no red at all, wide blue cross guard, blue grip, round pommel")
+_re("X10", "a prison ball and chain in mid grey iron, much lighter than black: one big round ball with a bright highlight and a light grey rim, and four very big thick light steel chain links going up from it in a curve")
+_re("S5", "three fat firework rockets standing side by side and tied together with one wide rope: each a smooth paper tube with bold diagonal stripes, one red and white, one blue and white, one yellow and white, each with a plain pointed cone on top, one short fuse, one thin stick below; no fire, no flame")
+_re("S1", "a sleeveless brown leather breastplate, empty: smooth wide chest, narrow waist, round neck hole, arm holes with pale stitched edges, two shoulder straps, one wide dark belt with a single square golden buckle at the waist, a short skirt of leather strips below; nothing on the chest")
+_re("D4", "a big diamond-shaped kite in four teal and mint green panels with a wooden cross frame, its tail is one thick continuous wavy cream ribbon, three pixels wide, firmly attached to the bottom corner of the kite, with two big red bows on it")

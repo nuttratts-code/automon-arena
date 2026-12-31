@@ -1,11 +1,12 @@
 # Set 418 notes (food pictures)
-## 418h (31 Dec 2026): drawing the 50, 18 done, waits for the Gemini quota - this block wins
-Sample only, no game file changed, no gate, values same. Verdict: **OPEN: 18 of 50 shown (r7-s1.jpg, r7-s2.jpg), he sorts pass / fail; 32 left.**
-- Done: T4 X8 X2 X3 U8 U7 X9 T5 S7 S8 F6 T10 T11 T12 T9 X7 T6 X1 (h/px-<ID>.png, real dots). Left: S5 U6 C1 C5 S1 C3 F1 U4 X6 X5 S6 C7 T7 U3 C4 C6 U5 F2 S4 F3 X10 X11 C8 U2 X4 T8 D1 D2 D3 D4 D5 D6.
-- **Quota:** "exhausted your capacity, resets after 31 min" (HTTP 429) came after 7 pictures in ~10 min. run.sh stops itself (file QUOTA) and skips finished batches: delete QUOTA, run it again.
-- **What made it work:** the reference sent to Gemini = the three passed objects at 16 px per dot, "style only, remove them". Every answer came back at exactly 13 px per dot, 1248x832, clean grid. No picture had to be drawn again.
-- **Height:** tall objects are 31 to 34 dots; square and wide ones stop at about 28 wide and are 24 to 28 tall (same box as the passed three, 28 x 34). Told to him.
-- Weakest, seen by Claude: T9 bear trap reads a bit like a ring, X7 bells look like Christmas bells.
+## 418h (31 Dec 2026): all 50 drawn, he sorts - this block wins
+Sample only, no game file changed, no gate, values same. Verdict: **OPEN: 50 of 50 shown (r7-s1 to r7-s5.jpg), waits for his pass / fail.** Pictures h/px-<ID>.png, real dots.
+- **Two still fail Claude's check, new words ready in objs.py (_re), not drawn: X4** (broken arrow, only 15 tall, thin) and **F3** (dagger still flame-shaped). Quota back about 18:25 on 31 Dec: delete the file QUOTA in the work folder, then `bash run.sh redo.txt` (b18 = X4 F3 X10; b19 is skipped).
+- Drawn a second time, better: S5, S1, D4 (first ones = h/v1-*.png). D4 lost its two lowest tail rows (37 -> 35). Recoloured dot by dot, not redrawn (recolour.py): X10 (was black on black), F3 (orange -> yellow).
+- **Quota:** first stop after 7 calls (back in 31 min), second after 12 more (back in 4 h 54 min).
+- Weak, his call: T9 (ring with teeth), X7 (Christmas bells), X6 (20 tall), F2 (dark grip on the dark card), X11 (little rust).
+- **What made it work:** the reference sent to Gemini = the three passed objects at 16 px per dot, "style only, remove them". Every answer came back at exactly 13 px per dot, 1248x832, clean grid. 
+- **Height:** tall objects are 31 to 34 dots; square and wide ones stop at about 28 wide and are 20 to 30 tall (same box as the passed three, 28 x 34). Told to him.
 - The C runes are not in the sample build s339zzf/g: mock5.gd writes their name and effect on a stand-in card of the same rarity.
 - Steps (work folder automon-scratch/s418-food/h, copies in h/): bash run.sh batches.txt -> python cut5.py <tag> <ids> -> python look.py -> bash ../mock5.sh "ID,ID,ID" ... (one game start, ~15 s) -> python sheet6.py. PROVENANCE + PICKS only for the ones he passes.
 
