@@ -1,6 +1,6 @@
 # Set 418 notes (food pictures)
 ## 418f (31 Dec 2026): pixel look picked, cord removed - this block wins
-Sample only, no game file changed, no gate, values same. Verdict: **OPEN, waits for the owner's look at r6-cards.jpg + r6-small.png (which size).**
+Sample only, no game file changed, no gate, values same. Verdict: **pixel, no cord, x5 picked (D2, buttons, 31 Dec); set OPEN for the other 48.**
 - Owner (buttons): A1 = PIXEL look (3D dropped) · fixes, own words: "ไม่ต้องมีเชือกหิ้ว เอาเป็นของไปเลย" = no cord, no bead, just the object, at every size · C1 = no loop at 36 px. He was offered solid lantern walls and a black outline and picked neither: both stay as they are, do not offer again.
 - nocord.py: loop + bead cut off, the dots the cord had covered repainted by hand in the object's own colours (pouch 4, lantern 9, shield 12). Every other dot is the 418e dot. Results: r6-px-pouch / lantern / shield.png, 26 to 28 wide, 33 to 34 tall.
 - Two sizes shown: x4 (dots about the creatures' size, more empty ground) and x5 (fills the old picture place, dots one step bigger). x4 keeps the 418e card size exactly, x5 is 2 px lower. Objects stand on one bottom line.
@@ -8,7 +8,7 @@ Sample only, no game file changed, no gate, values same. Verdict: **OPEN, waits 
 - For the other 48: ask Gemini for objects WITHOUT a cord (change SHARED in gen4.py), 34 dots tall. Without the cord they read as items more than charms: raise it when he opens the wording, not before.
 - Not checked: light theme, phone size, English, design-critique (skill not in this session), tell count (page layout unchanged).
 - Rebuild: nocord.py -> mock3.sh f1-nc4 (192) + f1-nc5 (190) -> sheet5.py.
-- **Next:** his pick of the size or fixes -> words (only when he says so), corner icon, then the other 48.
+- **Next (418g):** a list of one object per rune for the other 48 (from the rune effects; he approves the list first), then draw in batches of three. Words and corner icon: only when he says so.
 
 ## 418e (31 Dec 2026): F1 charms, three pictures in two looks
 Sample only, no game file changed, no gate, values same. Verdict: **OPEN, waits for the owner's look at r5-cards.jpg + r5-small.png.**

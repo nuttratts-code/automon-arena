@@ -2,7 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- **Set 418 (31 Dec, 418f OPEN · sample only, no gate, no publish · values same):** food theme may become small objects (F1). Owner picked PIXEL, no cord; coin pouch, lantern, shield shown on the gold cards in two sizes. **Waits for the owner:** size (x4 / x5) or fixes. Words stay อาหาร until he says so; do not type the 51 names (set 346), no more pictures before the pick. **Next:** 418g, claude/preview-set418/notes.md top block.
+- **Set 418 (31 Dec, 418f OPEN · sample only, no gate, no publish · values same):** food pictures become small objects (F1): PIXEL, no cord, x5 on the gold card = picked; coin pouch, lantern, shield done. Words stay อาหาร until he says so; do not type the 51 names (set 346). **Next:** 418g = object list for the other 48 runes, he approves the list before any drawing; claude/preview-set418/notes.md top block.
 - **Set 417 (30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** run end page (A7) OK + closed; copy-code message readable in the light theme. Backup + guard claude/sample-339zz f6a108c9; claude/preview-set417/notes.md.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
