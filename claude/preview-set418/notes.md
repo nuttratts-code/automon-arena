@@ -1,12 +1,13 @@
 # Set 418 notes (food pictures)
 ## 418g (31 Dec 2026): object list drafted, nothing drawn - this block wins
-Docs only, no game file changed, no gate, values same. Verdict: **OPEN, the list waits for the owner's OK** -> list-418g.md (Thai, he reads it).
+Docs only, no game file changed, no gate, values same. Verdict: **OPEN, the list may be drawn as it is; he judges the pictures, not the list** -> list-418g.md.
+- **Owner (buttons, 31 Dec): A1** = objects as in the list, also the six that do not match their name · **B** in his own words: "ทำไปก่อนๆเรื่อยๆเลยเดะผมคัดเองอันไหนผ่านไม่ผ่าน" = draw all 50 without stopping for an OK after each batch, he sorts pass / fail himself. Not a pass of any single object.
 - **Count is 50, not 48:** 48 = 51 base runes - 3 drawn, but 5 of the 51 are deleted (T2 S3 S9 F4 F5) and his 7 own runes (C1 C3 C4 C5 C6 C7 C8) were not counted. Live = 46 + 7 = 53. Set 346's "51 names" has the same miscount. The 5 deleted ones have spare objects at the end of the list.
 - Rules used: effect first, then the current name · one outline per object · no face, skull, religious thing, writing or round metal medallion · not the small icons already in use (heart, sword, hourglass, open book, six tribe signs).
 - Gemini (gemini-4-neon-high, 29,615 tokens, one call on the first draft) named look-alike pairs and unreadable objects; 15 objects changed after it. The changed list was not sent again.
 - Picture and today's name do not match on six, by choice (looks or effect won): S8 ดาบ = hatchet, S6 คทา = mortar, T6 โล่ = wall block, C5 โล่เหล็กคู่ = iron doors, C3 พุ่งชน = gourd, C7 ข่ายแสง = watering can.
 - Hard to read at 36 px, test early: T12 glass cannon, T11 snowballs, X1 pitcher plant.
-- **Next:** his fixes / OK -> change SHARED in gen4.py (no cord, 34 dots) -> batches of three.
+- **Next (418h):** a new version of gen4.py that takes any three ids (objects from list-418g.md, no cord, 34 dots tall) -> batches of three, one after the other, no stop between them -> each picture cut and looked at by Claude first (outline, dots on one grid, colours), clear failures drawn again -> sheets with rune name + object, x5 and 36 px, for him to sort. Start with the three hard ones (T12, T11, X1). 50 = 17 calls, about 23k Gemini tokens each. PROVENANCE + PICKS only for the ones he passes.
 
 ## 418f (31 Dec 2026): pixel look picked, cord removed
 Sample only, no game file changed, no gate, values same. Verdict: **pixel, no cord, x5 picked (D2, buttons, 31 Dec); set OPEN for the other 48.**
