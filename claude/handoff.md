@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 418 · 418i second set of rune pictures, objects from the effect (sample only) · files/areas: claude/preview-set418, claude/handoff.md
 - **Set 418 (31 Dec, 418h OPEN · sample only, no gate, no publish · values same):** rune pictures = small PIXEL objects, no cord, x5 on the gold card. All 50 drawn and shown (3 passed before), **waits for the owner:** pass / fail per id. Claude wants X4 and F3 drawn again (Gemini quota back ~18:25, 31 Dec). Words stay อาหาร until he says so; do not type the names (set 346). **Next:** his sorting, redo the failed ones → claude/preview-set418/notes.md top block.
 - **Set 417 (30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** run end page (A7) OK + closed; copy-code message readable in the light theme. Backup + guard claude/sample-339zz f6a108c9; claude/preview-set417/notes.md.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
