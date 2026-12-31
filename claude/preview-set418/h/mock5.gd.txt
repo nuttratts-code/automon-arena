@@ -1,0 +1,86 @@
+extends SceneTree
+# set 339zw: the built food offer page, nothing overridden. Own save names, no game file changed.
+# Run: [AM_LANG=en] <godot console> --path <game> --resolution WxH -s <abs>/s339zw_offer.gd -- <out dir> <dark|light> <tag>
+var out := ""
+var app: Node
+func _u(id: String, lv: float) -> Dictionary:
+	app.P["uid"] = float(app.P["uid"]) + 1.0
+	return {"uid": app.P["uid"], "id": id, "level": lv, "perm": {}, "paid": 3.0}
+func _shot(n: String, wait := 0.4) -> void:
+	await create_timer(wait).timeout
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED: # a minimised window draws nothing = blank picture
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		for i in 6: await process_frame
+	for i in 3: await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	print("PANEL %s %s body %s" % [n, app.offer._panel.size, app.offer._body.get_combined_minimum_size()])
+func _offer(kind: String, ids: Array, rr: float, gold: float, pick: Variant = null) -> void:
+	app.P["gold"] = gold
+	app.P["rn"]["offer"] = {"kind": kind, "ids": ids, "rr": rr}
+	app.offer.flag_pick = pick
+	app.offer.show_offer(app.P, app.cm)
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true) # never takes the keyboard from the owner
+	await process_frame
+	app = load("res://scenes/main.tscn").instantiate()
+	app.set_meta("no_boot", true)
+	app.set_meta("force_dark" if a[1] == "dark" else "force_light", true)
+	root.add_child(app)
+	app.zoom_s = 0.0
+	for i in 10: await process_frame
+	app.name_scr.visible = false
+	app.player_name = "Shot"
+	for k in ["save_file", "log_file", "replays_file", "history_file", "runcodes_file", "prefs_file"]:
+		app.set(k, "user://s418-o-%s-%s.json" % [a[2], k])
+	app.start_new_run(4242)
+	await create_timer(1.6).timeout
+	var P: Dictionary = app.P
+	for n in 4: P["bench"][n] = _u(["HL-1", "SF-1", "PL-6", "WN-2"][n], [1.0, 2.0, 3.0, 1.0][n])
+	for k in 3: P["board"][k % 3][k / 3] = _u(["PT-3", "WY-4", "HL-3"][k], 1.0)
+	var ids := ["HL-1", "SF-4", "PL-6", "HL-7", "WY-8"]
+	for i in 5: P["shop"][i] = {"id": ids[i], "locked": false}
+	P["round"] = 6.0
+	P["wins"] = 3.0
+	P["gold"] = 9.0
+	P["rn"]["bag"] = {"T1": 2.0, "T3": 1.0, "T11": 2.0, "S2": 1.0}
+	app.render()
+	await create_timer(1.2).timeout
+	# set 418h: one start, many cards. a[3] = folder with px-<ID>.png + cards.json, a[4..] = "ID,ID,ID" groups; words untouched, C runes (not in this sample) get theirs from cards.json
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a[3] + "/cards.json"))
+	var k: float = root.get_final_transform().get_scale().x
+	for q in range(4, a.size()):
+		var ids3: Array = Array(a[q].split(","))
+		P["rn"]["bag"] = {}
+		_offer("win", ids3.map(func(i): return i if info[i]["sample"] else {"legend": "X1", "rare": "T11", "common": "T1"}[info[i]["rarity"]]), 0.0, 9.0)
+		await create_timer(0.25).timeout
+		var row: Node = app.offer._body.get_node("Offer")
+		for n in ids3.size():
+			var v: Node = row.get_child(n).find_children("*", "VBoxContainer", true, false)[0]
+			var head: Node = v.get_child(0)
+			head.get_child(0).visible = false # the small icon: the big picture says it
+			if not info[ids3[n]]["sample"]:
+				var lb := head.find_children("*", "Label", true, false)
+				lb[0].text = info[ids3[n]]["name"]
+				v.get_child(1).text = info[ids3[n]]["eff"]
+			var im := Image.load_from_file("%s/px-%s.png" % [a[3], ids3[n]])
+			var b := Image.create_empty(maxi(im.get_width(), 36), 38, false, Image.FORMAT_RGBA8) # 38 rows x 5 = 190 px, all objects on one bottom line
+			im.convert(Image.FORMAT_RGBA8)
+			b.blit_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), Vector2i((b.get_width() - im.get_width()) / 2, 36 - im.get_height()))
+			var t := TextureRect.new()
+			t.texture = ImageTexture.create_from_image(b)
+			t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.custom_minimum_size = Vector2(b.get_width(), 38) * 5.0 / k
+			t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			v.add_child(t)
+			v.move_child(t, 0)
+		for f in 6: await process_frame
+		await _shot("h-" + "-".join(PackedStringArray(ids3)), 0.15)
+		var c0: Rect2 = root.get_final_transform() * row.get_child(0).get_global_transform_with_canvas() * Rect2(Vector2.ZERO, row.get_child(0).size)
+		var c2: Rect2 = root.get_final_transform() * row.get_child(ids3.size() - 1).get_global_transform_with_canvas() * Rect2(Vector2.ZERO, row.get_child(ids3.size() - 1).size)
+		print("ROW %s %d %d %d %d" % ["-".join(PackedStringArray(ids3)), c0.position.x, c0.position.y, c2.end.x, c2.end.y])
+	print("DONE")
+	quit()
