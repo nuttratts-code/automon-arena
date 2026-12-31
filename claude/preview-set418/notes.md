@@ -1,5 +1,14 @@
 # Set 418 notes (food pictures)
-## 418f (31 Dec 2026): pixel look picked, cord removed - this block wins
+## 418g (31 Dec 2026): object list drafted, nothing drawn - this block wins
+Docs only, no game file changed, no gate, values same. Verdict: **OPEN, the list waits for the owner's OK** -> list-418g.md (Thai, he reads it).
+- **Count is 50, not 48:** 48 = 51 base runes - 3 drawn, but 5 of the 51 are deleted (T2 S3 S9 F4 F5) and his 7 own runes (C1 C3 C4 C5 C6 C7 C8) were not counted. Live = 46 + 7 = 53. Set 346's "51 names" has the same miscount. The 5 deleted ones have spare objects at the end of the list.
+- Rules used: effect first, then the current name · one outline per object · no face, skull, religious thing, writing or round metal medallion · not the small icons already in use (heart, sword, hourglass, open book, six tribe signs).
+- Gemini (gemini-4-neon-high, 29,615 tokens, one call on the first draft) named look-alike pairs and unreadable objects; 15 objects changed after it. The changed list was not sent again.
+- Picture and today's name do not match on six, by choice (looks or effect won): S8 ดาบ = hatchet, S6 คทา = mortar, T6 โล่ = wall block, C5 โล่เหล็กคู่ = iron doors, C3 พุ่งชน = gourd, C7 ข่ายแสง = watering can.
+- Hard to read at 36 px, test early: T12 glass cannon, T11 snowballs, X1 pitcher plant.
+- **Next:** his fixes / OK -> change SHARED in gen4.py (no cord, 34 dots) -> batches of three.
+
+## 418f (31 Dec 2026): pixel look picked, cord removed
 Sample only, no game file changed, no gate, values same. Verdict: **pixel, no cord, x5 picked (D2, buttons, 31 Dec); set OPEN for the other 48.**
 - Owner (buttons): A1 = PIXEL look (3D dropped) · fixes, own words: "ไม่ต้องมีเชือกหิ้ว เอาเป็นของไปเลย" = no cord, no bead, just the object, at every size · C1 = no loop at 36 px. He was offered solid lantern walls and a black outline and picked neither: both stay as they are, do not offer again.
 - nocord.py: loop + bead cut off, the dots the cord had covered repainted by hand in the object's own colours (pouch 4, lantern 9, shield 12). Every other dot is the 418e dot. Results: r6-px-pouch / lantern / shield.png, 26 to 28 wide, 33 to 34 tall.
