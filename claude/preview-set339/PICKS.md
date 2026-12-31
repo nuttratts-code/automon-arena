@@ -25,7 +25,7 @@ Started from the notes of 339x–339zzn-3, 403b, 406, 407. A part that is missin
 | Shield icon | A | 339y | sample |
 | Reroll + Lock | light lines parallel, not joined · panel's line on both | 339zu A2 B1 | sample |
 | Food offer | gold cards | 339zw R2 | sample |
-| Food pictures | in-game 3D look, amber lamp, cut out without a table, cream stoneware, ONE camera for every dish (35 deg, stage.py) | 418c | picture (OK 30 Dec, preview-set418/r3-card.jpg) |
+| Food pictures | in-game 3D look, amber lamp, cut out without a table, cream stoneware, ONE camera for every dish (35 deg, stage.py) | 418c | picture (OK 30 Dec, preview-set418/r3-card.jpg; **doubted again by the owner 31 Dec, on hold: 418d**) |
 | Sell box | stays in the middle, the creature in front of it | 339zx A2 | sample |
 | Bench | 6 slots | 339zzd E1 | sample |
 | Bench drop | anywhere on a bench with room = add, goes in where it points · merge only when complete and let go on that card | 339zze A1 B1, 339zzm | sample |
