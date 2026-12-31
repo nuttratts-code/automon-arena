@@ -1,5 +1,16 @@
 # Set 418 notes (food pictures)
-## 418e (31 Dec 2026): F1 charms, three pictures in two looks - this block wins
+## 418f (31 Dec 2026): pixel look picked, cord removed - this block wins
+Sample only, no game file changed, no gate, values same. Verdict: **OPEN, waits for the owner's look at r6-cards.jpg + r6-small.png (which size).**
+- Owner (buttons): A1 = PIXEL look (3D dropped) · fixes, own words: "ไม่ต้องมีเชือกหิ้ว เอาเป็นของไปเลย" = no cord, no bead, just the object, at every size · C1 = no loop at 36 px. He was offered solid lantern walls and a black outline and picked neither: both stay as they are, do not offer again.
+- nocord.py: loop + bead cut off, the dots the cord had covered repainted by hand in the object's own colours (pouch 4, lantern 9, shield 12). Every other dot is the 418e dot. Results: r6-px-pouch / lantern / shield.png, 26 to 28 wide, 33 to 34 tall.
+- Two sizes shown: x4 (dots about the creatures' size, more empty ground) and x5 (fills the old picture place, dots one step bigger). x4 keeps the 418e card size exactly, x5 is 2 px lower. Objects stand on one bottom line.
+- 36 px: native dots, no shrinking.
+- For the other 48: ask Gemini for objects WITHOUT a cord (change SHARED in gen4.py), 34 dots tall. Without the cord they read as items more than charms: raise it when he opens the wording, not before.
+- Not checked: light theme, phone size, English, design-critique (skill not in this session), tell count (page layout unchanged).
+- Rebuild: nocord.py -> mock3.sh f1-nc4 (192) + f1-nc5 (190) -> sheet5.py.
+- **Next:** his pick of the size or fixes -> words (only when he says so), corner icon, then the other 48.
+
+## 418e (31 Dec 2026): F1 charms, three pictures in two looks
 Sample only, no game file changed, no gate, values same. Verdict: **OPEN, waits for the owner's look at r5-cards.jpg + r5-small.png.**
 - Owner: "ลองออกแบบ f1 มาดูหน่อย". Answers (buttons): A = BOTH looks, pixel and smooth 3D ("ลอลมา ทั้ง 2") · B1 = Gemini draws, Claude snaps to a real pixel grid · C1 = coin pouch (T1), stall lantern (T3), turtle-shell shield (S2) · D = no wording yet, "ยังก่อนขอลองดูก่อน": the cards keep today's names and the word อาหาร. Do not change words before he says so.
 - Told to him before drawing: the clash list (346 A1 B1, 339zw W1, 339zzd C1, 415j, 415r, 415z-2 X4, 413 English, 418c pictures, his 30 Dec "no pixel").
