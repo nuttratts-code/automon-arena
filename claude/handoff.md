@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 418 (418d, 31 Dec) · food pictures a little less real, two levels, then the food offer page in two samples · files/areas: claude/preview-set418/, automon-scratch/s418-food (sample only, no game file)
 - **Set 418 (30 Dec, OPEN · food pictures OK by the owner, COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** in-game 3D look, one Blender camera, tom yum + mango sticky rice. **Next:** page layout of the food offer (ask first: it changes his passed gold cards) or more dishes. claude/preview-set418/notes.md top block.
 - **Set 417 (30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** run end page (A7) OK + closed; copy-code message readable in the light theme. Backup + guard claude/sample-339zz f6a108c9; claude/preview-set417/notes.md.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
