@@ -1,5 +1,12 @@
 # Set 418 notes (food pictures)
-## 418c (30 Dec 2026): tom yum + mango sticky rice from ONE camera, owner OK ("ผ่าน", 30 Dec) - this block wins
+## 418d (31 Dec 2026): less real, two levels; owner now doubts the whole look - this block wins
+Sample only, no game file changed, no gate, values same. Verdict: **OPEN, the look is no longer settled.**
+- He first asked: "แก้อาหารเพิ่มอีกนิด มันยังดูเหมือนจริงไปนิด". Picks: two levels to compare, dish surface stays, both dishes at once. Page after the pictures: BOTH layouts as samples (gold cards and FF15 meal page).
+- Made with gen3.py: s1 = our 418c picture edited, smooth surfaces · s2 = from the empty dish, bigger rounder pieces. Camera within 1 % and 0.2 deg on all four. Shown: r4-dishes.jpg, r4-cards.jpg (top s1, bottom s2). Raw + cut-outs only in automon-scratch/s418-food/c (*-s1, *-s2).
+- Seen by Claude: s1 soup almost the same as before, s1 rice looks like ice cream · s2 rice + mango look most like a game · s2 prawns still look real (Gemini pulls back to real).
+- Owner after seeing them: "ผมว่าอาหารดูไม่เวิคภาพมันดูไม่ค่อยเข้าปะ คุณคิดว่าไง" = the food does not fit the picture; he asks Claude's opinion. No level picked. Do not make more dishes in the 418c look until he has decided.
+
+## 418c (30 Dec 2026): tom yum + mango sticky rice from ONE camera, owner OK ("ผ่าน", 30 Dec; doubted again 31 Dec, see 418d)
 Sample only, no game file changed, no gate, values same.
 - **Owner's answers (buttons):** A2 = cut out, no table · B1 = empty dish from Blender, Gemini puts the food in · C1 = cream stoneware · D1 = second dish mango sticky rice on a flat plate. Page layout NOT started; the food pictures are OK, so it is the next step.
 - Shown: r3-card.jpg (gold cards, 256 px) + r3-dishes.jpg (big, outline proof, 72 px, 36 px). Raw: r3-raw-*.jpg.
