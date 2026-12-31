@@ -1,0 +1,7 @@
+# bash run.sh <batch file> : 4 calls at a time, stops starting new ones when the quota is used up, skips finished ones
+cd D:/GitHub/automon-scratch/s418-food/h2
+one() { [ -f QUOTA ] && { echo "$1 skipped (quota)"; exit 0; }; [ -f "raw-$1.png" ] && { echo "$1 done before"; exit 0; }
+  t=$1; shift; python gen5.py $t "C:/Users/nuttr/AppData/Local/Temp/claude/s/910623970151/scratchpad/g2-$t" "$@"; }
+export -f one
+tr -d '\r' < $1 | xargs -P 4 -L 1 bash -c 'one "$@"' _
+echo ALL DONE; ls raw-*.png | wc -l

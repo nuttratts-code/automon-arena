@@ -1,7 +1,17 @@
 # Set 418 notes (food pictures)
-## 418h (31 Dec 2026): all 50 drawn, he sorts - this block wins
+## 418i (31 Dec 2026): second set, objects from the effect, 31 of 50 drawn - this block wins
+Sample only, no game file changed, no gate, values same. Verdict: **OPEN: he sorts both sets; 19 of the second set left.**
+- **Owner, own words:** "ทำสำรองมาอีกชุดหน่อยเป็นตัวเลือกเพิ่มเติมเน้นออกแบบมาให้เข้ากับสกิล เดะชื่อตั้งใหม่เอาได้" = a second set as extra choices, designed to fit the skill; names may change later. Nothing picked yet, the first set stays.
+- List with the reason per object: list-418i.md. Pictures h2/px-<ID>.png, sheets r8-b1 to b3.jpg (small picture on the right = first set).
+- **Left (19):** U3 C4 C6 U5 F2 S4 F3 X10 X11 C8 U2 X4 T8 D1 D2 D3 D4 D5 D6 = batches i12 to i18. Work folder automon-scratch/s418-food/h2: delete QUOTA, `bash run.sh batches.txt` (skips finished ones) -> cut5.py -> look.py -> `bash ../mock6.sh h2 "ID,ID,ID" ...` -> sheet6.py.
+- **Quota:** stopped 31 Dec 22:46 after 11 pictures. Two different answers: back in 4 h 57 min (1 Jan ~03:45) and back in 133 h (6 Jan ~11:50). Not known which one counts: try after 03:45, stop if it says no.
+- D1 to D6 are one family on purpose (six eggs, "born into the tribe"); S1 and C3 are both red potion (row of three / one big).
+- First set fixed: X4 (crossed broken arrow, 32 tall) and F3 (yellow steel blade, eight blade rows taken out, 42 -> 34). Old ones h/v1-X4.png, h/v1b-F3.png. Sheet r7-s6.jpg. Sheets r7-s4 / s5 still show the old two.
+- Weak, seen by Claude: T10 (fallen pawns look like stones), C5 (two steel plates more than shields), C7 (gaps in the fountain a little like eyes at 36 px).
+
+## 418h (31 Dec 2026): all 50 drawn, he sorts (418i above adds to it)
 Sample only, no game file changed, no gate, values same. Verdict: **OPEN: 50 of 50 shown (r7-s1 to r7-s5.jpg), waits for his pass / fail.** Pictures h/px-<ID>.png, real dots.
-- **Two still fail Claude's check, new words ready in objs.py (_re), not drawn: X4** (broken arrow, only 15 tall, thin) and **F3** (dagger still flame-shaped). Quota back about 18:25 on 31 Dec: delete the file QUOTA in the work folder, then `bash run.sh redo.txt` (b18 = X4 F3 X10; b19 is skipped).
+- (418i: both fixed) **Two still fail Claude's check, new words ready in objs.py (_re), not drawn: X4** (broken arrow, only 15 tall, thin) and **F3** (dagger still flame-shaped). Quota back about 18:25 on 31 Dec: delete the file QUOTA in the work folder, then `bash run.sh redo.txt` (b18 = X4 F3 X10; b19 is skipped).
 - Drawn a second time, better: S5, S1, D4 (first ones = h/v1-*.png). D4 lost its two lowest tail rows (37 -> 35). Recoloured dot by dot, not redrawn (recolour.py): X10 (was black on black), F3 (orange -> yellow).
 - **Quota:** first stop after 7 calls (back in 31 min), second after 12 more (back in 4 h 54 min).
 - Weak, his call: T9 (ring with teeth), X7 (Christmas bells), X6 (20 tall), F2 (dark grip on the dark card), X11 (little rust).

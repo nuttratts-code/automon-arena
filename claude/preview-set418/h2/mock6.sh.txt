@@ -1,0 +1,5 @@
+# bash mock5.sh "ID,ID,ID" ["ID,ID,ID" ...] : gold cards with the h pictures at x5, one game start
+W=$1; shift
+D=D:/GitHub/automon-scratch/s418-food
+AM_LANG=th LIMIT=100 LOG="$D/$W/mock.log" bash D:/GitHub/automon-arena/.claude/scripts/godot-run.sh D:/GitHub/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe --rendering-driver opengl3 --audio-driver Dummy --path D:/GitHub/automon-scratch/s339zzf/g --resolution 1920x1080 -s $D/mock5.gd -- $D/$W/out dark $W $D/$W "$@" | tail -1
+grep -E "^ROW|^DONE|SCRIPT ERROR|ERROR:" "$D/$W/mock.log" | tail -40
