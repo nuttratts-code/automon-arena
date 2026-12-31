@@ -1,4 +1,17 @@
 # Set 418 notes (food pictures)
+## 418e (31 Dec 2026): F1 charms, three pictures in two looks - this block wins
+Sample only, no game file changed, no gate, values same. Verdict: **OPEN, waits for the owner's look at r5-cards.jpg + r5-small.png.**
+- Owner: "ลองออกแบบ f1 มาดูหน่อย". Answers (buttons): A = BOTH looks, pixel and smooth 3D ("ลอลมา ทั้ง 2") · B1 = Gemini draws, Claude snaps to a real pixel grid · C1 = coin pouch (T1), stall lantern (T3), turtle-shell shield (S2) · D = no wording yet, "ยังก่อนขอลองดูก่อน": the cards keep today's names and the word อาหาร. Do not change words before he says so.
+- Told to him before drawing: the clash list (346 A1 B1, 339zw W1, 339zzd C1, 415j, 415r, 415z-2 X4, 413 English, 418c pictures, his 30 Dec "no pixel").
+- Research pass: thin. Found: outline shape first, few colours (Pixune, Bugnet); Hollow Knight already has a charm system, so no round metal medallions and no gothic grey. No source compares food with charms. Gemini (gemini-4-neon-high, 21,493 tokens) agrees with charms and native pixels; its warning: 51 things on the same cord look alike, so keep the cord small.
+- Pixel look: px1 = 48 px tall, 26 to 28 wide, shown x4 (192 px), about the same dot size as the creatures on the shop cards (about 4 px). px2 (64 px tall) not used: its dots would be smaller. Smooth look: s1.
+- 36 px: cutting the loop off leaves exactly the lower 36 of 48 rows = the same dots, no shrinking. With the loop it must shrink and gets soft.
+- Steps: gen4.py (px or 3d, ~1 min, ~23k Gemini tokens for three charms) -> charm_cut.py -> mock3.sh (mock3.gd.txt) -> sheet4.py. Work folder automon-scratch/s418-food/f1.
+- Weak spots seen by Claude: the pixel lantern is open, the dark ground shows through · charm outline is dark wine, the creatures' is black.
+- Not checked: light theme, phone size, English, design-critique (skill not in this session), ui-patterns tell count (page layout unchanged). PROVENANCE line only when a picture is picked.
+- PixelLab: the key on this PC is refused (401 on /balance, 31 Dec); the owner must renew it before any PixelLab work.
+- **Next:** his pick of the look, or fixes -> then words (อาหาร -> เครื่องราง), the corner icon, and only then the other 48.
+
 ## 418d (31 Dec 2026): less real, two levels; owner now doubts the whole look - this block wins
 Sample only, no game file changed, no gate, values same. Verdict: **OPEN, the look is no longer settled.**
 - He first asked: "แก้อาหารเพิ่มอีกนิด มันยังดูเหมือนจริงไปนิด". Picks: two levels to compare, dish surface stays, both dishes at once. Page after the pictures: BOTH layouts as samples (gold cards and FF15 meal page).
