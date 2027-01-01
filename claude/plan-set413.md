@@ -45,6 +45,7 @@ Why: with "every page first" + "backup per page" the newest game stays outside t
 - **First run (29 Dec, 415z-8, fight page):** 293be29b = main bb84391e merged in, 9 conflicts solved, dry merge now 0. Godot tests + causes: preview-set415/z/order-415z.md "415z-8 CLOSED".
 
 ## Part C — the port (starts when Part A is all OK; the sample is frozen from here)
+**Ask at the start of Part C (owner set 419 C1, 1 Jan 2027):** may a Sonnet helper edit code with a clear spec? Until then helpers only read and search (set 343 A1).
 - [ ] **C0** Last backup. New branch `claude/port-413` from main. Check: dry merge count + live = backup.
 - [ ] **C1 Same rules in both cores** (review item 2, B16): src/core shop.js + rules.js + runlog.js + runrunes.js + save.js get bench 6, overflow slot `xs`, merge result goes to the board, drop on the bench = insert (`in`), the new messages. Messages as key + values with the new Thai texts: plan-set414 Part 2.
   - `shop.bench` is a game value → HARD RULE 6 first (fresh AMCFG1 → cfgdiff → owner picks) → Balance Room published → cells to set back.

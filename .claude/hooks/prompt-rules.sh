@@ -6,7 +6,7 @@
 # Background <task-notification> prompts are not owner turns. Read-only. Never fails the prompt.
 # Set 292 (owner A1): also print the chat size (k tokens of the last call); >= 250k = close-out due (set 293: 300k · set 295 C2: 250k)
 # (measured 17-24 Nov: calls past 200k cost ~4.9M extra per chat vs ~2.6M for a new chat + close-out).
-# Set 339b (owner 4 Dec): warn at >= 170k (estimate; an order that would pass 200k goes to the next chat), STOP at >= 200k, close-out + new-chat card without asking.
+# Set 339b (owner 4 Dec): warn at >= 170k (estimate; an order that would pass 200k goes to the next chat), STOP at >= 200k, close-out + paste-message without asking (no cards since 6 Dec).
 # Set 340 B1 (old): warn at >= 220k (last round), STOP at >= 250k (29 of 121 chats 26 Nov-3 Dec ran past 250k, max 350k).
 cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
 in=$(cat 2>/dev/null)

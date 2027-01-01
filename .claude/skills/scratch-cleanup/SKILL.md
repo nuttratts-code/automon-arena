@@ -4,6 +4,8 @@ description: 'Disk cleanup on the owner''s PC (เคลียร์ไฟล์
 ---
 # Scratch cleanup (set 238, 16 Nov 2026 — done twice; owner A1)
 
+> Rules: CLAUDE.md "No write without a yes" + claude/workflow/security.md (ask / deny lists), art/library/README.md (never delete) — they win if anything differs.
+
 Deleting is permanent → the owner approves ONE list first (AskUserQuestion, A1 delete all / A2 part / A3 none). Never delete what is not on that list.
 
 ## Never delete

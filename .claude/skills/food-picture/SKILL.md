@@ -1,29 +1,38 @@
 ---
 name: food-picture
-description: 'Food pictures for the runes (ทำรูปอาหาร / รูปอาหาร / เจนอาหาร / จานอาหาร / ไอคอนอาหาร): every dish from ONE fixed Blender camera, Gemini puts the food into our empty bowl or plate, angle measured, cut out, shown on the gold card + 36 px. Use when the owner asks for a new dish, a batch of dishes or a fix to a food picture. Not page layout (ui-preview), creatures (char-idle), 3D props (asset-3d).'
+description: 'Pictures of the runes (รูปรูน / รูปอาหาร / เจนรูปรูน / วาดของรูน / คัดรูปรูน / แก้รูปรูน): small PIXEL objects, no dish, no cord; Gemini draws three per call, Claude cuts them to one pixel per dot, shown x5 on the gold card + 36 px. Use to draw, fix or sort rune pictures. Not the food button or page layout (ui-preview), creatures (char-idle), 3D props (asset-3d).'
 ---
 
-# food-picture (set 418c, owner OK on the look 30 Dec 2026)
+# food-picture (pixel objects, owner pick set 418f, 31 Dec 2026 · rewritten set 419b)
 
-> Look picked by the owner: claude/preview-set339/PICKS.md "Food pictures". Example of the right look: claude/preview-set418/r3-card.jpg. History + rejected looks: claude/preview-set418/notes.md. Owner's PC only (Blender, agy, Godot).
+> Rules: claude/preview-set339/PICKS-shop.md "Food pictures" (the pick), claude/workflow/gemini.md, claude/workflow/security.md part 2 — they win if anything differs.
+> What is drawn, what is left, which batch is next: claude/preview-set418/notes.md, top block. Right look: claude/preview-set418/r6-cards.jpg, bottom row. The first look (3D dishes from one Blender camera, set 418c) was replaced: claude/workflow/food-picture-ref.md, only when the owner asks for dishes again. Owner's PC only (agy, Godot).
 
-## Never change per dish
-- Camera, lamps, canvas: `stage.py` PITCH 35, LENS 85, DIST 62, AIM z 4.9, both lamps, 1024 px. Card frame (80,170,944,860), small frame (80,120,944,984) in `sheet2.py`. Never crop to the dish: that breaks the same scale.
-- Look: in-game 3D model food, few BIG smooth pieces, amber light, cream stoneware, cut out, no table, no steam. "Photograph / hero / crisp" words and small detail (heads, feelers, droplets) = the look the owner rejected.
-- Never name a game to Gemini, never send it another game's picture. It gets only our own empty dish.
+## The look, same for every rune
+- One big simple object per rune, just the object: no dish, no cord, no loop, no stand unless the object needs one. Real pixel art: one flat colour per dot, dark one-dot outline, light from the top left, at most 12 colours.
+- Box 28 wide x 34 tall: tall objects 31 to 34 dots, wide ones about 28 wide and 20 to 30 tall. All stand on one bottom line. Shown x5 on the gold card; at 36 px the native dots, never shrunk.
+- The card is very dark: mid and light tones, no big black areas, no parts one dot thin.
+- Never: face, eyes, skull, religious thing, writing, round metal medallion, the small icons already in use (heart, sword, hourglass, open book, six tribe signs), the outline of another rune's object.
+- Refused, do not offer again: 3D look, cord or bead, solid lantern walls, a pure black outline.
+- Gemini gets only our own three passed objects as a style sample. Never name a game, never send another game's picture.
 
 ## Before the first call
-Ask which dishes, bowl or plate for each, and what must be in the food (owner rule set 299). Dish names come from the owner (set 346), never invented. A new dish shape (cup, pot, long plate) = new profile in `stage.py`, show the empty dish first.
+1. **Object list first:** rune id, effect, object, why it fits the effect (examples list-418g.md, list-418i.md). The effect decides, then the name. Live runes = 53 (46 + the owner's 7 own C runes); T2 S3 S9 F4 F5 are deleted.
+2. Ask only what the order leaves open (owner rule set 299). Standing answer for sets 1 and 2: draw all without a stop, he sorts pass / fail himself.
+3. Never rename a rune and never change the word อาหาร: both are the owner's (sets 346, 418e).
+4. Quota: read the top block of the notes for the day it is back. The LONG answer ("reset after 109h") was right, the short one wrong. Do not try before that.
 
 ## Steps
-Scripts: `claude/preview-set418/` (kept copy) = `D:/GitHub/automon-scratch/s418-food/` (work folder; results in its `c/`; folder gone → copy the scripts back, `mock2.gd.txt` → `mock2.gd`). Run from the work folder.
-1. **Empty dish** (only a new shape, or `c/` is gone; ~35 s): `"/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup --python stage.py -- D:/GitHub/automon-scratch/s418-food/c` → `python stage_post.py`.
-2. **Food text:** one line per dish in `FOOD` of `gen2.py`: dish shape + 3 to 6 big pieces with count, place and colour + one green accent. Leave KEEP and LOOK alone.
-3. **Generate** in the background: `python gen2.py <dish> <tag> <empty folder in the scratchpad>` (~1 min, ~22k Gemini tokens; two at once worked, more not tried). "quota exceeded" = wait ~5 min; it retries only when the server is full.
-4. **Measure + cut:** `python fit.py c/raw-<dish>-<tag>.jpg <bowl|plate> c/<dish>-<tag>.png`. Pass = shift < 3 px, width and height within 1 %, camera within 1 degree of 35. It moves the dish back exactly; outside those limits generate again instead.
-5. **Sheet:** `python sheet2.py <tag>` (its list holds the two dishes of set 418: change names there) → look for a violet rim or a blue tint, ×3 zoom on the edge.
-6. **On the card:** `bash mock2.sh <name> <full path card-A.png> <full path card-B.png> lin 256` → `out/<name>.png` (~10 s; the two names on the cards are in `mock2.gd`).
-7. **Show** the card shot + the sheet, with what does not read at 36 px. Wait for the owner's OK, one round at a time.
+Scripts: kept copy `claude/preview-set418/h2/` (`*.sh.txt` = `*.sh`) · work folder `D:/GitHub/automon-scratch/s418-food/h2/`, with `mock5.gd` + `mock6.sh` one level up. A new set = a new folder beside h2 with the same scripts. Run inside the set's folder.
+1. **Words:** one line per rune in `objs.py`: (name, English object for Gemini, Thai object, why it fits). English = shape + 2 to 4 big parts with place and colour. Leave SCENE and LOOK in `gen5.py` alone.
+2. **Batches:** `batches.txt`, one line = `<tag> <id> <id> <id>`. Three per call, never two that look alike in one call.
+3. **`run.sh` holds two fixed paths:** the `cd` line = this set's folder; the start folder of the calls = THIS chat's scratchpad (the saved one belongs to an old chat).
+4. **Draw** in the background: delete the file `QUOTA`, then `bash run.sh batches.txt` (4 calls at a time, about 23k Gemini tokens each, skips finished tags, writes `QUOTA` and stops when it is used up) → `raw-<tag>.png`.
+5. **Cut:** `python cut5.py <tag> <id> <id> <id>` → `px-<ID>.png`. "N objects found" = an object fell apart or two touch: look at the raw picture first.
+6. **Claude looks first:** `python look.py <out.png> <ids>`, then the four points of skill ui-preview 5d. Clear fail (outline not readable at 36 px, too short, black on dark, flame or face by chance) → new words, draw again under a new tag. The old picture stays as `v1-<ID>.png`.
+7. **Small faults = dots, not a new call:** recolour or take out rows by script (`h/recolour.py`, `nocord.py`). Every other dot stays.
+8. **On the card:** `bash ../mock6.sh h2 "ID,ID,ID" "ID,ID,ID"` (one game start, ~15 s) → `python sheet6.py <out.jpg> "<Thai title>" "ID,ID,ID" …`. Card box not found = read `mock.log`.
+9. **Show** the sheets with the 5d line + the weak ones by name. He sorts; nothing counts as passed before he says so.
 
-## After the owner's OK
-Cut-out + raw into the set's `claude/preview-setN/`, a line in `art/PROVENANCE.csv` (gemini, script, date, licence as the set 418c line), PICKS.md only when the look itself changes. art/library/ once the dish belongs to a rune.
+## After the owner's pick (only the passed ones)
+Picture → `art/library/pictures/` with its INDEX.csv row (read art/library/README.md first) · a line in `art/PROVENANCE.csv` like the r6-px line of set 418 · count in PICKS-shop.md "Food pictures" · notes.md top block. Into the game = the port, on his order.

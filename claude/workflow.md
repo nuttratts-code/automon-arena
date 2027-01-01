@@ -17,7 +17,7 @@ V1.30 · 30 Nov 2026 (set 318 doc audit: index rows + Gemini note + Relay order)
 | Security (HARD RULE 9) | claude/workflow/security.md | CLAUDE.md (set 190) |
 | Ripple check map (HARD RULE 8) | claude/workflow/ripple.md | CLAUDE.md (set 186) |
 | Second opinion + AI pictures: Gemini via agy (PC only) · ChatGPT retired, its file keeps the painted-piece + icon recipes | claude/workflow/gemini.md · chatgpt.md | CLAUDE.md (sets 293, 411) |
-| Long reference parts of skills | claude/workflow/*-ref.md (art-look-ref, asset-3d-ref, char-idle-ref) | the skill that links them |
+| Long reference parts of skills | claude/workflow/*-ref.md (art-look-ref, asset-3d-ref, char-idle-ref, food-picture-ref) | the skill that links them |
 
 ## Task set (rule 10 · always)
 - 1 task set = decide → edit → test → publish once. Ask all decision questions at once as multiple choice; do not start heavy work until answered.

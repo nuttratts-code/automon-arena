@@ -1,4 +1,4 @@
-# Weekly review — 25 Dec 2026 – 1 Jan 2027 (set 419) · PICKED 1 Jan: A1 · B1 · D1 · E1 (experiment) · F1 · C = open (see C) — NOT applied yet, next chat applies
+# Weekly review — 25 Dec 2026 – 1 Jan 2027 (set 419) · PICKED 1 Jan: A1 · B1 · C1 · D1 · E1 (experiment) · F1 — B D E F applied in set 419b; A = its list waits for the owner's OK (Relay)
 
 Window = since set 409 (25 Dec 13:00) to 1 Jan 22:00, 7 days. Numbers: git on origin/main + PC chat transcripts, estimates. "Not shown" ≠ proven. Rounds 1–3 + the monthly rule test in one chat. Audit reading by one Sonnet helper (owner A1 today); its main findings were checked again in the files before they came in here.
 
@@ -41,7 +41,8 @@ C has 11.3 GB free. New chats clean up after themselves now, but 588 older chat 
 ### C. Lost question: may a Sonnet helper also edit code? (owner asked 27 Dec, the answer got no reply)
 Now: helpers only read and search, asked each time (set 343 A1). 9 of 436 commits this week touched code, so there is little to hand over today; the port (plan-set413 C1–C4) has a lot of it.
 - **C1 (rec):** keep the rule, ask again when the port starts.
-- **Owner 1 Jan: "which one saves more?" → answer given: C1. Each helper of this review read 100k–154k tokens in total for one job, because it reads the project rules again; so a small code fix costs more with a helper, a big one (the port) costs less in the main chat. Waits for his yes; until then the old rule stays.**
+- **Owner 1 Jan: "which one saves more?" → answer given: C1. Each helper of this review read 100k–154k tokens in total for one job, because it reads the project rules again; so a small code fix costs more with a helper, a big one (the port) costs less in the main chat. **
+- **Owner 1 Jan (419b): C1, keep the rule; ask again when the pages start moving into the game (plan-set413 Part C).**
 - C2: allow code edits with a clear spec now; still asked each time, Claude checks, gate as always. Pictures and effects never.
 
 ### E. Flaws the owner saw first ← experiment
