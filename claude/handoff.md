@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 418 · round 418j: draw the last 19 pixel objects of the second set · files/areas: claude/preview-set418/, automon-scratch/s418-food/h2
 - 🔒 set 419 · weekly review 25 Dec – 1 Jan (read only until the owner picks) · files/areas: claude/review-2027-01-01-weekly.md, rule docs + skills after his picks
 - **Set 418 (31 Dec, 418i OPEN · sample only, no gate, no publish · values same):** rune pictures = small PIXEL objects, no cord, x5. First set 50 of 50 shown; second set (objects from the effect, list-418i.md) 31 of 50, 19 left, Gemini quota back 1 Jan ~03:45 or 6 Jan. **Waits for the owner:** which picture per rune id. Words stay อาหาร until he says so; do not type the names (set 346). **Next:** draw the 19, his sorting → claude/preview-set418/notes.md top block.
 - **Set 417 (30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** run end page (A7) OK + closed; copy-code message readable in the light theme. Backup + guard claude/sample-339zz f6a108c9; claude/preview-set417/notes.md.
