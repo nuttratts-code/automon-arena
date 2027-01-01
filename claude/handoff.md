@@ -2,7 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 419 · weekly review 25 Dec – 1 Jan (read only until the owner picks) · files/areas: claude/review-2027-01-01-weekly.md, rule docs + skills after his picks
+- **Set 419 (1 Jan, PC · OPEN · docs only · values same):** weekly review done, owner picked A1 B1 D1 E1 F1; C (may a Sonnet helper edit code) = told "C1 saves more", waits for his yes. **Next (419b):** apply claude/review-2027-01-01-weekly.md: B, D, E, F first (docs), then A with skill scratch-cleanup (list first, his OK before any delete), regenerate instructions.md, review → archive.
 - **Set 418 (31 Dec, 418i OPEN · sample only, no gate, no publish · values same):** rune pictures = small PIXEL objects, no cord, x5. First set 50 of 50 shown; second set (objects from the effect, list-418i.md) 31 of 50, 19 left, Gemini picture quota back 6 Jan ~11:50 (418j tried 1 Jan 22:20: still out, nothing drawn). **Waits for the owner:** which picture per rune id. Words stay อาหาร until he says so; do not type the names (set 346). **Next:** from 6 Jan 11:50 draw the 19, his sorting → claude/preview-set418/notes.md top block.
 - **Set 417 (30 Dec, PC · COMPLETE WITH NOTES · sample only, no gate, no publish · values same):** run end page (A7) OK + closed; copy-code message readable in the light theme. Backup + guard claude/sample-339zz f6a108c9; claude/preview-set417/notes.md.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
@@ -26,6 +26,7 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - Cross-account (set 345b): the 2nd account is an invited Editor of game / Balance Room / check (publish + db read both sides; AMCFG1 paste only if a db read fails). Runlog viewer = 2nd account only. Mirror by hand: plugin frontend-design, connectors off (set 306).
 
 ## Pending bundle ("งานรอรวม")
+- CI: the Godot download in .github/workflows/tests.yml has no retry (main red 26 Dec, curl 403, ab811cff): add one (code = branch + gate) (set 419 F1)
 - **Character information page (owner 23 Dec, set 339zzb: noted for later, do not start):** one new page, each creature's forms + details; form 3 stays hidden until unlocked, same unlock record as the detail panel (app.gd `forms_file`, built 339zzc). New page = rule-change + ui-preview first.
 - **Hallmark follow-ups (set 369b):** Fight cyan glow edge (#6fe0ff) still in built samples (s342h/g, r38port) → drop at the next shop sample round (ui-patterns DO 39) · hub/Balance Room audit fixes when those files are open.
 - **UX/UI U1–U15 (set 353 play-test, owner 14 Dec: noted):** claude/preview-set353/findings.md (home, untracked); 353e done → owner picks → ui-preview.
