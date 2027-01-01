@@ -6,6 +6,7 @@ Exception (set 318 G4-09): a decided review that code or a rule doc still links 
 
 | File | Topic | Status |
 | --- | --- | --- |
+| review-2027-01-01-weekly.md | Weekly review 25 Dec–1 Jan (set 419): drive C · food-picture skill old look · helpers editing code · PICKS.md size · check before sending a picture (experiment) · small fixes | open (owner picks A–F) |
 | archive/reviews/review-2026-12-25-weekly.md | Weekly review 21–25 Dec (set 409): A1 hub checked every 5 min (experiment) · B1 smaller own pictures · C1 PICKS.md · D1 cheat-key check · E1 sample backup · F1 text fixes | decided (applied set 409) |
 | review-2026-12-28-structure.md | Set 412 structure review of the Godot game: base is right, 10 items by importance (backup / port, two rule sets, saves, fight freeze, shop load, test keys, sound, English, run flow, clean-up) with measured numbers | open (1 a done; owner picks the rest) |
 | review-2026-12-23-sample-code.md | Set 403 code review of the 339zz sample (branch claude/sample-339zz): 27 bugs, test keys, dead code; 8 fixed in the sample (set 403b), 19 open | open (owner picks) |
