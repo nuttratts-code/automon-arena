@@ -4,7 +4,7 @@ Sample only, no game file changed, no gate, values same. Verdict: **OPEN: he sor
 - **Owner, own words:** "ทำสำรองมาอีกชุดหน่อยเป็นตัวเลือกเพิ่มเติมเน้นออกแบบมาให้เข้ากับสกิล เดะชื่อตั้งใหม่เอาได้" = a second set as extra choices, designed to fit the skill; names may change later. Nothing picked yet, the first set stays.
 - List with the reason per object: list-418i.md. Pictures h2/px-<ID>.png, sheets r8-b1 to b3.jpg (small picture on the right = first set).
 - **Left (19):** U3 C4 C6 U5 F2 S4 F3 X10 X11 C8 U2 X4 T8 D1 D2 D3 D4 D5 D6 = batches i12 to i18. Work folder automon-scratch/s418-food/h2: delete QUOTA, `bash run.sh batches.txt` (skips finished ones) -> cut5.py -> look.py -> `bash ../mock6.sh h2 "ID,ID,ID" ...` -> sheet6.py.
-- **Quota:** stopped 31 Dec 22:46 after 11 pictures. Two different answers: back in 4 h 57 min (1 Jan ~03:45) and back in 133 h (6 Jan ~11:50). Not known which one counts: try after 03:45, stop if it says no.
+- **Quota:** stopped 31 Dec 22:46 after 11 pictures. 418j tried again 1 Jan 22:20 (one call, i12): still out, "reset after 109h30m16s" = **6 Jan ~11:50**, the same moment as the long answer of 31 Dec; the short one (4 h 57 min) was wrong. Nothing drawn in 418j, do not try before that.
 - D1 to D6 are one family on purpose (six eggs, "born into the tribe"); S1 and C3 are both red potion (row of three / one big).
 - First set fixed: X4 (crossed broken arrow, 32 tall) and F3 (yellow steel blade, eight blade rows taken out, 42 -> 34). Old ones h/v1-X4.png, h/v1b-F3.png. Sheet r7-s6.jpg. Sheets r7-s4 / s5 still show the old two.
 - Weak, seen by Claude: T10 (fallen pawns look like stones), C5 (two steel plates more than shields), C7 (gaps in the fountain a little like eyes at 36 px).
