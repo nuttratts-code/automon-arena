@@ -21,4 +21,4 @@ Long rows from before the split: `git show 84059080:claude/preview-set339/PICKS.
 | Words | **ไอเทม** (English: item), not อาหาร, not รูน · the verb is ใส่ให้, on cards "เมื่อใส่ให้ 1 ตัว", never จัดให้ (418s D1) · built everywhere in the sample | 418q B1 (before: อาหาร, 339zw W1, 339zzd C1) |
 | English | Reroll · Next round · Round · Bench · Extra · Steel Blaze Thunder Wind Spirit Demon | 339zs A1, 339zt G1–J1 |
 | Form 3 | ★ and ★★ = form 1, ★★★ = form 3 · dark shape + light edge until unlocked, kept across runs | 339zzb B2 C1 D1 |
-| Thai texts of all pages | the 592 rows of set 414, OK 28 Dec · English waits until all Thai is finished, then in one go | 414g |
+| Thai texts of all pages | the 592 rows of set 414, OK 28 Dec · English waits until all Thai is finished, then in one go: no English picture, shot, name or question before he orders it (said again 2 Jan) | 414g, 418w |
