@@ -1,4 +1,8 @@
 # Set 418 notes (food pictures)
+## 418s (2 Jan 2027): chest + verb in the sample, seven item card designs (list-418k.md "418s DONE" wins)
+Sample only, no repo game file changed, no gate, values same. Verdict: **OPEN: waits for his pick of a card design (1 to 7, or a mix); chest and verb are in.** critique ✓ · tells 1 (computed soft light behind the picture: a painted ground replaces it when a design is built).
+- Rebuild: `python s-patch.py <game folder>` after q-patch.py -> `--headless --import` -> q-cards.gd with "X10,D6,F2" into automon-scratch/s418-food/s/out (tag s) -> `python s-mock.py` (`hard <folder>` = gold, white and dark items on the designs).
+
 ## 418r (2 Jan 2027): backpack + chest icon sheet (list-418k.md "418r DONE" wins)
 Sample only, no game file changed, no gate, values same. Verdict: **OPEN: icon = chest (A2), verb จัดให้ goes (his "เมื่อใส่ให้"), cards NOT passed: several designs wanted, levels clearer. Next = list-418k.md "418s", nothing started.** Claude's own call, ask: version b of the chest was shown, a is the spare. Rebuild: `python r-key.py b` -> `bash r-shot.sh` -> `python r-sheet.py`.
 

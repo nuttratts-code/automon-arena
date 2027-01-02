@@ -8,7 +8,7 @@ Page played and passed 24 Dec, closed by the owner 29 Dec (415z-8 A2). State of 
 |---|---|---|
 | Bottom team cards / bands | none, do not propose again | 407d |
 | Fight clock | no plate, same text size, dark edge like the pause icon | 414e, 414f T2 |
-| Food of each side, upper corners | the item icon alone: no plate, words or number; press = the list · icon = **chest** (418r A2, preview-set418/r-chest-b.png, not built yet; before: cloche) | 415j B2, 418r A2 |
+| Food of each side, upper corners | the item icon alone: no plate, words or number; press = the list · icon = **chest** (418r A2, preview-set418/r-chest-b.png, in the sample since 418s; before: cloche) | 415j B2, 418r A2 |
 | Fight log | falls only, no numbers, the same at every speed · ours left + blue, foe right + red, a grey arrow only to the one who falls · burn = a flame in the striker's place, storm = only the one who falls · middle of the upper edge, 3 rows, pushed out by new ones, all fade 3 s after the last · K3 band and ends stay · entrance: the striker rams, the one who falls flashes white, shakes, turns grey | 415h A2 C1 D1, 415i entrance 1 |
 | Detail panel | the shop's panel with two pages, on the opposite side, upper part 18 px up · page 1 = HP bar (wider) with the shield in words on its line, cooldown bar (narrower), then the chips (none = "ไม่มีสถานะ") · page 2 = star tabs + skill · corner button = arrow alone | 407h, 407j V1, 407t A1 B1 C2, 407v A1, 407w A1 B3 |
 | Worse values | red by good / bad, not by the sign | 407i B1 |
