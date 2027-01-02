@@ -1,6 +1,6 @@
 # Set 418 notes (food pictures)
 ## 418t (2 Jan 2027): where the rarity word goes, boss offer with the gold cards (list-418k.md "418t DONE" wins)
-Sample only, pictures only, no game file changed, no gate, values same. Verdict: **OPEN: waits for his pick of the spot (A1 A2 A3) and of the two boss cards (B1 B2).** critique ✓ · tells 1 (computed soft light behind the picture, as in 418s). Placement: plate A = centre line of the frame line, same 3 px line and cut corners as the frame, one width for the three levels · plate B = 14 px from both edges · word C = same left edge as name and text.
+Sample only, pictures only, no game file changed, no gate, values same. Verdict: **OPEN: pictures done, picked A1 (plate on the top edge) + B1 (boss cards centred) + the pick button goes; building not started = list-418k.md "418u".** Claude's own calls, ask: name centred on the band (shown in A1, kept), width and height of the plate (shown, kept). critique ✓ · tells 1 (computed soft light behind the picture, as in 418s). Placement: plate A = centre line of the frame line, same 3 px line and cut corners as the frame, one width for the three levels · plate B = 14 px from both edges · word C = same left edge as name and text.
 - Rebuild: copy t-cards.gd.txt to automon-scratch/s418-food/t/t-cards.gd -> sample game with "win:X10,D6,X9 boss:X9,T10 sc:T10,X7,F1" into automon-scratch/s418-food/t/out (tag t) -> `python t-mock.py` (`hit` = items covered by the plate).
 
 ## 418s (2 Jan 2027): chest + verb in the sample, seven item card designs (list-418k.md "418s DONE" wins)
