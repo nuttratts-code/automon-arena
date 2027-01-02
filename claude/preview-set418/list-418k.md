@@ -139,7 +139,18 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 - **For the day it goes in:** the details button is 32 high and the backpack is 26 x 26 there, so it nearly touches the frame: draw it about 22 wide. The chest fits as it is. Picked icon = copy to data/ui_shop/s347/rune.png of the sample, PROVENANCE line "AI (owner accepted risk set 219 D)", Flow / Nano Banana 3, 2027-01-02.
 - Check before sending: colour ok, edges ok, all four spots ok, readable ok. design-critique skill not run (small part sheet, chat near 200k).
 
-### 418w = the next step (his order of 2 Jan after the 418v sheets, nothing of it started: the chat was over 200k)
+### 418x = the next step (his order of 2 Jan after the 418w pictures, nothing of it started: the chat was over 200k)
+- **His words (typed): "A และไปออกแบบการใส่ไอเทมให้ตัวละครใหม่หน่อย ไม่เอาเลือกจากชื่อแบบนี้".**
+- **"A" is not certain:** the three buttons had no letters (first = "ใส่ในเกมและจัดปุ่ม": build design 2 in the sample, line up the two list buttons of X7), and the same message named "A1 กล่องรายละเอียด" as a later job. Claude's reading: the first button. Say it in the question round, do not guess.
+1. **Build design 2 in the sample** = 418w step 2 below, Thai only. Lining up the list buttons falls away: those buttons are going (point 2). Until the new way is picked the window keeps today's list button as it is. Measure the red line again on the built rows (pictures: 5.4, 6.4, 5.2; limit 4.5).
+2. **New way to give an item to a creature, no picking from a list of names.** Pictures first, then wait for him (418w: he wants to see before it is built).
+   - **Today, the only way:** `_slot_pick` in scripts/ui/popups.gd (OptionButton, one line per creature on the board: "Jellight เลเวล 1 หน้าล่าง") -> `app.do_place_rune(id, slot, partner)` app.gd:1222. Needed for items with scope one; X7 asks for a second creature (partner). The item follows its creature; on the bench it does not work.
+   - **Read first:** skill ui-patterns "Before drawing" (how similar games do it, not looked up yet), PICKS.md, the rune rules in shop-merge-rules.md (grep, a clash = tell him).
+   - **Directions to offer, none drawn, none picked:** G1 press the item, the window closes, the creatures that can take it light up, press one on the field · G2 drag the item onto the creature · G3 the field as a small map of 6 places with the creature pictures inside the item window. Mixes are possible (G1 + G2).
+   - **Ask in the same round:** from where he wants to start it (item window, right after choosing the card, the item row in the details box) · how a given item is taken back or moved · what the second creature of X7 looks like. Creature pictures = from the hub with all its settings.
+3. After that, one page at a time: A1 details box · A2 item list in a fight.
+
+### 418w DONE as pictures (2 Jan), its step 2 (build) is still to do; this is the order as it was written
 - **His words (button): "แบบ 2 แสงจางไปทางขวา ทำภาพอังกฤษให้ดู แล้วใส่ในเกมตัวอย่าง".** = design 2 for both pages (list + one-item window). He said nothing against the x2 pictures and the closer lines of a row; the question about the scroll bar was not answered: leave it as it is.
 0. **Changed by him at the start of 418w (2 Jan, buttons): English is skipped for now ("ก็เคยบอกไปแล้ว ให้ข้ามอังกฤษไปก่อน") = step 1 and every EN shot below are dropped; and he wants to SEE a picture before it is built** = Thai pictures of design 2 for the cases 418v did not show, then wait.
    - **Shown 2 Jan, NOT in the game:** w-list.png (now / design 2, eight rows) + w-windows.png (X9, X7, X8, T8, U4, D4), made by w-mock.py on fresh shots (w-pages.gd.txt). Body of the window = the real layout of the game (text line 57, next line 65, held line 49, list button 80, gaps 9 and 18, buttons 84, edge 27), so the height follows the content: 400 (X9) to 596 (X7); only X8 needs two lines of text.

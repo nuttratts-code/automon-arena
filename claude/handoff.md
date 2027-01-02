@@ -1,10 +1,9 @@
-# Automon Arena handoff (English · updated 2 Jan 2027 set 418u)
+# Automon Arena handoff (English · updated 2 Jan 2027 set 418w)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 418w · item list + item window, design 2 (sample only, Thai pictures first) · files/areas: claude/preview-set418, automon-scratch/s339zzf/g popups.gd
 - **Set 421 (2 Jan, PC · MERGED f95e6acc GATE: PASS, hub tests 23/23 + unit 45/45 · UI: design skill ✓ shots ✓ critique ✓ · review ✓ ripple ✓ · CI ✓ · values same):** hub tab "ไอเทม" grouped by tribe or effect, he moves a rune on its card; hub restarted, tab checked. **Next:** the rest = set 418k below.
-- **Set 418 (2 Jan, 418v · OPEN · sample only, values same):** in the sample s339zzf/g: 53 rune pictures, the word **ไอเทม**, chest icon, the new item card, เพลิงเผา no longer breaks. Item list + item window: he picked **design 2** (light fades to the right, picture only so far). English skipped until he orders it. 418w: Thai pictures of the other cases shown (w-list.png, w-windows.png). **Next:** his OK, then build it in the sample → claude/preview-set418/list-418k.md "418w" step 2. Names into the real game only on his order ("Next" 1).
+- **Set 418 (2 Jan, 418w · OPEN · sample only, values same):** in the sample s339zzf/g: 53 item pictures, the word **ไอเทม**, chest icon, new item card. Design 2 of the item list + window shown in all cases as Thai pictures, NOT in the game yet; red line readable on all three colours. English skipped until he orders it. **Next:** 418x = build design 2 + draw a new way to give an item (no list of names) → claude/preview-set418/list-418k.md "418x". Names into the real game only on his order ("Next" 1).
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, OPEN · sample only):** HL-6 Guarilla test, 408d shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Keep automon-scratch/hl6-3d.
