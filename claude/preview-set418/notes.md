@@ -1,5 +1,8 @@
 # Set 418 notes (food pictures)
-## 418i (31 Dec 2026): second set, objects from the effect, 31 of 50 drawn - this block wins
+## 418k (2 Jan 2027): he sorted all 53 in the hub - list-418k.md wins over everything below
+Sample only, no game file changed, no gate, values same. Verdict: **OPEN: 39 pictures picked · 14 to draw again (13 new + F1 = the anvil of U7), from 6 Jan ~11:50 · 39 proposed names wait for his pick.** The "19 left" and batches i12 to i18 below are out of date.
+
+## 418i (31 Dec 2026): second set, objects from the effect, 31 of 50 drawn
 Sample only, no game file changed, no gate, values same. Verdict: **OPEN: he sorts both sets; 19 of the second set left.**
 - **Owner, own words:** "ทำสำรองมาอีกชุดหน่อยเป็นตัวเลือกเพิ่มเติมเน้นออกแบบมาให้เข้ากับสกิล เดะชื่อตั้งใหม่เอาได้" = a second set as extra choices, designed to fit the skill; names may change later. Nothing picked yet, the first set stays.
 - List with the reason per object: list-418i.md. Pictures h2/px-<ID>.png, sheets r8-b1 to b3.jpg (small picture on the right = first set).

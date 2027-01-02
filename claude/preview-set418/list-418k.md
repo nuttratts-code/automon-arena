@@ -1,0 +1,87 @@
+# Set 418k (2 Jan 2027): the owner sorted all 53 runes in the hub tab "ไอเทม"
+
+Read from art/hub/runes/latest.json on 2 Jan 14:44 (live file, not in git; it wins if he changed something later).
+39 pictures picked, 14 to draw again, 14 Thai names typed. Sample only: nothing is in the game or the Balance Room.
+
+## Owner's answers (buttons)
+- **A1** the 11 new objects below, whole list. U6, T7, S4 are his own words (notes in the hub).
+- **B1** C7 = น้ำพุวิเศษ (the full น้ำพุศักดิ์สิทธิ์ has 17 letters, the game takes 16). Done in the hub.
+- **C1** the Thai text in the English box of T6 is taken out. Done in the hub.
+- **D1** Claude proposes names for the 39 runes still on the old name. Table below, **waits for his pick**.
+
+## Pictures in use (39)
+- First set (`h/`): X2 X3 X9 S7 S8 F6 T11 C1 T6 S1 C3 X5 S6 U3 C4 C6 U5 F2 F3 X10 C8 U2 T8 D1 D4 D6, and the passed ones T1 S2.
+- Second set (`h2/`): X8 U7 T5 T10 S5 T9 X7 C5 U4 C7 X1.
+- The rest of the 19 missing second drawings is no longer needed: U3 C4 C6 U5 F2 F3 X10 C8 U2 T8 D1 D4 D6 have a picked first drawing.
+
+## To draw again (14: 13 new drawings + 1 that exists)
+| id | effect | new object | from |
+|---|---|---|---|
+| T3 | ร้านเพิ่ม 1 ช่อง | แผงขายของหลังคาผ้าใบลายทาง | A1 |
+| T4 | สุ่มร้านฟรี 1 ครั้ง | ตั๋วทองมีรอยปรุ (no writing on it) | A1 |
+| U8 | ขายแล้วได้ตัวเดิม Lv1 คืน | กล่องพัสดุมีลูกศรวนกลับ | A1 |
+| T12 | ดาเมจตี +35% แต่ HP สูงสุด −20% | นวมชกมวยแดงแปะพลาสเตอร์ | A1 |
+| U6 | 1 ตัวตีเพิ่ม 1 ฮิต | ลูกธนู 1 ดอก | owner |
+| F1 | เผ่าเหล็กกล้า เกราะที่ได้ +20% | ทั่งตีเหล็ก = h/px-U7.png, no drawing needed | A1 |
+| X6 | เพื่อนที่เลือกรับดาเมจแทน 50% | หุ่นฟางซ้อมรบ (no face) | A1 |
+| T7 | แถวกลาง คูลดาวน์ −5% | ฮาร์ป | owner |
+| S4 | 1 ตัว ช็อตต่อฮิต +1 | แบตเตอรี่ | owner |
+| X11 | ศัตรู HP สูงสุด −10% | ขวดกรดเขียวกัดแผ่นเหล็ก | A1 |
+| X4 | ยกเลิกฮิตที่จะทำให้ล้ม 1 ครั้ง | ห่วงชูชีพ | A1 |
+| D2 | ได้เผ่าเพลิงเผาเพิ่ม | กองไฟ | A1 |
+| D3 | ได้เผ่าสายฟ้าเพิ่ม | เมฆมีสายฟ้าผ่าลงมา | A1 |
+| D5 | ได้เผ่าภูติเพิ่ม | ปีกแฟรี่สีฟ้าใส | A1 |
+
+Draw day = from 6 Jan ~11:50 (Gemini quota), five calls of three or fewer. They go into the second slot: keep an old second drawing as `h2/v1-<ID>.png`, write `h2/px-<ID>.png` + its `cards.json` entry (F1 = a copy of h/px-U7.png). Batches i12 to i18 are out of date: write new ones.
+
+## Names: proposal for the 39 (waits for the owner)
+"=" means keep the old name. English is a draft for all.
+| id | old | new | English |
+|---|---|---|---|
+| T1 | ร่ำรวย | ถุงเงิน | Coin Pouch |
+| T3 | แผงใหญ่ | แผงขายของ | Market Stall |
+| T4 | มองหา | ตั๋วทอง | Golden Ticket |
+| X8 | หัวการค้า | ตาชั่งหัวใจ | Heart Scales |
+| X2 | แม่เหล็ก | = | Magnet |
+| X3 | ฟิวชั่น | ขวดสองคอ | Twin Flask |
+| U8 | เงา | พัสดุตีกลับ | Returned Parcel |
+| X9 | ทำนาย | กล้องส่องไกล | Spyglass |
+| S7 | หอก | = | Spear |
+| F6 | ดาบอสูร | = | Demon Blade |
+| T11 | บอลหิมะ | = | Snowball |
+| T12 | เลือดเข้าตา | นวมแดง | Red Glove |
+| S5 | ระดมยิง | กระบอกลูกธนู | Quiver |
+| C1 | ธนูวายุ | = | Wind Bow |
+| T9 | ล่าบอส | ฉมวก | Harpoon |
+| X7 | คู่หู | เป้าธนู | Archery Target |
+| S1 | ชุดเกราะ | เกราะหนัง | Leather Armor |
+| F1 | ค้อนเหล็กไหล | ทั่งเหล็ก | Anvil |
+| U4 | ยั่วยุ | ผ้าแดง | Red Cape |
+| X6 | ปัดป้อง | หุ่นฟาง | Straw Dummy |
+| T7 | บทเพลง | ฮาร์ป | Harp |
+| C4 | ย่องเบา | รองเท้าย่องเบา | Soft Boots |
+| C6 | คทาภูติ | = | Spirit Staff |
+| U5 | จุดไฟ | เทียน | Candle |
+| F2 | กระบองเพลิง | = | Lava Club |
+| S4 | ประจุไฟฟ้า | แบตเตอรี่ | Battery |
+| F3 | มีดสายฟ้า | = | Lightning Knife |
+| X10 | ถ่วงเวลา | ลูกตุ้มเหล็ก | Ball and Chain |
+| X11 | กัดกร่อน | ขวดกรด | Acid Flask |
+| C8 | สตั้น | แตรศึก | War Horn |
+| U2 | หวนคืน | ตอไม้แตกหน่อ | Sprouting Stump |
+| X4 | เลี่ยงจุดตาย | ห่วงชูชีพ | Lifebuoy |
+| T8 | ธงเผ่า | = | Tribe Flag |
+| D1 | เลือดเหล็กกล้า | เฟืองเหล็ก | Iron Gear |
+| D2 | เลือดเพลิงเผา | กองไฟ | Campfire |
+| D3 | เลือดสายฟ้า | เมฆสายฟ้า | Storm Cloud |
+| D4 | เลือดวายุ | ว่าว | Kite |
+| D5 | เลือดภูติ | ปีกภูติ | Fairy Wings |
+| D6 | เลือดอสูร | กรงเล็บอสูร | Demon Claw |
+
+## His own 14 names (English = draft)
+U7 ระยะยาว (Claude: may read as attack range, the picture is a dumbbell; told him, his call) · T5 หน้าไม้ Crossbow · S8 ขวาน Axe · T10 ควีน Queen · U6 ลูกธนู Arrow · S2 โล่ Shield · T6 กำแพง Wall · C5 โล่เหล็ก Iron Shield · C3 ยาดอง Herbal Brew · X5 สมอ Anchor · S6 บดยา Mortar · C7 น้ำพุวิเศษ Magic Fountain · X1 เขี้ยว Fangs · U3 กังหัน Pinwheel
+
+## Next
+1. His pick of the names → type them into the hub for him (only after his yes) → old / new table → Balance Room (HARD RULE 6).
+2. 6 Jan from 11:50: draw the 13 + copy F1, he sorts again in the tab.
+3. Passed pictures → PROVENANCE + PICKS.

@@ -23,7 +23,7 @@ Tab name "ไอเทม" · Thai name at most 16 letters (the game cuts longer
 - [x] 3. All suites on fresh copies; review (low) found 4, all fixed with a test each: a damaged latest.json is never written over · a pasted tab becomes a space · the last text is kept when the page closes during a save · a redraw waits for a running save.
 - [x] 4. setup 352/352, gate, main.
 - [x] 5. Hub restarted 2 Jan 11:43 after his yes (no unsaved work), tab checked: 53 runes, no broken picture, 19 "ยังไม่ได้วาด".
-- [ ] 6. He reviews. Then: names table → Balance Room, "วาดใหม่" list + the 19 (from 6 Jan 11:50), passed pictures → PROVENANCE + PICKS.
+- [ ] 6. He reviewed 2 Jan (39 picked, 14 to draw again). The rest = claude/preview-set418/list-418k.md: names table → Balance Room, draw 13 + copy F1 from 6 Jan 11:50, passed pictures → PROVENANCE + PICKS.
 
 ## For the next hub test run
 - All suites at once = tools/asset-hub/README.md step 6d + tests/run_parallel.sh (owner B1, merged 3b56598c). The old D:/GitHub/automon-scratch/hub-suites-parallel.sh is no longer needed. The fake server needs a picture ≥ 512 px (README 6 ⑤; a rune picture failed e2e_sketch).
