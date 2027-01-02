@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 420 · hub tab "ไอเทม" finish: shots, README, hub suites, gate, merge · files/areas: tools/asset-hub, claude/preview-set420, skill food-picture
 - **Set 420 (2 Jan, PC · OPEN · WIP claude/hub-runes-420, gate not run · values same):** hub tab "ไอเทม" = all 53 rune objects, pick the picture, type TH + EN name, note. Built, own test 31/31 on a copy; his hub does not show it yet. **Next:** claude/preview-set420/notes.md "Left" step 1 → gate → ASK before the hub restart (E1). Then name + continue page (A5) or credits (A6).
 - **Set 419 (1-2 Jan, PC · CLOSED · docs only, 3680c613 · values same):** weekly-review picks B1 C1 D1 E1 F1 applied. 419c (2 Jan): old temp files deleted, 6.2 GB back (C 4.3, D 1.9); other projects' folders kept.
 - **Set 418 (31 Dec, 418i OPEN · sample only, no gate, no publish · values same):** rune pictures = small PIXEL objects, no cord, x5. First set 50 of 50 shown; second set (objects from the effect, list-418i.md) 31 of 50, 19 left, Gemini picture quota back 6 Jan ~11:50 (418j tried 1 Jan 22:20: still out, nothing drawn). **Waits for the owner:** which picture per rune id. Words stay อาหาร until he says so; do not type the names (set 346). **Next:** from 6 Jan 11:50 draw the 19, his sorting → claude/preview-set418/notes.md top block.
