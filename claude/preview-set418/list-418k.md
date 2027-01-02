@@ -139,7 +139,19 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 - **For the day it goes in:** the details button is 32 high and the backpack is 26 x 26 there, so it nearly touches the frame: draw it about 22 wide. The chest fits as it is. Picked icon = copy to data/ui_shop/s347/rune.png of the sample, PROVENANCE line "AI (owner accepted risk set 219 D)", Flow / Nano Banana 3, 2027-01-02.
 - Check before sending: colour ok, edges ok, all four spots ok, readable ok. design-critique skill not run (small part sheet, chat near 200k).
 
-### 418v = the next step (his order of 2 Jan after the 418u sheets, nothing of it started: the chat was over 200k)
+### 418v SHOWN (2 Jan): เพลิงเผา is whole, three designs of the item list and the item window wait for his pick
+- **His answers (buttons):** **A1** the list and the one-item window only; details box and the list in a fight later · **B1** in a row the colour is the ground behind the picture, the row keeps its gold frame (339ze stays true there).
+- **เพลิงเผา (in the sample, theme.gd, *.bak-s418v):** U+2060 in TH.food_text, D2 and F2. Measured in all 759 Thai texts at 150 widths: D2 was the only one that broke (also at the card width 168), 0 now; เหล็กกล้า สายฟ้า วายุ ภูติ อสูร never break. All 53 card texts still 4 lines at most.
+- **Pictures, not in the game:** v-lists.png (now, 1, 2, 3) · v-windows.png (rows = designs, columns = common, rare, legend). One number = one look for both pages, he may mix.
+  - **1** picture field from edge to edge with a line in the rarity colour; window: the field is the left side, 300 px wide, item x7, word plate on the top edge. Window height as now (506), long texts get one line more (T10 448 -> 506).
+  - **2** light behind the picture that fades to the right, no line; window: a 196 px head with item, name, word. Height 554.
+  - **3** own tile with a rarity line inside the row; window: the card of 418u at the left, the rest at the right. Height 495, T10 550. Items for the whole team have only one line at the right, looks empty.
+  - Claude's pick: 1.
+- **Claude's own calls in all three, told to him:** pictures in a row x2 (whole dots, 64 x 70 px at most) instead of 57 px high · words of a row 10 px to the right (1 and 3: tx 118 from the row edge) and the two lines closer together, because the mark of น้ำพุวิเศษ runs over the gold line now.
+- **Seen on the way, his call:** the scroll bar of the list lies on the right edge of the rows (as in the game now, left as it is in the pictures).
+- **Next:** he picks -> EN picture of the picked one (X9, X8 as the longest) -> build in the sample (popups.gd `_runes` :227, `_rune` :349, `_rune_text` :288, pieces like u-bake.py, item_face.gd for design 3), one run + one shot set TH + EN.
+
+### 418v as it was ordered (2 Jan after the 418u sheets)
 - **His words (button): "ไปหน้าต่างไอเทม · แก้คำเพลิงเผาที่ขาด แล้วทำภาพหน้าต่างไอเทมสีตามระดับให้ดู".** He said nothing against the card of 418u, and did not say in words that it passed.
 1. **เพลิงเผา (in the sample game):** D2 reads "นับเป็นเผ่าเพลิง / เผาด้วย" on the card. Same cure as คูลดาวน์: U+2060 inside the word in `TH.food_text` (scripts/ui/theme.gd, keep *.bak-s418v). Probes: u-wj.gd.txt (150 widths per text, change word + ids) and u-lines.gd.txt (lines of all 53 texts at the card width). Look at the other five tribe names in the same probe and tell him if one breaks.
 2. **Pictures of the item window, NOT in the game yet** ("ทำภาพ ... ให้ดู"): PIL mocks on fresh shots of the sample (ui-preview 5c point 5 + section 11), with the painted pieces of the card (data/ui_shop/s418, u-bake.py). Skill ui-patterns "Before drawing" first, PICKS.md before offering a choice.

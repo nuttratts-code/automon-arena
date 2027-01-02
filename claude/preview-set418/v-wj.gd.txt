@@ -1,0 +1,51 @@
+extends SceneTree
+# 418v probe: does a line break fall inside a tribe name? raw text against U+2060 between the parts, 150 widths
+const PARTS := {"เหล็กกล้า": ["เหล็ก", "กล้า"], "เพลิงเผา": ["เพลิง", "เผา"], "สายฟ้า": ["สาย", "ฟ้า"], "วายุ": ["วา", "ยุ"], "ภูติ": ["ภู", "ติ"], "อสูร": ["อ", "สูร"]}
+var TH: GDScript
+var WJ := char(0x2060)
+func _hits(s: String, word: String) -> Array:
+	var hit := []
+	for w in range(120, 420, 2):
+		var p := TextParagraph.new()
+		p.width = float(w)
+		p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		p.add_string(s, TH.font("body"), TH.SIZE["hint"])
+		for i in p.get_line_count():
+			var r := p.get_line_range(i)
+			var a := s.substr(0, r.y).replace(WJ, "")
+			var b := s.substr(r.y).replace(WJ, "")
+			for k in range(1, word.length()):
+				if a.ends_with(word.substr(0, k)) and b.begins_with(word.substr(k)) and not hit.has(w):
+					hit.append(w)
+	return hit
+func _walk(o: Variant, path: String, out: Array) -> void:
+	if o is Dictionary:
+		for k in o: _walk(o[k], path + "/" + str(k), out)
+	elif o is Array:
+		for i in o.size(): _walk(o[i], path + "/" + str(i), out)
+	elif o is String:
+		out.append([path, o])
+func _initialize() -> void:
+	await process_frame
+	TH = load("res://scripts/ui/theme.gd")
+	TH.lang = "th"
+	var all := []
+	for id in TH.texts()["foods"]: all.append(["ITEM " + str(id), TH.food_text(id)])
+	var n_item := all.size()
+	for f in ["text_th", "ui_th"]:
+		var o := []
+		_walk(JSON.parse_string(FileAccess.open("res://data/%s.json" % f, FileAccess.READ).get_as_text()), f, o)
+		all.append_array(o.filter(func(x: Array) -> bool: return not (x[0] as String).contains("/foods/")))
+	print("SUM items ", n_item, " all texts ", all.size())
+	for word in PARTS:
+		var have := 0
+		for e in all:
+			if not (e[1] as String).contains(word): continue
+			have += 1
+			var raw := _hits(e[1], word)
+			var wj := _hits((e[1] as String).replace(word, WJ.join(PackedStringArray(PARTS[word]))), word)
+			if raw.size() + wj.size() > 0:
+				print("BREAK ", word, " | ", e[0], " | raw ", raw.size(), " of 150, at 168 ", raw.has(168), " | wj ", wj.size(), " | ", (e[1] as String).left(70))
+		print("NAME ", word, " in texts ", have)
+	print("DONE")
+	quit()
