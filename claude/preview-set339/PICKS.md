@@ -16,7 +16,7 @@ Long rows from before the split: `git show 84059080:claude/preview-set339/PICKS.
 ## All pages (state: sample)
 | Part | Pick | Round |
 |---|---|---|
-| Frame | gold = something to press inside, silver = nothing · 2 cut corners (top left + bottom right) | 339ze, r38p |
+| Frame | gold = something to press inside, silver = nothing (not for item cards and creature cards: their frame shows the rarity, 418u C1) · 2 cut corners (top left + bottom right) | 339ze, r38p |
 | Fight button | no glow | 339zzf B1 |
 | Words | **ไอเทม** (English: item), not อาหาร, not รูน · the verb is ใส่ให้, on cards "เมื่อใส่ให้ 1 ตัว", never จัดให้ (418s D1) · built everywhere in the sample | 418q B1 (before: อาหาร, 339zw W1, 339zzd C1) |
 | English | Reroll · Next round · Round · Bench · Extra · Steel Blaze Thunder Wind Spirit Demon | 339zs A1, 339zt G1–J1 |

@@ -1,0 +1,68 @@
+extends Control
+# set 418u: the painted look of one item card (owner picks: frame + name band + ground in the colour of the rarity, the rarity
+# word on a small plate on the middle of the top edge). Pieces: data/ui_shop/s418 (claude/preview-set418/u-bake.py).
+# All numbers are px of a 1920 x 1080 screen (the mock t-words.png A1); every edge lands on a whole screen px at any window size.
+const TH := preload("res://scripts/ui/theme.gd")
+const NF := preload("res://scripts/ui/nine_frame.gd")
+const DIR := "res://data/ui_shop/s418/"
+const K := 868.0 / 1920.0    # layout units per px of the mock (the game shows 868 units on a 1920 px wide screen)
+const GROUND := 214.0
+const LINE_Y := 211.0        # the band with its two lines: 211 to 272
+const BAND_H := 61.0
+const CUT := 19.0
+const PLATE_H := 42.0
+const PLATE_UP := 19.0       # the plate sticks out this far over the card
+const KEYS := {"common": "mute", "rare": "r-rare", "legend": "r-legend"}
+
+var rar := "common"
+var _tex := {}               # held here: a texture that only _draw() knows is freed again and draws white
+var plate_w := 134.0         # px of the mock; one width for the three rarities of a language
+
+func setup(rarity: String, words: Array) -> void:
+	name = "Face"
+	rar = rarity if KEYS.has(rarity) else "common"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	set_notify_transform(true)
+	_tex["body"] = load(DIR + "body.png")
+	for p in ["ground", "band", "frame", "plate"]:
+		_tex[p] = load(DIR + p + "_" + str(KEYS[rar]) + ".png")
+	var w := 0.0
+	for t in words:
+		w = maxf(w, TH.font("body_b").get_string_size(str(t), HORIZONTAL_ALIGNMENT_LEFT, -1, TH.SIZE["hint"]).x)
+	plate_w = roundf(w / K) + 36.0
+
+func _enter_tree() -> void:
+	if not get_viewport().size_changed.is_connected(queue_redraw): get_viewport().size_changed.connect(queue_redraw)
+
+func _exit_tree() -> void:
+	if get_viewport().size_changed.is_connected(queue_redraw): get_viewport().size_changed.disconnect(queue_redraw)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED or what == NOTIFICATION_RESIZED:
+		queue_redraw()
+
+func _draw() -> void:
+	var m := get_viewport().get_final_transform() * get_global_transform_with_canvas()
+	draw_set_transform_matrix(m.affine_inverse())     # from here on: whole screen px
+	var f := m.get_scale().x * K
+	var a := (m * Vector2.ZERO).round()
+	var b := (m * size).round()
+	var s := b - a
+	var i := roundf(2.0 * f)
+	var c := CUT * f
+	var g := roundf(GROUND * f)
+	_poly([Vector2(c + i, i), Vector2(s.x - i, i), Vector2(s.x - i, s.y - c - i), Vector2(s.x - c - i, s.y - i), Vector2(i, s.y - i), Vector2(i, c + i)], a, s, _tex["body"])
+	_poly([Vector2(c + i, i), Vector2(s.x - i, i), Vector2(s.x - i, g), Vector2(i, g), Vector2(i, c + i)], a, Vector2(s.x, g), _tex["ground"])
+	draw_texture_rect(_tex["band"], Rect2(a + Vector2(i, roundf(LINE_Y * f)), Vector2(s.x - 2.0 * i, roundf(BAND_H * f))), false)
+	NF.paint_nine(self, _tex["frame"], Rect2(a, s), 72.0, 0.5 * f, Color.WHITE, false)
+	var pw := roundf(plate_w * f * 0.5) * 2.0
+	NF.paint_nine(self, _tex["plate"], Rect2(a + Vector2(roundf((s.x - pw) * 0.5), -roundf(PLATE_UP * f)), Vector2(pw, roundf(PLATE_H * f))), 32.0, 0.5 * f, Color.WHITE, false)
+
+func _poly(p: Array, at: Vector2, box: Vector2, t: Texture2D) -> void:
+	var pts := PackedVector2Array()
+	var uv := PackedVector2Array()
+	for v in p:
+		pts.append(at + v)
+		uv.append(v / box)
+	draw_colored_polygon(pts, Color.WHITE, uv, t)
