@@ -848,18 +848,27 @@ dialog.pxed-dlg, dialog.pxed-dlg #dlgBody, .pxed-side { scrollbar-gutter: stable
 /* rune objects tab "ไอเทม" (set 420; the hub's own bar scrolls away here: it sticks for the first screen only and hid the filter row there): one card per rune, both drawings on the ground colour of the game's rune card */
 :root:has(.runeshow) .top { position: static; }
 .runehelp { max-width: 78ch; margin: 4px 0 12px; }
-.runeshow { display: flex; flex-wrap: wrap; row-gap: 4px; position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 8px 0; }
-.runeshow button { border-radius: 0; margin-left: -1px; font-weight: 400; }
-.runeshow button.on { font-weight: 400; }
-.runeshow button:first-child { border-radius: var(--r) 0 0 var(--r); margin-left: 0; }
-.runeshow button:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.runebar { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 8px 0; }
+.runeshow, .runeview { display: flex; flex-wrap: wrap; row-gap: 4px; }
+.runeshow button, .runeview button { border-radius: 0; margin-left: -1px; font-weight: 400; }
+.runeshow button.on, .runeview button.on { font-weight: 400; }
+.runeshow button:first-child, .runeview button:first-child { border-radius: var(--r) 0 0 var(--r); margin-left: 0; }
+.runeshow button:last-child, .runeview button:last-child { border-radius: 0 var(--r) var(--r) 0; }
+/* set 421: second row = group by tribe / by effect, then one button per group (the tribe buttons of the character tab) */
+.runeby { display: flex; align-items: flex-start; gap: 16px; margin-top: 8px; }
+.runeview { flex: none; flex-wrap: nowrap; }
+.runeby .chips button { min-height: 36px; font-weight: 400; white-space: nowrap; }
+.runeby .chips b { display: inline-block; min-width: 2.2ch; margin-left: 4px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 400; color: var(--dim); }
+.runeby .chips button.on b { color: inherit; }
+.runebody { min-height: 100vh; } /* a short group still scrolls far enough to keep the bar at the top edge */
+.runetribe h3 { border-left: 4px solid var(--c); padding-left: 10px; }
 .runeshow b { display: inline-block; min-width: 2.4ch; margin-left: 6px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 400; color: var(--dim); }
 .runeshow button.on b { color: var(--ink); }
 .runegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(372px, 100%), 1fr)); gap: 30px 28px; }
 .rune { min-width: 0; display: flex; flex-direction: column; }
 .rune[hidden] { display: none; }
 .rune p { margin: 0; }
-.rune button, .rune input, .rune textarea { scroll-margin: 110px 0 16px; } /* Tab never lands under the filter row */
+.rune button, .rune input, .rune textarea, .rune select { scroll-margin: 140px 0 16px; } /* Tab never lands under the filter row */
 .rune ::placeholder { color: var(--dim); opacity: 1; }
 .runenames { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .runenames input { min-width: 0; width: 100%; min-height: 36px; }
@@ -884,5 +893,11 @@ dialog.pxed-dlg, dialog.pxed-dlg #dlgBody, .pxed-side { scrollbar-gutter: stable
 .runefoot button, .runefoot textarea { min-height: 36px; }
 .runefoot textarea { field-sizing: content; max-height: 140px; resize: none; }
 .runeredo.on { font-weight: 400; background: #5a2f2f; border-color: #e0675e; }
-.runeid { display: flex; gap: 12px; margin-top: 6px !important; font-size: 13px; color: var(--dim); }
+.runeid { display: flex; align-items: center; gap: 12px; margin-top: 6px !important; font-size: 13px; color: var(--dim); }
+.runemove { display: flex; align-items: center; gap: 6px; margin-left: auto; } .runemove select { min-height: 32px; padding: 3px 6px; color: var(--ink); }
 .runeid .r-rare { color: #7fb0f0; } .runeid .r-legend { color: #e2b34f; }
+@media (max-width: 760px) { /* phone: the group buttons stay on one line and slide sideways, so the bar keeps its height */
+  .runeby { gap: 8px; }
+  .runeby .chips { flex-wrap: nowrap; overflow-x: auto; min-width: 0; }
+  .runeby .chips button { flex: none; }
+}

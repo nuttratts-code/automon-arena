@@ -626,8 +626,10 @@ export function vfxList(dir = path.join(FILES, '_vfx')) {
 const RUNE_PICS = path.join(ROOT, 'claude', 'preview-set418');
 const RUNE_DIR = path.join(HUB_DIR, 'runes');
 const RUNE_FILE = path.join(RUNE_DIR, 'latest.json');
-const RUNES = readJson(path.join(HERE, 'runelist.json'), { groups: [], passed: {} });
+const RUNES = readJson(path.join(HERE, 'runelist.json'), { groups: [], tribes: {}, passed: {} });
 const RUNE_IDS = new Set(RUNES.groups.flatMap(([, ids]) => ids));
+// set 421 A1: the tribe a rune is SORTED under in the hub (by what it does, 'mid' = none); nothing in the game reads it. The owner's own move = `tribe` in latest.json
+const RUNE_TRIBE = new Map(Object.entries(RUNES.tribes).flatMap(([t, ids]) => ids.map((id) => [id, t])));
 const RUNE_NAME_MAX = 16, RUNE_EN_MAX = 24, RUNE_NOTE_MAX = 300; // 16 = RUNE_NAME_MAX in src/core/stage.js (the game cuts longer names)
 function runeFile(set, id) {
   if (!RUNE_IDS.has(id)) return null;
@@ -641,7 +643,7 @@ function runePicInfo(set, id) {
   const w = b.length > 24 && b.toString('latin1', 1, 4) === 'PNG' ? b.readUInt32BE(16) : 0, hh = w ? b.readUInt32BE(20) : 0;
   return w > 0 && w <= 64 && hh > 0 && hh <= 64 ? { pic: `/rune/${set}/${id}.png?v=${crypto.createHash('sha1').update(b).digest('hex').slice(0, 8)}`, w, h: hh } : null;
 }
-const runeEmpty = (id) => ({ rev: 0, star: RUNES.passed[id] ? 1 : 0, redo: false, name: '', en: '', note: '' });
+const runeEmpty = (id) => ({ rev: 0, star: RUNES.passed[id] ? 1 : 0, redo: false, name: '', en: '', note: '', tribe: '' });
 function readRunes() { // no file yet = nothing picked; a file that cannot be read stops here, so a save never writes an empty list over it
   let j;
   try { j = JSON.parse(fs.readFileSync(RUNE_FILE, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return {}; throw new Error('อ่าน art/hub/runes/latest.json ไม่ได้ บอก Claude'); }
@@ -656,7 +658,7 @@ function runeList() {
     const c = RUNES.passed[id] || a[id];
     if (!c) continue;
     const sets = [1, 2].map((n) => ({ obj: str((n === 1 ? c : b[id])?.obj, 120), ...(runePicInfo(n, id) || {}) }));
-    out.push({ id, name: str(live[id]?.name || c.name, 40), rarity: str(c.rarity, 20), eff: str(c.eff, 200), passed: !!RUNES.passed[id], sets, v: { ...runeEmpty(id), ...saved[id] } });
+    out.push({ id, name: str(live[id]?.name || c.name, 40), rarity: str(c.rarity, 20), eff: str(c.eff, 200), passed: !!RUNES.passed[id], tribe: RUNE_TRIBE.get(id) || 'mid', sets, v: { ...runeEmpty(id), ...saved[id] } });
   }
   return { groups: RUNES.groups, runes: out };
 }
@@ -668,7 +670,8 @@ function cleanRuneEntry(id, v) {
   const line = (x, max) => typeof x === 'string' && x.length <= max && !/[\u0000-\u001f\u007f<>]/.test(x);
   if (!line(v.name, RUNE_NAME_MAX) || !line(v.en, RUNE_EN_MAX)) return 'ชื่อใช้ < > ไม่ได้ และยาวได้ไม่เกิน ' + RUNE_NAME_MAX + ' ตัว (อังกฤษ ' + RUNE_EN_MAX + ')';
   if (typeof v.note !== 'string' || v.note.length > RUNE_NOTE_MAX || /[\u0000-\u0009\u000b-\u001f\u007f]/.test(v.note.replace(/\r\n/g, '\n'))) return 'bad note';
-  return { star: v.star, redo: v.redo, name: v.name.trim(), en: v.en.trim(), note: v.note.replace(/\r\n/g, '\n').trim() };
+  if (v.tribe !== undefined && v.tribe !== '' && (typeof v.tribe !== 'string' || !Object.hasOwn(RUNES.tribes, v.tribe))) return 'bad group';
+  return { star: v.star, redo: v.redo, name: v.name.trim(), en: v.en.trim(), note: v.note.replace(/\r\n/g, '\n').trim(), ...(v.tribe === undefined ? {} : { tribe: v.tribe }) };
 }
 function saveRune(body) {
   const id = body?.id;
@@ -676,6 +679,7 @@ function saveRune(body) {
   const v = cleanRuneEntry(id, body.v);
   if (typeof v === 'string') return { code: 400, obj: { error: v } };
   const all = readRunes(), cur = { ...runeEmpty(id), ...all[id] };
+  v.tribe ??= cur.tribe; // a page opened before set 421 does not send it
   if (body.rev !== cur.rev) return { code: 409, obj: { error: 'changed elsewhere', cur } };
   if (Object.keys(v).every((k) => v[k] === cur[k])) return { code: 200, obj: cur };
   const t = new Date().toISOString(), next = { rev: cur.rev + 1, ...v, t };
