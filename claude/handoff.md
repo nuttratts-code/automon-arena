@@ -1,10 +1,9 @@
-# Automon Arena handoff (English · updated 2 Jan 2027 set 418y)
+# Automon Arena handoff (English · updated 2 Jan 2027 set 418z)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 418z · sheet of 6 to 8 ways to give an item (pictures only) · files: claude/preview-set418/, PICKS.md
 - **Set 421 (2 Jan, PC · MERGED f95e6acc GATE: PASS, hub tests 23/23 + unit 45/45 · UI: design skill ✓ shots ✓ critique ✓ · review ✓ ripple ✓ · CI ✓ · values same):** hub tab "ไอเทม" grouped by tribe or effect, he moves a rune on its card; hub restarted, tab checked. **Next:** the rest = set 418k below.
-- **Set 418 (2 Jan, 418y · OPEN · sample only, values same):** rule confirmed: an item given to a creature is locked until it is sold (docs only, code later). Three ways to give an item drawn, none picked: he wants to see more ways. In the sample: 53 pictures, item card, item list + window. Thai only until he orders English. **Next:** 418z → claude/preview-set418/list-418k.md "418z". Names into the real game only on his order ("Next" 1).
+- **Set 418 (2 Jan, 418z · OPEN · sample only, values same):** eight more ways to give an item on one sheet (z-ways.jpg, 4 to 11); he asked to see 11 (arrow) in full size, no pick yet. Rule: given = locked until sold (docs only, code later). In the sample: 53 pictures, item card, list + window. Thai only. **Next:** 418za → claude/preview-set418/list-418k.md "418z OPEN". Names into the real game only on his order.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, OPEN · sample only):** HL-6 Guarilla test, 408d shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Keep automon-scratch/hl6-3d.
