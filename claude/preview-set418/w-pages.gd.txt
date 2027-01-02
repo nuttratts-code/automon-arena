@@ -1,0 +1,55 @@
+extends "res://tests/click.gd"
+# set 418w: the cases 418v did not show: red lines, longest name and text, two list buttons, flag tribes, trade button (base of w-mock.py). args: --shots <dir>
+const RUN := preload("res://scripts/rules.gd")
+const OWN := ["PL-7", "SF-7", "PT-2", "HL-3", "PL-1", "WY-1"]
+const BAG := {"X9": [], "S8": [], "D4": [], "T10": [[1, 1]], "C7": [], "X7": [[0, 1], [0, 0]], "T8": [], "X8": []}
+
+func _pages() -> void:
+	app.player_name = "ทดสอบ"
+	app.chars = app.CH.with_names(app.chars, app.CH.hub_names())
+	app.cm = app.T.make_char_map(app.chars)
+	RR.item_names = app.CH.item_names()
+	app.zoom_s = 0.0
+	app.start_new_run(4242)
+	app.P["rn"]["offer"] = null
+	app.P["round"] = 11.0
+	for i in 6: app.P["board"][i >> 1][i & 1] = {"uid": 500.0 + i, "id": OWN[i], "level": 1.0, "perm": {}, "paid": 3.0}
+	app.P["uid"] = 510.0
+	app.screen = "prep"
+	for id in BAG:
+		app.P["rn"]["bag"][id] = 2.0 if id in ["S8", "T8"] else 1.0
+		for i in BAG[id].size(): RR.rn_place(app.P, id, [float(BAG[id][i][0]), float(BAG[id][i][1])], RUN.RULES(), i == 1)
+	app.P["rn"]["ft"] = {"T8": ["เพลิงเผา", "สายฟ้า"]}
+	var u: Variant = app.P["board"][1][1]
+	app.P["board"][1][1] = null
+	app.P["bench"][0] = u
+	print("BENCH ", RR.rn_wear(app.P, "T10"), " ", RR.rn_wear(app.P, "S8"))
+	app.render()
+	await _fr(10)
+	app.popups.open("runes")
+	await _fr(12)
+	await _shot("w-list")
+	_rects(app.popups.pop, "list")
+	for id in ["X9", "S8", "X7", "T8", "X8", "T10"]:
+		app.popups.open("rune", id)
+		await _fr(12)
+		await _shot("w-one-" + id)
+		_rects(app.popups.pop, id)
+	_hide(app.popups.pop)
+	await _fr(4)
+	await _shot("w-blank")
+	print("DONE")
+
+func _rects(n: Node, tag: String) -> void:
+	var m: Transform2D = app.get_viewport().get_final_transform()
+	for c in n.find_children("*", "Control", true, false):
+		if not (c as Control).is_visible_in_tree(): continue
+		var r: Rect2 = m * (c as Control).get_global_rect()
+		var t := str(c.get("text")) if c is Label or c is Button else ""
+		if t != "" or str(c.name) in ["RBag", "RuneText"] or c is TextureRect or str(c.name).begins_with("Rune_") or str(c.name).begins_with("SlotPick"):
+			print("RECT ", tag, " ", c.name, " ", r.position.round(), " ", r.size.round(), " ", t.left(40).replace("\n", " "))
+
+func _hide(n: Node) -> void:
+	for c in n.find_children("*", "Control", true, false):
+		if c is Label or c is BaseButton or c is TextureRect: (c as Control).self_modulate.a = 0.0
+		if c is BaseButton: (c as Control).modulate.a = 0.0
