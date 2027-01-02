@@ -1,0 +1,52 @@
+extends "res://tests/click.gd"
+# set 418x: bases for the pictures of a new way to give an item. args: --shots <dir>
+const RUN := preload("res://scripts/rules.gd")
+const CELL := preload("res://scripts/ui/slot_cell.gd")
+const SCARD := preload("res://scripts/ui/shop_card.gd")
+const OWN := ["PL-7", "SF-7", "PT-2", "HL-3", "PL-1", "WY-1"]
+
+func _pages() -> void:
+	app.player_name = "ทดสอบ"
+	app.chars = app.CH.with_names(app.chars, app.CH.hub_names())
+	app.cm = app.T.make_char_map(app.chars)
+	RR.item_names = app.CH.item_names()
+	app.zoom_s = 0.0
+	app.start_new_run(4242)
+	app.P["rn"]["offer"] = null
+	app.P["round"] = 11.0
+	for i in 6: app.P["board"][i >> 1][i & 1] = {"uid": 500.0 + i, "id": OWN[i], "level": 1.0, "perm": {}, "paid": 3.0}
+	app.P["uid"] = 510.0
+	app.screen = "prep"
+	for id in ["X9", "S8", "D4", "X7"]: app.P["rn"]["bag"][id] = 1.0
+	var u: Variant = app.P["board"][1][1]
+	app.P["board"][1][1] = null
+	app.P["bench"][0] = u
+	app.render()
+	await _fr(110)
+	await _shot("g-rest")
+	var st: Object = app.stage
+	var m: Transform2D = app.get_viewport().get_final_transform()
+	for r in 3:
+		for l in 2:
+			var w: Vector3 = (load("res://scripts/ui/stage3d.gd") as GDScript).slot_pos(0, r, l)
+			var cam: Camera3D = st.get_viewport().get_camera_3d() if st is Node else null
+			for n in (st as Node).find_children("*", "Camera3D", true, false): cam = n
+			var top: Vector3 = w + Vector3(0, 1.0, 0)
+			print("SLOT ", r, " ", l, " foot ", cam.unproject_position(w), " up1 ", cam.unproject_position(top), " vp ", cam.get_viewport().get_visible_rect().size, " id ", app.P["board"][r][l]["id"] if app.P["board"][r][l] != null else "-")
+	var col: Color = TH.c("gold")
+	for r in 3:
+		for l in 2:
+			if app.P["board"][r][l] != null: st.tint(0, r, l, CELL.DROP)
+	await _fr(3)
+	await _shot("g-can")
+	for r in 3:
+		for l in 2:
+			if app.P["board"][r][l] != null: st.tint(0, r, l, CELL.DROP if [r, l] != [0, 0] else col)
+	await _fr(3)
+	await _shot("g-one")
+	for id in OWN:
+		var t: Variant = SCARD.unit_pic(id)
+		if t is Texture2D:
+			(t as Texture2D).get_image().save_png("D:/GitHub/automon-scratch/s418-food/x/out/pic-" + str(id) + ".png")
+			print("PIC ", id, " ", (t as Texture2D).get_size(), " mirror ", SCARD.mirror_of(id), " ", app.cm[id]["name"], " ", app.cm[id].get("tribes", app.cm[id].get("tribe")))
+	print("DONE")

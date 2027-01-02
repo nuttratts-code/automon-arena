@@ -1,0 +1,150 @@
+--- popups.gd.bak-s418x	2027-01-02 21:02:24.435767100 +0700
++++ popups.gd	2027-01-02 21:05:39.093564800 +0700
+@@ -8,6 +8,8 @@
+ const SC := preload("res://scripts/ui/shop_card.gd")
+ const CARD := preload("res://scenes/shop_card.tscn")
+ const ITEM_PIC := preload("res://scripts/ui/item_pic.gd")
++const ITEM_LIGHT := preload("res://scripts/ui/item_light.gd") # set 418x: design 2 of the item pages
++const PX := 868.0 / 1920.0 # layout units per px of the 1920 x 1080 mocks
+ const TRIBE_EN := preload("res://scripts/ui/detail_panel.gd").TRIBE_EN
+ const SH := preload("res://scripts/shop.gd")
+ const RR := preload("res://scripts/runrunes.gd")
+@@ -67,6 +69,7 @@
+ 	var st: Dictionary = app.P
+ 	var nodes: Array = []
+ 	var extra: Array = []
++	var light: Control = null
+ 	match kind:
+ 		"shop":
+ 			nodes = _shop()
+@@ -78,6 +81,7 @@
+ 				nodes = _runes(st, extra)
+ 			else:
+ 				nodes = _rune(st, str(arg), extra)
++				light = ITEM_LIGHT.new().setup(str(RR.rn_rec(arg)["rarity"]), true)
+ 		"tribes":
+ 			nodes = _tribes(st)
+ 		"tribe":
+@@ -111,7 +115,7 @@
+ 			if nodes.is_empty():
+ 				pop.close()
+ 				return
+-	pop.show_nodes(nodes, extra)
++	pop.show_nodes(nodes, extra, false, light)
+ 
+ func _hint(t: String, col: String = "mute") -> Label:
+ 	var l := TH.label(t, 13, col)
+@@ -242,16 +246,22 @@
+ 		b.pressed.connect(func() -> void: open("rune", id))
+ 		var h := HBoxContainer.new()
+ 		h.set_anchors_preset(Control.PRESET_FULL_RECT)
+-		h.offset_left = 8
++		h.offset_left = 2.0 * PX # set 418x: the picture stands in the middle of the light, the words start at 120 px
+ 		h.offset_right = -8
+ 		h.add_theme_constant_override("separation", 8)
+ 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+-		h.add_child(_icon(id, 26))
++		if r is Dictionary:
++			b.add_child(ITEM_LIGHT.new().setup(str(r["rarity"]), false))
++		h.add_child(_pic_slot(id, 2, 118.0 * PX - 8.0, 50.0 * PX))
+ 		var v := VBoxContainer.new()
+ 		v.alignment = BoxContainer.ALIGNMENT_CENTER
+ 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+-		v.add_theme_constant_override("separation", 0)
++		v.add_theme_constant_override("separation", -4) # set 418x: name and line closer together, the marks of a high name stay inside the gold line
+ 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
++		var low := Control.new() # both lines 2.5 px lower: a high mark (น้ำ) stays clear of the gold line
++		low.custom_minimum_size.y = 5.0 * PX + 4.0
++		low.mouse_filter = Control.MOUSE_FILTER_IGNORE
++		v.add_child(low)
+ 		if r is Dictionary:
+ 			var nl := HBoxContainer.new() # set 402 spot 4 A1: the rarity word in its own colour, as on the food card
+ 			nl.name = "RuneName"
+@@ -346,10 +356,54 @@
+ 	h.add_child(ob)
+ 	return h
+ 
++# set 418x: a picture of whole dots (dots = screen px per dot at 1920 x 1080), its middle at x = mid of a slot w wide
++func _pic_slot(id: String, dots: int, w: float, mid: float) -> Control:
++	var c := Control.new()
++	c.custom_minimum_size.x = w
++	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	var t: Texture2D = TH.item_tex(id)
++	var p: Control = ITEM_PIC.new(t, t.get_height() * dots * PX) if t != null else _icon(id, 13.0 * dots)
++	p.set_anchors_preset(Control.PRESET_LEFT_WIDE)
++	p.offset_left = mid - w * 0.5
++	p.offset_right = mid + w * 0.5
++	c.add_child(p)
++	return c
++
++# set 418x: the head of the item window on its light (item_light.gd): picture x5 · name, rarity word · whom it is for
++func _rune_head(r: Dictionary, id: String, n: float) -> Control:
++	var c := Control.new()
++	c.name = "RuneHead"
++	c.custom_minimum_size.y = (196.0 + 18.0) * PX - 12.0 - 8.0 # 196 px head + 18 px to the text, less the top margin of the window and the gap of its rows
++	var at := Vector2(1.0, 1.0) * PX - Vector2(14.0, 12.0) # the corner of the gold line of the window seen from here
++	var p := _pic_slot(id, 5, 200.0 * PX, 100.0 * PX)
++	p.position = at + Vector2(30.0 * PX, 0.0)
++	p.size = Vector2(200.0, 200.0) * PX
++	c.add_child(p)
++	var nm := TH.label(str(r["name"]) + (" ×%s" % _n(n) if n > 1.0 else ""), 18, "ink", "display_b")
++	var wd := TH.label(_rar_th(str(r["rarity"])), 14, _rar_tok(str(r["rarity"])), "body_b")
++	var sc := TH.label(scope_label(r), 13, "mute")
++	var row := HBoxContainer.new()
++	row.add_theme_constant_override("separation", roundi(20.0 * PX))
++	var low := MarginContainer.new() # the word stands 3 px lower than the name
++	low.add_theme_constant_override("margin_top", roundi(6.0 * PX))
++	low.add_child(wd)
++	row.add_child(nm)
++	row.add_child(low)
++	for x in [[row, 78.0], [sc, 134.0]]: # no size yet outside the tree: a point that grows to both sides
++		var l: Control = x[0]
++		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
++		l.grow_vertical = Control.GROW_DIRECTION_BOTH
++		l.offset_left = at.x + 280.0 * PX
++		l.offset_right = l.offset_left
++		l.offset_top = at.y + x[1] * PX
++		l.offset_bottom = l.offset_top
++		c.add_child(l)
++	return c
++
+ func _rune(st: Dictionary, id: String, extra: Array) -> Array:
+ 	var r: Dictionary = RR.rn_rec(id)
+ 	var n := float(st["rn"]["bag"].get(id, 0))
+-	var nodes: Array = [Pop.head(str(r["name"]) + (" ×%s" % _n(n) if n > 1.0 else ""), scope_label(r), _icon(id, 36), TH.label(_rar_th(str(r["rarity"])), 14, _rar_tok(str(r["rarity"])), "body_b")), _rune_text(st, id)]
++	var nodes: Array = [_rune_head(r, id, n), _rune_text(st, id)]
+ 	if RR.rn_needs_slot(r):
+ 		nodes.append(_slot_pick(st, id, false, TH.ui_text("wear_label")))
+ 	if RR.rn_needs_partner(r):
+--- pop.gd.bak-s418x	2027-01-02 21:02:24.486444400 +0700
++++ pop.gd	2027-01-02 21:04:57.286805600 +0700
+@@ -11,6 +11,7 @@
+ var _scroll: ScrollContainer
+ var _body: VBoxContainer
+ var _frame: Control # set 339zo: painted plate (pop_skin.gd)
++var _light: Control # set 418x: the light in the head of the item window (item_light.gd)
+ var wide := false # 7d: the match details popup (web dialog.wide)
+ 
+ func _init() -> void:
+@@ -57,13 +58,20 @@
+ 	var w := minf(780.0 if wide else 560.0, size.x - 24.0)
+ 	_body.custom_minimum_size.x = w - 28.0 # width first: the height depends on it
+ 	var h := minf(_body.get_combined_minimum_size().y + 24.0, size.y - 24.0)
++	_scroll.clip_contents = _light == null or _body.get_combined_minimum_size().y + 24.0 > h # set 418x: the picture in the head reaches over the top margin
+ 	_frame.texture = SKIN.POP_780 if wide else SKIN.POP_560
+ 	_panel.custom_minimum_size = Vector2(w, h)
+ 	_scroll.custom_minimum_size = Vector2(w - 28.0, h - 24.0)
+ 
+ # nodes = the content (header, lists, buttons); a "ปิด" row is appended unless no_close
+-func show_nodes(nodes: Array, extra_acts: Array = [], is_wide: bool = false) -> void:
++func show_nodes(nodes: Array, extra_acts: Array = [], is_wide: bool = false, light: Control = null) -> void:
+ 	wide = is_wide
++	if _light != null:
++		_panel.remove_child(_light)
++		_light.queue_free()
++	_light = light
++	if _light != null:
++		_panel.add_child(_light) # after the frame: drawn over its plate, under the content
+ 	for ch in _body.get_children():
+ 		_body.remove_child(ch)
+ 		ch.queue_free()

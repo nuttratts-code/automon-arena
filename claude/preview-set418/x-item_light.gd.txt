@@ -1,0 +1,49 @@
+extends Control
+# set 418x: design 2 of the item pages (owner picks 418v B1, 418w): a light in the colour of the rarity behind the picture that fades
+# to the right. row = one line of the item list, inside its gold frame · head = the top of the one-item window with a thin line under it.
+# Pieces: data/ui_shop/s418 (claude/preview-set418/x-bake.py). Numbers are px of a 1920 x 1080 screen (the mock w-mock.py).
+const DIR := "res://data/ui_shop/s418/"
+const K := 868.0 / 1920.0    # layout units per px of the mock
+const KEYS := {"common": "mute", "rare": "r-rare", "legend": "r-legend"}
+const ROW_AT := Vector2(2.0, 3.0)      # the gold line lies this far inside the button
+const ROW := Vector2(620.0, 97.0)
+const HEAD_AT := Vector2(1.0, 1.0)     # the gold line of the window, from the edge of its panel
+const HEAD := Vector2(1150.0, 196.0)
+const LINE := Vector2(1232.0, 3.0)
+const PAD := Vector2(14.0, 12.0)       # the content margins of pop.gd (this node fills the content of the window)
+
+var head := false
+var _tex: Texture2D
+var _line: Texture2D         # held here: a texture that only _draw() knows is freed again and draws white
+var _btn: BaseButton
+
+func setup(rarity: String, is_head: bool) -> Control:
+	name = "Light"
+	head = is_head
+	var k := str(KEYS.get(rarity, "mute"))
+	_tex = load(DIR + ("head_" if head else "row_") + k + ".png")
+	if head:
+		_line = load(DIR + "line_" + k + ".png")
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	show_behind_parent = head
+	if not head:
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+	return self
+
+func _enter_tree() -> void:
+	_btn = get_parent() as BaseButton
+	if _btn != null and not _btn.draw.is_connected(queue_redraw):
+		_btn.draw.connect(queue_redraw)   # hover and press: the light follows the frame (pop_skin.gd 1.12 and 0.9)
+
+func _draw() -> void:
+	var at := (HEAD_AT if head else ROW_AT) * K - (PAD if head else Vector2.ZERO)
+	var g := 1.0
+	if _btn != null:
+		g = 0.9 if _btn.button_pressed or _btn.get_draw_mode() == BaseButton.DRAW_PRESSED else 1.12 if _btn.is_hovered() else 1.0
+	draw_texture_rect(_tex, Rect2(at, (HEAD if head else ROW) * K), false, Color(g, g, g))
+	if head:
+		var m := get_viewport().get_final_transform() * get_global_transform_with_canvas()   # the line lies on whole screen px
+		var a := m * (at + Vector2(0.0, HEAD.y * K))
+		var s := LINE * K * m.get_scale()
+		draw_texture_rect(_line, m.affine_inverse() * Rect2(Vector2(a.x, roundf(a.y)), Vector2(s.x, maxf(1.0, roundf(s.y)))), false)
