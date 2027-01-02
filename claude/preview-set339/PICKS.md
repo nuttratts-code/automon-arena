@@ -18,7 +18,7 @@ Long rows from before the split: `git show 84059080:claude/preview-set339/PICKS.
 |---|---|---|
 | Frame | gold = something to press inside, silver = nothing · 2 cut corners (top left + bottom right) | 339ze, r38p |
 | Fight button | no glow | 339zzf B1 |
-| Words | อาหาร, not รูน (windows: when each one is done) · built in offer + fight | 339zw W1, 339zzd C1 |
+| Words | **ไอเทม** (English: item), not อาหาร, not รูน · built everywhere in the sample | 418q B1 (before: อาหาร, 339zw W1, 339zzd C1) |
 | English | Reroll · Next round · Round · Bench · Extra · Steel Blaze Thunder Wind Spirit Demon | 339zs A1, 339zt G1–J1 |
 | Form 3 | ★ and ★★ = form 1, ★★★ = form 3 · dark shape + light edge until unlocked, kept across runs | 339zzb B2 C1 D1 |
 | Thai texts of all pages | the 592 rows of set 414, OK 28 Dec · English waits until all Thai is finished, then in one go | 414g |

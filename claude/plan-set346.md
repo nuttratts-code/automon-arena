@@ -3,6 +3,7 @@
 Owner order 10 Dec 2026 (PC chat): the rune system is shown to the player as food (อาหาร); every effect, value, odd, copy count, scope and save stays exactly as now. Code, data keys, save format and Claude's English docs keep the word `rune`.
 
 ## Owner picks (10 Dec 2026)
+- **CHANGED 2 Jan 2027 (set 418q B1): the word is ไอเทม (English: item), not อาหาร**, because the 53 picked objects are not food. Read ไอเทม wherever this plan says อาหาร (steps 2, 5a, 5b); the cloche icon goes too (new one open: preview-set418/list-418k.md "418q").
 - **A1** one word for all 51: **อาหาร** — economy / scout / enemy-debuff runes become foods too (e.g. "แป้งหมัก" = interest).
 - **B1** scope "one" (worn by 1 unit, follows it on move/merge, returns when that unit is sold) = **อาหาร · "จัดให้ 1 ตัว"** · selling the unit = the food comes back. (Was ปิ่นโต; owner set 347 chat 3 E2a, 10 Dec: the word ปิ่นโต is dropped, icon = cloche.) Never "กิน/ใช้หมด".
 - **C1** order: names → docs → icons first (no code); game code only after the r38port merge (set 339 step 9, owner orders it) — the r38port branch and sample s342h/g edit the same UI files.

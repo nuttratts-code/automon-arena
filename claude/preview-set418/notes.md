@@ -1,4 +1,8 @@
 # Set 418 notes (food pictures)
+## 418q (2 Jan 2027): pictures + names in the sample game, word ไอเทม (list-418k.md "418q" wins)
+Sample only (automon-scratch/s339zzf/g, every changed file kept as *.bak-s418q), no repo game file changed, no gate, values same. Verdict: **OPEN: waits for his look at q-s1 to q-s3.jpg + q-pages-th.jpg · open: the icon in place of the cloche, the verb จัดให้.**
+- Rebuild: `python claude/preview-set418/q-patch.py <game folder>` from the HOME folder (it reads art/hub/runes/latest.json, not in git) -> `--headless --import` -> `bash q-shot.sh th` / `en` (copy q-cards.gd.txt + q-pages.gd.txt to automon-scratch/s418-food/q/*.gd first) -> `python q-sheet.py`. Rebuilt from the .bak files = the same files, byte for byte.
+
 ## 418p (2 Jan 2027): the 53 picked pictures are in the library (list-418k.md "418p" wins)
 Docs only, values same. Verdict: **COMPLETE: 53 pictures in art/library/pictures/s418 (40 Gemini, 13 Flow), 3 boss files in bosses/B1 + B6 · left: names into the Balance Room only on his order.**
 

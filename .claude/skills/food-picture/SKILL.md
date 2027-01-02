@@ -19,7 +19,7 @@ description: 'Pictures of the runes (รูปรูน / รูปอาหา�
 ## Before the first call
 1. **Object list first:** rune id, effect, object, why it fits the effect (examples list-418g.md, list-418i.md). The effect decides, then the name. Live runes = 53 (46 + the owner's 7 own C runes); T2 S3 S9 F4 F5 are deleted.
 2. Ask only what the order leaves open (owner rule set 299). Standing answer for sets 1 and 2: draw all without a stop, he sorts pass / fail himself.
-3. Never rename a rune and never change the word อาหาร: both are the owner's (sets 346, 418e).
+3. Never rename a rune and never change the word the player reads (ไอเทม since set 418q B1, before อาหาร): both are the owner's.
 4. **Tool = Google Flow (owner set 418m, 2 Jan 2027, rune pictures only):** flow.google.com in the owner's Chrome (Claude in Chrome, a NEW tab, his sign-in), model Nano Banana 3, the same one agy used. Only while the settings box says "0 credits" (owner C1); a price shown = stop and tell him the total first. agy (`gen5.py`, `run.sh`, quota back 6 Jan ~11:50) = only when Flow fails and he says so. All other pictures stay with agy (claude/workflow/gemini.md).
 
 ## Steps

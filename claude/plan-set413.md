@@ -28,7 +28,7 @@ One page at a time (owner 22 Dec). Order after the current one = the owner's pic
 |---|---|---|---|
 | A1 | Shop | OK 24 Dec, small details rest | pick E trophy handles · English texts · ×3 zoom of clock, credits, message plates (339zzo) |
 | A2 | Fight | **OK, CLOSED (owner 29 Dec, 415z-8 A2)** · backup + guard claude/sample-339zz 293be29b | nothing; English + phone like every page · before: **OK 28 Dec (F5, buttons): 411zzq plain hit · 407r ground · 407t/u panel opens on the states · 407w shield on the HP line.** Built 28 Dec (415g): fight log → 415i: falls only, arrow only, the striker rams = picked 28 Dec · hub clips hit1 + hit5 recorded again. Food icons alone (B2) built 28 Dec (415j). Two old look spots OK. Food button in the details, both sides + shop, OK 28 Dec (415k, F5); log checked at six bosses. Boss pictures, CC looks, boss bars, last fall: PICKS.md |
-| A3 | Food offer | built (gold cards) | owner look · food pictures from real food = set 418 (preview-set418/brief.md), the card needs a new layout for a bigger picture |
+| A3 | Food offer | built (gold cards) | owner look · food pictures from real food = set 418 (preview-set418/brief.md), the card needs a new layout for a bigger picture: both built in the sample 2 Jan (418q), he looks |
 | A4 | Windows, 12 of them (shop, runes, rune, tribes, tribe, diff, replays, mx, legend, gloss, log, runcode) | **PARKED by the owner, do not ask** | he reopens them himself; the port cannot start before that |
 | A5 | Name + continue | not looked at | own round |
 | A6 | Credits | not looked at | a card shows through · light theme text (B13) |
