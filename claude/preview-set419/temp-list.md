@@ -1,4 +1,6 @@
-# รายการไฟล์เก่า ชุด 419b (1 ม.ค. 2027) ยังไม่ได้ลบอะไร
+# รายการไฟล์เก่า ชุด 419b (1 ม.ค. 2027) · ลบแล้ว 2 ม.ค. (ชุด 419c)
+
+> **Done 2 Jan 2027 (419c):** part 1 (203) + part 3 (249) + tmp_pack_gSSuht gone. Free space C 11.4 → 15.7 GB, D 662.0 → 663.9 GB. None had a file newer than 28 Dec. Part 2 and the 3 unknown folders kept.
 
 > Owner, 1 Jan 2027 (buttons): **A1 = delete part 1 + part 3 + the git leftover `D:/GitHub/automon-arena/.git/objects/pack/tmp_pack_gSSuht` (2.0 GB). B1 = keep part 2 (other projects, their own chats clear them).** Not done yet: the chat was at 249k.
 > How: skill scratch-cleanup §3, literal ids in few commands; before it, skip any folder with a file newer than 29 Dec; empty ones = `rmdir`. Then `df -h /c /d`, and check that no `tmp_pack` is left. 101165337910 (part 2) is a live git worktree of D:/Jingjok.
