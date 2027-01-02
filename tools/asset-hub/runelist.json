@@ -21,7 +21,6 @@
   },
   "passed": {
     "T1": { "name": "ร่ำรวย", "rarity": "common", "eff": "หลังแต่ละแมตช์ได้เงิน +2", "obj": "ถุงเงิน", "pic": "r6-px-pouch.png" },
-    "T3": { "name": "แผงใหญ่", "rarity": "rare", "eff": "ร้านเพิ่ม 1 ช่อง", "obj": "โคมแผงร้าน", "pic": "r6-px-lantern.png" },
     "S2": { "name": "ปกป้อง", "rarity": "common", "eff": "1 ตัว เกราะต่อฮิต +2", "obj": "โล่กระดองเต่า", "pic": "r6-px-shield.png" }
   }
 }
