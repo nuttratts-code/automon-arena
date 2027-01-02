@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 418u · item cards built in the sample game (A1 one press, B1, C1) · files/areas: automon-scratch/s339zzf/g, claude/preview-set418
 - **Set 421 (2 Jan, PC · MERGED f95e6acc GATE: PASS, hub tests 23/23 + unit 45/45 · UI: design skill ✓ shots ✓ critique ✓ · review ✓ ripple ✓ · CI ✓ · values same):** hub tab "ไอเทม" grouped by tribe or effect, he moves a rune on its card; hub restarted, tab checked. **Next:** the rest = set 418k below.
 - **Set 418 (2 Jan, 418t · OPEN · sample only, values same):** in the sample s339zzf/g: chest icon, "เมื่อใส่ให้" (31 lines), 53 rune pictures, the word **ไอเทม**. Item card: he picked **designs 1 + 2 together** (name band + coloured ground), the rarity word leaves the name line. 418t: picked word plate on the top edge (A1), boss cards centred (B1), the button เลือก goes. **Next:** 418u = ask how a card is taken without the button, then build in the sample → claude/preview-set418/list-418k.md "418u", nothing started. Names into the real game only on his order ("Next" 1).
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
