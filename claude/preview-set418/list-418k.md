@@ -86,7 +86,18 @@ U7 ระยะยาว (Claude: may read as attack range, the picture is a dum
 - Not answered, ask again when the names go in: the word on the page (Claude: ไอเทม; the newest sample says อาหาร in 31 lines + the cloche icon) · English names · any unsaved value in the Balance Room.
 - Checked read-only for that day: AMCFG1 rev 58 (9 Nov) = game, MATCH · 44 changed + 9 same = 53 (46 runes + 7 custom) · no double names, none equals a creature or boss, longest 14 letters. Old names also stand in src/core, src/lab, tests (8 runes), game.json, shop-merge-rules (10), combat-rules (13). Plan 346 step 5 puts the names into the game after the port merge; doing it earlier = his choice. U7 had no English draft: Claude's idea Dumbbell, not approved.
 
+## 418l naming research (2 Jan, owner: how do other games name them - objects, ordinary words, or mixed?)
+Full name lists read on the web, an even sample of 40 per game sorted by eye (rough shares, not exact):
+- **Slay the Spire relics** (191, wiki.gg): about 9 of 10 = the object in the picture (Anchor, Blue Candle, Toolbox). The effect never shows in the name.
+- **Super Auto Pets** (wiki): every food = the plain food name.
+- **TFT augments** (set 19, 345 names, CommunityDragon): about 3 of 10 objects, the rest words, phrases and jokes (Group Hug, Hold the Line). Augments are passive bonuses, not things.
+- **Balatro jokers** (152, fandom): an even mix: objects, people, adjective + Joker, phrases. The picture always shows the named thing.
+- **Pattern:** picture of a thing = name of that thing; bonus without a thing = word or phrase. Mixing is normal when name and picture agree.
+- **Ours:** 51 of 53 are things and match the picture. Two do not: **U7 ระยะยาว** (picture dumbbell; reads as attack range) and **S6 บดยา** (an action; picture = stone mortar). T10 ควีน = chess queen in the picture, fits.
+- **His choice, open:** N1 (Claude's pick) all things: U7 → ดัมเบล, S6 → ครกยา · N2 keep all 53 as they are (mixed) · N3 words for some runes, TFT style (new names + pictures may no longer fit). Both names are his own words: ask, never change alone. No Gemini opinion asked (chat was near its limit).
+
 ## Next
+0. His N1 / N2 / N3 answer, then the hub names if something changes · F1: has he pressed the anvil?
 1. **Only on his order (418l):** names → Balance Room: fresh AMCFG1 → cfgdiff → old / new table of the 44 changed names (14 his + 30) → his OK → import (HARD RULE 6, skill balance-import). Trap: S2 takes the name โล่ that T6 has now, so both change in the same step. Ripple: old names in docs + tests.
    Ask in the same round: is the word on the page still อาหาร (set 346) now that the objects are not food? · English names (drafts here; the Balance Room has no field for them yet).
 2. 6 Jan from 11:50: draw the 13, he sorts again in the tab (F1 is there already).
