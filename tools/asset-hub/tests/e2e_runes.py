@@ -23,19 +23,20 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     start = get(); two = [r for r in start.values() if "pic" in r["sets"][1]]
     check("53 runes, every one has a first picture", len(start) == 53 and all("pic" in r["sets"][0] for r in start.values()), len(start))
-    check("the three passed ones start picked, nothing else", [k for k, r in start.items() if r["v"]["star"]] == ["T1", "T3", "S2"])
+    check("the two passed ones start picked, nothing else", [k for k, r in start.items() if r["v"]["star"]] == ["T1", "S2"])
+    check("T3 has two drawings (set 418n)", "pic" in start["T3"]["sets"][1] and not start["T3"]["passed"], start["T3"])
     def open_tab():
         pg.goto(BASE); pg.wait_for_timeout(500); pg.locator("#tabs button[data-tab=runes]").click(); pg.wait_for_selector(".rune")
     open_tab(); card = lambda i: pg.locator(f".rune[data-id={i}]"); n = lambda v: int(pg.locator(f".runeshow button[data-v={v}] b").inner_text())
     check("a card per rune, a button per picture", pg.locator(".rune").count() == 53 and pg.locator("button.runepic").count() == 53 + len(two))
-    check("counts", (n("all"), n("none"), n("star"), n("redo"), n("old")) == (53, 50, 3, 0, 53))
+    check("counts", (n("all"), n("none"), n("star"), n("redo"), n("old")) == (53, 51, 2, 0, 53))
     pg.evaluate("document.querySelectorAll('.runetray img').forEach(i => i.loading = 'eager')"); pg.wait_for_timeout(600)
     bad = pg.evaluate("[...document.querySelectorAll('.runetray img')].filter(i => !i.naturalWidth || ![1, 5].includes(i.getBoundingClientRect().width / i.naturalWidth)).map(i => i.src)")
     check("every picture loads at exactly x5 or x1", not bad, bad[:3])
     spots = lambda: pg.evaluate("[...document.querySelectorAll('.rune[data-id=T4] button, .rune[data-id=T4] input, .rune[data-id=T4] textarea, .runeshow button')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map(Math.round) })")
     c = card("T4"); c.evaluate("(e) => e.scrollIntoView({ block: 'center' })"); home = spots() # the page is scrolled first: the filter row stays at the top edge
     c.locator(".runepic").nth(1).click(); pg.wait_for_timeout(250)
-    check("pick the second set", get()["T4"]["v"]["star"] == 2 and c.locator(".runepic.on").count() == 1 and n("star") == 4)
+    check("pick the second set", get()["T4"]["v"]["star"] == 2 and c.locator(".runepic.on").count() == 1 and n("star") == 3)
     c.locator(".runepic").nth(0).click(); pg.wait_for_timeout(250); check("only one picture per rune", get()["T4"]["v"]["star"] == 1 and c.locator(".runepic.on").count() == 1)
     c.locator(".runeredo").click(); pg.wait_for_timeout(250); v = get()["T4"]["v"]; check("new drawing takes the pick away", v["redo"] and v["star"] == 0 and n("redo") == 1, v)
     c.locator(".runename").fill("ตู้กาชา"); c.locator("input").nth(1).fill("Gacha"); c.locator("textarea").fill("ใหญ่ไป"); pg.wait_for_timeout(1100)

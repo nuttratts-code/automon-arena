@@ -621,7 +621,7 @@ export function vfxList(dir = path.join(FILES, '_vfx')) {
 }
 
 // ---------- rune objects tab (owner set 420) ----------
-// pictures + texts are read where they were drawn (claude/preview-set418: h = first set, h2 = second set, three passed before); new ones show by themselves.
+// pictures + texts are read where they were drawn (claude/preview-set418: h = first set, h2 = second set, two passed before); new ones show by themselves.
 // The owner's picks, names and notes: art/hub/runes/latest.json (one entry per rune, own rev) + history.jsonl (every change kept).
 const RUNE_PICS = path.join(ROOT, 'claude', 'preview-set418');
 const RUNE_DIR = path.join(HUB_DIR, 'runes');
