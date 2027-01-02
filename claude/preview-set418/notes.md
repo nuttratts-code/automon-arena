@@ -1,4 +1,7 @@
 # Set 418 notes (food pictures)
+## 418n (2 Jan 2027): U8 D3 D2 X4 drawn again (list-418k.md "418n" wins)
+Sample only for the pictures, values same. Verdict: **OPEN: 49 passed (39 + T4 U6 X6 T7 S4 X11 D5 F1 T12 T3; T3 cannot be pressed until the hub branch is merged) · U8 D3 D2 X4 wait for his look.**
+
 ## 418m (2 Jan 2027): the last 13 drawn in Google Flow (list-418k.md "418m" wins)
 Sample only, no game file changed, no gate, values same. Verdict: **OPEN: 39 picked · five of the new ones NOT passed (U8 D3 D2 T12 X4, reason not given, ask) · the other eight + the F1 anvil not pressed yet · T3 drawn, needs a small hub change to show · names N1 done (U7 ดัมเบล, S6 ครกยา).** Claude's own calls, not confirmed: which of the two versions went into the hub (ask), one dot of D3 repainted. Tool for rune pictures = Google Flow, 0 credits, no quota day to wait for.
 
