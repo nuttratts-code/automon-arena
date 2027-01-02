@@ -1,6 +1,6 @@
 # Set 418 notes (food pictures)
 ## 418k (2 Jan 2027): he sorted all 53 in the hub - list-418k.md wins over everything below
-Sample only, no game file changed, no gate, values same. Verdict: **OPEN: 39 pictures picked · 14 to draw again (13 new + F1 = the anvil of U7), from 6 Jan ~11:50 · 39 proposed names wait for his pick.** The "19 left" and batches i12 to i18 below are out of date.
+Sample only, no game file changed, no gate, values same. Verdict: **OPEN: 39 pictures picked · 14 to draw again (13 new + F1 = the anvil of U7), from 6 Jan ~11:50 · all 53 Thai names OK and in the hub (44 new), not in the Balance Room yet · English names later.** The "19 left" and batches i12 to i18 below are out of date.
 
 ## 418i (31 Dec 2026): second set, objects from the effect, 31 of 50 drawn
 Sample only, no game file changed, no gate, values same. Verdict: **OPEN: he sorts both sets; 19 of the second set left.**

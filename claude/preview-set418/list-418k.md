@@ -7,7 +7,7 @@ Read from art/hub/runes/latest.json on 2 Jan 14:44 (live file, not in git; it wi
 - **A1** the 11 new objects below, whole list. U6, T7, S4 are his own words (notes in the hub).
 - **B1** C7 = น้ำพุวิเศษ (the full น้ำพุศักดิ์สิทธิ์ has 17 letters, the game takes 16). Done in the hub.
 - **C1** the Thai text in the English box of T6 is taken out. Done in the hub.
-- **D1** Claude proposes names for the 39 runes still on the old name. Table below, **waits for his pick**.
+- **D1** Claude proposes names for the 39 runes still on the old name → his answer the same day: **Thai names only, all 30 new ones in; English is talked about later.** Typed into the hub 2 Jan (30 written, nothing else changed, no double names, 9 keep the old name).
 
 ## Pictures in use (39)
 - First set (`h/`): X2 X3 X9 S7 S8 F6 T11 C1 T6 S1 C3 X5 S6 U3 C4 C6 U5 F2 F3 X10 C8 U2 T8 D1 D4 D6, and the passed ones T1 S2.
@@ -34,8 +34,8 @@ Read from art/hub/runes/latest.json on 2 Jan 14:44 (live file, not in git; it wi
 
 Draw day = from 6 Jan ~11:50 (Gemini quota), five calls of three or fewer. They go into the second slot: keep an old second drawing as `h2/v1-<ID>.png`, write `h2/px-<ID>.png` + its `cards.json` entry (F1 = a copy of h/px-U7.png). Batches i12 to i18 are out of date: write new ones.
 
-## Names: proposal for the 39 (waits for the owner)
-"=" means keep the old name. English is a draft for all.
+## Names of the 39 (Thai = OK, in the hub · English = draft, NOT approved, not in the hub)
+"=" means the old name stays.
 | id | old | new | English |
 |---|---|---|---|
 | T1 | ร่ำรวย | ถุงเงิน | Coin Pouch |
@@ -82,6 +82,7 @@ Draw day = from 6 Jan ~11:50 (Gemini quota), five calls of three or fewer. They 
 U7 ระยะยาว (Claude: may read as attack range, the picture is a dumbbell; told him, his call) · T5 หน้าไม้ Crossbow · S8 ขวาน Axe · T10 ควีน Queen · U6 ลูกธนู Arrow · S2 โล่ Shield · T6 กำแพง Wall · C5 โล่เหล็ก Iron Shield · C3 ยาดอง Herbal Brew · X5 สมอ Anchor · S6 บดยา Mortar · C7 น้ำพุวิเศษ Magic Fountain · X1 เขี้ยว Fangs · U3 กังหัน Pinwheel
 
 ## Next
-1. His pick of the names → type them into the hub for him (only after his yes) → old / new table → Balance Room (HARD RULE 6).
+1. Names → Balance Room: fresh AMCFG1 → cfgdiff → old / new table of the 44 changed names (14 his + 30) → his OK → import (HARD RULE 6, skill balance-import). Trap: S2 takes the name โล่ that T6 has now, so both change in the same step. Ripple: old names in docs + tests.
+   Ask in the same round: is the word on the page still อาหาร (set 346) now that the objects are not food? · English names (drafts here; the Balance Room has no field for them yet).
 2. 6 Jan from 11:50: draw the 13 + copy F1, he sorts again in the tab.
 3. Passed pictures → PROVENANCE + PICKS.
