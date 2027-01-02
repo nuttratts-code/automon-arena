@@ -1,4 +1,7 @@
 # Set 418 notes (food pictures)
+## 418m (2 Jan 2027): the last 13 drawn in Google Flow (list-418k.md "418m" wins)
+Sample only, no game file changed, no gate, values same. Verdict: **OPEN: 39 picked · 12 new ones + the F1 anvil wait for him in the hub · T3 drawn, needs a small hub change to show · names N1 done (U7 ดัมเบล, S6 ครกยา).** Tool for rune pictures = Google Flow, 0 credits, no quota day to wait for.
+
 ## 418k (2 Jan 2027): he sorted all 53 in the hub - list-418k.md wins over everything below
 Sample only, no game file changed, no gate, values same. Verdict: **OPEN: 39 pictures picked · 13 to draw again from 6 Jan ~11:50 · F1 = the anvil of U7, in the hub as its second picture since 418l (2 Jan), he has not pressed it yet · all 53 Thai names OK and in the hub (44 new), not in the Balance Room yet · English names later.** The "19 left" and batches i12 to i18 below are out of date.
 

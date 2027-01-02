@@ -32,7 +32,7 @@ Read from art/hub/runes/latest.json on 2 Jan 14:44 (live file, not in git; it wi
 | D3 | ได้เผ่าสายฟ้าเพิ่ม | เมฆมีสายฟ้าผ่าลงมา | A1 |
 | D5 | ได้เผ่าภูติเพิ่ม | ปีกแฟรี่สีฟ้าใส | A1 |
 
-Draw day = from 6 Jan ~11:50 (Gemini quota), five calls of three or fewer. They go into the second slot: keep an old second drawing as `h2/v1-<ID>.png`, write `h2/px-<ID>.png` + its `cards.json` entry (F1 = a copy of h/px-U7.png). Batches i12 to i18 are out of date: write new ones.
+**All 13 DRAWN 2 Jan in Google Flow, see "418m" below.** They go into the second slot: keep an old second drawing as `h2/v1-<ID>.png`, write `h2/px-<ID>.png` + its `cards.json` entry (F1 = a copy of h/px-U7.png). Batches i12 to i18 are out of date: write new ones.
 
 ## Names of the 39 (Thai = OK, in the hub · English = draft, NOT approved, not in the hub)
 "=" means the old name stays.
@@ -96,9 +96,16 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 - **Ours:** 51 of 53 are things and match the picture. Two do not: **U7 ระยะยาว** (picture dumbbell; reads as attack range) and **S6 บดยา** (an action; picture = stone mortar). T10 ควีน = chess queen in the picture, fits.
 - **His choice, open:** N1 (Claude's pick) all things: U7 → ดัมเบล, S6 → ครกยา · N2 keep all 53 as they are (mixed) · N3 words for some runes, TFT style (new names + pictures may no longer fit). Both names are his own words: ask, never change alone. No Gemini opinion asked (chat was near its limit).
 
+## 418m (2 Jan, next chat): names N1 done, 13 drawn in Google Flow
+- **N1 (owner):** all names = things. In the hub: U7 ระยะยาว → ดัมเบล, S6 บดยา → ครกยา, nothing else changed. He had changed two himself before this chat: T3 แผงขายของ → แผงลอย, T4 ตั๋วทอง → ตั๋ว (the live file wins over the table above).
+- **Owner's answers (buttons):** A2 his own Chrome · B1 Google Flow for ALL rune pictures from now on, other pictures stay with agy · C1 only while it costs 0 credits · D1 our three-object sample may go in, pictures may be downloaded.
+- **Result:** 5 batches, 2 versions each, Nano Banana 3, 0 credits. Both versions = h3/px-<ID>a.png / b.png, sheets h3/r9-b1 to b3.jpg (big = in the hub, small on the right = the other one). In the hub: T4a U8b T12b U6a X11a X6a X4a D3b T7a S4a D2b D5b; old second drawings of T4 U8 T12 U6 X6 T7 = h2/v1-<ID>.png. One dot of D3 repainted (magenta edge).
+- **T3 is drawn (h3/px-T3.png = a) but NOT in the hub:** T1 T3 S2 are "passed" in tools/asset-hub/runelist.json and have one slot. Needs T3 out of `passed` + the lantern as h/px-T3.png + its h/cards.json entry = tools/ change, branch + gate, hub restart. Do not write over r6-px-lantern.png (style sample + PROVENANCE).
+- **Weak, seen by Claude:** X11 (the hole in the plate is hard to see at 36 px) · D5 (reads as a butterfly as much as fairy wings; version a is brighter but 38 wide, over the box) · U6 and D5 are 32 wide, the widest picked one is 30.
+
 ## Next
-0. His N1 / N2 / N3 answer, then the hub names if something changes · F1: has he pressed the anvil?
+0. He sorts the 12 + F1 in the hub tab · T3: his yes for the hub change (418m).
 1. **Only on his order (418l):** names → Balance Room: fresh AMCFG1 → cfgdiff → old / new table of the 44 changed names (14 his + 30) → his OK → import (HARD RULE 6, skill balance-import). Trap: S2 takes the name โล่ that T6 has now, so both change in the same step. Ripple: old names in docs + tests.
    Ask in the same round: is the word on the page still อาหาร (set 346) now that the objects are not food? · English names (drafts here; the Balance Room has no field for them yet).
-2. 6 Jan from 11:50: draw the 13, he sorts again in the tab (F1 is there already).
+2. A picture he marks "draw again" → Google Flow, skill food-picture.
 3. Passed pictures → PROVENANCE + PICKS.
