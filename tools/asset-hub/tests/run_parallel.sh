@@ -9,7 +9,11 @@ HERE=$(cd "$(dirname "$0")" && pwd); HOME_HUB=${HUB_HOME:-D:/GitHub/automon-aren
 case "$(basename "$T")" in hubtest*) ;; *) echo "not a test copy (its name must start with hubtest): $T"; exit 2;; esac
 [ "$P" != 5177 ] || { echo "5177 is the owner's hub"; exit 2; }
 [ -f "$T/art/hub/hub.json" ] || { echo "no hub.json in $T"; exit 2; }
-curl -s -m 5 "http://127.0.0.1:$P/api/stillbatches" | grep -qF "$(basename "$T")" || { echo "the server on $P does not run on $T"; exit 2; }
+# the server must write to this very copy: a marker put into <T> comes back through it (HUB_ROOT), and its batch folder is <T>/sb (STILL_BATCHES)
+M="_runner_$P.txt"; K="$$-$RANDOM-$SECONDS"; echo "$K" > "$T/art/hub/files/$M"
+GOT=$(curl -s -m 5 "http://127.0.0.1:$P/f/hub/$M"); rm -f "$T/art/hub/files/$M"
+[ "$GOT" = "$K" ] || { echo "the server on $P does not run on $T (HUB_ROOT)"; exit 2; }
+curl -s -m 5 "http://127.0.0.1:$P/api/stillbatches" | tr -s '\\' '/' | grep -qiF "\"dir\":\"$T/sb\"" || { echo "the server on $P does not use $T/sb (STILL_BATCHES)"; exit 2; }
 
 export HUB_ROOT="$T" PYTHONIOENCODING=utf-8
 D="$OUT/py_$P"; mkdir -p "$D"
@@ -24,7 +28,9 @@ for s in "$@"; do
     pick|clone|form3) python "$D/e2e_$s.py" "$OUT/$s" "$T" > "$L" 2>&1;;
     *) python "$D/e2e_$s.py" "$OUT/$s" > "$L" 2>&1;;
   esac
-  rc=$?; [ $rc = 0 ] || bad=1
-  echo "$s exit $rc $((SECONDS - t0))s | $(grep -E 'SUMMARY|passed' "$L" | tail -1) | $(grep -E '^FAIL|Error' "$L" | cut -c1-220 | head -5)"
+  rc=$?; N=$(grep -E 'SUMMARY|[0-9]+/[0-9]+ passed' "$L" | tail -1)
+  # many suites end with exit 0 after a failed check: the two numbers of the last line decide too
+  [[ $rc = 0 && $N =~ ([0-9]+)\ ?/\ ?([0-9]+) && ${BASH_REMATCH[1]} = "${BASH_REMATCH[2]}" ]] && ok=PASS || { ok=FAIL; bad=1; }
+  echo "$ok $s exit $rc $((SECONDS - t0))s | $N | $(grep -E '^FAIL|Error' "$L" | cut -c1-220 | head -5)"
 done
 exit $bad
