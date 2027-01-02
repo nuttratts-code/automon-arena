@@ -1,6 +1,6 @@
 # Set 420 notes: hub tab "ไอเทม" (list of the rune objects)
 
-**State (2 Jan 2027, closed mid-set at 231k tokens):** tab built on branch `claude/hub-runes-420` (worktree D:/GitHub/automon-scratch/hub420), own suite e2e_runes 31/31 on a test copy. Not merged, the owner's hub does not show it yet. Picture: r1-1600.jpg.
+**State (2 Jan 2027, 2nd chat):** merged to main 18c0c877 (GATE: PASS, hub suites 24/24, e2e_runes 41/41). Picture: r2-1600.jpg (r1 = before the fixes).
 
 ## Owner's answers (buttons, 2 Jan)
 - **A1** he types the names in the hub only; when he says it is complete, Claude shows an old / new table and, after his OK, puts them into the Balance Room (replaces set 346 D2 "he types them in the Balance Room"; HARD RULE 6 still holds).
@@ -18,9 +18,9 @@
 Tab name "ไอเทม" · Thai name at most 16 letters (the game cuts longer ones, stage.js RUNE_NAME_MAX), English 24 · filters ทั้งหมด / ยังไม่เลือก / เลือกแล้ว / วาดใหม่ / ยังชื่อเดิม · a warning when two runes have the same name · small picture top right = real size in the game.
 
 ## Left
-- [ ] 1. Look at the shots at 1600 / 1100 / 390 (the empty line between name and effect is 20 px, kept for "เดิม …"; the phone header is the hub's old one), skills design:design-critique + accessibility-review.
-- [ ] 2. README section "Rune objects tab" + the data table row; skill food-picture: "he sorts on the hub tab, read art/hub/runes/latest.json".
-- [ ] 3. Test copy again (README "Testing on a test copy"), launch entry asset-hub-test → the worktree's server.mjs (put .claude/launch.json back after); e2e_runes + the other suites.
-- [ ] 4. merge-code: setup → gate → main. Ripple: plan-set346 D2 + step 1 (done 2 Jan), handoff line.
+- [x] 1. Shots looked at: the filter row hid under the hub's own bar on the first screen → on this tab that bar scrolls away (the bar never stuck past one screen anyway) · "เดิม …" and "ชื่อซ้ำกับ …" are two parts, only the warning is amber · contrast of the pressed filter's number + the grey box texts raised. Left as it is, hub-wide: thin box borders (1.6:1), the phone header.
+- [x] 2. README section + table row, skill food-picture step 9.
+- [x] 3. All suites on fresh copies; review (low) found 4, all fixed with a test each: a damaged latest.json is never written over · a pasted tab becomes a space · the last text is kept when the page closes during a save · a redraw waits for a running save.
+- [x] 4. setup 352/352, gate, main.
 - [ ] 5. Home folder to main, ask him (E1), restart the hub (README "Run"), open the tab for him.
 - [ ] 6. He reviews. Then: names table → Balance Room, "วาดใหม่" list + the 19 (from 6 Jan 11:50), passed pictures → PROVENANCE + PICKS.
