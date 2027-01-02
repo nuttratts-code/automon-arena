@@ -1,0 +1,35 @@
+extends SceneTree
+# 418u probe: where the game breaks คูลดาวน์, with and without U+2060 between its parts
+func _initialize() -> void:
+	await process_frame
+	var TH: GDScript = load("res://scripts/ui/theme.gd")
+	TH.lang = "th"
+	var WJ := char(0x2060)
+	var bad := {"raw": 0, "wj": 0, "wjall": 0}
+	for id in ["T7", "U3", "X10", "T10", "C4", "C6"]:
+		var t: String = TH.food_text(id)
+		for mode in ["raw", "wj", "wjall"]:
+			var s := t
+			if mode == "wj": s = t.replace("คูลดาวน์", "คูล" + WJ + "ดา" + WJ + "วน์")
+			if mode == "wjall":
+				var w := ""
+				for c in "คูลดาวน์": w += c + WJ
+				s = t.replace("คูลดาวน์", w.trim_suffix(WJ))
+			var hit := []
+			for w in range(120, 420, 2):
+				var p := TextParagraph.new()
+				p.width = float(w)
+				p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+				p.add_string(s, TH.font("body"), TH.SIZE["hint"])
+				for i in p.get_line_count():
+					var r := p.get_line_range(i)
+					var tail := s.substr(0, r.y).replace(WJ, "")
+					for k in range(1, 8):
+						if tail.ends_with("คูลดาวน์".substr(0, k)) and s.substr(r.y).replace(WJ, "").begins_with("คูลดาวน์".substr(k)):
+							hit.append(w)
+			if hit.size() > 0: bad[mode] += 1
+			print(id, " ", mode, " broken at widths ", hit.size(), " of 150")
+	var f: Font = TH.font("body")
+	print("WJ glyph in font ", f.has_char(0x2060), " width with/without ", f.get_string_size("คูล" + WJ + "ดา" + WJ + "วน์", 0, -1, 13), f.get_string_size("คูลดาวน์", 0, -1, 13))
+	print("BAD ", bad, " DONE")
+	quit()

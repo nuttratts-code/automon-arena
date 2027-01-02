@@ -1,0 +1,36 @@
+extends SceneTree
+# 418u: the lines of all 53 card texts at the real text width, and the widest name against its band
+func _initialize() -> void:
+	await process_frame
+	var TH: GDScript = load("res://scripts/ui/theme.gd")
+	TH.lang = "th"
+	var names: Dictionary = JSON.parse_string(FileAccess.open("res://data/item_names.json", FileAccess.READ).get_as_text())["names"]
+	var n := 0
+	var most := 0
+	for id in TH.texts()["foods"]:
+		n += 1
+		var l: Label = TH.label(TH.food_text(id), TH.SIZE["hint"], "mute")
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size = Vector2(168, 400)
+		root.add_child(l)
+		await process_frame
+		var s := l.text
+		var p := TextParagraph.new()
+		p.width = 168.0
+		p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		p.add_string(s, TH.font("body"), TH.SIZE["hint"])
+		var out := []
+		for i in p.get_line_count():
+			var r := p.get_line_range(i)
+			out.append(s.substr(r.x, r.y - r.x).strip_edges())
+		most = maxi(most, l.get_line_count())
+		print("L ", id, " ", l.get_line_count(), " | ", " / ".join(out), "" if l.get_line_count() == out.size() else "  (label differs)")
+	var w := 0.0
+	var who := ""
+	for id in names:
+		var x: float = TH.font("body_b").get_string_size(names[id], 0, -1, TH.SIZE["body"]).x
+		if x > w:
+			w = x
+			who = names[id]
+	print("SUM items ", n, " most lines ", most, " widest name ", who, " ", w, " of 175")
+	quit()
