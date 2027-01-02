@@ -36,8 +36,7 @@ function runePaint(r) {
   c.pics.forEach((b, i) => { if (b) { const on = r.v.star === i + 1; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } });
   c.redo.classList.toggle('on', r.v.redo); c.redo.setAttribute('aria-pressed', String(r.v.redo));
   const same = runes.list.filter((o) => o !== r && runeName(o) === runeName(r)).map((o) => o.id);
-  c.was.textContent = [r.v.name ? 'เดิม ' + r.name : '', same.length ? 'ชื่อซ้ำกับ ' + same.join(', ') : ''].filter(Boolean).join('  ');
-  c.was.classList.toggle('bad', same.length > 0);
+  c.was.replaceChildren(...[r.v.name ? h('span', {}, 'เดิม ' + r.name) : null, same.length ? h('span', { class: 'bad' }, 'ชื่อซ้ำกับ ' + same.join(', ')) : null].filter(Boolean));
 }
 function runeFill(r) { const c = runes.cards.get(r.id); if (c) { c.name.value = runeName(r); c.en.value = r.v.en; c.note.value = r.v.note; } runePaintAll(); }
 function runePaintAll() {

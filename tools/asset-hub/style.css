@@ -845,7 +845,8 @@ dialog.pxed-dlg, dialog.pxed-dlg #dlgBody, .pxed-side { scrollbar-gutter: stable
   .vfxsheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* rune objects tab "ไอเทม" (set 420): one card per rune, both drawings on the ground colour of the game's rune card */
+/* rune objects tab "ไอเทม" (set 420; the hub's own bar scrolls away here: it sticks for the first screen only and hid the filter row there): one card per rune, both drawings on the ground colour of the game's rune card */
+:root:has(.runeshow) .top { position: static; }
 .runehelp { max-width: 78ch; margin: 4px 0 12px; }
 .runeshow { display: flex; flex-wrap: wrap; row-gap: 4px; position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 8px 0; }
 .runeshow button { border-radius: 0; margin-left: -1px; font-weight: 400; }
@@ -853,15 +854,18 @@ dialog.pxed-dlg, dialog.pxed-dlg #dlgBody, .pxed-side { scrollbar-gutter: stable
 .runeshow button:first-child { border-radius: var(--r) 0 0 var(--r); margin-left: 0; }
 .runeshow button:last-child { border-radius: 0 var(--r) var(--r) 0; }
 .runeshow b { display: inline-block; min-width: 2.4ch; margin-left: 6px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 400; color: var(--dim); }
+.runeshow button.on b { color: var(--ink); }
 .runegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(372px, 100%), 1fr)); gap: 30px 28px; }
 .rune { min-width: 0; display: flex; flex-direction: column; }
 .rune[hidden] { display: none; }
 .rune p { margin: 0; }
+.rune button, .rune input, .rune textarea { scroll-margin: 110px 0 16px; } /* Tab never lands under the filter row */
+.rune ::placeholder { color: var(--dim); opacity: 1; }
 .runenames { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .runenames input { min-width: 0; width: 100%; min-height: 36px; }
 .runename { font-weight: 600; }
 .runewas { min-height: 20px; font-size: 13px; line-height: 20px; color: var(--dim); }
-.runewas.bad { color: var(--warn); }
+.runewas .bad { color: var(--warn); } .runewas span + span { margin-left: 12px; }
 .runeeff { margin-bottom: 8px !important; }
 .runepics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; flex: 1; }
 .runepic { display: flex; flex-direction: column; padding: 0; border: 0; background: none; text-align: left; min-width: 0; }

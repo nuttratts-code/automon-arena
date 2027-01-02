@@ -59,5 +59,9 @@ with sync_playwright() as p:
     check("no page errors", not errs, errs[:3])
     for w in (1600, 1100, 390):
         pg.set_viewport_size({"width": w, "height": 900}); pg.wait_for_timeout(200); pg.screenshot(path=f"{OUT}/runes-{w}.png"); check(f"no sideways scroll at {w}", pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        for y in (600, 6000): # just past the heading, and far down
+            pg.evaluate(f"scrollTo(0, {y})"); pg.wait_for_timeout(150)
+            check(f"filters in sight at the top edge at {w}, scrolled {y}", pg.evaluate("[...document.querySelectorAll('.runeshow button')].every((e, i) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return (i || r.y < 12) && t && e.contains(t); })"))
+        pg.evaluate("scrollTo(0, 0)")
     b.close()
 print("SUMMARY", sum(res), "/", len(res))
