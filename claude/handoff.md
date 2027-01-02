@@ -1,11 +1,10 @@
-# Automon Arena handoff (English · updated 2 Jan 2027 set 418k)
+# Automon Arena handoff (English · updated 2 Jan 2027 set 418l)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 418k · hub only: anvil picture for F1 · files/areas: claude/preview-set418/h2 (F1), its notes, Relay
 - **Set 421 (2 Jan, PC · MERGED f95e6acc GATE: PASS, hub tests 23/23 + unit 45/45 · UI: design skill ✓ shots ✓ critique ✓ · review ✓ ripple ✓ · CI ✓ · values same):** hub tab "ไอเทม" grouped by tribe or effect, he moves a rune on its card; hub restarted, tab checked. **Next:** remove worktree automon-scratch/hub421 · the rest = set 418k below.
 - **Set 420 (2 Jan, PC · MERGED 18c0c877 CI ✓ + 3b56598c GATE: PASS, hub tests 23/23 + unit 45/45 · review ✓ ripple ✓ · CI of 3b56598c ✓ · values same):** hub tab "ไอเทม" (53 rune objects) is live, hub restarted, hub420 removed. run_parallel.sh = all hub suites in ~4 min (hub README 6d). **Next:** name + continue page (A5) · credits (A6).
-- **Set 418 (2 Jan, 418k OPEN · sample only, no gate, no publish · values same):** rune pictures = small PIXEL objects, x5. He sorted all 53 in the hub: 39 pictures picked, 14 to draw again (objects approved), all Thai names OK (44 new, 9 kept; English later). **Next:** ① names → cfgdiff table → his OK → Balance Room ② from 6 Jan 11:50 (Gemini quota) draw 13 + copy F1 → claude/preview-set418/list-418k.md "Next".
+- **Set 418 (2 Jan, 418l OPEN · sample only, no gate, no publish · values same):** rune pictures = small PIXEL objects, x5. He sorted all 53 in the hub: 39 pictures picked, 13 to draw again (objects approved), F1 = anvil in the hub (he presses it), all Thai names OK (44 new, 9 kept; English later). **Owner 2 Jan: hub only, finish it first; names → Balance Room / game only on his order.** **Next:** from 6 Jan 11:50 (Gemini quota) draw 13 → claude/preview-set418/list-418k.md "Next".
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, OPEN · sample only):** HL-6 Guarilla test, 408d shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Keep automon-scratch/hl6-3d.
@@ -13,7 +12,7 @@ Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + op
 - **Do not re-propose (owner 21 Dec):** form-1 icons (that look is no longer used) · idle FX rounds (set 396 B1) · new boss stills (all six have one in the hub, ★ B1 B5; the owner uses the hub ones, fixes later; only B1 has an idle, 22 Dec).
 - **Set 407 (25 Dec, OPEN · 407z COMPLETE · sample only):** battle screen; no team cards / bands (do NOT propose again). **Next:** the owner names the next fight-screen spot. Open: hub button → newest sample (tools/ = branch + gate).
 - **Set 308c (11 Dec, OPEN · branch claude/hub-tablet f2107aa8):** Pixel Tablet Artifact 1796923755-9036. **Owner todo:** try it on the tablet → 308d feedback round.
-- **Set 346 (10 Dec, OPEN · claude/plan-set346.md):** runes shown as food. Names typed in the hub (2 Jan). **Next:** = set 418k ①, then plan step 2.
+- **Set 346 (10 Dec, OPEN · claude/plan-set346.md):** runes shown as food. Names typed in the hub (2 Jan). **Next:** names wait for his order (set 418l), then plan step 2.
 - **Set 339 (4 Dec, OPEN · WIP claude/r38-port-325 7776ba4e · worktree automon-scratch/r38port, rests):** gui327 look → game. **Shop page = OK (owner 24 Dec), small details rest.** Sample = D:/GitHub/automon-scratch/s339zzf/g; rounds + port lists = notes.md in claude/preview-set339/. **Left on the shop:** pick E (trophy handles, s339zzn3-3-handle.jpg) · **339zzo** English texts (who drafts = ask), then x3 zoom of clock, credits, message plates (one covers a star). Phone skipped. Rest: archive.
 - **บาลานซ์: เสร็จแล้ว** (HARD RULE 4 reads this line; set to "กำลังปรับ" while the user is tuning → no import, no measure)
 - Parked: set 368 2d (CCGS vertical slice, archive bottom) · sets 325 (→ 339) · 238+239 · 216/217 · hub tablet 305/308 → archive/relay/relay-2026-12-07-s342.md + relay-2026-12-10-s343.md (bottom).

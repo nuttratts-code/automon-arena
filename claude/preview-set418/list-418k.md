@@ -22,7 +22,7 @@ Read from art/hub/runes/latest.json on 2 Jan 14:44 (live file, not in git; it wi
 | U8 | ขายแล้วได้ตัวเดิม Lv1 คืน | กล่องพัสดุมีลูกศรวนกลับ | A1 |
 | T12 | ดาเมจตี +35% แต่ HP สูงสุด −20% | นวมชกมวยแดงแปะพลาสเตอร์ | A1 |
 | U6 | 1 ตัวตีเพิ่ม 1 ฮิต | ลูกธนู 1 ดอก | owner |
-| F1 | เผ่าเหล็กกล้า เกราะที่ได้ +20% | ทั่งตีเหล็ก = h/px-U7.png, no drawing needed | A1 |
+| F1 | เผ่าเหล็กกล้า เกราะที่ได้ +20% | ทั่งตีเหล็ก = h/px-U7.png, no drawing needed · **DONE 2 Jan (418l)**: h2/px-F1.png, old one = h2/v1-F1.png; he presses it in the hub | A1 |
 | X6 | เพื่อนที่เลือกรับดาเมจแทน 50% | หุ่นฟางซ้อมรบ (no face) | A1 |
 | T7 | แถวกลาง คูลดาวน์ −5% | ฮาร์ป | owner |
 | S4 | 1 ตัว ช็อตต่อฮิต +1 | แบตเตอรี่ | owner |
@@ -81,8 +81,13 @@ Draw day = from 6 Jan ~11:50 (Gemini quota), five calls of three or fewer. They 
 ## His own 14 names (English = draft)
 U7 ระยะยาว (Claude: may read as attack range, the picture is a dumbbell; told him, his call) · T5 หน้าไม้ Crossbow · S8 ขวาน Axe · T10 ควีน Queen · U6 ลูกธนู Arrow · S2 โล่ Shield · T6 กำแพง Wall · C5 โล่เหล็ก Iron Shield · C3 ยาดอง Herbal Brew · X5 สมอ Anchor · S6 บดยา Mortar · C7 น้ำพุวิเศษ Magic Fountain · X1 เขี้ยว Fangs · U3 กังหัน Pinwheel
 
+## 418l (2 Jan, next chat): hub only
+- Owner (buttons): **only the hub for now, finish that first** = the names do NOT go to the Balance Room or the game until he orders it. Hub pick: E1 the anvil for F1 (done). He did not pick E2 (English drafts into the hub), so the English boxes stay empty (52; T11 has his own "Snow ball").
+- Not answered, ask again when the names go in: the word on the page (Claude: ไอเทม; the newest sample says อาหาร in 31 lines + the cloche icon) · English names · any unsaved value in the Balance Room.
+- Checked read-only for that day: AMCFG1 rev 58 (9 Nov) = game, MATCH · 44 changed + 9 same = 53 (46 runes + 7 custom) · no double names, none equals a creature or boss, longest 14 letters. Old names also stand in src/core, src/lab, tests (8 runes), game.json, shop-merge-rules (10), combat-rules (13). Plan 346 step 5 puts the names into the game after the port merge; doing it earlier = his choice. U7 had no English draft: Claude's idea Dumbbell, not approved.
+
 ## Next
-1. Names → Balance Room: fresh AMCFG1 → cfgdiff → old / new table of the 44 changed names (14 his + 30) → his OK → import (HARD RULE 6, skill balance-import). Trap: S2 takes the name โล่ that T6 has now, so both change in the same step. Ripple: old names in docs + tests.
+1. **Only on his order (418l):** names → Balance Room: fresh AMCFG1 → cfgdiff → old / new table of the 44 changed names (14 his + 30) → his OK → import (HARD RULE 6, skill balance-import). Trap: S2 takes the name โล่ that T6 has now, so both change in the same step. Ripple: old names in docs + tests.
    Ask in the same round: is the word on the page still อาหาร (set 346) now that the objects are not food? · English names (drafts here; the Balance Room has no field for them yet).
-2. 6 Jan from 11:50: draw the 13 + copy F1, he sorts again in the tab.
+2. 6 Jan from 11:50: draw the 13, he sorts again in the tab (F1 is there already).
 3. Passed pictures → PROVENANCE + PICKS.
