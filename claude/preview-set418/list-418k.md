@@ -139,7 +139,17 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 - **For the day it goes in:** the details button is 32 high and the backpack is 26 x 26 there, so it nearly touches the frame: draw it about 22 wide. The chest fits as it is. Picked icon = copy to data/ui_shop/s347/rune.png of the sample, PROVENANCE line "AI (owner accepted risk set 219 D)", Flow / Nano Banana 3, 2027-01-02.
 - Check before sending: colour ok, edges ok, all four spots ok, readable ok. design-critique skill not run (small part sheet, chat near 200k).
 
-### 418v SHOWN (2 Jan): เพลิงเผา is whole, three designs of the item list and the item window wait for his pick
+### 418w = the next step (his order of 2 Jan after the 418v sheets, nothing of it started: the chat was over 200k)
+- **His words (button): "แบบ 2 แสงจางไปทางขวา ทำภาพอังกฤษให้ดู แล้วใส่ในเกมตัวอย่าง".** = design 2 for both pages (list + one-item window). He said nothing against the x2 pictures and the closer lines of a row; the question about the scroll bar was not answered: leave it as it is.
+1. **English picture of design 2** (v-mock.py, `row(k, 2)` + `win(k, 2)`): the English texts and names as the sample shows them today (English item names are talked about later, 418k D1). Put the longest in: X9 or the widest name, X8 (longest text), all three rarities. Show it.
+2. **Build it in the sample** (automon-scratch/s339zzf/g, keep *.bak-s418w): scripts/ui/popups.gd `_runes` :227 (row), `_rune` :349 + `_rune_text` :288 (window); title row today = `Pop.head` in scripts/ui/pop.gd:90, used by other pop-ups too: do not change it for them.
+   - Measures = v-mock.py. Row (1172 x 97 px on a 1920 screen): light centre 50, 46, radius 74 x 84, clear from x 70 to 600 · picture x2 on centre 50 · words at x 118, lines on 31 and 72. Window: head 196 px under the gold line of the window, light centre 130, 100, radius 158 x 190, clear from 200 to 1150 · rarity line 3 px under it, clear from 300 to 1230 · item x5 on centre 130, 100 · name at 280, 78, word 20 px after it, scope on 134 · text from 46 px under the head, 57 px a line · height 554 with two lines.
+   - Painted pieces like u-bake.py (the two lights and the line for each rarity, with alpha), drawn on whole screen px like item_face.gd. The head has to go under the gold line and its cut corner.
+   - **Not in the pictures, look at each:** a row with a red line (`wear_*`, colour "bad") on the three lights, contrast not measured · hover, held and focus of a row · team item (no list button) · U7 or another item with a partner (two list buttons) · T8 with its tribes · X8 in the list (button แลกหัวใจ) · น้ำพุวิเศษ: its mark stays inside the gold line.
+3. One run + one shot set TH + EN (v-pages.gd.txt), x3 zoom, design-critique, tell count, then show him. The game he has open must be started again to show it.
+4. Later, one page at a time: item rows of the details box, the list in a fight (418v A1).
+
+### 418v DONE (2 Jan): เพลิงเผา is whole, three designs shown, picked 2 (418w above)
 - **His answers (buttons):** **A1** the list and the one-item window only; details box and the list in a fight later · **B1** in a row the colour is the ground behind the picture, the row keeps its gold frame (339ze stays true there).
 - **เพลิงเผา (in the sample, theme.gd, *.bak-s418v):** U+2060 in TH.food_text, D2 and F2. Measured in all 759 Thai texts at 150 widths: D2 was the only one that broke (also at the card width 168), 0 now; เหล็กกล้า สายฟ้า วายุ ภูติ อสูร never break. All 53 card texts still 4 lines at most.
 - **Pictures, not in the game:** v-lists.png (now, 1, 2, 3) · v-windows.png (rows = designs, columns = common, rare, legend). One number = one look for both pages, he may mix.
