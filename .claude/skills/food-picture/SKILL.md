@@ -32,7 +32,7 @@ Scripts: kept copy `claude/preview-set418/h2/` (`*.sh.txt` = `*.sh`) · work fol
 6. **Claude looks first:** `python look.py <out.png> <ids>`, then the four points of skill ui-preview 5d. Clear fail (outline not readable at 36 px, too short, black on dark, flame or face by chance) → new words, draw again under a new tag. The old picture stays as `v1-<ID>.png`.
 7. **Small faults = dots, not a new call:** recolour or take out rows by script (`h/recolour.py`, `nocord.py`). Every other dot stays.
 8. **On the card:** `bash ../mock6.sh h2 "ID,ID,ID" "ID,ID,ID"` (one game start, ~15 s) → `python sheet6.py <out.jpg> "<Thai title>" "ID,ID,ID" …`. Card box not found = read `mock.log`.
-9. **Show** the sheets with the 5d line + the weak ones by name. He sorts; nothing counts as passed before he says so.
+9. **Show** the sheets with the 5d line + the weak ones by name. He sorts; nothing counts as passed before he says so. **He sorts on the hub tab "ไอเทม" (set 420 B1):** read `art/hub/runes/latest.json` (star 1 / 2 = the set in use, `redo` = draw again, his `note`), format in tools/asset-hub/README.md "Rune objects tab"; a new drawing must land as `px-<ID>.png` + its `cards.json` entry in the set's folder (`claude/preview-set418/h2`), then it shows there by itself.
 
 ## After the owner's pick (only the passed ones)
 Picture → `art/library/pictures/` with its INDEX.csv row (read art/library/README.md first) · a line in `art/PROVENANCE.csv` like the r6-px line of set 418 · count in PICKS-shop.md "Food pictures" · notes.md top block. Into the game = the port, on his order.
