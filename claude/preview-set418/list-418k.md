@@ -139,6 +139,13 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 - **For the day it goes in:** the details button is 32 high and the backpack is 26 x 26 there, so it nearly touches the frame: draw it about 22 wide. The chest fits as it is. Picked icon = copy to data/ui_shop/s347/rune.png of the sample, PROVENANCE line "AI (owner accepted risk set 219 D)", Flow / Nano Banana 3, 2027-01-02.
 - Check before sending: colour ok, edges ok, all four spots ok, readable ok. design-critique skill not run (small part sheet, chat near 200k).
 
+### 418t = the next step (his order of 2 Jan after the seven designs, nothing of it started)
+- **His words: "เอา 1+2 และให้ คำระดับไว้จุดอื่นหน่อย บางไอเทมชื่อยาวมันเบียดกันมั้ย"** = design 1 (frame + name band in the rarity colour) with the ground of design 2 (rarity colour behind the picture), and the rarity word is no longer beside the name. No gems: designs 3, 5, 7 were not picked.
+- **Measured for him (53 Thai names, card text line = 371 px at 1080p):** nothing overlaps. Tightest = กล้องส่องทางไกล (X9) + ตำนาน, 58 px between them (about 31 in the game now, the gold pill needs 27 more), next กระบอกลูกธนู 106 px. Items have no English names yet and those can be longer, so moving the word also keeps room for them.
+1. s-mock.py: new function = d1 with the ground of d2 (glow LIT / MID / DARK) -> one sheet, three rarities each, with X9 as the legend card: where the word goes, 3 spots side by side: on the top edge in the middle, a small plate in the frame (Claude's pick: same place as the gem badge of the details box) · in the corner of the picture ground, top right · on its own line under the name band. Name then sits alone on the band: left or centred, show it as the spot needs.
+2. Draw the boss offer too (two or three legend cards at once): not seen yet with the gold ground.
+3. Show, he picks the spot, then build in the sample: "When he picks" under 418s DONE.
+
 ### 418s DONE (2 Jan): chest + verb in the sample, seven card designs shown, waits for his pick
 - His answers: **A1** level = rarity (ธรรมดา, หายาก, ตำนาน; items have no level 1 to 3, several of one item only multiply) · **B** frame, ground, sign and name band may all change, "ทำมาดูหลายๆ แบบ" · **C3** pictures stay, the ground behind them gets lighter · **D1** the table below.
 - **Chest:** data/ui_shop/s347/rune.png = r-chest-b.png, seen in all four spots (shop edge, both fight corners, details button), PROVENANCE line added.

@@ -9,7 +9,7 @@ Read with PICKS.md (rules + all pages). State of every row: sample (s339zzf/g), 
 | Reroll + Lock | light lines parallel, not joined · panel's line on both | 339zu A2 B1 |
 | Food offer | gold cards | 339zw R2 |
 | Item icon (left edge, details box) | **chest**, preview-set418/r-chest-b.png, in the sample since 418s; before: cloche; backpack refused (418r A2) |
-| Food pictures | PIXEL objects (no dish, no cord), x5 on the gold card, native dots at 36 px; replaces the 3D dishes of 418c. **53 of 53 passed, picked files = art/library/pictures/s418/**; built in the sample 418q (data/items/<ID>.png), the CARD is not passed: he wants several designs, rarity clearer; seven designs shown, no pick yet → preview-set418/list-418k.md "418s DONE" | 418f, 418p |
+| Food pictures | PIXEL objects (no dish, no cord), x5 on the gold card, native dots at 36 px; replaces the 3D dishes of 418c. **53 of 53 passed, picked files = art/library/pictures/s418/**; built in the sample 418q (data/items/<ID>.png), the CARD is not passed: he wants several designs, rarity clearer; **pick = designs 1 + 2 of s-cards-1.png (frame + name band + ground in the rarity colour), rarity word not beside the name, no gems**; spot of the word open → preview-set418/list-418k.md "418t" | 418f, 418p |
 | Sell box | stays in the middle, the creature in front of it | 339zx A2 |
 | Bench | 6 slots | 339zzd E1 |
 | Bench drop | anywhere on a bench with room = add, goes in where it points · merge only when complete and let go on that card | 339zze A1 B1, 339zzm |
