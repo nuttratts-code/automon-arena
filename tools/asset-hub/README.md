@@ -164,7 +164,7 @@ One card per rune (53), grouped by what the rune does: the two drawings side by 
 - **Pictures** are read from `claude/preview-set418`: first set `h/px-<ID>.png`, second set `h2/px-<ID>.png`, texts from `cards.json` in the same folders, the three passed ones `r6-px-*.png`. A new file there shows when the tab is opened again, no restart. Shown at x5, and x1 top right = its real size in the game.
 - **Claude reads** `art/hub/runes/latest.json`: per rune `{rev, star 0 none / 1 first / 2 second, redo, name ("" = unchanged), en, note, t}`; a rune he never touched has no entry (T1 T3 S2 then count as star 1). When he says the names are complete: old / new table → his OK → Balance Room (HARD RULE 6; the English name has no field there yet).
 - Two pages open at once: the older one is refused (409), shows the newest values and asks him to type again.
-- Test: `HUB_ROOT=<T> python tests/e2e_runes.py <outdir> [base]` (37 checks; the test copy needs `claude/preview-set418`; it clears the copy's own picks first).
+- Test: `HUB_ROOT=<T> python tests/e2e_runes.py <outdir> [base]` (41 checks; the test copy needs `claude/preview-set418`; it clears the copy's own picks first).
 
 ## Shadow numbers (E1)
 `feet` = picture point on the slot (fraction, y down) + `size` = that picture in px; the game shifts the sprite only when its texture has the same size (main still shows the old placeholder tiles, so feet wait for the real art at the r38 port). `oval` dx/dy/w/h in tile units (game default 0.8 × 0.45), `a` strength.

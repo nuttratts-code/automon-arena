@@ -12,13 +12,16 @@ const runeIs = (r, show) => (show === 'all' ? true : show === 'star' ? r.v.star 
 const runeName = (r) => r.v.name || r.name;
 
 // one save at a time per rune; a change made while it runs is sent right after
-async function runeSend(r, leaving) {
+function runeSend(r, leaving) {
   clearTimeout(r.timer); r.timer = 0;
   if (r.busy && !leaving) { r.again = true; return; }
-  r.busy = true;
+  const rev = r.v.rev + (r.busy ? 1 : 0); // the page closes while a save runs: that one has taken the next rev
+  r.busy = true; r.saving = runePost(r, rev, leaving);
+}
+async function runePost(r, rev, leaving) {
   const { star, redo, name, en, note } = r.v;
   try {
-    const res = await fetch('/api/runes', { method: 'POST', keepalive: !!leaving, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: r.id, rev: r.v.rev, v: { star, redo, name, en, note } }) });
+    const res = await fetch('/api/runes', { method: 'POST', keepalive: !!leaving, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: r.id, rev, v: { star, redo, name, en, note } }) });
     const j = await res.json();
     if (res.status === 409) { r.v = j.cur; r.again = false; runeFill(r); saveFlash(`${r.id} ถูกแก้จากอีกแท็บ โหลดค่าล่าสุดแล้ว ให้แก้อีกครั้ง`, true); }
     else if (!res.ok) saveFlash('บันทึกไม่สำเร็จ: ' + (j.error || res.status), true);
@@ -28,7 +31,8 @@ async function runeSend(r, leaving) {
   if (r.again) { r.again = false; runeSend(r); }
 }
 function runeLater(r) { clearTimeout(r.timer); r.timer = setTimeout(() => runeSend(r), 700); }
-addEventListener('pagehide', () => { for (const r of runes.list || []) if (r.timer) runeSend(r, true); });
+addEventListener('pagehide', () => { for (const r of runes.list || []) if (r.timer || r.again) runeSend(r, true); });
+async function runesSaved() { for (const r of runes.list || []) { if (r.timer) runeSend(r); while (r.busy) await r.saving; } }
 
 // what a card says about its own state; boxes the owner is typing in are never rewritten
 function runePaint(r) {
@@ -83,7 +87,7 @@ function runeCard(r) {
 function renderRunes(m) {
   m.append(h('p', { class: 'dim' }, 'กำลังเปิดรายการไอเทม'));
   // what is still waiting to be saved goes out first, then the list is read again (new pictures show without a restart)
-  Promise.all((runes.list || []).filter((r) => r.timer).map((r) => runeSend(r))).then(() => fetch('/api/runes')).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+  runesSaved().then(() => fetch('/api/runes')).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
     .then((j) => { runes.list = j.runes; if (ui.tab === 'runes') runeDraw(m, j.groups); })
     .catch(() => { if (ui.tab === 'runes') m.replaceChildren(h('p', { class: 'bad' }, 'เปิดรายการไอเทมไม่ได้ ให้เปิด Hub ใหม่แล้วลองอีกครั้ง')); });
 }

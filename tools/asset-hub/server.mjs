@@ -642,7 +642,12 @@ function runePicInfo(set, id) {
   return w > 0 && w <= 64 && hh > 0 && hh <= 64 ? { pic: `/rune/${set}/${id}.png?v=${crypto.createHash('sha1').update(b).digest('hex').slice(0, 8)}`, w, h: hh } : null;
 }
 const runeEmpty = (id) => ({ rev: 0, star: RUNES.passed[id] ? 1 : 0, redo: false, name: '', en: '', note: '' });
-function readRunes() { const j = readJson(RUNE_FILE, {}); return j && typeof j.runes === 'object' && j.runes && !Array.isArray(j.runes) ? j.runes : {}; }
+function readRunes() { // no file yet = nothing picked; a file that cannot be read stops here, so a save never writes an empty list over it
+  let j;
+  try { j = JSON.parse(fs.readFileSync(RUNE_FILE, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return {}; throw new Error('อ่าน art/hub/runes/latest.json ไม่ได้ บอก Claude'); }
+  if (!j?.runes || typeof j.runes !== 'object' || Array.isArray(j.runes)) throw new Error('art/hub/runes/latest.json เสีย บอก Claude');
+  return j.runes;
+}
 function runeList() {
   const a = readJson(path.join(RUNE_PICS, 'h', 'cards.json'), {}), b = readJson(path.join(RUNE_PICS, 'h2', 'cards.json'), {}), saved = readRunes();
   const live = readJson(GAME_JSON, {})?.modules?.runboss?.RUN_STAGE?.runes || {};
@@ -657,6 +662,7 @@ function runeList() {
 }
 function cleanRuneEntry(id, v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return 'bad body';
+  v = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'string' ? x.replace(/\t/g, ' ') : x])); // pasted from a table
   if (![0, 1, 2].includes(v.star) || typeof v.redo !== 'boolean' || (v.star && v.redo)) return 'bad pick';
   if (v.star && !runePicInfo(v.star, id)) return 'no picture';
   const line = (x, max) => typeof x === 'string' && x.length <= max && !/[\u0000-\u001f\u007f<>]/.test(x);
