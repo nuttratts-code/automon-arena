@@ -22,5 +22,9 @@ Tab name "ไอเทม" · Thai name at most 16 letters (the game cuts longer
 - [x] 2. README section + table row, skill food-picture step 9.
 - [x] 3. All suites on fresh copies; review (low) found 4, all fixed with a test each: a damaged latest.json is never written over · a pasted tab becomes a space · the last text is kept when the page closes during a save · a redraw waits for a running save.
 - [x] 4. setup 352/352, gate, main.
-- [ ] 5. Home folder to main, ask him (E1), restart the hub (README "Run"), open the tab for him.
+- [ ] 5. (owner said yes to the restart on 2 Jan at 233k tokens, so it was left for the next chat; check first if `curl 127.0.0.1:5177/api/runes` already answers with the list = he ran the command himself) Home folder to main, ask him (E1), restart the hub (README "Run"), open the tab for him.
 - [ ] 6. He reviews. Then: names table → Balance Room, "วาดใหม่" list + the 19 (from 6 Jan 11:50), passed pictures → PROVENANCE + PICKS.
+
+## For the next hub test run
+- All 23 suites + check_unit took ~4 min instead of ~20: four copies of `<T>`, one test server each (5188 / 5190 / 5192 + the fake one 5189), one shared queue. Runner: D:/GitHub/automon-scratch/hub-suites-parallel.sh (change the paths in its first lines). Propose it for README step 6c.
+- Playwright trap: `page.evaluate("{ ...; window.fetch = async (...) => ... }")` ends in a function, so Playwright CALLS it with null (GET /null, a false "page error"). End the text with `0`.
