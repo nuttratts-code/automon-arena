@@ -1,0 +1,766 @@
+extends Control
+# Set 418zb SAMPLE (owner picked way 11, 2 Jan 2027: za-1-drag, za-2-press): give a one-creature item to a creature on the field.
+# A box on the right holds the item; an arrow goes from the item to the creature. Drag from the item, or press the creature once: the
+# same result. Nothing counts before the button "ใส่ให้ …". Items for two creatures (X6, X7): the wearer first, then the partner, with a
+# second arrow. Given = locked until that creature is sold (runrunes.gd rn_give). Later = Esc, right click, the button, or a press on
+# the shop or another button (that press still does its own job); the item waits in the item list.
+# Numbers are px of the mock (za-mock.py, 1920 wide); pieces: data/ui_shop/s418/give_* (zb-bake.py).
+
+const TH := preload("res://scripts/ui/theme.gd")
+const SKIN := preload("res://scripts/ui/pop_skin.gd")
+const NF := preload("res://scripts/ui/nine_frame.gd")
+const ITEM_PIC := preload("res://scripts/ui/item_pic.gd")
+const RR := preload("res://scripts/runrunes.gd")
+const R := preload("res://scripts/rules.gd")
+const LIGHT := preload("res://scripts/ui/item_light.gd")
+const DIR := "res://data/ui_shop/s418/"
+const PX := 868.0 / 1920.0
+const ONE := 410.0
+const TWO := 552.0
+const PAD := 24.0
+const PIC := 116.0       # the row of the picture (x3 = 96, and 20 of air)
+const ROW := 44.0        # from line to line
+const BTN := 80.0
+const GAP := 16.0
+const SILVER := Color8(206, 216, 226)   # on no creature yet
+const GOLD := Color8(250, 214, 122)     # on a creature
+const DARK := Color8(24, 18, 10)
+const TAIL := 6.0        # half the width of the arrow at its start and at its head, its dark line, the head
+const NECK := 13.0
+const EDGE := 5.0
+const TIP := 46.0
+const WING := 34.0
+const DRAG_PX := 7.0
+const GROW_S := 0.22
+
+var app: Control
+var item := ""
+var pair := false
+var who: Array = [null, null]      # uid of the wearer, uid of the partner
+var fixed: Array = [false, false]  # that side was given before and is locked
+var box: Control
+var arrows: Control
+var veil: Control        # dark over the bench cards: they never take an item
+var pic: Control
+var _main: Button
+var _said := ""
+var _held := ""          # "" · "item" · "wearer" = what an arrow is being pulled from
+var _press: Variant = null   # the creature (ref) the button went down on
+var _from := Vector2.ZERO
+var _at := Vector2.ZERO
+var _moved := false
+var _arr: Array = [{}, {}]   # the two arrows as drawn: {c: 4 points, g: how much of it, gold, key}
+var _paths := {}
+var _again := 0          # frames until the creatures stand in their new place and the arrows are laid anew
+
+func _init(a: Control) -> void:
+	app = a
+	name = "Give"
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	z_index = SKIN.Z
+	theme = TH.as_dark(TH.build)
+	visible = false
+	veil = Control.new()
+	veil.name = "GiveVeil"
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.draw.connect(_draw_veil)
+	add_child(veil)
+	box = Control.new()
+	box.name = "GiveBox"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	arrows = Control.new()
+	arrows.name = "GiveArrows"
+	arrows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arrows.draw.connect(_draw_arrows)
+	add_child(arrows)
+	resized.connect(func() -> void:
+		if visible:
+			_place()
+			_again = 3)
+
+# ---------- who may open it ----------
+# the sides of this item that still need a creature: [] = nothing to choose
+func missing(id: String) -> Array:
+	var r: Variant = RR.rn_rec(id)
+	var out := []
+	if app.P == null or r == null or RR.rn_held(app.P, id) <= 0.0:
+		return out
+	if RR.rn_needs_slot(r) and RR.rn_unit_of(app.P, id) == null:
+		out.append(0)
+	if RR.rn_needs_partner(r) and RR.rn_unit_of(app.P, id, true) == null:
+		out.append(1)
+	return out
+
+func can_open(id: String) -> bool:
+	if app.P == null or app.screen != "prep" or bool(app.P.get("over", false)):
+		return false
+	var need := missing(id)
+	if need.is_empty():
+		return false
+	var free := 0
+	for ref in _refs():
+		var u: Dictionary = app.prep.unit_at(ref)
+		if not is_same(u, RR.rn_unit_of(app.P, id)) and not is_same(u, RR.rn_unit_of(app.P, id, true)):
+			free += 1
+	return free >= need.size()
+
+func open(id: String) -> void:
+	item = id
+	pair = RR.rn_needs_partner(RR.rn_rec(id))
+	for i in 2:
+		var u: Variant = RR.rn_unit_of(app.P, id, i == 1)
+		who[i] = u["uid"] if u != null else null
+		fixed[i] = u != null
+	_held = ""
+	_press = null
+	_arr = [{}, {}]
+	_paths = {}
+	app.prep.card.visible = false
+	app.prep.sel = null
+	app.prep.hide_msg() # "ได้ไอเทม …": the box says it
+	visible = true
+	app.render() # → refresh()
+
+func later() -> void:
+	if not visible:
+		return
+	_shut()
+	app.render()
+
+func _shut() -> void:
+	visible = false
+	_held = ""
+	_press = null
+	for k in app.prep.cells:
+		if int(app.prep.cells[k].give) != 0:
+			app.prep.cells[k].give = 0
+			app.prep.restyle(app.prep.cells[k])
+	_bench_words(1.0)
+
+# after every redraw of the shop page (app.render)
+func refresh() -> void:
+	if not visible:
+		return
+	if app.screen != "prep" or missing(item).is_empty() or not can_open(item):
+		_shut()
+		app.prep.render()
+		return
+	for i in 2:
+		if who[i] != null and _ref_of(who[i]) == null and not fixed[i]:
+			who[i] = null
+	_build()
+	_marks()
+	_again = 3
+
+func _refs() -> Array: # the places of the field that hold a creature
+	var out := []
+	for row in 3:
+		for lane in 2:
+			if app.P["board"][row][lane] is Dictionary:
+				out.append({"at": "board", "row": float(row), "lane": float(lane)})
+	return out
+
+func _ref_of(uid: Variant) -> Variant:
+	for ref in _refs():
+		if uid != null and R.js_seq(app.prep.unit_at(ref)["uid"], uid):
+			return ref
+	return null
+
+func _name(uid: Variant) -> String:
+	for side in [false, true]:
+		var u: Variant = RR.rn_unit_of(app.P, item, side)
+		if u != null and R.js_seq(u["uid"], uid):
+			return str(app.cm[u["id"]]["name"])
+	var ref: Variant = _ref_of(uid)
+	return str(app.cm[app.prep.unit_at(ref)["id"]]["name"]) if ref != null else ""
+
+# what the button and the rings show: the choice, and the creature the arrow is held over
+func _now() -> Array:
+	var w := who.duplicate()
+	if _held != "" and _moved:
+		var side := 0 if _held == "item" else 1
+		var ref: Variant = _under(_at, side)
+		if ref != null:
+			w[side] = app.prep.unit_at(ref)["uid"]
+			if not fixed[1 - side] and w[1 - side] != null and R.js_seq(w[0], w[1]):
+				w[1 - side] = null
+	return w
+
+func _marks() -> void:
+	var w := _now()
+	for k in app.prep.cells:
+		var cell: Control = app.prep.cells[k]
+		if cell.stage_slot.is_empty() or cell.ref["at"] != "board":
+			continue
+		var u: Variant = app.prep.unit_at(cell.ref)
+		var g := 0
+		if u != null:
+			g = 2 if w.any(func(x: Variant) -> bool: return x != null and R.js_seq(x, u["uid"])) else 1
+		if int(cell.give) != g:
+			cell.give = g
+		app.prep.restyle(cell)
+	_bench_words(0.68)
+	app.prep.btn_fight.modulate = Color(0.42, 0.42, 0.42)
+	_say(w)
+
+func _bench_words(k: float) -> void:
+	var l := app.prep.bench_hand.get_node_or_null("BenchCount") as Control
+	if l != null:
+		l.modulate = Color(k, k, k)
+
+func _draw_veil() -> void:
+	var cut := 14.0 * PX
+	for c: Control in app.prep.bench_hand.cards():
+		var card: Control = app.prep.SHOP3D._card(c)
+		if card == null or not c.is_visible_in_tree():
+			continue
+		var fr := card.get_node_or_null("Card/Frame") as Control # the line of the card, without its shadow
+		if fr == null:
+			continue
+		var r := fr.get_global_rect()
+		r.position += (app.prep.find_child("ShopCard3D", true, false).drawn_at(c) as Vector2) - card.get_global_rect().position
+		var a := r.position
+		var b := r.end
+		veil.draw_colored_polygon(PackedVector2Array([Vector2(a.x + cut, a.y), Vector2(b.x, a.y), Vector2(b.x, b.y - cut), Vector2(b.x - cut, b.y), Vector2(a.x, b.y), Vector2(a.x, a.y + cut)]), Color(0, 0, 0, 0.58))
+
+func _say(w: Array) -> void:
+	var ready: bool = w[0] != null and (not pair or w[1] != null)
+	var t := TH.ui_text("give_pick2") if pair and w[0] != null and not ready else TH.ui_text("give_pick")
+	if ready:
+		t = TH.ui_text("give_pair", {"a": _name(w[0]), "b": _name(w[1])}) if pair else TH.ui_text("give_to", {"name": _name(w[0])})
+	if t == _said or _main == null:
+		return
+	_said = t
+	_main.text = t
+	_main.disabled = not ready
+	(_main.get_node("GiveFrame") as Control).texture = load(DIR + ("give_main.png" if ready else "give_wait.png"))
+	_main.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if ready else Control.CURSOR_ARROW
+	var f := _main.get_theme_font("font")
+	for s in [14, 13, 12]: # two long names
+		_main.add_theme_font_size_override("font_size", s)
+		if f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x <= _main.size.x - 20.0 * PX:
+			break
+
+# ---------- the box ----------
+func _build() -> void:
+	TH.as_dark(_build_dark)
+
+func _build_dark() -> void:
+	for ch in box.get_children():
+		box.remove_child(ch)
+		ch.queue_free()
+	if pic != null:
+		pic.queue_free()
+	_said = ""
+	var r: Dictionary = RR.rn_rec(item)
+	var key := str(LIGHT.KEYS.get(str(r["rarity"]), "mute"))
+	var w := ONE
+	var lines: Array = split_even(TH.food_text(item), (ONE - 44.0) * PX)
+	if pair or lines.size() > 2: # two names on the button, or a long text
+		w = TWO
+		lines = split_even(TH.food_text(item), (TWO - 44.0) * PX)
+	var inner := (w - 44.0) * PX
+	var lock: Array = split_even(TH.ui_text("give_lock"), inner)
+	var h := PAD + PIC + 50.0 + ROW * (lines.size() + lock.size()) + GAP + BTN + GAP + BTN + PAD
+	box.size = Vector2(w, h) * PX
+	var f: Control = NF.new()
+	f.texture = load(DIR + "give_box.png")
+	f.margin_px = 100.0
+	f.corner_scale = PX / 2.0
+	f.open_seams = true
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	f.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	box.add_child(f)
+	var g := TextureRect.new()
+	g.texture = load(DIR + "give_head_%d_%s.png" % [int(w), key])
+	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.size = Vector2(w, PAD + PIC) * PX
+	box.add_child(g)
+	var y := PAD + PIC + 25.0
+	var nm := _text(str(r["name"]), 18, "ink", "display_b", 26.0, y)
+	_text(app.popups._rar_th(str(r["rarity"])), 14, app.popups._rar_tok(str(r["rarity"])), "body_b", 26.0 + nm.get_minimum_size().x / PX + 20.0, y + 3.0)
+	y += 49.0
+	for t in lines:
+		_text(t, 13, "ink", "body", 26.0, y)
+		y += ROW
+	for t in lock:
+		_text(t, 13, "mute", "body", 26.0, y)
+		y += ROW
+	_main = _button("GiveMain", h - PAD - BTN * 2.0 - GAP, w)
+	_main.pressed.connect(_give)
+	var mf: Control = NF.new()
+	mf.name = "GiveFrame"
+	mf.margin_px = 60.0
+	mf.corner_scale = PX / 2.0
+	mf.open_seams = true
+	mf.hover_gain = 1.12
+	mf.pressed_gain = 0.9
+	mf.disabled_tint = Color.WHITE
+	mf.show_behind_parent = true
+	mf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mf.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mf.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_main.add_child(mf)
+	for s in SKIN.BTN_STATES:
+		_main.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		_main.add_theme_color_override(k, SKIN.INK)
+	_main.add_theme_color_override("font_disabled_color", TH.c("mute"))
+	var lt := _button("GiveLater", h - PAD - BTN, w)
+	lt.text = TH.ui_text("give_later")
+	lt.pressed.connect(later)
+	lt.set_meta("skin", true)
+	SKIN.buttons(box_only(lt))
+	var tex := TH.item_tex(item)
+	pic = ITEM_PIC.new(tex, tex.get_height() * 3.0 * PX) if tex != null else Control.new()
+	pic.name = "GivePic"
+	add_child(pic) # last: over the start of the arrow
+	_place()
+
+# SKIN.buttons() dresses every button under a node: only this one
+func box_only(b: Button) -> Node:
+	_main.flat = true
+	return b.get_parent()
+
+func _button(nm: String, y: float, w: float) -> Button:
+	var b := Button.new()
+	b.name = nm
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_override("font", TH.font("body_b"))
+	b.add_theme_font_size_override("font_size", 14)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.position = Vector2(PAD, y) * PX
+	b.size = Vector2(w - 2.0 * PAD, BTN) * PX
+	box.add_child(b)
+	return b
+
+func _text(t: String, size_: int, col: String, font_: String, x: float, y: float) -> Label: # its middle at y
+	var l := TH.label(t, size_, col, font_)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(l)
+	l.position = Vector2(x * PX, y * PX - l.get_minimum_size().y * 0.5)
+	return l
+
+# lines of even length. Breaks only at a space (not before a number or a word that belongs to one) or at "|"; fewest lines first
+static func split_even(t: String, w: float) -> Array:
+	var f: Font = TH.font("body")
+	var long := func(s: String) -> float: return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	var bits := [] # [text, what joins it to the one before]
+	for a in t.replace("คู่ที่เลือก", "คู่ที่เลือก|").split("|"):
+		var first := true
+		for b in a.split(" "):
+			var glue: bool = not first and not bits.is_empty() and (b.left(1).is_valid_int() or b.begins_with("+") or b == "HP" or (str(bits[-1][0]).right(1).is_valid_int() and ["ตัว", "ฮิต", "ครั้ง", "เท่า"].any(func(x: String) -> bool: return b.begins_with(x))))
+			if glue and long.call(bits[-1][0] + " " + b) <= w:
+				bits[-1][0] += " " + b
+			else:
+				bits.append([b, "" if first else " "])
+			first = false
+			if long.call(bits[-1][0]) > w: # one run of words wider than the box: between two words
+				var run: Array = bits.pop_back()
+				var cuts := TextServerManager.get_primary_interface().string_get_word_breaks(run[0], "th")
+				for k in range(0, cuts.size(), 2):
+					bits.append([str(run[0]).substr(cuts[k], (cuts[k + 2] if k + 2 < cuts.size() else str(run[0]).length()) - cuts[k]), run[1] if k == 0 else ""])
+	var n := bits.size()
+	var best := [[0, 0.0, []]] # of the first i bits: [lines, unevenness, texts]
+	for i in range(1, n + 1):
+		var top: Variant = null
+		for j in range(i - 1, -1, -1):
+			var s := ""
+			for k in range(j, i):
+				s += (bits[k][1] if k > j else "") + bits[k][0]
+			var left: float = w - long.call(s)
+			if left < 0.0 and j < i - 1:
+				break
+			var c := [best[j][0] + 1, best[j][1] + left * left, best[j][2] + [s]]
+			if top == null or c[0] < top[0] or (c[0] == top[0] and c[1] < top[1]):
+				top = c
+		best.append(top)
+	return best[n][2]
+
+# right edge = the fight button, in the middle between the shop and that button
+func _place() -> void:
+	var fb: Rect2 = app.prep.btn_fight.get_global_rect()
+	var top: float = app.prep.shop_zone().get_global_rect().end.y
+	box.position = Vector2(fb.end.x - box.size.x, maxf(4.0, (top + fb.position.y - box.size.y) * 0.5))
+	if pic != null:
+		pic.size = pic.custom_minimum_size if pic.custom_minimum_size.x > 0.0 else Vector2(44, 44)
+		pic.position = _pic_mid() - pic.size * 0.5
+
+func _pic_mid() -> Vector2:
+	return box.position + Vector2(box.size.x * 0.5, (PAD * 0.5 + 6.0 + PIC * 0.5) * PX)
+
+func _head_rect() -> Rect2: # the part of the box an arrow can be pulled from
+	return Rect2(box.position, Vector2(box.size.x, (PAD + PIC) * PX))
+
+# ---------- mouse ----------
+func _has_point(p: Vector2) -> bool:
+	return not _live(p)
+
+# the shop and every other button stay alive: a press there = later, and the press does its own job (_input runs first)
+func _live(p: Vector2) -> bool:
+	if _held != "" or Rect2(box.position, box.size).has_point(p):
+		return false
+	var pr: Control = app.prep
+	if pr.btn_fight.get_global_rect().has_point(p):
+		return false
+	if pr.shop_zone().get_global_rect().has_point(p):
+		return true
+	for b in pr.find_children("*", "BaseButton", true, false):
+		if b != pr.btn_fight and not b.disabled and b.is_visible_in_tree() and b.get_global_rect().has_point(p) and not pr.bench_hand.is_ancestor_of(b):
+			return true
+	return false
+
+func _input(e: InputEvent) -> void:
+	if visible and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _live(e.position):
+		later()
+
+# the creature at this point that this side may take (null = none)
+func _under(p: Vector2, side: int) -> Variant:
+	if Rect2(box.position, box.size).has_point(p):
+		return null
+	for ref in _refs():
+		var cell: Control = app.prep.cells["b_%d_%d" % [int(ref["row"]), int(ref["lane"])]]
+		if cell.get_global_rect().has_point(p) or _box_of(ref).has_point(p):
+			var uid: Variant = app.prep.unit_at(ref)["uid"]
+			var other: Variant = who[1 - side]
+			if other != null and R.js_seq(other, uid) and (fixed[1 - side] or side == 1):
+				return null
+			return ref
+	return null
+
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
+		later()
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			_from = e.position
+			_at = e.position
+			_moved = false
+			_press = _any(e.position)
+			if _head_rect().has_point(e.position):
+				_held = "item" if not fixed[0] else "wearer"
+			elif pair and not fixed[1] and who[0] != null and _press != null and R.js_seq(app.prep.unit_at(_press)["uid"], who[0]):
+				_held = "wearer"
+		else:
+			if _held != "" and _moved:
+				var w := _now()
+				if str(w) != str(who):
+					who = w
+				_held = ""
+				_marks()
+			elif _press != null:
+				_held = ""
+				_tap(_press)
+			_held = ""
+			_press = null
+	elif e is InputEventMouseMotion:
+		_at = e.position
+		if _held != "":
+			if not _moved and _at.distance_to(_from) > DRAG_PX:
+				_moved = true
+			if _moved:
+				_marks()
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _held != "" or _head_rect().has_point(_at) or _any(_at) != null else Control.CURSOR_ARROW
+	accept_event()
+
+func _any(p: Vector2) -> Variant: # any creature at this point
+	if Rect2(box.position, box.size).has_point(p):
+		return null
+	for ref in _refs():
+		if app.prep.cells["b_%d_%d" % [int(ref["row"]), int(ref["lane"])]].get_global_rect().has_point(p) or _box_of(ref).has_point(p):
+			return ref
+	return null
+
+# one press on a creature: the arrow goes there by itself. Two creatures: the first press is the wearer, the next one the partner; the
+# wearer again = start over
+func _tap(ref: Dictionary) -> void:
+	var uid: Variant = app.prep.unit_at(ref)["uid"]
+	var is_w: bool = who[0] != null and R.js_seq(who[0], uid)
+	var is_p: bool = who[1] != null and R.js_seq(who[1], uid)
+	if not pair:
+		who[0] = uid
+	elif is_w:
+		if not fixed[0]:
+			who[0] = null
+			if not fixed[1]:
+				who[1] = null
+	elif is_p:
+		if not fixed[1]:
+			who[1] = null
+	elif who[0] == null or fixed[1]:
+		if not fixed[0]:
+			who[0] = uid
+	else:
+		who[1] = uid
+	_marks()
+
+func _give() -> void:
+	var w := who.duplicate()
+	var id := item
+	var refs: Array = [_ref_of(w[0]), _ref_of(w[1])]
+	if w[0] == null or (pair and w[1] == null):
+		return
+	_shut()
+	for i in 2:
+		if not fixed[i] and refs[i] != null and (i == 0 or pair):
+			app.do_place_rune(id, [refs[i]["row"], refs[i]["lane"]], i == 1)
+	app.render()
+
+# ---------- the arrows ----------
+func _process(dt: float) -> void:
+	if not visible:
+		return
+	if _again > 0:
+		_again -= 1
+		if _again == 0:
+			_paths = {}
+	var w := _now()
+	var t0 := [[_tail(), Vector2(-1, -0.95)], [_tail(), Vector2(-1, -0.4)], [_tail(), Vector2(-1, -0.1)]]
+	var c0: Array = []
+	# first arrow: item → wearer
+	var a: Variant = _ref_of(w[0]) if w[0] != null else null
+	if _held == "item" and _moved and _under(_at, 0) == null:
+		_aim(0, "free", _loose(_tail(), _at, false), false, dt)
+	elif a != null:
+		c0 = _path("w%s" % w[0], t0, a, null, [])
+		_aim(0, "w%s" % w[0], c0, true, dt)
+	else:
+		_arr[0] = {}
+	# second arrow: wearer → partner (from the item when the wearer sits on the bench)
+	var b: Variant = _ref_of(w[1]) if w[1] != null else null
+	if not pair or (a == null and not fixed[0]) or (_held == "item" and _moved):
+		_arr[1] = {}
+	else:
+		var t1 := t0
+		var r := _box_of(a)
+		if a != null:
+			var m := r.get_center()
+			t1 = [[Vector2(m.x, r.position.y - 3.0), Vector2(0, -1)], [Vector2(m.x - r.size.x * 0.25, r.position.y), Vector2(-0.55, -0.85)], [Vector2(m.x + r.size.x * 0.25, r.position.y), Vector2(0.55, -0.85)],
+				[Vector2(r.position.x - 3.0, m.y), Vector2(-1, -0.25)], [Vector2(r.end.x + 3.0, m.y), Vector2(1, -0.25)], [Vector2(r.end.x + 3.0, m.y + r.size.y * 0.2), Vector2(1, 0)]]
+		if _held == "wearer" and _moved and _under(_at, 1) == null:
+			_aim(1, "free", _loose(t1[0][0], _at, a != null), false, dt)
+		elif b != null:
+			_aim(1, "%s>%s" % [w[0], w[1]], _path("%s>%s" % [w[0], w[1]], t1, b, a, c0), true, dt)
+		else:
+			_arr[1] = {}
+	arrows.queue_redraw()
+	veil.queue_redraw()
+
+func _tail() -> Vector2:
+	return _pic_mid() + Vector2(-46.0, -8.0) * PX
+
+func _aim(i: int, key: String, goal: Array, gold: bool, dt: float) -> void:
+	var o: Dictionary = _arr[i]
+	var calm: bool = app.pref_calm
+	if o.is_empty():
+		_arr[i] = {"c": goal.duplicate(), "g": 1.0 if calm or _held != "" else 0.0, "gold": gold, "key": key, "t": 1.0}
+		return
+	if o["key"] != key:
+		o["key"] = key
+		o["t"] = 0.0
+	o["t"] += dt
+	o["gold"] = gold
+	o["g"] = minf(1.0, float(o["g"]) + dt / GROW_S)
+	var k := 1.0 if calm or float(o["t"]) > 0.14 else 1.0 - exp(-dt * 26.0)
+	if gold and not calm:
+		k = 1.0 - exp(-dt * 26.0)
+	for j in 4:
+		o["c"][j] = (o["c"][j] as Vector2).lerp(goal[j], k)
+
+# an arrow that hangs on the mouse: its point = the mouse, it comes down from above
+func _loose(a: Vector2, m: Vector2, up: bool) -> Array:
+	var d := m - a
+	var n := d.length()
+	var top: float = app.prep.shop_zone().get_global_rect().end.y + 12.0
+	var q2 := m + Vector2(-d.x * 0.16, -n * 0.72)
+	q2.y = maxf(q2.y, minf(top, m.y - 10.0))
+	var q1 := a + (Vector2(0, -n * 0.45) if up else Vector2(d.x * 0.28, -n * 0.2))
+	q1.y = maxf(q1.y, top)
+	var u := (m - q2).normalized()
+	return [a, q1, q2, m - u * TIP * PX]
+
+func _box_of(ref: Variant) -> Rect2:
+	return app.prep._board_pic(ref) if ref != null else Rect2()
+
+func _nums_of(ref: Dictionary) -> Rect2: # the numbers under a creature
+	var r := Rect2()
+	var at := Vector2i(int(ref["row"]), int(ref["lane"]))
+	for ch in app.prep.unit_chips.get_children():
+		if ch is Control and ch.has_meta("rl") and ch.get_meta("rl") == at and (ch as Control).visible:
+			var q := (ch as Control).get_global_rect()
+			r = q if r.size == Vector2.ZERO else r.merge(q)
+	return r
+
+# the way of an arrow: many curves are tried, the one that covers no number, no creature, no words and no shop and bends least is taken.
+# tails = [[start, direction], …] · first = the way of the first arrow (the second one keeps clear of it)
+func _path(key: String, tails: Array, ref: Dictionary, own: Variant, first: Array) -> Array:
+	if _paths.has(key):
+		return _paths[key]
+	var wide := (NECK + EDGE) * PX
+	var bad := [] # [rect, weight]
+	var hard := [] # the head never lies on these
+	var goal := _box_of(ref)
+	for q in _refs():
+		var nr := _nums_of(q)
+		if nr.size != Vector2.ZERO:
+			bad.append([nr.grow(wide), 12.0])
+			hard.append(nr.grow(2.0))
+		var cr := _box_of(q)
+		if q["row"] == ref["row"] and q["lane"] == ref["lane"]:
+			bad.append([cr.grow_individual(-cr.size.x * 0.1, -cr.size.y * 0.08, -cr.size.x * 0.1, 0.0), 4.0])
+		elif own != null and own["row"] == q["row"] and own["lane"] == q["lane"]:
+			bad.append([cr.grow_individual(-cr.size.x * 0.1, -cr.size.y * 0.1, -cr.size.x * 0.1, 0.0), 2.0])
+		else:
+			bad.append([cr.grow_individual(wide * 0.5 - cr.size.x * 0.1, wide * 0.5 - cr.size.y * 0.06, wide * 0.5 - cr.size.x * 0.1, 0.0), 3.0])
+	var shop: Rect2 = app.prep.shop_zone().get_global_rect()
+	shop = Rect2(shop.position.x, -500.0, shop.size.x, shop.end.y + 500.0)
+	bad.append([shop.grow(wide), 8.0])
+	hard.append(shop)
+	var tag: Control = app.prep.odds_tag
+	if tag != null and tag.is_visible_in_tree():
+		bad.append([tag.get_global_rect().grow(wide), 6.0])
+		hard.append(tag.get_global_rect())
+	var words := Rect2(box.position + Vector2(0.0, (PAD + PIC) * PX), box.size - Vector2(0.0, (PAD + PIC) * PX))
+	bad.append([words.grow(wide * 0.6), 12.0])
+	hard.append(Rect2(box.position, box.size))
+	for i in range(3, 21 if not first.is_empty() else 0):
+		var c: Vector2 = first[3] + (first[3] - first[2]).normalized() * TIP * PX if i == 20 else (first[0] as Vector2).bezier_interpolate(first[1], first[2], first[3], i / 19.0)
+		bad.append([Rect2(c, Vector2.ZERO).grow(wide * (2.6 if i >= 19 else 1.6)), 4.0 if i >= 17 else 2.0])
+		hard.append(Rect2(c, Vector2.ZERO).grow(wide * (1.2 if i >= 17 else 0.7)))
+	bad.append([Rect2(-2000.0, -2000.0, 2000.0 + 24.0 * PX, 4000.0), 8.0]) # the edge of the screen
+	var mid := goal.get_center()
+	var best: Array = []
+	var low := INF
+	var two := not first.is_empty() or own != null
+	for deg: float in [30.0, 50.0, 10.0, 70.0, 90.0, -10.0, 110.0, 130.0, 150.0, 170.0, 190.0]:
+		var a := Vector2(cos(deg_to_rad(deg)), -sin(deg_to_rad(deg)))
+		var tip := mid + Vector2(a.x * goal.size.x, a.y * goal.size.y) * 0.5 * 0.96
+		for more: float in [30.0, 0.0, 55.0, -30.0, -55.0]:
+			var dir := deg + more
+			if dir < -25.0 or dir > 205.0:
+				continue
+			var ap := Vector2(cos(deg_to_rad(dir)), -sin(deg_to_rad(dir)))
+			var neck := tip + ap * TIP * PX
+			var side := Vector2(ap.y, -ap.x) * WING * PX
+			var base := neck + ap * 8.0 * PX
+			var head := Rect2(tip, Vector2.ZERO).expand(base + side).expand(base - side).grow(EDGE * PX * 0.5)
+			var c0 := absf(deg - 15.0) * 0.010 + absf(dir - 55.0) * 0.006
+			if two: # the side that looks at the start
+				c0 = absf(rad_to_deg(a.angle_to(tails[0][0] - mid))) * 0.008 + absf(more) * 0.004
+			for h: Rect2 in hard:
+				if h.intersects(head):
+					c0 += 6.0
+			if c0 >= low:
+				continue
+			for l2: float in [0.25, 0.5, 0.85]:
+				for ti in tails.size():
+					var t: Vector2 = tails[ti][0]
+					var dn: Vector2 = (tails[ti][1] as Vector2).normalized()
+					var far := t.distance_to(neck)
+					var p2 := neck + ap * clampf(far * l2, 10.0, 400.0 * PX)
+					for l1: float in [0.22, 0.45, 0.75]:
+						var cost := c0 + (ti * 0.15 if not two else 0.4 if ti > 2 else 0.15 if ti > 0 else 0.0)
+						if cost >= low:
+							continue
+						var p1 := t + dn * clampf(far * l1, 10.0, 420.0 * PX)
+						var fair := cost
+						for u: float in [0.5, 0.25, 0.75]: # most ways fall here already
+							var e := t.bezier_interpolate(p1, p2, neck, u)
+							for b in bad:
+								if (b[0] as Rect2).has_point(e):
+									cost += b[1]
+							if cost >= low:
+								break
+						if cost >= low:
+							continue
+						cost = fair
+						var was := t
+						var run := 0.0
+						var turn := 0.0
+						var ang := dn
+						for s in range(1, 17):
+							var c := t.bezier_interpolate(p1, p2, neck, s / 16.0)
+							var step := c - was
+							run += step.length()
+							if step.length() > 0.01:
+								var bend := absf(ang.angle_to(step))
+								turn += bend + maxf(0.0, bend - 0.4) * 5.0 # no hooks
+								ang = step
+							was = c
+							for b in bad:
+								if (b[0] as Rect2).has_point(c):
+									cost += b[1]
+							if cost >= low:
+								break
+						cost += maxf(0.0, run / maxf(far, 30.0) - 1.05) * (1.2 if two else 2.5) + maxf(0.0, turn - 2.2) * 3.0
+						if cost < low:
+							low = cost
+							best = [t, p1, p2, neck]
+	_paths[key] = best
+	_paths[key + "$"] = low
+	return best
+
+func _draw_arrows() -> void:
+	for i in 2: # the second one on top: its head stays in sight where the two cross
+		var o: Dictionary = _arr[i]
+		if o.is_empty() or float(o["g"]) <= 0.02:
+			continue
+		var g := float(o["g"])
+		g = 1.0 - (1.0 - g) * (1.0 - g)
+		_arrow(o["c"], g, EDGE, DARK)
+		_arrow(o["c"], g, 0.0, GOLD if o["gold"] else SILVER)
+
+# one layer of an arrow (first its dark line, then its colour): a band that gets wider, and a head. Soft edge = half a screen px each way
+func _arrow(p: Array, g: float, more: float, col: Color) -> void:
+	var soft := 0.6 / maxf(0.01, get_viewport().get_final_transform().get_scale().x)
+	var n := 56
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var clear := Color(col, 0.0)
+	var c := Vector2.ZERO
+	var d := Vector2.LEFT
+	for i in n + 1:
+		var u := g * i / n
+		var v := 1.0 - u
+		c = p[0] * (v * v * v) + p[1] * (3.0 * v * v * u) + p[2] * (3.0 * v * u * u) + p[3] * (u * u * u)
+		var t: Vector2 = (p[1] - p[0]) * (v * v) + (p[2] - p[1]) * (2.0 * v * u) + (p[3] - p[2]) * (u * u)
+		if t.length() > 0.001:
+			d = t.normalized()
+		var q := Vector2(-d.y, d.x)
+		var h := (lerpf(TAIL, NECK, float(i) / n) + more) * PX
+		for e in [[-h - soft, clear], [-h + soft, col], [h - soft, col], [h + soft, clear]]:
+			pts.append(c + q * float(e[0]))
+			cols.append(e[1])
+		if i > 0:
+			var a := i * 4
+			for s in 3:
+				idx.append_array([a - 4 + s, a - 3 + s, a + s, a - 3 + s, a + s + 1, a + s])
+	var q2 := Vector2(-d.y, d.x)
+	var k := PX
+	var tri := [c + d * (TIP + more * 1.6) * k, c + q2 * (WING + more * 1.4) * k - d * (8.0 + more) * k, c - q2 * (WING + more * 1.4) * k - d * (8.0 + more) * k]
+	var base := pts.size()
+	for ring in [-soft, soft]: # the three corners moved in and out along their edges
+		for i in 3:
+			var a: Vector2 = tri[(i + 2) % 3]
+			var b: Vector2 = tri[i]
+			var e: Vector2 = tri[(i + 1) % 3]
+			var u1 := (b - a).normalized()
+			var u2 := (e - b).normalized()
+			var n1 := Vector2(u1.y, -u1.x)
+			var n2 := Vector2(u2.y, -u2.x)
+			if n1.dot(b - (tri[0] + tri[1] + tri[2]) / 3.0) < 0.0:
+				n1 = -n1
+				n2 = -n2
+			pts.append(b + (n1 + n2) / maxf(0.2, 1.0 + n1.dot(n2)) * float(ring))
+			cols.append(col if ring < 0.0 else clear)
+	idx.append_array([base, base + 1, base + 2])
+	for i in 3:
+		var j := (i + 1) % 3
+		idx.append_array([base + i, base + j, base + 3 + i, base + j, base + 3 + j, base + 3 + i])
+	RenderingServer.canvas_item_add_triangle_array(arrows.get_canvas_item(), idx, pts, cols)

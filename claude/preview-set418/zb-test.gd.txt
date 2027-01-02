@@ -1,0 +1,206 @@
+extends "res://tests/click.gd"
+# set 418zb: way 11 in the sample game, played with real mouse events: item card -> drag -> button, press way, two creatures, later, lock,
+# nobody on the field, every way of an arrow over the numbers. args: --shots <dir> --part a|b|c (three game starts side by side, zb-test.sh)
+const OWN := ["PL-7", "SF-7", "PT-2", "HL-3", "PL-1", "WY-1"]
+
+func _start(empty: bool = false) -> void:
+	app.popups.close()
+	app.start_new_run(4242)
+	app.P["rn"]["offer"] = null
+	app.P["round"] = 11.0
+	app.P["gold"] = 10.0
+	app.P["uid"] = 510.0
+	for i in 6: app.P["board"][i >> 1][i & 1] = null if empty else {"uid": 500.0 + i, "id": OWN[i], "level": 1.0, "perm": {}, "paid": 3.0}
+	var u: Variant = app.P["board"][1][1]
+	app.P["board"][1][1] = null
+	app.P["bench"][0] = u
+	app.screen = "prep"
+	app.render()
+	await _fr(60)
+
+func _card(ids: Array) -> void: # the three cards after a win, the first one is pressed
+	app.P["rn"]["offer"] = {"kind": "win", "ids": ids}
+	app.render()
+	await create_timer(0.5).timeout
+	await _click(app.offer.find_child("ItemCard0", true, false).find_child("Take", true, false))
+	await _fr(8)
+
+func _mid(r: int, l: int) -> Vector2:
+	return app.prep._board_pic({"at": "board", "row": float(r), "lane": float(l)}).get_center()
+
+func _pull(from: Vector2, to: Vector2, drop: bool = true) -> void:
+	await _hold(from, to)
+	if drop: await _press(to, false)
+	await create_timer(0.3).timeout
+
+func _push(p: Vector2) -> void:
+	await _move(p)
+	await _press(p, true)
+	await _press(p, false)
+	await create_timer(0.45).timeout
+
+func _pages() -> void:
+	app.player_name = "ทดสอบ"
+	app.chars = app.CH.with_names(app.chars, app.CH.hub_names())
+	app.cm = app.T.make_char_map(app.chars)
+	RR.item_names = app.CH.item_names()
+	app.zoom_s = 0.0
+	var ar := OS.get_cmdline_user_args()
+	var part := ar[ar.find("--part") + 1]
+	var tag := part + (ar[ar.find("--half") + 1] if ar.has("--half") else "")
+	for k in FILES: app.set(k, "user://click-zb%s-%s.json" % [tag, k])
+	await call("_part_" + part, app.give)
+	for k in FILES:
+		if FileAccess.file_exists("user://click-zb%s-%s.json" % [tag, k]): DirAccess.remove_absolute(ProjectSettings.globalize_path("user://click-zb%s-%s.json" % [tag, k]))
+	print("DONE")
+
+func _part_a(g: Control) -> void:
+	await _start()
+	# 1 item card, drag over the floor, then onto Phoecock
+	await _card(["S8", "D4", "X7"])
+	check(g.visible and not app.popups.is_open(), "the box opens after the item card, no window")
+	check(g._main.disabled, "nothing to press before a creature is chosen")
+	await _shot("1-open")
+	await _pull(g._pic_mid(), Vector2(1352, 604) * 868.0 / 1920.0, false)
+	check(g._main.disabled, "over the floor: still nothing to press")
+	await _shot("2-drag")
+	await _drag(Vector2(1352, 604) * 868.0 / 1920.0, _mid(0, 0))
+	await _shot("3-over")
+	await _press(_mid(0, 0), false)
+	check(not g._main.disabled and g._main.text == "ใส่ให้ Phoecock", "dropped on Phoecock: " + g._main.text)
+	check(RR.rn_unit_of(app.P, "S8") == null, "nothing counts before the button")
+	await _move(_rect(g._main).get_center())
+	await _shot("3-hover")
+	# 2 press another creature, the arrow moves
+	await _push(_mid(2, 1))
+	check(g._main.text == "ใส่ให้ Catus", "press Catus: " + g._main.text)
+	await _shot("4-press")
+	await _click(g._main)
+	var on: Variant = RR.rn_unit_of(app.P, "S8")
+	check(on != null and float(on["uid"]) == 505.0 and not g.visible, "given to Catus, the box is gone")
+	# 3 locked until sold
+	check(not bool(app.do_place_rune("S8", [0.0, 0.0], false)["ok"]) and not bool(app.do_place_rune("S8", null, false)["ok"]), "locked: no second place, no taking off")
+	app.popups.open("rune", "S8")
+	await _fr(8)
+	check(app.popups.pop.find_child("GivePick", true, false) == null, "a given item has no choose button")
+	await _shot("5-window")
+	app.popups.close()
+	app.do_sell({"at": "board", "row": 2.0, "lane": 1.0})
+	await _fr(20)
+	check(RR.rn_unit_of(app.P, "S8") == null and g.can_open("S8"), "sold: the item can be given again")
+
+func _part_b(g: Control) -> void:
+	# 4 two creatures by pressing, and later
+	await _start()
+	await _card(["X7", "D4", "S8"])
+	await _push(_mid(0, 1))
+	check(g._main.disabled and g._main.text == "เลือกตัวคู่", "wearer chosen: " + g._main.text)
+	await _shot("6-pair-a")
+	await _push(_mid(2, 0))
+	check(g._main.text == "ใส่ให้ Jellight คู่ Firasheep", "pair: " + g._main.text)
+	await _shot("7-pair-b")
+	for how in ["esc", "right", "button", "shop"]:
+		if how == "esc":
+			var k := InputEventKey.new(); k.physical_keycode = KEY_ESCAPE; k.keycode = KEY_ESCAPE; k.pressed = true
+			root.push_input(k)
+		elif how == "right":
+			var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_RIGHT; e.pressed = true
+			await _send(e, Vector2(300, 300))
+		elif how == "button": await _click(g.box.find_child("GiveLater", true, false))
+		else: await _click(app.prep.btn_reroll)
+		await _fr(6)
+		check(not g.visible and not app.sysm.visible and RR.rn_unit_of(app.P, "X7") == null, "later by " + how)
+		if how == "shop":
+			check(float(app.P["gold"]) < 10.0, "the press on the shop still does its job")
+			continue
+		app.popups.open("runes")
+		await _fr(6)
+		if how == "esc": await _shot("8-list")
+		await _click(app.popups.pop.find_child("Rune_X7", true, false))
+		await _fr(8)
+		check(g.visible and not app.popups.is_open(), "from the item list after " + how)
+	# 5 the pair by dragging, given, one of the two sold, the other one stays
+	g.open("X7")
+	await _fr(8)
+	await _pull(g._pic_mid(), _mid(0, 1))
+	await _pull(_mid(0, 1), _mid(0, 0))
+	check(g._main.text == "ใส่ให้ Jellight คู่ Phoecock", "pair by drag: " + g._main.text)
+	await _click(g._main)
+	check(RR.rn_wear(app.P, "X7") == "ok", "the pair is given")
+	app.do_sell({"at": "board", "row": 0.0, "lane": 0.0})
+	await _fr(20)
+	check(RR.rn_unit_of(app.P, "X7") != null and g.missing("X7") == [1], "partner sold: the wearer stays locked, a partner is missing")
+	g.open("X7")
+	await _push(_mid(0, 1))
+	check(g._main.text == "เลือกตัวคู่", "the locked wearer stays: " + g._main.text)
+	await _push(_mid(1, 0))
+	check(g._main.text == "ใส่ให้ Jellight คู่ Log-Log", "new partner: " + g._main.text)
+	g.later()
+	# 6 the two of a pair merge into one
+	app.P["rn"]["at"]["X6"] = 501.0; app.P["rn"]["pt"]["X6"] = 502.0; app.P["rn"]["bag"]["X6"] = 1.0
+	RR.rn_sync(app.P, {"from": [501.0, 502.0], "to": 501.0})
+	check(RR.rn_unit_of(app.P, "X6") != null and RR.rn_unit_of(app.P, "X6", true) == null, "merged pair: the one left is the wearer")
+	# 7 nobody on the field
+	await _start(true)
+	await _card(["S8", "D4", "X7"])
+	check(not g.visible and not app.popups.is_open() and RR.rn_held(app.P, "S8") == 1.0, "no creature: no box, the item waits")
+	await _shot("9-nobody")
+	app.popups.open("rune", "S8")
+	await _fr(8)
+	await _shot("10-window-nobody")
+	app.popups.close()
+
+func _part_c(g: Control) -> void:
+	# 8 every way of an arrow: does it cover a number?
+	await _start()
+	app.P["board"][1][1] = app.P["bench"][0]; app.P["bench"][0] = null
+	for id in ["X7", "S8"]: app.P["rn"]["bag"][id] = 1.0
+	app.render()
+	await _fr(60)
+	g.open("X7")
+	await _fr(8)
+	var t := Time.get_ticks_usec()
+	var n := 0
+	for a in g._refs():
+		for b in [null] + g._refs():
+			if b != null and str(b) == str(a): continue
+			g.who = [app.prep.unit_at(a)["uid"], app.prep.unit_at(b)["uid"] if b != null else null]
+			g._arr = [{}, {}]
+			g._process(1.0)
+			n += 1
+	print("WAYS %d, %.1f ms each" % [n, (Time.get_ticks_usec() - t) / 1000.0 / n])
+	g._paths = {}
+	t = Time.get_ticks_usec()
+	for a in g._refs():
+		g.who = [app.prep.unit_at(a)["uid"], null]
+		g._process(1.0)
+	print("WAYS first arrow alone %.1f ms each" % ((Time.get_ticks_usec() - t) / 6000.0))
+	for k in g._paths:
+		if not str(k).ends_with("$"):
+			var hit := 0
+			for q in g._refs():
+				var r: Rect2 = g._nums_of(q)
+				for i in 61:
+					if r.grow(18.0 * 868.0 / 1920.0).has_point((g._paths[k][0] as Vector2).bezier_interpolate(g._paths[k][1], g._paths[k][2], g._paths[k][3], i / 60.0)): hit += 1
+			if hit > 0 or float(g._paths[k + "$"]) > 6.0: print("WAY ", k, " cost %.1f" % g._paths[k + "$"], " on numbers ", hit)
+	var ar := OS.get_cmdline_user_args()
+	if ar.has("--ways"): return
+	for id in RR.rn_all().map(func(x: Dictionary) -> String: return str(x["id"])): # the lines of every text in the box
+		if RR.rn_needs_slot(RR.rn_rec(id)):
+			var ln: Array = g.split_even(TH.food_text(id), 366.0 * 868.0 / 1920.0)
+			if ln.size() > 2 or RR.rn_needs_partner(RR.rn_rec(id)): ln = ["wide"] + g.split_even(TH.food_text(id), 508.0 * 868.0 / 1920.0)
+			if not ar.has("--half"): print("WAY text ", id, " ", " / ".join(ln))
+	var all := []
+	for a in 6:
+		all.append([500 + a, null])
+		for b in 6:
+			if a != b: all.append([500 + a, 500 + b])
+	var h := int(ar[ar.find("--half") + 1]) if ar.has("--half") else 0
+	for i in all.size():
+		if i % 3 != h: continue
+		var c: Array = all[i]
+		g.who = [float(c[0]), float(c[1]) if c[1] != null else null]
+		g._arr = [{}, {}]
+		g._marks()
+		await create_timer(0.3).timeout
+		await _shot("w-%s-%s" % [c[0], c[1] if c[1] != null else "x"])
