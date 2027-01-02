@@ -117,12 +117,17 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 - T3 change merged 5d411a13 (gate + 23 hub suites passed), home folder up to date, hub restarted after his save, T3 U8 D3 D2 X4 pressed (second picture). 53 of 53 picked, checked in the live hub; nothing else changed there.
 - **Three boss files:** the hub added 3 rows to the INDEX.csv of the home folder on 26 Dec (B1 idle frames 13d56148, B6 stills 60287335 + f647ba60), files and rows not on main. Asked if they go up with the runes: first "ขอดูใน Hub ก่อนเดะเอาเข้าทีเดียว", then **"ดูรูปบอสใน hub แล้ว เก็บเข้าคลังทีเดียวได้เลย" = yes, all in one commit.** Came after the 200k stop, so not started.
 
+## 418p (2 Jan, next chat): pictures in the library
+- CI of 5d411a13 green, worktree hub418n removed.
+- 53 picked pictures copied to art/library/pictures/s418/rune_<ID>_<gemini|flow>_<date>.png, every copy byte-equal to the file the live hub shows, no two the same; 53 INDEX.csv rows + 2 PROVENANCE.csv lines. The 3 boss files (B1 idle frames, B6 stills x2) + his 3 rows went up in the same commit.
+- A rune picture he changes later = a new file with a new date, never an overwrite (library rule 1).
+
 ## Next
-0. **Library (approved, no new question):** picked file per rune = `star` in art/hub/runes/latest.json (1 = h/px-<ID>.png, 2 = h2/px-<ID>.png; T1 = r6-px-pouch.png, S2 = r6-px-shield.png). Read art/library/README.md first. Copy, never move, to `art/library/pictures/s418/rune_<ID>_<tool>_<date>.png` + one INDEX.csv row each (in-game-now = no).
+0. **DONE 418p.** ~~Library (approved, no new question):~~ picked file per rune = `star` in art/hub/runes/latest.json (1 = h/px-<ID>.png, 2 = h2/px-<ID>.png; T1 = r6-px-pouch.png, S2 = r6-px-shield.png). Read art/library/README.md first. Copy, never move, to `art/library/pictures/s418/rune_<ID>_<tool>_<date>.png` + one INDEX.csv row each (in-game-now = no).
    - Google Flow, Nano Banana 3, 2027-01-02: T3 T4 T12 U6 U8 X4 X6 X11 T7 S4 D2 D3 D5 (words: h3/ and h4/flow_words.py). All others: Gemini via agy, 2026-12-31 (h/gen5.py, h2/gen5.py; T1 S2 gen4.py); F1 second = the anvil of U7.
    - INDEX.csv: start from the HOME copy (it has his 3 boss rows), add the three boss files too. Then main = home and the home folder can still follow main; if his copy has other new rows by then, ask.
    - PROVENANCE.csv: two lines (agy, Flow), licence "AI (owner accepted risk set 219 D)" as line 82 · PICKS-shop.md "Food pictures" row: 53 of 53 passed · notes.md top block. Docs only, straight to main.
-0b. CI of 5d411a13 green → `git worktree remove D:/GitHub/automon-scratch/hub418n` (merged and clean).
+0b. DONE 418p (CI green, worktree removed).
 0c. Refused objects (do not offer again): U8 boomerang, yo-yo, parcel · D2 tiny volcano, campfire · D3 yellow crystals, storm cloud · X4 broken arrow, life ring.
 1. **Only on his order (418l):** names → Balance Room: fresh AMCFG1 → cfgdiff → old / new table of the 44 changed names (14 his + 30) → his OK → import (HARD RULE 6, skill balance-import). Trap: S2 takes the name โล่ that T6 has now, so both change in the same step. Ripple: old names in docs + tests.
    Ask in the same round: is the word on the page still อาหาร (set 346) now that the objects are not food? · English names (drafts here; the Balance Room has no field for them yet).

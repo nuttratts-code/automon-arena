@@ -1,4 +1,7 @@
 # Set 418 notes (food pictures)
+## 418p (2 Jan 2027): the 53 picked pictures are in the library (list-418k.md "418p" wins)
+Docs only, values same. Verdict: **COMPLETE: 53 pictures in art/library/pictures/s418 (40 Gemini, 13 Flow), 3 boss files in bosses/B1 + B6 · left: names into the Balance Room only on his order.**
+
 ## 418o (2 Jan 2027): all 53 passed (list-418k.md "418o" wins)
 Sample only for the pictures, values same. Verdict: **COMPLETE WITH NOTES: 53 of 53 picked in the hub, T3 change live · left: the library copies (approved), names into the Balance Room only on his order.**
 
