@@ -1,4 +1,8 @@
 # Set 418 notes (food pictures)
+## 418t (2 Jan 2027): where the rarity word goes, boss offer with the gold cards (list-418k.md "418t DONE" wins)
+Sample only, pictures only, no game file changed, no gate, values same. Verdict: **OPEN: waits for his pick of the spot (A1 A2 A3) and of the two boss cards (B1 B2).** critique ✓ · tells 1 (computed soft light behind the picture, as in 418s). Placement: plate A = centre line of the frame line, same 3 px line and cut corners as the frame, one width for the three levels · plate B = 14 px from both edges · word C = same left edge as name and text.
+- Rebuild: copy t-cards.gd.txt to automon-scratch/s418-food/t/t-cards.gd -> sample game with "win:X10,D6,X9 boss:X9,T10 sc:T10,X7,F1" into automon-scratch/s418-food/t/out (tag t) -> `python t-mock.py` (`hit` = items covered by the plate).
+
 ## 418s (2 Jan 2027): chest + verb in the sample, seven item card designs (list-418k.md "418s DONE" wins)
 Sample only, no repo game file changed, no gate, values same. Verdict: **OPEN: chest and verb are in; card = designs 1 + 2 together, the rarity word goes to another spot (next = list-418k.md "418t").** Claude's own calls, ask: size of the chest as the file is, the word ถ้า was shown to him and is OK (D1). critique ✓ · tells 1 (computed soft light behind the picture: a painted ground replaces it when a design is built).
 - Rebuild: `python s-patch.py <game folder>` after q-patch.py -> `--headless --import` -> q-cards.gd with "X10,D6,F2" into automon-scratch/s418-food/s/out (tag s) -> `python s-mock.py` (`hard <folder>` = gold, white and dark items on the designs).
