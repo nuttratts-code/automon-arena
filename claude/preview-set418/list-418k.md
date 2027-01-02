@@ -103,8 +103,10 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 - **T3 is drawn (h3/px-T3.png = a) but NOT in the hub:** T1 T3 S2 are "passed" in tools/asset-hub/runelist.json and have one slot. Needs T3 out of `passed` + the lantern as h/px-T3.png + its h/cards.json entry = tools/ change, branch + gate, hub restart. Do not write over r6-px-lantern.png (style sample + PROVENANCE).
 - **Weak, seen by Claude:** X11 (the hole in the plate is hard to see at 36 px) · D5 (reads as a butterfly as much as fairy wings; version a is brighter but 38 wide, over the box) · U6 and D5 are 32 wide, the widest picked one is 30.
 
+- **His verdict (2 Jan, own words, old names from the cards): "เงา เลือดสายฟ้า เลือดเพลิงอ เลือดเข้าตา เลี่ยงจุดตาย ยังไม่ผ่าน" = NOT passed: U8 parcel · D3 storm cloud · D2 campfire · T12 red glove · X4 life ring.** No reason given. He has pressed nothing in the hub yet (all 14 still on "draw again" at 15:45), so the other eight (T3 T4 U6 X6 T7 S4 X11 D5) and F1 are not confirmed as passed either. T3 hub change: not answered.
+
 ## Next
-0. He sorts the 12 + F1 in the hub tab · T3: his yes for the hub change (418m).
+0. **Ask first, no drawing before the answers:** why the five do not pass, per rune: the object does not fit the effect (then 2 or 3 new objects each, and the name changes with it, N1: name = the thing) · the object is right but badly drawn (show him version b / a from h3 first, then new words) · are the other eight passed (he presses them in the hub) · T3: may the hub be changed. Refused so far per rune (do not offer again unless he wants the same object redrawn): U8 boomerang, yo-yo, parcel · D2 tiny volcano, campfire · D3 yellow crystals, storm cloud · T12 cracked glass cannon, cracked bomb, glove · X4 broken arrow, life ring.
 1. **Only on his order (418l):** names → Balance Room: fresh AMCFG1 → cfgdiff → old / new table of the 44 changed names (14 his + 30) → his OK → import (HARD RULE 6, skill balance-import). Trap: S2 takes the name โล่ that T6 has now, so both change in the same step. Ripple: old names in docs + tests.
    Ask in the same round: is the word on the page still อาหาร (set 346) now that the objects are not food? · English names (drafts here; the Balance Room has no field for them yet).
 2. A picture he marks "draw again" → Google Flow, skill food-picture.
