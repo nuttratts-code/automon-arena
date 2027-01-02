@@ -1,6 +1,6 @@
 # Set 418 notes (food pictures)
 ## 418r (2 Jan 2027): backpack + chest icon sheet (list-418k.md "418r DONE" wins)
-Sample only, no game file changed, no gate, values same. Verdict: **OPEN: sheet r-icons.png shown, answers A B C: not given yet.** Rebuild: `python r-key.py b` -> `bash r-shot.sh` -> `python r-sheet.py`.
+Sample only, no game file changed, no gate, values same. Verdict: **OPEN: icon = chest (A2), verb จัดให้ goes (his "เมื่อใส่ให้"), cards NOT passed: several designs wanted, levels clearer. Next = list-418k.md "418s", nothing started.** Claude's own call, ask: version b of the chest was shown, a is the spare. Rebuild: `python r-key.py b` -> `bash r-shot.sh` -> `python r-sheet.py`.
 
 ## 418q (2 Jan 2027): pictures + names in the sample game, word ไอเทม (list-418k.md "418q" wins)
 Sample only (automon-scratch/s339zzf/g, every changed file kept as *.bak-s418q), no repo game file changed, no gate, values same. Verdict: **OPEN: waits for his look at q-s1 to q-s3.jpg + q-pages-th.jpg · open: the icon in place of the cloche, the verb จัดให้.**

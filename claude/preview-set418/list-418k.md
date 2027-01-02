@@ -132,12 +132,18 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 
 - **His answer to ① (button, 2 Jan): "วาดเป้กับหีบมาเทียบกันในแผ่นเดียว ยังไม่ใส่ในเกม"** = draw a backpack AND a chest, both on one sheet, nothing goes into the game yet. Came after the 200k stop, not started. The cards themselves and ② are not answered yet.
 
-### 418r DONE (2 Jan): sheet r-icons.png shown, asked A B C (answers: not given yet)
+### 418r DONE (2 Jan): sheet r-icons.png shown, asked A B C (answers in "418s" below)
 - agy had no picture quota (429 on 8 tries, back about 6 Jan 11:50) -> asked -> **T1 Google Flow, for this icon only** (the rule "other pictures stay with agy" stands), 0 credits, D1 download yes. Words = r-flow-words.txt (16:9, x2, reference = the family picture S347r3-gpt1-raw.png). r-gen.py = the same words for agy, it made no picture.
 - Two versions: r-raw-b.jpg = shown (both side pockets joined, even) · r-raw-a.jpg = spare (the left pocket is cut differently, chest lid line runs straight through). Textures in family size (skull = 76 px + 2 px line): r-backpack-b.png 84 x 83, r-chest-b.png 84 x 71. Two tones within 5 steps of the skull.
 - Seen in the real sample game, no game file changed: r-shot.gd.txt swaps the texture at runtime (r-shot.sh, three starts, 16 s). Spots: shop SideRune/Icon + IconShadow (18 x 18 box), fight RnL / RnR Cloche (22 x 22 box), details box `_cloche(26)` (static `_cl`), a Button RuneBtn with icon_max_width 23.
 - **For the day it goes in:** the details button is 32 high and the backpack is 26 x 26 there, so it nearly touches the frame: draw it about 22 wide. The chest fits as it is. Picked icon = copy to data/ui_shop/s347/rune.png of the sample, PROVENANCE line "AI (owner accepted risk set 219 D)", Flow / Nano Banana 3, 2027-01-02.
 - Check before sending: colour ok, edges ok, all four spots ok, readable ok. design-critique skill not run (small part sheet, chat near 200k).
+
+### 418s = the next step (his answers of 2 Jan, nothing of it started)
+1. **A2 chest** replaces the cloche: r-chest-b.png into the sample (spots + PROVENANCE: "For the day it goes in" above).
+2. **B, his own words: "เปลี่ยนเป็น เมื่อใส่ให้"** = the verb จัดให้ goes. Read as "เมื่อใส่ให้ 1 ตัว" on the cards. ASK with the real lines side by side before the edit: the sample has more lines with the word ("จัดให้ {name}", "{f} จัดให้ {u}", "ยังไม่ได้จัดให้ใคร ไม่ทำงาน") where "เมื่อใส่ให้" does not read well; Claude's proposal there = "ใส่ให้ {name}", "{f} ใส่ให้ {u}", "ยังไม่ได้ใส่ให้ใคร ไม่ทำงาน".
+3. **C not passed, his own words: "ออกแบบมาหลายๆ แบบหน่อย ผมอยากให่แยกความต่างของแต่ละระดับชัดกว่านี้"** = several designs of the item card, the levels told apart more clearly than in q-s1 to q-s3.jpg. ASK first: which level he means (the rarity of the item, or the level 1 to 3 of a merged item), what may change (frame, ground, sign, name band) and whether the three dark items (claws, club, anchor) are to be lighter too. Then skill ui-patterns "Before drawing", PIL mocks on q-th-*.png (ui-preview 5c 5), at least 3 designs on one sheet with every level side by side.
+- The 53 pictures themselves stay picked; C is about the card.
 
 ### 418r plan (as it was ordered)
 1. Family to match: preview-set347/r3/gpt/S347r3-gpt1-raw.png (skull, notepad, gear, cloche: pale grey in two tones + 1 px dark line). The picture in use = s339zzf/g/data/ui_shop/s347/rune.png, 87 x 59, drawn about 50 px wide on a 1080p screen.

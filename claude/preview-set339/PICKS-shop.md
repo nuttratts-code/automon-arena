@@ -8,7 +8,8 @@ Read with PICKS.md (rules + all pages). State of every row: sample (s339zzf/g), 
 | Shield icon | A | 339y |
 | Reroll + Lock | light lines parallel, not joined · panel's line on both | 339zu A2 B1 |
 | Food offer | gold cards | 339zw R2 |
-| Food pictures | PIXEL objects (no dish, no cord), x5 on the gold card, native dots at 36 px; replaces the 3D dishes of 418c. **53 of 53 passed, picked files = art/library/pictures/s418/**; built in the sample 418q (data/items/<ID>.png), his look at it is open → preview-set418/notes.md | 418f, 418p |
+| Item icon (left edge, details box) | **chest**, preview-set418/r-chest-b.png, not built yet; before: cloche; backpack refused (418r A2) |
+| Food pictures | PIXEL objects (no dish, no cord), x5 on the gold card, native dots at 36 px; replaces the 3D dishes of 418c. **53 of 53 passed, picked files = art/library/pictures/s418/**; built in the sample 418q (data/items/<ID>.png), the CARD is not passed: he wants several designs, levels clearer → preview-set418/list-418k.md "418s" | 418f, 418p |
 | Sell box | stays in the middle, the creature in front of it | 339zx A2 |
 | Bench | 6 slots | 339zzd E1 |
 | Bench drop | anywhere on a bench with room = add, goes in where it points · merge only when complete and let go on that card | 339zze A1 B1, 339zzm |
