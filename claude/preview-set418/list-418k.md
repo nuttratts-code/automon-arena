@@ -139,6 +139,14 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 - **For the day it goes in:** the details button is 32 high and the backpack is 26 x 26 there, so it nearly touches the frame: draw it about 22 wide. The chest fits as it is. Picked icon = copy to data/ui_shop/s347/rune.png of the sample, PROVENANCE line "AI (owner accepted risk set 219 D)", Flow / Nano Banana 3, 2027-01-02.
 - Check before sending: colour ok, edges ok, all four spots ok, readable ok. design-critique skill not run (small part sheet, chat near 200k).
 
+### 418za OPEN (2 Jan): way 11 in full size, shown, waits for his word
+- **Shown (za-mock.py, base shots za-base.gd.txt; PNG in automon-scratch/s418-food/za/out, jpg here):** za-1-drag = 1 choosing (arrow on the floor, silver, button เลือกตัว at rest) · 2 Phoecock + the new button ไว้ทีหลัง · 3 เป้าเล็ง, Jellight + Firasheep. za-2-press = the same by pressing: press Catus once, the arrow goes there by itself; a pair = press the wearer, then the partner.
+- **Claude's own calls, he can change each:** arrow silver until it is on a creature, then gold · ไว้ทีหลัง inside the box under the main button (16 px), so the item picture went from x4 to x3 and the box stands 24 px from the shop and 24 px from the fight button · box of a pair 552 wide (one creature 410) · the second arrow goes from the head of Jellight over the heads, because the straight way covered the numbers of Firasheep · no gold line on the floor in this way.
+- All 26 one-creature texts fit by length (410 box: 3 lines, longest U4 about 2.5; real line breaks not tried).
+- **Weak points:** a creature at the far left = an arrow across the whole field (seen with Catus: it covers no creature and no number) · the arrow pulls the eye more than the button.
+- Checked at real px: colours ok, edges ok, all parts ok, readable ok · critique ✓ · tells 0. Not tried: small windows, phone, a creature in the middle of the back row, English.
+- **Next:** he says 11, or points at another number (Claude: 8, then 4). After the pick A3 (build in the sample game), then A1 details box, A2 item list in a fight.
+
 ### 418z OPEN (2 Jan): eight more ways on one sheet, he points, then full size
 - **His answers (buttons): B1** "many samples" = ways that differ, not one way in several looks · **A3** after he picks a way, build it in the sample game first, then A1 details box, A2 item list in a fight.
 - **Shown:** z-ways.jpg (z-mock.py; the .png he got = home folder, not in git). Numbers go on from 418y: 4 shelf + press + button · 5 box beside the creature · 6 creature first, its box lists the items · 7 reward card put on the creature, press the card again · 8 plate at the bottom in place of the bench · 9 hold, a gauge round the item over the head fills (the floor ring hid behind the feet) · 10 a button over every head, second press confirms · 11 arrow from the item, then the button. None of them counts at once.
