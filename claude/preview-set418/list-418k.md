@@ -105,8 +105,16 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 
 - **His verdict (2 Jan, own words, old names from the cards): "เงา เลือดสายฟ้า เลือดเพลิงอ เลือดเข้าตา เลี่ยงจุดตาย ยังไม่ผ่าน" = NOT passed: U8 parcel · D3 storm cloud · D2 campfire · T12 red glove · X4 life ring.** No reason given. He has pressed nothing in the hub yet (all 14 still on "draw again" at 15:45), so the other eight (T3 T4 U6 X6 T7 S4 X11 D5) and F1 are not confirmed as passed either. T3 hub change: not answered.
 
+## 418n (2 Jan, next chat): four drawn again, ten passed
+- **Owner's answers (buttons):** U8 = hand mirror, name กระจกเงา · D3 = the lightning bolt alone, name สายฟ้าฟาด · D2 = the flame alone, name เปลวไฟ · X4 = four-leaf clover, name ใบโคลเวอร์ · **T12 red glove is fine as it is** · **passed: T4 U6 X6 T7 S4 X11 D5 F1 and T3** ("C1 ผ่านหมด กดให้เลย") · T3: the hub may be changed (B1).
+- **Rule exception (owner):** D3 and D2 may look like the signs of their tribes (bolt, flame). Only the "counts as tribe X" runes; the rule stands for the others.
+- **Done:** 2 drawings each in Google Flow, 0 credits (3 calls). In the hub's second slot: U8a D3a X4a D2a; the other version = h4/px-<ID>b.png, sheet h4/r10.jpg. Old second drawings = h2/v2-U8.png (parcel), h2/v1-D3.png v1-D2.png v1-X4.png. Two dot rows taken out of the mirror and both flames (36 to 34). Nine pressed in the live hub (second picture), four names typed.
+- **Claude's own calls, ask:** which of the two versions went in (D2b = one tip, orange; U8b = narrow mirror with a pointed top).
+- **T3 = branch claude/hub-rune-t3-418n a2e6ed04, NOT tested, not merged:** T3 out of `passed`, lantern = first picture, stall = second, e2e_runes.py + README + food-picture skill line updated. Worktree D:/GitHub/automon-scratch/hub418n.
+
 ## Next
-0. **Ask first, no drawing before the answers:** why the five do not pass, per rune: the object does not fit the effect (then 2 or 3 new objects each, and the name changes with it, N1: name = the thing) · the object is right but badly drawn (show him version b / a from h3 first, then new words) · are the other eight passed (he presses them in the hub) · T3: may the hub be changed. Refused so far per rune (do not offer again unless he wants the same object redrawn): U8 boomerang, yo-yo, parcel · D2 tiny volcano, campfire · D3 yellow crystals, storm cloud · T12 cracked glass cannon, cracked bomb, glove · X4 broken arrow, life ring.
+0. **T3:** hub suites on test copies (README 6d, four at once), setup + gate, merge, home folder up to date, he saves the hub, restart it (`Start-ScheduledTask`, README top), then press the stall (star 2) for him: he said passed.
+0b. **He looks at U8 D3 D2 X4** in the hub and presses them or says what is wrong. Refused so far (do not offer again): U8 boomerang, yo-yo, parcel · D2 tiny volcano, campfire · D3 yellow crystals, storm cloud · X4 broken arrow, life ring.
 1. **Only on his order (418l):** names → Balance Room: fresh AMCFG1 → cfgdiff → old / new table of the 44 changed names (14 his + 30) → his OK → import (HARD RULE 6, skill balance-import). Trap: S2 takes the name โล่ that T6 has now, so both change in the same step. Ripple: old names in docs + tests.
    Ask in the same round: is the word on the page still อาหาร (set 346) now that the objects are not food? · English names (drafts here; the Balance Room has no field for them yet).
 2. A picture he marks "draw again" → Google Flow, skill food-picture.
