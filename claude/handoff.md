@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 418q · rune pictures + names into the sample game, word อาหาร → ไอเทม · files/areas: automon-scratch/s339zzf/g (not in git), claude/preview-set418, PICKS
 - **Set 421 (2 Jan, PC · MERGED f95e6acc GATE: PASS, hub tests 23/23 + unit 45/45 · UI: design skill ✓ shots ✓ critique ✓ · review ✓ ripple ✓ · CI ✓ · values same):** hub tab "ไอเทม" grouped by tribe or effect, he moves a rune on its card; hub restarted, tab checked. **Next:** the rest = set 418k below.
 - **Set 418 (2 Jan, 418p · MERGED 5d411a13 GATE: PASS, CI ✓ · 418p docs only · values same):** all 53 rune pictures passed and **in the library** (art/library/pictures/s418, + 3 boss files B1 B6). **Next:** only on his order: names → Balance Room / game → claude/preview-set418/list-418k.md "Next" 1.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
