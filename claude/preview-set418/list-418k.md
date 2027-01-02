@@ -130,6 +130,16 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 - **Seen by Claude, his call:** dark pictures on the dark card: D6 กรงเล็บอสูร, F2 กระบองเพลิง, X5 สมอ (average contrast 1.9 to 2.3; most are above 3.7) · in English "กล้องส่องทาง ไกล" breaks into two lines beside "Legendary" until it has an English name.
 - **Open:** ① icon in place of the cloche (shop left edge, both upper corners of the fight, button in the details box): which object, then one drawing in the same family (preview-set347 r3) ② จัดให้ 1 ตัว (26 effects + 5 screen texts, his word for food, set 347 E2a): keep it or ใส่ให้ 1 ตัว.
 
+- **His answer to ① (button, 2 Jan): "วาดเป้กับหีบมาเทียบกันในแผ่นเดียว ยังไม่ใส่ในเกม"** = draw a backpack AND a chest, both on one sheet, nothing goes into the game yet. Came after the 200k stop, not started. The cards themselves and ② are not answered yet.
+
+### 418r = the next step (ordered, no new question before the drawing)
+1. Family to match: preview-set347/r3/gpt/S347r3-gpt1-raw.png (skull, notepad, gear, cloche: pale grey in two tones + 1 px dark line). The picture in use = s339zzf/g/data/ui_shop/s347/rune.png, 87 x 59, drawn about 50 px wide on a 1080p screen.
+2. Gemini through agy (claude/workflow/gemini.md; GPT is cancelled), rules in claude/workflow/chatgpt.md "Icon sets": both icons in ONE picture, the family picture attached, flat magenta ground, then the key from preview-set347/r3/s347r3_key.py.
+3. One sheet: now (cloche) · backpack · chest, each big and at real size beside the skull and the gear. Spots it must work in: shop left edge, both upper corners of a fight, button in the details box (detail_panel.gd `_cloche` cuts it to its ink, width only).
+4. Show, wait for his pick. In the same message ask ② and whether the cards pass.
+- Claude's own calls in 418q, ask with it: small pictures in the item window went from 26 to 32 layout px so their dots stay whole · รูนทอง reads ถุงเงิน · รูนเงา reads กระจกเงา in the game messages.
+- q-s1.jpg was made before one word was fixed: X8 says แต่ละอัน there, the sample says แต่ละชิ้น.
+
 ## Next
 0. **DONE 418p.** ~~Library (approved, no new question):~~ picked file per rune = `star` in art/hub/runes/latest.json (1 = h/px-<ID>.png, 2 = h2/px-<ID>.png; T1 = r6-px-pouch.png, S2 = r6-px-shield.png). Read art/library/README.md first. Copy, never move, to `art/library/pictures/s418/rune_<ID>_<tool>_<date>.png` + one INDEX.csv row each (in-game-now = no).
    - Google Flow, Nano Banana 3, 2027-01-02: T3 T4 T12 U6 U8 X4 X6 X11 T7 S4 D2 D3 D5 (words: h3/ and h4/flow_words.py). All others: Gemini via agy, 2026-12-31 (h/gen5.py, h2/gen5.py; T1 S2 gen4.py); F1 second = the anvil of U7.
