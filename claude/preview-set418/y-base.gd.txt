@@ -1,0 +1,93 @@
+extends "res://tests/click.gd"
+# set 418y: bases for the three pictures of a way to give an item (no game file changed). args: --shots <dir>
+# same team as x-base.gd (418x) + the shop plate taken away, and a line on the floor between the two creatures of a pair
+const CELL := preload("res://scripts/ui/slot_cell.gd")
+const ST3 := preload("res://scripts/ui/stage3d.gd")
+const OWN := ["PL-7", "SF-7", "PT-2", "HL-3", "PL-1", "WY-1"]
+const SHOP := ["OddsClip", "ShopPlateFill", "ShopPlate", "Gut", "ChipGold", "Reroll", "Lock", "Dock", "ShopOdds"]
+const PH := [0, 0]   # Phoecock: front, upper lane
+const JL := [0, 1]   # Jellight: front, lower lane
+var line: MeshInstance3D
+
+func _tint(gold: Array) -> void:
+	for r in 3:
+		for l in 2:
+			if app.P["board"][r][l] != null: app.stage.tint(0, r, l, TH.c("gold") if [r, l] in gold else CELL.DROP)
+
+func _shop(on: bool) -> void:
+	var top: Node = app.find_child("Top", true, false)
+	for n in SHOP:
+		var c: Node = top.get_node_or_null(n)
+		if c == null: print("MISSING ", n)
+		else: (c as CanvasItem).visible = on
+
+func _line(on: bool) -> void:   # flat strip on the floor from ring edge to ring edge, in the gold of the ring
+	if line != null: line.queue_free(); line = null
+	if not on: return
+	var a: Vector3 = ST3.slot_pos(0, JL[0], JL[1])
+	var b: Vector3 = ST3.slot_pos(0, PH[0], PH[1])
+	var rim: MeshInstance3D = app.stage.rims.get("0:0:0")
+	var r := 0.5
+	if rim != null:
+		var bb := rim.get_aabb().size * rim.scale
+		r = maxf(bb.x, bb.z) / 2.0
+		print("RIM ", bb, " at ", rim.position, " r ", r)
+	var d := (b - a).normalized()
+	a += d * r
+	b -= d * r
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(0.05, a.distance_to(b))
+	line = MeshInstance3D.new()
+	line.mesh = pm
+	var m: StandardMaterial3D = (app.stage.tiles.get("0:0:0") as StandardMaterial3D).duplicate()
+	line.material_override = m
+	rim.get_parent().add_child(line)
+	line.position = (a + b) / 2.0 + Vector3(0, 0.04, 0)
+	line.rotation.y = atan2(d.x, d.z)
+
+func _pages() -> void:
+	app.player_name = "ทดสอบ"
+	app.chars = app.CH.with_names(app.chars, app.CH.hub_names())
+	app.cm = app.T.make_char_map(app.chars)
+	RR.item_names = app.CH.item_names()
+	app.zoom_s = 0.0
+	app.start_new_run(4242)
+	app.P["rn"]["offer"] = null
+	app.P["round"] = 11.0
+	for i in 6: app.P["board"][i >> 1][i & 1] = {"uid": 500.0 + i, "id": OWN[i], "level": 1.0, "perm": {}, "paid": 3.0}
+	app.P["uid"] = 510.0
+	app.screen = "prep"
+	for id in ["X9", "S8", "D4", "X7"]: app.P["rn"]["bag"][id] = 1.0
+	var u: Variant = app.P["board"][1][1]
+	app.P["board"][1][1] = null
+	app.P["bench"][0] = u
+	app.render()
+	await _fr(110)
+	await _shot("y-rest")
+	_tint([])
+	await _fr(3)
+	await _shot("y-can")
+	_tint([PH])
+	await _fr(3)
+	await _shot("y-ph")
+	_tint([JL])
+	await _fr(3)
+	await _shot("y-jl")
+	_tint([JL, PH])
+	_line(true)
+	await _fr(3)
+	await _shot("y-pair")
+	_shop(false)
+	await _fr(3)
+	await _shot("n-pair")
+	_line(false)
+	_tint([])
+	await _fr(3)
+	await _shot("n-can")
+	_tint([PH])
+	await _fr(3)
+	await _shot("n-ph")
+	_tint([JL])
+	await _fr(3)
+	await _shot("n-jl")
+	print("DONE")
