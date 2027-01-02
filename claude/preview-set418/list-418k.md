@@ -139,13 +139,22 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 - **For the day it goes in:** the details button is 32 high and the backpack is 26 x 26 there, so it nearly touches the frame: draw it about 22 wide. The chest fits as it is. Picked icon = copy to data/ui_shop/s347/rune.png of the sample, PROVENANCE line "AI (owner accepted risk set 219 D)", Flow / Nano Banana 3, 2027-01-02.
 - Check before sending: colour ok, edges ok, all four spots ok, readable ok. design-critique skill not run (small part sheet, chat near 200k).
 
-### 418za OPEN (2 Jan): way 11 in full size, shown, waits for his word
+### 418zb OPEN (2 Jan) = A3: build way 11 (arrow) in the SAMPLE game, drag and press
+- **His pick (button, 2 Jan): "เอาแบบ 11 / เริ่มทำแบบลูกศรในเกมตัวอย่าง ทั้งลากและกด ยังไม่แตะเกมจริง".** Came at 194k tokens, NOT started. He saw the list of Claude's own calls in 418za and changed none = kept.
+- **Where:** automon-scratch/s339zzf/g only (backups *.bak-s418zb), never godot/. Look = za-1-drag.jpg + za-2-press.jpg, measures = za-mock.py (box 410 / 552, item x3, buttons 80 high with 16 between, middle between shop and fight button; arrow 12 to 26 px with a dark line of 5, silver (206, 216, 226) / gold (250, 214, 122)).
+- **Starts** after the item card is taken and from the item window (418x A1 C1 D1); today's list (`_slot_pick` in scripts/ui/popups.gd, then `app.do_place_rune(id, slot, partner)`, app.gd about line 1222) goes away once this works. Two creatures: X6 and X7. 26 one-creature items in text_th.json.
+- **Steps:** ① read those two places + how stage3d `tint` and the cells find the creature under the mouse ② box ③ arrow ④ drag ⑤ press ⑥ X6 / X7, second arrow ⑦ ไว้ทีหลัง ⑧ ui-preview 5c point 11: ONE run + ONE shot set, Thai only, zoom, critique, tells, then open the editor for him.
+- **Ask in the first question round (not decided):** a) the box says ใส่แล้วย้ายไม่ได้จนกว่าจะขายตัวนั้น, but the lock rule is docs only (418y): build the lock in the sample now (Claude: yes, or the text is not true) b) where an item left with ไว้ทีหลัง waits (today the item window, Claude: keep it) c) no creature on the field when the item card is taken (Claude: same as ไว้ทีหลัง) d) a creature that has an item already: may it take a second one (look up the rune rules in shop-merge-rules.md first).
+- **Look at in the real game:** the second arrow for other places than Jellight + Firasheep must not cover the numbers · a creature at the far left · Esc / right click = ไว้ทีหลัง.
+- After it: A1 details box, then A2 item list in a fight.
+
+### 418za DONE (2 Jan): way 11 in full size, shown, PICKED
 - **Shown (za-mock.py, base shots za-base.gd.txt; PNG in automon-scratch/s418-food/za/out, jpg here):** za-1-drag = 1 choosing (arrow on the floor, silver, button เลือกตัว at rest) · 2 Phoecock + the new button ไว้ทีหลัง · 3 เป้าเล็ง, Jellight + Firasheep. za-2-press = the same by pressing: press Catus once, the arrow goes there by itself; a pair = press the wearer, then the partner.
 - **Claude's own calls, he can change each:** arrow silver until it is on a creature, then gold · ไว้ทีหลัง inside the box under the main button (16 px), so the item picture went from x4 to x3 and the box stands 24 px from the shop and 24 px from the fight button · box of a pair 552 wide (one creature 410) · the second arrow goes from the head of Jellight over the heads, because the straight way covered the numbers of Firasheep · no gold line on the floor in this way.
 - All 26 one-creature texts fit by length (410 box: 3 lines, longest U4 about 2.5; real line breaks not tried).
 - **Weak points:** a creature at the far left = an arrow across the whole field (seen with Catus: it covers no creature and no number) · the arrow pulls the eye more than the button.
 - Checked at real px: colours ok, edges ok, all parts ok, readable ok · critique ✓ · tells 0. Not tried: small windows, phone, a creature in the middle of the back row, English.
-- **Next:** he says 11, or points at another number (Claude: 8, then 4). After the pick A3 (build in the sample game), then A1 details box, A2 item list in a fight.
+- **Picked: 11** (see 418zb above).
 
 ### 418z OPEN (2 Jan): eight more ways on one sheet, he points, then full size
 - **His answers (buttons): B1** "many samples" = ways that differ, not one way in several looks · **A3** after he picks a way, build it in the sample game first, then A1 details box, A2 item list in a fight.
