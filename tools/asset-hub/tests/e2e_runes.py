@@ -1,4 +1,5 @@
 """Set 420 (owner A1 B1 C1 D1 D2 D3): the rune objects tab: 53 cards, two drawings each, one pick, new drawing, names, note, filters, saved by itself.
+Set 421 (owner A1 B1 C1 D1): grouped by tribe or by effect, one group alone, a rune moved to another tribe.
 usage (test server, HUB_ROOT = test copy that has claude/preview-set418): python tests/e2e_runes.py <outdir> [base]. Starts by clearing the copy's own picks."""
 import json, os, sys, urllib.error, urllib.request
 from playwright.sync_api import sync_playwright
@@ -32,7 +33,7 @@ with sync_playwright() as p:
     bad = pg.evaluate("[...document.querySelectorAll('.runetray img')].filter(i => !i.naturalWidth || ![1, 5].includes(i.getBoundingClientRect().width / i.naturalWidth)).map(i => i.src)")
     check("every picture loads at exactly x5 or x1", not bad, bad[:3])
     spots = lambda: pg.evaluate("[...document.querySelectorAll('.rune[data-id=T4] button, .rune[data-id=T4] input, .rune[data-id=T4] textarea, .runeshow button')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map(Math.round) })")
-    home = spots(); c = card("T4")
+    c = card("T4"); c.evaluate("(e) => e.scrollIntoView({ block: 'center' })"); home = spots() # the page is scrolled first: the filter row stays at the top edge
     c.locator(".runepic").nth(1).click(); pg.wait_for_timeout(250)
     check("pick the second set", get()["T4"]["v"]["star"] == 2 and c.locator(".runepic.on").count() == 1 and n("star") == 4)
     c.locator(".runepic").nth(0).click(); pg.wait_for_timeout(250); check("only one picture per rune", get()["T4"]["v"]["star"] == 1 and c.locator(".runepic.on").count() == 1)
@@ -65,6 +66,40 @@ with sync_playwright() as p:
     open_tab(); pg.evaluate("{ const f = window.fetch; window.fetch = async (...a) => { if (a[1]?.method === 'POST') await new Promise((ok) => setTimeout(ok, 600)); return f(...a); }; } 0")
     card("D5").locator(".runename").fill("ชื่อใหม่"); card("D5").locator(".runename").blur(); pg.evaluate("render()"); pg.wait_for_timeout(1500)
     check("a redraw waits for the save that runs", card("D5").locator(".runename").input_value() == "ชื่อใหม่")
+    # set 421 (owner A1 B1 C1 D1): groups by tribe or by effect, one group alone, a rune moved by the owner
+    pg.evaluate("location.reload()"); pg.wait_for_timeout(600); open_tab(); TR = {"steel": 10, "fire": 3, "storm": 3, "wind": 4, "spirit": 7, "demon": 8, "mid": 18}
+    chip = lambda g: pg.locator(f".runeby .chips button[data-g='{g}']"); view = lambda v: pg.locator(f".runeview button[data-view={v}]")
+    ids = lambda: pg.evaluate("[...document.querySelectorAll('.rune')].filter((e) => e.offsetParent).map((e) => e.dataset.id)")
+    heads = lambda: pg.evaluate("[...document.querySelectorAll('main section')].filter((s) => s.offsetParent && s.querySelector('.rune')).map((s) => [s.querySelector('h3').textContent, s.querySelectorAll('.rune:not([hidden])').length])")
+    TH = ["เหล็กกล้า", "เพลิงเผา", "สายฟ้า", "วายุ", "ภูติ", "อสูร", "กลาง"]
+    check("opens by tribe, 53 cards in 7 groups", heads() == [[t, n_] for t, n_ in zip(TH, TR.values())], heads())
+    now = get(); own = {"F1": "steel", "D1": "steel", "F2": "fire", "D2": "fire", "F3": "storm", "D3": "storm", "C1": "wind", "D4": "wind", "C6": "spirit", "D5": "spirit", "F6": "demon", "D6": "demon", "T8": "mid"}
+    check("the runes that name a tribe are under that tribe", all(now[k]["tribe"] == t for k, t in own.items()))
+    rar = pg.evaluate("[...document.querySelectorAll('main section')].filter((s) => s.querySelector('.rune')).map((s) => [...s.querySelectorAll('.rune')].map((e) => e.dataset.id))")
+    check("in a tribe: common, rare, legend", all([now[i]["rarity"] for i in g] == sorted((now[i]["rarity"] for i in g), key=["common", "rare", "legend"].index) for g in rar))
+    bar = lambda: pg.evaluate("[...document.querySelectorAll('.runeshow button, .runeview button')].map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); })"); b0 = bar()
+    chip("demon").click(); check("one tribe alone, its number is right", len(ids()) == 8 == int(chip("demon").locator("b").inner_text()) and len(heads()) == 1 and n("all") == 8, ids())
+    pg.locator(".runeshow button[data-v=none]").click(); check("tribe and filter work together", len(ids()) == n("none") == int(chip("demon").locator("b").inner_text())); pg.locator(".runeshow button[data-v=all]").click()
+    card("S7").locator("textarea").fill("พิมพ์ค้าง"); card("S7").locator("select").select_option("wind"); pg.wait_for_timeout(900); g = get()["S7"]["v"]
+    check("a moved rune is saved, the text typed just before too", g["tribe"] == "wind" and g["note"] == "พิมพ์ค้าง", g)
+    check("it leaves the tribe shown, both numbers follow", "S7" not in ids() and chip("demon").locator("b").inner_text() == "7" and chip("wind").locator("b").inner_text() == "5")
+    chip("wind").click(); check("and is found in its new tribe", "S7" in ids() and card("S7").locator("textarea").input_value() == "พิมพ์ค้าง"); chip("").click()
+    pg.evaluate("document.querySelector('.rune[data-id=X1]').scrollIntoView()"); y = pg.evaluate("scrollY"); card("X1").locator("select").select_option("fire"); pg.wait_for_timeout(400)
+    check("the page stays where it is after a move", abs(pg.evaluate("scrollY") - y) < 2, (y, pg.evaluate("scrollY")))
+    card("X1").locator("select").select_option("demon"); pg.wait_for_timeout(500); check("moved back = no move of its own is kept", get()["X1"]["v"]["tribe"] == "")
+    check("the move is told", "ย้าย" in pg.locator("#saveFlash").inner_text() and "อสูร" in pg.locator("#saveFlash").inner_text(), pg.locator("#saveFlash").inner_text())
+    pg.evaluate("scrollTo(0, 0)"); view("eff").click(); check("by effect as before", [x[0] for x in heads()][:2] == ["เงินและร้าน", "โจมตี"] and sum(x[1] for x in heads()) == 53 and len(heads()) == 9, heads())
+    pg.evaluate("scrollTo(0, 5000)"); pg.wait_for_timeout(150); b1 = bar(); view("tribe").click(); pg.evaluate("scrollTo(0, 5000)"); chip("fire").click(); pg.wait_for_timeout(150)
+    top = pg.evaluate("[document.querySelector('.runebar').getBoundingClientRect().bottom, document.querySelector('.rune[data-id=U5]').getBoundingClientRect().top]")
+    check("from far down a group opens at its first card, the buttons stay under the pointer", 0 <= top[1] - top[0] < 80 and bar() == b1, (top, b1, bar())); view("eff").click(); pg.evaluate("scrollTo(0, 0)")
+    pg.locator(".runeshow button[data-v=redo]").click(); e = pg.locator("main > p.dim").last; check("nothing to show is said right under the buttons", e.is_visible() == (len(ids()) == 0) and (not e.is_visible() or e.bounding_box()["y"] < 420), len(ids())); pg.locator(".runeshow button[data-v=all]").click()
+    check("the buttons above never moved", bar() == b0, (b0, bar())); pg.screenshot(path=f"{OUT}/runes-eff.png")
+    card("S7").locator("select").select_option("demon"); pg.wait_for_timeout(500); check("a move in this view changes only the tribe", get()["S7"]["v"]["tribe"] == "" and heads()[1] == ["โจมตี", 12])
+    view("tribe").click(); r = get()["S7"]["v"]["rev"]
+    check("an older page that sends no tribe keeps it", post({"id": "S8", "rev": 0, "v": {**ok, "star": 0, "tribe": "steel"}}) == 200 and post({"id": "S8", "rev": 1, "v": {**ok, "star": 0, "note": "เก่า"}}) == 200 and get()["S8"]["v"]["tribe"] == "steel")
+    check("server refuses an unknown group", [post({"id": "S7", "rev": r, "v": {**ok, "star": 0, "tribe": t}}) for t in ("toString", "water", 3, ["steel"], None)] == [400] * 5)
+    pg.route("**/api/runes", lambda rt: (lambda j: ([x.pop("tribe") for x in j["runes"]], rt.fulfill(json=j)))(rt.fetch().json())); open_tab()
+    check("with a server from before set 421 the tab works by effect", len(heads()) == 9 and pg.locator(".runeview, .runemove").count() == 0); pg.unroute("**/api/runes"); open_tab()
     check("no page errors", not errs, errs[:3])
     for w in (1600, 1100, 390):
         pg.set_viewport_size({"width": w, "height": 900}); pg.wait_for_timeout(200); pg.screenshot(path=f"{OUT}/runes-{w}.png"); check(f"no sideways scroll at {w}", pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
