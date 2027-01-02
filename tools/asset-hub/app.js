@@ -505,6 +505,7 @@ function render() {
   if (ui.tab === 'team') return renderTeam(m);
   if (ui.tab === 'cards') return renderCards(m); // set 342: cards.js
   if (ui.tab === 'vfx') return renderVfx(m); // set 411zh: vfx.js
+  if (ui.tab === 'runes') return renderRunes(m); // set 420: runes.js
   if (it && tabOf(it) === ui.tab) return renderItem(m, it);
   renderBoard(m);
 }

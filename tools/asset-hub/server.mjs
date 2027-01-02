@@ -34,7 +34,7 @@ const EXT = {
   mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
   glb: 'model/gltf-binary', pxo: 'application/octet-stream', txt: 'text/plain; charset=utf-8',
 };
-const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js', '/cards.js': 'cards.js', '/sizes.js': 'sizes.js', '/vfx.js': 'vfx.js' };
+const PAGE = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/pick': 'pick.html', '/pick.js': 'pick.js', '/check.js': 'check.js', '/cards.js': 'cards.js', '/sizes.js': 'sizes.js', '/vfx.js': 'vfx.js', '/runes.js': 'runes.js' };
 const CARD_DIR = path.join(HERE, 'card'); // set 342: shop card pieces (copies of r38port godot/data/ui_shop + ui_icons), read-only
 const CARD_PIC = /^[a-z0-9_-]{1,40}\.png$/;
 // still batch picker (owner A2, set 260): batches stay OUTSIDE the repo (style.png = outside sprite, security.md part 2);
@@ -620,6 +620,67 @@ export function vfxList(dir = path.join(FILES, '_vfx')) {
   return out.sort((a, b) => a.order - b.order);
 }
 
+// ---------- rune objects tab (owner set 420) ----------
+// pictures + texts are read where they were drawn (claude/preview-set418: h = first set, h2 = second set, three passed before); new ones show by themselves.
+// The owner's picks, names and notes: art/hub/runes/latest.json (one entry per rune, own rev) + history.jsonl (every change kept).
+const RUNE_PICS = path.join(ROOT, 'claude', 'preview-set418');
+const RUNE_DIR = path.join(HUB_DIR, 'runes');
+const RUNE_FILE = path.join(RUNE_DIR, 'latest.json');
+const RUNES = readJson(path.join(HERE, 'runelist.json'), { groups: [], passed: {} });
+const RUNE_IDS = new Set(RUNES.groups.flatMap(([, ids]) => ids));
+const RUNE_NAME_MAX = 16, RUNE_EN_MAX = 24, RUNE_NOTE_MAX = 300; // 16 = RUNE_NAME_MAX in src/core/stage.js (the game cuts longer names)
+function runeFile(set, id) {
+  if (!RUNE_IDS.has(id)) return null;
+  if (RUNES.passed[id]) return set === 1 ? path.join(RUNE_PICS, RUNES.passed[id].pic) : null;
+  return path.join(RUNE_PICS, set === 1 ? 'h' : 'h2', `px-${id}.png`);
+}
+function runePicInfo(set, id) {
+  const p = runeFile(set, id);
+  if (!p || !fs.existsSync(p)) return null;
+  const b = fs.readFileSync(p);
+  const w = b.length > 24 && b.toString('latin1', 1, 4) === 'PNG' ? b.readUInt32BE(16) : 0, hh = w ? b.readUInt32BE(20) : 0;
+  return w > 0 && w <= 64 && hh > 0 && hh <= 64 ? { pic: `/rune/${set}/${id}.png?v=${crypto.createHash('sha1').update(b).digest('hex').slice(0, 8)}`, w, h: hh } : null;
+}
+const runeEmpty = (id) => ({ rev: 0, star: RUNES.passed[id] ? 1 : 0, redo: false, name: '', en: '', note: '' });
+function readRunes() { const j = readJson(RUNE_FILE, {}); return j && typeof j.runes === 'object' && j.runes && !Array.isArray(j.runes) ? j.runes : {}; }
+function runeList() {
+  const a = readJson(path.join(RUNE_PICS, 'h', 'cards.json'), {}), b = readJson(path.join(RUNE_PICS, 'h2', 'cards.json'), {}), saved = readRunes();
+  const live = readJson(GAME_JSON, {})?.modules?.runboss?.RUN_STAGE?.runes || {};
+  const out = [];
+  for (const id of RUNE_IDS) {
+    const c = RUNES.passed[id] || a[id];
+    if (!c) continue;
+    const sets = [1, 2].map((n) => ({ obj: str((n === 1 ? c : b[id])?.obj, 120), ...(runePicInfo(n, id) || {}) }));
+    out.push({ id, name: str(live[id]?.name || c.name, 40), rarity: str(c.rarity, 20), eff: str(c.eff, 200), passed: !!RUNES.passed[id], sets, v: { ...runeEmpty(id), ...saved[id] } });
+  }
+  return { groups: RUNES.groups, runes: out };
+}
+function cleanRuneEntry(id, v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return 'bad body';
+  if (![0, 1, 2].includes(v.star) || typeof v.redo !== 'boolean' || (v.star && v.redo)) return 'bad pick';
+  if (v.star && !runePicInfo(v.star, id)) return 'no picture';
+  const line = (x, max) => typeof x === 'string' && x.length <= max && !/[\u0000-\u001f\u007f<>]/.test(x);
+  if (!line(v.name, RUNE_NAME_MAX) || !line(v.en, RUNE_EN_MAX)) return 'ชื่อใช้ < > ไม่ได้ และยาวได้ไม่เกิน ' + RUNE_NAME_MAX + ' ตัว (อังกฤษ ' + RUNE_EN_MAX + ')';
+  if (typeof v.note !== 'string' || v.note.length > RUNE_NOTE_MAX || /[\u0000-\u0009\u000b-\u001f\u007f]/.test(v.note.replace(/\r\n/g, '\n'))) return 'bad note';
+  return { star: v.star, redo: v.redo, name: v.name.trim(), en: v.en.trim(), note: v.note.replace(/\r\n/g, '\n').trim() };
+}
+function saveRune(body) {
+  const id = body?.id;
+  if (typeof id !== 'string' || !RUNE_IDS.has(id)) return { code: 400, obj: { error: 'bad id' } };
+  const v = cleanRuneEntry(id, body.v);
+  if (typeof v === 'string') return { code: 400, obj: { error: v } };
+  const all = readRunes(), cur = { ...runeEmpty(id), ...all[id] };
+  if (body.rev !== cur.rev) return { code: 409, obj: { error: 'changed elsewhere', cur } };
+  if (Object.keys(v).every((k) => v[k] === cur[k])) return { code: 200, obj: cur };
+  const t = new Date().toISOString(), next = { rev: cur.rev + 1, ...v, t };
+  all[id] = next;
+  fs.mkdirSync(RUNE_DIR, { recursive: true });
+  fs.writeFileSync(RUNE_FILE + '.tmp', JSON.stringify({ t, runes: Object.fromEntries([...RUNE_IDS].filter((k) => all[k]).map((k) => [k, all[k]])) }, null, 1) + '\n');
+  fs.renameSync(RUNE_FILE + '.tmp', RUNE_FILE);
+  fs.appendFileSync(path.join(RUNE_DIR, 'history.jsonl'), JSON.stringify({ id, ...next }) + '\n');
+  return { code: 200, obj: next };
+}
+
 // ---------- server ----------
 async function handle(req, res) {
   const u = new URL(req.url, 'http://127.0.0.1');
@@ -635,6 +696,16 @@ async function handle(req, res) {
   if (req.method === 'GET' && u.pathname.startsWith('/card/')) { const n = u.pathname.slice(6); return CARD_PIC.test(n) ? sendFile(req, res, path.join(CARD_DIR, n)) : send(res, 400, { error: 'bad path' }); }
   if (req.method === 'GET' && u.pathname === '/api/hub') return send(res, 200, readHub());
   if (req.method === 'GET' && u.pathname === '/api/vfx') return send(res, 200, { items: vfxList() });
+  if (req.method === 'GET' && u.pathname === '/api/runes') return send(res, 200, runeList());
+  if (req.method === 'GET' && u.pathname.startsWith('/rune/')) {
+    const k = /^\/rune\/([12])\/([A-Z]\d{1,2})\.png$/.exec(u.pathname), p = k && runeFile(Number(k[1]), k[2]);
+    return p ? sendFile(req, res, p) : send(res, 400, { error: 'bad path' });
+  }
+  if (req.method === 'POST' && u.pathname === '/api/runes') {
+    if (req.headers.origin !== `http://127.0.0.1:${PORT}` && req.headers.origin !== `http://localhost:${PORT}`) return send(res, 403, { error: 'origin' });
+    const r = saveRune(JSON.parse((await readBody(req, 1e4)).toString('utf8')));
+    return send(res, r.code, r.obj);
+  }
   if (req.method === 'GET' && u.pathname === '/api/library') return send(res, 200, libraryList());
   if (req.method === 'GET' && u.pathname === '/api/job') return send(res, 200, job || {});
   if (req.method === 'GET' && u.pathname === '/api/game') return send(res, 200, gameInfo());
