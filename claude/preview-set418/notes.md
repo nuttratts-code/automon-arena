@@ -1,4 +1,7 @@
 # Set 418 notes (food pictures)
+## 418o (2 Jan 2027): all 53 passed (list-418k.md "418o" wins)
+Sample only for the pictures, values same. Verdict: **COMPLETE WITH NOTES: 53 of 53 picked in the hub, T3 change live · left: the library copies (approved), names into the Balance Room only on his order.**
+
 ## 418n (2 Jan 2027): U8 D3 D2 X4 drawn again (list-418k.md "418n" wins)
 Sample only for the pictures, values same. Verdict: **OPEN: 49 passed (39 + T4 U6 X6 T7 S4 X11 D5 F1 T12 T3; T3 cannot be pressed until the hub branch is merged) · U8 D3 D2 X4 wait for his look.**
 

@@ -1,11 +1,9 @@
-# Automon Arena handoff (English · updated 2 Jan 2027 set 418n)
+# Automon Arena handoff (English · updated 2 Jan 2027 set 418o)
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
-- 🔒 set 418o · hub "ไอเทม" shows T3 twice (merge), U8 D3 D2 X4 passed, passed rune pictures → library · files/areas: tools/asset-hub, claude/preview-set418, art/library, art/PROVENANCE.csv, PICKS-shop.md, food-picture skill
 - **Set 421 (2 Jan, PC · MERGED f95e6acc GATE: PASS, hub tests 23/23 + unit 45/45 · UI: design skill ✓ shots ✓ critique ✓ · review ✓ ripple ✓ · CI ✓ · values same):** hub tab "ไอเทม" grouped by tribe or effect, he moves a rune on its card; hub restarted, tab checked. **Next:** the rest = set 418k below.
-- **Set 420 (2 Jan, PC · MERGED 18c0c877 CI ✓ + 3b56598c GATE: PASS, hub tests 23/23 + unit 45/45 · review ✓ ripple ✓ · CI of 3b56598c ✓ · values same):** hub tab "ไอเทม" (53 rune objects) is live, hub restarted, hub420 removed. run_parallel.sh = all hub suites in ~4 min (hub README 6d). **Next:** name + continue page (A5) · credits (A6).
-- **Set 418 (2 Jan, 418n OPEN · pictures = sample, values same · WIP claude/hub-rune-t3-418n a2e6ed04, hub tests + gate NOT run):** mirror U8, bolt D3, flame D2, clover X4 drawn (Google Flow, 0 credits), in the hub, **wait for his look**; the other 49 passed. The branch lets the hub show T3 (owner B1). **Hub only; names → Balance Room / game only on his order.** **Next:** claude/preview-set418/list-418k.md "Next" 0.
+- **Set 418 (2 Jan, 418o OPEN · MERGED 5d411a13 GATE: PASS, tests 352/352 · ui_smoke 345/345 · hub tests 23/23 + unit 45/45 · review ✓ ripple ✓ · CI not yet checked · values same):** hub shows T3 twice, restarted; **all 53 rune pictures passed and pressed.** Hub only; names → Balance Room / game on his order. **Next:** pictures into the library (he said yes, not started) → claude/preview-set418/list-418k.md "Next" 0.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
 - Read **claude/preview-set339/PICKS.md** before offering a screen choice (hub task checks every 5 min: set 409, archive).
 - **Set 408 (24 Dec, OPEN · sample only):** HL-6 Guarilla test, 408d shown. **Next:** owner's OK or fixes → claude/preview-set408/notes.md "Round 4 result". Keep automon-scratch/hl6-3d.
