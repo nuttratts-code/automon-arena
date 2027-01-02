@@ -1,0 +1,78 @@
+extends "res://tests/click.gd"
+# set 418r: the new item icon put in at runtime, no game file changed. args: --shots <dir> --icon <png or none>
+const SH := preload("res://scripts/shop.gd")
+const OWN := ["PL-7", "SF-7", "PT-2", "HL-3", "PL-1", "WY-1"]
+var tex: ImageTexture = null
+var ink: Image = null
+
+func _swap(n: Node) -> void:
+	if tex == null: return
+	for c in n.get_children(true): _swap(c)
+	if n is Button and n.icon and n.icon.resource_path.ends_with("s347/rune.png"):
+		print("INFO button ", n.get_path(), " ", n.get_global_rect(), " max ", n.get_theme_constant("icon_max_width"))
+		n.icon = tex
+		n.add_theme_constant_override("icon_max_width", roundi(tex.get_width() / 3.75))
+	if n is TextureRect and n.texture and n.texture.resource_path.ends_with("s347/rune.png"):
+		print("INFO rect ", n.get_path(), " ", n.get_global_rect(), " ", n.stretch_mode)
+		n.texture = tex
+
+func _pages() -> void:
+	var a := OS.get_cmdline_user_args()
+	var f := a[a.find("--icon") + 1]
+	if f != "none":
+		var im := Image.load_from_file(f)
+		ink = im.get_region(im.get_used_rect())
+		im.generate_mipmaps()
+		tex = ImageTexture.create_from_image(im)
+	app.player_name = "ทดสอบ"
+	app.chars = app.CH.with_names(app.chars, app.CH.hub_names())
+	app.cm = app.T.make_char_map(app.chars)
+	RR.item_names = app.CH.item_names()
+	app.zoom_s = 0.0
+	app.start_new_run(4242)
+	app.P["rn"]["offer"] = null
+	app.P["round"] = 11.0
+	for i in 6: app.P["board"][i >> 1][i & 1] = {"uid": 500.0 + i, "id": OWN[i], "level": 1.0, "perm": {}, "paid": 3.0}
+	app.P["uid"] = 510.0
+	app.screen = "prep"
+	for id in ["T6", "S5", "D4"]:
+		app.P["rn"]["bag"][id] = 1.0
+		RR.rn_place(app.P, id, [0.0, 1.0], load("res://scripts/rules.gd").RULES(), false)
+	app.render()
+	await _fr(20)
+	_swap(root)
+	await _fr(4)
+	await _shot("shop")
+	await _tap(_rect(app.prep.cells["b_0_1"]).get_center())
+	await create_timer(0.35).timeout
+	var dp: Node = app.prep.dpanel
+	var cl: Dictionary = dp.get_script()._cl
+	if ink:
+		for n in cl.keys():
+			var k: Image = ink.duplicate()
+			k.resize(n, maxi(1, roundi(float(n) * k.get_height() / k.get_width())), Image.INTERPOLATE_LANCZOS)
+			cl[n] = ImageTexture.create_from_image(k)
+		dp._ov.queue_redraw()
+	print("INFO box ", cl.keys(), " ", dp._hits.get("food"))
+	await _fr(4)
+	await _shot("box")
+	app.prep.dpanel.close()
+	var foe := []
+	var fi := ["WN-2", "HL-3", "PT-2", "HL-4", "PL-5", "WY-5"]
+	for i in 6: foe.append({"id": fi[i], "level": 1.0, "row": float(i >> 1), "lane": float(i & 1)})
+	var ff := [{"id": "T6", "n": 1.0}]
+	var team: Array = SH.team_entries(app.P)
+	var rn: Array = RR.rn_compact(app.P)
+	var res: Dictionary = app._sim(app.player_side(team, rn, 0.0), app.foe_units(foe, 100.0, 11.0, ff, 0.0), {})
+	app._show_battle(app.show_result_of(team, foe, res, rn, 0.0, 100.0, 11.0, ff, 0.0), app.view_map(foe), "418r", [app._rn_battle(rn, team), app._rn_battle(ff, foe)], false, {"team": team, "boss": null})
+	var b: Node = app.battle
+	var k := 0
+	while (not b.visible or not b.view.playing) and k < 600:
+		await process_frame
+		k += 1
+	while b.view.clock < 300.0: await process_frame
+	b.view.pause()
+	_swap(root)
+	await _fr(4)
+	await _shot("fight")
+	print("INFO bad ", fails)

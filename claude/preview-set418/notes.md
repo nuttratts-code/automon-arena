@@ -1,4 +1,7 @@
 # Set 418 notes (food pictures)
+## 418r (2 Jan 2027): backpack + chest icon sheet (list-418k.md "418r DONE" wins)
+Sample only, no game file changed, no gate, values same. Verdict: **OPEN: sheet r-icons.png shown, answers A B C: not given yet.** Rebuild: `python r-key.py b` -> `bash r-shot.sh` -> `python r-sheet.py`.
+
 ## 418q (2 Jan 2027): pictures + names in the sample game, word ไอเทม (list-418k.md "418q" wins)
 Sample only (automon-scratch/s339zzf/g, every changed file kept as *.bak-s418q), no repo game file changed, no gate, values same. Verdict: **OPEN: waits for his look at q-s1 to q-s3.jpg + q-pages-th.jpg · open: the icon in place of the cloche, the verb จัดให้.**
 - Rebuild: `python claude/preview-set418/q-patch.py <game folder>` from the HOME folder (it reads art/hub/runes/latest.json, not in git) -> `--headless --import` -> `bash q-shot.sh th` / `en` (copy q-cards.gd.txt + q-pages.gd.txt to automon-scratch/s418-food/q/*.gd first) -> `python q-sheet.py`. Rebuilt from the .bak files = the same files, byte for byte.

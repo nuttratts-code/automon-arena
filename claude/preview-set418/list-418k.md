@@ -132,7 +132,14 @@ Full name lists read on the web, an even sample of 40 per game sorted by eye (ro
 
 - **His answer to ① (button, 2 Jan): "วาดเป้กับหีบมาเทียบกันในแผ่นเดียว ยังไม่ใส่ในเกม"** = draw a backpack AND a chest, both on one sheet, nothing goes into the game yet. Came after the 200k stop, not started. The cards themselves and ② are not answered yet.
 
-### 418r = the next step (ordered, no new question before the drawing)
+### 418r DONE (2 Jan): sheet r-icons.png shown, asked A B C (answers: not given yet)
+- agy had no picture quota (429 on 8 tries, back about 6 Jan 11:50) -> asked -> **T1 Google Flow, for this icon only** (the rule "other pictures stay with agy" stands), 0 credits, D1 download yes. Words = r-flow-words.txt (16:9, x2, reference = the family picture S347r3-gpt1-raw.png). r-gen.py = the same words for agy, it made no picture.
+- Two versions: r-raw-b.jpg = shown (both side pockets joined, even) · r-raw-a.jpg = spare (the left pocket is cut differently, chest lid line runs straight through). Textures in family size (skull = 76 px + 2 px line): r-backpack-b.png 84 x 83, r-chest-b.png 84 x 71. Two tones within 5 steps of the skull.
+- Seen in the real sample game, no game file changed: r-shot.gd.txt swaps the texture at runtime (r-shot.sh, three starts, 16 s). Spots: shop SideRune/Icon + IconShadow (18 x 18 box), fight RnL / RnR Cloche (22 x 22 box), details box `_cloche(26)` (static `_cl`), a Button RuneBtn with icon_max_width 23.
+- **For the day it goes in:** the details button is 32 high and the backpack is 26 x 26 there, so it nearly touches the frame: draw it about 22 wide. The chest fits as it is. Picked icon = copy to data/ui_shop/s347/rune.png of the sample, PROVENANCE line "AI (owner accepted risk set 219 D)", Flow / Nano Banana 3, 2027-01-02.
+- Check before sending: colour ok, edges ok, all four spots ok, readable ok. design-critique skill not run (small part sheet, chat near 200k).
+
+### 418r plan (as it was ordered)
 1. Family to match: preview-set347/r3/gpt/S347r3-gpt1-raw.png (skull, notepad, gear, cloche: pale grey in two tones + 1 px dark line). The picture in use = s339zzf/g/data/ui_shop/s347/rune.png, 87 x 59, drawn about 50 px wide on a 1080p screen.
 2. Gemini through agy (claude/workflow/gemini.md; GPT is cancelled), rules in claude/workflow/chatgpt.md "Icon sets": both icons in ONE picture, the family picture attached, flat magenta ground, then the key from preview-set347/r3/s347r3_key.py.
 3. One sheet: now (cloche) · backpack · chest, each big and at real size beside the skull and the gear. Spots it must work in: shop left edge, both upper corners of a fight, button in the details box (detail_panel.gd `_cloche` cuts it to its ink, width only).
