@@ -2,6 +2,7 @@
 Read by Claude every new chat. ≤ 1 screen (< 9 KB): Relay = newest 2 sets + open WIP sets (set 211 B1), trimmed at every close-out; finished items → claude/archive/.
 
 ## Relay (two accounts take turns — rules in claude/workflow/relay.md · full pre-trim block: archive/relay/relay-2026-10-31.md)
+- 🔒 set 418zb · give an item by arrow (way 11, drag + press) + lock rule, SAMPLE game only · files/areas: automon-scratch/s339zzf/g, claude/preview-set418
 - **Set 421 (2 Jan, PC · MERGED f95e6acc GATE: PASS, hub tests 23/23 + unit 45/45 · UI: design skill ✓ shots ✓ critique ✓ · review ✓ ripple ✓ · CI ✓ · values same):** hub tab "ไอเทม" grouped by tribe or effect, he moves a rune on its card; hub restarted, tab checked. **Next:** the rest = set 418k below.
 - **Set 418 (2 Jan, 418za · OPEN · sample only, values same):** he picked way 11 (arrow, drag + press) to give an item, not built yet (za-1-drag, za-2-press). Rule: given = locked until sold (docs only, code later). In the sample: 53 pictures, item card, list + window. Thai only. **Next:** 418zb, build it in the sample → claude/preview-set418/list-418k.md "418zb OPEN". Names into the real game only on his order.
 - **Set 410b (25 Dec, PC · OPEN · WIP claude/secret-check-410 a1eead6e, gate not run · values same):** A1 A2 A4 A5 on main, A3 (secret check) tested. **Next:** claude/plan-set410.md "A3 left", then draft B (all questions answered there).
